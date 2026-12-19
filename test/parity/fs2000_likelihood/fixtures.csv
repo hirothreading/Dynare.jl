@@ -1,0 +1,118 @@
+# fs2000 likelihood parity fixtures. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19
+point,quantity,name,value
+,prior_mean,stderr e_a,0.035449000000000001
+,prior_mean,stderr e_m,0.0088620000000000001
+,prior_mean,alp,0.35599999999999998
+,prior_mean,bet,0.99299999999999999
+,prior_mean,gam,0.0085000000000000006
+,prior_mean,mst,1.0002
+,prior_mean,rho,0.129
+,prior_mean,psi,0.65000000000000002
+,prior_mean,del,0.01
+prior_mean,param,stderr e_a,0.035449000000000001
+prior_mean,logprior,stderr e_a,2.569767643673341
+prior_mean,param,stderr e_m,0.0088620000000000001
+prior_mean,logprior,stderr e_m,3.9560902147315922
+prior_mean,param,alp,0.35599999999999998
+prior_mean,logprior,alp,2.9917217205352529
+prior_mean,param,bet,0.99299999999999999
+prior_mean,logprior,bet,5.2885283383753929
+prior_mean,param,gam,0.0085000000000000006
+prior_mean,logprior,gam,4.8902044571093555
+prior_mean,param,mst,1.0002
+prior_mean,logprior,mst,4.0429065967221511
+prior_mean,param,rho,0.129
+prior_mean,logprior,rho,-0.093622332481535286
+prior_mean,param,psi,0.65000000000000002
+prior_mean,logprior,psi,2.0681248430220904
+prior_mean,param,del,0.01
+prior_mean,logprior,del,4.3570597158298296
+prior_mean,logprior_total,,30.070781197517469
+prior_mean,loglik_full,,987.1370149196074
+prior_mean,loglik_default,,987.13701592323298
+prior_mean,steady_state,m,1.0002
+prior_mean,steady_state,P,0.99325055456755329
+prior_mean,steady_state,c,1.0069966690685337
+prior_mean,steady_state,e,1
+prior_mean,steady_state,W,2.7185621689742439
+prior_mean,steady_state,R,1.0072507552870091
+prior_mean,steady_state,k,18.98219171910938
+prior_mean,steady_state,d,0.8608478832599582
+prior_mean,steady_state,n,0.31672914935943697
+prior_mean,steady_state,l,0.86104788325995818
+prior_mean,steady_state,gy_obs,0.0085362275720395342
+prior_mean,steady_state,gp_obs,-0.0082656699324606953
+prior_mean,steady_state,y,1.3558767746137397
+prior_mean,steady_state,dA,1.0085362275720395
+calibration,param,stderr e_a,0.014
+calibration,logprior,stderr e_a,3.6343832138993148
+calibration,param,stderr e_m,0.0050000000000000001
+calibration,logprior,stderr e_m,4.9914645452618149
+calibration,param,alp,0.33000000000000002
+calibration,logprior,alp,2.1643121390397653
+calibration,param,bet,0.98999999999999999
+calibration,logprior,bet,4.0529292213692898
+calibration,param,gam,0.0030000000000000001
+calibration,logprior,gam,3.2096489015537997
+calibration,param,mst,1.0109999999999999
+calibration,logprior,mst,2.8527025150895153
+calibration,param,rho,0.69999999999999996
+calibration,logprior,rho,-1.6134626551921833
+calibration,param,psi,0.78700000000000003
+calibration,logprior,psi,-2.0822118967420167
+calibration,param,del,0.02
+calibration,logprior,del,2.4419114089414391
+calibration,logprior_total,,19.651677393220737
+calibration,loglik_full,,1201.4316023994859
+calibration,loglik_default,,1201.4316023378456
+calibration,steady_state,m,1.0109999999999999
+calibration,steady_state,P,2.2581543879109232
+calibration,steady_state,c,0.44771075237920382
+calibration,steady_state,e,1
+calibration,steady_state,W,4.5959037847417781
+calibration,steady_state,R,1.021212121212121
+calibration,steady_state,k,5.8012160360888441
+calibration,steady_state,d,0.84942491150234134
+calibration,steady_state,n,0.18721560585295946
+calibration,steady_state,l,0.86042491150234135
+calibration,steady_state,gy_obs,0.0030045045033770812
+calibration,steady_state,gp_obs,0.0079715449539099481
+calibration,steady_state,y,0.58076509044855007
+calibration,steady_state,dA,1.0030045045033771
+newrat_end,param,stderr e_a,0.016316037690046796
+newrat_end,logprior,stderr e_a,3.7133678570875301
+newrat_end,param,stderr e_m,0.00899420106221855
+newrat_end,logprior,stderr e_m,3.9209560754011079
+newrat_end,param,alp,0.35505546783096342
+newrat_end,logprior,alp,2.9917987222085856
+newrat_end,param,bet,0.99364407323436033
+newrat_end,logprior,bet,5.3291867152289996
+newrat_end,param,gam,0.0027398779286217016
+newrat_end,logprior,gam,3.0469263305993879
+newrat_end,param,mst,1.0118905295154914
+newrat_end,logprior,mst,2.6483302665938213
+newrat_end,param,rho,4.0157552851103937e-48
+newrat_end,logprior,rho,89.607868532677628
+newrat_end,param,psi,0.65401117208200743
+newrat_end,logprior,psi,2.0703055215384012
+newrat_end,param,del,0.0070372607092023375
+newrat_end,logprior,del,4.4860758912212386
+newrat_end,logprior_total,,117.8148159125567
+newrat_end,loglik_full,,1182.6561852741279
+newrat_end,loglik_default,,1182.6561852741279
+newrat_end,steady_state,m,1.0118905295154914
+newrat_end,steady_state,P,0.78723725994241778
+newrat_end,steady_state,c,1.2853692031669155
+newrat_end,steady_state,e,1
+newrat_end,steady_state,W,2.7285179980629377
+newrat_end,steady_state,R,1.0183631712527987
+newrat_end,steady_state,k,35.97074814107534
+newrat_end,steady_state,d,0.80388446118083645
+newrat_end,steady_state,n,0.29898098208458684
+newrat_end,steady_state,l,0.81577499069632797
+newrat_end,steady_state,gy_obs,0.0027436348245153397
+newrat_end,steady_state,gp_obs,0.0091218676173165925
+newrat_end,steady_state,y,1.6362326917186014
+newrat_end,steady_state,dA,1.0027436348245153
+newrat_end,log_posterior_kernel,,1300.4710011866846

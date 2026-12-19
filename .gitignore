@@ -29,3 +29,8 @@ Manifest.toml
 
 */__pycache__
 
+
+# Parity fixtures and their inputs are committed (CLAUDE.md §5)
+!test/parity/**/*.csv
+!test/parity/**/*.json
+!test/parity/**/*.mat

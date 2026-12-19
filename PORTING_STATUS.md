@@ -79,7 +79,7 @@ in `Project.toml` (see the end of this file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). Posterior mode not yet comparable (see Known discrepancies). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -204,6 +204,22 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     active project (or under `Pkg.test()`). Julia 1.10, and any environment that adds
     Dynare.jl as a dependency, still gets registered LRE 0.5.7, which fails on aarch64.
     To change the fork: push a new commit to the branch, then update `rev`.
+
+- **Posterior mode is defined differently.** `posterior_mode!` (with the default
+  `transformed_parameters = true`) maximizes `TransformedLogDensity`, which adds the log-Jacobian
+  of the parameter transformation, so it finds the mode of a different function than MATLAB's
+  `mode_compute` (which maximizes the posterior kernel in the original parameters). The two
+  generally differ for any prior. Found with `test/parity/fs2000_likelihood`; not fixed.
+- **Inverse gamma type 1 prior with `std = inf`: fixed.** `inverse_gamma_1_specification` used
+  θ = μ²/√π instead of μ²/π (`matlab/distributions/inverse_gamma_specification.m`), so prior means
+  and log densities were wrong. Fixed on branch `parity/fs2000-likelihood`, checked by
+  `test/parity/fs2000_likelihood`.
+- **`datafile=` is resolved against the current directory**, not the folder of the `.mod` file
+  as in MATLAB. Not fixed.
+- **`test/models/fs2000` has no posterior mode.** Its `rho ~ beta(0.129, 0.223)` prior has an
+  asymptote at 0, so the posterior is unbounded at `rho = 0`; MATLAB's newrat stops at
+  `rho` ≈ 4e-48 with a singular Hessian. A model property, not a bug; most of Dynare's own
+  `tests/fs2000` models use std 0.05.
 
 ## Known bugs found while porting (not yet fixed)
 
