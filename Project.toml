@@ -68,6 +68,9 @@ Pardiso = "46dd5b70-b6fb-5a00-ae2d-e8fea33afaf2"
 PardisoSolver = "Pardiso"
 PathSolver = "PATHSolver"
 
+[sources]
+LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "84767301903399ba3307ed1d94da465cb338d9a0"}
+
 [compat]
 AbstractMCMC = "4.4.0, 5"
 AdvancedMH = "0.7.4, 0.8"
