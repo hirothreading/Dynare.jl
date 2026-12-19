@@ -1,0 +1,2 @@
+pkf: Laplace original 1633.7183345211, stripped 1633.7183345211; log likelihood at mode-file point: original 1648.2707324915839, stripped 1648.2707324915839, clean 1648.2707324915839
+ivf: Laplace original 1630.7318289780, stripped 1630.7318289780; log likelihood at mode-file point: original 1645.2842269484954, stripped 1645.2842269484954, clean 1645.2842269484954

@@ -1,0 +1,6 @@
+ivf: options_.occbin.likelihood.status = 1, inversion_filter = 1
+  prior_mean: objective -1610.3668706595; ZLB binds in 28 of 120 periods (first 41, last 68)
+  mode_file_point: objective -1660.9588540382; ZLB binds in 28 of 120 periods (first 41, last 68)
+pkf: options_.occbin.likelihood.status = 1, inversion_filter = 0
+  prior_mean: objective with OccBin -1615.0006469001, linear Kalman filter -1237.7757573353, difference -377.225
+  mode_file_point: objective with OccBin -1663.9453595812, linear Kalman filter -1386.1768133807, difference -277.769

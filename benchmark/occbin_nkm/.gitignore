@@ -1,0 +1,2 @@
+# Timing results are committed (the repo .gitignore ignores *.csv)
+!*.csv

@@ -69,7 +69,7 @@ in `Project.toml` (see the end of this file).
 | `stoch_simul` | command | partial | A | | Track A. README: only order=1. Code calls KOrderPerturbations.jl and has order-2 display; IRFs only at order 1. |
 | `extended_path` | command | missing |  | |  |
 | `occbin_constraints` | block | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
-| `occbin_setup` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
+| `occbin_setup` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
 | `occbin_solver` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `occbin_graph` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `occbin_write_regimes` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
@@ -234,6 +234,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `rho` ≈ 4e-48 with a singular Hessian. A model property, not a bug; most of Dynare's own
   `tests/fs2000` models use std 0.05, so the mode is tested on that variant
   (`test/parity/fs2000_likelihood/fs2000_rho005.mod`).
+
+- **OccBin estimation JSON (NKM model)**: the jll and the 7.2 preprocessor emit identical
+  `occbin_constraints`, `occbin_setup` (`likelihood_piecewise_kalman_filter` →
+  `{"likelihood.inversion_filter": false}`, `likelihood_inversion_filter` → `true`) and
+  `estimation` statements for `test/parity/occbin_nkm/nkm_*.mod`.
 
 ## Known bugs found while porting (not yet fixed)
 

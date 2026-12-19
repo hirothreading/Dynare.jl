@@ -1,0 +1,7 @@
+# Written by test/parity/occbin_nkm/time_matlab.m. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19 14:45
+# maxNumCompThreads 1, 5 warm-up calls excluded
+filter,point,objective,n,min_s,q25_s,median_s,q75_s,max_s
+pkf,prior_mean,-1615.0006469001053,50,0.0584906,0.0600803,0.0618019,0.0675929,0.0849232
+pkf,mode_file_point,-1663.9453595812431,50,0.0581692,0.0587743,0.0600139,0.0605781,0.0630417
+ivf,prior_mean,-1610.3668706595113,50,0.0914426,0.092688,0.093971,0.0960499,0.105218
+ivf,mode_file_point,-1660.9588540381546,50,0.093529,0.0939788,0.0942819,0.0957413,0.0973436

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Runs one of this folder's MATLAB scripts with MATLAB Dynare 7.2, on copies in a temporary
+# folder and in batch mode with output redirected (CLAUDE.md §6). Override paths with
+# DYNARE_REF / MATLAB.
+# Usage: run_matlab.sh make_inputs   (needs SOURCE_DIR with the two 7.2 .mat files, see README.md)
+#        run_matlab.sh make_fixtures (writes fixtures.csv)
+#        run_matlab.sh check_zlb     (writes check_zlb.txt)
+#        run_matlab.sh time_matlab   (writes ../../../benchmark/occbin_nkm/matlab_timings.csv;
+#                                     MATLAB_THREADS=<n> sets maxNumCompThreads)
+set -u
+SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|time_matlab}
+HERE=$(cd "$(dirname "$0")" && pwd)
+DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
+MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
+TMP=$(mktemp -d)
+cp "$HERE/NKM_common.inc" "$HERE/nkm_pkf.mod" "$HERE/nkm_ivf.mod" "$HERE/$SCRIPT.m" "$TMP/"
+if [ "$SCRIPT" = make_inputs ]; then
+    cp "${SOURCE_DIR:?set SOURCE_DIR}/dataobsfile.mat" "$SOURCE_DIR/NKM_mh_mode_saved.mat" "$TMP/"
+else
+    cp "$HERE/nkm_data.csv" "$HERE/nkm_mode_file_point.csv" "$TMP/"
+fi
+mkdir -p "$HERE/../../../benchmark/occbin_nkm"
+cd "$TMP"
+echo "running MATLAB in $TMP (log: $TMP/run.log)"
+OUT_DIR="$HERE" BENCH_DIR="$(cd "$HERE/../../../benchmark/occbin_nkm" && pwd)" \
+    "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); $SCRIPT" > "$TMP/run.log" 2>&1 < /dev/null
+status=$?
+tail -3 "$TMP/run.log"
+echo "exit status $status"
+exit $status

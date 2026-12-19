@@ -1,0 +1,105 @@
+# OccBin estimation: NKM model (Track B, steps b and c)
+
+MATLAB Dynare 7.2 fixtures and timing baseline for OccBin estimation, with the piecewise Kalman
+filter (PKF) and the inversion filter (IVF). Dynare.jl has no OccBin support yet, so there is no
+Julia test here yet: these are the targets for it.
+
+## Source
+
+Dynare 7.2's own OccBin estimation test, `tests/occbin/filter/NKM.mod` at tag `7.2` of
+https://git.dynare.org/Dynare/dynare (Dynare Team, GPL-3+). The model implements Atkinson,
+Richter and Throckmorton (2019), "The zero lower bound and estimation accuracy", Journal of
+Monetary Economics: a New Keynesian model with a zero lower bound on the nominal rate (one
+OccBin constraint), 3 observables (`yg`, `inom`, `pi`), 120 observations and 9 estimated
+parameters.
+
+| File at tag 7.2 | sha256 |
+|---|---|
+| `tests/occbin/filter/NKM.mod` | `e616410bbf83157bb28788f6b988cf7f7f2c2a4344cd7e2d02a0b282259bd1f0` |
+| `tests/occbin/filter/NKM_common.inc` | `4667345d834bfdcf76b8992887a55950c79891bc27e7a605a5350310ae1f39fe` |
+| `tests/occbin/filter/dataobsfile.mat` (Git LFS) | `8931fe701007f384408f93ea5536561dce09396ac554ff5788113ac3689711a6` |
+| `tests/occbin/filter/NKM_mh_mode_saved.mat` (Git LFS) | `6eecd4845a3fa836dd52a551992eb0e6474e90c7b28da7718d91d4b5f12e6e8e` |
+
+Download them with `https://git.dynare.org/Dynare/dynare/-/raw/7.2/tests/occbin/filter/<file>`.
+The test on `master` at the end of 2025 was a different version (NaNs at the ZLB, rescaled
+shocks, `filter_use_relaxation`, `heteroskedastic_filter`) with a different `dataobsfile.mat`;
+don't use it.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `NKM_common.inc` | The 7.2 file, byte for byte: model, `occbin_constraints`, steady state, `shocks`, `varobs`, `estimated_params`. |
+| `nkm_pkf.mod`, `nkm_ivf.mod` | `@#include "NKM_common.inc"`, `occbin_setup` with one filter, and `estimation(datafile='nkm_data.csv', nobs=120, first_obs=1, mode_compute=0, mh_replic=0, plot_priors=0)`. |
+| `nkm_data.csv` | `yg`, `inom`, `pi` from `dataobsfile.mat` (`%.17g`, read back exactly). The file's `inom0` (the same series floored at the ZLB) isn't used by the 7.2 test. |
+| `nkm_mode_file_point.csv` | The parameter vector in `NKM_mh_mode_saved.mat`. |
+| `make_inputs.m` | Writes the two CSV files from the `.mat` files, and checks the clean models (below). Output: `make_inputs_check.txt`. |
+| `make_fixtures.m` | Writes `fixtures.csv`. |
+| `check_zlb.m` | Checks that the ZLB binds in these evaluations. Output: `check_zlb.txt`. |
+| `time_matlab.m` | Writes the timing baseline to `benchmark/occbin_nkm/` (results in `benchmark/RESULTS.md`). |
+| `run_matlab.sh` | Runs one of the scripts on copies in a temporary folder. |
+
+What the clean models leave out of the 7.2 `NKM.mod`: `options_.TeX=1`,
+`options_.occbin.smoother.debug=1`, the `mode_file`, the estimation options `smoother`,
+`smoother_redux`, `consider_all_endogenous`, `filter_step_ahead=[1:8]` and
+`smoothed_state_uncertainty`, the MCMC runs (`mh_replic=50`), and the forecasts, IRFs, plots,
+regime output and LaTeX output. `smoother_inversion_filter` is dropped from the IVF setup (it only
+affects the smoother).
+
+## The clean models compute the same likelihood (make_inputs_check.txt)
+
+For each filter, `make_inputs.m` runs the original 7.2 estimation command (`.mat` data, mode file,
+smoother options), the same command without the smoother options, and the clean model with CSV
+data. All three give bit-identical log likelihoods at the mode-file point (PKF
+1648.2707324915839, IVF 1645.2842269484954), and the first two the same Laplace approximation,
+1633.7183345211 (PKF) and 1630.7318289780 (IVF), which are also the values the full 7.2 test
+prints. The data the clean models load is identical to the `.mat` data.
+
+The mode-file point is not known to be the posterior mode: the file dates from 2021, before the
+data and filter setup of the 7.2 test, and its stored `fval` (1589.5) is not the current minus
+log posterior there (PKF: 1663.9). The Laplace values use the file's Hessian and are only a
+consistency check.
+
+## The ZLB binds (check_zlb.txt)
+
+- IVF: the constraint binds in 28 of the 120 periods (41 to 68) of `occbin.IVF_posterior`'s
+  regime history, at both points.
+- PKF: `options_.occbin.likelihood.status` is on, and the log likelihood with OccBin is 377.2
+  (prior mean) and 277.8 (mode-file point) higher than the plain linear Kalman filter's.
+
+## Fixtures (fixtures.csv)
+
+At the prior mean and at the mode-file point: each parameter, its log prior (`priordens`), the
+total log prior, and the log likelihood with each filter (`evaluate_likelihood`,
+matlab/estimation/evaluate_likelihood.m, which calls `dsge_likelihood` for the PKF and
+`occbin.IVF_posterior` for the IVF). Also the prior means. MATLAB's steady-state Kalman
+shortcut (`riccati_tol`), which moved fs2000's log likelihood by 1e-6, can't fire here: with
+OccBin, `dsge_likelihood` uses `missing_observations_kalman_filter`, which doesn't use
+`riccati_tol`. Planned tolerances for the Julia
+test, to be confirmed before it is written: log priors abs 1e-10; log likelihood abs 1e-6 for
+both filters, unless reading the MATLAB filters shows a tolerance or iteration limit that makes
+a tighter bound meaningless, in which case the reason will be written here first.
+
+## Also observed
+
+- Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
+  3 min 3 s of computing time, then MATLAB R2026a crashed with a segmentation violation after
+  Dynare's "Total computing time" line, in the plotting/LaTeX tail of the file (exit status 137).
+  Not investigated; the clean models exit normally.
+- The jll preprocessor (7.0) and the 7.2 one emit identical `occbin_constraints`, `occbin_setup`
+  (`{"likelihood.inversion_filter": false}` for the PKF, `true` for the IVF) and `estimation`
+  JSON for these models; the only difference is the 7.2-only `skewness` field in `shocks`.
+- `NKM_common.inc` line 90, `rkbar = 1/beta;`, comes out as a `native` statement, which
+  Dynare.jl evaluates as Julia code.
+
+## Regenerating
+
+```
+SOURCE_DIR=/path/to/the/7.2/mat/files test/parity/occbin_nkm/run_matlab.sh make_inputs
+test/parity/occbin_nkm/run_matlab.sh make_fixtures
+test/parity/occbin_nkm/run_matlab.sh check_zlb
+test/parity/occbin_nkm/run_matlab.sh time_matlab
+```
+
+All four need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.
