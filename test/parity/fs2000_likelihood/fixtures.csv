@@ -1,4 +1,4 @@
-# fs2000 likelihood parity fixtures. Written by make_fixtures.m; do not edit.
+# fs2000 parity fixtures. Written by make_fixtures.m; do not edit.
 # Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19
 point,quantity,name,value
 ,prior_mean,stderr e_a,0.035449000000000001

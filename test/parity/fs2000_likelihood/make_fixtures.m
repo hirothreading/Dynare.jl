@@ -1,18 +1,19 @@
-% Writes fixtures.csv for the fs2000 likelihood parity test (see README.md).
+% Writes the fixtures for the fs2000 parity tests (see README.md).
 % Run it through run_matlab.sh, which copies the inputs to a temporary folder and sets
-% FIXTURE_OUT. Uses MATLAB Dynare 7.2 routines only; no values are typed in here.
-%
+% MODEL (the .mod file name without extension) and FIXTURE_OUT. Uses MATLAB Dynare 7.2
+% routines only; no values are typed in here.
 
+model = getenv('MODEL');
 outfile = getenv('FIXTURE_OUT');
-assert(~isempty(outfile), 'FIXTURE_OUT is not set');
+assert(~isempty(model) && ~isempty(outfile), 'MODEL and FIXTURE_OUT must be set');
 
 %% 1. Calibrated values of the estimated parameters: the same model without the estimation
 %%    command, so that M_ still holds the calibration
-txt = fileread('fs2000.mod');
+txt = fileread([model '.mod']);
 txt2 = regexprep(txt, 'estimation\([^;]*\);', '');
 assert(~strcmp(txt, txt2), 'could not remove the estimation command');
-fid = fopen('fs2000_calib.mod', 'w'); fwrite(fid, txt2); fclose(fid);
-dynare fs2000_calib noclearall nograph
+fid = fopen([model '_calib.mod'], 'w'); fwrite(fid, txt2); fclose(fid);
+dynare([model '_calib'], 'noclearall', 'nograph')
 % estim_params_.nvx etc. are only set during estimation, so read the calibration directly,
 % in xparam1 order (shock standard deviations, then parameters), as get_all_parameters does.
 assert(isempty(estim_params_.var_endo) && isempty(estim_params_.corrx) && isempty(estim_params_.corrn));
@@ -20,12 +21,20 @@ ivx = estim_params_.var_exo(:, 1);
 x_calib = [sqrt(diag(M_.Sigma_e(ivx, ivx))); M_.params(estim_params_.param_vals(:, 1))];
 assert(~any(isnan(x_calib)), 'some estimated parameter is not calibrated');
 
-%% 2. Mode search with the 7.2 defaults (mode_compute=5, newrat). For this model the posterior
-%%    is unbounded at rho = 0 (beta prior with an asymptote at 0; see README.md), so this is
-%%    the point where newrat stopped, not a mode.
-dynare fs2000 noclearall nograph
+%% 2. Mode search with the 7.2 defaults (mode_compute=5, newrat). For fs2000.mod the posterior
+%%    is unbounded at rho = 0 (beta prior with an asymptote at 0; see README.md), so the end
+%%    point is not a mode and is labelled newrat_end. It is labelled mode only if the inverse
+%%    Hessian there gives finite, positive variances.
+dynare(model, 'noclearall', 'nograph')
 x_end = oo_.posterior.optimization.mode;
 log_posterior_end = oo_.posterior.optimization.log_density;
+end_variance = oo_.posterior.optimization.Variance;
+is_mode = ~isempty(end_variance) && all(isfinite(diag(end_variance))) && all(diag(end_variance) > 0);
+if is_mode
+    end_label = 'mode';
+else
+    end_label = 'newrat_end';
+end
 
 %% 3. Names of the estimated parameters, in xparam1 order
 assert(estim_params_.nvn == 0 && estim_params_.ncx == 0 && estim_params_.ncn == 0);
@@ -51,10 +60,10 @@ end
 %% 5. Evaluate at fixed parameter vectors
 options_full = options_;
 options_full.riccati_tol = -1;   % never switch to the steady-state filter
-points = {'prior_mean', bayestopt_.p1; 'calibration', x_calib; 'newrat_end', x_end};
+points = {'prior_mean', bayestopt_.p1; 'calibration', x_calib; end_label, x_end};
 
 fid = fopen(outfile, 'w');
-fprintf(fid, '# fs2000 likelihood parity fixtures. Written by make_fixtures.m; do not edit.\n');
+fprintf(fid, '# %s parity fixtures. Written by make_fixtures.m; do not edit.\n', model);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, ...
         char(datetime('now', 'Format', 'yyyy-MM-dd')));
 fprintf(fid, 'point,quantity,name,value\n');
@@ -82,6 +91,12 @@ for k = 1:size(points, 1)
         w(pt, 'steady_state', M_.endo_names{i}, ys(i));
     end
 end
-w('newrat_end', 'log_posterior_kernel', '', log_posterior_end);
+if is_mode
+    mode_std = sqrt(diag(end_variance));
+    for i = 1:numel(names)
+        w(end_label, 'mode_std', names{i}, mode_std(i));
+    end
+end
+w(end_label, 'log_posterior_kernel', '', log_posterior_end);
 fclose(fid);
 fprintf('wrote %s\n', outfile);
