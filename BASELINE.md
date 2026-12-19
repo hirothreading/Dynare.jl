@@ -22,8 +22,11 @@ drawn from the evidence given.
 ## Machine and versions
 
 - Apple M4 Mac mini (10 cores, 16 GB), macOS 27.3.
-- Julia 1.12.5 (`/opt/homebrew/bin/julia`, Homebrew). **No Julia 1.10 is installed**, so the
-  `julia = "1.10"` compat floor is not tested. Installing it would need your OK (CLAUDE.md §6).
+- Julia 1.12.5, the juliaup `release` channel. `/opt/homebrew/bin/julia` is the launcher from
+  Homebrew's `juliaup` formula (1.20.7). juliaup also has **Julia 1.10.11** (`julia +1.10`)
+  and 1.12.7 installed. *Correction:* the first version of this file said no Julia 1.10 was
+  installed, which was wrong (CLAUDE.md §6 also says "no juliaup, no Julia 1.10"). The
+  baseline test runs used 1.12.5 only; the 1.10 compat floor was not run for Dynare.jl.
 - Julia threads: 1 (default). BLAS threads: default. These were not timing runs.
 - Load average during the runs: 2.6 to 4.1. Other user processes were running, including a
   MATLAB MCP server process; no MATLAB computation was started for this baseline.
@@ -96,7 +99,7 @@ by line range and runs each unit in its own `@testset`, in the same order and in
 | `test_sparsegrids.jl` L5 `irbc` TrustRegion | 0 | 0 | 0 | Prints the same "Unrecognized statement native" error, which is swallowed: no `stoponerror`, so it can't fail. Underlying error not recovered |
 | `test_sparsegrids.jl` L6 `irbc_irr` NLsolver | 0 | 0 | 0 | Same wrapper message, swallowed. Uses `mcp = true` (a different path); underlying error not recovered |
 | `test_sparsegrids.jl` L7 `irbc_irr` PATHSolver | 0 | 0 | 0 | Same as L6 |
-| `runtests.jl` L14-31 `example1` + `irf` | 0 | 0 | **1** | Error B. The 4 `irf` tests never run |
+| `runtests.jl` L14-31 `example1` + `irf` | 0 | 0 | **1** | Error B. The 3 `irf` tests never run |
 | `runtests.jl` L32 `example2` | 0 | 0 | **1** | Error B |
 | `runtests.jl` L35 `example3ss` | 0 | 0 | 0 | ran |
 | `runtests.jl` L36 `example3ss_analytical` | 0 | 0 | 0 | ran |
@@ -172,6 +175,10 @@ so per CLAUDE.md §3 it needs your decision on how to host it.
 
 ### Error C: `cgg_ramsey` steady state
 
+*Later finding:* this error depends on run order. Run on its own in a fresh process,
+`cgg_ramsey` stops with Error B (the aarch64 `gees` error) instead. With the fixed LRE it runs
+both alone and in sequence (branch `fix/lre-aarch64-schur`).
+
 ```
 Dynare couldn't compute the steady state.
 Either there is no solution or the guess values
@@ -186,8 +193,8 @@ Error A, or a numerical difference on aarch64.
 
 ### Side effects of running the tests
 
-The runs write `*.jls` result files under `test/models/*/*/output/`. They are not covered by
-`.gitignore`, so they show as untracked. They were left in place and not committed.
+The runs write `*.jls` result files under `test/models/*/*/output/`, and `example3report` writes
+`test/report.tex`. None of these are covered by `.gitignore`, so they show as untracked. They were left in place and not committed.
 
 ## 3. Pardiso and PATHSolver
 
