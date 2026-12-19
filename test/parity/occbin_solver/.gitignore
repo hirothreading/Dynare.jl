@@ -3,3 +3,4 @@
 # preprocessor output when Dynare.jl runs the models here
 rbc_occbin/
 nkm_solver/
+rbc_occbin_swapped/

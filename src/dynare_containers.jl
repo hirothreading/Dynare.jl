@@ -789,6 +789,7 @@ mutable struct ModelResults
     smoother::AxisArrayTable
     solution_derivatives::Vector{Matrix{Float64}}
     sparsegrids::SparsegridsResults
+    occbin::OccbinResults
 end
 
 Base.show(io::IO, r::ModelResults) = show_field_value(r)
@@ -869,6 +870,7 @@ mutable struct Work
     perfect_foresight_setup::Dict{String,Any}
     estimated_parameters::EstimatedParameters
     limits::Dict{Symbol, NamedTuple{(:max,:min), Tuple{Float64, Float64}}}
+    occbin::OccbinSetup
     function Work(model, varobs)
         analytical_steadystate_variables = Int[]
         data = AxisArrayTable(AxisArrayTables.AxisArray(Matrix(undef, 0, 0)))
@@ -928,7 +930,8 @@ mutable struct Work
             shocks,
             perfect_foresight_setup,
             estimated_parameters,
-            limits
+            limits,
+            OccbinSetup()
         )
     end
 end

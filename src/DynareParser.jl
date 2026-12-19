@@ -160,7 +160,8 @@ function make_containers(
         Vector{Simulation}(undef, 0),
         AxisArrayTable(Matrix{Float64}(undef, 0, 0), [], Symbol[]),
         Vector{Matrix{Float64}}(undef, 0),
-        SparsegridsResults()
+        SparsegridsResults(),
+        OccbinResults()
     )
     results = Results([modelresults])
     return Context(symboltable, [model], modelfileinfo, results, Dict(), work, Dict())
@@ -310,6 +311,14 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_ramsey_model = true
         elseif statementname == "save_params_and_steady_state"
             save_params_and_steady_state(context, field)
+        elseif statementname == "occbin_constraints"
+            occbin_constraints!(context, field)
+        elseif statementname == "occbin_setup"
+            occbin_setup!(context, field)
+        elseif statementname == "occbin_solver"
+            occbin_solver!(context, field)
+        elseif statementname == "shocks" && get(field, "surprise", false)
+            surprise_shocks!(context, field)
         elseif statementname == "shocks"
             shocks!(context, field)
             modfileinfo.has_shocks = true

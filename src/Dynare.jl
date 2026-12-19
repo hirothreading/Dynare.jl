@@ -27,6 +27,7 @@ include("logging.jl")
 include("utils.jl")
 include("dynare_functions.jl")
 include("global/types.jl")
+include("occbin/types.jl")
 include("dynare_containers.jl")
 include("accessors.jl")
 export forecast, irf, simulation, smoother 
@@ -65,6 +66,9 @@ export perfect_foresight!, scenario!
 include("estimation/priorprediction.jl")
 export priorprediction
 include("simulations.jl")
+include("occbin/constraints.jl")
+include("occbin/solver.jl")
+include("occbin/occbin.jl")
 include("estimation/estimation.jl")
 export covariance, mode_compute!, output_MCMCChains, plot_MCMCChains, plot_priors 
 export plot_prior_posterior, prior!, rwmh_compute!, sms_compute!

@@ -73,6 +73,7 @@ function translate_estimation_options(options)
 end
 
 function estimation!(context, field::Dict{String, Any})
+    check_no_occbin(context, "estimation")
     opt = translate_estimation_options(field["options"])
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
@@ -377,6 +378,8 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
     Z::Matrix{D}
     kalman_ws::KalmanLikelihoodWs{D, I}
     function SSWs(context, observations, varobs)
+        # the likelihood workspace of estimation, mode_compute! and rwmh_compute!
+        check_no_occbin(context, "estimation")
         model = context.models[1]
         D = eltype(context.work.params)
         symboltable = context.symboltable

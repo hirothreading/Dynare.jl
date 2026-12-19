@@ -1,9 +1,9 @@
 #!/bin/bash
 # Regenerates fixtures_<MODEL>.csv with MATLAB Dynare 7.2, on copies in a temporary folder and in
 # batch mode with output redirected (CLAUDE.md §6). Override paths with DYNARE_REF / MATLAB.
-# Usage: run_matlab.sh rbc_occbin | nkm_solver
+# Usage: run_matlab.sh rbc_occbin | rbc_occbin_swapped | nkm_solver
 set -u
-MODEL=${1:?usage: run_matlab.sh rbc_occbin|nkm_solver}
+MODEL=${1:?usage: run_matlab.sh rbc_occbin|rbc_occbin_swapped|nkm_solver}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}

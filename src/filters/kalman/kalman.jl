@@ -22,6 +22,7 @@ struct CalibSmootherOptions
 end
 
 function calib_smoother!(context::Context, field::Dict{String,Any})
+    check_no_occbin(context, "calib_smoother")
     options = CalibSmootherOptions(field["options"])
     calibsmoother!(context=context, 
                     datafile = options.datafile,

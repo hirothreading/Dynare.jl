@@ -46,7 +46,7 @@ in `Project.toml` (see the end of this file).
 | `resid` | command | missing |  | |  |
 | `initval_file` | command | partial |  | |  |
 | `histval_file` | command | missing |  | |  |
-| `shocks` | block | partial |  | |  |
+| `shocks` | block | partial |  | | `shocks(surprise)` is stored for OccBin (`src/occbin/occbin.jl`); checked through `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one). |
 | `mshocks` | block | missing |  | |  |
 | `heteroskedastic_shocks` | block | missing |  | |  |
 | `dsample` | command | missing |  | |  |
@@ -68,9 +68,9 @@ in `Project.toml` (see the end of this file).
 | `database` | command | missing |  | |  |
 | `stoch_simul` | command | partial | A | | Track A. README: only order=1. Code calls KOrderPerturbations.jl and has order-2 display; IRFs only at order 1. |
 | `extended_path` | command | missing |  | |  |
-| `occbin_constraints` | block | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
-| `occbin_setup` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
-| `occbin_solver` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
+| `occbin_constraints` | block | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`) and `calib_smoother` raise an error (MATLAB switches to OccBin filters). |
+| `occbin_setup` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`; all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
+| `occbin_solver` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Same options as `occbin_setup`. Results in `context.results.model_results[1].occbin.simul`. Untested branch: with two constraints, the first binding alone in the last binding period (see the test's README). |
 | `occbin_graph` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `occbin_write_regimes` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `varobs` | command | preprocessor |  | | Used by estimation; check how it is read. |
@@ -239,6 +239,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `occbin_constraints`, `occbin_setup` (`likelihood_piecewise_kalman_filter` →
   `{"likelihood.inversion_filter": false}`, `likelihood_inversion_filter` → `true`) and
   `estimation` statements for `test/parity/occbin_nkm/nkm_*.mod`.
+
+- **`shocks(surprise, overwrite)`**: in MATLAB, `overwrite` replaces the earlier surprise
+  shocks; without it, blocks accumulate. Neither the jll nor the 7.2 preprocessor puts the
+  `overwrite` flag in the JSON for surprise shocks (checked 2026-12-19), so Dynare.jl always
+  accumulates and can't detect the option. Needs a preprocessor change.
 
 ## Known bugs found while porting (not yet fixed)
 

@@ -1,0 +1,640 @@
+# OccBin piecewise-linear solver. Ported from matlab/+occbin/ (Dynare 7.2): solve_one_constraint.m,
+# solve_two_constraints.m, mkdatap_anticipated_dyn.m, mkdatap_anticipated_2constraints_dyn.m,
+# get_deriv.m, get_pq.m, map_regime.m and mkdata.m. Original code by the Dynare Team (GPL-3+),
+# based on Guerrieri and Iacoviello's OccBin.
+#
+# The two solvers are kept as two functions, as in MATLAB, because they differ in small ways
+# (the periodic-solution threshold test, how violations are counted); only the regime-matrix
+# recursion is shared. MATLAB's persistent caches (the regime matrices, the dictionary of
+# solved regime sequences) are pure memoization and are not reproduced: the same matrices are
+# recomputed with the same operations.
+
+"""
+Matrices of the model linearized at the reference steady state, for each regime: in the
+notation of matlab/+occbin/get_deriv.m, `C` multiplies y(-1), `B` y(0), `A` y(+1), `J` the
+shocks, and `D` is the residual at the reference steady state (the constant of a binding
+regime). `regimes[k]` holds the matrices for the switch parameters in `switches[k]`
+(e.g. `[1, 0]`: first constraint binding, second relaxed).
+"""
+struct OccbinRegimeMatrices
+    C::Matrix{Float64}
+    B::Matrix{Float64}
+    A::Matrix{Float64}
+    J::Matrix{Float64}
+    D::Vector{Float64}
+end
+
+struct OccbinDM
+    n_vars::Int
+    n_exo::Int
+    base::OccbinRegimeMatrices
+    regimes::Dict{Vector{Int}, OccbinRegimeMatrices}  # binding pattern (one entry per constraint) => matrices
+    decrulea::Matrix{Float64}   # first-order decision rule of the reference regime (get_pq.m)
+    decruleb::Matrix{Float64}
+end
+
+"""
+    occbin_get_deriv(context, ws, params, ys)
+
+Ported from matlab/+occbin/get_deriv.m: the dynamic Jacobian at the steady state `ys` for the
+parameters `params`, split into lag, current, lead and shock blocks, and the residual.
+"""
+function occbin_get_deriv(context::Context, ws::DynamicWs, params::Vector{Float64}, ys::Vector{Float64})
+    model = context.models[1]
+    n = model.endogenous_nbr
+    y3 = repeat(ys, 3)
+    x = zeros(model.exogenous_nbr)
+    jacobian = Matrix(get_dynamic_jacobian!(ws, params, y3, x, ys, model, 2))
+    return OccbinRegimeMatrices(jacobian[:, 1:n], jacobian[:, n .+ (1:n)], jacobian[:, 2n .+ (1:n)],
+                                jacobian[:, 3n+1:end], copy(ws.residuals))
+end
+
+"""
+    OccbinDM(context, constraints)
+
+Regime matrices for every combination of binding constraints, and the decision rule of the
+reference regime, evaluated at the current parameters (all switch parameters as calibrated) and
+steady state. Assumes the first-order solution has been computed.
+"""
+function OccbinDM(context::Context, constraints::Vector{OccbinConstraint})
+    model = context.models[1]
+    results = context.results.model_results[1]
+    ys = copy(results.trends.endogenous_steady_state)
+    params = copy(context.work.params)
+    ws = DynamicWs(context, order = 1)
+    base = occbin_get_deriv(context, ws, params, ys)
+    nc = length(constraints)
+    regimes = Dict{Vector{Int}, OccbinRegimeMatrices}()
+    for pattern in Iterators.product(ntuple(_ -> 0:1, nc)...)
+        p = collect(pattern)
+        any(p .== 1) || continue
+        params_r = copy(params)
+        for c in 1:nc
+            p[c] == 1 && (params_r[constraints[c].switch_parameter] = 1.0)
+        end
+        regimes[p] = occbin_get_deriv(context, ws, params_r, ys)
+    end
+    A = zeros(model.endogenous_nbr, model.endogenous_nbr)
+    B = zeros(model.endogenous_nbr, model.exogenous_nbr)
+    make_A_B!(A, B, model, results)
+    return OccbinDM(model.endogenous_nbr, model.exogenous_nbr, base, regimes, A, B)
+end
+
+"""
+    occbin_map_regime(binding_indicator)
+
+Ported from matlab/+occbin/map_regime.m: the sequence of regimes and the period in which each
+starts, and an error code (1 if the binding regime is never left or binds at the end).
+"""
+function occbin_map_regime(binding_indicator::AbstractVector{Bool})
+    isempty(binding_indicator) && (binding_indicator = [false])
+    regime = [binding_indicator[1]]
+    regime_start = [1]
+    for i in 2:length(binding_indicator)
+        if binding_indicator[i] != regime[end]
+            push!(regime, binding_indicator[i])
+            push!(regime_start, i)
+        end
+    end
+    error_flag = 0
+    if regime[1] && length(regime_start) == 1
+        error_flag = 1
+    end
+    if regime[end]
+        error_flag = 1
+    end
+    return regime, regime_start, error_flag
+end
+
+"One period of the piecewise solution: y(t) = T y(t-1) + R e(t) + C."
+struct OccbinSS
+    T::Matrix{Float64}
+    R::Matrix{Float64}
+    C::Vector{Float64}
+end
+
+# temp = -(M1)\[M2 M3 M4], split into T, R, C as in the mkdatap_* files
+function occbin_ss_from(lhs::Matrix{Float64}, C::Matrix{Float64}, J::Matrix{Float64}, c::Vector{Float64})
+    temp = -(lhs \ [C J c])
+    n = size(C, 2)
+    nx = size(J, 2)
+    return OccbinSS(temp[:, 1:n], temp[:, n+1:n+nx], temp[:, n+nx+1])
+end
+
+"""
+    occbin_mkdatap(n_periods, DM, T_max, binding_indicator, exo_pos, shocks, init)
+
+Ported from matlab/+occbin/mkdatap_anticipated_dyn.m (one constraint: `binding_indicator` has
+one column) and mkdatap_anticipated_2constraints_dyn.m (two constraints): the path for
+`n_periods + 1` periods under the anticipated regime sequence, starting from `init`, with the
+shocks `shocks` (for the variables `exo_pos`) in the first period. Returns the path (periods ×
+variables), the first period's T, R and C, and the per-period solutions for periods 1:T_max.
+"""
+function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indicator::AbstractMatrix{Bool},
+                        exo_pos::Vector{Int}, shocks::AbstractVector{Float64}, init::AbstractVector{Float64})
+    n_vars = DM.n_vars
+    nc = size(binding_indicator, 2)
+    T = DM.decrulea
+    CONST = zeros(n_vars)
+    R = DM.decruleb
+    ss = OccbinSS[]
+    if T_max > 0
+        ss = Vector{OccbinSS}(undef, T_max)
+        # last binding period: the regime that holds at T_max, followed by the reference regime
+        pattern = occbin_terminal_pattern(binding_indicator[T_max, :], nc)
+        M = DM.regimes[pattern]
+        ss[T_max] = occbin_ss_from(M.A * DM.decrulea + M.B, M.C, M.J, M.D)
+        for i in T_max-1:-1:1
+            p = Int.(binding_indicator[i, :])
+            next = ss[i+1]
+            if any(p .== 1)
+                M = DM.regimes[p]
+                ss[i] = occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C + M.D)
+            else
+                M = DM.base
+                ss[i] = occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C)
+            end
+        end
+    end
+    # MATLAB allocates n_periods + 1 columns, but the loop below writes column n_periods + 2 and
+    # MATLAB grows the matrix: the path has n_periods + 1 periods, one per binding indicator entry
+    history = zeros(n_vars, n_periods + 2)
+    history[:, 1] = init
+    errvec = zeros(DM.n_exo)
+    errvec[exo_pos] = shocks
+    # first period: the shock arrives
+    if 1 <= T_max
+        E = ss[1].R
+        history[:, 2] = ss[1].T * history[:, 1] + ss[1].C + E * errvec
+        T = ss[1].T
+        CONST = ss[1].C
+        R = E
+    else
+        history[:, 2] = DM.decrulea * history[:, 1] + DM.decruleb * errvec
+    end
+    for irfpos in 2:n_periods+1
+        if irfpos <= T_max
+            history[:, irfpos+1] = ss[irfpos].T * history[:, irfpos] + ss[irfpos].C
+        else
+            history[:, irfpos+1] = DM.decrulea * history[:, irfpos]
+        end
+    end
+    return copy(transpose(history[:, 2:end])), T, R, CONST, ss
+end
+
+# The regime at T_max, as MATLAB chooses it: with one constraint it binds; with two constraints
+# mkdatap_anticipated_2constraints_dyn.m takes (1,0), (1,1), and otherwise (0,1).
+function occbin_terminal_pattern(row::AbstractVector{Bool}, nc::Int)
+    if nc == 1
+        return [1]
+    elseif row[1] && !row[2]
+        return [1, 0]
+    elseif row[1] && row[2]
+        return [1, 1]
+    else
+        return [0, 1]
+    end
+end
+
+"""
+    occbin_mkdata(n_periods, decrulea, decruleb, exo_pos, shocks, init)
+
+Ported from matlab/+occbin/mkdata.m: the linear (reference regime) simulation.
+"""
+function occbin_mkdata(n_periods::Int, decrulea::Matrix{Float64}, decruleb::Matrix{Float64},
+                       exo_pos::Vector{Int}, shocks::Matrix{Float64}, init::Vector{Float64})
+    n = size(decrulea, 1)
+    history = zeros(n, n_periods + 1)
+    history[:, 1] = init
+    err_vec = zeros(size(decruleb, 2))
+    for i in 2:n_periods+1
+        if i <= size(shocks, 1) + 1
+            err_vec[exo_pos] = shocks[i-1, :]
+            history[:, i] = decrulea * history[:, i-1] + decruleb * err_vec
+        else
+            history[:, i] = decrulea * history[:, i-1]
+        end
+    end
+    return copy(transpose(history[:, 2:end]))
+end
+
+occbin_failed(error_flag) = OccbinSolution(zeros(0, 0), zeros(0, 0), OccbinRegime[], zeros(0, 0, 0),
+                                           zeros(0, 0, 0), zeros(0, 0), error_flag)
+
+"""
+    occbin_solve_one_constraint(DM, difference, params, ys, opts)
+
+Ported from matlab/+occbin/solve_one_constraint.m (Dynare 7.2). Returns an `OccbinSolution`;
+`error_flag` is 0, or MATLAB's code (310: loops between two regimes, 311: no convergence within
+`maxit`, 312: the regime binds at the end of the horizon, 313: infinite loop of guesses).
+"""
+function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Float64},
+                                     ys::Vector{Float64}, opts)
+    shocks_sequence = opts.SHOCKS
+    n_periods = opts.periods
+    curb_retrench = opts.curb_retrench
+    max_iter = opts.maxit
+    endo_init = copy(opts.endo_init)
+    binding_indicator = Vector{Bool}(vec(opts.init_binding_indicator))
+    periodic_solution = opts.periodic_solution
+    exo_pos = opts.exo_pos
+    n_shocks_periods = size(shocks_sequence, 1)
+    n_periods = max(n_periods, n_shocks_periods)
+    nperiods_0 = max(opts.check_ahead_periods, n_periods - n_shocks_periods)
+    max_check = opts.max_check_ahead_periods
+    error_flag = 0
+    init_orig = copy(endo_init)
+    zdatapiecewise = zeros(n_periods, DM.n_vars)
+    if length(binding_indicator) < nperiods_0 + 1
+        append!(binding_indicator, falses(nperiods_0 + 1 - length(binding_indicator)))
+    end
+    SS_T = fill(NaN, DM.n_vars, DM.n_vars, n_shocks_periods)
+    SS_R = fill(NaN, DM.n_vars, DM.n_exo, n_shocks_periods)
+    SS_C = fill(NaN, DM.n_vars, n_shocks_periods)
+    regime_history = Vector{OccbinRegime}(undef, n_shocks_periods)
+    zdatalinear = zeros(0, DM.n_vars)
+    SS = OccbinSS[]
+    for shock_period in 1:n_shocks_periods
+        regime_change_this_iteration = true
+        iter = 0
+        nperiods_endogenously_increased = false
+        is_periodic = false
+        is_periodic_loop = false
+        binding_indicator_history = Vector{Vector{Bool}}()
+        max_err = fill(NaN, max_iter)
+        regime_violates_constraint_in_expectation = falses(max_iter)
+        number_of_periods_with_violations = zeros(max_iter)
+        merr = NaN
+        error_code_period = 0
+        while regime_change_this_iteration && iter < max_iter && !is_periodic && !is_periodic_loop
+            iter += 1
+            if binding_indicator[end] && nperiods_0 < max_check
+                push!(binding_indicator, false)
+                nperiods_0 += 1
+                nperiods_endogenously_increased = true
+                opts.debug && println("nperiods has been endogenously increased up to $nperiods_0.")
+            elseif nperiods_0 >= max_check
+                binding_indicator = binding_indicator[1:Int(max_check)+1]
+                binding_indicator[end] = false
+            end
+            if length(binding_indicator) < nperiods_0 + 1
+                append!(binding_indicator, falses(nperiods_0 + 1 - length(binding_indicator)))
+            end
+            push!(binding_indicator_history, copy(binding_indicator))
+            regime, regime_start, error_code_period = occbin_map_regime(binding_indicator)
+            regime_history[shock_period] = OccbinRegime([regime], [regime_start])
+            if shock_period == 1 || any(shocks_sequence[shock_period, :] .!= 0)
+                zdatalinear, T, R, C, SS = occbin_mkdatap(nperiods_0, DM, regime_start[end] - 1,
+                                                          reshape(binding_indicator, :, 1), exo_pos,
+                                                          shocks_sequence[shock_period, :], endo_init)
+                SS_T[:, :, shock_period] = T
+                SS_R[:, :, shock_period] = R
+                SS_C[:, shock_period] = C
+                binding_m, relax_m, err_b, err_r = difference(zdatalinear .+ transpose(ys), params, ys)
+                binding = binding_m[:, 1]
+                relax = relax_m[:, 1]
+                if !isinf(max_check) && max_check < length(binding_indicator)
+                    end_periods = Int(max_check)
+                    last_indicator = falses(length(binding_indicator) - end_periods)
+                else
+                    end_periods = length(binding_indicator)
+                    last_indicator = falses(0)
+                end
+                b = binding[1:end_periods]
+                r = relax[1:end_periods]
+                bi = binding_indicator[1:end_periods]
+                if any(b .& .!bi) || any(r .& bi)
+                    err_viol = err_b[1:end_periods, 1][b .& .!bi]
+                    err_relax = err_r[1:end_periods, 1][r .& bi]
+                    max_err[iter] = maximum(abs.(vcat(err_viol, err_relax)))
+                    regime_change_this_iteration = true
+                    regime_violates_constraint_in_expectation[iter] = any(b .& .!bi)
+                else
+                    regime_change_this_iteration = false
+                    max_err[iter] = 0
+                end
+                binding_constraint_new = vcat(b, last_indicator)
+                relaxed_constraint_new = vcat(r, .!last_indicator)
+                number_of_periods_with_violations[iter] =
+                    sum(binding_indicator .- ((binding_indicator .| binding_constraint_new) .&
+                                              .!(binding_indicator .& relaxed_constraint_new)))
+                if curb_retrench
+                    retrench = falses(length(binding_indicator))
+                    max_relax_constraint = findlast(r .& bi)
+                    if max_relax_constraint !== nothing &&
+                       findlast(r) >= something(findlast(bi), 0)
+                        retrench[max_relax_constraint] = true
+                    end
+                    binding_indicator = (binding_indicator .| binding_constraint_new) .& .!retrench
+                else
+                    binding_indicator = (binding_indicator .| binding_constraint_new) .&
+                                        .!(binding_indicator .& relaxed_constraint_new)
+                end
+                binding_indicator = Vector{Bool}(binding_indicator)
+                if iter > 1 && regime_change_this_iteration && !nperiods_endogenously_increased
+                    is_periodic_loop_all = [binding_indicator_history[k] == binding_indicator for k in 1:iter-1]
+                    is_periodic_loop = any(is_periodic_loop_all)
+                    is_periodic_all = falses(iter - 1)
+                    kiter = iter - 1
+                    is_periodic_all[kiter] = binding_indicator_history[kiter] == binding_indicator &&
+                        sum(binding_indicator_history[iter] .- binding_indicator) <= opts.periodic_solution_threshold
+                    is_periodic = any(is_periodic_all)
+                    is_periodic_strict = is_periodic
+                    if is_periodic_loop && !is_periodic
+                        if !opts.periodic_solution_strict &&
+                           any(number_of_periods_with_violations[1:iter][.!regime_violates_constraint_in_expectation[1:iter]] .<=
+                               opts.periodic_solution_threshold)
+                            is_periodic = true
+                            is_periodic_all = falses(length(is_periodic_loop_all))
+                            is_periodic_all[1] = true
+                        end
+                    end
+                    if is_periodic && periodic_solution
+                        inx = collect(findfirst(is_periodic_all):iter)
+                        inx1 = inx[.!regime_violates_constraint_in_expectation[inx]]
+                        isempty(inx1) || (inx = inx1)
+                        if is_periodic_strict || isempty(inx1)
+                            merr, imerr = findmin(max_err[inx])
+                        else
+                            merr, imerr = findmin(number_of_periods_with_violations[inx])
+                        end
+                        inx = inx[imerr]
+                        binding_indicator = copy(binding_indicator_history[inx])
+                        if inx < iter
+                            regime, regime_start, error_code_period = occbin_map_regime(binding_indicator)
+                            regime_history[shock_period] = OccbinRegime([regime], [regime_start])
+                            zdatalinear, T, R, C, SS = occbin_mkdatap(nperiods_0, DM, regime_start[end] - 1,
+                                                                      reshape(binding_indicator, :, 1), exo_pos,
+                                                                      shocks_sequence[shock_period, :], endo_init)
+                            SS_T[:, :, shock_period] = T
+                            SS_R[:, :, shock_period] = R
+                            SS_C[:, shock_period] = C
+                        end
+                    end
+                end
+            else
+                regime_change_this_iteration = false
+                zdatalinear[1:end-1, :] = zdatalinear[2:end, :]
+                zdatalinear[end, :] = DM.decrulea * zdatalinear[end-1, :]
+                SS = length(SS) > 1 ? SS[2:end] : OccbinSS[]
+                if isempty(SS)
+                    SS_T[:, :, shock_period] = DM.decrulea
+                    SS_R[:, :, shock_period] = DM.decruleb
+                    SS_C[:, shock_period] .= 0
+                else
+                    SS_T[:, :, shock_period] = SS[1].T
+                    SS_R[:, :, shock_period] = SS[1].R
+                    SS_C[:, shock_period] = SS[1].C
+                end
+                push!(binding_indicator_history, copy(binding_indicator))
+            end
+        end
+        if regime_change_this_iteration
+            if max_iter > opts.algo_truncation
+                opts.debug && println("occbin solver:: period $shock_period::")
+                if is_periodic
+                    opts.debug && println("OccBin solver loops between two regimes.")
+                    if !periodic_solution
+                        return occbin_failed(310)
+                    end
+                else
+                    opts.debug && println(is_periodic_loop ? "Did not converge -- infinite loop of guess regimes." :
+                                          "Did not converge -- increase maxit.")
+                    return occbin_failed(is_periodic_loop ? 313 : 311)
+                end
+            else
+                binding_indicator = copy(binding_indicator_history[end])
+            end
+        end
+        if error_code_period != 0
+            opts.debug && println("Increase nperiods.")
+            return occbin_failed(312)
+        end
+        endo_init = zdatalinear[1, :]
+        zdatapiecewise[shock_period, :] = endo_init
+        binding_indicator = vcat(binding_indicator[2:end], false)
+    end
+    zdatapiecewise[n_shocks_periods+1:end, :] = zdatalinear[2:n_periods-n_shocks_periods+1, :]
+    linear = opts.piecewise_only ? zeros(0, 0) :
+        occbin_mkdata(max(n_periods, n_shocks_periods), DM.decrulea, DM.decruleb, exo_pos,
+                      shocks_sequence, init_orig)
+    return OccbinSolution(zdatapiecewise, linear, regime_history, SS_T, SS_R, SS_C, error_flag)
+end
+
+"""
+    occbin_solve_two_constraints(DM, difference, params, ys, opts)
+
+Ported from matlab/+occbin/solve_two_constraints.m (Dynare 7.2). Same output and error codes as
+[`occbin_solve_one_constraint`](@ref).
+"""
+function occbin_solve_two_constraints(DM::OccbinDM, difference, params::Vector{Float64},
+                                      ys::Vector{Float64}, opts)
+    shocks_sequence = opts.SHOCKS
+    n_periods = opts.periods
+    curb_retrench = opts.curb_retrench
+    max_iter = opts.maxit
+    endo_init = copy(opts.endo_init)
+    periodic_solution = opts.periodic_solution
+    exo_pos = opts.exo_pos
+    n_shocks_periods = size(shocks_sequence, 1)
+    n_periods = max(n_periods, n_shocks_periods)
+    nperiods_0 = max(opts.check_ahead_periods, n_periods - n_shocks_periods)
+    max_check = opts.max_check_ahead_periods
+    error_flag = 0
+    init_orig = copy(endo_init)
+    zdatapiecewise = zeros(n_periods, DM.n_vars)
+    binding_indicator = Matrix{Bool}(reshape(opts.init_binding_indicator, :, 2))
+    if size(binding_indicator, 1) < nperiods_0 + 1
+        binding_indicator = vcat(binding_indicator, falses(nperiods_0 + 1 - size(binding_indicator, 1), 2))
+    end
+    SS_T = fill(NaN, DM.n_vars, DM.n_vars, n_shocks_periods)
+    SS_R = fill(NaN, DM.n_vars, DM.n_exo, n_shocks_periods)
+    SS_C = fill(NaN, DM.n_vars, n_shocks_periods)
+    regime_history = Vector{OccbinRegime}(undef, n_shocks_periods)
+    zdatalinear = zeros(0, DM.n_vars)
+    SS = OccbinSS[]
+    shock_period = 0
+    for sp in 1:n_shocks_periods
+        shock_period = sp
+        regime_change_this_iteration = true
+        nperiods_endogenously_increased = false
+        iter = 0
+        is_periodic = false
+        is_periodic_loop = false
+        binding_indicator_history = Vector{Matrix{Bool}}()
+        max_err = fill(NaN, max_iter)
+        regime_violates_constraint_in_expectation = falses(max_iter)
+        number_of_periods_with_violations = Float64[]
+        error_code_period = [0, 0]
+        min_err = NaN
+        while regime_change_this_iteration && iter < max_iter && !is_periodic && !is_periodic_loop
+            iter += 1
+            if any(binding_indicator[end, :]) && nperiods_0 < max_check
+                binding_indicator = vcat(binding_indicator, falses(1, 2))
+                nperiods_0 += 1
+                nperiods_endogenously_increased = true
+                opts.debug && println("nperiods has been endogenously increased up to $nperiods_0.")
+            elseif nperiods_0 >= max_check
+                binding_indicator = binding_indicator[1:Int(max_check)+1, :]
+                binding_indicator[end, :] .= false
+            end
+            if size(binding_indicator, 1) < nperiods_0 + 1
+                binding_indicator = vcat(binding_indicator, falses(nperiods_0 + 1 - size(binding_indicator, 1), 2))
+            end
+            push!(binding_indicator_history, copy(binding_indicator))
+            regime_1, regime_start_1, error_code_period[1] = occbin_map_regime(binding_indicator[:, 1])
+            regime_2, regime_start_2, error_code_period[2] = occbin_map_regime(binding_indicator[:, 2])
+            regime_history[shock_period] = OccbinRegime([regime_1, regime_2], [regime_start_1, regime_start_2])
+            if shock_period == 1 || any(shocks_sequence[shock_period, :] .!= 0)
+                Tmax = max(regime_start_1[end], regime_start_2[end]) - 1
+                zdatalinear, T, R, C, SS = occbin_mkdatap(nperiods_0, DM, Tmax, binding_indicator, exo_pos,
+                                                          shocks_sequence[shock_period, :], endo_init)
+                SS_T[:, :, shock_period] = T
+                SS_R[:, :, shock_period] = R
+                SS_C[:, shock_period] = C
+                binding, relax, err_b, err_r = difference(zdatalinear .+ transpose(ys), params, ys)
+                nbi = size(binding_indicator, 1)
+                if !isinf(max_check) && max_check < nbi
+                    end_periods = Int(max_check)
+                    last_indicator = falses(nbi - end_periods)
+                else
+                    end_periods = nbi
+                    last_indicator = falses(0)
+                end
+                ep = 1:end_periods
+                binding_constraint_new = vcat(binding[ep, 1], binding[ep, 2])
+                relaxed_constraint_new = vcat(relax[ep, 1], relax[ep, 2])
+                my_binding_indicator = vec(binding_indicator[ep, :])
+                err_binding_constraint_new = vcat(err_b[ep, 1], err_b[ep, 2])
+                err_relaxed_constraint_new = vcat(err_r[ep, 1], err_r[ep, 2])
+                if any(binding_constraint_new .& .!my_binding_indicator) ||
+                   any(relaxed_constraint_new .& my_binding_indicator)
+                    err_violation = err_binding_constraint_new[binding_constraint_new .& .!my_binding_indicator]
+                    err_relax = err_relaxed_constraint_new[relaxed_constraint_new .& my_binding_indicator]
+                    max_err[iter] = maximum(abs.(vcat(err_violation, err_relax)))
+                    regime_change_this_iteration = true
+                    regime_violates_constraint_in_expectation[iter] = any(binding_constraint_new .& .!my_binding_indicator)
+                else
+                    regime_change_this_iteration = false
+                    max_err[iter] = 0
+                end
+                binding_constraint_new = vcat(binding[ep, 1], last_indicator, binding[ep, 2], last_indicator)
+                relaxed_constraint_new = vcat(relax[ep, 1], .!last_indicator, relax[ep, 2], .!last_indicator)
+                # MATLAB: sum(bi - (bi | b) & ~(bi & r)), where - binds tighter than &
+                tmp_nper = zeros(2)
+                for c in 1:2
+                    bic = binding_indicator[:, c]
+                    bc = vcat(binding[ep, c], last_indicator)
+                    rc = vcat(relax[ep, c], .!last_indicator)
+                    tmp_nper[c] = sum(((bic .- (bic .| bc)) .!= 0) .& .!(bic .& rc))
+                end
+                push!(number_of_periods_with_violations, maximum(tmp_nper))
+                bi_vec = vec(binding_indicator)
+                if curb_retrench
+                    retrench = falses(length(bi_vec))
+                    max_relax_constraint_1 = findlast(relax[ep, 1] .& binding_indicator[ep, 1])
+                    if max_relax_constraint_1 !== nothing &&
+                       findlast(relax[ep, 1]) >= something(findlast(binding_indicator[ep, 1]), 0)
+                        retrench[max_relax_constraint_1] = true
+                    end
+                    max_relax_constraint_2 = findlast(relax[ep, 2] .& binding_indicator[ep, 2])
+                    if max_relax_constraint_2 !== nothing &&
+                       findlast(relax[ep, 2]) >= something(findlast(binding_indicator[ep, 2]), 0)
+                        retrench[max_relax_constraint_2 + nperiods_0 + 1] = true
+                    end
+                    bi_vec = (bi_vec .| binding_constraint_new) .& .!retrench
+                else
+                    bi_vec = (bi_vec .| binding_constraint_new) .& .!(bi_vec .& relaxed_constraint_new)
+                end
+                binding_indicator = Matrix{Bool}(reshape(bi_vec, nperiods_0 + 1, 2))
+                if iter > 1 && regime_change_this_iteration && !nperiods_endogenously_increased
+                    is_periodic_loop_all = [binding_indicator_history[k] == binding_indicator for k in 1:iter-1]
+                    is_periodic_loop = any(is_periodic_loop_all)
+                    is_periodic_all = falses(iter - 1)
+                    kiter = iter - 1
+                    h = binding_indicator_history[iter]
+                    is_periodic_all[kiter] = binding_indicator_history[kiter] == binding_indicator &&
+                        sum(h[:, 1] .- binding_indicator[:, 1]) <= opts.periodic_solution_threshold &&
+                        sum(h[:, 2] .- binding_indicator[:, 2]) <= opts.periodic_solution_threshold
+                    is_periodic = any(is_periodic_all)
+                    is_periodic_strict = is_periodic
+                    if is_periodic_loop && !is_periodic
+                        if !opts.periodic_solution_strict &&
+                           any(number_of_periods_with_violations[.!regime_violates_constraint_in_expectation[1:iter]] .<
+                               opts.periodic_solution_threshold)
+                            is_periodic = true
+                            is_periodic_all = falses(length(is_periodic_loop_all))
+                            is_periodic_all[1] = true
+                        end
+                    end
+                    if is_periodic && periodic_solution
+                        inx = collect(findfirst(is_periodic_all):iter)
+                        inx1 = inx[.!regime_violates_constraint_in_expectation[inx]]
+                        isempty(inx1) || (inx = inx1)
+                        if is_periodic_strict || isempty(inx1)
+                            min_err, index_min_err = findmin(max_err[inx])
+                        else
+                            min_err, index_min_err = findmin(number_of_periods_with_violations[inx])
+                        end
+                        inx = inx[index_min_err]
+                        binding_indicator = copy(binding_indicator_history[inx])
+                        if inx < iter
+                            regime_1, regime_start_1, error_code_period[1] = occbin_map_regime(binding_indicator[:, 1])
+                            regime_2, regime_start_2, error_code_period[2] = occbin_map_regime(binding_indicator[:, 2])
+                            regime_history[shock_period] = OccbinRegime([regime_1, regime_2], [regime_start_1, regime_start_2])
+                            Tmax = max(regime_start_1[end], regime_start_2[end]) - 1
+                            zdatalinear, T, R, C, SS = occbin_mkdatap(nperiods_0, DM, Tmax, binding_indicator, exo_pos,
+                                                                      shocks_sequence[shock_period, :], endo_init)
+                            SS_T[:, :, shock_period] = T
+                            SS_R[:, :, shock_period] = R
+                            SS_C[:, shock_period] = C
+                        end
+                    end
+                end
+            else
+                regime_change_this_iteration = false
+                zdatalinear[1:end-1, :] = zdatalinear[2:end, :]
+                zdatalinear[end, :] = DM.decrulea * zdatalinear[end-1, :]
+                SS = length(SS) > 1 ? SS[2:end] : OccbinSS[]
+                if isempty(SS)
+                    SS_T[:, :, shock_period] = DM.decrulea
+                    SS_R[:, :, shock_period] = DM.decruleb
+                    SS_C[:, shock_period] .= 0
+                else
+                    SS_T[:, :, shock_period] = SS[1].T
+                    SS_R[:, :, shock_period] = SS[1].R
+                    SS_C[:, shock_period] = SS[1].C
+                end
+                push!(binding_indicator_history, copy(binding_indicator))
+            end
+        end
+        if regime_change_this_iteration
+            if max_iter > opts.algo_truncation
+                opts.debug && println("occbin solver: period $shock_period:")
+                if is_periodic
+                    opts.debug && println("OccBin solver loops between two regimes.")
+                    if !periodic_solution
+                        return occbin_failed(310)
+                    end
+                else
+                    opts.debug && println(is_periodic_loop ? "Did not converge -- infinite loop of guess regimes." :
+                                          "Did not converge -- increase maxit.")
+                    return occbin_failed(is_periodic_loop ? 313 : 311)
+                end
+            else
+                binding_indicator = copy(binding_indicator_history[end])
+            end
+        end
+        if any(error_code_period .!= 0)
+            opts.debug && println("Increase nperiods.")
+            return occbin_failed(312)
+        end
+        endo_init = zdatalinear[1, :]
+        zdatapiecewise[shock_period, :] = endo_init
+        binding_indicator = vcat(binding_indicator[2:end, :], falses(1, 2))
+    end
+    zdatapiecewise[shock_period+1:end, :] = zdatalinear[2:n_periods-shock_period+1, :]
+    linear = opts.piecewise_only ? zeros(0, 0) :
+        occbin_mkdata(n_periods, DM.decrulea, DM.decruleb, exo_pos, shocks_sequence, init_orig)
+    return OccbinSolution(zdatapiecewise, linear, regime_history, SS_T, SS_R, SS_C, error_flag)
+end
