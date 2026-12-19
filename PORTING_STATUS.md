@@ -79,7 +79,7 @@ in `Project.toml` (see the end of this file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode with `transformed_parameters = false` on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). Posterior mode not yet comparable (see Known discrepancies). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). MCMC is broken (Known bugs). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -205,13 +205,24 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     Dynare.jl as a dependency, still gets registered LRE 0.5.7, which fails on aarch64.
     To change the fork: push a new commit to the branch, then update `rev`.
 
-- **Posterior mode is defined differently.** `posterior_mode!` (with the default
-  `transformed_parameters = true`) maximizes `TransformedLogDensity`, which adds the log-Jacobian
-  of the parameter transformation, so it finds the mode of a different function than MATLAB's
-  `mode_compute` (which maximizes the posterior kernel in the original parameters). The two
-  generally differ for any prior. Found with `test/parity/fs2000_likelihood`; not fixed. On
-  fs2000_rho005, `transformed_parameters = false` matches MATLAB's mode (within 0.0054 posterior
-  sd); the default is up to 0.65 sd away and is `@test_broken`.
+- **Posterior mode: default changed to match MATLAB.** `posterior_mode!`, `mode_compute!` and
+  the `estimation` command used to maximize `TransformedLogDensity` (`transformed_parameters =
+  true`), which adds the log-Jacobian of the parameter transformation: the mode of a different
+  function than MATLAB's `mode_compute`, which maximizes the posterior kernel in the original
+  parameters. The default is now `transformed_parameters = false` (branch
+  `fix/posterior-mode-default`); on fs2000_rho005 the `estimation` command's mode is within
+  0.0054 posterior sd of MATLAB's (the old default was up to 0.65 sd away).
+  `transformed_parameters = true` is still available and still maximizes the Jacobian-adjusted
+  density; `rwmh_compute!` and the MCMC keep sampling in transformed coordinates, where the
+  Jacobian belongs. Remaining differences on the default path:
+  - The optimizer is unconstrained BFGS in the original parameters. In MATLAB,
+    `dsge_likelihood.m` returns a penalty outside the prior bounds
+    (`check_bounds_and_definiteness_estimation`); Dynare.jl relies on the log prior being -Inf
+    there.
+  - If the Hessian at the end point isn't positive definite, Dynare.jl stops with an error
+    ("Hessian isn't positive definite"); MATLAB warns and reports NaN standard deviations.
+  - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
+    1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
 - **Inverse gamma type 1 prior with `std = inf`: fixed.** `inverse_gamma_1_specification` used
   θ = μ²/√π instead of μ²/π (`matlab/distributions/inverse_gamma_specification.m`), so prior means
   and log densities were wrong. Fixed on branch `parity/fs2000-likelihood`, checked by
@@ -226,6 +237,18 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
 
 ## Known bugs found while porting (not yet fixed)
 
+- **MCMC is broken with the resolved TransformVariables (0.8.30)**, a blocker for Track B.
+  `inverse_transform_variance` and its neighbours (`src/estimation/estimation.jl`, 6 uses of
+  `T.transformations`) fail with `FieldError: type TransformVariables.TransformTuple has no
+  field transformations` (available: `inner`, `dimension`). This hits the `estimation` command
+  with `mh_replic > 0` and `rwmh_compute!` with its defaults (transformed parameters, no
+  `transformed_covariance`). Observed with a 5000-draw run of fs2000_rho005 under both the old
+  and the new posterior-mode default; `main` has the same 6 uses.
+- The repo's other estimation models can't check the posterior-mode default: `test/models/
+  estimation`, `herbst_schorfheide/nk_est*` and `example5_est_c` have no data files in the repo,
+  and all six `ls2003*.mod` (which have theirs) use the `prior` statement, which
+  `src/DynareParser.jl` rejects ("Unrecognized statement prior", line 328; there is no handler on
+  `main` either). `ls2003.mod` was run and fails at parse time.
 - `test_sparsegrids.jl`: `sparsegridapproximation` fails inside NonlinearSolve with "No
   matching function wrapper was found!". `src/DynareParser.jl:285-290` reports it as
   "Unrecognized statement native", which hides the real error. See BASELINE.md, Error A.

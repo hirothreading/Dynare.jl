@@ -84,16 +84,17 @@ Finding: Dynare.jl's inverse gamma type 1 prior with `std = inf` was wrong
 means of the shock standard deviations were 0.0472 and 0.0118 instead of 0.035449 and 0.008862.
 Fixed in the same branch; without the fix, 11 of the 86 checks fail.
 
-fs2000_rho005: 96 checks pass and 1 is `@test_broken`.
+fs2000_rho005: 97 of 97 checks pass.
 - Fixed parameters (86 checks), as for fs2000.
-- Posterior mode with `posterior_mode!(...; transformed_parameters = false)` (BFGS on the
-  posterior kernel in the original parameters, from the prior mean): every parameter within
-  0.0054 posterior sd of MATLAB's newrat mode; log posterior 1216.014763 against MATLAB's
-  1216.014768. Not tested but recorded: Dynare.jl's Hessian-based standard deviations are within
-  0.6% of MATLAB's, except `bet` (3.9%).
-- Posterior mode with the default `transformed_parameters = true` (what the `estimation` command
-  runs): `@test_broken`. It maximizes a different function (next section); the largest gap is
-  0.65 posterior sd (`del`) and its log posterior is 0.21 lower.
+- The posterior mode computed by the `estimation` command (BFGS on the posterior kernel in the
+  original parameters, from the prior mean): every parameter within 0.0054 posterior sd of
+  MATLAB's newrat mode (largest: `bet`); log posterior 1216.014763 against MATLAB's 1216.014768.
+  Not tested but recorded: Dynare.jl's Hessian-based standard deviations are within 0.6% of
+  MATLAB's, except `bet` (3.9%).
+- Until branch `fix/posterior-mode-default`, the command maximized the Jacobian-adjusted density
+  of the transformed parameters (`transformed_parameters = true`, still available): a different
+  function, whose mode is up to 0.65 posterior sd away (`del`) with a log posterior 0.21 lower.
+  With that default back, the mode checks fail for all 9 parameters.
 
 ## fs2000: no posterior mode
 
@@ -104,11 +105,11 @@ Hessian (all standard deviations NaN, Laplace log data density NaN). Dynare's ow
 `schorfheide_2000.mod` warns against this prior, and most of Dynare's `tests/fs2000` models use
 std 0.05 instead.
 
-Dynare.jl stops at an interior point instead (`rho` ≈ 0.718), because `posterior_mode!`
-maximizes in transformed coordinates through `TransformedLogDensity`, which adds the log-Jacobian
-of the transformation; for this prior the Jacobian cancels the asymptote at 0. So Dynare.jl's
-"posterior mode" is the mode of a different function than MATLAB's, for any prior, and the two
-will generally differ even when the posterior mode exists.
+Dynare.jl's BFGS, maximizing the same function from the same start, stops at a local maximum
+instead: `rho` ≈ 0.731, log posterior 1231.50 (newrat's end point: 1300.47, and rising toward
+the boundary). With the old default (`transformed_parameters = true`) it stopped at `rho` ≈ 0.718,
+the mode of the Jacobian-adjusted density. Neither is comparable to MATLAB's run, so fs2000 is
+checked at fixed parameters only.
 
 Also found: Dynare.jl resolves `datafile=` against the current directory, not the folder of the
 `.mod` file, so the test runs the model from this folder.

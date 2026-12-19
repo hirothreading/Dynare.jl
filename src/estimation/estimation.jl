@@ -90,7 +90,7 @@ function estimation!(context, field::Dict{String, Any})
         plot_priors()
     end 
     if options.mode_compute
-        (res, mode, tstdh, mode_covariance) = posterior_mode!(context,  initial_parameter_values, observations, varobs, transformed_parameters = true)
+        (res, mode, tstdh, mode_covariance) = posterior_mode!(context,  initial_parameter_values, observations, varobs)
         options.display && log_result(res)
         estimation_result_table(
             get_parameter_names(estimated_parameters),
@@ -131,7 +131,7 @@ end
                  nobs::Int = 0,
                  order::Int = 1,
                  presample::Int = 0,
-                 transformed_parameters = true)
+                 transformed_parameters = false)
 
 computes the posterior mode.
 
@@ -143,7 +143,10 @@ computes the posterior mode.
 - `initial_values`: initival parameter values for optimization algorithm (default: `estimated_params_init` block if present or prior mean)
 - `last_obs::PeriodsSinceEpoch`: last period (default: last period of the dataset)
 - `nobs::Int = 0`: number of observations (default: entire dataset)
-- `transformed_parameters = true`: whether to transform estimated parameter so as they take their value on R
+- `transformed_parameters = false`: if `false`, maximize the posterior kernel (log prior + log
+  likelihood) in the original parameters, as MATLAB Dynare's `mode_compute` does. If `true`,
+  maximize the density of the parameters transformed to take their values on R, which includes
+  the log-Jacobian of the transformation: a different function, with a different mode.
 
 Either `data` or `datafile` must be specified.
 """
@@ -162,7 +165,7 @@ function mode_compute!(; algorithm = BFGS,
                        order::Int = 1,
                        presample::Int = 0,
                        show_trace = false,
-                       transformed_parameters = true
+                       transformed_parameters = false
 )
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -845,6 +848,19 @@ function ml_estimation(
 =#
 end
 
+"""
+    posterior_mode!(context, initialvalue, observations, obsvarnames; algorithm = BFGS,
+                    iterations = 1000, show_trace = false, transformed_parameters = false)
+
+Computes the posterior mode and stores it, its standard deviations and covariance (inverse
+Hessian) in `context.results.model_results[1].estimation`.
+
+With `transformed_parameters = false` (the default), maximizes the posterior kernel, log prior +
+log likelihood, in the original parameters: the same objective as MATLAB Dynare's
+`mode_compute` (matlab/estimation/dynare_estimation_1.m, Dynare 7.2). With
+`transformed_parameters = true`, maximizes the density of the parameters transformed to take
+their values on R, which adds the log-Jacobian of the transformation; its mode differs.
+"""
 function posterior_mode!(
     context,
     initialvalue,
@@ -853,7 +869,7 @@ function posterior_mode!(
     algorithm = BFGS,
     iterations = 1000,
     show_trace = false,
-    transformed_parameters = true
+    transformed_parameters = false
 )
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation

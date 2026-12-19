@@ -71,35 +71,25 @@ end
     @testset "fs2000_rho005" begin
         D = Dynare
         s = fs2000_parity_setup("fs2000_rho005", "fixtures_fs2000_rho005.csv")
-        (; context, fixture, ep, names, varobs, observations) = s
+        (; context, fixture, names, varobs, observations) = s
         @testset "fixed parameters" begin
             fs2000_fixed_point_tests(s, ("prior_mean", "calibration", "mode"))
         end
         mode_matlab = [fixture("mode", "param", n) for n in names]
         sd_matlab = [fixture("mode", "mode_std", n) for n in names]
         log_posterior_matlab = fixture("mode", "log_posterior_kernel")
-        # The estimation command in the .mod file ran posterior_mode! with its default,
-        # transformed_parameters = true
-        mode_transformed = copy(context.results.model_results[1].estimation.posterior_mode)
 
-        @testset "posterior mode, original parameters" begin
-            # transformed_parameters = false maximizes the posterior kernel itself, as MATLAB's
-            # mode_compute does; started from the prior mean, as MATLAB is for this model
-            _, mode_julia, _, _ = D.posterior_mode!(context, D.get_initial_value_or_mean(context = context),
-                                                    observations, varobs; transformed_parameters = false)
+        @testset "posterior mode from the estimation command" begin
+            # The estimation command in the .mod file ran posterior_mode! with its default,
+            # which maximizes the posterior kernel in the original parameters, as MATLAB's
+            # mode_compute does. Both start from the prior mean for this model.
+            mode_julia = copy(context.results.model_results[1].estimation.posterior_mode)
+            @test length(mode_julia) == length(names)
             for k in eachindex(names)
                 @test abs(mode_julia[k] - mode_matlab[k]) <= 0.01 * sd_matlab[k]
             end
             log_posterior = D.DSGELogPosteriorDensity(context, observations, varobs)
             @test log_posterior(mode_julia) ≈ log_posterior_matlab atol = 1e-3
-        end
-
-        @testset "posterior mode, default (transformed parameters)" begin
-            # Broken by design for now: with transformed_parameters = true, posterior_mode!
-            # maximizes TransformedLogDensity, which adds the log-Jacobian of the transformation,
-            # so it finds the mode of a different function than MATLAB (largest gap 0.65 posterior
-            # sd, for del). See PORTING_STATUS.md, Known discrepancies.
-            @test_broken all(abs.(mode_transformed .- mode_matlab) .<= 0.01 .* sd_matlab)
         end
     end
 end
