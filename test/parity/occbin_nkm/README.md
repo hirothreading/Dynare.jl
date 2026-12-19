@@ -36,6 +36,7 @@ don't use it.
 | `make_inputs.m` | Writes the two CSV files from the `.mat` files, and checks the clean models (below). Output: `make_inputs_check.txt`. |
 | `make_fixtures.m` | Writes `fixtures.csv`. |
 | `check_zlb.m` | Checks that the ZLB binds in these evaluations. Output: `check_zlb.txt`. |
+| `make_pkf_trace.m` | Per-period trace and branch coverage of MATLAB's PKF likelihood: `pkf_trace.csv`, `pkf_coverage.txt` (see below). |
 | `time_matlab.m` | Writes the timing baseline to `benchmark/occbin_nkm/` (results in `benchmark/RESULTS.md`). |
 | `run_matlab.sh` | Runs one of the scripts on copies in a temporary folder. |
 
@@ -80,6 +81,36 @@ test, to be confirmed before it is written: log priors abs 1e-10; log likelihood
 both filters, unless reading the MATLAB filters shows a tolerance or iteration limit that makes
 a tighter bound meaningless, in which case the reason will be written here first.
 
+## Piecewise Kalman filter likelihood: task notes (Track B, step c)
+
+MATLAB routines (Dynare 7.2): `estimation/dsge_likelihood.m` (OccBin setup, `lik_init = 1`),
+`kalman/likelihood/missing_observations_kalman_filter.m` (its OccBin branch),
+`+occbin/kalman_update_engine.m`, `+occbin/kalman_update_algo_1.m` (with its local
+`occbin_kalman_update0`), `+occbin/dynare_resolve.m`, `+occbin/check_regimes.m`, and the solver
+with an initial regime guess (`simul.init_regime` in `+occbin/solve_one_constraint.m`).
+
+`make_pkf_trace.m` records, at the prior mean and the mode-file point (`pkf_trace.csv`):
+- the per-period quantities of the filter: the likelihood contribution (halved, as summed into
+  the objective), the regime, the updated and predicted states (`a0`, `a1`) and the predicted
+  state covariance (`P1`), from a copy of `missing_observations_kalman_filter.m` with one line
+  added that stores them (the objective through the copy equals the original bit for bit);
+- the restricted state vector (MATLAB's order: the observed variables, then the states);
+- the objective of the plain linear Kalman filter at the same points (OccBin off,
+  `riccati_tol = -1`), to check data, constant and state layout without OccBin.
+
+Branch coverage (`pkf_coverage.txt`, from MATLAB's profiler, both points): the first update
+attempt never fails; the second attempt, from the previous period's regimes, runs in 28 and 29
+periods and always finds the same regime; the update step's guess-and-verify loop runs (71 and 83
+times), calling the solver with an initial regime guess. Never reached: the brute-force regime
+guesses, the mixture of several regime solutions, relaxation, the loss-function guess, the
+periodic-solution fix and every error return. The Julia port covers the reached branches and the
+small ones next to them (second attempt, mixture, error codes); the others raise an error.
+
+Tolerances (set before the first comparison; they replace the planned 1e-6 for the total, which
+is unchanged): regimes exact; per-period likelihood contribution abs 1e-8; total log likelihood
+and both objectives abs 1e-6; `a0`, `a1` abs 1e-8 (values up to 1); `P1` abs 1e-10 (values up
+to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering is involved.
+
 ## Also observed
 
 - Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
@@ -98,8 +129,9 @@ a tighter bound meaningless, in which case the reason will be written here first
 SOURCE_DIR=/path/to/the/7.2/mat/files test/parity/occbin_nkm/run_matlab.sh make_inputs
 test/parity/occbin_nkm/run_matlab.sh make_fixtures
 test/parity/occbin_nkm/run_matlab.sh check_zlb
+test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
 test/parity/occbin_nkm/run_matlab.sh time_matlab
 ```
 
-All four need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+All five need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
 Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.

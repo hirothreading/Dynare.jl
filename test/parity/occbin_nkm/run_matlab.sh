@@ -5,10 +5,11 @@
 # Usage: run_matlab.sh make_inputs   (needs SOURCE_DIR with the two 7.2 .mat files, see README.md)
 #        run_matlab.sh make_fixtures (writes fixtures.csv)
 #        run_matlab.sh check_zlb     (writes check_zlb.txt)
+#        run_matlab.sh make_pkf_trace (writes pkf_trace.csv and pkf_coverage.txt)
 #        run_matlab.sh time_matlab   (writes ../../../benchmark/occbin_nkm/matlab_timings.csv;
 #                                     MATLAB_THREADS=<n> sets maxNumCompThreads)
 set -u
-SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|time_matlab}
+SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|make_pkf_trace|time_matlab}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
