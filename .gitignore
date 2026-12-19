@@ -29,3 +29,6 @@ Manifest.toml
 
 */__pycache__
 
+
+# Machine-specific agent rules
+CLAUDE.local.md
