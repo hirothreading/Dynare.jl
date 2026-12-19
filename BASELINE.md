@@ -269,3 +269,26 @@ jll: ERROR: skewtest.mod: line 48, cols 1-4: syntax error, unexpected NAME, expe
 So the jll labelled 7.0.0 was built from an earlier preprocessor revision (`e4ba461`) than the
 one in the Dynare 7.0 release. CLAUDE.md §3 expects "the JSON should match" between 7.0 and
 7.2. It does not quite match, and the jll also does not accept all 7.0 syntax.
+
+## Addendum: after the LinearRationalExpectations fix (branch `fix/lre-aarch64-schur`)
+
+LRE fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select`, commit
+`fc57bbc`, used through `Pkg.develop`. Same diagnostic driver, same flags, Julia 1.12.5:
+
+| Unit | Before | After |
+|---|---|---|
+| `runtests.jl` L14-31 `example1` + `irf` | 1 error | 3 pass |
+| `runtests.jl` L32 `example2` | 1 error | ran |
+| `runtests.jl` L38 `example3report` | 1 error | ran |
+| `runtests.jl` L39 `cgg_ramsey` | 1 error | ran |
+| `test_sparsegrids.jl` L4 | 1 error | 1 error (Error A, unrelated) |
+| All other units | as before | as before |
+| **Total** | 82 pass, 5 errors | **85 pass, 0 fail, 1 error** |
+
+`Pkg.test()` is still blocked by the Pardiso extension (section 1).
+
+Variance check (observed, `baseline/variance_check.jl`): for example1 and example2, the `endogenous_variance` from the fixed
+code was compared with `vec(Σ) = (I - A⊗A) \ vec(B Σe B')`, built from the decision rule
+(A with nonzero columns at the backward variables). Max relative difference: 1.5e-15
+(example1) and 9.3e-14 (example2). This only checks that the code solves the Lyapunov
+equation. Parity with MATLAB's theoretical moments comes with Track A.

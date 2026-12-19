@@ -15,8 +15,8 @@ Status values:
 Initial version (2026-12-19) built from the manual and the parser source. No parity tests
 exist yet, so nothing is `ported`. The step-0 baseline (2026-12-19, M4 Mac mini, Julia 1.12.5)
 is in `BASELINE.md`. Statuses below were not changed by it. Note that on this machine
-`Pkg.test()` stops before running any test (Pardiso extension). Order-1 `stoch_simul` fails on
-aarch64, and by inspection (not run) so does the estimation path (see the end of this file).
+`Pkg.test()` stops before running any test (Pardiso extension). The aarch64 Schur failure in
+order-1 `stoch_simul` is fixed in a fork of LinearRationalExpectations (see the end of this file).
 
 | Command / block | Kind | Status | Track | Parity test | Notes |
 |---|---|---|---|---|---|
@@ -174,11 +174,36 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   - `dynamic.json` / `static.json` changed from `nrows`/`ncols` plus `row`/`col` to
     `dims` plus `indices`, with a different column layout. Dynare.jl does not read these files.
   - The `occbin_constraints` JSON is identical in both.
-- **aarch64 (Apple silicon) only:** FastLapackInterface refuses Schur decompositions with a
-  `select` function on aarch64. LinearRationalExpectations' `extended_lyapd!` uses one, so
-  `stoch_simul` (order 1) fails when computing theoretical moments, and so does the
-  estimation path, by inspection (`src/estimation/estimation.jl:630`,
-  `src/filters/kalman/kalman.jl:278`). The fix belongs in a sibling package.
+- **aarch64 (Apple silicon) only, fixed in a fork:** FastLapackInterface refuses Schur
+  decompositions with a closure as `select` on aarch64. LinearRationalExpectations'
+  `extended_lyapd!` passed one, so `stoch_simul` (order 1) failed when computing theoretical
+  moments, and by inspection so does the estimation path (`src/estimation/estimation.jl:630`,
+  `src/filters/kalman/kalman.jl:278`).
+  - Fix: fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select`,
+    commit `fc57bbc` (0.5.8-DEV). It uses FastLapackInterface's preset `ed` ordering and raises
+    the FastLapackInterface compat bound to 2.0.4.
+  - Verified: LRE's own tests pass (Julia 1.12.5), and so do example1 (3 `irf` tests), example2,
+    example3report and cgg_ramsey. For example1 and example2, the theoretical variance matches
+    an independent Kronecker Lyapunov solve to about 1e-15 and 1e-13 relative error.
+  - Not yet wired in `Project.toml`. Dynare.jl uses the fork on this machine through
+    `Pkg.develop` (Manifest only). A `[sources]` entry is waiting until the fork branch is
+    pushed.
+
+## Known bugs found while porting (not yet fixed)
+
+- `test_sparsegrids.jl`: `sparsegridapproximation` fails inside NonlinearSolve with "No
+  matching function wrapper was found!". `src/DynareParser.jl:285-290` reports it as
+  "Unrecognized statement native", which hides the real error. See BASELINE.md, Error A.
+- `src/filters/kalman/kalman.jl:275` uses `context.models[1].i_bckwrd_b`, but the `Model`
+  field is `i_bkwrd_b`. It would throw `FieldError` if reached (by inspection, not run).
+- LinearRationalExpectations (upstream 0.5.7 and the fork): on Julia 1.10.11,
+  `test/linear_rational_expectations_test.jl:105` fails in 5 of 6 `Pkg.test()` runs, with
+  values around 1e155. It passes in 15 of 15 direct runs (with `--check-bounds=yes` too) and
+  in 4 of 4 `Pkg.test()` runs on 1.12.5. This suggests a read of uninitialized memory
+  somewhere in the first-order solution path. The test data is seeded. Not investigated.
+- LinearRationalExpectations' original `extended_lyapd!` tests never call the function:
+  random 5x5 matrices are almost never stable, and `det(AA)` is always 0 in the unit-root
+  loop. The fork adds tests that do call it.
 - **aarch64 / this machine:** Pardiso has no back end (no MKL on Apple silicon, Panua not
   installed). `ext/PardisoSolver.jl` throws at load, which stops `Pkg.test()`.
 
