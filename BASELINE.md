@@ -272,8 +272,8 @@ one in the Dynare 7.0 release. CLAUDE.md §3 expects "the JSON should match" bet
 
 ## Addendum: after the LinearRationalExpectations fix (branch `fix/lre-aarch64-schur`)
 
-LRE fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select`, commit
-`fc57bbc`, used through `Pkg.develop`. Same diagnostic driver, same flags, Julia 1.12.5:
+LRE fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select` (commit
+`fc57bbc`; the later `8476730` changes only a test), used through `Pkg.develop`. Same diagnostic driver, same flags, Julia 1.12.5:
 
 | Unit | Before | After |
 |---|---|---|

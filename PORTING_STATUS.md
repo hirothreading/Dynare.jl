@@ -179,11 +179,21 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `extended_lyapd!` passed one, so `stoch_simul` (order 1) failed when computing theoretical
   moments, and by inspection so does the estimation path (`src/estimation/estimation.jl:630`,
   `src/filters/kalman/kalman.jl:278`).
-  - Fix: fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select`,
-    commit `fc57bbc` (0.5.8-DEV). It uses FastLapackInterface's preset `ed` ordering and raises
-    the FastLapackInterface compat bound to 2.0.4.
-  - Verified: LRE's own tests pass (Julia 1.12.5), and so do example1 (3 `irf` tests), example2,
-    example3report and cgg_ramsey. For example1 and example2, the theoretical variance matches
+  - Fix: fork `hirothreading/LinearRationalExpectations.jl`, branch `aarch64-lyapd-select`
+    (commits `fc57bbc`, `8476730`; version 0.5.8-DEV). It uses FastLapackInterface's preset `ed`
+    ordering and raises the FastLapackInterface compat bound to 2.0.4, the first version
+    with `ed`.
+  - Caveat: FastLapackInterface stores the `ed`/`id` criterium in a global `Ref`
+    (`SCHUR_CRITERIUM`). The PolynomialMatrixEquations GSD solver also sets it, with
+    `qz_criterium`. Concurrent calls from several threads with different criteria could race.
+    This doesn't matter today (single-threaded), but it does for threaded likelihood
+    evaluation (CLAUDE.md §7). The alternative is an unsorted Schur form followed by
+    LAPACK `trsen` reordering, which is thread-safe but allocates.
+  - Verified: LRE's own tests pass on Julia 1.12.5. On 1.10.11, `extended_lyapunov_test.jl`
+    and `variance_test.jl` pass when run directly; `Pkg.test()` there stops at the
+    unrelated flaky test below. A mutation check (ordering removed) makes the new unit-root
+    test fail. In Dynare.jl, example1 (3 `irf` tests), example2, example3report and
+    cgg_ramsey now run. For example1 and example2, the theoretical variance matches
     an independent Kronecker Lyapunov solve to about 1e-15 and 1e-13 relative error.
   - Not yet wired in `Project.toml`. Dynare.jl uses the fork on this machine through
     `Pkg.develop` (Manifest only). A `[sources]` entry is waiting until the fork branch is
@@ -197,9 +207,10 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
 - `src/filters/kalman/kalman.jl:275` uses `context.models[1].i_bckwrd_b`, but the `Model`
   field is `i_bkwrd_b`. It would throw `FieldError` if reached (by inspection, not run).
 - LinearRationalExpectations (upstream 0.5.7 and the fork): on Julia 1.10.11,
-  `test/linear_rational_expectations_test.jl:105` fails in 5 of 6 `Pkg.test()` runs, with
-  values around 1e155. It passes in 15 of 15 direct runs (with `--check-bounds=yes` too) and
-  in 4 of 4 `Pkg.test()` runs on 1.12.5. This suggests a read of uninitialized memory
+  `test/linear_rational_expectations_test.jl:105` fails in 6 of 7 `Pkg.test()` runs
+  (2 of 3 unmodified, 4 of 4 with the fix), with values around 1e155. Run directly, it
+  passes 12 of 12 times on 1.10 (including `--check-bounds=yes`). On 1.12.5 it passes in
+  6 of 6 direct runs and 5 of 5 `Pkg.test()` runs. This suggests a read of uninitialized memory
   somewhere in the first-order solution path. The test data is seeded. Not investigated.
 - LinearRationalExpectations' original `extended_lyapd!` tests never call the function:
   random 5x5 matrices are almost never stable, and `det(AA)` is always 0 in the unit-root
