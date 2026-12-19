@@ -67,6 +67,9 @@ const OCCBIN_SIMUL_OPTIONS = Dict("simul.periods" => :periods,
 
 function set_occbin_simul_options!(simul::OccbinSimulOptions, options, statement::String)
     for (k, v) in options
+        # likelihood_piecewise_kalman_filter: the default OccBin likelihood (the inversion filter,
+        # likelihood_inversion_filter, is not ported yet)
+        k == "likelihood.inversion_filter" && v == false && continue
         haskey(OCCBIN_SIMUL_OPTIONS, k) ||
             error("$statement: option $k is not supported yet")
         f = OCCBIN_SIMUL_OPTIONS[k]

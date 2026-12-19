@@ -378,8 +378,6 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
     Z::Matrix{D}
     kalman_ws::KalmanLikelihoodWs{D, I}
     function SSWs(context, observations, varobs)
-        # the likelihood workspace of estimation, mode_compute! and rwmh_compute!
-        check_no_occbin(context, "estimation")
         model = context.models[1]
         D = eltype(context.work.params)
         symboltable = context.symboltable
@@ -450,6 +448,8 @@ struct DSGELogPosteriorDensity{UT}
 end
 
 function DSGELogPosteriorDensity(context, observations, obsvarnames)
+    # the posterior of estimation, mode_compute! and rwmh_compute!
+    check_no_occbin(context, "estimation")
     n = length(context.work.estimated_parameters)
     ssws = SSWs(context, observations, obsvarnames)
     DSGELogPosteriorDensity{eltype(observations)}(n, context, observations, ssws)
