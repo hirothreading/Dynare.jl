@@ -1,11 +1,8 @@
 # Dynare.jl port: rules for every agent
 
-Read this whole file, `PORTING_STATUS.md`, and `CLAUDE.local.md` (if it exists) before
-starting any task. `CLAUDE.local.md` is git-ignored and holds the details of the machine you
-are on: where Dynare 7.2 and MATLAB are installed, which machines you may use, memory limits.
-If it is missing, ask the user before running MATLAB or anything heavy.
-Below, `<DYNARE_REF>` means the Dynare 7.2 install folder named in `CLAUDE.local.md`.
-Edit this file only when the user asks.
+Read this whole file and `PORTING_STATUS.md` before starting any task.
+Below, `<DYNARE_REF>` means the Dynare 7.2 install folder of the machine you are on
+(section 6). Edit this file only when the user asks.
 
 ## 1. Goal and definition of done
 
@@ -95,19 +92,24 @@ Dynare 7.2 and in Dynare.jl agrees within a stated tolerance. "It runs" is not "
 
 ## 6. Machine and tools
 
-- Machine-specific rules (which machine to use, install paths, memory limits) are in
-  `CLAUDE.local.md`. Follow them.
-- Work in the user's main checkout of this repo. Don't create other clones or worktrees in
-  the user's GitHub folder. Only one agent writes in a checkout at a time.
-- An agent started in a worktree, a temporary clone or the cloud gets this file from git
-  but not `CLAUDE.local.md`. Whoever starts it must pass on the machine rules it needs.
-  Never run `git clean -x`: it deletes `CLAUDE.local.md`.
+- **Use the M4 Mac mini only, for now.** Do not use the Mac Pro (`macpro`) or the iMac
+  (`imac`) for this project until the user says so: the Mac Pro is busy with long DynareOBC
+  runs. When a machine is added, the user will add its paths here.
+- **M4 Mac mini:** checkout `/Users/hiro/GitHub/Dynare.jl`. Apple M4, 10 cores, 16 GB RAM.
+  - `<DYNARE_REF>` = `/Applications/Dynare/7.2-arm64`
+  - MATLAB: `/Applications/MATLAB_R2026a.app/bin/matlab`. Example:
+    `/Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('/Applications/Dynare/7.2-arm64/matlab'); dynare model noclearall nograph" > run.log 2>&1 < /dev/null`
+    Tested 2026-12-19: `rbc_occbin.mod` ran in 11 s (33 s including MATLAB start-up).
+  - Julia 1.12 (Homebrew, `/opt/homebrew/bin/julia`). No juliaup, no Julia 1.10.
+  - GPU: the M4's, usable through Metal.jl (see section 7).
+- Work in the main checkout listed above. Don't create other clones or worktrees in the
+  user's GitHub folder. Only one agent writes in a checkout at a time.
 - Run MATLAB in batch mode with output redirected to a file and stdin from `/dev/null`
   (`matlab -batch "..." > run.log 2>&1 < /dev/null`); don't pipe its output. Add
   `noclearall` and `nograph` to `dynare` calls when timing. Run MATLAB on copies of `.mod`
   files in a temporary folder, never inside `<DYNARE_REF>`.
-- Don't run more than one MATLAB session and one heavy Julia process at the same time unless
-  `CLAUDE.local.md` says the machine can take it. Check the load before a long run.
+- On the Mac mini (16 GB), don't run more than one MATLAB session and one heavy Julia
+  process at the same time. Check the load before a long run.
 - Tests load Pardiso and PATHSolver. If one can't run on this machine (Pardiso relies on
   MKL, which Apple silicon lacks), record it in the baseline and ask the user. Don't delete
   the dependency.
@@ -153,6 +155,5 @@ Dynare 7.2 and in Dynare.jl agrees within a stated tolerance. "It runs" is not "
 - Ask the user before: adding a dependency; changing compat bounds or the preprocessor pin;
   breaking or renaming public API (`@dynare`, `irf`, `simulation`, `Context` fields);
   deleting or weakening any test; long runs (over ~30 minutes); any GPU work.
-- The fork is public. No usernames, emails, hostnames, home paths or network details in
-  committed files, including this one. Machine details belong in `CLAUDE.local.md` or the
-  user's private config.
+- The fork is public. Never commit emails, passwords, tokens, keys or full network
+  hostnames.
