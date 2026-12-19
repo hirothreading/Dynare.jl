@@ -97,6 +97,38 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
         end
     end
 
+    # the solver with an initial regime guess and maxit = 1, as the OccBin filters and
+    # check_regimes.m call it: the guess, not the iteration, decides the first period's regime
+    @testset "nkm_solver with an initial regime guess and maxit = 1" begin
+        context = cd(() -> dynare(joinpath(OCCBIN_SOLVER_DIR, "nkm_solver.mod"), "stoponerror"), OCCBIN_SOLVER_DIR)
+        fx = CSV.File(joinpath(OCCBIN_SOLVER_DIR, "fixtures_nkm_solver_guess.csv"); comment = "#",
+                      stringtype = String, types = Dict(:value => Float64))
+        q(name) = [r for r in fx if r.quantity == name]
+        setup = context.work.occbin
+        opts = deepcopy(setup.simul)
+        opts.maxit = 1
+        opts.init_regime = [Dynare.OccbinRegime([[false, true, false]], [[1, 2, 5]])]
+        DM = Dynare.OccbinDM(context, setup.constraints)
+        ys = context.results.model_results[1].trends.endogenous_steady_state
+        solution = Dynare.occbin_solve_one_constraint(DM, setup.difference, context.work.params, ys, opts)
+        @test solution.error_flag == Int(only(q("error_flag")).value)
+        @test maxabsdiff(solution.piecewise .+ transpose(ys), occbin_fixture_matrix(q("piecewise"), :period, :row)) <= 1e-8
+        worst = 0.0
+        for t in axes(solution.T, 3)
+            worst = max(worst, maxabsdiff(solution.T[:, :, t],
+                        occbin_fixture_matrix([r for r in q("T") if r.period == t], :row, :col)))
+        end
+        @test worst <= 1e-8
+        history = solution.regime_history
+        @test length(history) == maximum(r.period for r in q("regime_1"))
+        for t in eachindex(history)
+            regime = sort([r for r in q("regime_1") if r.period == t], by = r -> r.col)
+            start = sort([r for r in q("regimestart_1") if r.period == t], by = r -> r.col)
+            @test history[t].regime[1] == [r.value == 1 for r in regime]
+            @test history[t].regimestart[1] == [Int(r.value) for r in start]
+        end
+    end
+
     # options and commands that are not ported must stop with an error, not be ignored
     @testset "unsupported OccBin options raise errors" begin
         message(f) = try

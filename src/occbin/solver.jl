@@ -251,13 +251,19 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Fl
     SS_T = fill(NaN, DM.n_vars, DM.n_vars, n_shocks_periods)
     SS_R = fill(NaN, DM.n_vars, DM.n_exo, n_shocks_periods)
     SS_C = fill(NaN, DM.n_vars, n_shocks_periods)
-    regime_history = Vector{OccbinRegime}(undef, n_shocks_periods)
+    # initial guess of the regime history (MATLAB: opts_simul_.init_regime); as in MATLAB, the
+    # returned history starts from the guess, so a guess longer than the shock sequence is kept
+    regime_history_guess = opts.init_regime
+    guess_history = !isempty(regime_history_guess)
+    regime_history = Vector{OccbinRegime}(undef, max(n_shocks_periods, length(regime_history_guess)))
+    regime_history[1:length(regime_history_guess)] = regime_history_guess
     zdatalinear = zeros(0, DM.n_vars)
     SS = OccbinSS[]
     for shock_period in 1:n_shocks_periods
         regime_change_this_iteration = true
         iter = 0
         nperiods_endogenously_increased = false
+        guess_history_it = guess_history && shock_period <= length(regime_history_guess)
         is_periodic = false
         is_periodic_loop = false
         binding_indicator_history = Vector{Vector{Bool}}()
@@ -279,6 +285,21 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Fl
             end
             if length(binding_indicator) < nperiods_0 + 1
                 append!(binding_indicator, falses(nperiods_0 + 1 - length(binding_indicator)))
+            end
+            if iter == 1 && guess_history_it
+                guess = regime_history_guess[shock_period]
+                regime = guess.regime[1]
+                regime_start = guess.regimestart[1]
+                binding_indicator .= regime[end]
+                for ir in 1:length(regime)-1
+                    last_period = regime_start[ir+1] - 1
+                    # MATLAB grows the vector when the guess reaches beyond it
+                    if last_period > length(binding_indicator)
+                        append!(binding_indicator, falses(last_period - length(binding_indicator)))
+                    end
+                    binding_indicator[regime_start[ir]:last_period] .= regime[ir]
+                end
+                nperiods_0 = length(binding_indicator) - 1
             end
             push!(binding_indicator_history, copy(binding_indicator))
             regime, regime_start, error_code_period = occbin_map_regime(binding_indicator)
@@ -429,6 +450,8 @@ Ported from matlab/+occbin/solve_two_constraints.m (Dynare 7.2). Same output and
 """
 function occbin_solve_two_constraints(DM::OccbinDM, difference, params::Vector{Float64},
                                       ys::Vector{Float64}, opts)
+    isempty(opts.init_regime) ||
+        error("OccBin: an initial regime guess with two constraints is not supported yet")
     shocks_sequence = opts.SHOCKS
     n_periods = opts.periods
     curb_retrench = opts.curb_retrench

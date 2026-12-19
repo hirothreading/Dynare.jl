@@ -9,6 +9,16 @@ struct OccbinConstraint
     switch_parameter::Int
 end
 
+"Regime history of one shock period: for each constraint, the regime sequence and its start periods."
+struct OccbinRegime
+    regime::Vector{Vector{Bool}}
+    regimestart::Vector{Vector{Int}}
+end
+# value equality, as MATLAB's isequal on regime structures
+Base.:(==)(a::OccbinRegime, b::OccbinRegime) = a.regime == b.regime && a.regimestart == b.regimestart
+"The reference regime (no constraint binds) for `nc` constraints."
+occbin_base_regime(nc::Int) = OccbinRegime([[false] for _ in 1:nc], [[1] for _ in 1:nc])
+
 """
 Options of the OccBin solver: `options_.occbin.simul` in MATLAB, with the defaults of
 matlab/+occbin/set_default_options.m (Dynare 7.2).
@@ -21,6 +31,7 @@ Base.@kwdef mutable struct OccbinSimulOptions
     endo_init::Vector{Float64} = Float64[]
     exo_pos::Vector{Int} = Int[]
     init_binding_indicator::Matrix{Bool} = Matrix{Bool}(undef, 0, 0)
+    init_regime::Vector{OccbinRegime} = OccbinRegime[]
     max_check_ahead_periods::Float64 = Inf
     maxit::Int = 30
     periodic_solution::Bool = false
@@ -46,12 +57,6 @@ mutable struct OccbinSetup
     surprise_shocks::Vector{OccbinSurpriseShock}
 end
 OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[])
-
-"Regime history of one shock period: for each constraint, the regime sequence and its start periods."
-struct OccbinRegime
-    regime::Vector{Vector{Bool}}
-    regimestart::Vector{Vector{Int}}
-end
 
 """
 Output of the OccBin solver, as matlab/+occbin/solve_*_constraint(s).m return it: paths in

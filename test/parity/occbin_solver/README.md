@@ -26,6 +26,11 @@ surprise shock arrives.
 
 ## Fixtures (`fixtures_<model>.csv`, written by `make_fixtures.m`)
 
+`fixtures_nkm_solver_guess.csv`: `nkm_solver` solved again with an initial regime guess (regime
+`[0 1 0]`, starts `[1 2 5]` in the first period, against the converged `[1 2 8]`) and
+`maxit = 1`, as `check_regimes.m` and the OccBin filters call the solver: the guess, not the
+iteration, decides the first period's regime. Same tolerances as below.
+
 Listed in the order in which a mismatch localises itself: steady state; first-order decision
 rule (full transition and shock matrices, declaration order, auxiliary variables included);
 linear simulation; per shock period, the transition matrix, shock impact and constant of the
@@ -42,7 +47,7 @@ are in levels, as MATLAB stores them in `oo_.occbin.simul`.
 
 ## Results (2026-12-19, Apple M4, Julia 1.12.5)
 
-1498 of 1498 checks pass, running `test_occbin_solver.jl` directly. The file is also included in
+1526 of 1526 checks pass, running `test_occbin_solver.jl` directly (1498 before the initial-guess case was added). The file is also included in
 `test/runtests.jl`, but on this branch `Pkg.test()` still stops at the Pardiso extension before
 reaching it (that fix is on branch `fix/pardiso-no-mkl`). Largest differences: decision rule
 6.3e-14, per-period `T` 1.1e-13, linear path 1.6e-14, OccBin path 2.1e-14 (NKM); 7.3e-15 or less
@@ -57,8 +62,9 @@ in the backward recursion, makes the solver fail to converge on `rbc_occbin_swap
 never occurs in `rbc_occbin`, where IRR binding implies INEG binding).
 
 Ported but not reachable from a `.mod` file until tested (their options raise an error): the
-`curb_retrench` and periodic-solution branches, and the `maxit`/`debug` options. Not ported: the
-`init_regime` guess (MATLAB's `simul.init_regime`, needed later by the filters) and the
+`curb_retrench` and periodic-solution branches, and the `maxit`/`debug` options. The `init_regime`
+guess is ported for one constraint (used by the PKF; tested by `fixtures_nkm_solver_guess.csv`,
+and dropping it makes 10 checks fail); with two constraints it raises an error. Not ported: the
 `reset_regime_in_new_period` branches.
 
 Two MATLAB quirks reproduced: `mkdatap_anticipated_dyn.m` writes one column past the matrix it

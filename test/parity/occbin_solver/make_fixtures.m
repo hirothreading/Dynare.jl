@@ -81,3 +81,45 @@ end
 w('error_flag', '', '', '', '', simul.error_flag);
 fclose(fid);
 fprintf('wrote %s\n', outfile);
+
+%% nkm_solver only: the solver with an initial regime guess and maxit = 1, as check_regimes.m and
+%% the OccBin filters call it, so that the guess (not the iteration) decides the regime.
+%% Written to fixtures_nkm_solver_guess.csv in the same format.
+if strcmp(model, 'nkm_solver')
+    opts = options_;
+    opts.occbin.simul.maxit = 1;
+    guess.regime = [0 1 0];
+    guess.regimestart = [1 2 5];
+    opts.occbin.simul.init_regime = guess;
+    [~, simul, ss] = occbin.solver(M_, opts, oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state);
+    outfile = strrep(outfile, 'fixtures_nkm_solver.csv', 'fixtures_nkm_solver_guess.csv');
+    fid = fopen(outfile, 'w');
+    fprintf(fid, '# OccBin solver parity fixtures for nkm_solver with init_regime = regime [0 1 0], regimestart [1 2 5] in the first period and maxit = 1. Written by make_fixtures.m; do not edit.\n');
+    fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, 'quantity,period,row,col,name,value\n');
+    w = @(q, t, r, c, n, v) fprintf(fid, '%s,%s,%s,%s,%s,%.17g\n', q, t, r, c, n, v);
+    Y = simul.piecewise;
+    for t = 1:size(Y, 1)
+        for i = 1:size(Y, 2)
+            w('piecewise', s(t), s(i), '', names{i}, Y(t, i));
+        end
+    end
+    for t = 1:size(ss.T, 3)
+        for i = 1:size(ss.T, 1)
+            for j = 1:size(ss.T, 2)
+                w('T', s(t), s(i), s(j), '', ss.T(i, j, t));
+            end
+            w('C', s(t), s(i), '', '', ss.C(i, t));
+        end
+    end
+    rh = simul.regime_history;
+    for t = 1:numel(rh)
+        for k = 1:numel(rh(t).regime)
+            w('regime_1', s(t), '', s(k), '', rh(t).regime(k));
+            w('regimestart_1', s(t), '', s(k), '', rh(t).regimestart(k));
+        end
+    end
+    w('error_flag', '', '', '', '', simul.error_flag);
+    fclose(fid);
+    fprintf('wrote %s\n', outfile);
+end
