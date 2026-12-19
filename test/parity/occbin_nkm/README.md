@@ -37,6 +37,8 @@ don't use it.
 | `make_fixtures.m` | Writes `fixtures.csv`. |
 | `check_zlb.m` | Checks that the ZLB binds in these evaluations. Output: `check_zlb.txt`. |
 | `scan_pkf_branches.m` | 200 draws from the prior (fixed seed): objective, which OccBin filter branches ran, and MATLAB's own sensitivity at each draw: `pkf_branch_scan.csv` (see below). |
+| `nkm_pkf_mode.mod`, `make_mode_fixtures.m`, `evaluate_points.m` | Estimation with the PKF: MATLAB's mode search end point (`fixtures_mode.csv`) and its objective at given points (`points_to_evaluate.csv` → `fixtures_points.csv`). |
+| `test_occbin_estimation.jl` | The Julia parity test of estimation with the PKF. |
 | `test_occbin_pkf.jl` | The Julia parity test of the PKF likelihood. |
 | `make_pkf_trace.m` | Per-period trace and branch coverage of MATLAB's PKF likelihood: `pkf_trace.csv`, `pkf_coverage.txt` (see below). |
 | `time_matlab.m` | Writes the timing baseline to `benchmark/occbin_nkm/` (results in `benchmark/RESULTS.md`). |
@@ -155,6 +157,60 @@ nothing: those guesses succeed often (171 times over the 44 draws), but they onl
 solver and the regime iteration, which converge to the same regime; their exact lengths are not
 pinned down by any output.
 
+## Estimation with the PKF: task notes (written before comparing the Julia mode search)
+
+`nkm_pkf_mode.mod` is `nkm_pkf.mod` without `mode_compute=0`: MATLAB runs its default optimizer
+(`mode_compute=5`, newrat) from the prior mean, and Dynare.jl its default (BFGS on the posterior
+kernel, also from the prior mean); both evaluate the posterior with the PKF.
+
+MATLAB's end point is probably not a proper mode: in both of its runs the Laplace approximation is
+NaN (the Hessian newrat ends with is not positive definite), the log reports near-singular
+matrices, and the implied standard deviations are about 0.15% of each parameter (`varphip`: 0.18,
+against a prior standard deviation of 25). The PKF likelihood has kinks where regimes switch, so a
+finite-difference Hessian says little there. `make_mode_fixtures.m` therefore checks positive
+definiteness; if it fails, the point is labelled `newrat_end` (as for fs2000) and no standard
+deviations are written.
+
+Criteria, set before reading the Julia mode search's result:
+1. Wiring: the posterior density that Dynare.jl's estimation uses gives, at the prior mean, the
+   log posterior MATLAB prints there (1615.0006469; the linear filter would give 1237.78): abs 1e-6.
+2. At MATLAB's end point: Dynare.jl's log posterior and log likelihood against MATLAB's, abs
+   1e-6, unless MATLAB's own sensitivity there (as in the scan) exceeds that.
+3. At Dynare.jl's end point: one MATLAB evaluation of the objective, abs 1e-6 (same proviso).
+4. The optimizers: the log posterior Dynare.jl's search reaches is not more than 1e-3 below
+   MATLAB's (1693.5465133). The distance between the two end points is reported in prior standard
+   deviations, not tested. If the criterion fails, the test is `@test_broken` with the measured
+   reason: newrat is not ported, and Dynare.jl uses BFGS. Whether parity of a mode search on a
+   piecewise objective should mean the same point or an equally good value is for the user to
+   decide.
+
+The MATLAB search took 12 min 9 s (first run; its last 2 minutes overlapped a Julia process) and
+17 min 18 s (second run, overlapping it throughout), so neither is a timing baseline.
+
+### Results (2026-12-19, Apple M4, Julia 1.12.5)
+
+`fixtures_mode.csv` (`make_mode_fixtures.m`): MATLAB's end point is `newrat_end`, not a mode (its
+inverse Hessian is not positive definite; Laplace NaN); its log posterior is 1693.5465133, and its
+own sensitivity there is about 1e-12. `fixtures_points.csv` (`evaluate_points.m`): MATLAB's
+objective at the end point of an earlier Dynare.jl search (`points_to_evaluate.csv`, parameters
+rounded to 10 significant digits): log posterior 1693.8915400, sensitivity about 5e-12.
+
+`test_occbin_estimation.jl` (runs the `estimation` command of `nkm_pkf_mode.mod`, about 4
+minutes): 3 checks pass and 1 is `@test_broken`.
+1. At the prior mean, the posterior that estimation uses equals MATLAB's: pass.
+2. At MATLAB's end point, log posterior and log likelihood within 1e-6: pass.
+3. At the earlier Dynare.jl end point, the same: pass.
+4. The mode search: `@test_broken`. BFGS on this piecewise objective is path-sensitive. With
+   `--check-bounds=yes` (as `Pkg.test()` runs) it stops at 1692.8355, 0.71 below MATLAB's
+   newrat end point, after 4 minutes, with a Hessian that is not positive definite. A run
+   without that flag stopped at 1693.8915, 0.345 above MATLAB's, after 24 iterations (about 2
+   minutes including compilation). The end points differ from MATLAB's by up to 1.45 prior
+   standard deviations (`phipi`). The difference in evaluation order between the two
+   configurations is enough to change the path.
+
+The non-positive-definite Hessian used to stop `estimation` with an error; it now warns and
+continues, as MATLAB does (`posterior_mode!`, `src/estimation/estimation.jl`).
+
 ## Also observed
 
 - Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
@@ -175,8 +231,10 @@ test/parity/occbin_nkm/run_matlab.sh make_fixtures
 test/parity/occbin_nkm/run_matlab.sh check_zlb
 TRACE_DRAWS=7,37 test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
 test/parity/occbin_nkm/run_matlab.sh scan_pkf_branches
+test/parity/occbin_nkm/run_matlab.sh make_mode_fixtures
+test/parity/occbin_nkm/run_matlab.sh evaluate_points
 test/parity/occbin_nkm/run_matlab.sh time_matlab
 ```
 
-All six need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+All eight need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
 Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.

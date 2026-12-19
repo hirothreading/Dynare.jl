@@ -1,0 +1,16 @@
+# MATLAB PKF objective at given points. Written by evaluate_points.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19
+point,quantity,name,value
+julia_bfgs_end,param,varphip,139.67467350000001
+julia_bfgs_end,param,phipi,1.977739618
+julia_bfgs_end,param,phiy,1.2754555860000001
+julia_bfgs_end,param,h,0.67396409049999995
+julia_bfgs_end,param,rhos,0.91070340329999999
+julia_bfgs_end,param,rhoi,0.90969340340000004
+julia_bfgs_end,param,sigz,0.004601441954
+julia_bfgs_end,param,sigs,0.0021913548899999999
+julia_bfgs_end,param,sigi,0.002749313039
+julia_bfgs_end,objective,,-1693.8915400270796
+julia_bfgs_end,loglik,,1685.2739265624946
+julia_bfgs_end,sensitivity_doubling,,5.0022208597511053e-12
+julia_bfgs_end,sensitivity_parameter,,-2.2737367544323206e-12

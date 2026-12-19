@@ -140,8 +140,6 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
             cp(joinpath(OCCBIN_SOLVER_DIR, "NKM_common.inc"), joinpath(dir, "NKM_common.inc"))
             cases = ("occbin_setup(likelihood_inversion_filter);" => "not supported yet",
                      "occbin_setup;\noccbin_solver(simul_curb_retrench);" => "not supported yet",
-                     "estimation(datafile='nodata.csv', mh_replic=0);" =>
-                         "estimation with OccBin (occbin_constraints) is not supported yet",
                      "calib_smoother(datafile='nodata.csv');" =>
                          "calib_smoother with OccBin (occbin_constraints) is not supported yet")
             for (k, (statements, expected)) in enumerate(cases)
@@ -149,16 +147,6 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
                 write(modfile, "@#include \"NKM_common.inc\"\n" * statements * "\n")
                 @test occursin(expected, message(() -> cd(() -> dynare(modfile, "stoponerror"), dir)))
             end
-            # mode_compute! and rwmh_compute! build the likelihood without the estimation command
-            write(joinpath(dir, "data.csv"), "yg,inom,pi\n" * repeat("1.0,1.01,1.005\n", 10))
-            modfile = joinpath(dir, "plain.mod")
-            write(modfile, "@#include \"NKM_common.inc\"\n")
-            context = cd(() -> dynare(modfile, "stoponerror"), dir)
-            @test occursin("estimation with OccBin",
-                           message(() -> Dynare.mode_compute!(context = context, datafile = joinpath(dir, "data.csv"))))
-            @test occursin("estimation with OccBin",
-                           message(() -> Dynare.rwmh_compute!(context = context, datafile = joinpath(dir, "data.csv"),
-                                                       mcmc_replic = 10)))
         end
     end
 end

@@ -73,7 +73,6 @@ function translate_estimation_options(options)
 end
 
 function estimation!(context, field::Dict{String, Any})
-    check_no_occbin(context, "estimation")
     opt = translate_estimation_options(field["options"])
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
@@ -448,8 +447,6 @@ struct DSGELogPosteriorDensity{UT}
 end
 
 function DSGELogPosteriorDensity(context, observations, obsvarnames)
-    # the posterior of estimation, mode_compute! and rwmh_compute!
-    check_no_occbin(context, "estimation")
     n = length(context.work.estimated_parameters)
     ssws = SSWs(context, observations, obsvarnames)
     DSGELogPosteriorDensity{eltype(observations)}(n, context, observations, ssws)
@@ -511,9 +508,15 @@ function (problem::DSGELogPosteriorDensity)(θ)
     lpd = -Inf
     context = problem.context
     try
-      lpd = logpriordensity(θ, context.work.estimated_parameters)
-        lpd += loglikelihood(θ, context, problem.observations, problem.ssws)
+        lpd = logpriordensity(θ, context.work.estimated_parameters)
+        if isempty(context.work.occbin.constraints)
+            lpd += loglikelihood(θ, context, problem.observations, problem.ssws)
+        else
+            # with OccBin constraints, MATLAB Dynare uses an OccBin filter (dsge_likelihood.m)
+            lpd += occbin_pkf_loglikelihood(θ, context, problem.observations)
+        end
     catch e
+        e isa OccbinUnsupportedError && rethrow()
         @debug e
         lpd = -Inf
     end
@@ -919,14 +922,22 @@ function posterior_mode!(
             optimoptions = (show_trace = show_trace, f_tol = 1e-5, iterations = iterations),
         )
         hess = finite_difference_hessian(objective1, minimizer)
+        # as matlab/estimation/dynare_estimation_1.m (Dynare 7.2): the inverse Hessian is
+        # computed and stored whether or not it is positive definite; MATLAB then reports a NaN
+        # Laplace approximation. Standard deviations are NaN where its diagonal is negative.
         if !isposdef((hess + hess')/2)
-            @show minimizer
-            error("Hessian isn't positive definite")
-        end 
-        hsd = sqrt.(diag(hess))
-        invhess = inv(hess ./ (hsd * hsd')) ./ (hsd * hsd')
+            @warn "The Hessian at the end of the posterior mode search is not positive definite: " *
+                  "its inverse is not a covariance matrix (MATLAB Dynare reports a NaN Laplace approximation)"
+        end
+        if all(diag(hess) .> 0)
+            hsd = sqrt.(diag(hess))
+            invhess = inv(hess ./ (hsd * hsd')) ./ (hsd * hsd')
+        else
+            invhess = inv(hess)
+        end
+        d = diag(invhess)
         results.posterior_mode = copy(minimizer)
-        results.posterior_mode_std = copy(sqrt.(diag(invhess)))
+        results.posterior_mode_std = [x >= 0 ? sqrt(x) : NaN for x in d]
         results.posterior_mode_covariance = copy(invhess)
     end
     

@@ -81,7 +81,7 @@ file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws), not yet wired into `estimation`. MCMC is broken (Known bugs). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at both optimizers' end points; the BFGS mode search on this piecewise objective is path-sensitive and is `@test_broken` against MATLAB's newrat end point). MCMC is broken (Known bugs). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -221,8 +221,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     `dsge_likelihood.m` returns a penalty outside the prior bounds
     (`check_bounds_and_definiteness_estimation`); Dynare.jl relies on the log prior being -Inf
     there.
-  - If the Hessian at the end point isn't positive definite, Dynare.jl stops with an error
-    ("Hessian isn't positive definite"); MATLAB warns and reports NaN standard deviations.
+  - If the Hessian at the end point isn't positive definite, Dynare.jl now warns and continues,
+    as MATLAB does (MATLAB reports a NaN Laplace approximation; Dynare.jl computes no Laplace
+    approximation yet). It used to stop with an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
 - **Inverse gamma type 1 prior with `std = inf`: fixed.** `inverse_gamma_1_specification` used

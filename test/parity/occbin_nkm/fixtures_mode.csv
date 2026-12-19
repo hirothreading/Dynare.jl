@@ -1,0 +1,28 @@
+# End point of the NKM posterior mode search with the OccBin PKF, MATLAB newrat from the prior mean. Written by make_mode_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19
+point,quantity,name,value
+start,param,varphip,100
+newrat_end,param,varphip,117.38330897664214
+start,param,phipi,2
+newrat_end,param,phipi,1.6429946475487263
+start,param,phiy,0.5
+newrat_end,param,phiy,1.0806098117850438
+start,param,h,0.80000000000000004
+newrat_end,param,h,0.74154178985421215
+start,param,rhos,0.80000000000000004
+newrat_end,param,rhos,0.83359836580390101
+start,param,rhoi,0.80000000000000004
+newrat_end,param,rhoi,0.89418041143406324
+start,param,sigz,0.0050000000000000001
+newrat_end,param,sigz,0.0042935943761642998
+start,param,sigs,0.0050000000000000001
+newrat_end,param,sigs,0.0037788193383742818
+start,param,sigi,0.002
+newrat_end,param,sigi,0.0027716097640918791
+newrat_end,log_posterior,,1693.5465133263392
+newrat_end,objective,,-1693.5465133263392
+newrat_end,loglik,,1681.6260458815293
+newrat_end,laplace,,NaN
+newrat_end,min_eig_variance,,-8.0617136090573411e-07
+newrat_end,sensitivity_doubling,,-6.8212102632969618e-13
+newrat_end,sensitivity_parameter,,2.7284841053187847e-12

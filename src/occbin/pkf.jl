@@ -12,6 +12,17 @@
 # measurement errors, lik_init other than 1, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
+"""
+Raised by the OccBin filter for a case it doesn't handle: an unported branch, or one where MATLAB
+Dynare stops with an error too. Unlike other errors in the likelihood, the posterior density
+doesn't turn it into a log density of -Inf, so that estimation stops instead of silently
+rejecting the draw.
+"""
+struct OccbinUnsupportedError <: Exception
+    msg::String
+end
+Base.showerror(io::IO, e::OccbinUnsupportedError) = print(io, e.msg)
+
 "Options of the OccBin likelihood (`options_.occbin.likelihood`, matlab/+occbin/set_default_options.m)."
 Base.@kwdef struct OccbinLikelihoodOptions
     periods::Int = 3
@@ -158,8 +169,8 @@ function occbin_regime_matrices(m::OccbinPKFModel, regime::OccbinRegime)
     opts.periods = maximum(regime.regimestart[1])
     out = occbin_pkf_solve(m, opts)
     out.error_flag == 0 ||
-        error("OccBin piecewise Kalman filter: the solver failed (error $(out.error_flag)) for a guessed regime " *
-              "(MATLAB's check_regimes.m has no fallback there either)")
+        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: the solver failed (error $(out.error_flag)) for a guessed regime " *
+              "(MATLAB's check_regimes.m has no fallback there either)"))
     return out.T[rv, rv, 1], out.R[rv, :, 1], out.C[rv, 1]
 end
 
@@ -292,8 +303,8 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
             regimes_ = out.regime_history
             is_periodic = any(regime_hist[k] == regimes_[1] for k in 1:niter-1)
             is_periodic &&
-                error("OccBin piecewise Kalman filter: the regime iteration loops (the periodic-solution " *
-                      "branch of kalman_update_algo_1.m is not supported yet)")
+                throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: the regime iteration loops (the periodic-solution " *
+                      "branch of kalman_update_algo_1.m is not supported yet)"))
         end
     end
     error_flag = out.error_flag
@@ -424,7 +435,7 @@ function OccbinPKFModel(context::Context)
     model = context.models[1]
     results = context.results.model_results[1]
     length(setup.constraints) == 1 ||
-        error("OccBin piecewise Kalman filter: only one constraint is supported yet")
+        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: only one constraint is supported yet"))
     ws = DynamicWs(context, order = 1)
     compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params,
                          StochSimulOptions(Dict{String, Any}()); variance_decomposition = false)
@@ -442,7 +453,7 @@ function OccbinPKFModel(context::Context)
         Z[i, i] = 1.0
     end
     all(iszero, context.work.Sigma_m) ||
-        error("OccBin piecewise Kalman filter: measurement errors are not supported yet")
+        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: measurement errors are not supported yet"))
     options = OccbinLikelihoodOptions()
     simul = deepcopy(setup.simul)
     simul.curb_retrench = false
@@ -472,7 +483,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
     m = OccbinPKFModel(context)
     any(ismissing, observations) &&
-        error("OccBin piecewise Kalman filter: missing observations are not supported yet")
+        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: missing observations are not supported yet"))
     obs_ids = m.rv[1:size(m.Z, 1)]
     Y = Float64.(observations) .- m.ys[obs_ids]
     pp, last = size(Y)
