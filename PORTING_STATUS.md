@@ -13,7 +13,10 @@ Status values:
 - `missing`: no handler; Dynare.jl stops with "Unrecognized statement".
 
 Initial version (2026-12-19) built from the manual and the parser source. No parity tests
-exist yet, so nothing is `ported`. The baseline test run has not been done yet.
+exist yet, so nothing is `ported`. The step-0 baseline (2026-12-19, M4 Mac mini, Julia 1.12.5)
+is in `BASELINE.md`. Statuses above were not changed by it. Note that on this machine
+`Pkg.test()` stops before running any test (Pardiso extension), and order-1 `stoch_simul`
+and the estimation path fail on aarch64 (see below).
 
 | Command / block | Kind | Status | Track | Parity test | Notes |
 |---|---|---|---|---|---|
@@ -154,5 +157,28 @@ exist yet, so nothing is `ported`. The baseline test run has not been done yet.
 
 ## Known discrepancies between MATLAB 7.2 and Dynare.jl
 
-(none recorded yet)
+Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.md`.
+
+- **Preprocessor: the pinned jll is not 7.0-equivalent.** `DynarePreprocessor_jll` v7.0.0+0
+  (built from preprocessor revision `e4ba461`) rejects the `skew` keyword in `shocks`, which
+  NEWS.md lists as new in Dynare 7.0. Inference: it was built from a revision older than the
+  7.0 release. This contradicts the CLAUDE.md §3 assumption that the JSON matches.
+- **Preprocessor JSON schema, jll vs 7.2** (fs2000, example1, rbc_occbin):
+  - The statements, equations and derivative expressions are the same, and so are the
+    generated `model/julia/*.jl` files.
+  - 7.2 drops `model_info.NNZDerivatives`. `src/DynareParser.jl:454` requires it, so
+    Dynare.jl would fail on 7.2 output (by inspection).
+  - 7.2 adds `skewness` to `shocks` statements.
+  - 7.2 no longer writes `DynamicParamsDerivs.jl` / `StaticParamsDerivs.jl`. Unused in
+    `src/` today.
+  - `dynamic.json` / `static.json` changed from `nrows`/`ncols` plus `row`/`col` to
+    `dims` plus `indices`, with a different column layout. Dynare.jl does not read these files.
+  - The `occbin_constraints` JSON is identical in both.
+- **aarch64 (Apple silicon) only:** FastLapackInterface refuses Schur decompositions with a
+  `select` function on aarch64. LinearRationalExpectations' `extended_lyapd!` uses one, so
+  `stoch_simul` (order 1) fails when computing theoretical moments, and so does the
+  estimation path, by inspection (`src/estimation/estimation.jl:630`,
+  `src/filters/kalman/kalman.jl:278`). The fix belongs in a sibling package.
+- **aarch64 / this machine:** Pardiso has no back end (no MKL on Apple silicon, Panua not
+  installed). `ext/PardisoSolver.jl` throws at load, which stops `Pkg.test()`.
 
