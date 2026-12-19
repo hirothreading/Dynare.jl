@@ -19,12 +19,19 @@ options_ = select_qz_criterium_value(options_);
 bounds = prior_bounds(bayestopt_, options_.prior_trunc);
 names = M_.endo_names;
 points = {'prior_mean', bayestopt_.p1; 'mode_file_point', t.value};
+% optional: also trace draws of pkf_branch_scan.csv, e.g. TRACE_DRAWS=7,37
+if ~isempty(getenv('TRACE_DRAWS'))
+    scan = readtable('pkf_branch_scan.csv', 'CommentStyle', '#');
+    for d = str2double(strsplit(getenv('TRACE_DRAWS'), ','))
+        points(end+1, :) = {sprintf('draw_%d', d), scan{scan.draw == d, bayestopt_.name'}'};
+    end
+end
 call = @(x, opt) dsge_likelihood(x, dataset_, dataset_info, opt, M_, estim_params_, bayestopt_, bounds, ...
                                  oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state);
 
 % objective values through the original filter
-fval_original = zeros(2, 1);
-for p = 1:2
+fval_original = zeros(size(points, 1), 1);
+for p = 1:size(points, 1)
     fval_original(p) = call(points{p, 2}, options_);
 end
 
@@ -78,7 +85,7 @@ rvl = oo_.dr.order_var(oo_.dr.restrict_var_list);
 for k = 1:numel(rvl)
     w('', '', 'state', s(k), '', names{rvl(k)}, rvl(k));
 end
-for p = 1:2
+for p = 1:size(points, 1)
     x = points{p, 2};
     PKF_TRACE = [];
     fval = call(x, options_);

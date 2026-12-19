@@ -5,11 +5,13 @@
 # Usage: run_matlab.sh make_inputs   (needs SOURCE_DIR with the two 7.2 .mat files, see README.md)
 #        run_matlab.sh make_fixtures (writes fixtures.csv)
 #        run_matlab.sh check_zlb     (writes check_zlb.txt)
-#        run_matlab.sh make_pkf_trace (writes pkf_trace.csv and pkf_coverage.txt)
+#        run_matlab.sh make_pkf_trace (writes pkf_trace.csv and pkf_coverage.txt; TRACE_DRAWS=7,37
+#                                      also traces those draws of pkf_branch_scan.csv)
+#        run_matlab.sh scan_pkf_branches (writes pkf_branch_scan.csv)
 #        run_matlab.sh time_matlab   (writes ../../../benchmark/occbin_nkm/matlab_timings.csv;
 #                                     MATLAB_THREADS=<n> sets maxNumCompThreads)
 set -u
-SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|make_pkf_trace|time_matlab}
+SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|make_pkf_trace|scan_pkf_branches|time_matlab}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
@@ -19,6 +21,7 @@ if [ "$SCRIPT" = make_inputs ]; then
     cp "${SOURCE_DIR:?set SOURCE_DIR}/dataobsfile.mat" "$SOURCE_DIR/NKM_mh_mode_saved.mat" "$TMP/"
 else
     cp "$HERE/nkm_data.csv" "$HERE/nkm_mode_file_point.csv" "$TMP/"
+    [ -f "$HERE/pkf_branch_scan.csv" ] && cp "$HERE/pkf_branch_scan.csv" "$TMP/"
 fi
 mkdir -p "$HERE/../../../benchmark/occbin_nkm"
 cd "$TMP"

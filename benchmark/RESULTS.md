@@ -34,4 +34,20 @@ Setup: Apple M4 (10 cores), 16 GB, macOS 27.3; MATLAB R2026a Update 3 (26.1.0.32
 1-minute load averages before the runs: 2.15, 2.25 and 3.96 (1 thread). Running at the same time: the two idle MATLAB MCP server
 processes, and macOS's `biomesyncd` at about 97% of one core.
 
-Julia: not yet; Dynare.jl has no OccBin support.
+### Julia (2026-12-19)
+
+`benchmark/occbin_nkm/time_julia.jl`, same protocol: one evaluation of the objective
+(`Dynare.occbin_pkf_loglikelihood` plus the log prior; like MATLAB's `dsge_likelihood`, it
+recomputes the steady state, the first-order solution and the regime matrices), 5 warm-up calls
+excluded, then 50 timed calls; Julia 1.12.5, 1 Julia thread, 1 BLAS thread (OpenBLAS). Two
+sessions (`julia_timings_run1.csv`, `_run2.csv`). Same objective values as MATLAB (to 1e-11).
+No optimisation has been done yet.
+
+| Filter | Point | Median, run 1 | Median, run 2 | IQR, run 1 | MATLAB median, 1 thread | MATLAB / Julia |
+|---|---|---|---|---|---|---|
+| PKF | prior mean | 28.6 ms | 28.8 ms | 28.3–29.1 ms | 61.8 ms | 2.2 |
+| PKF | mode-file point | 33.0 ms | 33.3 ms | 32.8–33.4 ms | 60.0 ms | 1.8 |
+
+Time to the first objective value, including loading and compiling: 53.2 s in the first session
+(which also precompiled the changed Dynare.jl), 10.4 s in the second. 1-minute load averages
+before the runs: 2.11 and 1.87. The IVF is not ported yet.

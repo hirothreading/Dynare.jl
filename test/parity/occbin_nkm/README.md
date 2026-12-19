@@ -36,6 +36,8 @@ don't use it.
 | `make_inputs.m` | Writes the two CSV files from the `.mat` files, and checks the clean models (below). Output: `make_inputs_check.txt`. |
 | `make_fixtures.m` | Writes `fixtures.csv`. |
 | `check_zlb.m` | Checks that the ZLB binds in these evaluations. Output: `check_zlb.txt`. |
+| `scan_pkf_branches.m` | 200 draws from the prior (fixed seed): objective, which OccBin filter branches ran, and MATLAB's own sensitivity at each draw: `pkf_branch_scan.csv` (see below). |
+| `test_occbin_pkf.jl` | The Julia parity test of the PKF likelihood. |
 | `make_pkf_trace.m` | Per-period trace and branch coverage of MATLAB's PKF likelihood: `pkf_trace.csv`, `pkf_coverage.txt` (see below). |
 | `time_matlab.m` | Writes the timing baseline to `benchmark/occbin_nkm/` (results in `benchmark/RESULTS.md`). |
 | `run_matlab.sh` | Runs one of the scripts on copies in a temporary folder. |
@@ -111,6 +113,40 @@ is unchanged): regimes exact; per-period likelihood contribution abs 1e-8; total
 and both objectives abs 1e-6; `a0`, `a1` abs 1e-8 (values up to 1); `P1` abs 1e-10 (values up
 to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering is involved.
 
+## Piecewise Kalman filter likelihood: results (2026-12-19, Apple M4, Julia 1.12.5)
+
+`test_occbin_pkf.jl`: 44 checks pass and 2 are `@test_broken` (run directly; also included in
+`test/runtests.jl`, which `Pkg.test()` can't reach on this branch, see `../occbin_solver/README.md`).
+
+- At the prior mean and the mode-file point: the log likelihood agrees to 8.6e-12 and 1.8e-12;
+  per period, the likelihood contributions to 1.6e-12, the states to 2.6e-13, the predicted
+  covariances to 2.0e-14, and the regime in all 120 periods exactly. The linear filter (OccBin
+  off) agrees to 5e-11, the log priors to 3e-14.
+- Over the 200 prior draws of `pkf_branch_scan.csv`: at the 44 draws where MATLAB needs its
+  brute-force regime guesses (a solver failure inside an update; 14 of them end with an
+  infinite objective), Dynare.jl stops with an error, because that branch is not ported. At the
+  other 156 draws the objectives agree within abs 1e-6 except at draws 7 (8.9e-5) and 37
+  (8.6e-6). Those are the two draws where MATLAB's own objective is not determined to 1e-6: it
+  moves by 4.4e-5 and 9.8e-6 when one parameter changes by 1e-12 relative, and by 2.4e-5 and
+  3.8e-6 when the initial Lyapunov equation is solved by doubling instead of the Schur method.
+  At every draw where Julia and MATLAB differ by more than 1e-8, the difference is 0.2 to 3.3
+  times MATLAB's own sensitivity. At draws 7 and 37 the forecast-error variances are
+  ill-conditioned (condition number about 4e5, against 290 at the mode-file point), the regimes
+  agree in every period, and the differences grow about a thousandfold when the ZLB starts to
+  bind (period 40); the test marks these two draws `@test_broken`. The scan tolerance is the
+  total-objective one, set before the fixture-point comparison; it was applied to the draws
+  after the two fixture points had been compared.
+- The draws are traced period by period (`TRACE_DRAWS=7,37`, points `draw_7`, `draw_37` in
+  `pkf_trace.csv`).
+
+Branches that run but that no test distinguishes: the engine's second update attempt (from the
+previous period's regimes) never finds a different regime at the fixture points or any of the
+200 draws, so dropping it changes nothing; the mixture of several regime solutions never runs.
+The solver's initial regime guess is tested separately (`../occbin_solver`, with `maxit = 1`).
+
+Not ported, and needed for estimation: the brute-force regime guesses of
+`kalman_update_engine.m`, which MATLAB uses at 22% of the prior draws.
+
 ## Also observed
 
 - Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
@@ -129,9 +165,10 @@ to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering
 SOURCE_DIR=/path/to/the/7.2/mat/files test/parity/occbin_nkm/run_matlab.sh make_inputs
 test/parity/occbin_nkm/run_matlab.sh make_fixtures
 test/parity/occbin_nkm/run_matlab.sh check_zlb
-test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
+TRACE_DRAWS=7,37 test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
+test/parity/occbin_nkm/run_matlab.sh scan_pkf_branches
 test/parity/occbin_nkm/run_matlab.sh time_matlab
 ```
 
-All five need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+All six need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
 Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.

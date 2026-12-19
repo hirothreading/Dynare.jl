@@ -12,6 +12,7 @@ include("test_scenario.jl")
 include("test_deterministic_trends.jl")
 include("parity/fs2000_likelihood/test_fs2000_likelihood.jl")
 include("parity/occbin_solver/test_occbin_solver.jl")
+include("parity/occbin_nkm/test_occbin_pkf.jl")
 include("test_sparsegrids.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()
