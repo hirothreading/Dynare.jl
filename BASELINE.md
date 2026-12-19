@@ -16,7 +16,7 @@ drawn from the evidence given.
 | Test code, run outside `Pkg.test()` (diagnostic) | 82 `@test` pass, 0 fail. 5 of 19 units error. Two causes are specific to Apple silicon (aarch64). Details below. |
 | Pardiso | `using Pardiso` works. MKL and Panua are both unavailable. Dynare's `PardisoSolver` extension **does not load** (observed). |
 | PATHSolver | Loads and solves a toy MCP. Dynare's `PathSolver` extension loads (observed). |
-| Preprocessor JSON, jll vs 7.2 | Same statements and same derivative expressions. **Schema differs:** 7.2 drops `NNZDerivatives`, which `DynareParser.jl` requires. The pinned jll rejects 7.0 syntax (`skew`) (observed + by inspection). |
+| Preprocessor JSON, jll vs 7.2 | Same statements and same derivative expressions. **Schema differs:** 7.2 drops `NNZDerivatives`, so Dynare.jl fails with `KeyError` on 7.2 output. The pinned jll rejects 7.0 syntax (`skew`) (observed). |
 | `occbin_constraints` in JSON | Present and identical in jll and 7.2 output for `rbc_occbin.mod` (observed). |
 
 ## Machine and versions
@@ -25,7 +25,8 @@ drawn from the evidence given.
 - Julia 1.12.5 (`/opt/homebrew/bin/julia`, Homebrew). **No Julia 1.10 is installed**, so the
   `julia = "1.10"` compat floor is not tested. Installing it would need your OK (CLAUDE.md §6).
 - Julia threads: 1 (default). BLAS threads: default. These were not timing runs.
-- Load average during the runs: 2.6 to 4.1 (other user processes running; no MATLAB).
+- Load average during the runs: 2.6 to 4.1. Other user processes were running, including a
+  MATLAB MCP server process; no MATLAB computation was started for this baseline.
 - Dynare.jl 0.10.4 at commit `ff999db`. `DynarePreprocessor_jll` v7.0.0+0, built from
   preprocessor git revision `e4ba46115a6d896b1cdec043bd5612628f7c43a5` (from the jll README).
 - Reference: `/Applications/Dynare/7.2-arm64/preprocessor/dynare-preprocessor` (Dynare 7.2).
@@ -79,7 +80,10 @@ the test environment (`Pkg.develop(path=".")` plus `test/Project.toml`), with th
 which ends the script: `runtests.jl` has no enclosing `@testset`, so the first error stops
 everything after it.
 
-**Per-unit run (49 s):** `baseline/diag_runtests.jl` reads the unmodified test files, splits them
+**Per-unit run (49 s):** run from `test/` as
+`julia --project=<test env> --check-bounds=yes --depwarn=yes --warn-overwrite=yes ../baseline/diag_runtests.jl`,
+where `<test env>` is a folder holding a copy of `test/Project.toml` plus `Pkg.develop(path="<repo>")`.
+`baseline/diag_runtests.jl` reads the unmodified test files, splits them
 by line range and runs each unit in its own `@testset`, in the same order and in one process.
 "Ran" means no exception was raised. Many units have no `@test` and only check that the model runs.
 
@@ -89,9 +93,9 @@ by line range and runs each unit in its own `@testset`, in the same order and in
 | `test_scenario.jl` | 48 | 0 | 0 | |
 | `test_deterministic_trends.jl` | 24 | 0 | 0 | |
 | `test_sparsegrids.jl` L4 `irbc` N=2 NewtonRaphson (`stoponerror`) | 0 | 0 | **1** | Error A |
-| `test_sparsegrids.jl` L5 `irbc` TrustRegion | 0 | 0 | 0 | Same error printed, but swallowed: no `stoponerror`, so it can't fail |
-| `test_sparsegrids.jl` L6 `irbc_irr` NLsolver | 0 | 0 | 0 | Same: error printed and swallowed |
-| `test_sparsegrids.jl` L7 `irbc_irr` PATHSolver | 0 | 0 | 0 | Same: error printed and swallowed |
+| `test_sparsegrids.jl` L5 `irbc` TrustRegion | 0 | 0 | 0 | Prints the same "Unrecognized statement native" error, which is swallowed: no `stoponerror`, so it can't fail. Underlying error not recovered |
+| `test_sparsegrids.jl` L6 `irbc_irr` NLsolver | 0 | 0 | 0 | Same wrapper message, swallowed. Uses `mcp = true` (a different path); underlying error not recovered |
+| `test_sparsegrids.jl` L7 `irbc_irr` PATHSolver | 0 | 0 | 0 | Same as L6 |
 | `runtests.jl` L14-31 `example1` + `irf` | 0 | 0 | **1** | Error B. The 4 `irf` tests never run |
 | `runtests.jl` L32 `example2` | 0 | 0 | **1** | Error B |
 | `runtests.jl` L35 `example3ss` | 0 | 0 | 0 | ran |
@@ -156,9 +160,12 @@ whenever it computes theoretical moments.**
 By inspection, the same call sits on the paths both tracks need:
 - Track A: `stoch_simul` (`src/perturbations.jl:666`).
 - Track B: estimation (`src/estimation/estimation.jl:630` calls `compute_variance!`;
-  `src/filters/kalman/kalman.jl:278` calls `extended_lyapd!`).
-- `PolynomialMatrixEquations`' `GeneralizedSchurDecompositionSolver.jl:39` calls `gges!` with
-  `select`, so `dr_algo` = GSD would hit the `gges` guard too.
+  `src/filters/kalman/kalman.jl:278` calls `extended_lyapd!`). Not run: fs2000 estimation is
+  not in the test suite.
+
+`PolynomialMatrixEquations`' GSD solver also passes `select` to `gges!`, but its value is
+`FastLapackInterface.id`, a `SCHURORDER` enum and not a `Function` (observed), so the guard does
+not apply there.
 
 The fix belongs in a sibling package (LinearRationalExpectations and/or FastLapackInterface),
 so per CLAUDE.md §3 it needs your decision on how to host it.
@@ -212,11 +219,12 @@ The jll binary has to be run through its JLL wrapper (`dynare_preprocessor()`). 
 fails with a `dyld` symbol error because it needs the jll's `libstdc++`. Dynare.jl already uses
 the wrapper.
 
-Observed on all three models:
+Observed on all three models (console logs compared by hand for fs2000 and example1 only;
+`json_diff.sh` does not diff them):
 
 | Output | Result |
 |---|---|
-| Preprocessor console log | Identical |
+| Preprocessor console log | Identical (fs2000, example1) |
 | `model/julia/*.jl` (the files Dynare.jl loads) | Identical, except 7.2 no longer writes `DynamicParamsDerivs.jl` and `StaticParamsDerivs.jl` |
 | `model/json/params_derivs.json`, `static_params_derivs.json` | Written by the jll only |
 | `modfile.json` | Same statements and values. The jll has `model_info.NNZDerivatives`; 7.2 does not. 7.2 adds `skewness: []` to every `shocks` statement |
@@ -226,10 +234,17 @@ Observed on all three models:
 | `steady_state_model.json` | Identical |
 | `occbin_constraints` statement (`rbc_occbin`) | Present in both and identical (2 constraints, with `bind`, `relax`, `error_bind`, `error_relax`) |
 
-Consequences (by inspection):
-- Dynare.jl reads only `modfile.json` (`src/DynareParser.jl:12`) and the `model/julia/*.jl` files.
-- `src/DynareParser.jl:454` reads `field["NNZDerivatives"]` with no fallback, so
-  **Dynare.jl would fail on 7.2's `modfile.json`** with a `KeyError`.
+Consequences:
+- Dynare.jl reads only `modfile.json` (`src/DynareParser.jl:12`) and the `model/julia/*.jl`
+  files (by inspection).
+- **Dynare.jl fails on 7.2 output** (observed). A scratch copy of
+  `test/models/example1pf/example1pf.mod`, preprocessed with the 7.2 binary and run with
+  `dynare(path, "nopreprocessing", "stoponerror")`, gives:
+  ```
+  KeyError: key "NNZDerivatives" not found
+    get_model_info(field::Dict{String, Any}) at DynareParser.jl:426
+    make_context(...) at DynareParser.jl:182
+  ```
 - The missing `*ParamsDerivs.jl` files are harmless today. `load_dynare_function` returns a
   no-op for a missing file (`src/dynare_functions.jl:304-310`), and
   `SparseDynamicParametersDerivatives!` / `SparseStaticParametersDerivatives!` are never called

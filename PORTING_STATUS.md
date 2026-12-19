@@ -14,9 +14,9 @@ Status values:
 
 Initial version (2026-12-19) built from the manual and the parser source. No parity tests
 exist yet, so nothing is `ported`. The step-0 baseline (2026-12-19, M4 Mac mini, Julia 1.12.5)
-is in `BASELINE.md`. Statuses above were not changed by it. Note that on this machine
-`Pkg.test()` stops before running any test (Pardiso extension), and order-1 `stoch_simul`
-and the estimation path fail on aarch64 (see below).
+is in `BASELINE.md`. Statuses below were not changed by it. Note that on this machine
+`Pkg.test()` stops before running any test (Pardiso extension). Order-1 `stoch_simul` fails on
+aarch64, and by inspection (not run) so does the estimation path (see the end of this file).
 
 | Command / block | Kind | Status | Track | Parity test | Notes |
 |---|---|---|---|---|---|
@@ -167,7 +167,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   - The statements, equations and derivative expressions are the same, and so are the
     generated `model/julia/*.jl` files.
   - 7.2 drops `model_info.NNZDerivatives`. `src/DynareParser.jl:454` requires it, so
-    Dynare.jl would fail on 7.2 output (by inspection).
+    Dynare.jl fails on 7.2 output with `KeyError` (observed on example1pf).
   - 7.2 adds `skewness` to `shocks` statements.
   - 7.2 no longer writes `DynamicParamsDerivs.jl` / `StaticParamsDerivs.jl`. Unused in
     `src/` today.
