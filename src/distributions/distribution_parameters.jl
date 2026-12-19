@@ -40,8 +40,11 @@ end
 function inverse_gamma_1_specification(μ, σ2)
     μ2 = μ * μ
     if σ2 == Inf
+        # Infinite variance: nu = 2 and s = 2*mu^2/pi, i.e. α = nu/2 = 1 and θ = s/2.
+        # Ported from matlab/distributions/inverse_gamma_specification.m (Dynare 7.2).
+        # With α = 1 the mean is sqrt(θ)*Γ(1/2)/Γ(1) = sqrt(π*θ), so θ = μ²/π.
         α = 1
-        θ = μ2*gamma(1)/gamma(1/2)
+        θ = μ2/π
     else
         f(x) = log(x - 1) + log(σ2 + μ2) - log(μ2) - 2*(loggamma(x) - loggamma(x - 0.5))
         α = find_zero(f, (1, 100))
