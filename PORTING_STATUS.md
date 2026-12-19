@@ -16,7 +16,8 @@ Initial version (2026-12-19) built from the manual and the parser source. No par
 exist yet, so nothing is `ported`. The step-0 baseline (2026-12-19, M4 Mac mini, Julia 1.12.5)
 is in `BASELINE.md`. Statuses below were not changed by it. Note that on this machine
 `Pkg.test()` stops before running any test (Pardiso extension). The aarch64 Schur failure in
-order-1 `stoch_simul` is fixed in a fork of LinearRationalExpectations (see the end of this file).
+order-1 `stoch_simul` is fixed in a fork of LinearRationalExpectations, used through `[sources]`
+in `Project.toml` (see the end of this file).
 
 | Command / block | Kind | Status | Track | Parity test | Notes |
 |---|---|---|---|---|---|
@@ -195,9 +196,14 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     test fail. In Dynare.jl, example1 (3 `irf` tests), example2, example3report and
     cgg_ramsey now run. For example1 and example2, the theoretical variance matches
     an independent Kronecker Lyapunov solve to about 1e-15 and 1e-13 relative error.
-  - Not yet wired in `Project.toml`. Dynare.jl uses the fork on this machine through
-    `Pkg.develop` (Manifest only). A `[sources]` entry is waiting until the fork branch is
-    pushed.
+  - Wired in `Project.toml` through `[sources]`: the fork's URL, pinned to commit `8476730`
+    (pushed 2026-12-19). Verified from a clean clone: `Pkg.instantiate()` fetches the fork,
+    the `Pkg.test()` sandbox uses it, and the per-unit test run gives 85 pass, 0 fail,
+    1 error (sparse grids).
+  - Limits of `[sources]`: it needs Julia >= 1.11 and only applies when Dynare.jl is the
+    active project (or under `Pkg.test()`). Julia 1.10, and any environment that adds
+    Dynare.jl as a dependency, still gets registered LRE 0.5.7, which fails on aarch64.
+    To change the fork: push a new commit to the branch, then update `rev`.
 
 ## Known bugs found while porting (not yet fixed)
 
