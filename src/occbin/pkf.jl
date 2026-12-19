@@ -4,10 +4,11 @@
 # (multivariate), +occbin/kalman_update_algo_1.m with its local function occbin_kalman_update0,
 # and the regime-only and base-regime paths of +occbin/check_regimes.m and +occbin/dynare_resolve.m.
 #
-# Branches of kalman_update_engine.m not ported (they raise an error): the brute-force regime
-# guesses (run when an update attempt fails), relaxation (filter_use_relaxation), the
-# loss-function regime guess, particles; in kalman_update_algo_1.m the periodic-solution fix and
-# the guess_regime option. Not supported either: two constraints, missing observations,
+# Ported for one constraint: the brute-force regime guesses of kalman_update_engine.m (run when
+# an update attempt fails) with the guess_regime path of kalman_update_algo_1.m and the
+# matrix path of check_regimes.m. Not ported (they raise an error): relaxation
+# (filter_use_relaxation), the loss-function regime guess, particles, and in
+# kalman_update_algo_1.m the periodic-solution fix. Not supported either: two constraints, missing observations,
 # measurement errors, lik_init other than 1, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
@@ -121,6 +122,48 @@ function occbin_pkf_solve(m::OccbinPKFModel, opts::OccbinSimulOptions)
 end
 
 """
+    occbin_backward_map_regime(regime, regimestart)
+
+Ported from matlab/+occbin/backward_map_regime.m (Dynare 7.2): the binding indicator of a regime
+sequence, for periods 1 to `regimestart[end]` (the last regime itself is not spelled out: its
+first period is left false).
+"""
+function occbin_backward_map_regime(regime::AbstractVector{Bool}, regimestart::AbstractVector{Int})
+    binding_indicator = falses(regimestart[end])
+    for ir in 1:length(regime)-1
+        binding_indicator[regimestart[ir]:regimestart[ir+1]-1] .= regime[ir]
+    end
+    return Vector{Bool}(binding_indicator)
+end
+
+"""
+    occbin_regime_matrices(m, regime)
+
+The first-period transition matrix, shock impact and constant (restricted) of the piecewise
+solution under the guessed `regime`: the matrix path of matlab/+occbin/check_regimes.m, as
+`occbin.dynare_resolve` calls it with one regime (Dynare 7.2). The solver runs with the guess,
+no shocks and `maxit = 1`.
+"""
+function occbin_regime_matrices(m::OccbinPKFModel, regime::OccbinRegime)
+    rv = m.rv
+    if regime == occbin_base_regime(1)
+        return m.T0, m.R0, zeros(length(rv))
+    end
+    opts = deepcopy(m.simul)
+    opts.piecewise_only = true
+    opts.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
+    opts.init_regime = [regime]
+    opts.SHOCKS = zeros(1, size(m.R0, 2))
+    opts.maxit = 1
+    opts.periods = maximum(regime.regimestart[1])
+    out = occbin_pkf_solve(m, opts)
+    out.error_flag == 0 ||
+        error("OccBin piecewise Kalman filter: the solver failed (error $(out.error_flag)) for a guessed regime " *
+              "(MATLAB's check_regimes.m has no fallback there either)")
+    return out.T[rv, rv, 1], out.R[rv, :, 1], out.C[rv, 1]
+end
+
+"""
     occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes0)
 
 Ported from matlab/+occbin/kalman_update_algo_1.m (Dynare 7.2): the PKF update of one period,
@@ -130,7 +173,8 @@ period). The regime is then found by guess and verify: smoothed shocks and state
 solver, whose regime gives new matrices, until the regime no longer changes.
 """
 function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data_index, vin, Y,
-                                     TTin, RRin, CCin, regimes0::Union{Nothing, Vector{OccbinRegime}})
+                                     TTin, RRin, CCin, regimes0::Union{Nothing, Vector{OccbinRegime}};
+                                     guess_regime::Bool = false)
     mm = length(m.rv)
     nexo = size(m.R0, 2)
     nc = 1
@@ -171,6 +215,22 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
         RR[:, :, 2] = m.R0
         CC[:, 2] .= 0
         regimes0 = copy(regimes_)
+    elseif guess_regime
+        # matrices of the guessed regime, and the regimes it implies for the next two periods
+        T2, R2, C2 = occbin_regime_matrices(m, regimes0[1])
+        TT[:, :, 2] = T2
+        RR[:, :, 2] = R2
+        CC[:, 2] = C2
+        regimes0 = copy(regimes0)
+        bindx = occbin_backward_map_regime(regimes0[1].regime[1], regimes0[1].regimestart[1])
+        bindx = bindx[2:end]
+        r, rs, _ = occbin_map_regime(bindx)
+        length(regimes0) < 2 && push!(regimes0, base)
+        regimes0[2] = OccbinRegime([r], [rs])
+        bindx = bindx[2:end]
+        r, rs, _ = occbin_map_regime(bindx)
+        length(regimes0) < 3 && push!(regimes0, base)
+        regimes0[3] = OccbinRegime([r], [rs])
     end
     alphahat, etahat, lik, error_flag =
         occbin_kalman_update0!(a, a1, P, P1, data_index, m.Z, v, Y, m.H, Q, TT, RR, CC, iF, L)
@@ -183,11 +243,18 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     endo_init[rv] = alphahat[:, 1]
     opts.endo_init = endo_init
     opts.init_regime = OccbinRegime[]
-    out = occbin_pkf_solve(m, opts)
-    if out.error_flag != 0
-        opts_retry = deepcopy(opts)
-        opts_retry.init_regime = regimes0
-        out = occbin_pkf_solve(m, opts_retry)
+    if guess_regime
+        opts_guess = deepcopy(opts)
+        opts_guess.init_regime = regimes0
+        out = occbin_pkf_solve(m, opts_guess)
+        out.error_flag != 0 && (out = occbin_pkf_solve(m, opts))
+    else
+        out = occbin_pkf_solve(m, opts)
+        if out.error_flag != 0
+            opts_retry = deepcopy(opts)
+            opts_retry.init_regime = regimes0
+            out = occbin_pkf_solve(m, opts_retry)
+        end
     end
     out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
     regimes_ = out.regime_history
@@ -289,12 +356,47 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_
             res = res1
         end
     end
-    # with the default options (brute_force_regime_guess, brute_force_extra_regime_guess), MATLAB
-    # tries brute-force regime guesses whenever an attempt failed
-    (info0 != 0 || info1 != 0) &&
-        error("OccBin piecewise Kalman filter: an update attempt failed in period $t (error $(max(info0, info1))); " *
-              "the brute-force regime guesses of kalman_update_engine.m are not supported yet")
-    lik = res.lik
+    lik = res.error_flag == 0 ? res.lik : Inf
+    # brute-force regime guesses: with the default options (brute_force_regime_guess,
+    # brute_force_extra_regime_guess) MATLAB tries them whenever an update attempt failed. For
+    # one constraint, k = 1:5: first a regime binding in periods 5 to 4+4k, then one binding in
+    # periods 1 to 4k; the first guess that works (and, for the first kind, differs from a
+    # solution already found) is kept.
+    if info0 != 0 || info1 != 0
+        use = nothing
+        info2 = -1
+        for k in 1:5
+            guess = [OccbinRegime([[false, true, false]], [[1, 5, 5 + 4k]]), base]
+            res2 = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, guess;
+                                               guess_regime = true)
+            info2 = res2.error_flag
+            if info2 == 0
+                use = res2
+                (res.error_flag == 0 && res2.regimes == res.regimes) || break
+            end
+            guess = [OccbinRegime([[true, false]], [[1, 1 + 4k]]), base]
+            res2 = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, guess;
+                                               guess_regime = true)
+            info2 = res2.error_flag
+            info2 == 0 && (use = res2)
+            if use !== nothing
+                info2 = 0
+                break
+            end
+        end
+        if info2 == 0
+            info0 = 0
+            info1 = 0
+            if !any(use.regimes[1] == r for r in regvec)
+                push!(regvec, use.regimes[1])
+                push!(likvec, use.lik)
+            end
+        end
+        if info2 == 0 && use.lik < lik
+            res = use
+            lik = use.lik
+        end
+    end
     if length(likvec) > 1
         lmin = minimum(likvec)
         lik = -2 * log(sum(exp.(-(likvec .- lmin) ./ 2))) + lmin

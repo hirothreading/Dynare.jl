@@ -81,44 +81,38 @@ const OCCBIN_NKM_DIR = @__DIR__
             end
         end
 
-        # 200 prior draws evaluated by MATLAB (scan_pkf_branches.m). Where MATLAB needs brute-force
-        # regime guesses, Dynare.jl must stop with an error (that branch is not ported) rather than
-        # return a different value. Elsewhere the objectives must agree within abs 1e-6 (the
-        # tolerance of the totals). At draws where MATLAB's own objective is not determined to 1e-6
-        # (it moves by more when solving the initial Lyapunov equation by doubling, or when the first
-        # parameter changes by 1e-12 relative; recorded in the scan), the comparison is
-        # @test_broken: the filter's forecast-error variances are ill-conditioned there (condition
-        # number about 4e5) and the binding regime amplifies rounding; see README.md.
+        # 200 prior draws evaluated by MATLAB (scan_pkf_branches.m), 44 of which need the
+        # brute-force regime guesses and 14 of which end with an infinite objective. The objectives
+        # must agree within abs 1e-6 (the tolerance of the totals), and be infinite on both sides
+        # together. Draws where MATLAB's own objective is not determined to 1e-6 (it moves by more
+        # when solving the initial Lyapunov equation by doubling, or when the first parameter
+        # changes by 1e-12 relative; recorded in the scan) are checked together by one
+        # @test_broken: the forecast-error variances are ill-conditioned there and the binding
+        # regime amplifies rounding (see README.md). A single aggregate check stays broken while
+        # any of them is out of tolerance, so a draw that happens to agree doesn't flip it.
         @testset "prior draws (pkf_branch_scan.csv)" begin
             scan = CSV.File(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan.csv"); comment = "#")
             sensitivity(r) = max(abs(r.sensitivity_doubling), abs(r.sensitivity_parameter))
-            unsupported_ok = true
             worst = 0.0
-            ill_conditioned = Tuple{Int, Float64}[]
+            ill_conditioned = Float64[]
+            infinite_together = true
             for r in scan
                 θ = [Float64(getproperty(r, Symbol(n))) for n in names]
-                if r.brute_force_guess == 1
-                    message = try
-                        D.occbin_pkf_loglikelihood(θ, context, observations); ""
-                    catch e
-                        sprint(showerror, e)
-                    end
-                    unsupported_ok &= occursin("brute-force regime guesses", message)
+                objective = -(D.occbin_pkf_loglikelihood(θ, context, observations) + D.logpriordensity(θ, ep))
+                if isinf(r.objective) || isinf(objective)
+                    infinite_together &= isinf(r.objective) && isinf(objective)
                     continue
                 end
-                difference = abs(-(D.occbin_pkf_loglikelihood(θ, context, observations) +
-                                   D.logpriordensity(θ, ep)) - r.objective)
+                difference = abs(objective - r.objective)
                 if sensitivity(r) > 1e-6
-                    push!(ill_conditioned, (r.draw, difference))
+                    push!(ill_conditioned, difference)
                 else
                     worst = max(worst, difference)
                 end
             end
-            @test unsupported_ok
+            @test infinite_together
             @test worst <= 1e-6
-            for (draw, difference) in ill_conditioned
-                @test_broken difference <= 1e-6
-            end
+            @test_broken all(ill_conditioned .<= 1e-6)
         end
 
         @testset "linear likelihood (OccBin off) at the same points" begin

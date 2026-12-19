@@ -81,7 +81,7 @@ file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint; no brute-force regime guesses yet, which MATLAB needs at 22% of the NKM prior draws), not yet wired into `estimation`. MCMC is broken (Known bugs). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws), not yet wired into `estimation`. MCMC is broken (Known bugs). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |

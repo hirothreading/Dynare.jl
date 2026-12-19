@@ -115,25 +115,27 @@ to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering
 
 ## Piecewise Kalman filter likelihood: results (2026-12-19, Apple M4, Julia 1.12.5)
 
-`test_occbin_pkf.jl`: 44 checks pass and 2 are `@test_broken` (run directly; also included in
-`test/runtests.jl`, which `Pkg.test()` can't reach on this branch, see `../occbin_solver/README.md`).
+`test_occbin_pkf.jl`: 44 checks pass and 1 is `@test_broken` (run directly and through
+`Pkg.test()`, which reaches it since the Pardiso fix was merged).
 
 - At the prior mean and the mode-file point: the log likelihood agrees to 8.6e-12 and 1.8e-12;
   per period, the likelihood contributions to 1.6e-12, the states to 2.6e-13, the predicted
   covariances to 2.0e-14, and the regime in all 120 periods exactly. The linear filter (OccBin
   off) agrees to 5e-11, the log priors to 3e-14.
-- Over the 200 prior draws of `pkf_branch_scan.csv`: at the 44 draws where MATLAB needs its
-  brute-force regime guesses (a solver failure inside an update; 14 of them end with an
-  infinite objective), Dynare.jl stops with an error, because that branch is not ported. At the
-  other 156 draws the objectives agree within abs 1e-6 except at draws 7 (8.9e-5) and 37
-  (8.6e-6). Those are the two draws where MATLAB's own objective is not determined to 1e-6: it
+- Over the 200 prior draws of `pkf_branch_scan.csv` (brute-force regime guesses ported, see
+  below): the 14 infinite objectives are infinite in Dynare.jl too, and the finite ones agree
+  within abs 1e-6 except at draws 7 (8.9e-5) and 37 (8.6e-6). The 44 draws that need the
+  brute-force guesses agree to 8.3e-7 or better (draw 47; MATLAB's own sensitivity there is
+  1.2e-6). Those are the two draws where MATLAB's own objective is not determined to 1e-6: it
   moves by 4.4e-5 and 9.8e-6 when one parameter changes by 1e-12 relative, and by 2.4e-5 and
   3.8e-6 when the initial Lyapunov equation is solved by doubling instead of the Schur method.
   At every draw where Julia and MATLAB differ by more than 1e-8, the difference is 0.2 to 3.3
   times MATLAB's own sensitivity. At draws 7 and 37 the forecast-error variances are
   ill-conditioned (condition number about 4e5, against 290 at the mode-file point), the regimes
   agree in every period, and the differences grow about a thousandfold when the ZLB starts to
-  bind (period 40); the test marks these two draws `@test_broken`. The scan tolerance is the
+  bind (period 40). The test checks the draws where MATLAB's sensitivity exceeds 1e-6 (7, 37 and
+  47) together in one `@test_broken`, which stays broken while any of them is out of tolerance
+  (a per-draw `@test_broken` would fail as an unexpected pass at draw 47). The scan tolerance is the
   total-objective one, set before the fixture-point comparison; it was applied to the draws
   after the two fixture points had been compared.
 - The draws are traced period by period (`TRACE_DRAWS=7,37`, points `draw_7`, `draw_37` in
@@ -144,8 +146,14 @@ previous period's regimes) never finds a different regime at the fixture points 
 200 draws, so dropping it changes nothing; the mixture of several regime solutions never runs.
 The solver's initial regime guess is tested separately (`../occbin_solver`, with `maxit = 1`).
 
-Not ported, and needed for estimation: the brute-force regime guesses of
-`kalman_update_engine.m`, which MATLAB uses at 22% of the prior draws.
+Brute-force regime guesses (`kalman_update_engine.m`, one constraint; with the `guess_regime`
+path of `kalman_update_algo_1.m` and the matrix path of `check_regimes.m`): ported on branch
+`occbin/brute-force`. MATLAB uses them at 44 of the 200 draws (22%). Mutation checks: dropping
+the guesses that bind from the current period makes 2 checks fail; skipping the guessed regime's
+matrices makes 1 fail. Shifting the end of the guesses that bind later (5 + 4k to 6 + 4k) changes
+nothing: those guesses succeed often (171 times over the 44 draws), but they only seed the
+solver and the regime iteration, which converge to the same regime; their exact lengths are not
+pinned down by any output.
 
 ## Also observed
 
