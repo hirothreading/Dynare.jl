@@ -15,7 +15,8 @@ Status values:
 Initial version (2026-12-19) built from the manual and the parser source. No parity tests
 exist yet, so nothing is `ported`. The step-0 baseline (2026-12-19, M4 Mac mini, Julia 1.12.5)
 is in `BASELINE.md`. Statuses below were not changed by it. Note that on this machine
-`Pkg.test()` stops before running any test (Pardiso extension). Order-1 `stoch_simul` fails on
+`Pkg.test()` stopped before running any test (Pardiso extension; fixed on branch
+`fix/pardiso-no-mkl`). Order-1 `stoch_simul` fails on
 aarch64, and by inspection (not run) so does the estimation path (see the end of this file).
 
 | Command / block | Kind | Status | Track | Parity test | Notes |
@@ -180,5 +181,12 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   estimation path, by inspection (`src/estimation/estimation.jl:630`,
   `src/filters/kalman/kalman.jl:278`). The fix belongs in a sibling package.
 - **aarch64 / this machine:** Pardiso has no back end (no MKL on Apple silicon, Panua not
-  installed). `ext/PardisoSolver.jl` throws at load, which stops `Pkg.test()`.
+  installed). MKL_jll 2025.2, the version resolved here, only ships x86_64 Linux and Windows
+  builds, so this applies to Intel Macs too. `ext/PardisoSolver.jl` used to throw at load,
+  which stopped `Pkg.test()`. Fixed on branch `fix/pardiso-no-mkl`: the solver is created on
+  first use, the extension always loads, and asking for Pardiso without MKL raises a clear
+  error. Since the fix, `Pkg.test()` runs until the sparse-grid error (BASELINE.md, Error A).
+  Pardiso's only caller is the `NLsolve` branch of `dynare_nonlinear_solvers`
+  (`src/dynare_nonlinear_solvers.jl:34-37`). By inspection, that branch can't run anyway: it
+  uses undefined `df` and `result`.
 

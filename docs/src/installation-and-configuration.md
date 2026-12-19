@@ -32,6 +32,10 @@ pkg"add Pardiso"
 using Pardiso
 ```
 
+Dynare.jl uses MKL Pardiso, which needs MKL. MKL is not available on Apple silicon, and
+recent MKL_jll versions only support x86_64 Linux and Windows. Where MKL is missing, loading
+Pardiso still works, but asking for the Pardiso linear solver raises an error.
+
 ### PATHSolver
 If you want to solve perfect foresight models with occasionally
 binding constraints use the PATHSolver package
