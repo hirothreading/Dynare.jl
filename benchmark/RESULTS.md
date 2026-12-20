@@ -100,6 +100,24 @@ Allocations per evaluation (single `@time` at the mode-file point): PKF 210 → 
 precompiled). 1-minute load averages before the runs: 3.89 and 3.28 (macOS's `biomesyncd` at
 about one core; no other heavy process).
 
+### Julia, second optimisation pass (2026-12-20)
+
+Branch `perf/occbin-likelihood-2`, bit-identical again (all parity suites give the same figures;
+newrat on NKM: 4169 evaluations to 1696.158423): the solver shifts the path in place for shock
+periods without shocks (the PKF passes 3 shock periods, the last two zero), and reuses one work
+array per parameter vector for the path. Allocations per evaluation: PKF 99 → 59 MiB, IVF
+147 → 104 MiB. Two sessions (`julia_timings_run7.csv`, `_run8.csv`), 1 Julia thread, 1 BLAS
+thread; 1-minute load averages before the runs 3.90 and 3.42 (higher than for runs 5 and 6).
+
+| Filter | Point | Median, run 7 | Median, run 8 | IQR, run 7 | Before (run 5) | MATLAB median, 1 thread | MATLAB / Julia |
+|---|---|---|---|---|---|---|---|
+| PKF | prior mean | 15.2 ms | 15.4 ms | 15.0–15.4 ms | 16.4 ms | 61.8 ms | 4.1 |
+| PKF | mode-file point | 16.7 ms | 16.8 ms | 16.4–16.9 ms | 17.9 ms | 60.0 ms | 3.6 |
+| IVF | prior mean | 29.5 ms | 29.2 ms | 29.2–29.9 ms | 30.1 ms | 94.0 ms | 3.2 |
+| IVF | mode-file point | 30.1 ms | 30.0 ms | 29.9–30.8 ms | 30.8 ms | 94.3 ms | 3.1 |
+
+The MCMC benchmark below was run before this pass.
+
 ## MCMC of the estimation command, NKM model with the OccBin PKF (2026-12-20)
 
 Scripts: `benchmark/occbin_nkm_mcmc/time_matlab.m` (through `run_matlab.sh`) and

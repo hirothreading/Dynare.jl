@@ -42,9 +42,11 @@ struct OccbinDM
     # one period's solution under a regime sequence: (vec of the binding indicators of periods
     # i..T_max) => the solution of period i (see occbin_mkdatap)
     ss_cache::Dict{Vector{Bool}, OccbinSS}
+    history::Vector{Matrix{Float64}}   # occbin_mkdatap's work array, reused between calls
 end
 OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb) =
-    OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb, Dict{Vector{Bool}, OccbinSS}())
+    OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb, Dict{Vector{Bool}, OccbinSS}(),
+             [Matrix{Float64}(undef, n_vars, 0)])
 
 """
     occbin_get_deriv(context, ws, params, ys)
@@ -171,7 +173,11 @@ function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indica
     end
     # MATLAB allocates n_periods + 1 columns, but the loop below writes column n_periods + 2 and
     # MATLAB grows the matrix: the path has n_periods + 1 periods, one per binding indicator entry
-    history = Matrix{Float64}(undef, n_vars, n_periods + 2)   # every column is written below
+    # every column is written below; the array is reused between calls (one per OccbinDM)
+    if size(DM.history[1], 2) < n_periods + 2
+        DM.history[1] = Matrix{Float64}(undef, n_vars, n_periods + 2)
+    end
+    history = view(DM.history[1], :, 1:n_periods+2)
     history[:, 1] = init
     errvec = zeros(DM.n_exo)
     errvec[exo_pos] = shocks
@@ -240,6 +246,18 @@ function occbin_mkdata(n_periods::Int, decrulea::Matrix{Float64}, decruleb::Matr
         end
     end
     return copy(transpose(history[:, 2:end]))
+end
+
+# MATLAB's `zdatalinear_(1:end-1,:) = zdatalinear_(2:end,:); zdatalinear_(end,:) = T*zdatalinear_(end-1,:)'`,
+# in place (the copy runs forward, so no row is overwritten before it is read); the product uses a
+# contiguous copy of the row, as the allocating version did
+function occbin_shift_path!(z::Matrix{Float64}, T::Matrix{Float64})
+    n, m = size(z)
+    @inbounds for j in 1:m, i in 1:n-1
+        z[i, j] = z[i+1, j]
+    end
+    z[n, :] = T * z[n-1, :]
+    return z
 end
 
 occbin_failed(error_flag) = OccbinSolution(zeros(0, 0), zeros(0, 0), OccbinRegime[], zeros(0, 0, 0),
@@ -419,8 +437,7 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Fl
                 end
             else
                 regime_change_this_iteration = false
-                zdatalinear[1:end-1, :] = zdatalinear[2:end, :]
-                zdatalinear[end, :] = DM.decrulea * zdatalinear[end-1, :]
+                occbin_shift_path!(zdatalinear, DM.decrulea)
                 SS = length(SS) > 1 ? SS[2:end] : OccbinSS[]
                 if isempty(SS)
                     SS_T[:, :, shock_period] = DM.decrulea
@@ -640,8 +657,7 @@ function occbin_solve_two_constraints(DM::OccbinDM, difference, params::Vector{F
                 end
             else
                 regime_change_this_iteration = false
-                zdatalinear[1:end-1, :] = zdatalinear[2:end, :]
-                zdatalinear[end, :] = DM.decrulea * zdatalinear[end-1, :]
+                occbin_shift_path!(zdatalinear, DM.decrulea)
                 SS = length(SS) > 1 ? SS[2:end] : OccbinSS[]
                 if isempty(SS)
                     SS_T[:, :, shock_period] = DM.decrulea
