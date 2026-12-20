@@ -1,0 +1,13 @@
+Residuals of the static equations:
+Equation number  1: FOC Wages, eq. (7)                           :       0.000000
+Equation number  2: Euler equation eq. (8)                       :       0.000000
+Equation number  3: Definition nominal interest rate), p. 22 top :       0.000000
+Equation number  4: Production function eq. (12)                 :       0.000000
+Equation number  5: FOC wages firm, eq. (14)                     :       0.000000
+Equation number  6: Definition Real interest rate, eq. 22        :       0.000000
+Equation number  7: Monetary Policy Rule, p. 26 bottom/eq. (22)  :       0.000000
+Equation number  8: Market Clearing, eq. (15)                    :       0.000000
+Equation number  9: Technology Shock, p.22                       :       0.000000
+Equation number 10: Preference Shock, p.21                       :       0.000000
+Equation number 11: Monetary policy shock, (23)                  :       0.000000
+Equation number 12: Money growth (derived from eq. (11))         :       0.000000

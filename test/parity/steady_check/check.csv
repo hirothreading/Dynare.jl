@@ -1,0 +1,30 @@
+# MATLAB Dynare 7.2 reference fixtures for steady/check; machine: Apple M4 arm64, MACA64, MATLAB 26.1.0.3276743 (R2026a) Update 3; Optimization Toolbox available: 1
+# tolerance guidance: steady state and residuals 1e-8 relative/absolute for converged cases; see README.md
+case,n_forward,n_eig_gt_1,full_rank,check_result,check_info,resol_info,n_eig,qz_criterium
+b01_example3ss_analytical,4,4,1,1,0,0,7,1.0000009999999999
+b02_example3ss,4,4,1,1,0,0,7,1.0000009999999999
+b04_Gali_2015_chapter_2,3,3,1,1,0,0,8,1.0000009999999999
+b05_Jermann_1998,8,8,1,1,0,0,13,1.0000009999999999
+b06_Sims_2012_RBC,3,3,1,1,0,0,7,1.0000009999999999
+b07_Gali_2015_chapter_6_5,3,3,1,1,0,0,11,1.0000009999999999
+b08_RBC_baseline_welfare,4,4,1,1,0,0,6,1.0000009999999999
+p01_partial_nocheck,4,4,1,1,0,0,7,1.0000009999999999
+p02_partial_initval_other_true,4,4,1,1,0,0,7,1.0000009999999999
+p04_gali2_nu_start0,3,3,1,1,0,0,8,1.0000009999999999
+p05_gali2_nu_start03_nocheck,3,3,1,1,0,0,8,1.0000009999999999
+p06_analytical_initval_ignored,4,4,1,1,0,0,7,1.0000009999999999
+n00_default,4,4,1,1,0,0,7,1.0000009999999999
+n01_tolf_1e12,4,4,1,1,0,0,7,1.0000009999999999
+n02_tolf_1e4,4,4,1,1,0,0,7,1.0000009999999999
+n03_tolx_1e2,4,4,1,1,0,0,7,1.0000009999999999
+n04_tolx_1e12,4,4,1,1,0,0,7,1.0000009999999999
+n07_maxit10,4,4,1,1,0,0,7,1.0000009999999999
+n08_noprint,4,4,1,1,0,0,7,1.0000009999999999
+n09_nocheck,4,4,1,1,0,0,7,1.0000009999999999
+n10_markowitz0_3,4,4,1,1,0,0,7,1.0000009999999999
+n11_non_zero,4,4,1,1,0,0,7,1.0000009999999999
+a04_solve_algo4,4,4,1,1,0,0,7,1.0000009999999999
+h00_homotopy_mode0,4,4,1,1,0,0,7,1.0000009999999999
+h01_homotopy_mode1,4,4,1,1,0,0,7,1.0000009999999999
+h02_homotopy_mode2,4,4,1,1,0,0,7,1.0000009999999999
+h03_homotopy_mode3,4,4,1,1,0,0,7,1.0000009999999999

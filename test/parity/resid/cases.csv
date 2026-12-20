@@ -1,0 +1,15 @@
+# MATLAB Dynare 7.2 reference fixtures for resid; machine: Apple M4 arm64, MACA64, MATLAB 26.1.0.3276743 (R2026a) Update 3
+# shown = value printed by resid (0 below solve_tolf/100); raw = display_static_residuals output; tolerance 1e-10 absolute on raw for non-zero entries
+case,model,tail_statements,status,non_zero_flag,solve_tolf,steadystate_flag,n_equations
+r01_rbc_wrong_initval,resid_rbc,resid;,ok,0,6.0554544523933429e-06,0,4
+r02_rbc_wrong_initval_nonzero,resid_rbc,resid(non_zero);,ok,1,6.0554544523933429e-06,0,4
+r03_rbc_after_steady,resid_rbc,steady; resid;,ok,0,6.0554544523933429e-06,0,4
+r04_rbc_after_steady_nonzero,resid_rbc,steady; resid(non_zero);,ok,1,6.0554544523933429e-06,0,4
+r05_rbc_endval_present,resid_rbc,resid;,ok,0,6.0554544523933429e-06,0,4
+r06_example3ss_initval,example3ss,resid;,ok,0,6.0554544523933429e-06,0,7
+r07_partial_block_initval,example3ss_partial,resid;,ok,0,6.0554544523933429e-06,2,7
+r08_complete_block_wrong_initval,example3ss_analytical,resid;,ok,0,6.0554544523933429e-06,2,7
+r09_gali2_partial_block,Gali_2015_chapter_2,resid;,ok,0,6.0554544523933429e-06,2,12
+r10_gali2_nu_start03,Gali_2015_chapter_2,resid;,ok,0,6.0554544523933429e-06,2,12
+r11_external_steadystate_file,RBC_baseline_welfare,resid;,ok,0,6.0554544523933429e-06,1,15
+r12_partial_block_nonzero,example3ss_partial,resid(non_zero);,ok,1,6.0554544523933429e-06,2,7

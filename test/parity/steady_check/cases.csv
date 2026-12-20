@@ -1,0 +1,51 @@
+# MATLAB Dynare 7.2 reference fixtures for steady/check; machine: Apple M4 arm64, MACA64, MATLAB 26.1.0.3276743 (R2026a) Update 3; Optimization Toolbox available: 1
+# tolerance guidance: steady state and residuals 1e-8 relative/absolute for converged cases; see README.md
+case,model,group,steady_call,status,solve_algo,solve_tolf,solve_tolx,steady_maxit,steadystate_flag,seconds,message
+b01_example3ss_analytical,example3ss_analytical,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.45340979166666667,
+b02_example3ss,example3ss,base,steady(tolf=1e-12);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.41084704166666669,
+b03_example3ss_partial,example3ss_partial,base,steady(tolf=1e-12);,error,4,9.9999999999999998e-13,3.666852862501036e-11,50,2,0.40358891666666669,The steadystate file did not compute the steady state
+b04_Gali_2015_chapter_2,Gali_2015_chapter_2,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.41232145833333333,
+b05_Jermann_1998,Jermann_1998,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.47265170833333331,
+b06_Sims_2012_RBC,Sims_2012_RBC,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.49178579166666669,
+b07_Gali_2015_chapter_6_5,Gali_2015_chapter_6_5,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.41120745833333333,
+b08_RBC_baseline_welfare,RBC_baseline_welfare,base,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,1,0.49725575,
+p01_partial_nocheck,example3ss_partial,partial,steady(nocheck);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.47075629166666666,
+p02_partial_initval_other_true,example3ss_partial,partial,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.44965220833333336,
+p03_gali2_nu_start03,Gali_2015_chapter_2,partial,steady;,error,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.42059366666666664,The steadystate file did not compute the steady state
+p04_gali2_nu_start0,Gali_2015_chapter_2,partial,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.457895,
+p05_gali2_nu_start03_nocheck,Gali_2015_chapter_2,partial,steady(nocheck);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.44901179166666666,
+p06_analytical_initval_ignored,example3ss_analytical,partial,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.43483604166666667,
+n00_default,example3ss,numeric,steady;,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.49199587500000003,
+n01_tolf_1e12,example3ss,numeric,steady(tolf=1e-12);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.47098641666666669,
+n02_tolf_1e4,example3ss,numeric,steady(tolf=1e-4);,ok,4,0.0001,3.666852862501036e-11,50,0,0.45724020833333334,
+n03_tolx_1e2,example3ss,numeric,steady(tolx=1e-2);,ok,4,6.0554544523933429e-06,0.01,50,0,0.45937345833333332,
+n04_tolx_1e12,example3ss,numeric,steady(tolx=1e-12);,ok,4,6.0554544523933429e-06,9.9999999999999998e-13,50,0,0.43609199999999998,
+n05_maxit1,example3ss,numeric,steady(maxit=1);,error,4,6.0554544523933429e-06,3.666852862501036e-11,1,0,0.43095233333333333,Impossible to find the steady state (the sum of squared residuals of the static equations is 0.7037). Either the model doesn't have a steady state; there are an infinity of steady states; or the guess values are too far from the solution
+n06_maxit3,example3ss,numeric,steady(maxit=3);,error,4,6.0554544523933429e-06,3.666852862501036e-11,3,0,0.43456533333333336,Impossible to find the steady state (the sum of squared residuals of the static equations is 7.0650). Either the model doesn't have a steady state; there are an infinity of steady states; or the guess values are too far from the solution
+n07_maxit10,example3ss,numeric,steady(maxit=10);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,10,0,0.46635391666666665,
+n08_noprint,example3ss,numeric,steady(noprint);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.48297429166666667,
+n09_nocheck,example3ss,numeric,steady(nocheck);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.48106775000000002,
+n10_markowitz0_3,example3ss,numeric,steady(markowitz=0.3);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.48423274999999999,
+n11_non_zero,example3ss,numeric,steady(non_zero);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.48198037500000002,
+a00_solve_algo0,example3ss,algo,steady(solve_algo=0);,ok,0,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.99140183333333332,
+a01_solve_algo1,example3ss,algo,steady(solve_algo=1);,ok,1,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.47374612500000002,
+a02_solve_algo2,example3ss,algo,steady(solve_algo=2);,ok,2,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.45464312499999998,
+a03_solve_algo3,example3ss,algo,steady(solve_algo=3);,ok,3,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.46375687500000001,
+a04_solve_algo4,example3ss,algo,steady(solve_algo=4);,ok,4,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.46297191666666665,
+a05_solve_algo5,example3ss,algo,steady(solve_algo=5);,error,5,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.43402654166666665,DYNARE_SOLVE: option solve_algo must be one of [0:4;6:14]
+a06_solve_algo6,example3ss,algo,steady(solve_algo=6);,ok,6,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.50320695833333329,
+a07_solve_algo7,example3ss,algo,steady(solve_algo=7);,ok,7,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.51283537499999998,
+a08_solve_algo8,example3ss,algo,steady(solve_algo=8);,ok,8,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.51593316666666666,
+a09_solve_algo9,example3ss,algo,steady(solve_algo=9);,ok,9,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.50154583333333336,
+a10_solve_algo10,example3ss,algo,steady(solve_algo=10);,ok,10,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.63392120833333332,
+a11_solve_algo11,example3ss,algo,steady(solve_algo=11);,error,11,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.46940295833333334,PATH can't be provided with Dynare. You need to install it yourself and add its location to MATLAB/Octave path before running Dynare
+a12_solve_algo12,example3ss,algo,steady(solve_algo=12);,ok,12,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.50815437500000005,
+a13_solve_algo13,example3ss,algo,steady(solve_algo=13);,ok,13,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.57422295833333337,
+a14_solve_algo14,example3ss,algo,steady(solve_algo=14);,ok,14,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.52948583333333332,
+a15_solve_algo15,example3ss,algo,steady(solve_algo=15);,error,15,6.0554544523933429e-06,3.666852862501036e-11,50,0,0.46102349999999997,STEADY: solve_algo must be between 0 and 14
+h00_homotopy_mode0,example3ss_homotopy,homotopy,steady(tolf=1e-12; homotopy_mode=0);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.64933212500000004,
+h01_homotopy_mode1,example3ss_homotopy,homotopy,steady(tolf=1e-12; homotopy_mode=1; homotopy_steps=5);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.55079304166666665,
+h02_homotopy_mode2,example3ss_homotopy,homotopy,steady(tolf=1e-12; homotopy_mode=2; homotopy_steps=5);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.57721258333333336,
+h03_homotopy_mode3,example3ss_homotopy,homotopy,steady(tolf=1e-12; homotopy_mode=3; homotopy_steps=10);,ok,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.52952416666666668,
+h04_homotopy_mode4,example3ss_homotopy,homotopy,steady(tolf=1e-12; homotopy_mode=4);,error,4,9.9999999999999998e-13,3.666852862501036e-11,50,0,0.46140795833333331,STEADY: invalid value for homotopy_mode option
+h05_homotopy_with_block,example3ss_analytical,homotopy,steady(homotopy_mode=1; homotopy_steps=5);,error,4,6.0554544523933429e-06,3.666852862501036e-11,50,2,0.44765466666666665,STEADY: Can't use homotopy when providing a steady state external file

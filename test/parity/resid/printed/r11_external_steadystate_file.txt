@@ -1,0 +1,16 @@
+Residuals of the static equations:
+Equation number  1: Euler equation                                 :       0.000000
+Equation number  2: Recursive Welfare definition                   :       0.000000
+Equation number  3: Labor FOC                                      :       0.000000
+Equation number  4: Law of motion capital                          :       0.000000
+Equation number  5: resource constraint                            :       0.000000
+Equation number  6: production function                            :       0.000000
+Equation number  7: real wage/firm FOC labor                       :       0.000000
+Equation number  8: annualized real interest rate/firm FOC capital :       0.000000
+Equation number  9: exogenous TFP process                          :       0.000000
+Equation number 10: Definition log output                          :       0.000000
+Equation number 11: Definition log capital                         :       0.000000
+Equation number 12: Definition log consumption                     :       0.000000
+Equation number 13: Definition log hours                           :       0.000000
+Equation number 14: Definition log wage                            :       0.000000
+Equation number 15: Definition log investment                      :       0.000000

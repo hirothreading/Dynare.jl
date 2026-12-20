@@ -1,0 +1,5 @@
+Residuals of the static equations:
+Equation number 1: 1 :       2.258363
+Equation number 2: k :      -0.037655
+Equation number 3: y :      -1.210185
+Equation number 4: 4 :       0.169317

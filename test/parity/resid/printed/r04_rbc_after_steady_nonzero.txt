@@ -1,0 +1,2 @@
+Residuals of the static equations:
+All residuals are zero

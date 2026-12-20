@@ -1,0 +1,5 @@
+Residuals of the static equations:
+Equation number 1: Euler equation      :      -0.326309
+Equation number 2: Resource constraint :      -0.080171
+Equation number 3: Production function :      -0.105171
+Equation number 4: Technology process  :       0.010000

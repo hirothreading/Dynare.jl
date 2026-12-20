@@ -1,0 +1,90 @@
+# MATLAB Dynare 7.2 reference fixtures for resid; machine: Apple M4 arm64, MACA64, MATLAB 26.1.0.3276743 (R2026a) Update 3
+# shown = value printed by resid (0 below solve_tolf/100); raw = display_static_residuals output; tolerance 1e-10 absolute on raw for non-zero entries
+case,equation,name,raw,shown
+r01_rbc_wrong_initval,1,Euler equation,-0.32630933893531422,-0.32630933893531422
+r01_rbc_wrong_initval,2,Resource constraint,-0.080170918075647801,-0.080170918075647801
+r01_rbc_wrong_initval,3,Production function,-0.10517091807564771,-0.10517091807564771
+r01_rbc_wrong_initval,4,Technology process,0.009999999999999995,0.009999999999999995
+r02_rbc_wrong_initval_nonzero,1,Euler equation,-0.32630933893531422,-0.32630933893531422
+r02_rbc_wrong_initval_nonzero,2,Resource constraint,-0.080170918075647801,-0.080170918075647801
+r02_rbc_wrong_initval_nonzero,3,Production function,-0.10517091807564771,-0.10517091807564771
+r02_rbc_wrong_initval_nonzero,4,Technology process,0.009999999999999995,0.009999999999999995
+r03_rbc_after_steady,1,Euler equation,-2.6068036618198676e-12,0
+r03_rbc_after_steady,2,Resource constraint,1.1058887139370199e-10,0
+r03_rbc_after_steady,3,Production function,0,0
+r03_rbc_after_steady,4,Technology process,2.7755575615628907e-18,0
+r04_rbc_after_steady_nonzero,1,Euler equation,-2.6068036618198676e-12,0
+r04_rbc_after_steady_nonzero,2,Resource constraint,1.1058887139370199e-10,0
+r04_rbc_after_steady_nonzero,3,Production function,0,0
+r04_rbc_after_steady_nonzero,4,Technology process,2.7755575615628907e-18,0
+r05_rbc_endval_present,1,Euler equation,-0.97010707697092791,-0.97010707697092791
+r05_rbc_endval_present,2,Resource constraint,-0.28303648375491863,-0.28303648375491863
+r05_rbc_endval_present,3,Production function,-0.2955364837549187,-0.2955364837549187
+r05_rbc_endval_present,4,Technology process,0,0
+r06_example3ss_initval,1,1,2.3100000000000001,2.3100000000000001
+r06_example3ss_initval,2,k,-0.62129564366280476,-0.62129564366280476
+r06_example3ss_initval,3,y,-5.2272239119232635,-5.2272239119232635
+r06_example3ss_initval,4,4,0.25,0.25
+r06_example3ss_initval,5,a,0.025000000000000022,0.025000000000000022
+r06_example3ss_initval,6,b,0.025000000000000022,0.025000000000000022
+r06_example3ss_initval,7,,0,0
+r07_partial_block_initval,1,1,2.2583631801876991,2.2583631801876991
+r07_partial_block_initval,2,k,-0.037655254032975094,-0.037655254032975094
+r07_partial_block_initval,3,y,-1.2101851218110526,-1.2101851218110526
+r07_partial_block_initval,4,4,0.16931746904328016,0.16931746904328016
+r07_partial_block_initval,5,a,0,0
+r07_partial_block_initval,6,b,0,0
+r07_partial_block_initval,7,,0,0
+r08_complete_block_wrong_initval,1,1,0,0
+r08_complete_block_wrong_initval,2,k,0,0
+r08_complete_block_wrong_initval,3,y,2.2204460492503131e-16,0
+r08_complete_block_wrong_initval,4,4,0,0
+r08_complete_block_wrong_initval,5,a,0,0
+r08_complete_block_wrong_initval,6,b,0,0
+r08_complete_block_wrong_initval,7,,0,0
+r09_gali2_partial_block,1,FOC Wages; eq. (7),1.1102230246251565e-16,0
+r09_gali2_partial_block,2,Euler equation eq. (8),0,0
+r09_gali2_partial_block,3,Definition nominal interest rate); p. 22 top,0,0
+r09_gali2_partial_block,4,Production function eq. (12),0,0
+r09_gali2_partial_block,5,FOC wages firm; eq. (14),0,0
+r09_gali2_partial_block,6,Definition Real interest rate; eq. 22,0,0
+r09_gali2_partial_block,7,Monetary Policy Rule; p. 26 bottom/eq. (22),0,0
+r09_gali2_partial_block,8,Market Clearing; eq. (15),0,0
+r09_gali2_partial_block,9,Technology Shock; p.22,0,0
+r09_gali2_partial_block,10,Preference Shock; p.21,0,0
+r09_gali2_partial_block,11,Monetary policy shock; (23),0,0
+r09_gali2_partial_block,12,Money growth (derived from eq. (11)),0,0
+r10_gali2_nu_start03,1,FOC Wages; eq. (7),1.1102230246251565e-16,0
+r10_gali2_nu_start03,2,Euler equation eq. (8),0,0
+r10_gali2_nu_start03,3,Definition nominal interest rate); p. 22 top,0,0
+r10_gali2_nu_start03,4,Production function eq. (12),0,0
+r10_gali2_nu_start03,5,FOC wages firm; eq. (14),0,0
+r10_gali2_nu_start03,6,Definition Real interest rate; eq. 22,0,0
+r10_gali2_nu_start03,7,Monetary Policy Rule; p. 26 bottom/eq. (22),-0.35339273492525569,-0.35339273492525569
+r10_gali2_nu_start03,8,Market Clearing; eq. (15),0,0
+r10_gali2_nu_start03,9,Technology Shock; p.22,0,0
+r10_gali2_nu_start03,10,Preference Shock; p.21,0,0
+r10_gali2_nu_start03,11,Monetary policy shock; (23),0.14999999999999999,0.14999999999999999
+r10_gali2_nu_start03,12,Money growth (derived from eq. (11)),0,0
+r11_external_steadystate_file,1,Euler equation,-4.4408920985006262e-16,0
+r11_external_steadystate_file,2,Recursive Welfare definition,0,0
+r11_external_steadystate_file,3,Labor FOC,6.2172489379008766e-15,0
+r11_external_steadystate_file,4,Law of motion capital,0,0
+r11_external_steadystate_file,5,resource constraint,-1.1102230246251565e-16,0
+r11_external_steadystate_file,6,production function,0,0
+r11_external_steadystate_file,7,real wage/firm FOC labor,0,0
+r11_external_steadystate_file,8,annualized real interest rate/firm FOC capital,0,0
+r11_external_steadystate_file,9,exogenous TFP process,0,0
+r11_external_steadystate_file,10,Definition log output,0,0
+r11_external_steadystate_file,11,Definition log capital,0,0
+r11_external_steadystate_file,12,Definition log consumption,0,0
+r11_external_steadystate_file,13,Definition log hours,0,0
+r11_external_steadystate_file,14,Definition log wage,0,0
+r11_external_steadystate_file,15,Definition log investment,0,0
+r12_partial_block_nonzero,1,1,2.2583631801876991,2.2583631801876991
+r12_partial_block_nonzero,2,k,-0.037655254032975094,-0.037655254032975094
+r12_partial_block_nonzero,3,y,-1.2101851218110526,-1.2101851218110526
+r12_partial_block_nonzero,4,4,0.16931746904328016,0.16931746904328016
+r12_partial_block_nonzero,5,a,0,0
+r12_partial_block_nonzero,6,b,0,0
+r12_partial_block_nonzero,7,,0,0
