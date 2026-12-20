@@ -271,6 +271,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     matches MATLAB to 2.3e-12 (`test/parity/smoother`).
   - The clone used to make the fix is `~/GitHub/KalmanFilterTools.jl`. To change the fork: push
     a new commit to the branch, then update `rev`.
+  - Pitfall (Mac Pro, Julia 1.13.2, 2026-12-20): `Pkg.update("KalmanFilterTools")` replaced the
+    fork with the registered 0.1.6 in the Manifest, `Pkg.resolve()` kept it, and `Pkg.test()`
+    then tested 0.1.6 (the smoother test failed). `Pkg.add("KalmanFilterTools")` followed by
+    `Pkg.resolve()` restored the fork (restore `Project.toml` with git if Pkg rewrites it). Check
+    with `Pkg.status()` that both forks show their URL before testing.
 
 - **Posterior mode: the `estimation` command now runs newrat** (`mode_compute = 5`, MATLAB's
   default; branch `estimation/newrat`). The paragraph below is about `posterior_mode!` and
