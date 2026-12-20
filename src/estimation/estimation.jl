@@ -27,6 +27,7 @@ include("priors.jl")
 include("newrat.jl")
 include("mcmc.jl")
 include("hessian.jl")
+include("mode_file.jl")
 
 Base.@kwdef struct EstimationOptions
     config_sig::Float64 = 0.8
@@ -47,7 +48,7 @@ Base.@kwdef struct EstimationOptions
     mcmc_replic::Int = 20000          # mh_replic
     mode_check::Bool = false
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
-    mode_file::String = ""
+    mode_file::String = ""     # a MATLAB _mode.mat file or a Dynare.jl saved context (.jls)
     nobs::Int = 0
     order::Int = 1
     plot_priors::Bool = true
@@ -106,12 +107,27 @@ function estimation!(context, field::Dict{String, Any})
     nobs = size(observations, 2)
     estimated_parameters = context.work.estimated_parameters
     initial_parameter_values = get_initial_value_or_mean(context = context)
+    options.mode_compute in (0, 5) ||
+        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0 and 5, newrat)")
+    mode_file_covariance = nothing
+    if !isempty(options.mode_file)
+        # as MATLAB's dynare_estimation_init.m: the mode file gives the mode (mode_compute = 0) or
+        # the starting point of the mode search
+        # in MATLAB's order of the estimated parameters, as the names are compared
+        path = resolve_mode_file(options.mode_file, dirname(context.modfileinfo.modfilepath))
+        perm = matlab_parameter_order(estimated_parameters)
+        iperm = invperm(perm)
+        names = matlab_parameter_name.(get_parameter_names(estimated_parameters))
+        x, invhess = check_mode_file(initial_parameter_values[perm], names[perm], read_mode_file(path),
+                                     options.mode_compute; display = options.display)
+        initial_parameter_values = x[iperm]
+        mode_file_covariance = invhess === nothing ? nothing : invhess[iperm, iperm]
+    end
     set_estimated_parameters!(context, initial_parameter_values)
     if options.plot_priors
         plot_priors()
     end 
-    options.mode_compute in (0, 5) ||
-        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0 and 5, newrat)")
+    mode = mode_covariance = nothing
     if options.mode_compute == 5
         (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations, varobs)
         options.display && println("newrat: $(res.message) ($(res.iterations) iterations, " *
@@ -126,8 +142,12 @@ function estimation!(context, field::Dict{String, Any})
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    if !isempty(options.mode_file)
-        mode, mode_covariance = get_mode_file(options.mode_file)
+    if options.mode_compute == 0 && mode_file_covariance !== nothing
+        (mode, tstdh, mode_covariance) = posterior_mode_from_file!(context, initial_parameter_values,
+                                                                    mode_file_covariance, observations, varobs)
+        estimation_result_table(get_parameter_names(estimated_parameters), mode, tstdh, "Posterior mode")
+        options.display && @printf("Log data density [Laplace approximation] is %f.\n",
+                                   results.estimation.marginal_density["LaplaceApproximation"])
     end
 
     if options.mcmc_replic > 0 && options.mode_compute == 0 && isempty(options.mode_file)
@@ -1134,13 +1154,26 @@ function get_initial_value_or_mean(; context = context,
     end
 end
 
-function get_mode_file(modfilepath)
-    modfilename = strip(basename(modfilepath), ".mod")
-    context = deserialize(joinpath(modfilepath, "output", modfilename))["context"]
-    results = context.results.model_results[1]
-    mode = results.posterior_mode
-    mode_covariance = results.posterior_mode_covariance
-    return (mode, mode_covariance)
+"""
+    posterior_mode_from_file!(context, mode, invhess, observations, varobs)
+
+Stores the posterior mode `mode` and its covariance `invhess` read from a mode file
+([`check_mode_file`](@ref)) as [`posterior_mode_newrat!`](@ref) stores its results, with the
+Laplace approximation of the log marginal data density at `mode`, as
+matlab/estimation/dynare_estimation_1.m does with `mode_compute = 0` (Dynare 7.2). Returns
+`(mode, standard deviations, invhess)`.
+"""
+function posterior_mode_from_file!(context, mode, invhess, observations, varobs)
+    results = context.results.model_results[1].estimation
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    if !(all(isfinite, invhess) && isposdef(Symmetric(invhess, :U)))
+        @warn "The Hessian in the mode file is not positive definite: its inverse is not a covariance matrix"
+    end
+    results.marginal_density["LaplaceApproximation"] = laplace_approximation(invhess, -problem(mode))
+    results.posterior_mode = copy(mode)
+    results.posterior_mode_std = [x >= 0 ? sqrt(x) : NaN for x in diag(invhess)]
+    results.posterior_mode_covariance = copy(invhess)
+    return results.posterior_mode, results.posterior_mode_std, results.posterior_mode_covariance
 end
 
 function get_parameter_names(estimated_parameters::EstimatedParameters)

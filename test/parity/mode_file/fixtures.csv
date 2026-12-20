@@ -1,0 +1,376 @@
+# mode_file in MATLAB Dynare 7.2's estimation command (see README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+case,quantity,i,j,name,value
+as_saved,mode,1,0,stderr e_a,0.016309451294345679
+as_saved,mode,2,0,stderr e_m,0.0064925596636415265
+as_saved,mode,3,0,alp,0.35520659588597764
+as_saved,mode,4,0,bet,0.9935203948152056
+as_saved,mode,5,0,gam,0.0028268384470990643
+as_saved,mode,6,0,mst,1.0118946901083496
+as_saved,mode,7,0,rho,0.34368314688999657
+as_saved,mode,8,0,psi,0.65537530304133973
+as_saved,mode,9,0,del,0.0071472207115199906
+as_saved,variance,1,1,stderr e_a,1.1757864621609854e-06
+as_saved,variance,1,2,stderr e_a,2.1828392771191475e-09
+as_saved,variance,1,3,stderr e_a,1.0905163012702051e-05
+as_saved,variance,1,4,stderr e_a,1.9881350869882996e-07
+as_saved,variance,1,5,stderr e_a,1.0204831404673266e-07
+as_saved,variance,1,6,stderr e_a,-3.9318413720548263e-09
+as_saved,variance,1,7,stderr e_a,-3.0266343951958559e-07
+as_saved,variance,1,8,stderr e_a,-1.7823356525779032e-05
+as_saved,variance,1,9,stderr e_a,9.2621124444844544e-07
+as_saved,variance,2,1,stderr e_m,2.1828392771191475e-09
+as_saved,variance,2,2,stderr e_m,5.6931950662814748e-07
+as_saved,variance,2,3,stderr e_m,-2.0987657711498837e-07
+as_saved,variance,2,4,stderr e_m,1.056974525763474e-08
+as_saved,variance,2,5,stderr e_m,-1.217328340658546e-08
+as_saved,variance,2,6,stderr e_m,-1.2727859676771345e-08
+as_saved,variance,2,7,stderr e_m,-7.7832537975985221e-05
+as_saved,variance,2,8,stderr e_m,-2.5651358020673377e-07
+as_saved,variance,2,9,stderr e_m,9.0123546900143992e-08
+as_saved,variance,3,1,alp,1.0905163012702051e-05
+as_saved,variance,3,2,alp,-2.0987657711498837e-07
+as_saved,variance,3,3,alp,0.000387614852398949
+as_saved,variance,3,4,alp,1.0962865882298602e-06
+as_saved,variance,3,5,alp,6.0478493130284434e-07
+as_saved,variance,3,6,alp,-9.4963386789154109e-09
+as_saved,variance,3,7,alp,2.4546570715847741e-05
+as_saved,variance,3,8,alp,-1.732598878472722e-05
+as_saved,variance,3,9,alp,3.0159974740836385e-06
+as_saved,variance,4,1,bet,1.9881350869882996e-07
+as_saved,variance,4,2,bet,1.056974525763474e-08
+as_saved,variance,4,3,bet,1.0962865882298602e-06
+as_saved,variance,4,4,bet,3.4214981736256065e-06
+as_saved,variance,4,5,bet,-7.1569320431072702e-08
+as_saved,variance,4,6,bet,5.5012809320724626e-09
+as_saved,variance,4,7,bet,-5.3915815834903634e-06
+as_saved,variance,4,8,bet,1.4027496330589921e-06
+as_saved,variance,4,9,bet,-7.7207443218523868e-07
+as_saved,variance,5,1,gam,1.0204831404673266e-07
+as_saved,variance,5,2,gam,-1.217328340658546e-08
+as_saved,variance,5,3,gam,6.0478493130284434e-07
+as_saved,variance,5,4,gam,-7.1569320431072702e-08
+as_saved,variance,5,5,gam,1.1567020102648672e-06
+as_saved,variance,5,6,gam,8.7662551438564115e-08
+as_saved,variance,5,7,gam,6.2644335069611629e-06
+as_saved,variance,5,8,gam,-5.3439597448800006e-07
+as_saved,variance,5,9,gam,3.6244315093671208e-07
+as_saved,variance,6,1,mst,-3.9318413720548263e-09
+as_saved,variance,6,2,mst,-1.2727859676771345e-08
+as_saved,variance,6,3,mst,-9.4963386789154109e-09
+as_saved,variance,6,4,mst,5.5012809320724626e-09
+as_saved,variance,6,5,mst,8.7662551438564115e-08
+as_saved,variance,6,6,mst,5.44334088432381e-07
+as_saved,variance,6,7,mst,1.3923866269086705e-06
+as_saved,variance,6,8,mst,-9.1687243834512954e-08
+as_saved,variance,6,9,mst,8.3437757557404653e-09
+as_saved,variance,7,1,rho,-3.0266343951958559e-07
+as_saved,variance,7,2,rho,-7.7832537975985221e-05
+as_saved,variance,7,3,rho,2.4546570715847741e-05
+as_saved,variance,7,4,rho,-5.3915815834903634e-06
+as_saved,variance,7,5,rho,6.2644335069611629e-06
+as_saved,variance,7,6,rho,1.3923866269086705e-06
+as_saved,variance,7,7,rho,0.01316709127304291
+as_saved,variance,7,8,rho,5.6045440334568053e-05
+as_saved,variance,7,9,rho,-3.2857498369863128e-06
+as_saved,variance,8,1,psi,-1.7823356525779032e-05
+as_saved,variance,8,2,psi,-2.5651358020673377e-07
+as_saved,variance,8,3,psi,-1.732598878472722e-05
+as_saved,variance,8,4,psi,1.4027496330589921e-06
+as_saved,variance,8,5,psi,-5.3439597448800006e-07
+as_saved,variance,8,6,psi,-9.1687243834512954e-08
+as_saved,variance,8,7,psi,5.6045440334568053e-05
+as_saved,variance,8,8,psi,0.0025280749218311218
+as_saved,variance,8,9,psi,9.788189848761415e-06
+as_saved,variance,9,1,del,9.2621124444844544e-07
+as_saved,variance,9,2,del,9.0123546900143992e-08
+as_saved,variance,9,3,del,3.0159974740836385e-06
+as_saved,variance,9,4,del,-7.7207443218523868e-07
+as_saved,variance,9,5,del,3.6244315093671208e-07
+as_saved,variance,9,6,del,8.3437757557404653e-09
+as_saved,variance,9,7,del,-3.2857498369863128e-06
+as_saved,variance,9,8,del,9.788189848761415e-06
+as_saved,variance,9,9,del,1.7532670697257848e-05
+as_saved,laplace,0,0,,1174.2507228778886
+reversed,mode,1,0,stderr e_a,0.016309451294345679
+reversed,mode,2,0,stderr e_m,0.0064925596636415265
+reversed,mode,3,0,alp,0.35520659588597764
+reversed,mode,4,0,bet,0.9935203948152056
+reversed,mode,5,0,gam,0.0028268384470990643
+reversed,mode,6,0,mst,1.0118946901083496
+reversed,mode,7,0,rho,0.34368314688999657
+reversed,mode,8,0,psi,0.65537530304133973
+reversed,mode,9,0,del,0.0071472207115199906
+reversed,variance,1,1,stderr e_a,1.1757864621609854e-06
+reversed,variance,1,2,stderr e_a,2.1828392771191475e-09
+reversed,variance,1,3,stderr e_a,1.0905163012702051e-05
+reversed,variance,1,4,stderr e_a,1.9881350869882996e-07
+reversed,variance,1,5,stderr e_a,1.0204831404673266e-07
+reversed,variance,1,6,stderr e_a,-3.9318413720548263e-09
+reversed,variance,1,7,stderr e_a,-3.0266343951958559e-07
+reversed,variance,1,8,stderr e_a,-1.7823356525779032e-05
+reversed,variance,1,9,stderr e_a,9.2621124444844544e-07
+reversed,variance,2,1,stderr e_m,2.1828392771191475e-09
+reversed,variance,2,2,stderr e_m,5.6931950662814748e-07
+reversed,variance,2,3,stderr e_m,-2.0987657711498837e-07
+reversed,variance,2,4,stderr e_m,1.056974525763474e-08
+reversed,variance,2,5,stderr e_m,-1.217328340658546e-08
+reversed,variance,2,6,stderr e_m,-1.2727859676771345e-08
+reversed,variance,2,7,stderr e_m,-7.7832537975985221e-05
+reversed,variance,2,8,stderr e_m,-2.5651358020673377e-07
+reversed,variance,2,9,stderr e_m,9.0123546900143992e-08
+reversed,variance,3,1,alp,1.0905163012702051e-05
+reversed,variance,3,2,alp,-2.0987657711498837e-07
+reversed,variance,3,3,alp,0.000387614852398949
+reversed,variance,3,4,alp,1.0962865882298602e-06
+reversed,variance,3,5,alp,6.0478493130284434e-07
+reversed,variance,3,6,alp,-9.4963386789154109e-09
+reversed,variance,3,7,alp,2.4546570715847741e-05
+reversed,variance,3,8,alp,-1.732598878472722e-05
+reversed,variance,3,9,alp,3.0159974740836385e-06
+reversed,variance,4,1,bet,1.9881350869882996e-07
+reversed,variance,4,2,bet,1.056974525763474e-08
+reversed,variance,4,3,bet,1.0962865882298602e-06
+reversed,variance,4,4,bet,3.4214981736256065e-06
+reversed,variance,4,5,bet,-7.1569320431072702e-08
+reversed,variance,4,6,bet,5.5012809320724626e-09
+reversed,variance,4,7,bet,-5.3915815834903634e-06
+reversed,variance,4,8,bet,1.4027496330589921e-06
+reversed,variance,4,9,bet,-7.7207443218523868e-07
+reversed,variance,5,1,gam,1.0204831404673266e-07
+reversed,variance,5,2,gam,-1.217328340658546e-08
+reversed,variance,5,3,gam,6.0478493130284434e-07
+reversed,variance,5,4,gam,-7.1569320431072702e-08
+reversed,variance,5,5,gam,1.1567020102648672e-06
+reversed,variance,5,6,gam,8.7662551438564115e-08
+reversed,variance,5,7,gam,6.2644335069611629e-06
+reversed,variance,5,8,gam,-5.3439597448800006e-07
+reversed,variance,5,9,gam,3.6244315093671208e-07
+reversed,variance,6,1,mst,-3.9318413720548263e-09
+reversed,variance,6,2,mst,-1.2727859676771345e-08
+reversed,variance,6,3,mst,-9.4963386789154109e-09
+reversed,variance,6,4,mst,5.5012809320724626e-09
+reversed,variance,6,5,mst,8.7662551438564115e-08
+reversed,variance,6,6,mst,5.44334088432381e-07
+reversed,variance,6,7,mst,1.3923866269086705e-06
+reversed,variance,6,8,mst,-9.1687243834512954e-08
+reversed,variance,6,9,mst,8.3437757557404653e-09
+reversed,variance,7,1,rho,-3.0266343951958559e-07
+reversed,variance,7,2,rho,-7.7832537975985221e-05
+reversed,variance,7,3,rho,2.4546570715847741e-05
+reversed,variance,7,4,rho,-5.3915815834903634e-06
+reversed,variance,7,5,rho,6.2644335069611629e-06
+reversed,variance,7,6,rho,1.3923866269086705e-06
+reversed,variance,7,7,rho,0.01316709127304291
+reversed,variance,7,8,rho,5.6045440334568053e-05
+reversed,variance,7,9,rho,-3.2857498369863128e-06
+reversed,variance,8,1,psi,-1.7823356525779032e-05
+reversed,variance,8,2,psi,-2.5651358020673377e-07
+reversed,variance,8,3,psi,-1.732598878472722e-05
+reversed,variance,8,4,psi,1.4027496330589921e-06
+reversed,variance,8,5,psi,-5.3439597448800006e-07
+reversed,variance,8,6,psi,-9.1687243834512954e-08
+reversed,variance,8,7,psi,5.6045440334568053e-05
+reversed,variance,8,8,psi,0.0025280749218311218
+reversed,variance,8,9,psi,9.788189848761415e-06
+reversed,variance,9,1,del,9.2621124444844544e-07
+reversed,variance,9,2,del,9.0123546900143992e-08
+reversed,variance,9,3,del,3.0159974740836385e-06
+reversed,variance,9,4,del,-7.7207443218523868e-07
+reversed,variance,9,5,del,3.6244315093671208e-07
+reversed,variance,9,6,del,8.3437757557404653e-09
+reversed,variance,9,7,del,-3.2857498369863128e-06
+reversed,variance,9,8,del,9.788189848761415e-06
+reversed,variance,9,9,del,1.7532670697257848e-05
+reversed,laplace,0,0,,1174.2507228778886
+old_names,mode,1,0,stderr e_a,0.016309451294345679
+old_names,mode,2,0,stderr e_m,0.0064925596636415265
+old_names,mode,3,0,alp,0.35520659588597764
+old_names,mode,4,0,bet,0.9935203948152056
+old_names,mode,5,0,gam,0.0028268384470990643
+old_names,mode,6,0,mst,1.0118946901083496
+old_names,mode,7,0,rho,0.34368314688999657
+old_names,mode,8,0,psi,0.65537530304133973
+old_names,mode,9,0,del,0.0071472207115199906
+old_names,variance,1,1,stderr e_a,1.1757864621609854e-06
+old_names,variance,1,2,stderr e_a,2.1828392771191475e-09
+old_names,variance,1,3,stderr e_a,1.0905163012702051e-05
+old_names,variance,1,4,stderr e_a,1.9881350869882996e-07
+old_names,variance,1,5,stderr e_a,1.0204831404673266e-07
+old_names,variance,1,6,stderr e_a,-3.9318413720548263e-09
+old_names,variance,1,7,stderr e_a,-3.0266343951958559e-07
+old_names,variance,1,8,stderr e_a,-1.7823356525779032e-05
+old_names,variance,1,9,stderr e_a,9.2621124444844544e-07
+old_names,variance,2,1,stderr e_m,2.1828392771191475e-09
+old_names,variance,2,2,stderr e_m,5.6931950662814748e-07
+old_names,variance,2,3,stderr e_m,-2.0987657711498837e-07
+old_names,variance,2,4,stderr e_m,1.056974525763474e-08
+old_names,variance,2,5,stderr e_m,-1.217328340658546e-08
+old_names,variance,2,6,stderr e_m,-1.2727859676771345e-08
+old_names,variance,2,7,stderr e_m,-7.7832537975985221e-05
+old_names,variance,2,8,stderr e_m,-2.5651358020673377e-07
+old_names,variance,2,9,stderr e_m,9.0123546900143992e-08
+old_names,variance,3,1,alp,1.0905163012702051e-05
+old_names,variance,3,2,alp,-2.0987657711498837e-07
+old_names,variance,3,3,alp,0.000387614852398949
+old_names,variance,3,4,alp,1.0962865882298602e-06
+old_names,variance,3,5,alp,6.0478493130284434e-07
+old_names,variance,3,6,alp,-9.4963386789154109e-09
+old_names,variance,3,7,alp,2.4546570715847741e-05
+old_names,variance,3,8,alp,-1.732598878472722e-05
+old_names,variance,3,9,alp,3.0159974740836385e-06
+old_names,variance,4,1,bet,1.9881350869882996e-07
+old_names,variance,4,2,bet,1.056974525763474e-08
+old_names,variance,4,3,bet,1.0962865882298602e-06
+old_names,variance,4,4,bet,3.4214981736256065e-06
+old_names,variance,4,5,bet,-7.1569320431072702e-08
+old_names,variance,4,6,bet,5.5012809320724626e-09
+old_names,variance,4,7,bet,-5.3915815834903634e-06
+old_names,variance,4,8,bet,1.4027496330589921e-06
+old_names,variance,4,9,bet,-7.7207443218523868e-07
+old_names,variance,5,1,gam,1.0204831404673266e-07
+old_names,variance,5,2,gam,-1.217328340658546e-08
+old_names,variance,5,3,gam,6.0478493130284434e-07
+old_names,variance,5,4,gam,-7.1569320431072702e-08
+old_names,variance,5,5,gam,1.1567020102648672e-06
+old_names,variance,5,6,gam,8.7662551438564115e-08
+old_names,variance,5,7,gam,6.2644335069611629e-06
+old_names,variance,5,8,gam,-5.3439597448800006e-07
+old_names,variance,5,9,gam,3.6244315093671208e-07
+old_names,variance,6,1,mst,-3.9318413720548263e-09
+old_names,variance,6,2,mst,-1.2727859676771345e-08
+old_names,variance,6,3,mst,-9.4963386789154109e-09
+old_names,variance,6,4,mst,5.5012809320724626e-09
+old_names,variance,6,5,mst,8.7662551438564115e-08
+old_names,variance,6,6,mst,5.44334088432381e-07
+old_names,variance,6,7,mst,1.3923866269086705e-06
+old_names,variance,6,8,mst,-9.1687243834512954e-08
+old_names,variance,6,9,mst,8.3437757557404653e-09
+old_names,variance,7,1,rho,-3.0266343951958559e-07
+old_names,variance,7,2,rho,-7.7832537975985221e-05
+old_names,variance,7,3,rho,2.4546570715847741e-05
+old_names,variance,7,4,rho,-5.3915815834903634e-06
+old_names,variance,7,5,rho,6.2644335069611629e-06
+old_names,variance,7,6,rho,1.3923866269086705e-06
+old_names,variance,7,7,rho,0.01316709127304291
+old_names,variance,7,8,rho,5.6045440334568053e-05
+old_names,variance,7,9,rho,-3.2857498369863128e-06
+old_names,variance,8,1,psi,-1.7823356525779032e-05
+old_names,variance,8,2,psi,-2.5651358020673377e-07
+old_names,variance,8,3,psi,-1.732598878472722e-05
+old_names,variance,8,4,psi,1.4027496330589921e-06
+old_names,variance,8,5,psi,-5.3439597448800006e-07
+old_names,variance,8,6,psi,-9.1687243834512954e-08
+old_names,variance,8,7,psi,5.6045440334568053e-05
+old_names,variance,8,8,psi,0.0025280749218311218
+old_names,variance,8,9,psi,9.788189848761415e-06
+old_names,variance,9,1,del,9.2621124444844544e-07
+old_names,variance,9,2,del,9.0123546900143992e-08
+old_names,variance,9,3,del,3.0159974740836385e-06
+old_names,variance,9,4,del,-7.7207443218523868e-07
+old_names,variance,9,5,del,3.6244315093671208e-07
+old_names,variance,9,6,del,8.3437757557404653e-09
+old_names,variance,9,7,del,-3.2857498369863128e-06
+old_names,variance,9,8,del,9.788189848761415e-06
+old_names,variance,9,9,del,1.7532670697257848e-05
+old_names,laplace,0,0,,1174.2507228778886
+extra,mode,1,0,stderr e_a,0.016309451294345679
+extra,mode,2,0,stderr e_m,0.0064925596636415265
+extra,mode,3,0,alp,0.35520659588597764
+extra,mode,4,0,bet,0.9935203948152056
+extra,mode,5,0,gam,0.0028268384470990643
+extra,mode,6,0,mst,1.0118946901083496
+extra,mode,7,0,rho,0.34368314688999657
+extra,mode,8,0,psi,0.65537530304133973
+extra,mode,9,0,del,0.0071472207115199906
+extra,variance,1,1,stderr e_a,1.1757864621609854e-06
+extra,variance,1,2,stderr e_a,2.1828392771191475e-09
+extra,variance,1,3,stderr e_a,1.0905163012702051e-05
+extra,variance,1,4,stderr e_a,1.9881350869882996e-07
+extra,variance,1,5,stderr e_a,1.0204831404673266e-07
+extra,variance,1,6,stderr e_a,-3.9318413720548263e-09
+extra,variance,1,7,stderr e_a,-3.0266343951958559e-07
+extra,variance,1,8,stderr e_a,-1.7823356525779032e-05
+extra,variance,1,9,stderr e_a,9.2621124444844544e-07
+extra,variance,2,1,stderr e_m,2.1828392771191475e-09
+extra,variance,2,2,stderr e_m,5.6931950662814748e-07
+extra,variance,2,3,stderr e_m,-2.0987657711498837e-07
+extra,variance,2,4,stderr e_m,1.056974525763474e-08
+extra,variance,2,5,stderr e_m,-1.217328340658546e-08
+extra,variance,2,6,stderr e_m,-1.2727859676771345e-08
+extra,variance,2,7,stderr e_m,-7.7832537975985221e-05
+extra,variance,2,8,stderr e_m,-2.5651358020673377e-07
+extra,variance,2,9,stderr e_m,9.0123546900143992e-08
+extra,variance,3,1,alp,1.0905163012702051e-05
+extra,variance,3,2,alp,-2.0987657711498837e-07
+extra,variance,3,3,alp,0.000387614852398949
+extra,variance,3,4,alp,1.0962865882298602e-06
+extra,variance,3,5,alp,6.0478493130284434e-07
+extra,variance,3,6,alp,-9.4963386789154109e-09
+extra,variance,3,7,alp,2.4546570715847741e-05
+extra,variance,3,8,alp,-1.732598878472722e-05
+extra,variance,3,9,alp,3.0159974740836385e-06
+extra,variance,4,1,bet,1.9881350869882996e-07
+extra,variance,4,2,bet,1.056974525763474e-08
+extra,variance,4,3,bet,1.0962865882298602e-06
+extra,variance,4,4,bet,3.4214981736256065e-06
+extra,variance,4,5,bet,-7.1569320431072702e-08
+extra,variance,4,6,bet,5.5012809320724626e-09
+extra,variance,4,7,bet,-5.3915815834903634e-06
+extra,variance,4,8,bet,1.4027496330589921e-06
+extra,variance,4,9,bet,-7.7207443218523868e-07
+extra,variance,5,1,gam,1.0204831404673266e-07
+extra,variance,5,2,gam,-1.217328340658546e-08
+extra,variance,5,3,gam,6.0478493130284434e-07
+extra,variance,5,4,gam,-7.1569320431072702e-08
+extra,variance,5,5,gam,1.1567020102648672e-06
+extra,variance,5,6,gam,8.7662551438564115e-08
+extra,variance,5,7,gam,6.2644335069611629e-06
+extra,variance,5,8,gam,-5.3439597448800006e-07
+extra,variance,5,9,gam,3.6244315093671208e-07
+extra,variance,6,1,mst,-3.9318413720548263e-09
+extra,variance,6,2,mst,-1.2727859676771345e-08
+extra,variance,6,3,mst,-9.4963386789154109e-09
+extra,variance,6,4,mst,5.5012809320724626e-09
+extra,variance,6,5,mst,8.7662551438564115e-08
+extra,variance,6,6,mst,5.44334088432381e-07
+extra,variance,6,7,mst,1.3923866269086705e-06
+extra,variance,6,8,mst,-9.1687243834512954e-08
+extra,variance,6,9,mst,8.3437757557404653e-09
+extra,variance,7,1,rho,-3.0266343951958559e-07
+extra,variance,7,2,rho,-7.7832537975985221e-05
+extra,variance,7,3,rho,2.4546570715847741e-05
+extra,variance,7,4,rho,-5.3915815834903634e-06
+extra,variance,7,5,rho,6.2644335069611629e-06
+extra,variance,7,6,rho,1.3923866269086705e-06
+extra,variance,7,7,rho,0.01316709127304291
+extra,variance,7,8,rho,5.6045440334568053e-05
+extra,variance,7,9,rho,-3.2857498369863128e-06
+extra,variance,8,1,psi,-1.7823356525779032e-05
+extra,variance,8,2,psi,-2.5651358020673377e-07
+extra,variance,8,3,psi,-1.732598878472722e-05
+extra,variance,8,4,psi,1.4027496330589921e-06
+extra,variance,8,5,psi,-5.3439597448800006e-07
+extra,variance,8,6,psi,-9.1687243834512954e-08
+extra,variance,8,7,psi,5.6045440334568053e-05
+extra,variance,8,8,psi,0.0025280749218311218
+extra,variance,8,9,psi,9.788189848761415e-06
+extra,variance,9,1,del,9.2621124444844544e-07
+extra,variance,9,2,del,9.0123546900143992e-08
+extra,variance,9,3,del,3.0159974740836385e-06
+extra,variance,9,4,del,-7.7207443218523868e-07
+extra,variance,9,5,del,3.6244315093671208e-07
+extra,variance,9,6,del,8.3437757557404653e-09
+extra,variance,9,7,del,-3.2857498369863128e-06
+extra,variance,9,8,del,9.788189848761415e-06
+extra,variance,9,9,del,1.7532670697257848e-05
+extra,laplace,0,0,,1174.2507228778886
+partial_start,start,1,0,stderr e_a,0.016309451294345679
+partial_start,start,2,0,stderr e_m,0.0064925596636415265
+partial_start,start,3,0,alp,0.35520659588597764
+partial_start,start,4,0,bet,0.9935203948152056
+partial_start,start,5,0,gam,0.0085000000000000006
+partial_start,start,6,0,mst,1.0002
+partial_start,start,7,0,rho,0.129
+partial_start,start,8,0,psi,0.65000000000000002
+partial_start,start,9,0,del,0.01

@@ -257,6 +257,22 @@ times the inverse Hessian at the mode, as in MATLAB Dynare.
 Default: `2.38/sqrt(n)`, where `n` is the number of estimated
 parameters.
 
+- `mode_compute = INTEGER`
+
+`5` (newrat, the default) or `0` (no mode search: the mode comes from
+`mode_file`; without `mode_file`, no MCMC is run).
+
+- `mode_file = FILENAME`
+
+A posterior mode saved by an earlier run: MATLAB Dynare's
+`<model>/Output/<model>_mode.mat`, or the context Dynare.jl saves in
+`<model>/output/<model>.jls` (give the file, or the `<model>` folder).
+A relative name is looked for in the folder of the `.mod` file, then in
+the current folder. With `mode_compute = 0`, the mode and the Hessian
+at the mode are taken from the file; otherwise the mode search starts
+from the values in the file. Parameters are matched by name, in any
+order, as in MATLAB Dynare.
+
 
 ### Julia functions
 
