@@ -30,6 +30,8 @@ function smoother_gaps(s, fx)
             f == "SmoothedShocks" ? s.smoothed_shocks[r.period, xidx[r.name]] :
             f == "FilteredVariablesKStepAhead" && r.step in s.filter_step_ahead ?
                 s.filtered_variables_k_step_ahead[findfirst(==(r.step), s.filter_step_ahead), idx[r.name], r.period] :
+            f == "State_uncertainty" && s.state_uncertainty !== nothing ?
+                s.state_uncertainty[idx[r.name], idx[r.name2], r.period] :
             nothing
         v === nothing && continue
         gap[f] = max(get(gap, f, 0.0), abs(v - r.value) / max(1.0, abs(r.value)))
@@ -65,20 +67,17 @@ end
         end
 
         @testset "smoothed_state_uncertainty" begin
-            # KalmanFilterTools (0.1.6) computes Var(y_t | all data) with N_t instead of N_{t-1}
-            # (Durbin and Koopman 4.44) and returns the predicted variance in the last period
-            # (Julia 0.31 against MATLAB's 1.1e-4 for k in period 192): the option raises an
-            # error until KalmanFilterTools is fixed
+            # needs the KalmanFilterTools fork of [sources]: 0.1.6 computed Var(y_t | all data)
+            # with N_t instead of N_{t-1} (0.31 against MATLAB's 1.1e-4 for k in period 192)
             modfile = smoother_fs2000_mod(tmp, "fs2000_uncertainty",
                 "mode_compute=0, mode_file=fs2000_rho005_mode, smoother, consider_all_endogenous, smoothed_state_uncertainty")
-            err = try
-                cd(() -> dynare(modfile, "stoponerror"), tmp)
-                nothing
-            catch e
-                e
-            end
-            @test err isa ErrorException && occursin("smoothed_state_uncertainty is not supported yet", err.msg)
-            @test_broken err === nothing   # the parity comparison of State_uncertainty, once supported
+            context = cd(() -> dynare(modfile, "stoponerror"), tmp)
+            s = context.results.model_results[1].estimation.smoother
+            n = length(s.endogenous_names)
+            @test size(s.state_uncertainty) == (n, n, 192)
+            gap = smoother_gaps(s, fx)["State_uncertainty"]
+            @test gap <= 1e-9
+            @printf("  %-28s gap %.1e\n", "State_uncertainty", gap)
         end
 
         @testset "where the smoother runs" begin

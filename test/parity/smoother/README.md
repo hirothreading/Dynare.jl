@@ -24,8 +24,11 @@ the state variables and the observed ones; the results are the same quantities).
   `calib_smoother` (`src/filters/kalman/kalman.jl`) stores KalmanFilterTools' dating, one period
   off (not fixed here; see PORTING_STATUS.md).
 - KalmanFilterTools 0.1.6 computes the smoothed state variance wrongly (N_t for N_{t-1} in Durbin
-  and Koopman 4.44, the predicted variance in the last period), so `smoothed_state_uncertainty`
-  raises an error until it is fixed there (the fixture has MATLAB's values).
+  and Koopman 4.44, the predicted variance in the last period). Fixed in the fork
+  `hirothreading/KalmanFilterTools.jl` (branch `smoothed-state-variance`, 0.1.7-DEV), used through
+  `[sources]` in `Project.toml`. `[sources]` applies to Dynare.jl's own project and to
+  `Pkg.test()`, not to the `test/` environment: run this test with `--project=..` or
+  `Pkg.test()`.
 - Not ported: the posterior smoother (`smoother` with `mh_replic > 0`, an error), the OccBin
   smoothers, models with unit roots (diffuse smoother), `filter_covariance`,
   `filter_decomposition`, `smoother_redux`, `consider_all_endogenous_and_auxiliary`,
@@ -46,10 +49,11 @@ the state variables and the observed ones; the results are the same quantities).
 | Check | Tolerance | Why |
 |---|---|---|
 | Smoothed, updated, filtered and k-step ahead variables, smoothed shocks | `abs(Δ) <= 1e-9 max(1, abs(MATLAB))` | The same filter and smoother on the same data and parameters; rounding only. |
-| `State_uncertainty` | `@test_broken` | KalmanFilterTools bug (above). |
+| `State_uncertainty` (diagonal in all periods, full matrix in periods 1, 96, 192) | `abs(Δ) <= 1e-9 max(1, abs(MATLAB))` | As above, once KalmanFilterTools is fixed (fork). |
 | Smoother without the `smoother` option, at the mode; at the initial values with `mode_compute = 0` and no mode file; error with `smoother` and `mh_replic > 0` | runs / error | As MATLAB's `dynare_estimation_1.m`. |
 
 ## Results (2026-12-20, M4 Mac mini, Julia 1.12, `--check-bounds=yes`)
 
-15 pass, 1 broken. Largest relative gaps: smoothed variables 6.3e-14, updated 6.6e-14, filtered
-6.6e-14, k-step ahead 6.7e-14, shocks 1.5e-14.
+16 pass. Largest relative gaps: smoothed variables 6.3e-14, updated 6.6e-14, filtered 6.6e-14,
+k-step ahead 6.7e-14, shocks 1.5e-14, state uncertainty 2.3e-12 (0.31 with KalmanFilterTools
+0.1.6).

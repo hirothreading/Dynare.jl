@@ -49,10 +49,8 @@ Ported from matlab/kalman/DsgeSmoother.m and matlab/kalman/store_smoother_result
 """
 function dsge_smoother(context::Context, observations, varobs; filter_step_ahead = Int[],
                        state_uncertainty::Bool = false)
-    # KalmanFilterTools (0.1.6) computes Var(y_t | all data) with N_t instead of N_{t-1}
-    # (Durbin and Koopman 4.44) and returns the predicted variance in the last period
-    state_uncertainty &&
-        error("estimation: smoothed_state_uncertainty is not supported yet (KalmanFilterTools computes it incorrectly)")
+    # Var(y_t | all data) needs the KalmanFilterTools fork of [sources] (0.1.7-DEV): 0.1.6
+    # computes it with N_t instead of N_{t-1} (Durbin and Koopman 4.44)
     model = context.models[1]
     symboltable = context.symboltable
     results = context.results.model_results[1]

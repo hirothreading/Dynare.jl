@@ -70,6 +70,7 @@ PardisoSolver = "Pardiso"
 PathSolver = "PATHSolver"
 
 [sources]
+KalmanFilterTools = {url = "https://github.com/hirothreading/KalmanFilterTools.jl", rev = "a8f919e9c97ae688fda64a2707951d80723d9f4a"}
 LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "84767301903399ba3307ed1d94da465cb338d9a0"}
 
 [compat]
