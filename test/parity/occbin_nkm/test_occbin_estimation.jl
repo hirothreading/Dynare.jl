@@ -2,7 +2,7 @@
 # Dynare 7.2 (criteria and fixtures: README.md here, "Estimation with the PKF").
 using Dynare
 using CSV
-using Printf
+using Dynare.Printf: @sprintf, @printf   # Printf is not a test dependency
 using Test
 
 const OCCBIN_NKM_EST_DIR = @__DIR__

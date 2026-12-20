@@ -54,5 +54,6 @@ MATLAB Dynare 7.2 with MATLAB R2026a and Dynare.jl on Julia 1.12 (`--check-bound
 - NKM with the OccBin PKF: Hessian within 1e-11 at both end points. At both, the Hessian is
   indefinite (smallest eigenvalue about -1.2e6 and -1.1e6), on both sides: neither newrat end
   point is a smooth local maximum of this piecewise objective, so neither side can use the inverse
-  Hessian as the MCMC's proposal covariance there (MATLAB stops with an error from `chol`, as
-  Dynare.jl does).
+  Hessian as the MCMC's proposal covariance there. By reading the code (not run): MATLAB's
+  `posterior_sampler_initialization.m` calls `chol` on it, which fails; Dynare.jl's
+  `rwmh_sampler` raises an error that the covariance isn't positive definite.

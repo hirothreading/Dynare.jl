@@ -27,8 +27,8 @@ MATLAB files ported (Dynare 7.2, `matlab/`):
 Not ported: other samplers (`tailored_random_block_metropolis_hastings`, slice, independent MH),
 `mh_tune_jscale`, `mcmc_jumping_covariance`, `load_mh_file`, `mh_recover`, convergence
 diagnostics, kernel density estimates of the posterior, posterior IRFs and moments. The posterior
-variance at the mode (the proposal covariance) comes from Dynare.jl's finite-difference Hessian,
-not from MATLAB's `hessian.m`: this changes the sampler's efficiency, not its target.
+variance at the mode (the proposal covariance) comes from MATLAB's `hessian.m`, ported
+(`../hessian`); in the replay cases both sides use MATLAB's.
 
 ## Fixtures
 

@@ -4,8 +4,7 @@
 using Dynare
 using CSV
 using LinearAlgebra
-using Printf
-using Random
+using Dynare.Printf: @sprintf, @printf   # Printf is not a test dependency
 using Test
 
 const MCMC_DIR = @__DIR__
@@ -142,7 +141,7 @@ end
         @test D.MHOptions(replic = options.replic, jscale = expected.jscale) == expected
         @test D.mh_jscale(options, length(ep)) ≈ expected.jscale rtol = 1e-15
         D.posterior_sampler!(context, observations, varobs, results.posterior_mode, results.posterior_mode_covariance;
-                             options = options, rng = D.MHDefaultRandom(Xoshiro(20261220)))
+                             options = options, rng = D.MHDefaultRandom(D.Xoshiro(20261220)))
         chains = results.mh_chains
         replic, npar, nblck = size(chains.draws)
         first = D.mh_first_draw(replic, options.drop)
@@ -167,10 +166,10 @@ end
         # the chains on parallel tasks, each on its own copy of the context: the same draws
         draws_serial = copy(chains.draws)
         D.posterior_sampler!(context, observations, varobs, results.posterior_mode, results.posterior_mode_covariance;
-                             options = D.MHOptions(replic = 2000), rng = D.MHDefaultRandom(Xoshiro(20261220)), threaded = false)
+                             options = D.MHOptions(replic = 2000), rng = D.MHDefaultRandom(D.Xoshiro(20261220)), threaded = false)
         serial = copy(results.mh_chains.draws)
         D.posterior_sampler!(context, observations, varobs, results.posterior_mode, results.posterior_mode_covariance;
-                             options = D.MHOptions(replic = 2000), rng = D.MHDefaultRandom(Xoshiro(20261220)), threaded = true)
+                             options = D.MHOptions(replic = 2000), rng = D.MHDefaultRandom(D.Xoshiro(20261220)), threaded = true)
         @test results.mh_chains.draws == serial
         @test draws_serial[1:2000, :, :] == serial
     end

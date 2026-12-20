@@ -3,7 +3,7 @@
 using Dynare
 using CSV
 using LinearAlgebra
-using Printf
+using Dynare.Printf: @sprintf, @printf   # Printf is not a test dependency
 using Test
 
 const NEWRAT_DIR = @__DIR__

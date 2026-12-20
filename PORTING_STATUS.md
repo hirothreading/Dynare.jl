@@ -218,15 +218,15 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `fix/posterior-mode-default`); on fs2000_rho005 the `estimation` command's mode is within
   0.0054 posterior sd of MATLAB's (the old default was up to 0.65 sd away).
   `transformed_parameters = true` is still available and still maximizes the Jacobian-adjusted
-  density; `rwmh_compute!` and the MCMC keep sampling in transformed coordinates, where the
-  Jacobian belongs. Remaining differences on the default path:
+  density; `rwmh_compute!` keeps sampling in transformed coordinates, where the Jacobian belongs
+  (the `estimation` command's MCMC now samples in the original parameters, as MATLAB). Remaining differences on the default path:
   - The optimizer is unconstrained BFGS in the original parameters. In MATLAB,
     `dsge_likelihood.m` returns a penalty outside the prior bounds
     (`check_bounds_and_definiteness_estimation`); Dynare.jl relies on the log prior being -Inf
     there.
   - If the Hessian at the end point isn't positive definite, Dynare.jl now warns and continues,
-    as MATLAB does (MATLAB reports a NaN Laplace approximation; Dynare.jl computes no Laplace
-    approximation yet). It used to stop with an error.
+    as MATLAB does (both report a NaN Laplace approximation after newrat). It used to stop with
+    an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
 - **newrat end points**: Dynare.jl's newrat follows MATLAB's logic exactly (replay test), but the
@@ -281,9 +281,12 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     `mh_jscale`, not its square), default `mh_jscale = 2.38/sqrt(npar)` (was 0.2);
   - `mh_nblck = 2` chains by default (was 1), each starting from a draw around the mode;
   - `mh_drop`, posterior statistics and the marginal density as MATLAB computes them.
-  These change what `estimation(mh_replic = N)` does in existing `.mod` files. The chains run one
-  after the other: the posterior's workspace isn't thread-safe (one per chain would be needed to
-  run them in parallel, as MATLAB does with its parallel pool).
+  These change what `estimation(mh_replic = N)` does in existing `.mod` files: for example
+  `test/models/fs2000/fs2000.mod` has `mh_jscale=2.5`, tuned for the old meaning (a factor on
+  the covariance, not on the standard deviations). Each chain has its own random stream, seeded
+  after the initial points; with several Julia threads the chains run in parallel, each on its
+  own copy of the context (as MATLAB's on its parallel pool), with the same draws as one after
+  the other (checked with 2 and 4 threads on fs2000_rho005 and NKM with OccBin).
 - **MCMC fixed for TransformVariables 0.8** (`rwmh_compute!`, transformed parameters). The delta
   method between the parameters and their transformation (`transform_std`, `transform_variance`,
   `inverse_transform_std`, `inverse_transform_variance`) used `T.transformations` (now `inner`),
