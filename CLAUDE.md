@@ -46,6 +46,10 @@ The completion plan agreed with the user (phases 1 to 4) is in `PORTING_STATUS.m
 snapshot of the user's fork of DSGE_mod (68 published models, written for Dynare 6.0; source and
 commit in its `SOURCE.md`). Use these models as test material, for example to check which ones run
 in Dynare.jl and to build parity tests. Don't edit the snapshot: copy a model elsewhere to change it.
+`test/models/dynare_master_occbin/` holds Dynare master's `tests/occbin` files (OccBin tests and
+demos: two constraints, borrowing constraint, PKF/IVF variants, the PPF filter), as test material.
+Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity reference stays
+7.2, so build parity tests from files that 7.2 runs.
 
 ## 3. Architecture: do not rebuild what exists
 

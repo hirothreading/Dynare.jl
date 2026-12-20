@@ -1,0 +1,3 @@
+# A snapshot of Dynare's tests/occbin (see SOURCE.md): its .mat data, mode and MCMC files are
+# committed, although the repository's .gitignore ignores *.mat elsewhere
+!*.mat
