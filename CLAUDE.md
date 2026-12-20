@@ -30,13 +30,22 @@ Dynare 7.2 and in Dynare.jl agrees within a stated tolerance. "It runs" is not "
    Steps: (a) parity of the existing linear estimation path first: log likelihood at fixed
    parameters and posterior mode for `test/models/fs2000`, because OccBin estimation is built
    on it; (b) a MATLAB timing baseline for OccBin estimation. The installed example
-   `<DYNARE_REF>/examples/occbin/rbc_occbin.mod` covers only `occbin_solver`, so ask the user for an
-   estimation model, or take one from the Dynare 7.2 test suite; (c) `occbin_constraints`, `occbin_setup`, `occbin_solver` (with
+   `<DYNARE_REF>/examples/occbin/rbc_occbin.mod` covers only `occbin_solver`. **The reference
+   model for OccBin estimation testing is Dynare 7.2's `NKM.mod`** (`tests/occbin/filter/NKM.mod`
+   of the Dynare test suite, kept unchanged in `test/parity/occbin_nkm/full_7.2/`, with cleaned-up
+   versions in `test/parity/occbin_nkm/`): use it for every OccBin estimation feature; (c) `occbin_constraints`, `occbin_setup`, `occbin_solver` (with
    parity tests), then `estimation` with OccBin: the inversion filter and the piecewise
    Kalman filter, with parity and benchmarks (MATLAB: `matlab/+occbin/`, `matlab/kalman/`, `matlab/estimation/`). First
    check that the preprocessor's JSON output contains the `occbin_constraints` block; if not,
    report it to the user before writing a workaround.
 3. Everything else, in the order recorded in `PORTING_STATUS.md`.
+
+The completion plan agreed with the user (phases 1 to 4) is in `PORTING_STATUS.md`.
+
+**Test models.** Besides `test/models/` and the parity folders, `test/models/DSGE_mod/` is a
+snapshot of the user's fork of DSGE_mod (68 published models, written for Dynare 6.0; source and
+commit in its `SOURCE.md`). Use these models as test material, for example to check which ones run
+in Dynare.jl and to build parity tests. Don't edit the snapshot: copy a model elsewhere to change it.
 
 ## 3. Architecture: do not rebuild what exists
 
@@ -92,24 +101,38 @@ Dynare 7.2 and in Dynare.jl agrees within a stated tolerance. "It runs" is not "
 
 ## 6. Machine and tools
 
-- **Use the M4 Mac mini only, for now.** Do not use the Mac Pro (`macpro`) or the iMac
-  (`imac`) for this project until the user says so: the Mac Pro is busy with long DynareOBC
-  runs. When a machine is added, the user will add its paths here.
+- **Machines:** the M4 Mac mini and the 2013 Mac Pro (`macpro`, available since 2026-12-20).
+  Don't use the iMac (`imac`) for this project until the user says so.
 - **M4 Mac mini:** checkout `/Users/hiro/GitHub/Dynare.jl`. Apple M4, 10 cores, 16 GB RAM.
   - `<DYNARE_REF>` = `/Applications/Dynare/7.2-arm64`
   - MATLAB: `/Applications/MATLAB_R2026a.app/bin/matlab`. Example:
     `/Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('/Applications/Dynare/7.2-arm64/matlab'); dynare model noclearall nograph" > run.log 2>&1 < /dev/null`
     Tested 2026-12-19: `rbc_occbin.mod` ran in 11 s (33 s including MATLAB start-up).
-  - Julia 1.12 (Homebrew, `/opt/homebrew/bin/julia`). No juliaup, no Julia 1.10.
+  - Julia 1.12 through juliaup (Homebrew's `juliaup`; `/opt/homebrew/bin/julia`). No working
+    Julia 1.10.
   - GPU: the M4's, usable through Metal.jl (see section 7).
-- Work in the main checkout listed above. Don't create other clones or worktrees in the
+- **2013 Mac Pro (`macpro`):** the main development and compute machine for long runs.
+  Checkout `~/projects/Dynare.jl`. Intel Xeon E5-2697 v2, 12 cores (24 threads), 64 GB RAM
+  (DDR3 ECC). Reach it over SSH: `ssh macpro 'cd ~/projects/Dynare.jl && <command>'`.
+  - `<DYNARE_REF>` = `/Applications/Dynare/7.2-x86_64`
+  - MATLAB: `/Applications/MATLAB_R2025b.app/bin/matlab` (with Dynare 7.x). Example:
+    `ssh macpro 'cd <tmp> && /Applications/MATLAB_R2025b.app/bin/matlab -batch "addpath('/Applications/Dynare/7.2-x86_64/matlab'); dynare model noclearall nograph" > run.log 2>&1 < /dev/null'`
+    (MATLAB R2022b there is for Dynare 4.5.7 and DynareOBC only.)
+  - Julia through juliaup (`~/.juliaup/bin/julia`, not on the non-interactive `PATH`): release
+    1.13 and **1.10** (`julia +1.10`), so the compat floor can be tested there.
+  - Edit files on the Mac mini; sync through git (commit and push to `origin` from the Mac mini,
+    then `git pull` on the Mac Pro; pushing follows section 9). Don't edit files on the Mac Pro.
+  - Parity fixtures must come from one platform per fixture set: MATLAB on x86_64 and arm64 can
+    differ in the last bits. Record the machine in the fixture header (the scripts do).
+- Work in the main checkout of each machine listed above. Don't create other clones or worktrees in the
   user's GitHub folder. Only one agent writes in a checkout at a time.
 - Run MATLAB in batch mode with output redirected to a file and stdin from `/dev/null`
   (`matlab -batch "..." > run.log 2>&1 < /dev/null`); don't pipe its output. Add
   `noclearall` and `nograph` to `dynare` calls when timing. Run MATLAB on copies of `.mod`
   files in a temporary folder, never inside `<DYNARE_REF>`.
 - On the Mac mini (16 GB), don't run more than one MATLAB session and one heavy Julia
-  process at the same time. Check the load before a long run.
+  process at the same time. The Mac Pro can run several. Check the load (`uptime`) before a
+  long run, and put long runs (benchmarks, MCMC, scans) on the Mac Pro.
 - Tests load Pardiso and PATHSolver. If one can't run on this machine (Pardiso relies on
   MKL, which Apple silicon lacks), record it in the baseline and ask the user. Don't delete
   the dependency.

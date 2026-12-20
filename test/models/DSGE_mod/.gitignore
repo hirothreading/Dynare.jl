@@ -1,0 +1,5 @@
+# A snapshot of DSGE_mod (see SOURCE.md): its MATLAB files, data and documents are committed,
+# although the repository's .gitignore files ignore these extensions elsewhere
+!*.m
+!*.mat
+!*.pdf
