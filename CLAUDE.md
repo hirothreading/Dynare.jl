@@ -49,7 +49,13 @@ in Dynare.jl and to build parity tests. Don't edit the snapshot: copy a model el
 `test/models/dynare_master_occbin/` holds Dynare master's `tests/occbin` files (OccBin tests and
 demos: two constraints, borrowing constraint, PKF/IVF variants, the PPF filter), as test material.
 Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity reference stays
-7.2, so build parity tests from files that 7.2 runs.
+7.2, so build parity tests from files that 7.2 runs. The user's original download of these files is
+in `~/Documents/MATLAB/dynare-master-tests-occbin/` on the Mac mini.
+
+**The general functionality test is Smets and Wouters (2007)**, the replication files in
+`test/models/DSGE_mod/Smets_Wouters_2007/`. Use it to check that the port works on a
+medium-scale estimated model: run it in MATLAB Dynare 7.2 and in Dynare.jl and compare (likelihood,
+mode, smoother, MCMC, and each command the port adds). `NKM.mod` stays the OccBin reference.
 
 ## 3. Architecture: do not rebuild what exists
 
@@ -129,7 +135,9 @@ Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity
   - Parity fixtures must come from one platform per fixture set: MATLAB on x86_64 and arm64 can
     differ in the last bits. Record the machine in the fixture header (the scripts do).
 - Work in the main checkout of each machine listed above. Don't create other clones or worktrees in the
-  user's GitHub folder. Only one agent writes in a checkout at a time.
+  user's GitHub folder. Agents may write in a checkout at the same time only when the lead
+  (section 10) has given each one its own files: no two agents edit the same file, and only the
+  lead commits.
 - Run MATLAB in batch mode with output redirected to a file and stdin from `/dev/null`
   (`matlab -batch "..." > run.log 2>&1 < /dev/null`); don't pipe its output. Add
   `noclearall` and `nograph` to `dynare` calls when timing. Run MATLAB on copies of `.mod`
@@ -185,3 +193,24 @@ Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity
   deleting or weakening any test; long runs (over ~30 minutes); any GPU work.
 - The fork is public. Never commit emails, passwords, tokens, keys or full network
   hostnames.
+
+## 10. Who does what (set by the user on 2026-12-20)
+
+- **The lead is the main session, running Claude Fable.** It is responsible for delivering the
+  port. It acts as lead, conductor and inspector: it plans the work, writes the briefs, checks
+  every result, and commits.
+- **The lead delegates as much as it can to Opus and Sonnet subagents**, to keep its own effort
+  for accuracy, reliability and speed of the port. Opus for porting and debugging numerical code;
+  Sonnet for mechanical work (MATLAB fixture scripts and runs, surveys of which models run, option
+  tables, documentation). A subagent starts with no context: its brief names this file,
+  `PORTING_STATUS.md`, the MATLAB files, the test models, the tolerance, the files it may edit, and
+  what done looks like.
+- **The lead inspects before accepting.** A subagent's report is not proof. The lead reads the
+  diff, reruns the parity tests itself, and checks that fixtures come from MATLAB scripts, that no
+  tolerance was loosened and that no test was weakened (section 5), before it commits.
+- **Machine limits hold across agents:** on the Mac mini, one MATLAB session and one heavy Julia
+  process in total, not per agent (section 6). The lead schedules the runs.
+- **Check in with the user only at large milestones** (a phase or a step of the completion plan
+  done, or a decision that changes the plan). Otherwise keep going: choose the sensible option,
+  record the choice in `PORTING_STATUS.md`, and report it at the next milestone. The "ask the user
+  before" list of section 9 still holds.
