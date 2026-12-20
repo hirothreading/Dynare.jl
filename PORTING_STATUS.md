@@ -150,6 +150,54 @@ file).
 | `load_params_and_steady_state` | command | partial |  | |  |
 | `compilation_setup` | command | missing |  | |  |
 
+## Completion plan (agreed with the user on 2026-12-20)
+
+The port is **complete** when phases 1 to 4 are done: every command they list is `ported`
+(parity test passing, every option either supported or raising a clear error). Phases 5 and 6
+are out of scope unless the user asks for them. Sizes are relative: S, M, L.
+
+**Phase 0: decisions (user)**
+- Preprocessor: the pinned jll predates Dynare 7.0 and no 7.2 build is registered. Build one,
+  accept the gap (recorded under Known discrepancies), or wait. Open.
+
+**Phase 1: Track B, OccBin estimation (the user's main interest)**
+1. (S) Option audit of `estimation`, `occbin_setup`, `occbin_solver`: each option of the 7.2
+   manual and `default_option_values.m` either supported or raising a clear error; mark the
+   finished rows `ported`.
+2. (M) OccBin smoother (`smoother_inversion_filter`, the piecewise Kalman smoother),
+   `occbin_graph`, `occbin_write_regimes`.
+3. (M) The estimation options most used: other `mode_compute` values (4, csminwel), `mh_recover`,
+   `load_mh_file`, `mh_tune_jscale`, `smoother`, `filtered_vars`, `forecast`, `bayesian_irf`,
+   `moments_varendo`.
+4. (S) Why newrat with the inversion filter takes a longer path than MATLAB's.
+5. (M) Speed: newrat's gradient and Hessian evaluated in parallel (independent likelihood
+   evaluations); MATLAB benchmark again (`benchmark/RESULTS.md`).
+
+**Phase 2: Track A, `stoch_simul` at order 2 and 3**
+1. (L) IRFs at higher order (simulated, `pruning`), theoretical and simulated moments, option
+   audit; parity tests.
+2. (S) Parity tests for `steady` and `check`.
+
+**Phase 3: commands used around estimation**
+- (M) `shock_decomposition` and its variants, `forecast`, `conditional_forecast`,
+  `calib_smoother`, `smoother2histval`.
+- (S) `estimated_params_bounds`, `estimated_params_remove`, `dsample`, `set_dynare_seed`,
+  `histval_file`, `resid`.
+
+**Phase 4: deterministic simulation**
+- (M) Option audit of `perfect_foresight_setup` and `perfect_foresight_solver`; `simul`,
+  `perfect_foresight_with_expectation_errors_setup`/`_solver`, `extended_path`.
+
+**Out of scope for now**
+- Phase 5, optimal policy: `ramsey_policy`, `discretionary_policy`, `osr`,
+  `evaluate_planner_objective`.
+- Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
+  Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
+
+**Alongside**
+- `Pkg.test()` fully green (it stops at the sparse-grid error, BASELINE.md Error A).
+- Tests on Julia 1.10, the compat floor (needs Julia 1.10 installed: ask first).
+
 ## Other statement names in the preprocessor's JSON (not listed as commands in the manual)
 
 | JSON statement | Notes |
@@ -368,8 +416,8 @@ Still open:
   `mode_file`) will probably not deserialize.
 - **Blanchard-Kahn penalty**: checked against MATLAB for code 4 (indeterminacy) at four NKM
   points only; code 3 follows the same formula but no MATLAB point exercises it.
-- **Definition of "complete"** for the port (the completion plan of 2026-12-19 is not yet in this
-  file).
+- **Preprocessor**: the pinned `DynarePreprocessor_jll` predates Dynare 7.0 (it rejects `skew`)
+  and no 7.2 build is registered: build one, accept the gap, or wait (see the completion plan).
 
 ## Known bugs found while porting (not yet fixed)
 
