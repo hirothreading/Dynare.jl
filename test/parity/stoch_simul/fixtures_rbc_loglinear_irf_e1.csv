@@ -1,0 +1,5 @@
+# rbc_loglinear: the shock vector e1 added in the shock period of the IRF (argument e1 of irf.m: column i of the lower Cholesky factor of Sigma_e, divided by its i-th element and by 100 with relative_irf at order >= 2), one row per case and shock, and the arguments of irf.m. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+case,shock,long,drop,replic,iorder,e
+c_o1,e,40,100,1,1,0.01
+c_o1_loglinear,e,40,100,1,1,0.01

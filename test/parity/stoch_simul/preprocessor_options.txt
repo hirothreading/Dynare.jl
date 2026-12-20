@@ -1,0 +1,52 @@
+# preprocessor: /Applications/Dynare/7.2-arm64/preprocessor/dynare-preprocessor
+[ar=3] -> {'ar': 3, 'order': 2}
+[drop=10] -> {'drop': 10, 'order': 2}
+[hp_filter=1600] -> {'hp_filter': 1600, 'order': 2}
+[one_sided_hp_filter=100] -> {'one_sided_hp_filter': 100, 'order': 2}
+[bandpass_filter] -> {'bandpass.indicator': True, 'order': 2}
+[bandpass_filter=[6 32]] -> {'bandpass.indicator': True, 'bandpass.passband': [6, 32], 'order': 2}
+[filtered_theoretical_moments_grid=256] -> {'filtered_theoretical_moments_grid': 256, 'order': 2}
+[irf=20] -> {'irf': 20, 'order': 2}
+[irf_shocks=(e)] -> {'irf_shocks': {'symbol_list': ['e']}, 'order': 2}
+[relative_irf] -> {'order': 2, 'relative_irf': True}
+[irf_plot_threshold=1e-8] -> {'impulse_responses.plot_threshold': 1e-08, 'order': 2}
+[nocorr] -> {'nocorr': True, 'order': 2}
+[nodecomposition] -> {'nodecomposition': True, 'order': 2}
+[nofunctions] -> {'nofunctions': True, 'order': 2}
+[nomoments] -> {'nomoments': True, 'order': 2}
+[nomodelsummary] -> {'nomodelsummary': True, 'order': 2}
+[nograph] -> {'nograph': True, 'order': 2}
+[graph] -> {'nograph': False, 'order': 2}
+[nodisplay] -> {'nodisplay': True, 'order': 2}
+[graph_format=pdf] -> {'graph_format': {'symbol_list': ['pdf']}, 'order': 2}
+[graph_format=(pdf,eps)] -> {'graph_format': {'symbol_list': ['pdf', 'eps']}, 'order': 2}
+[noprint] -> {'noprint': True, 'order': 2}
+[print] -> {'noprint': False, 'order': 2}
+[order=1] -> {'order': 1}
+[order=3] -> {'order': 3}
+[k_order_solver] -> {'k_order_solver': True, 'order': 2}
+[periods=100] -> {'order': 2, 'periods': 100}
+[qz_criterium=1.0001] -> {'order': 2, 'qz_criterium': 1.0001}
+[qz_zero_threshold=1e-5] -> {'order': 2, 'qz_zero_threshold': 1e-05}
+[replic=30] -> {'order': 2, 'replic': 30}
+[simul_replic=2] -> {'order': 2, 'simul_replic': 2}
+[solve_algo=2] -> {'order': 2, 'solve_algo': 2}
+[aim_solver] -> {'aim_solver': True, 'order': 2}
+[conditional_variance_decomposition=[1 2]] -> {'conditional_variance_decomposition': [1, 2], 'order': 2}
+[conditional_variance_decomposition=[1:3]] -> {'conditional_variance_decomposition': [1, 2, 3], 'order': 2}
+[conditional_variance_decomposition=4] -> {'conditional_variance_decomposition': [4], 'order': 2}
+[pruning] -> {'order': 2, 'pruning': True}
+[partial_information] -> {'order': 2, 'partial_information': True}
+[dr=cycle_reduction] -> {'dr_cycle_reduction': True, 'order': 2}
+[dr=logarithmic_reduction] -> {'dr_logarithmic_reduction': True, 'order': 2}
+[dr=aim] -> {'aim_solver': True, 'order': 2}
+[dr=default] -> {'aim_solver': False, 'dr_cycle_reduction': False, 'dr_logarithmic_reduction': False, 'order': 2}
+[dr_cycle_reduction_tol=1e-8] -> {'dr_cycle_reduction_tol': 1e-08, 'order': 2}
+[dr_cycle_reduction_maxiter=50] -> {'dr_cycle_reduction_maxiter': 50, 'order': 2}
+[dr_logarithmic_reduction_tol=1e-11] -> {'dr_logarithmic_reduction_tol': 1e-11, 'order': 2}
+[dr_logarithmic_reduction_maxiter=60] -> {'dr_logarithmic_reduction_maxiter': 60, 'order': 2}
+[loglinear] -> {'loglinear': True, 'order': 2}
+[tex] -> {'TeX': True, 'order': 2}
+[dr_display_tol=1e-5] -> {'dr_display_tol': 1e-05, 'order': 2}
+[contemporaneous_correlation] -> {'contemporaneous_correlation': True, 'order': 2}
+[spectral_density] -> {'SpectralDensity.trigger': True, 'order': 2}

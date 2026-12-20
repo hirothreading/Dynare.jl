@@ -1,0 +1,33 @@
+# caldara2012: the shock vector e1 added in the shock period of the IRF (argument e1 of irf.m: column i of the lower Cholesky factor of Sigma_e, divided by its i-th element and by 100 with relative_irf at order >= 2), one row per case and shock, and the arguments of irf.m. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+case,shock,long,drop,replic,iorder,e,omega
+c_o1,e,40,100,1,1,1,0
+c_o1,omega,40,100,1,1,0,1
+c_o1_rel,e,40,100,1,1,1,0
+c_o1_rel,omega,40,100,1,1,0,1
+c_o1_shocks,e,40,100,1,1,1,0
+c_o2,e,20,20,20,2,1,0
+c_o2,omega,20,20,20,2,0,1
+c_o2p,e,20,20,20,2,1,0
+c_o2p,omega,20,20,20,2,0,1
+c_o3,e,20,20,20,3,1,0
+c_o3,omega,20,20,20,3,0,1
+c_o3p,e,20,20,20,3,1,0
+c_o3p,omega,20,20,20,3,0,1
+c_o2_rel,e,20,20,20,2,0.01,0
+c_o2_rel,omega,20,20,20,2,0,0.01
+c_o2_shocks,e,20,20,20,2,1,0
+c_o3p_rel,e,20,20,20,3,0.01,0
+c_o3p_rel,omega,20,20,20,3,0,0.01
+c_stat_o2,e,30,100,1000,2,1,0
+c_stat_o2,omega,30,100,1000,2,0,1
+c_stat_o2p,e,30,100,1000,2,1,0
+c_stat_o2p,omega,30,100,1000,2,0,1
+c_stat_o3,e,30,100,1000,3,1,0
+c_stat_o3,omega,30,100,1000,3,0,1
+c_stat_o3p,e,30,100,1000,3,1,0
+c_stat_o3p,omega,30,100,1000,3,0,1
+c_default_o2p,e,30,100,50,2,1,0
+c_default_o2p,omega,30,100,50,2,0,1
+c_default_o3p,e,30,100,50,3,1,0
+c_default_o3p,omega,30,100,50,3,0,1

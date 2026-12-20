@@ -1,0 +1,200 @@
+# Parity fixtures for `stoch_simul` at order 1, 2 and 3 (MATLAB Dynare 7.2)
+
+Reference values written by MATLAB Dynare **7.2** (`stoch_simul` at orders 1, 2 and 3, with and without
+pruning): steady state, every decision-rule array of `oo_.dr`, theoretical and simulated moments,
+variance decompositions, simulations from given shocks, and IRFs (exactly reproducible at order >= 2 through
+recorded random draws). Nothing in this folder was typed by hand: every number comes from `make_fixtures.m`
+run by MATLAB. What Dynare.jl does today for the same statement is in `dynare_jl_today.md`.
+
+* Machine: Apple M4 Mac mini (arm64), macOS, MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2
+  (`/Applications/Dynare/7.2-arm64`), 2026-12-20. The machine is in line 2 of every CSV header.
+  MATLAB on x86_64 can differ in the last bits (CLAUDE.md section 6): regenerate on one platform only.
+* Tolerance to use (suggestion, to be confirmed by the first Julia comparison): steady state and decision
+  rules `1e-8` relative (the deterministic results agree between MATLAB solvers at 3e-14, see `checks_*.txt`);
+  theoretical moments `1e-8`; paths from given shocks `1e-9`. Statistical comparisons: see "IRFs" below.
+* MATLAB time: about 3 minutes of MATLAB (42 + 40 + 40 + 5 cases; the three full runs took 40 s, 30 s and 40 s of
+  script time each, plus about 30 s of start-up). MATLAB R2026a often crashes at exit after the script has
+  finished ("fatal error", exit status 137): the fixtures are complete (`run_matlab.sh` tests for the last line
+  `make_fixtures: done`).
+
+## Models
+
+| model | what | why |
+|---|---|---|
+| `example1/` | Dynare test suite `example1` (6 endogenous, 2 shocks, `steady_state_model`; `test/models/example1/example1.mod`) | the standard small model; `test/models/example1` is the same model. The installed Dynare 7.2 has no `examples/example1.mod` (`<REF>/examples` holds only subfolders such as `stochastic_simulations`), so there is nothing to diff against |
+| `example2/` | the same with `c(+2)` in the Euler equation (`0.5*(c(+1)+c(+2))`): one auxiliary variable, `maximum_lead = 2` internally | leads beyond one period: tests auxiliary-variable handling (the auxiliary variable is last in declaration order and is left out of `var_list`/moments) |
+| `caldara2012/` | `test/models/DSGE_mod/Caldara_et_al_2012`: 12 endogenous, 2 shocks (level and volatility), recursive preferences. The original runs `stoch_simul(order=2,...)` and `order=3` | the published DSGE_mod model with order 2 and 3 and stochastic volatility; the third-order terms matter. Its `steady_state_model` also changes the parameter `nu` (recorded in `fixtures_caldara2012_model.csv`): a Dynare.jl issue to watch |
+| `rbc_loglinear/` | a four-variable RBC written for this folder | the three models above have zero steady-state values (`a`, `b`, ...), so `loglinear` cannot be tested on them; `rbc_loglinear` has strictly positive steady states. Used for the `loglinear` cases only (order 1) |
+
+Each model folder has `common.inc` (the model; `@#include`d by every case) and one `<case>.mod` per case:
+`@#include "common.inc"` plus one `stoch_simul(...)` line (`cases.csv` lists the options and the run status).
+No inline MATLAB (`verbatim`), no `check`, `steady` or plotting. Dynare.jl can run every `.mod`
+unchanged (the `@#include` is handled by the preprocessor).
+Edits to the originals: `example1`/`example2`: removed `verbatim`, `check`, the `stoch_simul` line and an undeclared `phi = 0.1;`;
+**the covariance of `e` and `u` is changed to a correlation of 0.1** (the original `var e, u = 0.009*0.009`, which with
+`stderr 0.009` makes `Sigma_e` singular and `simult` fails at `chol`). The correlation also makes Cholesky-based
+IRFs differ from the diagonal ones (see "Surprises"). `caldara2012`: `extreme_calibration` macro fixed at 0 and
+everything that is not the model removed. Only `<model>/*.mod`, `cases.csv` and `common.inc` are in the model folders.
+
+## Files
+
+For each model `<m>` in {`example1`, `example2`, `caldara2012`, `rbc_loglinear`}:
+
+| file | content |
+|---|---|
+| `<m>/common.inc`, `<m>/<case>.mod`, `<m>/cases.csv` | models and cases (see above). `cases.csv`: case, kind (a, b, c, d), order, pruning, status, seconds, options |
+| `fixtures_<m>_model.csv` | quantity, name, name2, index, value: `endo_is_auxiliary`, `exo`, `order_var` (declaration index of each row of the decision rule), `state_var` (the state variables in decision-rule order), `param` (after the steady-state computation), `stderr`, `Sigma_e`, `steady_state` (`oo_.dr.ys`), `count` (`nstatic`, `npred`, `nspred`, ...), first-order eigenvalues |
+| `fixtures_<m>_dr.csv` | all arrays of `oo_.dr` as MATLAB stores them, one row per row of the array, columns `c1..cK`: `ghx ghu ghxx ghxu ghuu ghs2 ghxxx ghxxu ghxuu ghuuu ghxss ghuss g_0 g_1 g_2 g_3`. Cases `o1` (= `a_o1`), `o2`, `o3`, and `o2k` (= `d_o2_kord`: `k_order_solver` at order 2). Rows are in decision-rule order (`order_var`) |
+| `fixtures_<m>_dr_labels.csv` | what each column of each array is (e.g. `ghxx` column 5 = `S2*S2` = `k(-1)*...`, `g_2` columns are the folded tuples) |
+| `fixtures_<m>_moments.csv` | wide: case, quantity, index, name, one column per variable. Quantities `mean`, `var` (n rows: the covariance matrix `oo_.var`), `autocorr` (index = lag, n rows per lag), `contemporaneous_correlation`, `skewness`, `kurtosis` (excess), `mean_correction` (`oo_.gamma_y{ar+3}`, order 2 without pruning) |
+| `fixtures_<m>_decomp.csv` | `variance_decomposition` (percent) and `conditional_variance_decomposition` (index = horizon; shares summing to one) |
+| `shocks_<m>.csv` | 60 periods of shocks (`RandStream('mt19937ar','Seed',20261221)`, after the Cholesky factor) for `simult_` |
+| `fixtures_<m>_simult.csv` | paths of `simult_` fed with `shocks_<m>.csv` at order 1, 2, 2 with pruning, 3, 3 with pruning; each from the steady state (`simult_<tag>`, period 0 = `dr.ys`) and from `ys + 0.01*cos(1:n)'` (`_y0`) |
+| `fixtures_<m>_stoch_simul_paths.csv` | `oo_.exo_simul` and `oo_.endo_simul` of the cases `b2_*` (`stoch_simul(periods=100, drop=30)`): the shocks `stoch_simul` drew and the resulting paths |
+| `fixtures_<m>_irf.csv` | `oo_.irfs` of the `c_*` cases (rows: case, shock, period; columns: variables) |
+| `fixtures_<m>_irf_draws.csv` | the random shocks that `irf.m` used in the `c_o2 ... c_o3p_rel` cases (`replic=20`, `drop=20`): one row per shock-IRF, replication, period |
+| `fixtures_<m>_irf_e1.csv` | the shock vector `e1` and the arguments of `irf.m` (`long`, `drop`, `replic`, `iorder`) for each case and shock |
+| `fixtures_<m>_irf_stat.csv` | IRFs with many replications for statistical comparison: `c_stat_*` (`replic=1000`) and `c_default_*` (`replic=50`, the default): `mean` and `se` (Monte Carlo standard error of each point) |
+| `fixtures_<m>_spectral_density.csv` | `oo_.SpectralDensity` of `d_o1_sd` (`spectral_density`, grid 64) |
+| `fixtures_<m>_fields.csv` | which fields `oo_`/`oo_.dr` hold after each case (e.g. no `oo_.mean` at order 3 without pruning) |
+| `printed_<m>.txt` | the MATLAB command-window output of `a_o1`, `a_o2`, `a_o2p` (display format reference) |
+| `checks_<m>.txt` | internal consistency checks (PASS/FAIL/INFO), see below |
+
+Common files: `make_fixtures.m` (the driver, the only writer of fixtures), `ss_cases.m` (the cases),
+`ss_instrument.m` (the instrumented `irf.m`), `run_matlab.sh` (waits until no other MATLAB runs, copies the scripts
+and one `common.inc` to a temporary folder, runs MATLAB there, never inside `/Applications/Dynare`),
+`preprocessor_options.sh` and `preprocessor_options.txt` (the JSON the 7.2 preprocessor produces for each
+`stoch_simul` option), `dynare_jl_today.md`, `.gitignore` (`!*.m`).
+
+**Regenerate** (about 1 minute per model):
+`./run_matlab.sh example1` (likewise `example2`, `caldara2012`, `rbc_loglinear`), with `OUT_DIR=<folder>` to write
+elsewhere (default: this folder) and `ONLY=a_o1,c_o2` to run a few cases. The DynareJulia jll preprocessor
+(7.0) could not be run outside Julia on this machine (dyld symbol error), so I could not diff its JSON against
+the 7.2 one: `preprocessor_options.txt` is 7.2 only.
+
+**Format**: two `#` header lines (second: Dynare version, MATLAB version, machine, date); values written with
+`%.17g`; `NaN` where MATLAB returns NaN; empty fields pad shorter rows. The files with the model name inside are
+read with a CSV reader that skips lines starting with `#`.
+
+## Cases
+
+All cases of a model use the same options at every order (so that a Julia loop over cases is regular). Option
+`nograph` is always given and `noclearall` is used.
+
+* **A, `a_o1 a_o2 a_o2p a_o3 a_o3p`**: `stoch_simul(order=k[, pruning], periods=0, irf=0, nograph, contemporaneous_correlation[, conditional_variance_decomposition=[1 4 20]])`.
+  Decision rules: all arrays above, in `fixtures_<m>_dr.csv` (cases o1, o2, o3, o2k only: the pruned cases give
+  the same arrays, which the checks verify to `1e-14`). Moments, what MATLAB computes (from the source, matches the fixtures):
+  * order 1: `disp_th_moments` (`th_autocovariances`): mean = steady state; variance, autocorrelation, correlation, variance decomposition;
+  * order 2 without pruning: the same first-order variance and autocorrelation, **plus a mean correction**: `oo_.mean = ys + oo_.gamma_y{ar+3}` (`mean_correction` row);
+  * order 2 or 3 with pruning: `disp_th_moments_pruned_state_space` (`+pruned_SS/pruned_state_space_system`): mean, variance, correlation, autocorrelation of the *pruned* system, including second-order terms; variance decomposition and conditional variance decomposition only at order 2 (computed from the first-order terms);
+  * order 3 without pruning: **no theoretical moments are stored** (see `fixtures_<m>_fields.csv`; `th_autocovariances` does not support order 3);
+  * HP and bandpass filters are supported only at order 1 (theoretical), also in simulations (all orders).
+* **B, `b2_*`**: `stoch_simul(order=k[, pruning], periods=100, drop=30, ...)` at each order, with and without pruning. `fixtures_<m>_stoch_simul_paths.csv`
+  holds `oo_.exo_simul` (100 x nexo) and `oo_.endo_simul` (n x 100, the initial column is dropped by `simult`; all endogenous
+  variables incl. auxiliary, declaration order). The shocks are `transpose(randn(nxs,periods))*chol(Sigma_e)` from the default stream
+  (MATLAB's `mt19937ar`, seed 0, reset at every `dynare` run; verified: exo_simul equals this to 0, and the five orders drew the same shocks). The simulated moments (mean, variance, skewness,
+  excess kurtosis, autocorrelation, correlation, simulated variance decomposition: one shock at a time, rows do not sum to 100 with correlated shocks or at order >= 2) drop the first
+  `drop` = 30 periods. `simult_` with a seeded shock file (`shocks_<m>.csv`): `fixtures_<m>_simult.csv`, from the steady state and from a perturbed initial state.
+  `checks` verify that `simult_(exo_simul)` reproduces `endo_simul` to 0.
+* **C, IRFs**:
+  * order 1 (`c_o1`, `c_o1_rel` = `relative_irf`, `c_o1_shocks` = `irf_shocks=(e)`): deterministic. Shock = column *i* of the lower Cholesky factor of `Sigma_e` (`get_lower_cholesky_covariance`): for correlated shocks it also moves the shocks that come later. `relative_irf` multiplies by `100/cs(i,i)`. Only shocks with `cs(i,i) > 5e-7` are used.
+  * order >= 2 (`irf.m`): `replic` replications; each draws `ex1 = randn(long+drop, nxs)*chol_S`; two paths start from the *deterministic steady state* (`dr.ys`): one with the shock vector `e1` added in period `drop+1`, one without; `oo_.irfs` = mean over replications of the difference, in periods `drop+1..drop+long`. `relative_irf` at order >= 2 uses the shock `cs(:,i)/cs(i,i)/100` and applies no other scaling. `c_o2, c_o2p, c_o3, c_o3p, c_o2_rel, c_o2_shocks, c_o3p_rel` (`irf=20, replic=20, drop=20`) record the draws (`fixtures_<m>_irf_draws.csv`, shocks after `chol`) and `e1`, so `oo_.irfs` can be reproduced to `1e-15` by Julia replaying the draws through a Julia `simult_` (the check does this in MATLAB: max abs diff 0). The draws of each shock are the same in every case (the seed is reset), so only `c_o2` is stored in full.
+  * statistical references: `c_stat_o2, c_stat_o2p, c_stat_o3, c_stat_o3p` (`replic=1000`, default `drop=100`, `irf=30`) and `c_default_o2p, c_default_o3p` (default `replic=50`); the file has the mean and the Monte Carlo standard error. Compare Julia with its own random draws by requiring `|mean_julia - mean_matlab| <= 4*sqrt(se_matlab^2 + se_julia^2)` (a test statistic of this kind with at least 1000 replications; state the sample size in the test).
+  * IRFs without pruning at order >= 2 can explode (NaN, warning); not the case for these models at the sizes used here (`grep NaN` finds none).
+* **D, options**: see the table below. Cases `d_*`: `ar=8`, `hp_filter=1600`, `bandpass_filter` (theoretical, order 1), `hp_filter`, `one_sided_hp_filter`, `bandpass_filter` with `periods=100` (simulation, order 1), `hp_filter` with `pruning` at order 2, `dr=cycle_reduction`, `dr=logarithmic_reduction`, `dr=aim`, `k_order_solver` at order 2, `spectral_density`, `nomoments`, `nodecomposition`+`nocorr`.
+  The `d_*` cases that only change the solver or what is printed give the numbers of `a_o1` (the checks verify the decision rule: `<=3e-14`) and their moments are not repeated in `fixtures_<m>_moments.csv`.
+  Filtered moments replace the moments (`oo_.var` etc. are those of the filtered series). `d_b2_o2p_hp` is the filter on a pruned order-2 simulation (the theoretical filtered moments exist at order 1 only).
+  `rbc_loglinear`: `a_o1_loglinear`, `b2_o1_loglinear`, `c_o1_loglinear`: with `loglinear` MATLAB reports `oo_.dr.ys` and `oo_.mean` as the **log** of the steady state and all IRFs/moments for log deviations (the check "dr vs a_o1" is INFO because of that).
+* **E, `checks_<m>.txt`**: see below.
+
+## Option table (every `stoch_simul` option of 7.2, with the default and the coverage)
+
+JSON key = what the 7.2 preprocessor emits (see `preprocessor_options.txt`; note `order: 2` is **always** present).
+"Fixture" = a case in this folder that changes numbers because of the option; "-" = no numerical effect covered.
+
+| option | default | JSON key | fixture |
+|---|---|---|---|
+| `order = INTEGER` | 2 | `order` | orders 1, 2, 3 (cases a, b, c) |
+| `pruning` | off | `pruning` | `*_o2p`, `*_o3p`, `d_b2_o2p_hp` |
+| `k_order_solver` | off; **the preprocessor sets it for `order >= 3`** | `k_order_solver` | `d_o2_kord`; at order 3 the generated MATLAB driver contains `options_.k_order_solver = true`, but the JSON of `order=3` has no `k_order_solver` key (`preprocessor_options.txt`): Dynare.jl must imply it itself |
+| `periods = INTEGER` | 0 (theoretical moments) | `periods` | `b2_*` (100) |
+| `drop = INTEGER` | 100 | `drop` | 30 in `b2_*`; `c_stat_*` default |
+| `replic = INTEGER` | 50 (1 at order 1) | `replic` | `c_o2..` (20), `c_stat_*` (1000), `c_default_*` (50) |
+| `simul_replic = INTEGER` | 1 | `simul_replic` | not covered (needs `periods`; changes the moments only) |
+| `irf = INTEGER` | 40 | `irf` | `c_*`; 0 in the others |
+| `irf_shocks = ( VARIABLE_NAME ... )` | all | `irf_shocks.symbol_list` | `c_o1_shocks`, `c_o2_shocks` |
+| `relative_irf` | off | `relative_irf` | `c_o1_rel`, `c_o2_rel`, `c_o3p_rel` |
+| `irf_plot_threshold = DOUBLE` | 1e-10 | `impulse_responses.plot_threshold` | - (graph only) |
+| `ar = INTEGER` | 5 | `ar` | `d_o1_ar8` (8; autocorr 1..5 equal `a_o1`) |
+| `hp_filter = DOUBLE` | 0 (off) | `hp_filter` | `d_o1_hp`, `d_b2_o1_hp`, `d_b2_o2p_hp` |
+| `one_sided_hp_filter = DOUBLE` | 0 | `one_sided_hp_filter` | `d_b2_o1_ohp` (simulation only; not available for theoretical moments) |
+| `bandpass_filter [= [HIGH LOW]]` | off; band `[6 32]` | `bandpass.indicator`, `bandpass.passband` | `d_o1_bp`, `d_b2_o1_bp` (default band only) |
+| `filtered_theoretical_moments_grid = INTEGER` | 512 | `filtered_theoretical_moments_grid` | `d_o1_sd` (64) |
+| `spectral_density` | off | `SpectralDensity.trigger` | `d_o1_sd` |
+| `contemporaneous_correlation` | off | `contemporaneous_correlation` | `a_*`, `b2_*` |
+| `conditional_variance_decomposition = INTEGER or [INTEGER1 INTEGER2 ...]` | none | `conditional_variance_decomposition` | `a_o1`, `a_o2`, `a_o2p` ([1 4 20]) |
+| `nodecomposition` | off | `nodecomposition` | `d_o1_nodecomp_nocorr` (output only) |
+| `nocorr` | off | `nocorr` | `d_o1_nodecomp_nocorr` |
+| `nomoments` | off | `nomoments` | `d_o1_nomoments` |
+| `nofunctions` | off | `nofunctions` | the `c_*` cases (output only) |
+| `nomodelsummary` | off | `nomodelsummary` | - (output only) |
+| `noprint` / `print` | print | `noprint` | - (output only; `print` gives `noprint: false`) |
+| `nograph` / `graph` | graph | `nograph` | all cases use `nograph` |
+| `nodisplay` | off | `nodisplay` | - |
+| `graph_format = FORMAT` | `eps` | `graph_format.symbol_list` | - |
+| `tex` | off | `TeX` | - |
+| `dr = default / cycle_reduction / logarithmic_reduction / aim` | `default` (generalized Schur) | `dr_cycle_reduction`, `dr_logarithmic_reduction`, `aim_solver` | `d_o1_cr`, `d_o1_lr`, `d_o1_aim` (same decision rule to 3e-14) |
+| `dr_cycle_reduction_tol`, `dr_cycle_reduction_maxiter`, `dr_logarithmic_reduction_tol`, `dr_logarithmic_reduction_maxiter` | 1e-7, 100, 1e-12, 100 | same names | - (no effect on the numbers at convergence) |
+| `qz_criterium = DOUBLE` | `1+1e-6` | `qz_criterium` | not covered (affects the unit-root classification only) |
+| `qz_zero_threshold = DOUBLE` | 1e-6 | `qz_zero_threshold` | not covered |
+| `solve_algo = INTEGER` | 4 | `solve_algo` | not covered (steady-state solver) |
+| `dr_display_tol = DOUBLE` | 1e-6 | `dr_display_tol` | - (display only) |
+| `loglinear` | off | `loglinear` | `rbc_loglinear` (`a_o1_loglinear`, `b2_o1_loglinear`, `c_o1_loglinear`) |
+| `partial_information` | off | `partial_information` | not covered (needs a model with unobserved states) |
+| `symbol_list` (variables after the options) | all endogenous | not in `options` (a symbol list) | not covered (every case uses all variables) |
+| skew-normal shocks (`M_.Skew_e`, new in 7.2 NEWS) | none | not an option | not covered |
+
+## Checks (`checks_<m>.txt`)
+
+12 sections per model. PASS/FAIL must hold; INFO is a measured fact. Result: **no FAIL in any of the four models** and no failed case. In brief:
+
+1. the order-1 decision rule is identical in all cases (PASS, 0 to 3e-14; the other solvers and `loglinear` are INFO);
+2. pruned = non-pruned decision rule (PASS, <= 1e-14);
+3. `k_order_solver` at order 2 vs the default solver: 3.6e-14 (example1), 1.6e-13 (example2), 1.7e-13 (caldara); order 3 carries the same second-order terms as order 2 (`ghs2` too: 4e-14 to 2e-13);
+4. layout of `g_i` vs `gh*`: PASS (1e-16): the polynomial built from `g_0..g_3` with the multiplicities of the manual equals the one built from `ghx, ghu, ghxx, ..., ghxss, ghuss`. **`g_1 = [ghx + ghxss/2, ghu + ghuss/2]` and `g_0 = ghs2/2` exactly (diff 0); `g_1` differs from `[ghx ghu]` at order 3** (max 7e-4 / 2e-3 / 1e-4 in the models) and equals it at order 2 (diff 0);
+5. `simult_(exo_simul) = endo_simul` (PASS, 0); `exo_simul` identical across cases and equal to `transpose(randn(nxs,periods))*chol(Sigma_e)` from `mt19937ar` seed 0 (INFO, diff 0: **MATLAB reseeds at every `dynare` run, so the stream is deterministic but can not be reproduced by Julia: replay the file**);
+6. zero shocks: order 1 stays at the steady state; with pruning the path converges to the closed form `ys + ghx*x2 + ghs2/2` with `x2 = (I-ghx_s)^-1*ghs2_s/2` (PASS, 5e-15 to 1e-28); without pruning it converges to a point that differs from the pruned one by 5e-8 to 2e-6 (INFO: the "stochastic steady state" of the non-pruned system; the difference is small but not zero);
+7. IRF replay at order >= 2 from the CSV draws and `e1`: **diff 0** in all 7 recorded cases (PASS), and `e1` equals the (scaled) Cholesky column;
+8. the draws are the same in all `c_*` cases (INFO: 1);
+9. order-1 IRF = recursion with `ghx, ghu` (8.9e-16), `relative_irf` = `100*c_o1/cs(i,i)` (0), `irf_shocks=(e)` = the e-columns of `c_o1` (0, 6 of 12 series);
+10. variance decomposition row sums: 100 (theoretical); simulated ones do not sum to 100 (67..334 in example1/2: shocks are correlated and the simulated decomposition shocks one at a time);
+11. theoretical moments vs a 400000-period simulation: mean differences < 0.02 std, variance differences < 3.3% (example1/2), 4.5% (caldara) at orders 1, 2p, 3p: sampling error only;
+12. `ar=8` returns 8 autocorrelation lags and its first 5 equal those of `a_o1` (0).
+
+## Findings and surprises
+
+* **The default order of `stoch_simul` in 7.2 is 2** and the preprocessor writes `order: 2` into the JSON of every statement, even when the `.mod` has no `order`. `stoch_simul;` therefore reaches Dynare.jl as order 2 (the code default `order = 1` of `StochSimulOptions` is only used by internal callers).
+* At order 2 `oo_.mean` is not the steady state: without pruning `mean = ys + gamma_y{ar+3}` (`mean_correction` row); with pruning (orders 2 and 3) it is the pruned-system mean (for example1: `y` 1.08473 vs steady state 1.08068). The mean that Dynare.jl displays is the steady state.
+* **`order=3` implies `k_order_solver`, but only in the MATLAB driver** the preprocessor generates (`options_.k_order_solver = true`); the JSON has no such key, so Dynare.jl has to set it itself.
+* At order 3 **without pruning** MATLAB stores **no** theoretical moments (and IRFs/simulations use `k_order_simul`); with pruning it computes pruned-system moments.
+* `g_1` is not `[ghx ghu]` at order 3 (the `ghxss/2`, `ghuss/2` terms are added): the relation `g_1 = [ghx + ghxss/2, ghu + ghuss/2]` and `g_0 = ghs2/2` hold exactly. A Julia comparison with `KOrderPerturbations` (whose arrays are in the same folded layout) should compare `g_i` directly, not `gh*`.
+* The `ar` option of the preprocessor is `ar`; Dynare.jl reads `nar` and ignores `ar`.
+* Order-1 IRFs use the lower Cholesky factor (not the diagonal): with correlated shocks they differ from Dynare.jl's `irfs!`.
+* The variance decomposition from simulations (`periods > 0`) is computed shock by shock and does not sum to 100 when shocks are correlated or at order >= 2 (INFO in the checks).
+* MATLAB R2026a crashes when it exits after the script finishes (SIGKILL / exit status 137): harmless.
+* `dynare ... noclearall` keeps `M_`/`oo_` of the previous run: the driver clears the globals between cases (otherwise results leak from one case to the next).
+
+## Not covered / unverified
+
+* `qz_criterium`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `simul_replic > 1`, `symbol_list`, skew-normal shocks, `bandpass_filter` with a user band, plotting options. Models with unit roots or `histval`/`initval` interactions are not in the set.
+* Order 3 theoretical moments of the non-pruned system do not exist in MATLAB, so there are none to compare.
+* Whether MATLAB Dynare 7.2 on x86_64 gives the same last bits: fixtures come from the arm64 machine only.
+* The 7.0 jll preprocessor JSON was not diffed against 7.2 (could not be run outside Julia).
+* Thinning (size budget about 2.6 MB of fixtures): decision-rule arrays are written for 4 cases only; moments of option cases that duplicate `a_o1` are not repeated; draws of `irf.m` are stored once; paths 100 periods, `simult_` 60 periods; the statistical IRFs have 30 periods.
+
+## Git
+
+`*.m` files are ignored by `test/.gitignore`; this folder's `.gitignore` re-includes them (`!*.m`). The CSVs are
+tracked through the root `.gitignore` negation `!test/parity/**/*.csv`. Nothing needs `git add -f`
+(`git check-ignore -v` on the files confirms: `.m` -> `.gitignore:2:!*.m`; `.csv` -> `.gitignore:34:!test/parity/**/*.csv`;
+`.mod`, `.inc`, `.sh`, `.txt`, `.md` are not ignored).

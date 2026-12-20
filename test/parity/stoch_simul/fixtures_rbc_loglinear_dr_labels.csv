@@ -1,0 +1,6 @@
+# rbc_loglinear: what the columns of the decision rule arrays are. Columns: field, column (c<column>), kind-index pairs of the tuple (S = state variable number, in the decision-rule order of the states, X = shock number, Z = element of z = [states; shocks]), label (names joined by *). Rows are always the endogenous variables in decision-rule order (fixtures_rbc_loglinear_model.csv, quantity order_var). ghs2, g_0: one column. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+field,column,tuple,label
+ghx,1,S1,k
+ghx,2,S2,a
+ghu,1,X1,e

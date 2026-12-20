@@ -1,0 +1,8 @@
+# rbc_loglinear: the cases (one .mod file each: common.inc + stoch_simul(options)), the kind (a theoretical moments, b simulation, c IRF, d option) and whether the run worked (see README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+case,kind,order,pruning,status,seconds,options
+a_o1,a,1,0,ok,1.1,"order=1, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20]"
+a_o1_loglinear,a,1,0,ok,0.4,"order=1, loglinear, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20]"
+b2_o1_loglinear,b,1,0,ok,0.3,"order=1, loglinear, periods=100, drop=30, irf=0, nograph, contemporaneous_correlation"
+c_o1,c,1,0,ok,0.4,"order=1, irf=40, nograph, nomoments, nofunctions"
+c_o1_loglinear,c,1,0,ok,0.4,"order=1, loglinear, irf=40, nograph, nomoments, nofunctions"

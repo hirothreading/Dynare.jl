@@ -1,0 +1,154 @@
+# example1: what the columns of the decision rule arrays are. Columns: field, column (c<column>), kind-index pairs of the tuple (S = state variable number, in the decision-rule order of the states, X = shock number, Z = element of z = [states; shocks]), label (names joined by *). Rows are always the endogenous variables in decision-rule order (fixtures_example1_model.csv, quantity order_var). ghs2, g_0: one column. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+field,column,tuple,label
+ghx,1,S1,k
+ghx,2,S2,a
+ghx,3,S3,b
+ghu,1,X1,e
+ghu,2,X2,u
+ghxx,1,S1 S1,k*k
+ghxx,2,S1 S2,k*a
+ghxx,3,S1 S3,k*b
+ghxx,4,S2 S1,a*k
+ghxx,5,S2 S2,a*a
+ghxx,6,S2 S3,a*b
+ghxx,7,S3 S1,b*k
+ghxx,8,S3 S2,b*a
+ghxx,9,S3 S3,b*b
+ghxu,1,S1 X1,k*e
+ghxu,2,S1 X2,k*u
+ghxu,3,S2 X1,a*e
+ghxu,4,S2 X2,a*u
+ghxu,5,S3 X1,b*e
+ghxu,6,S3 X2,b*u
+ghuu,1,X1 X1,e*e
+ghuu,2,X1 X2,e*u
+ghuu,3,X2 X1,u*e
+ghuu,4,X2 X2,u*u
+ghs2,1,,
+ghxxx,1,S1 S1 S1,k*k*k
+ghxxx,2,S1 S1 S2,k*k*a
+ghxxx,3,S1 S1 S3,k*k*b
+ghxxx,4,S1 S2 S1,k*a*k
+ghxxx,5,S1 S2 S2,k*a*a
+ghxxx,6,S1 S2 S3,k*a*b
+ghxxx,7,S1 S3 S1,k*b*k
+ghxxx,8,S1 S3 S2,k*b*a
+ghxxx,9,S1 S3 S3,k*b*b
+ghxxx,10,S2 S1 S1,a*k*k
+ghxxx,11,S2 S1 S2,a*k*a
+ghxxx,12,S2 S1 S3,a*k*b
+ghxxx,13,S2 S2 S1,a*a*k
+ghxxx,14,S2 S2 S2,a*a*a
+ghxxx,15,S2 S2 S3,a*a*b
+ghxxx,16,S2 S3 S1,a*b*k
+ghxxx,17,S2 S3 S2,a*b*a
+ghxxx,18,S2 S3 S3,a*b*b
+ghxxx,19,S3 S1 S1,b*k*k
+ghxxx,20,S3 S1 S2,b*k*a
+ghxxx,21,S3 S1 S3,b*k*b
+ghxxx,22,S3 S2 S1,b*a*k
+ghxxx,23,S3 S2 S2,b*a*a
+ghxxx,24,S3 S2 S3,b*a*b
+ghxxx,25,S3 S3 S1,b*b*k
+ghxxx,26,S3 S3 S2,b*b*a
+ghxxx,27,S3 S3 S3,b*b*b
+ghxxu,1,S1 S1 X1,k*k*e
+ghxxu,2,S1 S1 X2,k*k*u
+ghxxu,3,S1 S2 X1,k*a*e
+ghxxu,4,S1 S2 X2,k*a*u
+ghxxu,5,S1 S3 X1,k*b*e
+ghxxu,6,S1 S3 X2,k*b*u
+ghxxu,7,S2 S1 X1,a*k*e
+ghxxu,8,S2 S1 X2,a*k*u
+ghxxu,9,S2 S2 X1,a*a*e
+ghxxu,10,S2 S2 X2,a*a*u
+ghxxu,11,S2 S3 X1,a*b*e
+ghxxu,12,S2 S3 X2,a*b*u
+ghxxu,13,S3 S1 X1,b*k*e
+ghxxu,14,S3 S1 X2,b*k*u
+ghxxu,15,S3 S2 X1,b*a*e
+ghxxu,16,S3 S2 X2,b*a*u
+ghxxu,17,S3 S3 X1,b*b*e
+ghxxu,18,S3 S3 X2,b*b*u
+ghxuu,1,S1 X1 X1,k*e*e
+ghxuu,2,S1 X1 X2,k*e*u
+ghxuu,3,S1 X2 X1,k*u*e
+ghxuu,4,S1 X2 X2,k*u*u
+ghxuu,5,S2 X1 X1,a*e*e
+ghxuu,6,S2 X1 X2,a*e*u
+ghxuu,7,S2 X2 X1,a*u*e
+ghxuu,8,S2 X2 X2,a*u*u
+ghxuu,9,S3 X1 X1,b*e*e
+ghxuu,10,S3 X1 X2,b*e*u
+ghxuu,11,S3 X2 X1,b*u*e
+ghxuu,12,S3 X2 X2,b*u*u
+ghuuu,1,X1 X1 X1,e*e*e
+ghuuu,2,X1 X1 X2,e*e*u
+ghuuu,3,X1 X2 X1,e*u*e
+ghuuu,4,X1 X2 X2,e*u*u
+ghuuu,5,X2 X1 X1,u*e*e
+ghuuu,6,X2 X1 X2,u*e*u
+ghuuu,7,X2 X2 X1,u*u*e
+ghuuu,8,X2 X2 X2,u*u*u
+ghxss,1,S1,k
+ghxss,2,S2,a
+ghxss,3,S3,b
+ghuss,1,X1,e
+ghuss,2,X2,u
+g_0,1,,
+g_1,1,Z1,k
+g_1,2,Z2,a
+g_1,3,Z3,b
+g_1,4,Z4,e
+g_1,5,Z5,u
+g_2,1,Z1 Z1,k*k
+g_2,2,Z1 Z2,k*a
+g_2,3,Z1 Z3,k*b
+g_2,4,Z1 Z4,k*e
+g_2,5,Z1 Z5,k*u
+g_2,6,Z2 Z2,a*a
+g_2,7,Z2 Z3,a*b
+g_2,8,Z2 Z4,a*e
+g_2,9,Z2 Z5,a*u
+g_2,10,Z3 Z3,b*b
+g_2,11,Z3 Z4,b*e
+g_2,12,Z3 Z5,b*u
+g_2,13,Z4 Z4,e*e
+g_2,14,Z4 Z5,e*u
+g_2,15,Z5 Z5,u*u
+g_3,1,Z1 Z1 Z1,k*k*k
+g_3,2,Z1 Z1 Z2,k*k*a
+g_3,3,Z1 Z1 Z3,k*k*b
+g_3,4,Z1 Z1 Z4,k*k*e
+g_3,5,Z1 Z1 Z5,k*k*u
+g_3,6,Z1 Z2 Z2,k*a*a
+g_3,7,Z1 Z2 Z3,k*a*b
+g_3,8,Z1 Z2 Z4,k*a*e
+g_3,9,Z1 Z2 Z5,k*a*u
+g_3,10,Z1 Z3 Z3,k*b*b
+g_3,11,Z1 Z3 Z4,k*b*e
+g_3,12,Z1 Z3 Z5,k*b*u
+g_3,13,Z1 Z4 Z4,k*e*e
+g_3,14,Z1 Z4 Z5,k*e*u
+g_3,15,Z1 Z5 Z5,k*u*u
+g_3,16,Z2 Z2 Z2,a*a*a
+g_3,17,Z2 Z2 Z3,a*a*b
+g_3,18,Z2 Z2 Z4,a*a*e
+g_3,19,Z2 Z2 Z5,a*a*u
+g_3,20,Z2 Z3 Z3,a*b*b
+g_3,21,Z2 Z3 Z4,a*b*e
+g_3,22,Z2 Z3 Z5,a*b*u
+g_3,23,Z2 Z4 Z4,a*e*e
+g_3,24,Z2 Z4 Z5,a*e*u
+g_3,25,Z2 Z5 Z5,a*u*u
+g_3,26,Z3 Z3 Z3,b*b*b
+g_3,27,Z3 Z3 Z4,b*b*e
+g_3,28,Z3 Z3 Z5,b*b*u
+g_3,29,Z3 Z4 Z4,b*e*e
+g_3,30,Z3 Z4 Z5,b*e*u
+g_3,31,Z3 Z5 Z5,b*u*u
+g_3,32,Z4 Z4 Z4,e*e*e
+g_3,33,Z4 Z4 Z5,e*e*u
+g_3,34,Z4 Z5 Z5,e*u*u
+g_3,35,Z5 Z5 Z5,u*u*u

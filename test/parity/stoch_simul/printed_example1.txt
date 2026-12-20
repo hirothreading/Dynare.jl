@@ -1,0 +1,8 @@
+# What stoch_simul prints (MATLAB command window, dynare noclearall nograph) for some cases of example1. Written by make_fixtures.m. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+######## case a_o1: stoch_simul(order=1, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20])
+
+######## case a_o2: stoch_simul(order=2, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20])
+
+######## case a_o2p: stoch_simul(order=2, pruning, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20])

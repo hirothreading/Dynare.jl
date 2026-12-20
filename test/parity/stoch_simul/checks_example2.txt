@@ -1,0 +1,113 @@
+# Internal consistency checks of make_fixtures.m for example2 (PASS/FAIL: must hold; INFO: recorded, see README.md). Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+INFO cases that failed: 
+INFO irf stat c_stat_o2 e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o2 u: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o2p e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o2p u: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o3 e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o3 u: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o3p e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_stat_o3p u: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_default_o2p e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_default_o2p u: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_default_o3p e: max |mean of differences - oo_.irfs| = 0
+INFO irf stat c_default_o3p u: max |mean of differences - oo_.irfs| = 0
+PASS order-1 dr of b2_o1 = a_o1: max abs diff 0
+PASS order-1 dr of a_o2 = a_o1: max abs diff 0
+PASS order-1 dr of b2_o2 = a_o1: max abs diff 0
+PASS order-1 dr of a_o2p = a_o1: max abs diff 0
+PASS order-1 dr of b2_o2p = a_o1: max abs diff 0
+PASS order-1 dr of a_o3 = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of b2_o3 = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of a_o3p = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of b2_o3p = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_o1 = a_o1: max abs diff 0
+PASS order-1 dr of c_o1_rel = a_o1: max abs diff 0
+PASS order-1 dr of c_o1_shocks = a_o1: max abs diff 0
+PASS order-1 dr of c_o2 = a_o1: max abs diff 0
+PASS order-1 dr of c_o2p = a_o1: max abs diff 0
+PASS order-1 dr of c_o3 = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_o3p = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_o2_rel = a_o1: max abs diff 0
+PASS order-1 dr of c_o2_shocks = a_o1: max abs diff 0
+PASS order-1 dr of c_o3p_rel = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_stat_o2 = a_o1: max abs diff 0
+PASS order-1 dr of c_stat_o2p = a_o1: max abs diff 0
+PASS order-1 dr of c_stat_o3 = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_stat_o3p = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of c_default_o2p = a_o1: max abs diff 0
+PASS order-1 dr of c_default_o3p = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of d_o1_ar8 = a_o1: max abs diff 0
+PASS order-1 dr of d_o1_hp = a_o1: max abs diff 0
+PASS order-1 dr of d_o1_bp = a_o1: max abs diff 0
+INFO order-1 dr of d_o1_cr (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 3.82e-14
+INFO order-1 dr of d_o1_lr (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 1.75e-14
+INFO order-1 dr of d_o1_aim (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 1.2e-13
+PASS order-1 dr of d_o2_kord = a_o1: max abs diff 4.44e-14
+PASS order-1 dr of d_o1_sd = a_o1: max abs diff 0
+PASS order-1 dr of d_o1_nomoments = a_o1: max abs diff 0
+PASS order-1 dr of d_o1_nodecomp_nocorr = a_o1: max abs diff 0
+PASS order-1 dr of d_b2_o1_hp = a_o1: max abs diff 0
+PASS order-1 dr of d_b2_o1_ohp = a_o1: max abs diff 0
+PASS order-1 dr of d_b2_o1_bp = a_o1: max abs diff 0
+PASS order-1 dr of d_b2_o2p_hp = a_o1: max abs diff 0
+PASS dr of a_o2p = dr of a_o2: max abs diff over all ghx*/g_* fields 0
+PASS dr of a_o3p = dr of a_o3: max abs diff over all ghx*/g_* fields 8.88e-14
+INFO dr of d_o2_kord (k_order_solver, order 2) vs a_o2 (default solver): max abs diff over the fields both have (ghx, ghu, ghxx, ghxu, ghuu, ghs2) 1.6e-13
+INFO dr of a_o3 vs a_o2 (second-order terms): max abs diff over ghx, ghu, ghxx, ghxu, ghuu, ghs2: 1.57e-13 (ghs2 may differ at order 3: the third-order solution includes the variance terms)
+PASS layout of g_i vs gh*** (a_o3): max abs diff of the polynomials built from g_0..g_3 (folded, multiplicities as in the manual) and from ghx, ghu, ghxx, ..., ghs2, ghxss, ghuss (unfolded, simult_ formulas): 2.22e-16
+INFO g_1 vs [ghx ghu] (a_o3): max abs diff 0.00225
+INFO g_1 vs [ghx+ghxss/2 ghu+ghuss/2] (a_o3): max abs diff 0
+INFO g_0 vs ghs2/2 (a_o3): max abs diff 0
+PASS layout of g_i vs gh*** (d_o2_kord): max abs diff of the polynomials built from g_0..g_2 (folded, multiplicities as in the manual) and from ghx, ghu, ghxx, ..., ghs2, ghxss, ghuss (unfolded, simult_ formulas): 1.11e-16
+INFO g_1 vs [ghx ghu] (d_o2_kord): max abs diff 0
+INFO g_0 vs ghs2/2 (d_o2_kord): max abs diff 0
+PASS simult_(exo_simul) = endo_simul (b2_o1): max abs diff 0
+PASS simult_(exo_simul) = endo_simul (b2_o2): max abs diff 0
+INFO exo_simul of b2_o2 vs b2_o1: max abs diff 0 (0 = the seed is reset to the same default at each dynare run)
+PASS simult_(exo_simul) = endo_simul (b2_o2p): max abs diff 0
+INFO exo_simul of b2_o2p vs b2_o1: max abs diff 0 (0 = the seed is reset to the same default at each dynare run)
+PASS simult_(exo_simul) = endo_simul (b2_o3): max abs diff 0
+INFO exo_simul of b2_o3 vs b2_o1: max abs diff 0 (0 = the seed is reset to the same default at each dynare run)
+PASS simult_(exo_simul) = endo_simul (b2_o3p): max abs diff 0
+INFO exo_simul of b2_o3p vs b2_o1: max abs diff 0 (0 = the seed is reset to the same default at each dynare run)
+INFO exo_simul and endo_simul of d_b2_o1_hp vs b2_o1 (the filter only changes the moments): max abs diff 0, 0
+INFO exo_simul and endo_simul of d_b2_o1_ohp vs b2_o1 (the filter only changes the moments): max abs diff 0, 0
+INFO exo_simul and endo_simul of d_b2_o1_bp vs b2_o1 (the filter only changes the moments): max abs diff 0, 0
+INFO exo_simul and endo_simul of d_b2_o2p_hp vs b2_o2p: max abs diff 0, 0
+INFO exo_simul = transpose(randn(nxs,periods))*chol(Sigma_e) with mt19937ar seed 0: max abs diff 0 (0 = Dynare's default stream is exactly this; the Julia side cannot reproduce MATLAB draws: replay exo_simul from the file)
+PASS order 1, zero shocks stays at the steady state: max abs deviation 0
+INFO no pruning, a_o2: zero shocks, 1000 periods from the steady state: last change 2.47e-30; max abs diff to the pruned closed form 1.9e-06
+PASS pruned, a_o2p: zero shocks converge to the closed form ys + ghx*x2 + ghs2/2, x2 = (I-ghx_s)^-1 ghs2_s/2: max abs diff 3.91e-14 after 1000 periods (last change 2.46e-30)
+INFO no pruning, a_o3: zero shocks, 1000 periods from the steady state: last change 1.13e-30; max abs diff to the pruned closed form 1.2e-06
+PASS pruned, a_o3p: zero shocks converge to the closed form ys + ghx*x2 + ghs2/2, x2 = (I-ghx_s)^-1 ghs2_s/2: max abs diff 1.78e-15 after 1000 periods (last change 1.14e-30)
+PASS IRF of c_o2 replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o2p replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o3 replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o3p replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o2_rel replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o2_shocks replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+PASS IRF of c_o3p_rel replayed from the CSV draws and e1: max abs diff to oo_.irfs 0; e1 equals the (scaled) Cholesky column: 1
+INFO draws of irf.m in c_o2p identical to those of c_o2 (for the shocks both compute): 1 (calls 2 vs 2)
+INFO draws of irf.m in c_o3 identical to those of c_o2 (for the shocks both compute): 1 (calls 2 vs 2)
+INFO draws of irf.m in c_o3p identical to those of c_o2 (for the shocks both compute): 1 (calls 2 vs 2)
+INFO draws of irf.m in c_o2_rel identical to those of c_o2 (for the shocks both compute): 1 (calls 2 vs 2)
+INFO draws of irf.m in c_o2_shocks identical to those of c_o2 (for the shocks both compute): 1 (calls 1 vs 2)
+INFO draws of irf.m in c_o3p_rel identical to those of c_o2 (for the shocks both compute): 1 (calls 2 vs 2)
+PASS order-1 IRF of c_o1 = recursion with ghx, ghu (relative_irf: times 100/cs(i,i)): max abs diff 8.83e-16 (largest value 0.141)
+PASS order-1 IRF of c_o1_rel = recursion with ghx, ghu (relative_irf: times 100/cs(i,i)): max abs diff 9.85e-12 (largest value 1.57e+03)
+PASS order-1 IRF of c_o1_shocks = recursion with ghx, ghu (relative_irf: times 100/cs(i,i)): max abs diff 8.6e-16 (largest value 0.141)
+PASS c_o1_rel = 100*c_o1/cs(i,i): max abs diff 0
+PASS c_o1_shocks (irf_shocks=(e)): only the series to the first shock, equal to those of c_o1: 6 series, max abs diff 0; c_o1 has 12 series
+INFO row sums of the variance decomposition of a_o1: min 100 max 100
+INFO row sums of the variance decomposition of a_o2: min 100 max 100
+INFO row sums of the variance decomposition of a_o2p: min 100 max 100
+INFO row sums of the variance decomposition of b2_o1: min 66.94480533 max 208.1626773
+INFO row sums of the variance decomposition of b2_o2p: min 67.96559103 max 209.1546112
+INFO conditional variance decomposition of a_o1: size [6 3 2]; sum over shocks: min 1 max 1 (units of the stored array)
+INFO conditional variance decomposition of a_o2: size [6 3 2]; sum over shocks: min 1 max 1 (units of the stored array)
+INFO conditional variance decomposition of a_o2p: size [6 3 2]; sum over shocks: min 1 max 1 (units of the stored array)
+INFO theoretical moments of a_o1 vs a simulation of 400000 periods (0 s): max |mean diff|/std 0.0191, max relative variance diff 0.0318, max relative std diff 0.0158 (sampling error of the order of 1% for persistent variables)
+INFO theoretical moments of a_o2p vs a simulation of 400000 periods (2 s): max |mean diff|/std 0.0171, max relative variance diff 0.0327, max relative std diff 0.0162 (sampling error of the order of 1% for persistent variables)
+INFO theoretical moments of a_o3p vs a simulation of 400000 periods (4 s): max |mean diff|/std 0.017, max relative variance diff 0.033, max relative std diff 0.0164 (sampling error of the order of 1% for persistent variables)
+INFO d_o1_ar8: autocorr cells and a_o1 autocorr 1..5 equal: numel(autocorr) = 8 vs 5; max abs diff lags 1..5 = 0

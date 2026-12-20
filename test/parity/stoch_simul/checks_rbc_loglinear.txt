@@ -1,0 +1,11 @@
+# Internal consistency checks of make_fixtures.m for rbc_loglinear (PASS/FAIL: must hold; INFO: recorded, see README.md). Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+INFO cases that failed: 
+INFO order-1 dr of a_o1_loglinear (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 25
+INFO order-1 dr of b2_o1_loglinear (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 25
+PASS order-1 dr of c_o1 = a_o1: max abs diff 0
+INFO order-1 dr of c_o1_loglinear (other solver or loglinear) vs a_o1: max abs diff of ghx, ghu, ys = 25
+PASS order 1, zero shocks stays at the steady state: max abs deviation 0
+PASS order-1 IRF of c_o1 = recursion with ghx, ghu (relative_irf: times 100/cs(i,i)): max abs diff 1.78e-15 (largest value 0.142)
+INFO row sums of the variance decomposition of a_o1: min 100 max 100
+INFO conditional variance decomposition of a_o1: size [4 3]; sum over shocks: min 1 max 1 (units of the stored array)
+INFO theoretical moments of a_o1 vs a simulation of 400000 periods (0 s): max |mean diff|/std 0.017, max relative variance diff 0.00724, max relative std diff 0.00363 (sampling error of the order of 1% for persistent variables)

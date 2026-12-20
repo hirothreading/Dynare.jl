@@ -1,0 +1,11 @@
+# rbc_loglinear: the decision rule arrays of oo_.dr as MATLAB stores them (rows in decision-rule order: the row name is the variable; columns c1, c2, ... as in the MATLAB array, see fixtures_rbc_loglinear_dr_labels.csv for what a column is; empty fields pad rows). Cases: o1 = stoch_simul(order=1) (a_o1), o2 = order 2 (a_o2), o3 = order 3 (a_o3), o2k = order 2 with k_order_solver (d_o2_kord, fields g_0, g_1, g_2 of the k-order solver). Fields: ghx ghu | ghxx ghxu ghuu ghs2 | ghxxx ghxxu ghxuu ghuuu ghxss ghuss | g_0 g_1 g_2 g_3 (folded, see README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+case,field,i,row,c1,c2
+o1,ghx,1,k,0.96206148045712836,2.2430210290085095
+o1,ghx,2,a,0,0.90000000000000024
+o1,ghx,3,y,0.035101010101010265,2.7137949376623562
+o1,ghx,4,c,0.048039529643882063,0.47077390865384844
+o1,ghu,1,k,2.4922455877872292,
+o1,ghu,2,a,1,
+o1,ghu,3,y,3.0153277085137287,
+o1,ghu,4,c,0.52308212072649951,
