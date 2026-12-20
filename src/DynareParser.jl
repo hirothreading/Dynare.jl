@@ -250,11 +250,13 @@ function parse_statements!(context::Context, statements::Vector{Any})
             calib_smoother!(context, field)
             modfileinfo.has_calib_smoother = true
         elseif statementname == "check"
-            check!(context, field)
+            dynare_check!(context, field)
             modfileinfo.has_check = true
         elseif statementname == "deterministic_trends"
             deterministic_trends!(context, field)
             modfileinfo.has_trends = true
+        elseif statementname == "endval" && haskey(field, "learnt_in")
+            learnt_endval!(context, field)
         elseif statementname == "endval"
             @debug "$(now()): start endval"
             endval!(context, field)
@@ -267,6 +269,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             parse_estimated_parameter_init!(context, field)
         elseif statementname == "estimation"
             estimation!(context, field)
+        elseif statementname == "extended_path"
+            extended_path!(context, field)
         elseif statementname == "histval"
             histval!(context, field)
             modfileinfo.has_histval = true
@@ -283,6 +287,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
             initval_file!(context, field)
             modfileinfo.has_initval_file = true
             @debug "$(now()): end initval"
+        elseif statementname == "mshocks"
+            mshocks!(context, field)
+            modfileinfo.has_shocks = true
         elseif statementname == "load_params_and_steady_state"
             load_params_and_steady_state(context, field)
         elseif statementname == "native"
@@ -304,9 +311,15 @@ function parse_statements!(context::Context, statements::Vector{Any})
             perfect_foresight_solver!(context, field)
             modfileinfo.has_perfect_foresight_solver = true
             @debug "$(now()): end perfect_foresight_solver"
+        elseif statementname == "perfect_foresight_with_expectation_errors_setup"
+            perfect_foresight_with_expectation_errors_setup!(context, field)
+        elseif statementname == "perfect_foresight_with_expectation_errors_solver"
+            perfect_foresight_with_expectation_errors_solver!(context, field)
         elseif statementname == "planner_objective"
             planner_objective!(context, field)
             modfileinfo.has_planner_objective = true
+        elseif statementname == "resid"
+            resid!(context, field)
         elseif statementname == "ramsey_constraints"
             ramsey_constraints!(context, field)
         elseif statementname == "ramsey_model"
@@ -328,6 +341,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "shocks"
             shocks!(context, field)
             modfileinfo.has_shocks = true
+        elseif statementname == "simul"
+            simul!(context, field)
+            modfileinfo.has_perfect_foresight_setup = true
+            modfileinfo.has_perfect_foresight_solver = true
         elseif statementname == "steady"
             @debug "$(now()): start steady"
             steady_!(context, field)
@@ -542,13 +559,25 @@ function get_mcps!(mcps::Vector{Tuple{Int,Int,String,String}},
                    model::Vector{Any})
     for (i, eq) in enumerate(model)
         tags = get(eq, "tags", "")
-        if !isempty(tags)
+        # the 7.x preprocessor also writes the obsolete `mcp` tag as a complementarity_condition:
+        # read the tag only when there is none
+        cc = get(eq, "complementarity_condition", nothing)
+        if !isempty(tags) && !(cc isa AbstractDict)
             tag = get(eq["tags"], "mcp", "")
             if !isempty(tag)
                 p1, p2, p3 = mcp_parse(tag)
                 iv = context.symboltable[p1].orderintype
                 push!(mcps, (i, iv, p2, p3))
             end
+        end
+        # Dynare 7 syntax `equation _|_ x > a` (JSON field complementarity_condition); with two
+        # bounds the second entry uses a neutral (variable, variable) pair, because the pair
+        # also permutes the residuals
+        if cc isa AbstractDict
+            iv = context.symboltable[cc["variable"]].orderintype
+            haskey(cc, "lower_bound") && push!(mcps, (i, iv, ">", string(cc["lower_bound"])))
+            haskey(cc, "upper_bound") &&
+                push!(mcps, (haskey(cc, "lower_bound") ? iv : i, iv, "<", string(cc["upper_bound"])))
         end
     end
 end

@@ -2,6 +2,7 @@ function histval!(context::Context, field::Dict{String,Any})
     symboltable = context.symboltable
     m = context.models[1]
     histval = Matrix{Union{Float64, Missing}}(missing, m.orig_maximum_lag, m.endogenous_nbr + m.exogenous_nbr)
+
     for v in field["vals"]
         k = symboltable[v["name"]::String].orderintype::Int64
         l = m.orig_maximum_lag + v["lag"]::Int64
@@ -336,31 +337,46 @@ function initval!(context::Context, field::Dict{String,Any})
         elseif typ == Exogenous
             work.initval_exogenous[k, 1] = value
         elseif typ == ExogenousDeterministic
-            work.initval_exogenous_determinisitic[k, 1] = value
+            work.initval_exogenous_deterministic[k, 1] = value
         else
             throw(error("$(v["name"]) can't be set in INITVAL"))
         end
     end
     params = context.work.params
     DFunctions.static_auxiliary_variables!(work.initval_endogenous, work.initval_exogenous, params)
+    # MATLAB's initval sets oo_.steady_state and oo_.exo_steady_state: the start values of the
+    # next steady and the steady state used by perfect_foresight_setup when there is no steady
+    trends = context.results.model_results[1].trends
+    trends.endogenous_steady_state = Vector{Float64}(vec(work.initval_endogenous))
+    trends.exogenous_steady_state = Vector{Float64}(vec(work.initval_exogenous))
 end
 
 function endval!(context::Context, field::Dict{String,Any})
+    if haskey(field, "learnt_in")
+        learnt_endval!(context, field)
+        return nothing
+    end
     symboltable = context.symboltable
     m = context.models[1]
     work = context.work
-    endval_endogenous = zeros(m.endogenous_nbr)
-    endval_exogenous = zeros(m.exogenous_nbr)
-    endval_exogenous_deterministic = zeros(m.exogenous_deterministic_nbr)
-    xs = [Endogenous, Exogenous, ExogenousDeterministic]
-    xw = [endval_endogenous, endval_exogenous, endval_exogenous_deterministic]
-    work.endval_endogenous = zeros(m.endogenous_nbr,1)
-    work.endval_exogenous = zeros(m.exogenous_nbr,1)
+    trends = context.results.model_results[1].trends
+    # MATLAB's endval: oo_.initial_steady_state = oo_.steady_state (the values or the steady
+    # state current at this point); the endval values replace those of the variables they
+    # set, the others keep their current value
+    if context.modfileinfo.has_endval && !isempty(trends.endogenous_terminal_steady_state)
+        initial_y = Vector{Float64}(trends.endogenous_terminal_steady_state)
+        initial_x = Vector{Float64}(trends.exogenous_terminal_steady_state)
+    else
+        initial_y = isempty(trends.endogenous_steady_state) ? zeros(m.endogenous_nbr) :
+            Vector{Float64}(trends.endogenous_steady_state)
+        initial_x = isempty(trends.exogenous_steady_state) ? zeros(m.exogenous_nbr) :
+            Vector{Float64}(trends.exogenous_steady_state)
+    end
+    work.endval_endogenous = reshape(copy(initial_y), m.endogenous_nbr, 1)
+    work.endval_exogenous = reshape(copy(initial_x), m.exogenous_nbr, 1)
     work.endval_exogenous_deterministic = zeros(m.exogenous_deterministic_nbr,1)
-    !isempty(work.initval_endogenous) && (work.endval_endogenous .= work.initval_endogenous)
-    !isempty(work.initval_exogenous) && (work.endval_exogenous .= work.initval_exogenous)
-    #    work.endval_exogenous_deterministic .= work.initval_exogenous_deterministic
-
+    xs = [Endogenous, Exogenous, ExogenousDeterministic]
+    xw = [work.endval_endogenous, work.endval_exogenous, work.endval_exogenous_deterministic]
     for v in field["vals"]
         s = symboltable[v["name"]::String]
         typ = s.symboltype
@@ -371,16 +387,119 @@ function endval!(context::Context, field::Dict{String,Any})
         elseif typ == Exogenous
             work.endval_exogenous[k] = value
         elseif typ == ExogenousDeterministic
-            work.endval_exogenous_determinisitic[k] = value
+            work.endval_exogenous_deterministic[k] = value
         else
             throw(error("$(v["name"]) can't be set in ENDVAL"))
         end
     end
     params = context.work.params
     DFunctions.static_auxiliary_variables!(work.endval_endogenous, work.endval_exogenous, params)
+    trends.endogenous_steady_state = initial_y
+    trends.exogenous_steady_state = initial_x
+    trends.endogenous_terminal_steady_state = Vector{Float64}(vec(work.endval_endogenous))
+    trends.exogenous_terminal_steady_state = Vector{Float64}(vec(work.endval_exogenous))
+    context.modfileinfo.initval_is_reset = false
+    return nothing
+end
+
+"""
+    learnt_endval!(context, field)
+
+`endval(learnt_in=...)` block: stored for `perfect_foresight_with_expectation_errors_setup`
+(MATLAB's `oo_.pfwee.terminal_info`): a list of `(learnt_in, exo_id, type, value)`.
+"""
+function learnt_endval!(context::Context, field::Dict{String,Any})
+    if !haskey(context.workspaces, :learnt_endval)
+        context.workspaces[:learnt_endval] = Tuple{Int,Int,Symbol,Float64}[]
+    end
+    list = context.workspaces[:learnt_endval]::Vector{Tuple{Int,Int,Symbol,Float64}}
+    learnt_in = Int(field["learnt_in"])
+    for v in field["vals"]
+        s = context.symboltable[v["name"]::String]
+        s.symboltype == Exogenous ||
+            error("endval(learnt_in=...): only exogenous variables can be set ($(v["name"]))")
+        push!(list, (learnt_in, s.orderintype, Symbol(get(v, "type", "level")),
+                     Float64(dynare_parse_eval(v["value"]::String, context))))
+    end
+    return nothing
+end
+
+"""
+    DeterministicShock
+
+A deterministic shock of a `shocks` or `mshocks` block, kept as declared (MATLAB's
+`M_.det_shocks`) and applied by `perfect_foresight_setup`: `periods` are integers or dates
+(strings `dates('...')` as given by the preprocessor), `type` is `:level`,
+`:multiply_steady_state` or `:multiply_initial_steady_state`, `learnt_in` the informational
+period (1 for an ordinary `shocks` block) and `learnt_type` `:level`, `:add` or `:multiply`
+for `shocks(learnt_in=...)`.
+"""
+struct DeterministicShock
+    exo_id::Int
+    periods::Vector{Any}
+    value::Float64
+    type::Symbol
+    learnt_in::Int
+    learnt_type::Symbol
+end
+
+function deterministic_shocks(context::Context)
+    if !haskey(context.workspaces, :deterministic_shocks)
+        context.workspaces[:deterministic_shocks] = DeterministicShock[]
+    end
+    return context.workspaces[:deterministic_shocks]::Vector{DeterministicShock}
+end
+
+shock_period_list(p1::Integer, p2::Integer) = collect(Any, p1:p2)
+function shock_period_list(p1, p2)
+    d1 = parse_dynare_date(p1)
+    d2 = parse_dynare_date(p2)
+    return Any[shift_date(d1, k) for k in 0:date_index(d2)-date_index(d1)]
+end
+
+# dates as ExtendedDates periods (Dates.UTInstant): integer index and shift
+date_index(d) = Dates.value(d.periods)
+shift_date(d, k::Integer) = typeof(d)(typeof(d.periods)(date_index(d) + k))
+
+"""
+    parse_dynare_date(s)
+
+A date of the preprocessor's JSON (`dates('2020Q1')`, or `2020Q1`) as an ExtendedDates period.
+"""
+function parse_dynare_date(s)
+    s isa AbstractString || return s
+    m = match(r"dates\('([^']*)'\)", s)
+    str = isnothing(m) ? s : m.captures[1]
+    # Dynare's 2020Q1, 2020M3 are written 2020-Q1, 2020-M3 for ExtendedDates
+    m2 = match(r"^(-?\d+)([QqMmWwSsHh])(\d+)$", str)
+    isnothing(m2) || (str = m2.captures[1] * "-" * uppercase(m2.captures[2]) * m2.captures[3])
+    return periodparse(str)
+end
+
+function store_deterministic_shocks!(context::Context, list, type::Symbol; learnt_in = 1,
+                                     overwrite = false)
+    shocks = deterministic_shocks(context)
+    symboltable = context.symboltable
+    for s in list
+        i = symboltable[s["var"]].orderintype
+        overwrite && filter!(d -> !(d.exo_id == i && d.learnt_in == learnt_in), shocks)
+        for v in s["values"]
+            val = Float64(dynare_parse_eval(v["value"], context))
+            lt = Symbol(get(v, "type", "level"))
+            push!(shocks, DeterministicShock(i, shock_period_list(v["period1"], v["period2"]),
+                                             val, type, learnt_in, lt))
+        end
+    end
 end
 
 function shocks!(context::Context, field::Dict{String,Any})
+    if haskey(field, "learnt_in")
+        # shocks(learnt_in=...): only used by perfect_foresight_with_expectation_errors
+        store_deterministic_shocks!(context, field["learnt_shocks"], :level,
+                                    learnt_in = Int(field["learnt_in"]),
+                                    overwrite = get(field, "overwrite", false))
+        return nothing
+    end
     observed_variables = context.work.observed_variables
     Sigma = context.models[1].Sigma_e
     Sigma_m = context.work.Sigma_m
@@ -390,15 +509,38 @@ function shocks!(context::Context, field::Dict{String,Any})
     set_stderr!(Sigma, Sigma_m, field["stderr"], symboltable, observed_variables)
     set_covariance!(Sigma, Sigma_m, field["covariance"], symboltable, observed_variables)
     set_correlation!(Sigma, Sigma_m, field["correlation"], symboltable, observed_variables)
-    if haskey(field, "deterministic_shocks")
-        context.work.shocks = 
-            set_deterministic_shocks!(
-                    field["deterministic_shocks"],
-                    symboltable,
-                    context.models[1].exogenous_nbr,
-                    context.results.model_results[1].trends.exogenous_steady_state,
-            )
+    if get(field, "overwrite", false)
+        empty!(deterministic_shocks(context))
     end
+    if haskey(field, "deterministic_shocks")
+        store_deterministic_shocks!(context, field["deterministic_shocks"], :level)
+        if all(s -> all(v -> v["period1"] isa Integer, s["values"]), field["deterministic_shocks"])
+            # former representation, used by the perfect_foresight! keyword interface
+            context.work.shocks = 
+                set_deterministic_shocks!(
+                        field["deterministic_shocks"],
+                        symboltable,
+                        context.models[1].exogenous_nbr,
+                        context.results.model_results[1].trends.exogenous_steady_state,
+                )
+        end
+    end
+end
+
+"""
+    mshocks!(context, field)
+
+`mshocks` block: deterministic shocks given as multiples of the steady state of the exogenous
+variables (with `relative_to_initval`, of the initial steady state), applied by
+`perfect_foresight_setup` (MATLAB's `make_ex_.m`).
+"""
+function mshocks!(context::Context, field::Dict{String,Any})
+    if get(field, "overwrite", false)
+        empty!(deterministic_shocks(context))
+    end
+    type = get(field, "relative_to_initval", false) ? :multiply_initial_steady_state : :multiply_steady_state
+    store_deterministic_shocks!(context, field["deterministic_shocks"], type)
+    return nothing
 end
 
 """

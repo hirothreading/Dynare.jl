@@ -35,7 +35,9 @@ include("parity/sw2007/test_sw2007.jl")
 include("parity/sw2007/test_sw2007_options.jl")
 include("parity/csminwel/test_csminwel.jl")
 include("parity/stoch_simul/test_stoch_simul.jl")
-include("test_sparsegrids.jl")
+include("parity/steady_check/test_steady_check.jl")
+include("parity/resid/test_resid.jl")
+include("parity/perfect_foresight/test_perfect_foresight.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()
 # example1.mod sets corr(e, u) = 1, so Sigma_e is singular. MATLAB Dynare 7.2 (stoch_simul.m)
@@ -89,3 +91,8 @@ context = @dynare "models/initialization/neoclassical5" "stoponerror"
 using PATHSolver
 context = @dynare "models/irreversible/irbc2a" "stoponerror"
 @test all(Matrix(simulation("i"))[10:50] .≈ 0)
+
+# Last, because it fails (BASELINE.md, Error A: the preprocessor does not accept its native
+# statement) and a failing include ends the run: placed before the model runs above, it kept them
+# from running at all.
+include("test_sparsegrids.jl")

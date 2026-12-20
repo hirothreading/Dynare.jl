@@ -40,8 +40,25 @@ Number of periods of the simulation.
 
 - `datafile = FILENAME`
 
-Used to specify path for all endogenous and exogenous variables.
-Strictly equivalent to `initval_file`.
+Used to specify path for all endogenous and exogenous variables. Dynare.jl reads a CSV file
+(`FILENAME.csv`, one column per variable, one row per period from the initial period to the
+terminal one).
+
+- `first_simulation_period = DATE`, `last_simulation_period = DATE`
+
+The simulation periods given as dates (instead of `periods`); shocks may then be dated.
+
+- `endval_steady`
+
+Computes the terminal steady state from the `endval` values before the simulation.
+
+- `endval_steady_nocheck`
+
+With `endval_steady`, doesn't check the terminal steady state given by a `steady_state_model`
+block (not accepted by the preprocessor version Dynare.jl uses).
+
+Without a `steady` command, the terminal condition is the point given by `initval` (or
+`endval`); as in MATLAB Dynare, it must then be a steady state.
 
 ##### Output
 
@@ -95,6 +112,43 @@ Print results (opposite of `noprint`).
 Solves mixed complementarity problems (the term refers to the LMMCP solver (_Kanzow and Petra, 2004_),
 that is used by DynareMatlab.  DynareJulia uses the PATHSovler package)
 
+- `stack_solve_algo = INTEGER`
+
+`0` (default), `8`, `9`, `10`: Newton's method on the stacked system with a direct sparse linear
+solver (as MATLAB Dynare's `sim1.m`); `1`, `6`: the same Newton steps, stopping on `tolx` (as
+`sim1_lbj.m`); `7`: the stacked system solved with the nonlinear solver of `solve_algo`. `2` and
+`3` (iterative linear solvers, with their options `preconditioner`, `iter_tol`, `iter_maxit`,
+`gmres_restart`, `block_diagonal_lu_*`), `4` and `5` raise an error.
+
+- `solve_algo = INTEGER`
+
+Nonlinear solver used with `stack_solve_algo = 7` and for purely backward, forward or static
+models (see `steady`).
+
+- `no_homotopy`, `homotopy_initial_step_size`, `homotopy_min_step_size`,
+  `homotopy_step_size_increase_success_count`, `homotopy_linearization_fallback`,
+  `homotopy_marginal_linearization_fallback`, `homotopy_max_completion_share`,
+  `homotopy_exclude_varexo`
+
+When the simulation fails, the shocks are scaled down and increased step by step (homotopy), as in
+MATLAB Dynare 7.2; these options control it as documented in the Dynare manual.
+
+- `linear_approximation`
+
+Solves the model linearized at the terminal steady state.
+
+- `robust_lin_solve`, `allow_nonfinite_values`, `check_jacobian_singularity`
+
+As in MATLAB Dynare.
+
+- `steady_solve_algo`, `steady_tolf`, `steady_tolx`, `steady_maxit`, `steady_markowitz`
+
+Options of the terminal steady-state computation (`endval_steady`).
+
+- `markowitz`, `minimal_solving_periods`
+
+Accepted; without effect (MATLAB uses them only with `bytecode`).
+
 - `endogenous_terminal_period`
 
 The number of periods is not constant across Newton iterations when
@@ -106,6 +160,34 @@ mix of the shooting and relaxation approaches. Note that round off
 errors are more important with this mixed strategy (user should check
 the reported value of the maximum absolute error). Only available with
 option `stack_solve_algo==0`.
+
+##### Results
+
+`Dynare.deterministic_simulation(context)` returns the status, the largest residual, the number
+of Newton iterations, the homotopy iterations and completion share, and the simulated paths. A
+failed simulation prints "Failed to solve perfect foresight model" and has `status = false`.
+
+#### simul
+
+*Command*: `simul (OPTIONS...);`
+
+Deprecated: `perfect_foresight_setup` followed by `perfect_foresight_solver` with the same
+options.
+
+#### perfect\_foresight\_with\_expectation\_errors\_setup, perfect\_foresight\_with\_expectation\_errors\_solver
+
+Simulations where shocks (`shocks(learnt_in = INTEGER)`) and terminal conditions
+(`endval(learnt_in = INTEGER)`) are learnt in later periods: one perfect foresight problem per
+informational period. Only the `periods` option of the setup is supported.
+
+#### extended\_path
+
+*Command*: `extended_path (periods = INTEGER, solver_periods = INTEGER);`
+
+Extended path at order 0 (one perfect foresight problem of `solver_periods` periods per
+simulated period, with the period's shocks drawn from their distribution).
+`Dynare.extended_path_simulation!(context; periods, solver_periods, shocks)` replays given
+shocks. Order 1 and higher and the other options raise an error.
 
 #### Remark
     Be careful when employing auxiliary variables in the context of perfect

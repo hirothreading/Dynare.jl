@@ -68,12 +68,12 @@ function PerfectForesightOptions(context::Context, field::Dict{String,Any})
                 mcp = true
             elseif k == "no_homotopy"
                 homotopy = false
-            elseif k == "maxit"
-               maxit = v
-            elseif k == "tolf"
+            elseif k == "maxit" || k == "simul.maxit"
+                maxit = v
+            elseif k == "tolf" || k == "dynatol.f"
                 tolf = v
-            elseif k == "tolx"
-                tolf = v
+            elseif k == "tolx" || k == "dynatol.x"
+                tolx = v
             end
         end
     end 
@@ -146,10 +146,10 @@ struct PerfectForesightWs
         if m.exogenous_nbr > 0
             if modfileinfo.has_endval
                 if isempty(trends.exogenous_terminal_steady_state)
-                    if !isempty(w.endval_exogenous)
+                    if isempty(w.endval_exogenous)
                         exogenous_steady_state = zeros(m.exogenous_nbr)
                     else
-                        exogenous_steady_state = w.endval_exogenous
+                        exogenous_steady_state = vec(w.endval_exogenous)
                     end
                 else
                     exogenous_steady_state = trends.exogenous_terminal_steady_state
@@ -157,9 +157,9 @@ struct PerfectForesightWs
             else
                 if isempty(trends.exogenous_steady_state)
                     if isempty(w.initval_exogenous)
-                        exogenous = zeros(m.exogenous_nbr)
+                        exogenous_steady_state = zeros(m.exogenous_nbr)
                     else
-                        exogenous_steady_state = w.initval_exogenous
+                        exogenous_steady_state = vec(w.initval_exogenous)
                     end
                 else
                     exogenous_steady_state = trends.exogenous_steady_state
@@ -203,27 +203,8 @@ end
 
 include("conditional_simulation.jl")
 
-function perfect_foresight_setup!(context::Context, field=Dict{String, Any})
-    periods = 0
-    datafile = ""
-    for (k, v) in pairs(field["options"])
-        if k == "periods"
-            periods = v::Int64
-        elseif k == "datafile"
-            datafile = v::String
-        end
-    end
-    if periods == 0
-        throw(DomainError(periods, "periods must be set to a number greater than zero"))
-    end
-    context.work.perfect_foresight_setup["periods"] = periods
-    context.work.perfect_foresight_setup["datafile"] = datafile
-end
+include("deterministic_simulation.jl")
 
-function perfect_foresight_solver!(context, field)
-    options = PerfectForesightOptions(context, field)
-    _perfect_foresight!(context, options)
-end
 """
     perfect_foresight!(; periods, context = context, display = true,
                        linear_solve_algo=ilu, maxit = 50, mcp = false,
@@ -437,7 +418,7 @@ function get_dynamic_initialvalues(context::Context)
     else
         trends = context.results.model_results[1].trends
         if isempty(trends.endogenous_steady_state)
-            return work.initval_endogenous
+            return isempty(work.initval_endogenous) ? y0 : Vector{Float64}(vec(work.initval_endogenous))
         else
             return trends.endogenous_steady_state
         end
@@ -456,7 +437,10 @@ function get_dynamic_terminalvalues(context::Context, periods::Int)
     else
         trends = context.results.model_results[1].trends
         if isempty(trends.endogenous_steady_state)
-            return work.endval_endogenous
+            # no steady state: the endval (else initval) values, as vectors
+            !isempty(work.endval_endogenous) && return Vector{Float64}(vec(work.endval_endogenous))
+            !isempty(work.initval_endogenous) && return Vector{Float64}(vec(work.initval_endogenous))
+            return yT
         end
         if modfileinfo.has_endval
             return trends.endogenous_terminal_steady_state

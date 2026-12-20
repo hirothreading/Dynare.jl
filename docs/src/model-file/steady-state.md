@@ -181,10 +181,59 @@ Convergence criterion for termination based on the step tolerance along.
 Iteration will cease when the attempted step size is smaller than
 `tolx`. Default: `eps^(2/3)`
 
+- `solve_algo = INTEGER`
+
+Nonlinear solver (MATLAB Dynare's `solve_algo`). Dynare.jl supports `4` (default), `9`, `13`,
+`14` and `0` (trust region, a port of Dynare's `trust_region.m`; Dynare.jl doesn't
+block-decompose the model, so `4`, `13` and `14` solve the whole model as `9` does, and `0` uses
+the same trust region instead of MATLAB's `fsolve`), `1`, `2`, `12` (Newton's method with line
+search) and `6`, `7`, `8` (Newton's method). `3` (csolve), `5` (needs `bytecode`), `10` (LMMCP)
+and `11` (PATH) raise an error.
+
+- `homotopy_mode = INTEGER`
+
+Homotopy on the parameters and exogenous variables of the `homotopy_setup` block: `1` moves all
+of them together in `homotopy_steps` steps, `2` one after the other, `3` adaptively (at most
+`homotopy_steps` attempts). Default: `0` (no homotopy). Can't be used with a
+`steady_state_model` block.
+
 - `homotopy_steps = INTEGER`
 
 Defines the number of steps when performing a homotopy. See
-`homotopy_mode` option for more details.
+`homotopy_mode` option for more details. Default: `10`.
+
+- `homotopy_force_continue`
+
+When a homotopy step fails, keep the last values for which a solution was found instead of
+raising an error.
+
+- `nocheck`
+
+Don't check that the values given by a `steady_state_model` block solve the static model (the
+numerical solver still runs when there is no such block).
+
+- `noprint`
+
+Don't print the steady state.
+
+- `non_zero`
+
+Print only the non-zero residuals (with `resid`).
+
+- `markowitz = DOUBLE`
+
+Accepted; without effect (MATLAB uses it only with `bytecode`).
+
+`fsolve_options` raises an error.
+
+A `steady_state_model` block that doesn't assign every endogenous variable (a partial solution,
+see above) is evaluated again at each iteration while the variables it doesn't assign are solved
+numerically, starting from their `initval` values (0 if none). This differs from MATLAB Dynare
+7.2, which only evaluates such a block, keeps the other variables at their `initval` values and
+raises an error if the residuals of the static model exceed `tolf`. With `nocheck`, Dynare.jl does
+as MATLAB: the block's values, the other variables at their `initval` values, no solve, no check.
+A block may also assign parameters. A MATLAB `<model>_steadystate.m` file is
+not supported: Dynare.jl raises an error asking to convert it into a `steady_state_model` block.
 
 ##### Output
 
@@ -356,3 +405,26 @@ c + k - aa*x*k(-1)^alph - (1-delt)*k(-1);
 [static] k = ((delt+bet)/(x*aa*alph))^(1/(alph-1));
 end;
 ```
+
+## Checking the model
+
+#### check
+- *Command*: `check ;`
+- *Command*: `check (solve_algo = INTEGER);`
+
+Computes the eigenvalues of the first-order approximation of the model at the steady state and
+checks the Blanchard-Kahn conditions: the number of eigenvalues larger than one in modulus must
+equal the number of forward-looking variables (order condition) and the rank condition must hold.
+The eigenvalues are printed sorted by modulus. The results are returned by
+`Dynare.check_results(context)` (fields `eigenvalues`, `n_forward`, `n_explosive`, `full_rank`,
+`result`). The option `qz_zero_threshold` is not supported.
+
+#### resid
+- *Command*: `resid ;`
+- *Command*: `resid (non_zero);`
+
+Prints the residuals of the static equations at the values of the last `initval` or `endval`
+block, or of the last `steady` command. With a `steady_state_model` block, the block is evaluated
+first (its variables take the block's values). Residuals smaller than `tolf/100` are printed as 0;
+with `non_zero` only the non-zero ones are printed. Nothing is stored in the results; the vector
+of residuals is returned.

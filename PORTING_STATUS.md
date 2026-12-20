@@ -42,34 +42,34 @@ file).
 | `write_latex_dynamic_model` | command | missing |  | |  |
 | `write_latex_static_model` | command | missing |  | |  |
 | `write_latex_steady_state_model` | command | missing |  | |  |
-| `initval` | block | partial |  | |  |
-| `endval` | block | partial |  | |  |
-| `histval` | block | partial |  | |  |
-| `resid` | command | missing |  | |  |
+| `initval` | block | partial |  | through `steady_check`, `perfect_foresight` | Sets MATLAB's `oo_.steady_state` (start of `steady`, terminal point without `steady`). |
+| `endval` | block | partial |  | `perfect_foresight` s04–s08, h*, e02/e03 (`learnt_in`) | Initial steady state = the current one when `endval` is read (MATLAB `oo_.initial_steady_state`); variables not set keep their current value. `endval(learnt_in=)` for expectation errors. |
+| `histval` | block | partial |  | `perfect_foresight` s09, t_s09 | Unset variables are 0 in the initial column (MATLAB 7.2). |
+| `resid` | command | ported |  | `test/parity/resid` (12 cases; text, values, names, state unchanged) | `src/resid.jl`; `non_zero` stays set for the run; complementarity-condition header and Ramsey/discretionary equation selection not covered. |
 | `initval_file` | command | partial |  | |  |
 | `histval_file` | command | missing |  | |  |
-| `shocks` | block | partial |  | | `shocks(surprise)` is stored for OccBin (`src/occbin/occbin.jl`); checked through `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one). |
-| `mshocks` | block | missing |  | |  |
+| `shocks` | block | partial |  | `perfect_foresight` s01, s02, s08 | Deterministic shocks stored as declared and applied at `perfect_foresight_setup` (several blocks accumulate; `overwrite`); dates with `first_simulation_period`; `learnt_in`. OccBin: | `shocks(surprise)` is stored for OccBin (`src/occbin/occbin.jl`); checked through `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one). |
+| `mshocks` | block | ported |  | `perfect_foresight` s03 | `relative_to_initval` supported (untested). |
 | `heteroskedastic_shocks` | block | missing |  | |  |
 | `dsample` | command | missing |  | |  |
-| `steady` | command | partial |  | | README: includes numerical solution. |
+| `steady` | command | ported |  | `test/parity/steady_check` (48 cases) | MATLAB 7.2 `steady.m`/`evaluate_steady_state.m`: a complete `steady_state_model` block (values used, residual check max-abs vs tolf, no solver; `nocheck` skips the check), parameters set by the block, numerical solver (`trust_region.m` port; block decomposition for solve_algo 2/4/13/14), homotopy modes 1–3 and `homotopy_force_continue`. Options: all of the manual; `solve_algo` 3, 5, 10, 11 and `fsolve_options` raise an error; `markowitz` accepted (no effect, as MATLAB without bytecode). External `<model>_steadystate.m`: clear error (convert to a `steady_state_model` block). Failure: `DynareSteadyStateError` with the residuals. a06–a08 (solve_algo 6–8 from example3ss's initval) `@test_broken`: MATLAB's Newton goes through complex values to the trivial root. |
 | `homotopy_setup` | block | partial |  | | JSON statement name: `homotopy`. |
-| `steady_state_model` | block | preprocessor |  | | Exercised by test/models/example3ss. |
-| `check` | command | partial |  | |  |
+| `steady_state_model` | block | ported |  | `test/parity/steady_check` (b01, b03-b07, p01-p06), `test/parity/resid`, `test/test_steadystate.jl` | Complete blocks and blocks that set parameters as MATLAB 7.2. **Deliberate difference, partial blocks** (a block that does not assign every endogenous variable): Dynare.jl solves the unassigned variables numerically from their `initval` values, re-evaluating the block at each iterate (a documented Dynare.jl feature, `solve_partial_block!`); MATLAB 7.2 raises an error (fixtures b03, p03), so those two cases are compared with MATLAB's steady state of the same model from the complete-block cases (b01, p04). With `nocheck` a partial block behaves as in MATLAB (block values, the others at `initval`, no solve; p01, p05). |
+| `check` | command | ported |  | `test/parity/steady_check` (eigenvalues of 30 cases, counts, rank) | `dynare_check!` (`src/check.jl`): eigenvalues from LinearRationalExpectations' `first_order_solver!`, rank condition from its Schur vectors; printed as MATLAB; `Dynare.check_results(context)`. Option `solve_algo` supported, `qz_zero_threshold` raises an error. Eigenvalues of modulus >= 1e6 (Inf in MATLAB) are only counted. |
 | `model_diagnostics` | command | missing |  | |  |
 | `model_info` | command | missing |  | |  |
 | `print_bytecode_dynamic_model` | command | missing |  | |  |
 | `print_bytecode_static_model` | command | missing |  | |  |
-| `perfect_foresight_setup` | command | partial |  | | README: only some options. |
-| `perfect_foresight_solver` | command | partial |  | | README: only some options (incl. lmmcp). |
-| `simul` | command | missing |  | | Deprecated alias of perfect_foresight_setup + perfect_foresight_solver. |
-| `perfect_foresight_with_expectation_errors_setup` | command | missing |  | |  |
-| `perfect_foresight_with_expectation_errors_solver` | command | missing |  | |  |
+| `perfect_foresight_setup` | command | ported |  | `test/parity/perfect_foresight` (setup_endo/setup_exo/terminal of groups s, g) | `periods`, `first/last_simulation_period`, `datafile` (CSV twin), `endval_steady`, `endval_steady_nocheck` (rejected by the 7.0 jll: s07 `@test_broken`). Without `steady` the terminal point is the `initval` point (MATLAB). |
+| `perfect_foresight_solver` | command | ported |  | `test/parity/perfect_foresight` (o*, h*, t*, g*, l01) | Port of `perfect_foresight_solver.m` (homotopy loop and both linearization fallbacks) and `sim1.m` (Newton, same iterations and errors as MATLAB), `sim1_lbj` stopping rule, `sim1_linear`, purely backward/forward/static, `stack_solve_algo` 0,1,6,7,8,9,10 (2,3,4,5 raise), `lmmcp` through PATHSolver (o52, g04 exceed the free PATH licence: `@test_broken`). Results: `Dynare.deterministic_simulation(context)` (status, error, iterations, homotopy). The 7.0 jll rejects `allow_nonfinite_values` and `preconditioner` (o31, o40–o44 `@test_broken`). |
+| `simul` | command | ported |  | s12 | Deprecated alias (warning). |
+| `perfect_foresight_with_expectation_errors_setup` | command | partial |  | e01–e03 (paths, `oo_.pfwee` info) | Only `periods`; no datafile/dates/`constant_simulation_length`. |
+| `perfect_foresight_with_expectation_errors_solver` | command | partial |  | e01–e03 | |
 | `perfect_foresight_controlled_paths` | block | missing |  | |  |
 | `shock_paths` | block | missing |  | |  |
 | `database` | command | missing |  | |  |
 | `stoch_simul` | command | partial | A | `test/parity/stoch_simul/test_stoch_simul.jl` (models example1, example2, caldara2012, rbc_loglinear; tolerance 1e-9). Order 1, end to end: steady state, decision rules (`ghx`, `ghu`, also with `dr=cycle_reduction`), theoretical moments, variance and conditional variance decompositions, IRFs (`relative_irf`, `irf_shocks`), simulations and simulated moments with MATLAB's shocks, `hp_filter`, `one_sided_hp_filter`, `bandpass_filter`, `spectral_density`, `loglinear`. Orders 2 and 3, with MATLAB's decision rules fed in (keyword `decision_rule`): `simult_` with and without `pruning`, simulated moments, theoretical moments (mean correction at order 2; pruned state space at orders 2 and 3), generalised IRFs (MATLAB's draws replayed; Dynare.jl's own draws compared statistically, 1000 replications a side, 4 standard errors). | Ported 2026-12-20 from matlab/stoch_simul.m, stochastic_solvers.m, simult_.m, irf.m, th_autocovariances.m, disp_th_moments.m, disp_moments.m, compute_variance_decomposition.m, conditional_variance_decomposition.m, +pruned_SS/pruned_state_space_system.m, disp_th_moments_pruned_state_space.m, UnivariateSpectralDensity.m (`src/stoch_simul.jl`, `src/stoch_simul_pruned.jl`). **Order 2 works end to end since the QuasiTriangular fork is pinned** (see Known discrepancies): decision rules within 2.3e-13 of MATLAB on the three models, and a bare `stoch_simul;` (default order 2) runs. **Order 3 is not ported:** KOrderPerturbations 0.1.2 has no third-order solution; `order=3` raises an error. The end-to-end order-3 tests are `@test_broken`. Results in `results.stoch_simul` (`dr` in MATLAB's `oo_.dr` layout, moments, `exo_simul`, `endo_simul`). Every option of the 7.2 manual is supported or raises an error (list in docs/src/model-file/local-approxiation.md); `dr=logarithmic_reduction`, `aim`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `tex`, `simul_replic > 1` raise errors. Untested: plots, `graph_format`, `qz_criterium`, the zero-Hessian fallback to order 1, `histval` with `loglinear`, simulated moments with `loglinear` (the fixture has no shocks for that case). |
-| `extended_path` | command | missing |  | |  |
+| `extended_path` | command | partial |  | x01, x03 (shocks replayed from exo.csv) | Order 0 only (`periods`, `solver_periods`); MATLAB's `extended_path_homotopy` replaced by the perfect-foresight homotopy; order >= 1 raises. |
 | `occbin_constraints` | block | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
 | `occbin_setup` | command | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint; missing observations, but not a period without any, as MATLAB; no measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error naming the option as the manual does. Smoother options (2026-12-20): `smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`, `smoother_curb_retrench`, `smoother_periodic_solution`, `smoother_debug`, `smoother_inversion_filter`, the seven that MATLAB's `+occbin/setup.m` copies; in 24 cases (8 option settings at 3 parameter points) Dynare.jl's flags and regimes equal MATLAB's and results agree within 3.4e-10, from a scratch MATLAB run that is not a committed fixture yet (the committed test checks only that each option changes the outcome). As in MATLAB, options keep their values from one `occbin_setup` to the next (before 2026-12-20 a bare `occbin_setup` reset the likelihood's filter to the PKF). MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
 | `occbin_solver` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Same options as `occbin_setup`. Results in `context.results.model_results[1].occbin.simul`. Untested branch: with two constraints, the first binding alone in the last binding period (see the test's README); it stays `partial` until a MATLAB case covers it. |
@@ -205,7 +205,8 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    and simulated moments, option audit; parity tests. Left: the decision rules themselves at order
    2 (a bug between two sibling packages) and order 3 (missing in KOrderPerturbations); both need
    changes in sibling packages, so the user decides how to host them (Decisions pending).
-2. (S) Parity tests for `steady` and `check`.
+2. (S, done 2026-12-20) Parity tests for `steady` and `check` (`test/parity/steady_check`), with the
+   steady-state solver, `check` and `resid` ported from MATLAB.
 
 **Phase 3: commands used around estimation**
 - (M) `shock_decomposition` and its variants, `forecast`, `conditional_forecast`,
@@ -214,8 +215,10 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
   `histval_file`, `resid`.
 
 **Phase 4: deterministic simulation**
-- (M) Option audit of `perfect_foresight_setup` and `perfect_foresight_solver`; `simul`,
-  `perfect_foresight_with_expectation_errors_setup`/`_solver`, `extended_path`.
+- (M, done 2026-12-20 except `extended_path` at order 1 and above, and the expectation-errors
+  commands with dates or a datafile) Option audit of `perfect_foresight_setup` and
+  `perfect_foresight_solver`; `simul`, `perfect_foresight_with_expectation_errors_setup`/`_solver`,
+  `extended_path` (`test/parity/perfect_foresight`, `test/parity/resid`).
 
 **Out of scope for now**
 - Phase 5, optimal policy: `ramsey_policy`, `discretionary_policy`, `osr`,
@@ -374,6 +377,37 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
 - **`stoch_simul` fixtures**: `fixtures_rbc_loglinear_stoch_simul_paths.csv` has no rows (the
   shocks of `b2_o1_loglinear` weren't recorded), so simulated moments with `loglinear` have a
   smoke test only.
+- **Preprocessor (pinned jll) rejects three perfect-foresight options that 7.2 accepts**:
+  `endval_steady_nocheck`, `allow_nonfinite_values` and `preconditioner=` (cases s07, o31, o40-o44
+  of `test/parity/perfect_foresight` are `@test_broken`). Part of the phase 0 preprocessor decision.
+- **`lmmcp` problems above 300 unknowns** need a PATH licence: PATHSolver's free licence stops
+  there, MATLAB uses its own LMMCP solver (cases o52, g04 `@test_broken`; Stock_SIR_2020 and
+  Gali_2015_chapter_5_commitment_ZLB of DSGE_mod).
+- **Complementarity conditions written with `_|_`** (7.x JSON `complementarity_condition`) were not
+  read by `get_mcps!` (only the old `mcp` tag was), so `lmmcp` ignored those bounds; fixed
+  2026-12-20.
+- **Steady state: the default solver changed** (2026-12-20) from NonlinearSolve to the port of
+  MATLAB's `trust_region.m` with its block decomposition, everywhere a steady state is solved
+  numerically (`steady`, inside `stoch_simul` and estimation). NonlinearSolve is still used when
+  `method` or `nonlinear_solve_algo` is passed to the Julia API. A failed steady state raises
+  `DynareSteadyStateError` (it was swallowed before). A model with a MATLAB `<model>_steadystate.m`
+  file raises an error asking for a `steady_state_model` block.
+- **`steady` with `solve_algo` 6, 7, 8** (cases a06-a08): MATLAB ends on the trivial root,
+  Dynare.jl's Newton reaches NaN; `@test_broken`. The agent's explanation (MATLAB's iterates pass
+  through complex numbers) is not verified.
+- **Perfect foresight, `tolf = 1e-10`** (t_s04, t_g01): MATLAB's direct solve fails and it takes 20
+  and 3 homotopy iterations; Dynare.jl's direct solve succeeds; the paths match within 5e-10. The
+  iteration counts are `@test_broken`.
+- **`extended_path`**: order 0 only; MATLAB's `extended_path_homotopy` is replaced by the
+  perfect-foresight homotopy (x03: MATLAB fails in period 12, Dynare.jl converges; the columns
+  MATLAB computed match within 4.1e-6).
+- **Native statements can break later models in the same Julia session**: a native statement
+  defined a global `values` in the `Dynare` module and every later model in that process failed
+  (seen in the DSGE_mod survey; not fixed).
+- **The `test/` environment (`julia --project=.` in `test/`) is not the `Pkg.test()` sandbox**: its
+  own Manifest resolved the registered KalmanFilterTools 0.1.6, without the fork pinned in the
+  root `[sources]`, so `test_sw2007.jl` failed there on `State_uncertainty` (gap 1e3) while it
+  passes under `--project=..` and in `Pkg.test()`. Run single test files with `--project=..`.
 - **`dynare()` without `stoponerror` swallows errors**: a preprocessor error, or an error in a
   statement, is printed and `dynare()` returns without raising (existing behaviour; the tests use
   `stoponerror`). A user who misses the message gets an incomplete context. To decide: make

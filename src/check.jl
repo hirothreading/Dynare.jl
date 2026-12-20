@@ -1,0 +1,159 @@
+# The `check` command. Ported from matlab/check.m and the part of
+# matlab/stochastic_solver/dyn_first_order_solver.m that computes dr.eigval, dr.edim and
+# dr.full_rank (Dynare 7.2), Copyright (C) Dynare Team, GPL-3. The generalized Schur
+# decomposition is LinearRationalExpectations' (first_order_solver!).
+
+"""
+    CheckResults
+
+Results of the `check` command: `eigenvalues` (MATLAB's `oo_.dr.eigval`, the generalized
+eigenvalues of the first-order problem, infinite ones included, in the order of the
+decomposition), `n_forward` (`M_.nsfwrd`, forward-looking variables), `n_explosive` (`dr.edim`,
+eigenvalues larger than `qz_criterium` in modulus), `full_rank` (`dr.full_rank`, the rank
+condition), `result` (order and rank conditions verified), `qz_criterium`.
+"""
+struct CheckResults
+    eigenvalues::Vector{ComplexF64}
+    n_forward::Int
+    n_explosive::Int
+    full_rank::Bool
+    result::Bool
+    qz_criterium::Float64
+end
+
+"""
+    check_results(context = context)
+
+The results of the last `check` command (`CheckResults`), or `nothing`.
+"""
+check_results(context::Context = context) = get(context.workspaces, :check, nothing)
+
+"""
+    dynare_check!(context, field)
+
+`check` command: computes the steady state again (`resol.m`: the block, or the solver started
+from the current steady state; `steady(nocheck)` stays in force), then the eigenvalues of the
+first-order problem at that point, and checks the Blanchard-Kahn order condition (number of
+eigenvalues larger than 1 + 1e-6 in modulus equal to the number of forward-looking variables)
+and the rank condition. Prints as MATLAB and stores a `CheckResults` in
+`context.workspaces[:check]` (MATLAB stores only `oo_.dr.eigval`). Options: `solve_algo`
+(steady-state solver); `qz_zero_threshold` raises an error.
+"""
+function dynare_check!(context::Context, field::Dict{String,Any} = Dict{String,Any}())
+    solve_algo = 4
+    display = true
+    for (k, v) in pairs(get(field, "options", Dict{String,Any}()))
+        if k == "solve_algo"
+            solve_algo = Int(v)
+            check_solve_algo(solve_algo, "CHECK")
+        elseif k == "noprint"
+            display = !(v == true)
+        elseif k == "qz_zero_threshold"
+            error("check: option qz_zero_threshold is not supported by Dynare.jl")
+        else
+            error("check: option $k is not supported by Dynare.jl")
+        end
+    end
+    steady_options = get(context.workspaces, :steady_options, nothing)
+    nocheck = isnothing(steady_options) ? false : steady_options.nocheck
+    tolf = current_solve_tolf(context)
+    m = context.models[1]
+    ys, xs = current_steady_state(context)
+    if context.modfileinfo.has_ramsey_model && !check_steadystate_model(context)
+        ys = steady_state_command_value(context, ys, xs, check_flag = !nocheck, tolf = tolf,
+                                        solve_algo = solve_algo)
+    else
+        ys = evaluate_steady_state!(context, ys, xs, context.work.params, check_flag = !nocheck,
+                                    tolf = tolf, solve_algo = solve_algo)
+    end
+    res = check_eigenvalues(context, ys, xs)
+    context.workspaces[:check] = res
+    display && display_check(res)
+    return res
+end
+
+"""
+    dynamic_jacobian_dense(context, ys, xs)
+
+Dense Jacobian of the dynamic model (`endogenous_nbr × (3 endogenous_nbr + exogenous_nbr)`)
+at the steady state `ys`, `xs`.
+"""
+function dynamic_jacobian_dense(context::Context, ys::Vector{Float64}, xs::Vector{Float64})
+    m = context.models[1]
+    n = m.endogenous_nbr
+    nx = m.exogenous_nbr
+    colptr = m.dynamic_g1_sparse_colptr
+    rowval = m.dynamic_g1_sparse_rowval
+    T = zeros(sum(m.dynamic_tmp_nbr[1:2]))
+    nzval = zeros(length(rowval))
+    DFunctions.dynamic_derivatives!(T, nzval, repeat(ys, 3), xs, context.work.params, ys)
+    g1 = zeros(n, 3n + nx)
+    for c in 1:3n+nx, k in colptr[c]:colptr[c+1]-1
+        g1[rowval[k], c] = nzval[k]
+    end
+    return g1
+end
+
+function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Float64})
+    m = context.models[1]
+    n = m.endogenous_nbr
+    nx = m.exogenous_nbr
+    lli = m.lead_lag_incidence
+    g1 = dynamic_jacobian_dense(context, ys, xs)
+    # the Jacobian restricted to the variables present at each lag (as Dynare.jl's stoch_simul)
+    cols = Int[]
+    for i in axes(lli, 1), j in 1:n
+        lli[i, j] > 0 && push!(cols, (i - 1) * n + j)
+    end
+    append!(cols, 3n .+ (1:nx))
+    compressed = g1[:, cols]
+    n_forward = size(lli, 1) >= 3 ? count(>(0), view(lli, 3, :)) : 0
+    options = LRE.LinearRationalExpectationsOptions()
+    qz_criterium = options.generalized_schur.criterium
+    lre_ws = workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS")
+    lre_results = LRE.LinearRationalExpectationsResults(n, nx, m.n_states)
+    try
+        LRE.first_order_solver!(lre_results, compressed, options, lre_ws)
+    catch e
+        # Blanchard-Kahn failures: LinearRationalExpectations stores the eigenvalues first
+        e isa InterruptException && rethrow()
+        isempty(lre_results.eigenvalues) && rethrow()
+    end
+    eigenvalues = ComplexF64.(lre_results.eigenvalues)
+    n_explosive = count(λ -> !(abs(λ) < qz_criterium), eigenvalues)
+    full_rank = true
+    solver_ws = lre_ws.solver_ws
+    if solver_ws isa LRE.LinearGsSolverWs
+        vsr = solver_ws.solver_ws.schurws.vsr
+        n1 = LRE.n_backward(lre_ws.ids)
+        if size(vsr, 1) > n1
+            Z22 = vsr[n1+1:end, n1+1:end]
+            full_rank = !(1 / cond(Z22, 1) < 1e-9)
+        end
+    end
+    result = (n_explosive == n_forward) && full_rank
+    return CheckResults(eigenvalues, n_forward, n_explosive, full_rank, result, qz_criterium)
+end
+
+function display_check(res::CheckResults)
+    eigenvalues = res.eigenvalues
+    p = sortperm(abs.(eigenvalues))
+    println()
+    println("EIGENVALUES:")
+    @printf("%16s %16s %16s\n", "Modulus", "Real", "Imaginary")
+    for i in p
+        λ = eigenvalues[i]
+        @printf("%16.4g %16.4g %16.4g\n", abs(λ), real(λ), imag(λ))
+    end
+    @printf("\nThere are %d eigenvalue(s) larger than 1 in modulus ", res.n_explosive)
+    @printf("for %d forward-looking variable(s).\n", res.n_forward)
+    println()
+    if res.result
+        println("The order and rank conditions are verified.")
+    elseif res.n_forward != res.n_explosive
+        println("The order condition is NOT verified.")
+    else
+        println("The rank condition is NOT verified.")
+    end
+    println()
+end

@@ -565,10 +565,6 @@ struct ComputeStochSimulWs
     end
 end
 
-function check!(context::Context, field::Dict{String,Any})
-    Nothing
-end
-
 function set_endogenous3!(endogenous3, endogenous)
     n = length(endogenous)
     copyto!(endogenous3, endogenous)

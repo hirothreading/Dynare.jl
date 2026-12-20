@@ -1,0 +1,1196 @@
+# Deterministic simulations as MATLAB Dynare 7.2 runs them (`perfect_foresight_setup`,
+# `perfect_foresight_solver`, `simul`). Ported from
+# matlab/perfect-foresight-models/perfect_foresight_setup.m, make_ex_.m, make_y_.m,
+# perfect_foresight_solver.m (homotopy_loop, create_scenario), perfect_foresight_solver_core.m,
+# sim1.m, sim1_lbj.m (stopping rule), sim1_linear.m, sim1_purely_backward.m,
+# sim1_purely_forward.m, sim1_purely_static.m, solve_stacked_problem.m and compute_maxerror.m
+# (Dynare 7.2), Copyright (C) Dynare Team, GPL-3.
+
+"""
+    PerfectForesightSetup72
+
+State left by `perfect_foresight_setup` (MATLAB's `oo_.endo_simul`, `oo_.exo_simul`,
+`oo_.steady_state`, `oo_.initial_steady_state`, ...). `endo_simul` is
+`endogenous_nbr × (maximum_lag + periods + maximum_lead)`, `exo_simul`
+`(maximum_lag + periods + maximum_lead) × exogenous_nbr`, as in MATLAB.
+"""
+mutable struct PerfectForesightSetup72
+    periods::Int
+    first_simulation_period::Any
+    endo_simul::Matrix{Float64}
+    exo_simul::Matrix{Float64}
+    steady_state::Vector{Float64}
+    exo_steady_state::Vector{Float64}
+    initial_steady_state::Vector{Float64}
+    initial_exo_steady_state::Vector{Float64}
+    endval_steady::Bool
+    endval_steady_nocheck::Bool
+end
+
+"""
+    DeterministicSimulationResults
+
+MATLAB's `oo_.deterministic_simulation` after `perfect_foresight_solver`: `status` (true when
+the solution was found), `error` (largest absolute residual of the stacked system),
+`iterations` (Newton iterations of the last solve; `missing` when MATLAB reports none:
+`stack_solve_algo=7`, purely backward/forward/static models, `linear_approximation`),
+`homotopy_iterations`, `homotopy_completion_share`, `homotopy_linearization` and
+`homotopy_marginal_linearization`, with the simulated `endo_simul` and `exo_simul` (same layout
+as `PerfectForesightSetup72`) and the `steady_state` used as terminal condition.
+"""
+mutable struct DeterministicSimulationResults
+    status::Bool
+    error::Float64
+    iterations::Union{Int,Missing}
+    homotopy_iterations::Int
+    homotopy_completion_share::Float64
+    homotopy_linearization::Bool
+    homotopy_marginal_linearization::Bool
+    endo_simul::Matrix{Float64}
+    exo_simul::Matrix{Float64}
+    steady_state::Vector{Float64}
+end
+
+"""
+    deterministic_simulation(context = context)
+
+The results of the last `perfect_foresight_solver` (`DeterministicSimulationResults`), or
+`nothing`.
+"""
+deterministic_simulation(context::Context = context) =
+    get(context.workspaces, :deterministic_simulation, nothing)
+
+const PF_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_period",
+                          "simul.last_simulation_period", "simul.endval_steady",
+                          "simul.endval_steady_nocheck")
+
+# number of periods from d1 to d2 (dates of the same frequency)
+date_difference(d2, d1) = date_index(d2) - date_index(d1)
+
+"""
+    perfect_foresight_setup!(context, field)
+
+`perfect_foresight_setup` command: builds the initial guess and the paths of the exogenous
+variables as `make_ex_.m` and `make_y_.m` do (Dynare 7.2).
+"""
+function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
+    options = get(field, "options", Dict{String,Any}())
+    for k in keys(options)
+        k in PF_SETUP_OPTIONS || error("perfect_foresight_setup: option $k is not supported by Dynare.jl")
+    end
+    m = context.models[1]
+    n = m.endogenous_nbr
+    nx = m.exogenous_nbr
+    ml = m.maximum_lag
+    mlead = m.maximum_lead
+    periods = Int(get(options, "periods", 0))
+    first_period = haskey(options, "simul.first_simulation_period") ?
+        parse_dynare_date(options["simul.first_simulation_period"]) : nothing
+    last_period = haskey(options, "simul.last_simulation_period") ?
+        parse_dynare_date(options["simul.last_simulation_period"]) : nothing
+    if periods == 0
+        if isnothing(first_period) || isnothing(last_period)
+            error("Options first_simulation_period and last_simulation_period must be set when periods is not provided")
+        end
+        periods = date_difference(last_period, first_period) + 1
+        periods > 0 || error("perfect_foresight_setup: last_simulation_period must come after first_simulation_period")
+    elseif !isnothing(first_period)
+        last_period = shift_date(first_period, periods - 1)
+    elseif !isnothing(last_period)
+        first_period = shift_date(last_period, -(periods - 1))
+    end
+    endval_steady = get(options, "simul.endval_steady", false) == true
+    endval_steady_nocheck = get(options, "simul.endval_steady_nocheck", false) == true
+    if endval_steady && mlead == 0
+        error("PERFECT_FORESIGHT_SETUP: Option endval_steady cannot be used on a purely backward or static model.")
+    end
+    shocks = filter(s -> s.learnt_in == 1, deterministic_shocks(context))
+    mess = String[]
+    exo_names = get_exogenous(context.symboltable)
+    for s in shocks
+        if any(p -> !(p isa Integer), s.periods) && isnothing(last_period)
+            error("PERFECT_FORESIGHT_SETUP: temporary shocks are specified using dates but neither first_simulation_period nor last_simulation_period option was passed")
+        end
+        if any(p -> p isa Integer ? p > periods : date_index(p) > date_index(last_period), s.periods)
+            push!(mess, "   At least one expected value for $(exo_names[s.exo_id]) has been declared after the terminal period.")
+        end
+    end
+    if !isempty(mess)
+        println("\nPERFECT_FORESIGHT_SETUP: Problem with the declaration of the expected shocks:\n", join(unique(mess), "\n"))
+        error("PERFECT_FORESIGHT_SETUP: Please check the declaration of the shocks or increase the number of periods in the simulation.")
+    end
+    trends = context.results.model_results[1].trends
+    ss, xss = current_steady_state(context)
+    if context.modfileinfo.has_endval
+        initial_ss = isempty(trends.endogenous_steady_state) ? zeros(n) : Vector{Float64}(trends.endogenous_steady_state)
+        initial_xss = isempty(trends.exogenous_steady_state) ? zeros(nx) : Vector{Float64}(trends.exogenous_steady_state)
+    else
+        initial_ss = Float64[]
+        initial_xss = Float64[]
+    end
+    ncol = ml + periods + mlead
+    # make_ex_.m
+    exo_simul = repeat(transpose(xss), ncol, 1)
+    if !isempty(initial_xss)
+        exo_simul[1:ml, :] .= transpose(initial_xss)
+    end
+    for s in shocks
+        for p in s.periods
+            k = p isa Integer ? p + ml : date_difference(p, first_period) + 1 + ml
+            if k < 1 || (!(p isa Integer) && k <= 1)
+                error("make_ex_: some shocks are set at a date before the first simulation period")
+            elseif p isa Integer && k == 0
+                error("make_ex_: The model does not have lags, so you cannot set values for period 0")
+            end
+            if s.type == :level
+                exo_simul[k, s.exo_id] = s.value
+            elseif s.type == :multiply_steady_state
+                exo_simul[k, s.exo_id] = xss[s.exo_id] * s.value
+            else
+                isempty(initial_xss) &&
+                    error("Option relative_to_initval of mshocks block cannot be used without an endval block")
+                exo_simul[k, s.exo_id] = initial_xss[s.exo_id] * s.value
+            end
+        end
+    end
+    # make_y_.m
+    endo_simul = repeat(ss, 1, ncol)
+    if !isempty(initial_ss)
+        endo_simul[:, 1:ml] .= initial_ss
+    end
+    work = context.work
+    if context.modfileinfo.has_histval && !isempty(work.histval) && ml > 0
+        # MATLAB 7.2: M_.endo_histval and M_.exo_histval hold the histval values and 0 for the
+        # variables the block doesn't set (test/parity/perfect_foresight case s09)
+        isempty(initial_ss) || error("histval and endval cannot be used simultaneously")
+        hv = work.histval
+        nh = size(hv, 1)
+        for l in 1:ml
+            row = nh - ml + l
+            row < 1 && continue
+            for col in 1:min(size(hv, 2), n + nx)
+                v = coalesce(hv[row, col], 0.0)
+                col <= n ? (endo_simul[col, l] = v) : (exo_simul[l, col - n] = v)
+            end
+        end
+    end
+    datafile = get(options, "datafile", "")
+    if !isempty(datafile)
+        read_pf_datafile!(context, datafile, endo_simul, exo_simul)
+    end
+    setup = PerfectForesightSetup72(periods, first_period, endo_simul, exo_simul, ss, xss,
+                                    initial_ss, initial_xss, endval_steady, endval_steady_nocheck)
+    context.workspaces[:perfect_foresight_setup] = setup
+    work.perfect_foresight_setup["periods"] = periods
+    work.perfect_foresight_setup["datafile"] = datafile
+    return setup
+end
+
+"""
+    read_pf_datafile!(context, datafile, endo_simul, exo_simul)
+
+`datafile` option of `perfect_foresight_setup`: MATLAB reads a `.m`, `.mat`, `.xls` or `.xlsx`
+file; Dynare.jl reads a `.csv` file (the same name with `.csv`, next to the `.mod` file) with one
+column per variable (named in the first line) and one row per period, from the initial period to
+the terminal one. Variables absent from the file keep their value.
+"""
+function read_pf_datafile!(context::Context, datafile::String, endo_simul, exo_simul)
+    dir = dirname(context.modfileinfo.modfilepath)
+    base = splitext(datafile)[1]
+    candidates = [datafile, base * ".csv", joinpath(dir, datafile), joinpath(dir, base * ".csv")]
+    i = findfirst(f -> isfile(f) && endswith(f, ".csv"), candidates)
+    isnothing(i) && error("perfect_foresight_setup: can't find datafile $(base).csv (Dynare.jl reads only .csv files)")
+    df = CSV.read(candidates[i], DataFrame)
+    nrows = size(endo_simul, 2)
+    size(df, 1) == nrows ||
+        error("perfect_foresight_setup: the datafile has $(size(df, 1)) rows; $nrows are needed (initial period, simulation periods and terminal period)")
+    names_df = names(df)
+    for (j, v) in enumerate(get_endogenous(context.symboltable))
+        k = findfirst(==(v), names_df)
+        isnothing(k) || (endo_simul[j, :] .= Float64.(df[!, k]))
+    end
+    for (j, v) in enumerate(get_exogenous(context.symboltable))
+        k = findfirst(==(v), names_df)
+        isnothing(k) || (exo_simul[:, j] .= Float64.(df[!, k]))
+    end
+    return nothing
+end
+
+"""
+    PerfectForesightSolverOptions72
+
+Options of `perfect_foresight_solver` (Dynare 7.2 manual); see `pf_solver_options`.
+"""
+Base.@kwdef mutable struct PerfectForesightSolverOptions72
+    display::Bool = true
+    maxit::Int = 50
+    tolf::Float64 = 1e-5
+    tolx::Float64 = 1e-5
+    stack_solve_algo::Int = 0
+    solve_algo::Int = 4
+    robust_lin_solve::Bool = false
+    allow_nonfinite_values::Bool = false
+    check_jacobian_singularity::Bool = false
+    no_homotopy::Bool = false
+    homotopy_initial_step_size::Float64 = 1.0
+    homotopy_min_step_size::Float64 = 1e-3
+    homotopy_step_size_increase_success_count::Int = 3
+    homotopy_linearization_fallback::Bool = false
+    homotopy_marginal_linearization_fallback::Float64 = 0.0
+    homotopy_max_completion_share::Float64 = 1.0
+    homotopy_exclude_varexo::Vector{String} = String[]
+    lmmcp::Bool = false
+    endogenous_terminal_period::Bool = false
+    linear_approximation::Bool = false
+    steady_solve_algo::Int = 4
+    steady_tolf::Float64 = DEFAULT_SOLVE_TOLF
+    steady_tolx::Float64 = DEFAULT_SOLVE_TOLX
+    steady_maxit::Int = 50
+    steady_markowitz::Float64 = 0.5
+    markowitz::Float64 = 0.5
+    minimal_solving_periods::Int = 1
+end
+
+"""
+    pf_solver_options(options::Dict)
+
+Read the options of `perfect_foresight_solver` (JSON keys of the preprocessor). Supported:
+`maxit`, `tolf`, `tolx`, `noprint`/`print`, `stack_solve_algo` 0, 1, 6, 7, 8, 9, 10 (9 and 10:
+direct sparse solve in place of PARDISO, the same Newton iterates as 0), `solve_algo` (with
+`stack_solve_algo=7` and purely backward, forward or static models), `robust_lin_solve`,
+`allow_nonfinite_values`, `check_jacobian_singularity`, every homotopy option, `lmmcp` (needs
+PATHSolver), `endogenous_terminal_period`, `linear_approximation`, the `steady_*` options;
+`markowitz` and `minimal_solving_periods` are accepted with no effect (MATLAB uses them only with
+`bytecode`). The options of `stack_solve_algo` 2 and 3 (GMRES, BiCGStab: `preconditioner`,
+`iter_tol`, `iter_maxit`, `gmres_restart`, `block_diagonal_lu_*`) raise an error, as do 2, 3, 4
+and 5.
+"""
+function pf_solver_options(options::AbstractDict)
+    o = PerfectForesightSolverOptions72()
+    for (k, v) in pairs(options)
+        if k == "noprint"
+            o.display = !(v == true)
+        elseif k == "simul.maxit" || k == "maxit"
+            o.maxit = Int(v)
+        elseif k == "dynatol.f" || k == "tolf"
+            o.tolf = Float64(v)
+        elseif k == "dynatol.x" || k == "tolx"
+            o.tolx = Float64(v)
+        elseif k == "stack_solve_algo"
+            o.stack_solve_algo = Int(v)
+        elseif k == "solve_algo"
+            o.solve_algo = Int(v)
+        elseif k == "simul.robust_lin_solve"
+            o.robust_lin_solve = v == true
+        elseif k == "simul.allow_nonfinite_values"
+            o.allow_nonfinite_values = v == true
+        elseif k == "simul.check_jacobian_singularity"
+            o.check_jacobian_singularity = v == true
+        elseif k == "no_homotopy"
+            o.no_homotopy = v == true
+        elseif k == "simul.homotopy_initial_step_size"
+            o.homotopy_initial_step_size = Float64(v)
+        elseif k == "simul.homotopy_min_step_size"
+            o.homotopy_min_step_size = Float64(v)
+        elseif k == "simul.homotopy_step_size_increase_success_count"
+            o.homotopy_step_size_increase_success_count = Int(v)
+        elseif k == "simul.homotopy_linearization_fallback"
+            o.homotopy_linearization_fallback = v == true
+        elseif k == "simul.homotopy_marginal_linearization_fallback"
+            o.homotopy_marginal_linearization_fallback = v == true ? 0.01 : Float64(v)
+        elseif k == "simul.homotopy_max_completion_share"
+            o.homotopy_max_completion_share = Float64(v)
+        elseif k == "simul.homotopy_exclude_varexo"
+            o.homotopy_exclude_varexo = Vector{String}(v isa AbstractDict ? v["symbol_list"] : v)
+        elseif k == "lmmcp.status"
+            o.lmmcp = v == true
+        elseif k == "endogenous_terminal_period"
+            o.endogenous_terminal_period = v == true
+        elseif k == "linear_approximation"
+            o.linear_approximation = v == true
+        elseif k == "simul.steady_solve_algo"
+            o.steady_solve_algo = Int(v)
+        elseif k == "simul.steady_tolf"
+            o.steady_tolf = Float64(v)
+        elseif k == "simul.steady_tolx"
+            o.steady_tolx = Float64(v)
+        elseif k == "simul.steady_maxit"
+            o.steady_maxit = Int(v)
+        elseif k == "simul.steady_markowitz"
+            o.steady_markowitz = Float64(v)
+        elseif k == "markowitz"
+            o.markowitz = Float64(v)
+        elseif k == "minimal_solving_periods"
+            o.minimal_solving_periods = Int(v)
+        elseif k in ("simul.preconditioner", "simul.iter_tol", "simul.iter_maxit", "simul.gmres_restart",
+                     "simul.block_diagonal_lu_maxlu", "simul.block_diagonal_lu_nperiods",
+                     "simul.block_diagonal_lu_nlu", "simul.block_diagonal_lu_relu", "preconditioner",
+                     "iter_tol", "iter_maxit", "gmres_restart")
+            error("perfect_foresight_solver: option $(replace(k, "simul." => "")) belongs to stack_solve_algo=2 or 3 (GMRES, BiCGStab), which are not supported by Dynare.jl")
+        else
+            error("perfect_foresight_solver: option $k is not supported by Dynare.jl")
+        end
+    end
+    ssa = o.stack_solve_algo
+    if ssa < 0 || ssa > 10
+        error("PERFECT_FORESIGHT_SOLVER: stack_solve_algo must be between 0 and 10")
+    elseif ssa in (4, 5)
+        error("PERFECT_FORESIGHT_SOLVER: you must use stack_solve_algo={0,1,2,3,6,7,8,9,10} when not using block nor bytecode option")
+    elseif ssa in (2, 3)
+        error("perfect_foresight_solver: stack_solve_algo=$ssa (iterative linear solver) is not supported by Dynare.jl; use 0, 1, 6, 7, 8, 9 or 10")
+    end
+    if o.no_homotopy && (o.homotopy_initial_step_size != 1 || o.homotopy_max_completion_share != 1 ||
+                         o.homotopy_linearization_fallback || o.homotopy_marginal_linearization_fallback != 0)
+        error("perfect_foresight_solver: the no_homotopy option is incompatible with homotopy_initial_step_size, homotopy_max_completion_share, homotopy_linearization_fallback and homotopy_marginal_linearization_fallback options")
+    end
+    for (name, v) in (("homotopy_initial_step_size", o.homotopy_initial_step_size),
+                      ("homotopy_min_step_size", o.homotopy_min_step_size),
+                      ("homotopy_max_completion_share", o.homotopy_max_completion_share),
+                      ("homotopy_marginal_linearization_fallback", o.homotopy_marginal_linearization_fallback))
+        (v > 1 || v < 0) && error("perfect_foresight_solver: The value given to $name option must be in the [0,1] interval")
+    end
+    o.homotopy_initial_step_size < o.homotopy_min_step_size &&
+        error("perfect_foresight_solver: The value given to homotopy_initial_step_size option must be greater or equal to that given to homotopy_min_step_size option")
+    o.homotopy_linearization_fallback && o.homotopy_marginal_linearization_fallback > 0 &&
+        error("perfect_foresight_solver: Options homotopy_linearization_fallback and homotopy_marginal_linearization_fallback cannot be used together")
+    o.homotopy_max_completion_share < 1 && !o.homotopy_linearization_fallback && o.homotopy_marginal_linearization_fallback == 0 &&
+        error("perfect_foresight_solver: Option homotopy_max_completion_share has a value less than 1, so you must also specify either homotopy_linearization_fallback or homotopy_marginal_linearization_fallback")
+    if o.linear_approximation && !(ssa in (0, 7))
+        error("perfect_foresight_solver: option linear_approximation is only available with stack_solve_algo option equal to 0 or 7")
+    end
+    if o.endogenous_terminal_period && ssa != 0
+        error("perfect_foresight_solver: option endogenous_terminal_period is only available with stack_solve_algo option equal to 0")
+    end
+    return o
+end
+
+#
+# The stacked perfect foresight problem
+#
+
+struct StackedModel
+    n::Int
+    nx::Int
+    ml::Int
+    mlead::Int
+    colptr::Vector{Int}
+    rowval::Vector{Int}
+    T::Vector{Float64}
+    nzval::Vector{Float64}
+    y3::Vector{Float64}
+    r::Vector{Float64}
+    params::Vector{Float64}
+end
+
+function StackedModel(context::Context)
+    m = context.models[1]
+    n = m.endogenous_nbr
+    StackedModel(n, m.exogenous_nbr, m.maximum_lag, m.maximum_lead,
+                 m.dynamic_g1_sparse_colptr, m.dynamic_g1_sparse_rowval,
+                 zeros(sum(m.dynamic_tmp_nbr[1:2])), zeros(length(m.dynamic_g1_sparse_rowval)),
+                 zeros(3 * n), zeros(n), context.work.params)
+end
+
+# y3 = [y(t-1); y(t); y(t+1)] for the period in column `col` of endo (absent lags/leads: y(t))
+function fill_y3!(sm::StackedModel, endo::AbstractMatrix, col::Int)
+    n = sm.n
+    y3 = sm.y3
+    @views y3[n+1:2n] .= endo[:, col]
+    @views y3[1:n] .= sm.ml > 0 ? endo[:, col-1] : endo[:, col]
+    @views y3[2n+1:3n] .= sm.mlead > 0 ? endo[:, col+1] : endo[:, col]
+    return y3
+end
+
+"""
+    stacked_residuals!(res, sm, endo, exo, steadystate, periods)
+
+Residuals of the stacked system for periods `1:periods` (MATLAB's `perfect_foresight_problem`).
+"""
+function stacked_residuals!(res::AbstractVector{Float64}, sm::StackedModel, endo::AbstractMatrix{Float64},
+                            exo::AbstractMatrix{Float64}, steadystate::Vector{Float64}, periods::Int)
+    n = sm.n
+    for t in 1:periods
+        col = sm.ml + t
+        fill_y3!(sm, endo, col)
+        try
+            DFunctions.dynamic!(sm.T, sm.r, sm.y3, view(exo, col, :), sm.params, steadystate)
+        catch e
+            e isa InterruptException && rethrow()
+            fill!(sm.r, NaN)
+        end
+        @views res[(t-1)*n+1:t*n] .= sm.r
+    end
+    return res
+end
+
+"""
+    stacked_jacobian(sm, endo, exo, steadystate, periods)
+
+Sparse Jacobian of the stacked system (rows: periods × equations, columns: periods × variables).
+"""
+function stacked_jacobian(sm::StackedModel, endo::AbstractMatrix{Float64}, exo::AbstractMatrix{Float64},
+                          steadystate::Vector{Float64}, periods::Int)
+    n = sm.n
+    colptr = sm.colptr
+    rowval = sm.rowval
+    nnz1 = colptr[3n+1] - 1
+    I = Vector{Int}(undef, 0)
+    J = Vector{Int}(undef, 0)
+    V = Vector{Float64}(undef, 0)
+    sizehint!(I, nnz1 * periods)
+    sizehint!(J, nnz1 * periods)
+    sizehint!(V, nnz1 * periods)
+    for t in 1:periods
+        col = sm.ml + t
+        fill_y3!(sm, endo, col)
+        try
+            DFunctions.dynamic_derivatives!(sm.T, sm.nzval, sm.y3, view(exo, col, :), sm.params, steadystate)
+        catch e
+            e isa InterruptException && rethrow()
+            fill!(sm.nzval, NaN)
+        end
+        for c in 1:3n
+            offset = (c - 1) ÷ n - 1
+            v = (c - 1) % n + 1
+            tt = t + offset
+            (tt < 1 || tt > periods) && continue
+            for k in colptr[c]:colptr[c+1]-1
+                push!(I, (t - 1) * n + rowval[k])
+                push!(J, (tt - 1) * n + v)
+                push!(V, sm.nzval[k])
+            end
+        end
+    end
+    return sparse(I, J, V, n * periods, n * periods)
+end
+
+function compute_maxerror(sm::StackedModel, endo, exo, steadystate, periods)
+    res = zeros(sm.n * periods)
+    stacked_residuals!(res, sm, endo, exo, steadystate, periods)
+    return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
+end
+
+function linear_step(A, res, o::PerfectForesightSolverOptions72)
+    F = lu(A; check = false)
+    dy = issuccess(F) ? F \ res : fill(NaN, length(res))
+    if o.robust_lin_solve && !all(isfinite, dy)
+        # lin_solve_robust of sim1.m: fall back on a least-squares solution
+        dy = qr(Matrix(A), ColumnNorm()) \ res
+        o.allow_nonfinite_values || (dy[.!isfinite.(dy)] .= 0.0)
+    end
+    return dy
+end
+
+"""
+    sim1!(sm, endo, exo, steadystate, periods, o) -> (success, err, iter)
+
+Newton's method on the stacked system, as `sim1.m` (stack_solve_algo 0, 8, 9, 10): stops when
+the largest absolute residual is below `tolf`, after at most `maxit` iterations. With
+`stack_solve_algo` 1 or 6 (`sim1_lbj.m`) it stops when the largest Newton step is below `tolx`.
+"""
+function sim1!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
+               steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72)
+    n = sm.n
+    ml = sm.ml
+    lbj = o.stack_solve_algo in (1, 6)
+    res = zeros(n * periods)
+    iter = 1
+    converged = false
+    err = NaN
+    P = periods
+    while !(converged || iter > o.maxit)
+        stacked_residuals!(res, sm, endo, exo, steadystate, P)
+        A = stacked_jacobian(sm, endo, exo, steadystate, P)
+        if iter == 1 && o.check_jacobian_singularity
+            issuccess(lu(A; check = false)) || println("perfect_foresight_solver: the stacked Jacobian is singular")
+        end
+        if o.endogenous_terminal_period && iter > 1
+            for it in 1:P
+                if maximum(abs, view(res, (it-1)*n+1:it*n)) < o.tolf / 1e7
+                    if it < P
+                        # the remaining periods are frozen at their current values
+                        P = it
+                        res = res[1:it*n]
+                        A = A[1:it*n, 1:it*n]
+                    end
+                    break
+                end
+            end
+        end
+        err = any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
+        if !lbj && err < o.tolf
+            converged = true
+        else
+            dy = linear_step(A, res, o)
+            y = view(endo, :, ml .+ (1:P))
+            y .-= reshape(dy, n, P)
+            if lbj
+                err_x = any(isnan, dy) ? NaN : maximum(abs, dy; init = 0.0)
+                converged = err_x < o.tolx
+            end
+        end
+        iter += 1
+    end
+    if lbj || o.endogenous_terminal_period
+        err = compute_maxerror(sm, endo, exo, steadystate, periods)
+    end
+    # sim1_lbj.m reports the number of Newton steps (its loop breaks on convergence)
+    lbj && converged && (iter -= 1)
+    success = converged && all(isfinite, view(endo, :, ml .+ (1:periods)))
+    return success, err, iter
+end
+
+"""
+    sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o)
+
+`linear_approximation` (`sim1_linear.m`): the model linearised at the terminal steady state,
+solved in one linear step.
+"""
+function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
+                      steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
+                      periods::Int, o::PerfectForesightSolverOptions72, context::Context)
+    n = sm.n
+    ml = sm.ml
+    ncol = size(endo, 2)
+    ybar = repeat(steadystate, 1, ncol)
+    xbar = repeat(transpose(exo_steadystate), size(exo, 1), 1)
+    # residual at the steady state (sim1_linear.m checks it against solve_tolf)
+    d1 = zeros(n * periods)
+    stacked_residuals!(d1, sm, ybar, xbar, steadystate, periods)
+    if maximum(abs, view(d1, 1:n); init = 0.0) > current_solve_tolf(context)
+        error("Jacobian is not evaluated at the steady state!")
+    end
+    A = stacked_jacobian(sm, ybar, xbar, steadystate, periods)
+    # Jacobian with respect to the exogenous variables and the initial/terminal conditions
+    g1 = zeros(n, 3n + sm.nx)
+    fill_y3!(sm, ybar, ml + 1)
+    DFunctions.dynamic_derivatives!(sm.T, sm.nzval, sm.y3, view(xbar, ml + 1, :), sm.params, steadystate)
+    for c in 1:3n+sm.nx, k in sm.colptr[c]:sm.colptr[c+1]-1
+        g1[sm.rowval[k], c] = sm.nzval[k]
+    end
+    res = copy(d1)
+    Y = endo .- ybar
+    X = exo .- xbar
+    for t in 1:periods
+        col = ml + t
+        r = view(res, (t-1)*n+1:t*n)
+        r .+= view(g1, :, 3n+1:3n+sm.nx) * view(X, col, :)
+        for (j, c) in enumerate((col - 1, col, col + 1))
+            tt = t + j - 2
+            if tt < 1 || tt > periods
+                (c < 1 || c > ncol) && continue
+                r .+= view(g1, :, (j-1)*n+1:j*n) * view(Y, :, c)
+            else
+                r .+= view(g1, :, (j-1)*n+1:j*n) * view(Y, :, c)
+            end
+        end
+    end
+    dY = -(lu(A) \ res)
+    view(Y, :, ml .+ (1:periods)) .+= reshape(dY, n, periods)
+    endo .= Y .+ ybar
+    err = maximum(abs, A * dY .+ res; init = 0.0)
+    return all(isfinite, endo), err
+end
+
+"""
+    sim1_period_by_period!(sm, endo, exo, steadystate, periods, o, direction)
+
+Purely backward (`sim1_purely_backward.m`), purely forward (`sim1_purely_forward.m`) and purely
+static (`sim1_purely_static.m`) models: one nonlinear solve per period with `dynare_solve`
+(`solve_algo`, `maxit`, `tolf`, `tolx` of the solver), from the previous period's values.
+"""
+function sim1_period_by_period!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
+                                steadystate::Vector{Float64}, periods::Int,
+                                o::PerfectForesightSolverOptions72, direction::Symbol)
+    n = sm.n
+    ml = sm.ml
+    order = direction == :forward ? (periods:-1:1) : (1:periods)
+    success = true
+    for t in order
+        col = ml + t
+        guess = direction == :backward ? endo[:, col-1] : direction == :forward ? endo[:, col+1] : endo[:, col]
+        function f!(r, y)
+            endo[:, col] .= y
+            fill_y3!(sm, endo, col)
+            DFunctions.dynamic!(sm.T, r, sm.y3, view(exo, col, :), sm.params, steadystate)
+            return r
+        end
+        function j!(Jm, y)
+            endo[:, col] .= y
+            fill_y3!(sm, endo, col)
+            DFunctions.dynamic_derivatives!(sm.T, sm.nzval, sm.y3, view(exo, col, :), sm.params, steadystate)
+            fill!(Jm, 0.0)
+            for c in n+1:2n, k in sm.colptr[c]:sm.colptr[c+1]-1
+                Jm[sm.rowval[k], c-n] = sm.nzval[k]
+            end
+            return Jm
+        end
+        y, errorflag = dynare_solve!(f!, j!, Vector{Float64}(guess), solve_algo = o.solve_algo,
+                                     maxit = o.maxit, tolf = o.tolf, tolx = o.tolx)
+        endo[:, col] .= y
+        if errorflag
+            success = false
+            println("sim1_purely_$(direction): Nonlinear solver routine failed in period $t")
+            break
+        end
+    end
+    return success
+end
+
+"""
+    solve_stacked_problem!(sm, endo, exo, steadystate, periods, o)
+
+`stack_solve_algo=7` (`solve_stacked_problem.m`): the stacked system solved with
+`dynare_solve` and the `solve_algo` option (dense Jacobian).
+"""
+function solve_stacked_problem!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
+                                steadystate::Vector{Float64}, periods::Int,
+                                o::PerfectForesightSolverOptions72)
+    n = sm.n
+    ml = sm.ml
+    cols = ml .+ (1:periods)
+    f!(r, y) = (endo[:, cols] .= reshape(y, n, periods); stacked_residuals!(r, sm, endo, exo, steadystate, periods))
+    j!(Jm, y) = (endo[:, cols] .= reshape(y, n, periods); Jm .= stacked_jacobian(sm, endo, exo, steadystate, periods))
+    y0 = vec(endo[:, cols])
+    y, errorflag = dynare_solve!(f!, j!, y0, solve_algo = o.solve_algo, maxit = o.maxit,
+                                 tolf = o.tolf, tolx = o.tolx)
+    endo[:, cols] .= reshape(y, n, periods)
+    err = compute_maxerror(sm, endo, exo, steadystate, periods)
+    return !errorflag && all(isfinite, y), err
+end
+
+"""
+    pf_solver_core!(context, endo, exo, steadystate, exo_steadystate, periods, o)
+        -> (success, maxerror, iterations)
+
+`perfect_foresight_solver_core.m`: chooses the algorithm from the model (purely backward,
+forward, static) and `stack_solve_algo`; `lmmcp` uses the PATH solver.
+"""
+function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Float64},
+                         steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
+                         periods::Int, o::PerfectForesightSolverOptions72)
+    sm = StackedModel(context)
+    m = context.models[1]
+    if o.lmmcp
+        return pf_lmmcp!(context, sm, endo, exo, steadystate, periods, o)
+    end
+    if o.linear_approximation && (m.maximum_endo_lead == 0 || m.maximum_endo_lag == 0)
+        error("perfect_foresight_solver: option linear_approximation is not available with purely backward, purely forward or static models")
+    end
+    if o.endogenous_terminal_period && (m.maximum_endo_lead == 0 || m.maximum_endo_lag == 0)
+        error("perfect_foresight_solver: option endogenous_terminal_period is not available with purely backward, purely forward or static models")
+    end
+    if m.maximum_endo_lead == 0 && m.maximum_endo_lag > 0
+        success = sim1_period_by_period!(sm, endo, exo, steadystate, periods, o, :backward)
+        return success, compute_maxerror(sm, endo, exo, steadystate, periods), missing
+    elseif m.maximum_endo_lag == 0 && m.maximum_endo_lead > 0
+        success = sim1_period_by_period!(sm, endo, exo, steadystate, periods, o, :forward)
+        return success, compute_maxerror(sm, endo, exo, steadystate, periods), missing
+    elseif m.maximum_endo_lag == 0 && m.maximum_endo_lead == 0
+        success = sim1_period_by_period!(sm, endo, exo, steadystate, periods, o, :static)
+        return success, compute_maxerror(sm, endo, exo, steadystate, periods), missing
+    end
+    if o.stack_solve_algo == 7
+        if o.linear_approximation
+            success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context)
+        else
+            success, err = solve_stacked_problem!(sm, endo, exo, steadystate, periods, o)
+        end
+        return success, err, missing
+    elseif o.linear_approximation
+        success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context)
+        return success, err, missing
+    end
+    success, err, iter = sim1!(sm, endo, exo, steadystate, periods, o)
+    return success, err, iter
+end
+
+# lmmcp: the PATH solver of the former Dynare.jl code (mcp_perfectforesight_core!)
+function pf_lmmcp!(context::Context, sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
+                   steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72)
+    if isnothing(Base.get_extension(Dynare, :PathSolver))
+        error("You must load PATH with 'using PATHSolver'")
+    end
+    m = context.models[1]
+    ml = sm.ml
+    n = sm.n
+    nsims = length(context.results.model_results[1].simulations)
+    dynamic_ws = DynamicWs(m.endogenous_nbr, m.exogenous_nbr, sum(m.dynamic_tmp_nbr[1:2]),
+                           m.dynamic_g1_sparse_colptr, m.dynamic_g1_sparse_rowval)
+    trends = context.results.model_results[1].trends
+    saved_ss = trends.endogenous_steady_state
+    try
+    pfws = PerfectForesightWs(context, periods)
+    # the exogenous paths of the setup (row-major vector of the simulation periods)
+    pfws.x .= vec(transpose(exo[ml .+ (1:periods), :]))
+    initial_values = ml > 0 ? endo[:, ml] : endo[:, 1]
+    terminal_values = sm.mlead > 0 ? endo[:, ml+periods+1] : endo[:, ml+periods]
+    guess_values = vec(endo[:, ml .+ (1:periods)])
+    trends.endogenous_steady_state = steadystate
+        mcp_perfectforesight_core!(PathNLS(), pfws, context, periods, guess_values,
+                                   initial_values, terminal_values, dynamic_ws,
+                                   maxit = o.maxit, tolf = o.tolf, tolx = o.tolx)
+    finally
+        trends.endogenous_steady_state = saved_ss
+    end
+    sims = context.results.model_results[1].simulations
+    if length(sims) > nsims
+        data = Matrix(sims[end].data)
+        pop!(sims)
+        endo[:, ml .+ (1:periods)] .= transpose(data[2:periods+1, 1:n])
+    end
+    err = compute_maxerror(sm, endo, exo, steadystate, periods)
+    # the complementarity conditions make residuals of equations at a bound non-zero
+    return all(isfinite, endo), err, missing
+end
+
+#
+# perfect_foresight_solver.m
+#
+
+mutable struct HomotopyState
+    endo_simul::Matrix{Float64}
+    exo_simul::Matrix{Float64}
+    steady_state::Vector{Float64}
+    exo_steady_state::Vector{Float64}
+end
+
+function create_scenario!(context, o, setup, share, shareorig, endoorig, exoorig, endobase, exobase,
+                          initperiods, lastperiods, recompute, st::HomotopyState)
+    exo = exoorig .* (share / shareorig) .+ exobase .* (1 - share / shareorig)
+    if !isempty(o.homotopy_exclude_varexo)
+        names = get_exogenous(context.symboltable)
+        for v in o.homotopy_exclude_varexo
+            j = findfirst(==(v), names)
+            isnothing(j) && error("perfect_foresight_solver: the variable list homotopy_exclude_varexo must only contain exogenous variable names.")
+            exo[:, j] .= exoorig[:, j]
+        end
+    end
+    st.exo_simul = exo
+    endo = st.endo_simul
+    endo[:, initperiods] .= (share / shareorig) .* endoorig[:, initperiods] .+ (1 - share / shareorig) .* endobase[:, initperiods]
+    steady_success = true
+    if recompute
+        saved = endo[:, lastperiods]
+        for j in lastperiods
+            ok = true
+            try
+                endo[:, j] .= evaluate_steady_state!(context, endo[:, j], exo[j, :], context.work.params,
+                                                     check_flag = !setup.endval_steady_nocheck,
+                                                     tolf = o.steady_tolf, tolx = o.steady_tolx,
+                                                     maxit = o.steady_maxit, solve_algo = o.steady_solve_algo)
+            catch e
+                e isa DynareSteadyStateError || rethrow()
+                ok = false
+            end
+            if !ok
+                guess = isempty(setup.initial_steady_state) ? setup.steady_state : setup.initial_steady_state
+                try
+                    endo[:, j] .= evaluate_steady_state!(context, guess, exo[j, :], context.work.params,
+                                                         check_flag = !setup.endval_steady_nocheck,
+                                                         tolf = o.steady_tolf, tolx = o.steady_tolx,
+                                                         maxit = o.steady_maxit, solve_algo = o.steady_solve_algo)
+                catch e
+                    e isa DynareSteadyStateError || rethrow()
+                    endo[:, lastperiods] .= saved
+                    steady_success = false
+                    break
+                end
+            end
+        end
+        st.steady_state = endo[:, end]
+        st.exo_steady_state = exo[end, :]
+    else
+        endo[:, lastperiods] .= (share / shareorig) .* endoorig[:, lastperiods] .+ (1 - share / shareorig) .* endobase[:, lastperiods]
+    end
+    return steady_success
+end
+
+function homotopy_loop!(context, o, setup, max_share, shareorig, endoorig, exoorig, endobase, exobase,
+                        initperiods, simperiods, lastperiods, recompute, st::HomotopyState)
+    m = context.models[1]
+    periods = setup.periods
+    completed_share = 0.0
+    step = min(o.homotopy_initial_step_size, max_share)
+    success_counter = 0
+    iteration = 0
+    maxerror = NaN
+    solver_iter = missing
+    st.endo_simul = copy(endoorig)
+    st.exo_simul = copy(exoorig)
+    table = String[]
+    while step > o.homotopy_min_step_size
+        iteration += 1
+        saved_endo = copy(st.endo_simul)
+        saved_exo = copy(st.exo_simul)
+        new_share = completed_share + step
+        if new_share > max_share
+            new_share = max_share
+            step = new_share - completed_share
+        end
+        steady_success = create_scenario!(context, o, setup, new_share, shareorig, endoorig, exoorig,
+                                          endobase, exobase, initperiods, lastperiods, recompute, st)
+        success = false
+        if steady_success
+            if completed_share == 0
+                if iteration == 1 && new_share == shareorig
+                elseif m.maximum_lead > 0
+                    st.endo_simul[:, simperiods] .= st.endo_simul[:, lastperiods[1]]
+                else
+                    st.endo_simul[:, simperiods] .= endobase[:, simperiods]
+                end
+            end
+            success, maxerror, solver_iter = pf_solver_core!(context, st.endo_simul, st.exo_simul,
+                                                             st.steady_state, st.exo_steady_state,
+                                                             periods, o)
+        else
+            maxerror = NaN
+            solver_iter = missing
+        end
+        if o.no_homotopy || (iteration == 1 && success && new_share == 1)
+            success && (completed_share = new_share)
+            break
+        end
+        if success
+            push!(table, @sprintf("%i \t | %1.5f \t | %s \t | %e", iteration, new_share, "succeeded", maxerror))
+            completed_share = new_share
+            completed_share >= max_share && break
+            success_counter += 1
+            if o.homotopy_step_size_increase_success_count > 0 &&
+                success_counter >= o.homotopy_step_size_increase_success_count
+                success_counter = 0
+                step *= 2
+            end
+        else
+            st.endo_simul = saved_endo
+            st.exo_simul = saved_exo
+            success_counter = 0
+            step /= 2
+            push!(table, @sprintf("%i \t | %1.5f \t | %s \t | %e", iteration, new_share,
+                                  steady_success ? "failed" : "failed (in endval steady)", maxerror))
+        end
+    end
+    if o.display && !isempty(table)
+        println("\nEntering the homotopy method iterations...")
+        println("\nIter. \t | Share \t | Status \t | Max. residual")
+        println("+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
+        foreach(println, table)
+    end
+    return completed_share, iteration, maxerror, solver_iter
+end
+
+"""
+    perfect_foresight_solver!(context, field)
+
+`perfect_foresight_solver` command (`perfect_foresight_solver.m`, Dynare 7.2): Newton's method
+on the stacked system with MATLAB's homotopy on the share of the shocks when the direct solve
+fails. The results are in `deterministic_simulation(context)` and, as before, in
+`context.results.model_results[1].simulations`. A failed simulation prints "Failed to solve
+perfect foresight model" and records `status = false`, as MATLAB.
+"""
+function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
+    if !isempty(context.work.scenario)
+        # conditional scenarios of the scenario! interface: former Dynare.jl code
+        options = PerfectForesightOptions(context, field)
+        return _perfect_foresight!(context, options)
+    end
+    o = pf_solver_options(get(field, "options", Dict{String,Any}()))
+    haskey(context.workspaces, :perfect_foresight_setup) ||
+        error("PERFECT_FORESIGHT_SOLVER: 'oo_.endo_simul' has wrong size. Did you run 'perfect_foresight_setup' ?")
+    setup = context.workspaces[:perfect_foresight_setup]::PerfectForesightSetup72
+    return perfect_foresight_solver_72!(context, setup, o)
+end
+
+function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightSetup72,
+                                      o::PerfectForesightSolverOptions72;
+                                      store::Bool = true)
+    m = context.models[1]
+    ml = m.maximum_lag
+    mlead = m.maximum_lead
+    periods = setup.periods
+    initperiods = 1:ml
+    simperiods = ml .+ (1:periods)
+    lastperiods = ml + periods .+ (1:mlead)
+    ncol = ml + periods + mlead
+    if isempty(setup.initial_steady_state)
+        endobase = repeat(setup.steady_state, 1, ncol)
+        exobase = repeat(transpose(setup.exo_steady_state), ncol, 1)
+    else
+        endobase = repeat(setup.initial_steady_state, 1, ncol)
+        exobase = repeat(transpose(setup.initial_exo_steady_state), ncol, 1)
+    end
+    if setup.endval_steady
+        recompute = true
+    elseif !isempty(setup.initial_steady_state)
+        recompute = true
+        for j in lastperiods
+            r = static_residuals(context, setup.endo_simul[:, j], setup.exo_simul[j, :], context.work.params)
+            if !(maximum(abs, r; init = 0.0) <= o.steady_tolf)
+                recompute = false
+                break
+            end
+        end
+    else
+        recompute = false
+    end
+    endoorig = copy(setup.endo_simul)
+    exoorig = copy(setup.exo_simul)
+    st = HomotopyState(copy(endoorig), copy(exoorig), copy(setup.steady_state), copy(setup.exo_steady_state))
+    completed_share, iteration, maxerror, solver_iter =
+        homotopy_loop!(context, o, setup, o.homotopy_max_completion_share, 1.0, endoorig, exoorig,
+                       endobase, exobase, initperiods, simperiods, lastperiods, recompute, st)
+    linearization = false
+    marginal = false
+    if completed_share == 1
+        endo_simul = st.endo_simul
+        exo_simul = exoorig
+        steady_state = recompute ? st.steady_state : setup.steady_state
+        o.display && println("Perfect foresight solution found.\n")
+        status = true
+    elseif o.homotopy_linearization_fallback && completed_share > 0
+        endo_simul = endobase .+ (st.endo_simul .- endobase) ./ completed_share
+        exo_simul = exoorig
+        steady_state = recompute ? endo_simul[:, end] : setup.steady_state
+        maxerror = compute_maxerror(StackedModel(context), endo_simul, exo_simul, steady_state, periods)
+        o.display && @printf("Perfect foresight solution found for %.1f%% of the shock, then extrapolation was performed using linearization\n\n", completed_share * 100)
+        status = true
+        linearization = true
+    elseif o.homotopy_marginal_linearization_fallback > 0 && completed_share > o.homotopy_marginal_linearization_fallback
+        sim1_endo = copy(st.endo_simul)
+        sim1_exo = copy(st.exo_simul)
+        sim1_ss = copy(st.steady_state)
+        sim1_xss = copy(st.exo_steady_state)
+        extra_share = completed_share - o.homotopy_marginal_linearization_fallback
+        o.display && @printf("Only %.1f%% of the shock could be simulated. Since marginal linearization was requested as a fallback,\nnow running an extra simulation for %.1f%% of the shock.\n\n", completed_share * 100, extra_share * 100)
+        st2 = HomotopyState(copy(sim1_endo), copy(sim1_exo), copy(sim1_ss), copy(sim1_xss))
+        extra_success = create_scenario!(context, o, setup, extra_share, 1.0, endoorig, exoorig, endobase,
+                                         exobase, initperiods, lastperiods, recompute, st2)
+        if extra_success
+            extra_success, _, _ = pf_solver_core!(context, st2.endo_simul, st2.exo_simul, st2.steady_state,
+                                                  st2.exo_steady_state, periods, o)
+        end
+        if !extra_success
+            st2 = HomotopyState(copy(endoorig), copy(exoorig), copy(setup.steady_state), copy(setup.exo_steady_state))
+            extra_completed, _, _, _ = homotopy_loop!(context, o, setup, extra_share, 1.0, endoorig, exoorig,
+                                                      endobase, exobase, initperiods, simperiods, lastperiods,
+                                                      recompute, st2)
+            extra_success = (extra_completed == extra_share)
+        end
+        if extra_success
+            endo_simul = sim1_endo .+ (sim1_endo .- st2.endo_simul) .* (1 - completed_share) ./ o.homotopy_marginal_linearization_fallback
+            exo_simul = exoorig
+            steady_state = recompute ? endo_simul[:, end] : setup.steady_state
+            maxerror = compute_maxerror(StackedModel(context), endo_simul, exo_simul, steady_state, periods)
+            o.display && @printf("Perfect foresight solution found for %.1f%% of the shock, then extrapolation\nwas performed using marginal linearization.\n\n", completed_share * 100)
+            marginal = true
+        else
+            endo_simul = sim1_endo
+            exo_simul = sim1_exo
+            steady_state = sim1_ss
+            @printf("perfect_foresight_solver: marginal linearization failed, unable to\nfind solution for %.1f%% of the shock.\nTry to modify the value of homotopy_marginal_linearization_fallback option.\n\n", extra_share * 100)
+        end
+        status = extra_success
+    else
+        endo_simul = st.endo_simul
+        exo_simul = st.exo_simul
+        steady_state = st.steady_state
+        println("Failed to solve perfect foresight model\n")
+        status = false
+    end
+    results = DeterministicSimulationResults(status, maxerror, solver_iter, iteration, completed_share,
+                                             linearization, marginal, endo_simul, exo_simul,
+                                             steady_state)
+    if store
+        context.workspaces[:deterministic_simulation] = results
+        if status && recompute
+            trends = context.results.model_results[1].trends
+            if context.modfileinfo.has_endval
+                trends.endogenous_terminal_steady_state = copy(steady_state)
+            else
+                trends.endogenous_steady_state = copy(steady_state)
+            end
+        end
+        store_simulation!(context, endo_simul, exo_simul, periods, ml)
+    end
+    return results
+end
+
+# the simulation in context.results.model_results[1].simulations (rows: periods 1-ml to periods+mlead)
+function store_simulation!(context::Context, endo_simul, exo_simul, periods, ml; name = "Sim1")
+    endogenous_names = get_endogenous(context.symboltable)
+    exogenous_names = get_exogenous(context.symboltable)
+    m = context.models[1]
+    data = hcat(transpose(endo_simul), exo_simul)
+    nrows = size(data, 1)
+    push!(context.results.model_results[1].simulations,
+          Simulation(Undated(1), Undated(periods), name, "",
+                     AxisArrayTable(data, Undated(1 - ml):Undated(nrows - ml),
+                                    vcat([Symbol(s) for s in endogenous_names],
+                                         [Symbol("AUX_ENDO_$i") for i in 1:(m.endogenous_nbr - length(endogenous_names))],
+                                         [Symbol(s) for s in exogenous_names]))))
+end
+
+"""
+    simul!(context, field)
+
+The deprecated `simul` command: `perfect_foresight_setup` followed by
+`perfect_foresight_solver` with the same options (MATLAB 7.2 prints a deprecation warning).
+"""
+function simul!(context::Context, field::Dict{String,Any})
+    @warn "The 'simul' command is deprecated and may be removed in a future version of Dynare. Use 'perfect_foresight_setup' and 'perfect_foresight_solver' instead."
+    options = get(field, "options", Dict{String,Any}())
+    setup_options = Dict{String,Any}(k => v for (k, v) in options if k in PF_SETUP_OPTIONS)
+    solver_options = Dict{String,Any}(k => v for (k, v) in options if !(k in PF_SETUP_OPTIONS))
+    perfect_foresight_setup!(context, Dict{String,Any}("options" => setup_options))
+    perfect_foresight_solver!(context, Dict{String,Any}("options" => solver_options))
+end
+
+#
+# Perfect foresight with expectation errors. Ported from
+# matlab/perfect-foresight-models/perfect_foresight_with_expectation_errors_setup.m and
+# perfect_foresight_with_expectation_errors_solver.m (Dynare 7.2).
+#
+
+"""
+    PfweeSetup
+
+State left by `perfect_foresight_with_expectation_errors_setup` (MATLAB's `oo_.pfwee`):
+`shocks_info[exo, real period, informational period]` and `terminal_info[exo, informational
+period]`, the expected paths of the exogenous variables as known in each informational period,
+with the initial guess (`setup.endo_simul`, `setup.exo_simul`).
+"""
+struct PfweeSetup
+    setup::PerfectForesightSetup72
+    shocks_info::Array{Float64,3}
+    terminal_info::Matrix{Float64}
+end
+
+function perfect_foresight_with_expectation_errors_setup!(context::Context, field::Dict{String,Any})
+    options = get(field, "options", Dict{String,Any}())
+    for k in keys(options)
+        k == "periods" ||
+            error("perfect_foresight_with_expectation_errors_setup: option $k is not supported by Dynare.jl")
+    end
+    # the initial guess and the starting paths are those of perfect_foresight_setup without the
+    # shocks learnt later
+    setup = perfect_foresight_setup!(context, Dict{String,Any}("options" => Dict{String,Any}("periods" => options["periods"])))
+    delete!(context.workspaces, :perfect_foresight_setup)
+    m = context.models[1]
+    nx = m.exogenous_nbr
+    periods = setup.periods
+    xss = setup.exo_steady_state
+    initial_xss = setup.initial_exo_steady_state
+    shocks_info = zeros(nx, periods, periods)
+    terminal_info = zeros(nx, periods)
+    terminal_info[:, 1] .= xss
+    shocks_info[:, :, 1] .= xss
+    shocks = deterministic_shocks(context)
+    for s in shocks
+        s.learnt_in == 1 || continue
+        prds = [p isa Integer ? p : error("perfect_foresight_with_expectation_errors_setup: dates in shocks are not supported by Dynare.jl") for p in s.periods]
+        if s.type == :level
+            shocks_info[s.exo_id, prds, 1] .= s.value
+        elseif s.type == :multiply_steady_state
+            shocks_info[s.exo_id, prds, 1] .= xss[s.exo_id] * s.value
+        else
+            shocks_info[s.exo_id, prds, 1] .= initial_xss[s.exo_id] * s.value
+        end
+    end
+    learnt_endval = get(context.workspaces, :learnt_endval, Tuple{Int,Int,Symbol,Float64}[])
+    for p in 1:periods
+        if p > 1
+            terminal_info[:, p] .= terminal_info[:, p-1]
+            shocks_info[:, :, p] .= shocks_info[:, :, p-1]
+        end
+        for (learnt_in, exo_id, type, value) in learnt_endval
+            learnt_in == p || continue
+            if type == :level
+                terminal_info[exo_id, p] = value
+            elseif type == :add
+                terminal_info[exo_id, p] = terminal_info[exo_id, p-1] + value
+            elseif type == :multiply
+                terminal_info[exo_id, p] = terminal_info[exo_id, p-1] * value
+            else
+                error("endval(learnt_in=...): unsupported type $type")
+            end
+            shocks_info[exo_id, p:end, p] .= terminal_info[exo_id, p]
+        end
+        for s in shocks
+            (s.learnt_in == p && p > 1) || continue
+            prds = collect(Int, s.periods)
+            if s.learnt_type == :level
+                shocks_info[s.exo_id, prds, p] .= s.value
+            elseif s.learnt_type == :add
+                shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .+ s.value
+            elseif s.learnt_type == :multiply
+                shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .* s.value
+            elseif s.learnt_type == :multiply_steady_state
+                shocks_info[s.exo_id, prds, p] .= terminal_info[s.exo_id, p] * s.value
+            else
+                error("shocks(learnt_in=...): unsupported type $(s.learnt_type)")
+            end
+        end
+    end
+    pfwee = PfweeSetup(setup, shocks_info, terminal_info)
+    context.workspaces[:pfwee] = pfwee
+    return pfwee
+end
+
+function perfect_foresight_with_expectation_errors_solver!(context::Context, field::Dict{String,Any})
+    options = Dict{String,Any}(get(field, "options", Dict{String,Any}()))
+    haskey(options, "pfwee.constant_simulation_length") &&
+        error("perfect_foresight_with_expectation_errors_solver: option constant_simulation_length is not supported by Dynare.jl")
+    o = pf_solver_options(options)
+    haskey(context.workspaces, :pfwee) ||
+        error("perfect_foresight_with_expectation_errors_solver: run perfect_foresight_with_expectation_errors_setup first")
+    pfwee = context.workspaces[:pfwee]::PfweeSetup
+    s0 = pfwee.setup
+    m = context.models[1]
+    ml = m.maximum_lag
+    mlead = m.maximum_lead
+    periods = s0.periods
+    endo_simul = copy(s0.endo_simul)
+    exo_simul = copy(s0.exo_simul)
+    initial_ss = isempty(s0.initial_steady_state) ? copy(s0.steady_state) : copy(s0.initial_steady_state)
+    initial_xss = isempty(s0.initial_exo_steady_state) ? copy(s0.exo_steady_state) : copy(s0.initial_exo_steady_state)
+    steady_state = copy(s0.steady_state)
+    info_period = 1
+    share1 = 1.0
+    res = nothing
+    while info_period <= periods
+        xss = pfwee.terminal_info[:, info_period]
+        sim_length = periods - info_period + 1
+        endo = endo_simul[:, info_period:end]
+        exo = exo_simul[info_period:end, :]
+        exo[ml .+ (1:sim_length), :] .= transpose(pfwee.shocks_info[:, info_period:end, info_period])
+        exo[ml+sim_length+1:end, :] .= transpose(xss)
+        setup = PerfectForesightSetup72(sim_length, nothing, endo, exo, steady_state, xss, initial_ss,
+                                        initial_xss, mlead > 0, false)
+        res = perfect_foresight_solver_72!(context, setup, o, store = false)
+        res.status ||
+            error("perfect_foresight_with_expectation_errors_solver: failed to compute solution for information available at period $info_period")
+        if info_period == 1
+            share1 = res.homotopy_completion_share
+            o.homotopy_max_completion_share = share1
+        elseif res.homotopy_completion_share != share1
+            error("perfect_foresight_solver_with_expectation_errors: could not find a solution for information available at period $info_period with the same homotopy completion share as period 1")
+        end
+        endo_simul[:, info_period:end] .= res.endo_simul
+        exo_simul[info_period:end, :] .= res.exo_simul
+        steady_state = copy(res.steady_state)
+        increment = 1
+        while info_period + increment <= periods &&
+              pfwee.terminal_info[:, info_period] == pfwee.terminal_info[:, info_period+increment] &&
+              pfwee.shocks_info[:, info_period+increment:end, info_period] == pfwee.shocks_info[:, info_period+increment:end, info_period+increment]
+            increment += 1
+        end
+        info_period += increment
+    end
+    results = DeterministicSimulationResults(res.status, res.error, res.iterations, res.homotopy_iterations,
+                                             res.homotopy_completion_share, res.homotopy_linearization,
+                                             res.homotopy_marginal_linearization, endo_simul, exo_simul,
+                                             steady_state)
+    context.workspaces[:deterministic_simulation] = results
+    store_simulation!(context, endo_simul, exo_simul, periods, ml)
+    return results
+end
