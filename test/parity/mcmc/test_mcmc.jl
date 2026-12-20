@@ -196,6 +196,15 @@ end
             x, _ = D.mh_kept_draws(est.mh_chains, D.MHOptions(replic = 200, drop = 0.25))
             @test size(x, 1) == 2 * 150
             @test ep2.posterior_mean ≈ vec(sum(x, dims = 1)) ./ size(x, 1)
+            # mcmc_jumping_covariance: fs2000 has inverse gamma priors with infinite variance, for
+            # which MATLAB refuses prior_variance
+            @test_throws ErrorException D.mcmc_jumping_covariance(nothing, ep2, "prior_variance")
+            @test D.mcmc_jumping_covariance(nothing, ep2, "identity_matrix") == Matrix(1.0I, length(ep2), length(ep2))
+            @test_throws ErrorException D.mcmc_jumping_covariance(nothing, ep2, "my_covariance_file")
+            # as MATLAB: no MCMC with mode_compute = 0 and no mode_file
+            write(modfile, replace(text, "mh_replic=0," => "mh_replic=50, mode_compute=0,"))
+            ctx0 = cd(() -> dynare(modfile, "stoponerror"), tmp)
+            @test ctx0.results.model_results[1].estimation.mh_chains === nothing
             chain = rwmh_compute!(context = ctx, datafile = joinpath(tmp, "fs2000_data.csv"), nobs = 192,
                                   initial_values = est.posterior_mode, covariance = est.posterior_mode_covariance,
                                   mcmc_replic = 100, mcmc_jscale = 0.1, display = false, plot_chain = false)
@@ -220,6 +229,10 @@ end
             nkm_iperm = invperm(nkm_perm)
             names = check_replay("nkm_replay", x -> nkm_problem(x[nkm_iperm]), nkm_perm, nkm_ep)
             @test names == D.get_parameter_names(nkm_ep)[nkm_perm]
+            # the proposal covariance of this case: MATLAB's mcmc_jumping_covariance = prior_variance
+            fx = mcmc_fixture("nkm_replay")
+            prior_variance = D.mcmc_jumping_covariance(nothing, nkm_ep, "prior_variance")[nkm_perm, nkm_perm]
+            @test relerr(prior_variance, fx_matrix(fx, "invhess", length(nkm_ep))) <= 1e-10
         end
     end
 end

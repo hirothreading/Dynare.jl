@@ -43,6 +43,7 @@ Base.@kwdef struct EstimationOptions
     mcmc_drop::Float64 = 0.5          # mh_drop
     mcmc_init_scale::Float64 = 2.0    # mh_init_scale_factor
     mcmc_jscale::Float64 = NaN        # mh_jscale; NaN: 2.38/sqrt(number of estimated parameters)
+    mcmc_jumping_covariance::String = "hessian"   # MCMC_jumping_covariance
     mcmc_replic::Int =  0             # mh_replic
     mode_check::Bool = false
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
@@ -78,6 +79,9 @@ function translate_estimation_options(options)
         elseif k == "mh_init_scale_factor"
             new_options["mcmc_init_scale"] = v
             delete!(new_options, "mh_init_scale_factor")
+        elseif k == "MCMC_jumping_covariance"
+            new_options["mcmc_jumping_covariance"] = v
+            delete!(new_options, "MCMC_jumping_covariance")
         elseif k == "mh_init_scale"
             error("estimation: the mh_init_scale option is deprecated in Dynare 7.2 and not supported; use mh_init_scale_factor")
         elseif k == "plot_priors"
@@ -101,7 +105,7 @@ function estimation!(context, field::Dict{String, Any})
     observations  = get_transposed_data!(context, options.datafile, options.data, varobs, options.first_obs, options.last_obs, options.nobs)
     nobs = size(observations, 2)
     estimated_parameters = context.work.estimated_parameters
-    initial_parameter_values = get_initial_value_or_mean()
+    initial_parameter_values = get_initial_value_or_mean(context = context)
     set_estimated_parameters!(context, initial_parameter_values)
     if options.plot_priors
         plot_priors()
@@ -126,13 +130,17 @@ function estimation!(context, field::Dict{String, Any})
         mode, mode_covariance = get_mode_file(options.mode_file)
     end
 
-    if options.mcmc_replic > 0
-        (@isdefined mode) ||
-            error("estimation: mh_replic > 0 needs a posterior mode: use mode_compute = 5 or a mode_file")
+    if options.mcmc_replic > 0 && options.mode_compute == 0 && isempty(options.mode_file)
+        # as MATLAB Dynare 7.2 at order 1: without a mode search or a mode file, the estimation
+        # command stops before the MCMC (matlab/estimation/dynare_estimation_1.m)
+        @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
+    elseif options.mcmc_replic > 0
         mh_options = MHOptions(replic = options.mcmc_replic, nblck = options.mcmc_chains,
                                jscale = options.mcmc_jscale, init_scale_factor = options.mcmc_init_scale,
                                drop = options.mcmc_drop, conf_sig = options.mcmc_conf_sig)
-        chain = posterior_sampler!(context, observations, varobs, mode, mode_covariance; options = mh_options)
+        proposal_covariance = mcmc_jumping_covariance(mode_covariance, estimated_parameters,
+                                                      options.mcmc_jumping_covariance)
+        chain = posterior_sampler!(context, observations, varobs, mode, proposal_covariance; options = mh_options)
         if options.display
             display_mh_results(context, mh_options)
         end

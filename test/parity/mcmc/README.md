@@ -24,8 +24,10 @@ MATLAB files ported (Dynare 7.2, `matlab/`):
   the largest posterior kernel, searched over whole draw files), `marginal_density.m` (modified
   harmonic mean), `GetPosteriorParametersStatistics.m`.
 
-Not ported: other samplers (`tailored_random_block_metropolis_hastings`, slice, independent MH),
-`mh_tune_jscale`, `mcmc_jumping_covariance`, `load_mh_file`, `mh_recover`, convergence
+Also ported: `utilities/estimation/set_mcmc_jumping_covariance.m` (`mcmc_jumping_covariance`:
+`hessian`, `prior_variance`, `identity_matrix`; a matrix from a file raises an error). Not ported:
+other samplers (`tailored_random_block_metropolis_hastings`, slice, independent MH),
+`mh_tune_jscale`, `load_mh_file`, `mh_recover`, convergence
 diagnostics, kernel density estimates of the posterior, posterior IRFs and moments. The posterior
 variance at the mode (the proposal covariance) comes from MATLAB's `hessian.m`, ported
 (`../hessian`); in the replay cases both sides use MATLAB's.
@@ -64,6 +66,11 @@ order, MATLAB's start and proposal covariance, and Julia's own posterior.
 | Acceptance ratio of each chain | equal | Same decisions. |
 | Posterior mean, median, variance, HPD bounds, deciles, from MATLAB's draws | 1e-10 relative | Same formulas on the same numbers. |
 | Log marginal density (modified harmonic mean), from MATLAB's draws | abs 1e-8 | Same; sums of exponentials. |
+
+Proposal covariance of `nkm_replay` (`mcmc_jumping_covariance = prior_variance`): Dynare.jl's
+`mcmc_jumping_covariance` against MATLAB's matrix, 1e-10 relative (Dynare.jl takes the prior
+standard deviations from its distributions, whose parameters are computed from the prior mean
+and standard deviation; added 2026-12-20 with the option, before its first comparison).
 
 An acceptance decision can only flip if the log posterior difference is within the gap between
 the two sides' objectives (about 1e-11 for fs2000); the chance over 4000 draws is negligible.

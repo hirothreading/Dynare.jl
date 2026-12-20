@@ -452,6 +452,32 @@ function mh_posterior_statistics(chains::MHChains, options::MHOptions)
         reduce(vcat, [transpose(s.deciles) for s in m]), mhm, chains.accepted ./ replic)
 end
 
+"""
+    mcmc_jumping_covariance(invhess, ep, choice)
+
+The proposal covariance of the MCMC (before scaling by `mh_jscale²`), from the `estimation`
+option `mcmc_jumping_covariance` (matlab/utilities/estimation/set_mcmc_jumping_covariance.m,
+Dynare 7.2): `"hessian"` (the default), the inverse Hessian at the mode `invhess`;
+`"prior_variance"`, the prior variances on the diagonal (an error if one is infinite, as in
+MATLAB); `"identity_matrix"`. A file name (MATLAB loads a matrix from a `.mat` file) raises an
+error.
+"""
+function mcmc_jumping_covariance(invhess, ep::EstimatedParameters, choice::AbstractString)
+    n = length(ep)
+    if choice == "hessian"
+        return invhess
+    elseif choice == "prior_variance"
+        p2 = std.(ep.prior)
+        any(isinf, p2) &&
+            error("estimation: Infinite prior variances detected. You cannot use the prior variances as the proposal density, if some variances are Inf.")
+        return dynare_inverse_hessian(Matrix(Diagonal(1 ./ p2 .^ 2)))
+    elseif choice == "identity_matrix"
+        return Matrix{Float64}(I, n, n)
+    else
+        error("estimation: mcmc_jumping_covariance = $choice (a covariance matrix from a file) is not supported yet")
+    end
+end
+
 # ---------------------------------------------------------------------------------------------
 # The estimation command
 

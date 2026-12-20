@@ -71,7 +71,8 @@ positive definite (matlab/estimation/dynare_estimation_1.m, Dynare 7.2).
 """
 function laplace_approximation(invhess, fval)
     n = size(invhess, 1)
-    all(isfinite, invhess) && isposdef(Symmetric((invhess + invhess') / 2)) || return NaN
+    # MATLAB's ispd: chol of the upper triangle
+    all(isfinite, invhess) && isposdef(Symmetric(Matrix{Float64}(invhess), :U)) || return NaN
     stdh = sqrt.(diag(invhess))
     log_det_invhess = log(det(invhess ./ (stdh * stdh'))) + 2 * sum(log.(stdh))
     return 0.5 * n * log(2π) + 0.5 * log_det_invhess - fval
