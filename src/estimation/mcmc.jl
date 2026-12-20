@@ -483,7 +483,7 @@ end
 
 """
     posterior_sampler!(context, observations, varobs, mode, invhess; options = MHOptions(),
-                       rng = MHDefaultRandom(), threaded = Threads.nthreads() > 1)
+                       rng = MHDefaultRandom(), threaded = nothing)
 
 The MCMC of MATLAB Dynare 7.2's `estimation` command after the posterior mode search: random-walk
 Metropolis-Hastings from the posterior `mode` (in Dynare.jl's order of the estimated parameters),
@@ -495,14 +495,16 @@ statistics and the log marginal density in `context.results.model_results[1].est
 Returns the chains as an `MCMCChains.Chains` (all draws, with the log posterior kernel as `:lp`).
 
 Each chain draws from its own random stream, seeded from `rng` after the initial points, so the
-draws are the same with or without `threaded`. With `threaded` (by default when Julia runs with
-several threads), the chains run in parallel, each on its own copy of `context`; BLAS runs on one
-thread meanwhile. A replay source (`MHReplayRandom`) runs the chains one after the other on a
-single stream, as MATLAB does without its parallel pool.
+draws are the same with or without `threaded`. By default (`threaded = nothing`), the chains run
+in parallel when Julia runs with several threads (`julia --threads=auto`, or the
+`JULIA_NUM_THREADS` environment variable), each on its own copy of `context`, with BLAS on one
+thread meanwhile; with a single thread, a message says how to start Julia with more.
+`threaded = false` runs them one after the other. A replay source (`MHReplayRandom`) runs the
+chains one after the other on a single stream, as MATLAB does without its parallel pool.
 """
 function posterior_sampler!(context::Context, observations, varobs, mode, invhess;
                             options::MHOptions = MHOptions(), rng::MHRandomSource = MHDefaultRandom(),
-                            threaded::Bool = Threads.nthreads() > 1)
+                            threaded::Union{Nothing, Bool} = nothing)
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation
     problem = DSGELogPosteriorDensity(context, observations, varobs)
@@ -519,6 +521,14 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     # its own copy of the context, which the posterior writes into.
     chain_rngs = nothing
     chain_logposts = nothing
+    if threaded === nothing
+        threaded = Threads.nthreads() > 1
+        if !threaded && rng isa MHDefaultRandom && options.nblck > 1
+            @info "MCMC: Julia runs on a single thread, so the $(options.nblck) chains run one after " *
+                  "the other. Start Julia with several threads (julia --threads=auto, or set " *
+                  "JULIA_NUM_THREADS) to run them in parallel."
+        end
+    end
     threaded = threaded && rng isa MHDefaultRandom && options.nblck > 1
     if rng isa MHDefaultRandom && options.nblck > 1
         chain_rngs = () -> MHDefaultRandom(Xoshiro(rand(rng.rng, UInt64)))

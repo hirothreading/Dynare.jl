@@ -81,7 +81,7 @@ file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin inversion filter (`occbin_setup(likelihood_inversion_filter)`): `Dynare.occbin_ivf_loglikelihood`, parity in `test/parity/occbin_ivf` (named points and 200 prior draws, error codes included), used by the estimation objective, newrat (no outer-product Hessian, as MATLAB; replay of MATLAB's first two iterations in `test/parity/newrat`) and the MCMC. Blanchard-Kahn failures get MATLAB's penalty `info(2)`, as with the PKF. OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` and, with calibrated measurement errors and the periodic-solution branch, `test/parity/occbin_pkf_me`, and with missing observations, `test/parity/occbin_pkf_missing` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at MATLAB's and Dynare.jl's end points). `mode_compute`: 5 (newrat, MATLAB's default, `test/parity/newrat`) and 0; other values raise an error. The posterior variance after the search comes from MATLAB's `hessian.m`, ported (`test/parity/hessian`), with the Laplace approximation of the marginal density. MCMC (`mh_replic > 0`): MATLAB's random-walk Metropolis-Hastings with `mh_nblck`, `mh_jscale`, `mh_init_scale_factor`, `mh_drop`, `mh_conf_sig`, and the posterior mean, median, variance, HPD interval, deciles and modified harmonic mean (`test/parity/mcmc`: draw-for-draw replay of MATLAB's random numbers on fs2000_rho005 and NKM with OccBin; statistical comparison at MATLAB's defaults). `mcmc_jumping_covariance`: `hessian`, `prior_variance`, `identity_matrix` (a matrix from a file raises an error). As MATLAB at order 1, no MCMC with `mode_compute = 0` and no `mode_file`. `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`. `mh_init_scale` (deprecated in 7.2) raises an error; other MCMC options (`mh_tune_jscale`, `load_mh_file`, `mh_recover`, other samplers, `bayesian_irf`, `moments_varendo`, …) are not translated and raise an error from the options constructor. Default `mh_replic` is 0 (MATLAB: 20000; see Decisions pending). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin inversion filter (`occbin_setup(likelihood_inversion_filter)`): `Dynare.occbin_ivf_loglikelihood`, parity in `test/parity/occbin_ivf` (named points and 200 prior draws, error codes included), used by the estimation objective, newrat (no outer-product Hessian, as MATLAB; replay of MATLAB's first two iterations in `test/parity/newrat`) and the MCMC. Blanchard-Kahn failures get MATLAB's penalty `info(2)`, as with the PKF. OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` and, with calibrated measurement errors and the periodic-solution branch, `test/parity/occbin_pkf_me`, and with missing observations, `test/parity/occbin_pkf_missing` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at MATLAB's and Dynare.jl's end points). `mode_compute`: 5 (newrat, MATLAB's default, `test/parity/newrat`) and 0; other values raise an error. The posterior variance after the search comes from MATLAB's `hessian.m`, ported (`test/parity/hessian`), with the Laplace approximation of the marginal density. MCMC (`mh_replic > 0`): MATLAB's random-walk Metropolis-Hastings with `mh_nblck`, `mh_jscale`, `mh_init_scale_factor`, `mh_drop`, `mh_conf_sig`, and the posterior mean, median, variance, HPD interval, deciles and modified harmonic mean (`test/parity/mcmc`: draw-for-draw replay of MATLAB's random numbers on fs2000_rho005 and NKM with OccBin; statistical comparison at MATLAB's defaults). `mcmc_jumping_covariance`: `hessian`, `prior_variance`, `identity_matrix` (a matrix from a file raises an error). As MATLAB at order 1, no MCMC with `mode_compute = 0` and no `mode_file`. `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`. `mh_init_scale` (deprecated in 7.2) raises an error; other MCMC options (`mh_tune_jscale`, `load_mh_file`, `mh_recover`, other samplers, `bayesian_irf`, `moments_varendo`, …) are not translated and raise an error from the options constructor. MCMC defaults are MATLAB's: `mh_replic = 20000`, `mh_nblck = 2`, `mh_jscale = 2.38/sqrt(npar)`; all three can be set in the `.mod` file. With several Julia threads the chains run in parallel by default (same draws as serially); with one thread a message says how to start Julia with more. |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -346,20 +346,19 @@ does not pass.
 
 Decisions:
 
-- **Push**: none of these commits has been pushed to `origin`. `origin/main` (`5603ccb`) has a
-  test that fails under `Pkg.test()` (`using Printf` in `test_occbin_estimation.jl`), fixed in
-  `f54d275`.
-- **Default `mh_replic`**: MATLAB runs 20000 MCMC draws per chain when `estimation` has no
-  `mh_replic`; Dynare.jl runs none (`mcmc_replic = 0`). Matching MATLAB would make every
-  `estimation` command without `mh_replic` run a long MCMC.
-- **Changed behaviour of `estimation(mh_replic = N)`** (now MATLAB's): 2 chains by default (was
-  1); `mh_jscale` now scales the standard deviations of the proposal (was the covariance), with
-  default `2.38/sqrt(npar)` (was 0.2). Existing `.mod` files tuned for the old meaning, such as
+Decided by the user on 2026-12-20, after this report:
+
+- **Push**: done (`origin/main` = `7053d9b`).
+- **MCMC defaults**: MATLAB's, as set in the `.mod` file when given: `mh_replic = 20000`,
+  `mh_nblck = 2`, `mh_jscale = 2.38/sqrt(npar)` (scaling the standard deviations of the proposal).
+  Existing `.mod` files tuned for Dynare.jl's old meaning, such as
   `test/models/fs2000/fs2000.mod` (`mh_jscale=2.5`), now propose much wider steps.
-- **Threads**: with several Julia threads, the chains run in parallel by default (same draws as
-  serially). This could also be opt-in.
-- **Mode file**: `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`.
-  Reading MATLAB's `.mat` files would need a dependency (MAT.jl).
+- **Threads**: the chains run in parallel by default when Julia has several threads.
+
+Still open:
+
+- **Mode file**: `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`
+  (being added next).
 - **Saved contexts**: fields were added to `EstimatedParameters`, `EstimationResults`,
   `OccbinSetup` and `OccbinDM`, so contexts serialized before these commits (e.g. used as
   `mode_file`) will probably not deserialize.

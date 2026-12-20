@@ -37,14 +37,14 @@ Base.@kwdef struct EstimationOptions
     fast_kalman_filter::Bool = true
     first_obs::PeriodsSinceEpoch = Undated(typemin(Int))
     last_obs::PeriodsSinceEpoch = Undated(typemin(Int))
-    # MCMC options, with MATLAB Dynare 7.2's defaults except mcmc_replic (MATLAB: 20000)
+    # MCMC options, with MATLAB Dynare 7.2's defaults
     mcmc_chains::Int = 2              # mh_nblck
     mcmc_conf_sig::Float64 = 0.9      # mh_conf_sig
     mcmc_drop::Float64 = 0.5          # mh_drop
     mcmc_init_scale::Float64 = 2.0    # mh_init_scale_factor
     mcmc_jscale::Float64 = NaN        # mh_jscale; NaN: 2.38/sqrt(number of estimated parameters)
     mcmc_jumping_covariance::String = "hessian"   # MCMC_jumping_covariance
-    mcmc_replic::Int =  0             # mh_replic
+    mcmc_replic::Int = 20000          # mh_replic
     mode_check::Bool = false
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
     mode_file::String = ""

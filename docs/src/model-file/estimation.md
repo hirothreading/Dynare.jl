@@ -239,7 +239,9 @@ Default: `20000`.
 - `mh_nblocks = INTEGER`
 
 Number of parallel chains for Metropolis-Hastings algorithm. Default:
-`2`.
+`2`. When Julia runs with several threads (`julia --threads=auto`, or
+the `JULIA_NUM_THREADS` environment variable), the chains run in
+parallel; the draws are the same as with a single thread.
 
 - `mh_jscale = DOUBLE`
 
@@ -250,8 +252,10 @@ variance of the jumping distribution if the acceptance ratio is too
 high, and decrease the same variance if the acceptance ratio is too low.
 In some situations it may help to consider parameter-specific values for
 this scale parameter. This can be done in the
-`estimated_params` block.
- Default: `0.2`.
+`estimated_params` block. The proposal covariance is `mh_jscale^2`
+times the inverse Hessian at the mode, as in MATLAB Dynare.
+Default: `2.38/sqrt(n)`, where `n` is the number of estimated
+parameters.
 
 
 ### Julia functions
