@@ -10,9 +10,8 @@ MATLAB files (Dynare 7.2): the PKF of `../occbin_nkm` (`matlab/+occbin/kalman_up
 and its callers) already adds `H` to the variance of the forecast errors,
 `F = Z P Z' + H(di,di)`; Dynare.jl's port did too, but raised an error when the model had
 measurement errors. It now takes `H` from `context.work.Sigma_m` (in the order of `varobs`, as
-`M_.H`). Not covered: estimated measurement errors are covered by the case below; not
-covered: correlated measurement errors, the IVF with measurement errors (still an
-error).
+`M_.H`). Estimated measurement errors are covered by the case below. Not covered: correlated
+measurement errors, the IVF with measurement errors (still an error).
 
 ## Fixtures
 
