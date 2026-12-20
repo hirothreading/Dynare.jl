@@ -57,7 +57,9 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     symboltable = context.symboltable
     results = context.results.model_results[1]
     LRE_results = results.linearrationalexpectations
-    count(LRE_results.stationary_variables) == model.endogenous_nbr ||
+    context.work.likelihood.lik_init in (1, 2) ||
+        error("estimation: the smoother with lik_init = $(context.work.likelihood.lik_init) is not supported yet")
+    context.work.likelihood.lik_init == 2 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
         error("estimation: the smoother of models with unit roots (diffuse filter) is not supported yet")
     ns = model.endogenous_nbr
     np = model.exogenous_nbr
@@ -80,7 +82,13 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     att = zeros(ns, nobs)            # E(y_t | data up to t)
     P = zeros(ns, ns, nobs + 1)
     Ptt = zeros(ns, ns, nobs)
-    P[:, :, 1] .= LRE_results.endogenous_variance
+    # the variance of the state in period 1 (DsgeSmoother.m): with lik_init = 1 the unconditional
+    # variance, with lik_init = 2 Harvey_scale_factor * I over all the smoother's variables (here
+    # all endogenous variables; a_0 = 0 and no T P T' + R Q R' step)
+    likelihood_options = context.work.likelihood
+    P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance) :
+         likelihood_options.harvey_scale_factor * Matrix{Float64}(I, ns, ns)
+    P[:, :, 1] .= P0
     alphah = zeros(ns, nobs)
     epsilonh = zeros(ny, nobs)
     etah = zeros(np, nobs)
@@ -113,8 +121,8 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     kstep = isempty(steps) ? zeros(0, ns, 0) : aK[steps, :, :] .+ reshape(ys, 1, ns, 1)
     filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(ys)
     # smoothed state in period 0 (missing_DiffuseKalmanSmootherH1_Z.m): a_0 + P_0 T' r_0, with
-    # a_0 = 0 and P_0 the unconditional variance
-    alphahat0 = Matrix(LRE_results.endogenous_variance) * (transpose(T) * kws.r_1)
+    # a_0 = 0 and P_0 the initial variance above
+    alphahat0 = P0 * (transpose(T) * kws.r_1)
     return SmootherResults(
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),

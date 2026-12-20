@@ -222,6 +222,8 @@ function parser(modfilename::String, commandlineoptions::CommandLineOptions)
     @debug "$(now()): Start $(nameof(var"#self#"))"
 
     modeljson = parseJSON(modfilename)
+    # nodisplay of an earlier model's estimation command holds for that run only
+    GRAPH_DISPLAY[] = true
     context = make_context(modeljson, modfilename, commandlineoptions)
     context.work.analytical_steadystate_variables = DFunctions.load_model_functions(modfilename)
     if haskey(modeljson, "statements")

@@ -15,6 +15,7 @@ Base.@kwdef struct NewratOptions
     gradient_epsilon::Float64 = 1e-6     # options_.gradient_epsilon
     gstep::Vector{Float64} = [1e-2, 1.0] # options_.gstep
     verbose::Bool = false
+    gstep_tolerance::Float64 = NaN       # options_.newrat.tolerance.gstep (NaN: tolerance_f)
 end
 
 "State carried between calls of mr_hessian (MATLAB: `hess_info`)."
@@ -401,7 +402,9 @@ the top of this file) from `x` within `bounds` (n × 2: lower, upper).
 """
 function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, options::NewratOptions = NewratOptions())
     verbose = options.verbose
-    hess_info = NewratHessInfo(options.gstep, options.tolerance_f, NaN, fill(options.gradient_epsilon, length(x)), false)
+    # dynare_minimize_objective.m: hess_info.htol = tolerance.gstep, or tolerance.f if it is NaN
+    htol0 = isnan(options.gstep_tolerance) ? options.tolerance_f : options.gstep_tolerance
+    hess_info = NewratHessInfo(options.gstep, htol0, NaN, fill(options.gradient_epsilon, length(x)), false)
     penalty = 1e8
     fcount = 0
     icount = 0
@@ -588,14 +591,18 @@ function newrat_objective(context::Context, observations, varobs)
                 lik = trace.lik
             else
                 loglik = loglikelihood(x, context, observations, ssws)
-                lik = 0.5 .* (ssws.kalman_ws.lik[1:size(observations, 2)] .+ ny * log(2π))
+                # the periods after the presample (dsge_likelihood.m: lik(start:end))
+                presample = context.work.likelihood.presample
+                lik = 0.5 .* (ssws.kalman_ws.lik[presample+1:size(observations, 2)] .+ ny * log(2π))
             end
         catch e
             e isa OccbinUnsupportedError && rethrow()
             if e isa UnstableSystemException || e isa UndeterminateSystemException
                 # Blanchard-Kahn failure: MATLAB's code (3 or 4) and penalty info(2)
+                # qz_criterium: 1 - 1e-6 with lik_init = 1, 1 + 1e-6 otherwise (select_qz_criterium_value.m)
                 code, p = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
-                                                 context.models[1].n_fwrd + context.models[1].n_both)
+                                                 context.models[1].n_fwrd + context.models[1].n_both;
+                                                 qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                 code != 0 && return Inf, code, isfinite(p) ? p : 0.1, Float64[]
             end
             return Inf, 50, 0.1, Float64[]
@@ -670,6 +677,36 @@ function posterior_mode_newrat!(context, initialvalue, observations, varobs; opt
     bounds = hcat(ep.lower_bound, ep.upper_bound)[perm, :]
     res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options)
     mode = res.x[iperm]
+    return (res, posterior_mode_after_search!(context, mode, observations, varobs)...)
+end
+
+"""
+    posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions())
+
+The posterior mode search of `estimation` with `mode_compute = 4`: csminwel from `initialvalue`,
+on the parameters in MATLAB's order (as newrat). The mode, its standard deviations and
+covariance (the inverse of MATLAB's hessian.m Hessian, as dynare_estimation_1.m computes it after
+csminwel) and the Laplace approximation are stored as for newrat.
+"""
+function posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions())
+    ep = context.work.estimated_parameters
+    f = newrat_objective(context, observations, varobs)
+    perm = matlab_parameter_order(ep)
+    iperm = invperm(perm)
+    res = csminwel1(x -> f(x[iperm]), Float64.(collect(initialvalue))[perm], options)
+    mode = res.x[iperm]
+    return (res, posterior_mode_after_search!(context, mode, observations, varobs)...)
+end
+
+"""
+    posterior_mode_after_search!(context, mode, observations, varobs)
+
+After a mode search: the posterior variance (the inverse of MATLAB's hessian.m Hessian of the
+objective, `dynare_hessian`), the Laplace approximation, and the results stored as
+[`posterior_mode!`](@ref) does. Returns the mode, its standard deviations and covariance.
+"""
+function posterior_mode_after_search!(context, mode, observations, varobs)
+    results = context.results.model_results[1].estimation
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     objective(θ) = -problem(θ)
     # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)
@@ -689,5 +726,5 @@ function posterior_mode_newrat!(context, initialvalue, observations, varobs; opt
     results.posterior_mode = copy(mode)
     results.posterior_mode_std = [x >= 0 ? sqrt(x) : NaN for x in diag(invhess)]
     results.posterior_mode_covariance = copy(invhess)
-    return res, results.posterior_mode, results.posterior_mode_std, results.posterior_mode_covariance
+    return results.posterior_mode, results.posterior_mode_std, results.posterior_mode_covariance
 end

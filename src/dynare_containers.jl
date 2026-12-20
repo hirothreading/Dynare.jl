@@ -865,6 +865,21 @@ end
 import Base: length
 Base.length(ep::EstimatedParameters) = length(ep.prior)
 
+"""
+Options of the estimation likelihood and smoother that the `estimation` command sets (MATLAB
+Dynare 7.2's `options_.presample`, `options_.lik_init`, `options_.Harvey_scale_factor`):
+
+- `presample`: the first `presample` observations go through the Kalman filter but are left out
+  of the likelihood;
+- `lik_init`: the initial variance of the state, 1 the unconditional variance (default), 2
+  `harvey_scale_factor` times the identity ("old diffuse" start).
+"""
+Base.@kwdef struct LikelihoodOptions
+    presample::Int = 0
+    lik_init::Int = 1
+    harvey_scale_factor::Float64 = 10.0
+end
+
 mutable struct Work
     analytical_steadystate_variables::Vector{Int}
     data::AxisArrayTable
@@ -892,6 +907,7 @@ mutable struct Work
     estimated_parameters::EstimatedParameters
     limits::Dict{Symbol, NamedTuple{(:max,:min), Tuple{Float64, Float64}}}
     occbin::OccbinSetup
+    likelihood::LikelihoodOptions
     function Work(model, varobs)
         analytical_steadystate_variables = Int[]
         data = AxisArrayTable(AxisArrayTables.AxisArray(Matrix(undef, 0, 0)))
@@ -952,7 +968,8 @@ mutable struct Work
             perfect_foresight_setup,
             estimated_parameters,
             limits,
-            OccbinSetup()
+            OccbinSetup(),
+            LikelihoodOptions()
         )
     end
 end

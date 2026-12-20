@@ -283,8 +283,47 @@ The k-step ahead filtered variables to compute.
 
 - `mode_compute = INTEGER`
 
-`5` (newrat, the default) or `0` (no mode search: the mode comes from
-`mode_file`; without `mode_file`, no MCMC is run).
+`5` (newrat, the default), `4` (csminwel, Christopher Sims' optimizer as
+MATLAB Dynare ships it, with MATLAB's random perturbation of its "cliff"
+step) or `0` (no mode search: the mode comes from `mode_file`; without
+`mode_file`, no MCMC is run). After newrat or csminwel, the posterior
+covariance is the inverse of MATLAB Dynare's numerical Hessian.
+
+- `optim = (NAME, VALUE, ...)`
+
+Options of the optimizer, as in MATLAB Dynare. With `mode_compute = 5`
+(newrat): `'MaxIter'`, `'TolFun'`, `'TolGstep'`, `'verbosity'`, and
+`'Hessian'` (1 only), `'robust'` (false only), `'SaveFiles'` (0 only);
+`'TolGstepRel'` raises an error. With `mode_compute = 4` (csminwel):
+`'MaxIter'`, `'TolFun'`, `'NumgradEpsilon'`, `'verbosity'`,
+`'InitialInverseHessian'` (`'eye(n)*c'` or `'c*eye(n)'`),
+`'NumgradAlgorithm'` (2 only), `'SaveFiles'` (0 only). An unknown name
+gives a warning, as in MATLAB Dynare; `optim` is ignored with
+`mode_compute = 0`.
+
+- `presample = INTEGER`
+
+The number of observations after `first_obs` that go through the Kalman
+filter but are left out of the likelihood. Default: `0`. Not yet with
+OccBin constraints.
+
+- `lik_init = INTEGER`
+
+The initial variance of the state in the Kalman filter and smoother: `1`
+the unconditional variance (default; the model must be stationary), `2`
+ten times the identity matrix (MATLAB's `Harvey_scale_factor`), with a
+zero initial state. `3`, `4` and `5` are not supported yet, nor is `2`
+with OccBin constraints.
+
+- `prefilter = INTEGER`
+
+`0` (the default) only: `1` (demeaned data) is not supported yet.
+
+- `nodisplay`
+
+Graphs are saved as files but not displayed (Dynare.jl displays graphs
+only in VS Code's plot pane). As in MATLAB Dynare, this holds for the
+rest of the run.
 
 - `mode_file = FILENAME`
 

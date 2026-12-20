@@ -25,6 +25,7 @@ import LogDensityProblems: dimension, logdensity, logdensity_and_gradient, capab
 include("data.jl")
 include("priors.jl")
 include("newrat.jl")
+include("csminwel.jl")
 include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
@@ -59,6 +60,11 @@ Base.@kwdef struct EstimationOptions
     smoother::Bool = false
     filter_step_ahead::Vector{Int} = Int[]
     smoothed_state_uncertainty::Bool = false
+    presample::Int = 0                # observations filtered but left out of the likelihood
+    lik_init::Int = 1                 # 1: unconditional variance, 2: Harvey_scale_factor * I
+    prefilter::Int = 0                # 0 only (1, demeaned data, raises an error)
+    optim::String = ""                # optim = (...) as the preprocessor writes it (JSON optim_opt)
+    nodisplay::Bool = false           # no graphs shown (Dynare.jl shows none in estimation)
 end
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -84,6 +90,11 @@ const ESTIMATION_OPTIONS = Dict(
     "smoother" => :smoother,
     "filter_step_ahead" => :filter_step_ahead,
     "smoothed_state_uncertainty" => :smoothed_state_uncertainty,
+    "presample" => :presample,
+    "lik_init" => :lik_init,
+    "prefilter" => :prefilter,
+    "optim_opt" => :optim,
+    "nodisplay" => :nodisplay,
     # consider_all_endogenous: the smoother covers all endogenous variables in any case
     "endo_vars_for_moment_computations_in_estimation" => nothing,
 )
@@ -135,6 +146,13 @@ function translate_estimation_options(options)
             v = v != 0
         elseif k == "filter_step_ahead"
             v = collect(Int, v isa AbstractVector ? v : [v])
+        elseif k == "lik_init"
+            v in (1, 2) ||
+                error("estimation: lik_init = $v is not supported yet (only 1, the unconditional variance, and 2, Harvey_scale_factor * I)")
+        elseif k == "prefilter"
+            v == 0 || error("estimation: prefilter = $v (demeaned data) is not supported yet")
+        elseif k == "presample"
+            (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
         elseif k == "endo_vars_for_moment_computations_in_estimation"
             v == "all_endogenous_variables" ||
                 error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
@@ -156,10 +174,24 @@ function estimation!(context, field::Dict{String, Any})
     varobs = context.work.observed_variables
     observations  = get_transposed_data!(context, options.datafile, options.data, varobs, options.first_obs, options.last_obs, options.nobs)
     nobs = size(observations, 2)
+    options.presample < nobs ||
+        error("estimation: presample = $(options.presample) leaves no observation for the likelihood ($nobs observations)")
+    if !isempty(context.work.occbin.constraints) && (options.presample != 0 || options.lik_init != 1)
+        error("estimation: presample and lik_init = 2 are not supported yet with OccBin constraints")
+    end
+    # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
+    options.nodisplay && (GRAPH_DISPLAY[] = false)
+    # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows)
+    context.work.likelihood = LikelihoodOptions(presample = options.presample, lik_init = options.lik_init)
     estimated_parameters = context.work.estimated_parameters
     initial_parameter_values = get_initial_value_or_mean(context = context)
-    options.mode_compute in (0, 5) ||
-        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0 and 5, newrat)")
+    options.mode_compute in (0, 4, 5) ||
+        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel) and 5 (newrat))")
+    # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
+    # mode_compute = 0
+    newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim) : NewratOptions()
+    csminwel_options = options.mode_compute == 4 ?
+        csminwel_options_from_optim(options.optim, length(context.work.estimated_parameters)) : CsminwelOptions()
     mode_file_covariance = nothing
     if !isempty(options.mode_file)
         # as MATLAB's dynare_estimation_init.m: the mode file gives the mode (mode_compute = 0) or
@@ -191,10 +223,18 @@ function estimation!(context, field::Dict{String, Any})
         return nothing
     end
     mode = mode_covariance = nothing
-    if options.mode_compute == 5
-        (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations, varobs)
-        options.display && println("newrat: $(res.message) ($(res.iterations) iterations, " *
-                                   "$(res.fcount) evaluations; minus log posterior $(res.fval))")
+    if options.mode_compute in (4, 5)
+        if options.mode_compute == 5
+            (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations,
+                                                                         varobs; options = newrat_options)
+            options.display && println("newrat: $(res.message) ($(res.iterations) iterations, " *
+                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
+        else
+            (res, mode, tstdh, mode_covariance) = posterior_mode_csminwel!(context, initial_parameter_values, observations,
+                                                                           varobs; options = csminwel_options)
+            options.display && println("csminwel: $(res.message) ($(res.iterations) iterations, " *
+                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
+        end
         estimation_result_table(
             get_parameter_names(estimated_parameters),
             mode,
@@ -254,7 +294,10 @@ function estimation_smoother!(context, θ, observations, varobs, options::Estima
     end
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")
-    if count(results.linearrationalexpectations.stationary_variables) != context.models[1].endogenous_nbr
+    # with lik_init = 2 the smoother doesn't need the unconditional variance (nor stationarity;
+    # the variance isn't computed then, so stationary_variables isn't up to date)
+    if context.work.likelihood.lik_init == 1 &&
+       count(results.linearrationalexpectations.stationary_variables) != context.models[1].endogenous_nbr
         unsupported = "the smoother of models with unit roots (diffuse filter)"
         options.smoother && error("estimation: $unsupported is not supported yet")
         options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
@@ -841,7 +884,10 @@ function loglikelihood(
     )
     LRE = LinearRationalExpectations
     LRE_results = results.linearrationalexpectations
-    compute_variance!(LRE_results, model.Sigma_e, workspace(LRE.VarianceWs, context))
+    # the unconditional variance is the initial state variance only with lik_init = 1
+    work.likelihood.lik_init == 1 &&
+        compute_variance!(LRE_results, model.Sigma_e, workspace(LRE.VarianceWs, context))
+    likelihood_options = work.likelihood
     # build state space representation
     ssws.Y .= observations
     detrend_data!(
@@ -865,14 +911,25 @@ function loglikelihood(
     ssws.R .= vg2
     ssws.Q .= model.Sigma_e
     fill!(ssws.a0, T(0))
-    ssws.P .= view(
-        LRE_results.endogenous_variance,
-        ssws.state_ids,
-        ssws.state_ids,
-    )
+    if likelihood_options.lik_init == 1
+        ssws.P .= view(
+            LRE_results.endogenous_variance,
+            ssws.state_ids,
+            ssws.state_ids,
+        )
+    else
+        # lik_init = 2 (MATLAB's dsge_likelihood.m): Harvey_scale_factor * I for the states of the
+        # likelihood (observed and lagged variables); a_0 = 0, and with Harvey_scale_factor > 0
+        # this is the variance of the prediction for period 1 (no T P T' + R Q R' step)
+        fill!(ssws.P, T(0))
+        for i in 1:ns
+            ssws.P[i, i] = likelihood_options.harvey_scale_factor
+        end
+    end
     start = 1
     last = nobs
-    presample = 0
+    # the first presample periods are filtered but left out of the likelihood (kalman_filter.m)
+    presample = likelihood_options.presample
     # workspace for kalman_likelihood
     klws = ssws.kalman_ws
     Y = ssws.Y

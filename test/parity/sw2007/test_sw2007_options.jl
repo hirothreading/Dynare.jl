@@ -1,0 +1,110 @@
+# Parity test: estimation options of Smets and Wouters (2007) against MATLAB Dynare 7.2 (fixtures
+# and how they were made: README.md here): the original set-up (sw2007_original.mod: presample = 4,
+# lik_init = 2, prefilter = 0), its log likelihood at three points and its smoother at the mode
+# file. Tolerance: |Julia - MATLAB| <= 1e-9 max(1, |MATLAB|).
+using Dynare
+using CSV
+using LinearAlgebra
+using Dynare.Printf: @sprintf, @printf   # Printf is not a test dependency
+using Test
+
+const SW2007_OPTIONS_DIR = @__DIR__
+
+sw2007_options_fixture(file) = CSV.File(joinpath(SW2007_OPTIONS_DIR, file); comment = "#", stringtype = String,
+                                        types = Dict(:value => Float64, :name => String, :name2 => String), validate = false)
+sw2007_options_gap(julia, matlab) = abs(julia - matlab) / max(1.0, abs(matlab))
+
+function sw2007_options_error(f)
+    try
+        f()
+    catch e
+        return sprint(showerror, e)
+    end
+    return nothing
+end
+
+@testset "Smets and Wouters (2007): estimation options (MATLAB Dynare 7.2)" begin
+    D = Dynare
+    gap = sw2007_options_gap
+    mktempdir() do tmp
+        for f in ("sw2007_common.inc", "sw2007_original.mod", "usmodel_data.csv", "usmodel_mode.mat")
+            cp(joinpath(SW2007_OPTIONS_DIR, f), joinpath(tmp, f))
+        end
+        run(name) = cd(() -> dynare(joinpath(tmp, name * ".mod"), "stoponerror"), tmp)
+        original = read(joinpath(tmp, "sw2007_original.mod"), String)
+
+        # ------------------------------------------------------------------------------------------
+        @testset "sw2007_original.mod: presample = 4, lik_init = 2, prefilter = 0" begin
+            fl = sw2007_options_fixture("fixtures_likelihood.csv")
+            fp = sw2007_options_fixture("fixtures_points.csv")
+            fx = sw2007_options_fixture("fixtures_smoother_original.csv")
+            lik(point, quantity) = only(r.value for r in fl if r.setup == "original" && r.point == point && r.quantity == quantity)
+
+            # shock_decomposition is not ported (phase 3): the estimation command runs, then that
+            # statement stops the run with an error
+            msg = sw2007_options_error(() -> run("sw2007_original"))
+            @test msg !== nothing && occursin("Unrecognized statement shock_decomposition", msg)
+            write(joinpath(tmp, "sw2007_original_estimation.mod"), replace(original, "shock_decomposition y;" => ""))
+            context = run("sw2007_original_estimation")
+            results = context.results.model_results[1]
+            @test context.work.likelihood == D.LikelihoodOptions(presample = 4, lik_init = 2)
+            ep = context.work.estimated_parameters
+            names = D.matlab_parameter_name.(D.get_parameter_names(ep))
+            point(p) = [only(r.value for r in fp if r.point == p && r.name == n) for n in names]
+            @test collect(Float64, results.estimation.posterior_mode) == point("mode_file")
+            g = gap(results.estimation.marginal_density["LaplaceApproximation"], lik("mode_file", "laplace"))
+            @printf("  %-34s gap %.1e\n", "Laplace approximation", g)
+            @test g <= 1e-9
+
+            varobs = context.work.observed_variables
+            observations = D.get_transposed_data!(context, joinpath(tmp, "usmodel_data.csv"), D.EstimationOptions().data,
+                                                  varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 230)
+            ssws = D.SSWs(context, observations, varobs)
+            @testset "log likelihood at $p" for p in ("mode_file", "initial_values", "prior_mean")
+                θ = point(p)
+                logprior = D.logpriordensity(θ, ep)
+                loglik = D.loglikelihood(θ, context, observations, ssws)
+                gaps = (prior = gap(logprior, lik(p, "logprior")), loglik = gap(loglik, lik(p, "loglik_full")),
+                        logpost = gap(logprior + loglik, lik(p, "logpost_full")))
+                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e\n", p, gaps.prior, gaps.loglik, gaps.logpost)
+                @test gaps.prior <= 1e-9
+                @test gaps.loglik <= 1e-9
+                @test gaps.logpost <= 1e-9
+            end
+
+            @testset "smoother at the mode file" begin
+                s = results.estimation.smoother
+                idx = Dict(n => i for (i, n) in enumerate(s.endogenous_names))
+                xidx = Dict(n => i for (i, n) in enumerate(s.exogenous_names))
+                gaps = Dict{String, Float64}()
+                for r in fx
+                    f = r.field
+                    v = f == "SmoothedVariables" ? s.smoothed_variables[r.period, idx[r.name]] :
+                        f == "UpdatedVariables" ? s.updated_variables[r.period, idx[r.name]] :
+                        f == "SmoothedShocks" ? s.smoothed_shocks[r.period, xidx[r.name]] :
+                        error("unexpected field $f")
+                    gaps[f] = max(get(gaps, f, 0.0), gap(v, r.value))
+                end
+                @test Set(keys(gaps)) == Set(["SmoothedVariables", "UpdatedVariables", "SmoothedShocks"])
+                for (f, g) in sort(collect(gaps))
+                    @printf("  %-34s gap %.1e\n", f, g)
+                    @test g <= 1e-9
+                end
+            end
+        end
+
+        # ------------------------------------------------------------------------------------------
+        @testset "options that stay unsupported raise an error" begin
+            for (opt, expected) in ("lik_init=3" => "lik_init = 3 is not supported yet",
+                                    "lik_init=4" => "lik_init = 4 is not supported yet",
+                                    "lik_init=5" => "lik_init = 5 is not supported yet",
+                                    "prefilter=1" => "prefilter = 1 (demeaned data) is not supported yet")
+                name = "sw2007_" * replace(opt, "=" => "_")
+                key = startswith(opt, "lik_init") ? "lik_init=2" : "prefilter=0"
+                write(joinpath(tmp, name * ".mod"), replace(original, key => opt, "shock_decomposition y;" => ""))
+                msg = sw2007_options_error(() -> run(name))
+                @test msg !== nothing && occursin(expected, msg)
+            end
+        end
+    end
+end

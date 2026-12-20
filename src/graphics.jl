@@ -2,8 +2,12 @@
 using KernelDensity
 using Plots
 
+# false after an estimation command with the nodisplay option (as MATLAB's options_.nodisplay,
+# it then holds for the rest of the run): graphs are still saved, not displayed
+const GRAPH_DISPLAY = Ref(true)
+
 function graph_display(g)
-    if get(ENV, "TERM_PROGRAM", "") == "vscode"
+    if GRAPH_DISPLAY[] && get(ENV, "TERM_PROGRAM", "") == "vscode"
         display(g)
     end
 end
