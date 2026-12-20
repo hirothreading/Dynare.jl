@@ -173,7 +173,9 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
 3. (M) The estimation options most used: other `mode_compute` values (4, csminwel), `mh_recover`,
    `load_mh_file`, `mh_tune_jscale`, `smoother`, `filtered_vars`, `forecast`, `bayesian_irf`,
    `moments_varendo`.
-4. (S) Why newrat with the inversion filter takes a longer path than MATLAB's.
+4. (S, done 2026-12-20) Why newrat with the inversion filter takes a longer path than MATLAB's:
+   the objective has jumps and MATLAB's own runs behave the same way (Known discrepancies);
+   nothing to fix. Follow-up in step 3: `optim` for newrat (`MaxIter`, `TolFun`).
 5. (M) Speed: newrat's gradient and Hessian evaluated in parallel (independent likelihood
    evaluations); MATLAB benchmark again (`benchmark/RESULTS.md`).
 
@@ -319,17 +321,32 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
-- **newrat with the OccBin IVF takes a long path in Dynare.jl**: the IVF objective has no
-  per-period contributions, so newrat has no outer-product Hessian and starts from `1e-4 * I`
-  with BFGS updates. MATLAB's run on NKM from the prior mean stops by itself after 13 iterations
-  (1779 evaluations, log posterior 1690.93); the replay of that run in `test/parity/newrat`
-  matches its decisions, evaluation count and end point (the intermediate points drift by
-  roundoff, up to 3.7e-8). Dynare.jl's own run takes another path, as for the PKF (last-bit
-  differences of the objective, amplified): after 40 iterations (7505 evaluations, 232 s) its log
-  posterior is 1693.48, above MATLAB's end point, and still rising. A full `estimation` with the
-  IVF from a `.mod` file didn't finish its mode search within 15 minutes (twice, stopped; one run
-  with BLAS on several threads). The MCMC with the IVF runs (2 × 300 draws in 14 s on 2 threads,
-  from the PKF's newrat end point with `mcmc_jumping_covariance = prior_variance`).
+- **newrat with the OccBin IVF (NKM): where a run ends is a path accident, in MATLAB too**
+  (investigation of 2026-12-20 on the Mac Pro, x86_64, MATLAB R2025b and Julia 1.13; this answers
+  step 4 of the completion plan: nothing to fix in `newrat.jl` or `ivf.jl`).
+  - The IVF log likelihood has jumps of 0.05 to 0.16 wherever the expected length of a binding
+    spell changes in some period (the `log|det|` term of the Jacobian jumps; the filtered shocks
+    are continuous). MATLAB and Dynare.jl agree on both sides of such jumps to about 1e-12.
+  - newrat's finite-difference gradient straddles these jumps. A search then either stops ("no
+    further improvement") or crawls along the edge at about 200 evaluations per iteration for
+    gains of 1e-5 to 3e-4.
+  - MATLAB's recorded stop after 13 iterations (arm64, log posterior 1690.93) is 1.6e-10 away
+    from such a jump in `rhos`, with a smooth slope of -138 on the good side: not a mode. MATLAB
+    on x86_64 from the same start leaves that trace at evaluation 30, as Dynare.jl does, and was
+    still crawling at 1683.69 after 25 minutes (14 iterations, 2760 evaluations).
+  - Dynare.jl's runs spread as widely: from 1680.6 to 1692.9 over start points perturbed by
+    1e-12, `--check-bounds`, and solver tolerances; MATLAB evaluates their end points within 1e-12.
+  - The objective is also noisy at newrat's scale: the IVF's equation solver stops at residuals
+    up to `solve_tolf = 1e-5` (MATLAB's value), which moves the objective by more than 1e-5 at
+    15% of the points MATLAB evaluated. Tightening it would break parity with MATLAB.
+  - Objective parity on MATLAB's 1779-point trace: median gap 3e-12, the largest 3.2e-7 at an
+    objective of 8170; error codes equal; the replay test is exact.
+  - Guidance: with the IVF, use `mode_compute = 0` and a `mode_file`, as every estimation of
+    Dynare's own `NKM.mod` does, or start from the PKF's mode. To cap a search, MATLAB has
+    `optim = ('MaxIter', n, 'TolFun', f)` for newrat; Dynare.jl doesn't support `optim` yet
+    (phase 1 step 3). Free newrat runs with the IVF are not used as tests or benchmarks.
+  - Not established: no run was left to finish, and the earlier 1693.48 on the M4 was not
+    reproduced (best seen 1692.92, unfinished).
 - **newrat end points**: Dynare.jl's newrat follows MATLAB's logic exactly (replay test), but the
   two sides stop at different points on real objectives: newrat's finite differences amplify
   objective differences of about 1e-11 (fs2000: end points 9.8e-6 apart in the objective, within
