@@ -153,6 +153,9 @@ dated as Dynare (`etahat[:, t]` moves the state from t - 1 to t).
 """
 function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_uncertainty = false,
                                kalman_tol = 1e-10)
+    # The products run in place in work arrays (plain matrices and vectors, so that `mul!` takes
+    # the path `*` takes), with the operations of the allocating version in the same order: a
+    # product of three matrices as `*` computes it here, (A*B)*C, and A*(B*x) for a vector.
     pp, smpl = size(Y)
     mm = size(T, 1)
     rr = size(Q, 1)
@@ -173,54 +176,90 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
     aalphahat = zeros(mm, smpl)
     eetahat = zeros(rr, smpl)
     aalphahat0 = zeros(mm)
+    # work arrays
+    Pt = zeros(mm, mm)        # P[:, :, t] (or P[:, :, st])
+    Lt = zeros(mm, mm)        # L[:, :, t]
+    W = zeros(mm, mm)
+    W2 = zeros(mm, mm)
+    at = zeros(mm)
+    ri = zeros(mm)
+    rtmp = zeros(mm)
+    rtmp2 = zeros(mm)
+    xk = zeros(mm)
+    zz = Dict{Vector{Int}, Matrix{Float64}}()     # Z[di, :] for each pattern of observations
+    rows(di) = get!(() -> Z[di, :], zz, di)
     for t in 1:smpl
-        P[:, :, t] = tril(P[:, :, t]) + transpose(tril(P[:, :, t], -1))     # make sure P is symmetric
+        # make sure P is symmetric: tril(P) + transpose(tril(P, -1)), element by element
+        for j in 1:mm, i in 1:mm
+            P[i, j, t] = i >= j ? P[i, j, t] + 0.0 : 0.0 + P[j, i, t]
+        end
+        copyto!(Pt, view(P, :, :, t))
+        copyto!(at, view(a, :, t))
         di = data_index[t]
         if isempty(di)
-            atilde[:, t] = a[:, t]
+            atilde[:, t] = at
             L[:, :, t] = T
-            P[:, :, t+1] = T * P[:, :, t] * T' + QQ
+            mul!(W, T, Pt)
+            mul!(W2, W, T')
+            view(P, :, :, t+1) .= W2 .+ QQ
         else
-            ZZ = Z[di, :]
-            v[di, t] = Y[di, t] - ZZ * a[:, t]
-            F = ZZ * P[:, :, t] * ZZ' + H[di, di]
+            ZZ = rows(di)
+            v[di, t] = Y[di, t] - ZZ * at
+            F = ZZ * Pt * ZZ' + H[di, di]
             sig = sqrt.(diag(F))
             S = sig * sig'
             (any(diag(F) .< kalman_tol) || 1 / cond(F ./ S, 1) < kalman_tol) &&   # MATLAB: rcond
                 error("estimation: smoother_redux: the forecast error variance is singular in period $t " *
                       "(MATLAB switches to the univariate smoother there, which is not ported for smoother_redux)")
             iF[t] = inv(F ./ S) ./ S
-            PZI = P[:, :, t] * ZZ' * iF[t]
-            atilde[:, t] = a[:, t] + PZI * v[di, t]
+            PZI = Pt * ZZ' * iF[t]
+            atilde[:, t] = at + PZI * v[di, t]
             K = T * PZI
-            L[:, :, t] = T - K * ZZ
-            P[:, :, t+1] = T * P[:, :, t] * L[:, :, t]' + QQ
+            mul!(W, K, ZZ)
+            Lt .= T .- W
+            L[:, :, t] = Lt
+            mul!(W, T, Pt)
+            mul!(W2, W, Lt')
+            view(P, :, :, t+1) .= W2 .+ QQ
         end
         # the smoother recursions from t back to t - 1 (aalphahat, eetahat)
-        ri = zeros(mm)
+        fill!(ri, 0.0)
         for st in t:-1:max(1, t - 1)
             dst = data_index[st]
             if isempty(dst)
                 # MATLAB uses L(:,:,t) here, also for st = t - 1
-                ri = L[:, :, t]' * ri
+                copyto!(Lt, view(L, :, :, t))
+                mul!(rtmp, Lt', ri)
+                copyto!(ri, rtmp)
             else
-                ZZ = Z[dst, :]
-                ri = ZZ' * iF[st] * v[dst, st] + L[:, :, st]' * ri
+                ZZ = rows(dst)
+                u = ZZ' * (iF[st] * v[dst, st])
+                copyto!(Lt, view(L, :, :, st))
+                mul!(rtmp, Lt', ri)
+                ri .= u .+ rtmp
             end
             if st == t - 1
-                aalphahat[:, st] = a[:, st] + P[:, :, st] * ri
+                copyto!(Pt, view(P, :, :, st))
+                mul!(rtmp, Pt, ri)
+                view(aalphahat, :, st) .= view(a, :, st) .+ rtmp
             else
-                eetahat[:, st] = QRt * ri
+                mul!(view(eetahat, :, st), QRt, ri)
             end
         end
         if t == 1
-            ri = T' * ri
-            aalphahat0 = P[:, :, 1] * ri
+            mul!(rtmp, T', ri)
+            copyto!(ri, rtmp)
+            copyto!(Pt, view(P, :, :, 1))
+            aalphahat0 = Pt * ri
         end
-        a[:, t+1] = T * atilde[:, t]
-        aK[1, :, t+1] = a[:, t+1]
+        copyto!(rtmp, view(atilde, :, t))
+        mul!(rtmp2, T, rtmp)
+        a[:, t+1] = rtmp2
+        aK[1, :, t+1] = rtmp2
         for jnk in 2:nk
-            aK[jnk, :, t+jnk] = T * aK[jnk-1, :, t+jnk-1]
+            copyto!(xk, view(aK, jnk - 1, :, t + jnk - 1))
+            mul!(rtmp, T, xk)
+            aK[jnk, :, t+jnk] = rtmp
         end
     end
     # backward pass
@@ -228,22 +267,49 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
     N = zeros(mm, mm, smpl + 1)
     V = state_uncertainty ? zeros(mm + rr, mm + rr, smpl) : zeros(0, 0, 0)
     RQ = R * Q
+    if state_uncertainty
+        ptmp = [zeros(mm, mm) RQ; RQ' Q]
+        ntmp = zeros(mm + rr, mm + rr)
+        Nt = zeros(mm, mm)
+        Wv = zeros(mm + rr, mm + rr)
+        Wv2 = zeros(mm + rr, mm + rr)
+    end
+    rnext = zeros(mm)
     for t in smpl:-1:1
         di = data_index[t]
+        copyto!(Lt, view(L, :, :, t))
+        copyto!(rnext, view(r, :, t + 1))
         if isempty(di)
-            r[:, t] = L[:, :, t]' * r[:, t+1]
-            state_uncertainty && (N[:, :, t] = L[:, :, t]' * N[:, :, t+1] * L[:, :, t])
+            mul!(view(r, :, t), Lt', rnext)
+            if state_uncertainty
+                copyto!(Nt, view(N, :, :, t + 1))
+                mul!(W, Lt', Nt)
+                mul!(view(N, :, :, t), W, Lt)
+            end
         else
-            ZZ = Z[di, :]
-            r[:, t] = ZZ' * iF[t] * v[di, t] + L[:, :, t]' * r[:, t+1]
-            state_uncertainty && (N[:, :, t] = ZZ' * iF[t] * ZZ + L[:, :, t]' * N[:, :, t+1] * L[:, :, t])
+            ZZ = rows(di)
+            u = ZZ' * (iF[t] * v[di, t])
+            mul!(rtmp, Lt', rnext)
+            view(r, :, t) .= u .+ rtmp
+            if state_uncertainty
+                ZiFZ = ZZ' * iF[t] * ZZ
+                copyto!(Nt, view(N, :, :, t + 1))
+                mul!(W, Lt', Nt)
+                mul!(W2, W, Lt)
+                view(N, :, :, t) .= ZiFZ .+ W2
+            end
         end
-        alphahat[:, t] = a[:, t] + P[:, :, t] * r[:, t]
-        etahat[:, t] = QRt * r[:, t]
+        copyto!(Pt, view(P, :, :, t))
+        copyto!(rtmp2, view(r, :, t))
+        mul!(rtmp, Pt, rtmp2)
+        view(alphahat, :, t) .= view(a, :, t) .+ rtmp
+        mul!(view(etahat, :, t), QRt, rtmp2)
         if state_uncertainty
-            ptmp = [P[:, :, t] RQ; RQ' Q]
-            ntmp = [N[:, :, t] zeros(mm, rr); zeros(rr, mm + rr)]
-            V[:, :, t] = ptmp - ptmp * ntmp * ptmp
+            ptmp[1:mm, 1:mm] = Pt
+            ntmp[1:mm, 1:mm] = view(N, :, :, t)
+            mul!(Wv, ptmp, ntmp)
+            mul!(Wv2, Wv, ptmp)
+            view(V, :, :, t) .= ptmp .- Wv2
         end
     end
     # period 0

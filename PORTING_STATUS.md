@@ -180,8 +180,21 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
 4. (S, done 2026-12-20) Why newrat with the inversion filter takes a longer path than MATLAB's:
    the objective has jumps and MATLAB's own runs behave the same way (Known discrepancies);
    nothing to fix. Follow-up in step 3: `optim` for newrat (`MaxIter`, `TolFun`).
-5. (M) Speed: newrat's gradient and Hessian evaluated in parallel (independent likelihood
-   evaluations); MATLAB benchmark again (`benchmark/RESULTS.md`).
+5. (M, code done 2026-12-20; benchmark on the Mac Pro and the MATLAB side still to run) Speed:
+   newrat's `mr_hessian` (one task per parameter), the ± pairs of `mr_gstep`, csminwel's
+   `numgrad2` and the points of hessian.m are evaluated in parallel by `FDWorkers` (each task on
+   its own `deepcopy(context)`, BLAS on 1 thread), with results bit-identical to the serial code
+   for any task count (`test/parity/newrat/test_newrat_parallel.jl`, compared with `isequal`).
+   Default: `min(Threads.nthreads(), 4)` tasks (`MODE_SEARCH_MAX_TASKS`, set from the M4 timings;
+   to be reviewed after the Mac Pro benchmark); `ntasks = 1` runs the serial code. newrat's line
+   searches (`csminit1`) stay serial, which caps its gain at about 1.4x on the M4. The OccBin
+   solver reuses its path arrays (allocations per likelihood: PKF 59.5 to 24.3 MiB, IVF 104 to
+   16.8 MiB; values bit-identical) and `smoother_redux`'s filter works in preallocated arrays.
+   Provisional M4 timings in `benchmark/RESULTS.md`; scripts in `benchmark/estimation_speed/`
+   (`time_matlab_newrat.m` and `run_matlab.sh` have not been run yet). Not done: speculative
+   evaluation in `csminit1`; the small allocations of `occbin_kalman_update0!`; on SW2007 more
+   than 4 tasks is slower than serial (the Kalman filter's small BLAS calls in
+   KalmanFilterTools/OpenBLAS contend; suspected cause, not verified).
 
 **Phase 2: Track A, `stoch_simul` at order 2 and 3**
 1. (L, done 2026-12-20 except the solver) IRFs at higher order (simulated, `pruning`), theoretical

@@ -43,10 +43,30 @@ struct OccbinDM
     # i..T_max) => the solution of period i (see occbin_mkdatap)
     ss_cache::Dict{Vector{Bool}, OccbinSS}
     history::Vector{Matrix{Float64}}   # occbin_mkdatap's work array, reused between calls
+    # the path that occbin_mkdatap returns (periods × variables) and the same in levels (the input
+    # of the constraints' difference function): work arrays reused between calls, as `history`.
+    # The solvers never let either escape (they copy what they keep).
+    path::Vector{Matrix{Float64}}
+    levels::Vector{Matrix{Float64}}
 end
 OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb) =
     OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb, Dict{Vector{Bool}, OccbinSS}(),
-             [Matrix{Float64}(undef, n_vars, 0)])
+             [Matrix{Float64}(undef, n_vars, 0)], [Matrix{Float64}(undef, 0, n_vars)],
+             [Matrix{Float64}(undef, 0, n_vars)])
+
+# the work array in `holder`, of size m × n (reallocated when the size changes)
+function occbin_work_array!(holder::Vector{Matrix{Float64}}, m::Int, n::Int)
+    size(holder[1]) == (m, n) || (holder[1] = Matrix{Float64}(undef, m, n))
+    return holder[1]
+end
+
+# the path `z` (deviations, periods × variables) in levels, `z .+ transpose(ys)`, in DM's work
+# array: the input of the difference function of the constraints
+function occbin_levels!(DM::OccbinDM, z::Matrix{Float64}, ys::Vector{Float64})
+    Y = occbin_work_array!(DM.levels, size(z, 1), size(z, 2))
+    Y .= z .+ transpose(ys)
+    return Y
+end
 
 """
     occbin_get_deriv(context, ws, params, ys)
@@ -136,7 +156,8 @@ Ported from matlab/+occbin/mkdatap_anticipated_dyn.m (one constraint: `binding_i
 one column) and mkdatap_anticipated_2constraints_dyn.m (two constraints): the path for
 `n_periods + 1` periods under the anticipated regime sequence, starting from `init`, with the
 shocks `shocks` (for the variables `exo_pos`) in the first period. Returns the path (periods ×
-variables), the first period's T, R and C, and the per-period solutions for periods 1:T_max.
+variables; a work array of `DM`, overwritten by the next call with the same `DM`), the first
+period's T, R and C, and the per-period solutions for periods 1:T_max.
 """
 function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indicator::AbstractMatrix{Bool},
                         exo_pos::Vector{Int}, shocks::AbstractVector{Float64}, init::AbstractVector{Float64})
@@ -209,7 +230,11 @@ function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indica
             mul!(h, DM.decrulea, view(history, :, irfpos))
         end
     end
-    return permutedims(view(history, :, 2:n_periods+2)), T, R, CONST, ss
+    # the path, periods × variables, in DM's work array (MATLAB: zdatalinear_); valid until the
+    # next call with the same DM
+    path = occbin_work_array!(DM.path, n_periods + 1, n_vars)
+    permutedims!(path, view(history, :, 2:n_periods+2), (2, 1))
+    return path, T, R, CONST, ss
 end
 
 # The regime at T_max, as MATLAB chooses it: with one constraint it binds; with two constraints
@@ -353,7 +378,7 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Fl
                 SS_T[:, :, shock_period] = T
                 SS_R[:, :, shock_period] = R
                 SS_C[:, shock_period] = C
-                binding_m, relax_m, err_b, err_r = difference(zdatalinear .+ transpose(ys), params, ys)
+                binding_m, relax_m, err_b, err_r = difference(occbin_levels!(DM, zdatalinear, ys), params, ys)
                 binding = binding_m[:, 1]
                 relax = relax_m[:, 1]
                 if !isinf(max_check) && max_check < length(binding_indicator)
@@ -395,7 +420,11 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference, params::Vector{Fl
                 end
                 binding_indicator = Vector{Bool}(binding_indicator)
                 if iter > 1 && regime_change_this_iteration && !nperiods_endogenously_increased
-                    is_periodic_loop_all = [binding_indicator_history[k] == binding_indicator for k in 1:iter-1]
+                    # (a `let`, so that the comprehension doesn't capture binding_indicator, which this
+                    # function reassigns: captured, it is boxed and every use of it is type-unstable)
+                    is_periodic_loop_all = let bi = binding_indicator
+                        [binding_indicator_history[k] == bi for k in 1:iter-1]
+                    end
                     is_periodic_loop = any(is_periodic_loop_all)
                     is_periodic_all = falses(iter - 1)
                     kiter = iter - 1
@@ -556,7 +585,7 @@ function occbin_solve_two_constraints(DM::OccbinDM, difference, params::Vector{F
                 SS_T[:, :, shock_period] = T
                 SS_R[:, :, shock_period] = R
                 SS_C[:, shock_period] = C
-                binding, relax, err_b, err_r = difference(zdatalinear .+ transpose(ys), params, ys)
+                binding, relax, err_b, err_r = difference(occbin_levels!(DM, zdatalinear, ys), params, ys)
                 nbi = size(binding_indicator, 1)
                 if !isinf(max_check) && max_check < nbi
                     end_periods = Int(max_check)
@@ -612,7 +641,11 @@ function occbin_solve_two_constraints(DM::OccbinDM, difference, params::Vector{F
                 end
                 binding_indicator = Matrix{Bool}(reshape(bi_vec, nperiods_0 + 1, 2))
                 if iter > 1 && regime_change_this_iteration && !nperiods_endogenously_increased
-                    is_periodic_loop_all = [binding_indicator_history[k] == binding_indicator for k in 1:iter-1]
+                    # (a `let`, so that the comprehension doesn't capture binding_indicator, which this
+                    # function reassigns: captured, it is boxed and every use of it is type-unstable)
+                    is_periodic_loop_all = let bi = binding_indicator
+                        [binding_indicator_history[k] == bi for k in 1:iter-1]
+                    end
                     is_periodic_loop = any(is_periodic_loop_all)
                     is_periodic_all = falses(iter - 1)
                     kiter = iter - 1

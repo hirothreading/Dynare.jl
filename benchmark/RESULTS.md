@@ -150,3 +150,42 @@ runs: MATLAB 2.35; Julia 2.08 (1 thread) and 2.19 (2 threads); macOS's `biomesyn
 about one core during part of the runs; nothing else heavy ran. Files:
 `benchmark/occbin_nkm_mcmc/matlab_timings.csv`, `julia_timings_1threads.csv`,
 `julia_timings_2threads.csv`.
+
+## Posterior mode search with parallel finite differences (provisional, 2026-12-20)
+
+**Provisional: Apple M4 Mac mini, shared with other jobs while timing (load 1.9 to 4.4). To be
+rerun on the Mac Pro with the MATLAB side (`benchmark/estimation_speed/time_matlab_newrat.m`,
+`run_matlab.sh`, not run yet). No MATLAB comparison exists for these rows, so no speed-up against
+MATLAB is claimed.**
+
+Script `benchmark/estimation_speed/time_newrat.jl`: newrat for a fixed number of iterations (NKM
+with the PKF 5, with the IVF 3, SW2007 3) from the prior mean (NKM) or the initial values
+(SW2007), then hessian.m at the end point. Julia 1.12.5, one process with 8 Julia threads, BLAS 1
+thread, 5 timed runs after a warm-up, medians in seconds. Columns: number of tasks. The paths and
+results are bit-identical for every task count (the script checks it). The M4 has 4 performance
+cores: the columns 6 and 8 mix in efficiency cores.
+
+| Model (iterations, evaluations) | Part | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|---|
+| NKM PKF (5, 435) | newrat | 5.61 | 4.24 | 4.04 | 4.06 | 4.03 | 4.06 |
+| NKM PKF | Hessian (91 evaluations) | 1.22 | 0.70 | 0.52 | 0.45 | 0.45 | 0.47 |
+| NKM IVF (3, 295) | newrat | 7.37 | 5.50 | 5.05 | 5.06 | 4.87 | 4.84 |
+| NKM IVF | Hessian | 2.51 | 1.33 | 0.95 | 0.80 | 0.66 | 0.57 |
+| SW2007 (3, 884) | newrat | 1.12 | 0.81 | 0.79 | 0.80 | 1.04 | 1.24 |
+| SW2007 | Hessian (1333 evaluations) | 1.80 | 1.09 | 1.00 | 1.04 | 1.91 | 2.66 |
+
+At 4 tasks against 1: newrat 1.38x (NKM PKF), 1.46x (NKM IVF), 1.40x (SW2007); the Hessian 2.7x,
+3.1x, 1.7x. newrat's line searches are serial, which caps its gain. Beyond 4 tasks SW2007 gets
+slower than serial: its likelihood is 82% Kalman filter, whose throughput per call (ms, 400
+likelihoods, 1/2/4/8 tasks) is 1.06 / 0.62 / 0.59 / 1.51; not garbage collection (same with GC
+off); suspected, not verified: contention in OpenBLAS for many small calls. The default is
+therefore `min(Threads.nthreads(), 4)` tasks.
+
+Likelihood evaluations after the OccBin solver's work-array change (1 thread, mode-file point,
+values bit-identical before and after): PKF 14.5 ms and 24.3 MiB per call (was 17.6 ms, 59.5
+MiB); IVF 27.7 ms and 16.8 MiB (was 30.6 ms, 104 MiB). `smoother_redux` on SW2007: 4.3 ms and
+10.5 MiB (was 6.0 to 6.5 ms, 39.2 MiB; full smoother 7.5 ms, 8.7 MiB); on NKM with OccBin 25.2 ms
+(full smoother 24.7 ms): the OccBin passes dominate there.
+
+All figures in this section were measured by the agent that wrote the code (logs outside the
+repository); the lead reran the tests, not the timings.

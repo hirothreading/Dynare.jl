@@ -163,12 +163,14 @@ function csminwel_initial_inverse_hessian(v, n)
 end
 
 """
-    numgrad2(f, f0, x, penalty, epsilon)
+    numgrad2(f, f0, x, penalty, epsilon; workers = nothing)
 
 Ported from matlab/optimization/numgrad2.m (Dynare 7.2): forward differences of the penalized
-objective with step `epsilon`. Returns `(g, badg)`.
+objective with step `epsilon`. Returns `(g, badg)`. With `workers` (an [`FDWorkers`](@ref)), the
+`n` evaluations are made in parallel, then combined as in the serial code (same result).
 """
-function numgrad2(f, f0, x, penalty, epsilon)
+function numgrad2(f, f0, x, penalty, epsilon; workers = nothing)
+    fd_parallel(workers, length(x)) && return numgrad2_parallel(f0, x, penalty, epsilon, workers)
     x = copy(x)
     n = length(x)
     g = zeros(n)
@@ -185,6 +187,29 @@ function numgrad2(f, f0, x, penalty, epsilon)
             badg = true
         end
         x[i] = xiold
+    end
+    return g, badg
+end
+
+function numgrad2_parallel(f0, x, penalty, epsilon, workers)
+    n = length(x)
+    fh = zeros(n)
+    logs = fd_run!(n, workers) do i, g
+        xi = copy(x)
+        xi[i] = x[i] + epsilon
+        fh[i], _, _ = newrat_penalty_objective(g, xi, penalty)
+    end
+    fd_record!(workers, logs)
+    g = zeros(n)
+    badg = false
+    for i in 1:n
+        g0 = (fh[i] - f0) / epsilon
+        if abs(g0) < 1e15
+            g[i] = g0
+        else
+            g[i] = 0.0
+            badg = true
+        end
     end
     return g, badg
 end
@@ -268,7 +293,7 @@ random numbers (MATLAB's `rand`), drawn from `rng`: by default MATLAB's own stre
 ([`MatlabTwister`](@ref)); an `AbstractRNG` or a function `n -> draws` can be given instead.
 """
 function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = CsminwelOptions();
-                   rng = MatlabTwister(0))
+                   rng = MatlabTwister(0), workers = nothing)
     options.method == 2 || error("csminwel1: only the numerical gradient method 2 (numgrad2) is ported")
     nx = length(x0)
     H0 = options.H0 === nothing ? 1e-4 * Matrix{Float64}(I, nx, nx) : options.H0
@@ -284,7 +309,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
         verbose && println("Bad initial parameter.")
         return CsminwelResult(f0, collect(x0), Float64[], H0, 0, fcount, -1, "Bad initial parameter.")
     end
-    numgrad(fx, x) = numgrad2(f, fx, x, penalty, epsilon)
+    numgrad(fx, x) = numgrad2(f, fx, x, penalty, epsilon; workers = workers)
     g, badg = numgrad(f0, x0)
     fcount += nx
     x = collect(x0)
