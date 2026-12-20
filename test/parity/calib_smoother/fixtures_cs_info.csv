@@ -1,0 +1,318 @@
+# Information on the calib_smoother fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+run,kind,name,value
+fs_cs,option,seconds,0.89
+fs_cs,option,nobs,203
+fs_cs,option,first_obs,1
+fs_cs,option,prefilter,0
+fs_cs,option,kalman_algo,0
+fs_cs,option,smoother_redux,0
+fs_cs,option,filtered_vars,0
+fs_cs,option,filter_step_ahead,
+fs_cs,option,parameter_set,calibration
+fs_cs,option,occbin_smoother_status,0
+fs_cs,size,SmoothedVariables,203 periods
+fs_cs,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs,absent,FilteredVariables,
+fs_cs,absent,SmoothedMeasurementErrors,
+fs_cs,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_filt,option,seconds,0.38
+fs_cs_filt,option,nobs,203
+fs_cs_filt,option,first_obs,1
+fs_cs_filt,option,prefilter,0
+fs_cs_filt,option,kalman_algo,0
+fs_cs_filt,option,smoother_redux,0
+fs_cs_filt,option,filtered_vars,1
+fs_cs_filt,option,filter_step_ahead,1 2 3
+fs_cs_filt,option,parameter_set,calibration
+fs_cs_filt,option,occbin_smoother_status,0
+fs_cs_filt,size,SmoothedVariables,203 periods
+fs_cs_filt,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_filt,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_filt,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_filt,absent,SmoothedMeasurementErrors,
+fs_cs_filt,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_filt,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_filt,size,FilteredVariablesKStepAhead,3x15x206x
+fs_cs_prefilter,error,dynare,The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+fs_cs_window,option,seconds,0.36
+fs_cs_window,option,nobs,100
+fs_cs_window,option,first_obs,21
+fs_cs_window,option,prefilter,0
+fs_cs_window,option,kalman_algo,0
+fs_cs_window,option,smoother_redux,0
+fs_cs_window,option,filtered_vars,0
+fs_cs_window,option,filter_step_ahead,
+fs_cs_window,option,parameter_set,calibration
+fs_cs_window,option,occbin_smoother_status,0
+fs_cs_window,size,SmoothedVariables,100 periods
+fs_cs_window,size,SmoothedVariables,15 fields; first has 100 values
+fs_cs_window,size,UpdatedVariables,15 fields; first has 100 values
+fs_cs_window,absent,FilteredVariables,
+fs_cs_window,absent,SmoothedMeasurementErrors,
+fs_cs_window,size,SmoothedShocks,2 fields; first has 100 values
+fs_cs_window,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_nobs_range,error,dynare,In an expression like A:B; A and B must be one element dates objects.
+fs_cs_redux,option,seconds,0.42
+fs_cs_redux,option,nobs,203
+fs_cs_redux,option,first_obs,1
+fs_cs_redux,option,prefilter,0
+fs_cs_redux,option,kalman_algo,0
+fs_cs_redux,option,smoother_redux,1
+fs_cs_redux,option,filtered_vars,1
+fs_cs_redux,option,filter_step_ahead,1 2 3
+fs_cs_redux,option,parameter_set,calibration
+fs_cs_redux,option,occbin_smoother_status,0
+fs_cs_redux,size,SmoothedVariables,203 periods
+fs_cs_redux,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_redux,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_redux,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_redux,absent,SmoothedMeasurementErrors,
+fs_cs_redux,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_redux,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_redux,size,FilteredVariablesKStepAhead,3x15x206x
+fs_cs_ka3,option,seconds,0.41
+fs_cs_ka3,option,nobs,203
+fs_cs_ka3,option,first_obs,1
+fs_cs_ka3,option,prefilter,0
+fs_cs_ka3,option,kalman_algo,3
+fs_cs_ka3,option,smoother_redux,0
+fs_cs_ka3,option,filtered_vars,1
+fs_cs_ka3,option,filter_step_ahead,1 2 3
+fs_cs_ka3,option,parameter_set,calibration
+fs_cs_ka3,option,occbin_smoother_status,0
+fs_cs_ka3,size,SmoothedVariables,203 periods
+fs_cs_ka3,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_ka3,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_ka3,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_ka3,absent,SmoothedMeasurementErrors,
+fs_cs_ka3,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_ka3,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_ka3,size,FilteredVariablesKStepAhead,3x15x206x
+fs_cs_ka4,option,seconds,0.44
+fs_cs_ka4,option,nobs,203
+fs_cs_ka4,option,first_obs,1
+fs_cs_ka4,option,prefilter,0
+fs_cs_ka4,option,kalman_algo,4
+fs_cs_ka4,option,smoother_redux,0
+fs_cs_ka4,option,filtered_vars,1
+fs_cs_ka4,option,filter_step_ahead,1 2 3
+fs_cs_ka4,option,parameter_set,calibration
+fs_cs_ka4,option,occbin_smoother_status,0
+fs_cs_ka4,size,SmoothedVariables,203 periods
+fs_cs_ka4,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_ka4,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_ka4,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_ka4,absent,SmoothedMeasurementErrors,
+fs_cs_ka4,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_ka4,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_ka4,size,FilteredVariablesKStepAhead,3x15x206x
+fs_cs_ka2,option,seconds,0.41
+fs_cs_ka2,option,nobs,203
+fs_cs_ka2,option,first_obs,1
+fs_cs_ka2,option,prefilter,0
+fs_cs_ka2,option,kalman_algo,2
+fs_cs_ka2,option,smoother_redux,0
+fs_cs_ka2,option,filtered_vars,1
+fs_cs_ka2,option,filter_step_ahead,1 2 3
+fs_cs_ka2,option,parameter_set,calibration
+fs_cs_ka2,option,occbin_smoother_status,0
+fs_cs_ka2,size,SmoothedVariables,203 periods
+fs_cs_ka2,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_ka2,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_ka2,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_ka2,absent,SmoothedMeasurementErrors,
+fs_cs_ka2,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_ka2,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_ka2,size,FilteredVariablesKStepAhead,3x15x206x
+fs_cs_prior_mean,option,seconds,0.43
+fs_cs_prior_mean,option,nobs,203
+fs_cs_prior_mean,option,first_obs,1
+fs_cs_prior_mean,option,prefilter,0
+fs_cs_prior_mean,option,kalman_algo,0
+fs_cs_prior_mean,option,smoother_redux,0
+fs_cs_prior_mean,option,filtered_vars,0
+fs_cs_prior_mean,option,filter_step_ahead,
+fs_cs_prior_mean,option,parameter_set,prior_mean
+fs_cs_prior_mean,option,occbin_smoother_status,0
+fs_cs_prior_mean,size,SmoothedVariables,203 periods
+fs_cs_prior_mean,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_prior_mean,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_prior_mean,absent,FilteredVariables,
+fs_cs_prior_mean,absent,SmoothedMeasurementErrors,
+fs_cs_prior_mean,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_prior_mean,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_prior_mode,option,seconds,0.40
+fs_cs_prior_mode,option,nobs,203
+fs_cs_prior_mode,option,first_obs,1
+fs_cs_prior_mode,option,prefilter,0
+fs_cs_prior_mode,option,kalman_algo,0
+fs_cs_prior_mode,option,smoother_redux,0
+fs_cs_prior_mode,option,filtered_vars,0
+fs_cs_prior_mode,option,filter_step_ahead,
+fs_cs_prior_mode,option,parameter_set,prior_mode
+fs_cs_prior_mode,option,occbin_smoother_status,0
+fs_cs_prior_mode,size,SmoothedVariables,203 periods
+fs_cs_prior_mode,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_prior_mode,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_prior_mode,absent,FilteredVariables,
+fs_cs_prior_mode,absent,SmoothedMeasurementErrors,
+fs_cs_prior_mode,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_prior_mode,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_cs_covdec,option,seconds,0.47
+fs_cs_covdec,option,nobs,203
+fs_cs_covdec,option,first_obs,1
+fs_cs_covdec,option,prefilter,0
+fs_cs_covdec,option,kalman_algo,0
+fs_cs_covdec,option,smoother_redux,0
+fs_cs_covdec,option,filtered_vars,1
+fs_cs_covdec,option,filter_step_ahead,1 2
+fs_cs_covdec,option,parameter_set,calibration
+fs_cs_covdec,option,occbin_smoother_status,0
+fs_cs_covdec,size,SmoothedVariables,203 periods
+fs_cs_covdec,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_covdec,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_covdec,size,FilteredVariables,15 fields; first has 203 values
+fs_cs_covdec,absent,SmoothedMeasurementErrors,
+fs_cs_covdec,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_covdec,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+fs_cs_covdec,size,Smoother.Variance,15x15x204x
+fs_cs_covdec,size,FilteredVariablesKStepAhead,2x15x205x
+fs_cs_covdec,size,FilteredVariablesKStepAheadVariances,2x15x15x205x
+fs_cs_covdec,size,FilteredVariablesShockDecomposition,2x15x2x205x
+fs_cs_initstate,option,seconds,0.40
+fs_cs_initstate,option,nobs,203
+fs_cs_initstate,option,first_obs,1
+fs_cs_initstate,option,prefilter,0
+fs_cs_initstate,option,kalman_algo,0
+fs_cs_initstate,option,smoother_redux,0
+fs_cs_initstate,option,filtered_vars,0
+fs_cs_initstate,option,filter_step_ahead,
+fs_cs_initstate,option,parameter_set,calibration
+fs_cs_initstate,option,occbin_smoother_status,0
+fs_cs_initstate,size,SmoothedVariables,203 periods
+fs_cs_initstate,size,SmoothedVariables,15 fields; first has 203 values
+fs_cs_initstate,size,UpdatedVariables,15 fields; first has 203 values
+fs_cs_initstate,absent,FilteredVariables,
+fs_cs_initstate,absent,SmoothedMeasurementErrors,
+fs_cs_initstate,size,SmoothedShocks,2 fields; first has 203 values
+fs_cs_initstate,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+sw_cs,option,seconds,0.48
+sw_cs,option,nobs,100
+sw_cs,option,first_obs,1
+sw_cs,option,prefilter,0
+sw_cs,option,kalman_algo,0
+sw_cs,option,smoother_redux,0
+sw_cs,option,filtered_vars,1
+sw_cs,option,filter_step_ahead,1 2
+sw_cs,option,parameter_set,calibration
+sw_cs,option,occbin_smoother_status,0
+sw_cs,size,SmoothedVariables,100 periods
+sw_cs,size,SmoothedVariables,40 fields; first has 100 values
+sw_cs,size,UpdatedVariables,40 fields; first has 100 values
+sw_cs,size,FilteredVariables,40 fields; first has 100 values
+sw_cs,absent,SmoothedMeasurementErrors,
+sw_cs,size,SmoothedShocks,7 fields; first has 100 values
+sw_cs,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+sw_cs,size,FilteredVariablesKStepAhead,2x40x102x
+sw_cs_redux,option,seconds,0.45
+sw_cs_redux,option,nobs,100
+sw_cs_redux,option,first_obs,1
+sw_cs_redux,option,prefilter,0
+sw_cs_redux,option,kalman_algo,0
+sw_cs_redux,option,smoother_redux,1
+sw_cs_redux,option,filtered_vars,0
+sw_cs_redux,option,filter_step_ahead,
+sw_cs_redux,option,parameter_set,calibration
+sw_cs_redux,option,occbin_smoother_status,0
+sw_cs_redux,size,SmoothedVariables,100 periods
+sw_cs_redux,size,SmoothedVariables,40 fields; first has 100 values
+sw_cs_redux,size,UpdatedVariables,40 fields; first has 100 values
+sw_cs_redux,absent,FilteredVariables,
+sw_cs_redux,absent,SmoothedMeasurementErrors,
+sw_cs_redux,size,SmoothedShocks,7 fields; first has 100 values
+sw_cs_redux,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+nkm_cs_pkf,option,seconds,6.07
+nkm_cs_pkf,option,nobs,120
+nkm_cs_pkf,option,first_obs,1
+nkm_cs_pkf,option,prefilter,0
+nkm_cs_pkf,option,kalman_algo,0
+nkm_cs_pkf,option,smoother_redux,0
+nkm_cs_pkf,option,filtered_vars,0
+nkm_cs_pkf,option,filter_step_ahead,
+nkm_cs_pkf,option,parameter_set,calibration
+nkm_cs_pkf,option,occbin_smoother_status,1
+nkm_cs_pkf,size,SmoothedVariables,120 periods
+nkm_cs_pkf,size,SmoothedVariables,24 fields; first has 120 values
+nkm_cs_pkf,size,UpdatedVariables,24 fields; first has 120 values
+nkm_cs_pkf,absent,FilteredVariables,
+nkm_cs_pkf,absent,SmoothedMeasurementErrors,
+nkm_cs_pkf,size,SmoothedShocks,3 fields; first has 120 values
+nkm_cs_pkf,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+nkm_cs_pkf,occbin,error_flag,0
+nkm_cs_pkf,occbin,warning_flag,0
+nkm_cs_pkf,occbin,regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68
+nkm_cs_pkf,occbin,realtime_regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68
+nkm_cs_pkf_filt,option,seconds,3.17
+nkm_cs_pkf_filt,option,nobs,120
+nkm_cs_pkf_filt,option,first_obs,1
+nkm_cs_pkf_filt,option,prefilter,0
+nkm_cs_pkf_filt,option,kalman_algo,0
+nkm_cs_pkf_filt,option,smoother_redux,0
+nkm_cs_pkf_filt,option,filtered_vars,1
+nkm_cs_pkf_filt,option,filter_step_ahead,1 2
+nkm_cs_pkf_filt,option,parameter_set,calibration
+nkm_cs_pkf_filt,option,occbin_smoother_status,1
+nkm_cs_pkf_filt,size,SmoothedVariables,120 periods
+nkm_cs_pkf_filt,size,SmoothedVariables,24 fields; first has 120 values
+nkm_cs_pkf_filt,size,UpdatedVariables,24 fields; first has 120 values
+nkm_cs_pkf_filt,size,FilteredVariables,24 fields; first has 120 values
+nkm_cs_pkf_filt,absent,SmoothedMeasurementErrors,
+nkm_cs_pkf_filt,size,SmoothedShocks,3 fields; first has 120 values
+nkm_cs_pkf_filt,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+nkm_cs_pkf_filt,size,FilteredVariablesKStepAhead,2x24x122x
+nkm_cs_pkf_filt,occbin,error_flag,0
+nkm_cs_pkf_filt,occbin,warning_flag,0
+nkm_cs_pkf_filt,occbin,regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68
+nkm_cs_pkf_filt,occbin,realtime_regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68
+nkm_cs_ivf,option,seconds,0.51
+nkm_cs_ivf,option,nobs,120
+nkm_cs_ivf,option,first_obs,1
+nkm_cs_ivf,option,prefilter,0
+nkm_cs_ivf,option,kalman_algo,0
+nkm_cs_ivf,option,smoother_redux,0
+nkm_cs_ivf,option,filtered_vars,0
+nkm_cs_ivf,option,filter_step_ahead,
+nkm_cs_ivf,option,parameter_set,calibration
+nkm_cs_ivf,option,occbin_smoother_status,1
+nkm_cs_ivf,size,SmoothedVariables,120 periods
+nkm_cs_ivf,size,SmoothedVariables,24 fields; first has 120 values
+nkm_cs_ivf,size,UpdatedVariables,24 fields; first has 120 values
+nkm_cs_ivf,absent,FilteredVariables,
+nkm_cs_ivf,absent,SmoothedMeasurementErrors,
+nkm_cs_ivf,size,SmoothedShocks,3 fields; first has 120 values
+nkm_cs_ivf,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant
+nkm_cs_ivf,occbin,error_flag,0
+nkm_cs_linear,option,seconds,2.97
+nkm_cs_linear,option,nobs,120
+nkm_cs_linear,option,first_obs,1
+nkm_cs_linear,option,prefilter,0
+nkm_cs_linear,option,kalman_algo,0
+nkm_cs_linear,option,smoother_redux,0
+nkm_cs_linear,option,filtered_vars,0
+nkm_cs_linear,option,filter_step_ahead,
+nkm_cs_linear,option,parameter_set,calibration
+nkm_cs_linear,option,occbin_smoother_status,1
+nkm_cs_linear,size,SmoothedVariables,120 periods
+nkm_cs_linear,size,SmoothedVariables,24 fields; first has 120 values
+nkm_cs_linear,size,UpdatedVariables,24 fields; first has 120 values
+nkm_cs_linear,absent,FilteredVariables,
+nkm_cs_linear,absent,SmoothedMeasurementErrors,
+nkm_cs_linear,size,SmoothedShocks,3 fields; first has 120 values
+nkm_cs_linear,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+nkm_cs_linear,occbin,error_flag,0
+nkm_cs_linear,occbin,warning_flag,0
+nkm_cs_linear,occbin,regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68
+nkm_cs_linear,occbin,realtime_regime_history_binding_periods,41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68

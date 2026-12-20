@@ -1,0 +1,33 @@
+# Checks of the conditional forecast fixtures.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+fs_cf_cal: max |mean conditional path - constrained path| over the constrained periods = 6.94e-18 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_cal: draws stored under key 2x10x100 (2 x 10, 100 + 100 replications)
+fs_cf_cal: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_cal_conf: max |mean conditional path - constrained path| over the constrained periods = 6.94e-18 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_cal_conf: draws identical to those stored under key 2x10x100: 1
+fs_cf_cal_conf: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_cal_default: max |mean conditional path - constrained path| over the constrained periods = 6.94e-18 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_cal_default: draws identical to those stored under key 2x10x100: 1
+fs_cf_cal_default: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_cal_two: max |mean conditional path - constrained path| over the constrained periods = 1.39e-17 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_cal_two: draws stored under key 2x8x50 (2 x 8, 50 + 50 replications)
+fs_cf_cal_two: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_cal_histval: max |mean conditional path - constrained path| over the constrained periods = 1.56e-17 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_cal_histval: draws identical to those stored under key 2x10x100: 1
+fs_cf_cal_histval: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_est: max |mean conditional path - constrained path| over the constrained periods = 6.94e-18 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_est: draws identical to those stored under key 2x10x100: 1
+fs_cf_est: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+fs_cf_est_calib: max |mean conditional path - constrained path| over the constrained periods = 6.94e-18 (note: cv holds declaration-order indices; cond fields are per variable name)
+fs_cf_est_calib: draws identical to those stored under key 2x10x100: 1
+fs_cf_est_calib: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+sw_cf_est: max |mean conditional path - constrained path| over the constrained periods = 0 (note: cv holds declaration-order indices; cond fields are per variable name)
+sw_cf_est: draws stored under key 7x12x50 (7 x 12, 50 + 50 replications)
+sw_cf_est: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+sw_cf_cal: max |mean conditional path - constrained path| over the constrained periods = 2.22e-16 (note: cv holds declaration-order indices; cond fields are per variable name)
+sw_cf_cal: draws identical to those stored under key 7x12x50: 1
+sw_cf_cal: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+sw_cf_est_two: max |mean conditional path - constrained path| over the constrained periods = 0 (note: cv holds declaration-order indices; cond fields are per variable name)
+sw_cf_est_two: draws identical to those stored under key 7x12x50: 1
+sw_cf_est_two: reseeding with set_dynare_seed(5) reproduces the recorded draws: 1
+total time 5.6 s

@@ -1,0 +1,23 @@
+# Checks of the small commands fixtures.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+inputs written: hv_nodates.csv, hv_dates.csv (dates 2000Q1..2000Q5), hv_two.csv (2 rows), hv_missing.csv (no column c), hv.m, hv.mat, hv.xlsx; x=[0.1 -0.2 0.3 -0.4 0.5 ], c=[0.01 0.02 0.03 0.04 0.05 ], e=[0 0.1 0.2 0.3 0.4 ]
+nkm_make_mat: wrote nkm_histval_42.mat (1045 bytes)
+dsample_err: ERROR DSAMPLE: argument greater than number of periods
+dsample_err2: ERROR DSAMPLE: one of the arguments is greater than number of periods
+ep_fs_err_remove: ERROR estimated_params_remove: parameter gam is not estimated.
+hvf_err_first_obs: ERROR HISTVAL_FILE: first_obs = 9 is larger than the number of observations in the data file (5)
+hvf_err_missing: ERROR HISTVAL_FILE: some variables are missing
+seed_err_algo: ERROR  
+seed_after_reset (seed 5, stoch_simul, then 'reset') draws equal the seed_5 draws: max |difference| = 0
+seed_default equals no set_dynare_seed (default stream seed 0, mt19937ar): max |difference| = 0
+seed_mt19937ar (seed 7) differs from seed_default: max |difference| = 1.87108
+seeds stored: seed_12345 seed_5 seed_5_sim seed_after_reset seed_default seed_mcg16807 seed_mlfg6331_64 seed_mrg32k3a seed_mrg32k3a_sim seed_mt19937ar seed_none seed_shr3cong seed_swb2712
+hvf_csv_nodates: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_csv_dates: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_m: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_mat: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_xlsx: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_filename: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hvf_first_sim: M_.endo_histval equals that of hvf_csv_nodates: max |difference| = 0
+hv_c (adds c(0)=5, a control) vs hv_a: max |difference| in M_.endo_histval = 5
+total time 30.3 s

@@ -1,0 +1,447 @@
+# Information on the forecast fixtures: run,kind,name,value (kinds: ys, histval, option, H, field, error).
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+run,kind,name,value
+fs_fc,ys,m,1.0109999999999999
+fs_fc,ys,P,2.2581543879109232
+fs_fc,ys,c,0.44771075237920382
+fs_fc,ys,e,1
+fs_fc,ys,W,4.5959037847417781
+fs_fc,ys,R,1.021212121212121
+fs_fc,ys,k,5.8012160360888441
+fs_fc,ys,d,0.84942491150234134
+fs_fc,ys,n,0.18721560585295946
+fs_fc,ys,l,0.86042491150234135
+fs_fc,ys,gy_obs,0.0030045045033770812
+fs_fc,ys,gp_obs,0.0079715449539099481
+fs_fc,ys,y,0.58076509044855007
+fs_fc,ys,dA,1.0030045045033771
+fs_fc,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc,option,conf_sig,0.90000000000000002
+fs_fc,option,forecast,0
+fs_fc,option,periods,12
+fs_fc,option,order,1
+fs_fc,option,forecast_replic,1000
+fs_fc,option,nobs,NaN
+fs_fc,option,seconds,0.86
+fs_fc,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_list,ys,m,1.0109999999999999
+fs_fc_list,ys,P,2.2581543879109232
+fs_fc_list,ys,c,0.44771075237920382
+fs_fc_list,ys,e,1
+fs_fc_list,ys,W,4.5959037847417781
+fs_fc_list,ys,R,1.021212121212121
+fs_fc_list,ys,k,5.8012160360888441
+fs_fc_list,ys,d,0.84942491150234134
+fs_fc_list,ys,n,0.18721560585295946
+fs_fc_list,ys,l,0.86042491150234135
+fs_fc_list,ys,gy_obs,0.0030045045033770812
+fs_fc_list,ys,gp_obs,0.0079715449539099481
+fs_fc_list,ys,y,0.58076509044855007
+fs_fc_list,ys,dA,1.0030045045033771
+fs_fc_list,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc_list,option,conf_sig,0.68000000000000005
+fs_fc_list,option,forecast,0
+fs_fc_list,option,periods,8
+fs_fc_list,option,order,1
+fs_fc_list,option,forecast_replic,1000
+fs_fc_list,option,nobs,NaN
+fs_fc_list,option,seconds,0.29
+fs_fc_list,field,Mean,y c gy_obs
+fs_fc_list,field,HPDinf,y c gy_obs
+fs_fc_list,field,HPDsup,y c gy_obs
+fs_fc_histval,ys,m,1.0109999999999999
+fs_fc_histval,ys,P,2.2581543879109232
+fs_fc_histval,ys,c,0.44771075237920382
+fs_fc_histval,ys,e,1
+fs_fc_histval,ys,W,4.5959037847417781
+fs_fc_histval,ys,R,1.021212121212121
+fs_fc_histval,ys,k,5.8012160360888441
+fs_fc_histval,ys,d,0.84942491150234134
+fs_fc_histval,ys,n,0.18721560585295946
+fs_fc_histval,ys,l,0.86042491150234135
+fs_fc_histval,ys,gy_obs,0.0030045045033770812
+fs_fc_histval,ys,gp_obs,0.0079715449539099481
+fs_fc_histval,ys,y,0.58076509044855007
+fs_fc_histval,ys,dA,1.0030045045033771
+fs_fc_histval,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc_histval,histval,m,1.05
+fs_fc_histval,histval,P,0
+fs_fc_histval,histval,c,0
+fs_fc_histval,histval,e,0
+fs_fc_histval,histval,W,0
+fs_fc_histval,histval,R,0
+fs_fc_histval,histval,k,7
+fs_fc_histval,histval,d,0
+fs_fc_histval,histval,n,0
+fs_fc_histval,histval,l,0
+fs_fc_histval,histval,gy_obs,0
+fs_fc_histval,histval,gp_obs,0
+fs_fc_histval,histval,y,0
+fs_fc_histval,histval,dA,0
+fs_fc_histval,histval,AUX_ENDO_LEAD_66,0
+fs_fc_histval,option,conf_sig,0.90000000000000002
+fs_fc_histval,option,forecast,0
+fs_fc_histval,option,periods,12
+fs_fc_histval,option,order,1
+fs_fc_histval,option,forecast_replic,1000
+fs_fc_histval,option,nobs,NaN
+fs_fc_histval,option,seconds,0.43
+fs_fc_histval,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_histval,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_histval,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_me,ys,m,1.0109999999999999
+fs_fc_me,ys,P,2.2581543879109232
+fs_fc_me,ys,c,0.44771075237920382
+fs_fc_me,ys,e,1
+fs_fc_me,ys,W,4.5959037847417781
+fs_fc_me,ys,R,1.021212121212121
+fs_fc_me,ys,k,5.8012160360888441
+fs_fc_me,ys,d,0.84942491150234134
+fs_fc_me,ys,n,0.18721560585295946
+fs_fc_me,ys,l,0.86042491150234135
+fs_fc_me,ys,gy_obs,0.0030045045033770812
+fs_fc_me,ys,gp_obs,0.0079715449539099481
+fs_fc_me,ys,y,0.58076509044855007
+fs_fc_me,ys,dA,1.0030045045033771
+fs_fc_me,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc_me,option,conf_sig,0.90000000000000002
+fs_fc_me,option,forecast,0
+fs_fc_me,option,periods,8
+fs_fc_me,option,order,1
+fs_fc_me,option,forecast_replic,1000
+fs_fc_me,option,nobs,NaN
+fs_fc_me,H,diag,9.9999999999999995e-07 3.9999999999999998e-06
+fs_fc_me,option,seconds,0.43
+fs_fc_me,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_me,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_me,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+fs_fc_me,field,HPDinf_ME,gy_obs gp_obs
+fs_fc_me,field,HPDsup_ME,gy_obs gp_obs
+fs_fc_order2,ys,m,1.0109999999999999
+fs_fc_order2,ys,P,2.2581543879109232
+fs_fc_order2,ys,c,0.44771075237920382
+fs_fc_order2,ys,e,1
+fs_fc_order2,ys,W,4.5959037847417781
+fs_fc_order2,ys,R,1.021212121212121
+fs_fc_order2,ys,k,5.8012160360888441
+fs_fc_order2,ys,d,0.84942491150234134
+fs_fc_order2,ys,n,0.18721560585295946
+fs_fc_order2,ys,l,0.86042491150234135
+fs_fc_order2,ys,gy_obs,0.0030045045033770812
+fs_fc_order2,ys,gp_obs,0.0079715449539099481
+fs_fc_order2,ys,y,0.58076509044855007
+fs_fc_order2,ys,dA,1.0030045045033771
+fs_fc_order2,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc_order2,option,conf_sig,0.90000000000000002
+fs_fc_order2,option,forecast,0
+fs_fc_order2,option,periods,6
+fs_fc_order2,option,order,2
+fs_fc_order2,option,forecast_replic,1000
+fs_fc_order2,option,nobs,NaN
+fs_fc_order2,option,seconds,0.79
+fs_fc_order2,field,Mean,y c gy_obs
+fs_fc_order2,field,HPDinf,y c gy_obs
+fs_fc_order2,field,HPDsup,y c gy_obs
+fs_fc_order2_me,ys,m,1.0109999999999999
+fs_fc_order2_me,ys,P,2.2581543879109232
+fs_fc_order2_me,ys,c,0.44771075237920382
+fs_fc_order2_me,ys,e,1
+fs_fc_order2_me,ys,W,4.5959037847417781
+fs_fc_order2_me,ys,R,1.021212121212121
+fs_fc_order2_me,ys,k,5.8012160360888441
+fs_fc_order2_me,ys,d,0.84942491150234134
+fs_fc_order2_me,ys,n,0.18721560585295946
+fs_fc_order2_me,ys,l,0.86042491150234135
+fs_fc_order2_me,ys,gy_obs,0.0030045045033770812
+fs_fc_order2_me,ys,gp_obs,0.0079715449539099481
+fs_fc_order2_me,ys,y,0.58076509044855007
+fs_fc_order2_me,ys,dA,1.0030045045033771
+fs_fc_order2_me,ys,AUX_ENDO_LEAD_66,2.2092828421595132
+fs_fc_order2_me,option,conf_sig,0.90000000000000002
+fs_fc_order2_me,option,forecast,0
+fs_fc_order2_me,option,periods,6
+fs_fc_order2_me,option,order,2
+fs_fc_order2_me,option,forecast_replic,1000
+fs_fc_order2_me,option,nobs,NaN
+fs_fc_order2_me,H,diag,9.9999999999999995e-07 3.9999999999999998e-06
+fs_fc_order2_me,option,seconds,0.51
+fs_fc_order2_me,field,Mean,y c gy_obs
+fs_fc_order2_me,field,HPDinf,y c gy_obs
+fs_fc_order2_me,field,HPDsup,y c gy_obs
+fs_fc_order2_me,field,HPDinf_ME,gy_obs
+fs_fc_order2_me,field,HPDsup_ME,gy_obs
+sw_fc,ys,labobs,0
+sw_fc,ys,robs,2.0537409073646984
+sw_fc,ys,pinfobs,0.69999999999999996
+sw_fc,ys,dy,0.3982
+sw_fc,ys,dc,0.3982
+sw_fc,ys,dinve,0.3982
+sw_fc,ys,dw,0.3982
+sw_fc,ys,ewma,0
+sw_fc,ys,epinfma,0
+sw_fc,ys,zcapf,0
+sw_fc,ys,rkf,0
+sw_fc,ys,kf,0
+sw_fc,ys,pkf,0
+sw_fc,ys,cf,0
+sw_fc,ys,invef,0
+sw_fc,ys,yf,0
+sw_fc,ys,labf,0
+sw_fc,ys,wf,0
+sw_fc,ys,rrf,0
+sw_fc,ys,mc,0
+sw_fc,ys,zcap,0
+sw_fc,ys,rk,0
+sw_fc,ys,k,0
+sw_fc,ys,pk,0
+sw_fc,ys,c,0
+sw_fc,ys,inve,0
+sw_fc,ys,y,0
+sw_fc,ys,lab,0
+sw_fc,ys,pinf,0
+sw_fc,ys,w,0
+sw_fc,ys,r,0
+sw_fc,ys,a,0
+sw_fc,ys,b,0
+sw_fc,ys,g,0
+sw_fc,ys,qs,0
+sw_fc,ys,ms,0
+sw_fc,ys,spinf,0
+sw_fc,ys,sw,0
+sw_fc,ys,kpf,0
+sw_fc,ys,kp,0
+sw_fc,option,conf_sig,0.90000000000000002
+sw_fc,option,forecast,0
+sw_fc,option,periods,8
+sw_fc,option,order,1
+sw_fc,option,forecast_replic,1000
+sw_fc,option,nobs,NaN
+sw_fc,option,seconds,0.47
+sw_fc,field,Mean,y c pinf
+sw_fc,field,HPDinf,y c pinf
+sw_fc,field,HPDsup,y c pinf
+fs_est_fc,ys,m,1.0118946901083496
+fs_est_fc,ys,P,0.79839758941556305
+fs_est_fc,ys,c,1.2674069956161429
+fs_est_fc,ys,e,1
+fs_est_fc,ys,W,2.7399464318401026
+fs_est_fc,ys,R,1.0184941299534789
+fs_est_fc,ys,k,34.797426751787462
+fs_est_fc,ys,d,0.80372421956570994
+fs_est_fc,ys,n,0.29767695462801563
+fs_est_fc,ys,l,0.81561890967405959
+fs_est_fc,ys,gy_obs,0.0028308377224492975
+fs_est_fc,ys,gp_obs,0.009038266520089655
+fs_est_fc,ys,y,1.613637630355752
+fs_est_fc,ys,dA,1.0028308377224493
+fs_est_fc,ys,AUX_ENDO_LEAD_66,0.77973779049728897
+fs_est_fc,option,conf_sig,0.90000000000000002
+fs_est_fc,option,forecast,8
+fs_est_fc,option,periods,0
+fs_est_fc,option,order,1
+fs_est_fc,option,forecast_replic,1000
+fs_est_fc,option,nobs,192
+fs_est_fc,option,seconds,0.71
+fs_est_fc,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_conf,ys,m,1.0118946901083496
+fs_est_fc_conf,ys,P,0.79839758941556305
+fs_est_fc_conf,ys,c,1.2674069956161429
+fs_est_fc_conf,ys,e,1
+fs_est_fc_conf,ys,W,2.7399464318401026
+fs_est_fc_conf,ys,R,1.0184941299534789
+fs_est_fc_conf,ys,k,34.797426751787462
+fs_est_fc_conf,ys,d,0.80372421956570994
+fs_est_fc_conf,ys,n,0.29767695462801563
+fs_est_fc_conf,ys,l,0.81561890967405959
+fs_est_fc_conf,ys,gy_obs,0.0028308377224492975
+fs_est_fc_conf,ys,gp_obs,0.009038266520089655
+fs_est_fc_conf,ys,y,1.613637630355752
+fs_est_fc_conf,ys,dA,1.0028308377224493
+fs_est_fc_conf,ys,AUX_ENDO_LEAD_66,0.77973779049728897
+fs_est_fc_conf,option,conf_sig,0.5
+fs_est_fc_conf,option,forecast,8
+fs_est_fc_conf,option,periods,0
+fs_est_fc_conf,option,order,1
+fs_est_fc_conf,option,forecast_replic,1000
+fs_est_fc_conf,option,nobs,192
+fs_est_fc_conf,option,seconds,0.50
+fs_est_fc_conf,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_conf,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_conf,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_nosmoother,ys,m,1.0118946901083496
+fs_est_fc_nosmoother,ys,P,0.79839758941556305
+fs_est_fc_nosmoother,ys,c,1.2674069956161429
+fs_est_fc_nosmoother,ys,e,1
+fs_est_fc_nosmoother,ys,W,2.7399464318401026
+fs_est_fc_nosmoother,ys,R,1.0184941299534789
+fs_est_fc_nosmoother,ys,k,34.797426751787462
+fs_est_fc_nosmoother,ys,d,0.80372421956570994
+fs_est_fc_nosmoother,ys,n,0.29767695462801563
+fs_est_fc_nosmoother,ys,l,0.81561890967405959
+fs_est_fc_nosmoother,ys,gy_obs,0.0028308377224492975
+fs_est_fc_nosmoother,ys,gp_obs,0.009038266520089655
+fs_est_fc_nosmoother,ys,y,1.613637630355752
+fs_est_fc_nosmoother,ys,dA,1.0028308377224493
+fs_est_fc_nosmoother,ys,AUX_ENDO_LEAD_66,0.77973779049728897
+fs_est_fc_nosmoother,option,conf_sig,0.90000000000000002
+fs_est_fc_nosmoother,option,forecast,8
+fs_est_fc_nosmoother,option,periods,0
+fs_est_fc_nosmoother,option,order,1
+fs_est_fc_nosmoother,option,forecast_replic,1000
+fs_est_fc_nosmoother,option,nobs,192
+fs_est_fc_nosmoother,option,seconds,0.54
+fs_est_fc_nosmoother,field,Mean,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_nosmoother,field,HPDinf,m P c e W R k d n l gy_obs gp_obs y dA
+fs_est_fc_nosmoother,field,HPDsup,m P c e W R k d n l gy_obs gp_obs y dA
+sw_est_fc_default,ys,labobs,-0.10306516698580762
+sw_est_fc_default,ys,robs,1.5891364859933033
+sw_est_fc_default,ys,pinfobs,0.81798222053817216
+sw_est_fc_default,ys,dy,0.43202637481051603
+sw_est_fc_default,ys,dc,0.43202637481051603
+sw_est_fc_default,ys,dinve,0.43202637481051603
+sw_est_fc_default,ys,dw,0.43202637481051603
+sw_est_fc_default,ys,ewma,0
+sw_est_fc_default,ys,epinfma,0
+sw_est_fc_default,ys,zcapf,0
+sw_est_fc_default,ys,rkf,0
+sw_est_fc_default,ys,kf,0
+sw_est_fc_default,ys,pkf,0
+sw_est_fc_default,ys,cf,0
+sw_est_fc_default,ys,invef,0
+sw_est_fc_default,ys,yf,0
+sw_est_fc_default,ys,labf,0
+sw_est_fc_default,ys,wf,0
+sw_est_fc_default,ys,rrf,0
+sw_est_fc_default,ys,mc,0
+sw_est_fc_default,ys,zcap,0
+sw_est_fc_default,ys,rk,0
+sw_est_fc_default,ys,k,0
+sw_est_fc_default,ys,pk,0
+sw_est_fc_default,ys,c,0
+sw_est_fc_default,ys,inve,0
+sw_est_fc_default,ys,y,0
+sw_est_fc_default,ys,lab,0
+sw_est_fc_default,ys,pinf,0
+sw_est_fc_default,ys,w,0
+sw_est_fc_default,ys,r,0
+sw_est_fc_default,ys,a,0
+sw_est_fc_default,ys,b,0
+sw_est_fc_default,ys,g,0
+sw_est_fc_default,ys,qs,0
+sw_est_fc_default,ys,ms,0
+sw_est_fc_default,ys,spinf,0
+sw_est_fc_default,ys,sw,0
+sw_est_fc_default,ys,kpf,0
+sw_est_fc_default,ys,kp,0
+sw_est_fc_default,option,conf_sig,0.90000000000000002
+sw_est_fc_default,option,forecast,8
+sw_est_fc_default,option,periods,0
+sw_est_fc_default,option,order,1
+sw_est_fc_default,option,forecast_replic,1000
+sw_est_fc_default,option,nobs,230
+sw_est_fc_default,option,seconds,0.77
+sw_est_fc_default,field,Mean,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+sw_est_fc_default,field,HPDinf,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+sw_est_fc_default,field,HPDsup,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+sw_est_fc_original,ys,labobs,-0.10306516698580762
+sw_est_fc_original,ys,robs,1.5891364859933033
+sw_est_fc_original,ys,pinfobs,0.81798222053817216
+sw_est_fc_original,ys,dy,0.43202637481051603
+sw_est_fc_original,ys,dc,0.43202637481051603
+sw_est_fc_original,ys,dinve,0.43202637481051603
+sw_est_fc_original,ys,dw,0.43202637481051603
+sw_est_fc_original,ys,ewma,0
+sw_est_fc_original,ys,epinfma,0
+sw_est_fc_original,ys,zcapf,0
+sw_est_fc_original,ys,rkf,0
+sw_est_fc_original,ys,kf,0
+sw_est_fc_original,ys,pkf,0
+sw_est_fc_original,ys,cf,0
+sw_est_fc_original,ys,invef,0
+sw_est_fc_original,ys,yf,0
+sw_est_fc_original,ys,labf,0
+sw_est_fc_original,ys,wf,0
+sw_est_fc_original,ys,rrf,0
+sw_est_fc_original,ys,mc,0
+sw_est_fc_original,ys,zcap,0
+sw_est_fc_original,ys,rk,0
+sw_est_fc_original,ys,k,0
+sw_est_fc_original,ys,pk,0
+sw_est_fc_original,ys,c,0
+sw_est_fc_original,ys,inve,0
+sw_est_fc_original,ys,y,0
+sw_est_fc_original,ys,lab,0
+sw_est_fc_original,ys,pinf,0
+sw_est_fc_original,ys,w,0
+sw_est_fc_original,ys,r,0
+sw_est_fc_original,ys,a,0
+sw_est_fc_original,ys,b,0
+sw_est_fc_original,ys,g,0
+sw_est_fc_original,ys,qs,0
+sw_est_fc_original,ys,ms,0
+sw_est_fc_original,ys,spinf,0
+sw_est_fc_original,ys,sw,0
+sw_est_fc_original,ys,kpf,0
+sw_est_fc_original,ys,kp,0
+sw_est_fc_original,option,conf_sig,0.90000000000000002
+sw_est_fc_original,option,forecast,8
+sw_est_fc_original,option,periods,0
+sw_est_fc_original,option,order,1
+sw_est_fc_original,option,forecast_replic,1000
+sw_est_fc_original,option,nobs,230
+sw_est_fc_original,option,seconds,0.84
+sw_est_fc_original,field,Mean,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+sw_est_fc_original,field,HPDinf,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+sw_est_fc_original,field,HPDsup,labobs robs pinfobs dy dc dinve dw ewma epinfma zcapf rkf kf pkf cf invef yf labf wf rrf mc zcap rk k pk c inve y lab pinf w r a b g qs ms spinf sw kpf kp
+fs_est_fc_mh,ys,m,1.0118946901083496
+fs_est_fc_mh,ys,P,0.79839758941556305
+fs_est_fc_mh,ys,c,1.2674069956161429
+fs_est_fc_mh,ys,e,1
+fs_est_fc_mh,ys,W,2.7399464318401026
+fs_est_fc_mh,ys,R,1.0184941299534789
+fs_est_fc_mh,ys,k,34.797426751787462
+fs_est_fc_mh,ys,d,0.80372421956570994
+fs_est_fc_mh,ys,n,0.29767695462801563
+fs_est_fc_mh,ys,l,0.81561890967405959
+fs_est_fc_mh,ys,gy_obs,0.0028308377224492975
+fs_est_fc_mh,ys,gp_obs,0.009038266520089655
+fs_est_fc_mh,ys,y,1.613637630355752
+fs_est_fc_mh,ys,dA,1.0028308377224493
+fs_est_fc_mh,ys,AUX_ENDO_LEAD_66,0.77973779049728897
+fs_est_fc_mh,option,conf_sig,0.90000000000000002
+fs_est_fc_mh,option,forecast,4
+fs_est_fc_mh,option,periods,0
+fs_est_fc_mh,option,order,1
+fs_est_fc_mh,option,forecast_replic,1000
+fs_est_fc_mh,option,nobs,192
+fs_est_fc_mh,option,seconds,8.63
+fs_est_fc_mh,error,forecast,no oo_.forecast
+small_det,ys,y,0
+small_det,ys,c,0
+small_det,option,conf_sig,0.90000000000000002
+small_det,option,forecast,0
+small_det,option,periods,6
+small_det,option,order,1
+small_det,option,forecast_replic,1000
+small_det,option,nobs,NaN
+small_det,option,seconds,0.25
+small_det,field,Mean,y c
+small_det,field,HPDinf,y c
+small_det,field,HPDsup,y c
+small_det,field,Exogenous,tau
+small_initval,ys,y,20.000000000000007
+small_initval,ys,k,10.000000000000004
+small_initval,option,conf_sig,0.90000000000000002
+small_initval,option,forecast,0
+small_initval,option,periods,5
+small_initval,option,order,1
+small_initval,option,forecast_replic,1000
+small_initval,option,nobs,NaN
+small_initval,option,seconds,0.38
+small_initval,field,Mean,y k
+small_initval,field,HPDinf,y k
+small_initval,field,HPDsup,y k

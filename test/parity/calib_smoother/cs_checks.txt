@@ -1,0 +1,18 @@
+# Dating of the smoothed shocks and sizes, calib_smoother fixtures.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+fs_cs: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.33e-16, lag +1: 0.391
+fs_cs_filt: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.33e-16, lag +1: 0.391
+fs_cs_prefilter: ERROR The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+fs_cs_window: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 9.19e-16, lag +1: 0.391
+fs_cs_nobs_range: ERROR In an expression like A:B; A and B must be one element dates objects.
+fs_cs_redux: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 2.63e-15, lag +1: 0.391
+fs_cs_ka3: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 9.91e-16, lag +1: 0.391
+fs_cs_ka4: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.41e-16, lag +1: 0.391
+fs_cs_ka2: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.33e-16, lag +1: 0.391
+fs_cs_prior_mean: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 1.41, lag 0: 9.68e-15, lag +1: 1.41
+fs_cs_prior_mode: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 1.69, lag 0: 7.83e-15, lag +1: 1.69
+fs_cs_covdec: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.33e-16, lag +1: 0.391
+fs_cs_initstate: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 0.391, lag 0: 8.19e-16, lag +1: 0.391
+sw_cs: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 25.8, lag 0: 3.65e-11, lag +1: 25.8
+sw_cs_redux: state equation residual s_t - ghx s_{t-1} - ghu eps_{t+lag}: lag -1: 25.8, lag 0: 6.3e-11, lag +1: 25.8
+total time 19.6 s

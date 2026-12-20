@@ -1,0 +1,225 @@
+# Information on the small commands fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+run,kind,name,value
+dsample_b,option,seconds,0.33
+dsample_b,option,periods,50
+dsample_b,size,endo_simul,3x50
+dsample_c,option,seconds,0.27
+dsample_c,option,periods,50
+dsample_c,size,endo_simul,3x50
+dsample_err,error,dynare,DSAMPLE: argument greater than number of periods
+dsample_err2,error,dynare,DSAMPLE: one of the arguments is greater than number of periods
+ep_fs_base,option,seconds,0.46
+ep_fs_base,empty,estim_params_.var_endo,
+ep_fs_base,empty,estim_params_.corrx,
+ep_fs_base,empty,estim_params_.corrn,
+ep_fs_base,empty,estim_params_.skew_exo,
+ep_fs_base,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_fs_base,field,bayestopt_.name,stderr e_a stderr e_m alp bet gam mst rho psi del
+ep_fs_both,option,seconds,0.45
+ep_fs_both,empty,estim_params_.var_endo,
+ep_fs_both,empty,estim_params_.corrx,
+ep_fs_both,empty,estim_params_.corrn,
+ep_fs_both,empty,estim_params_.skew_exo,
+ep_fs_both,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_fs_both,field,bayestopt_.name,stderr e_a stderr e_m alp bet gam mst psi
+ep_fs_bounds,option,seconds,0.47
+ep_fs_bounds,empty,estim_params_.var_endo,
+ep_fs_bounds,empty,estim_params_.corrx,
+ep_fs_bounds,empty,estim_params_.corrn,
+ep_fs_bounds,empty,estim_params_.skew_exo,
+ep_fs_bounds,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_fs_bounds,field,bayestopt_.name,stderr e_a stderr e_m alp bet gam mst rho psi del
+ep_fs_err_remove,error,dynare,estimated_params_remove: parameter gam is not estimated.
+ep_fs_remove,option,seconds,0.45
+ep_fs_remove,empty,estim_params_.var_endo,
+ep_fs_remove,empty,estim_params_.corrx,
+ep_fs_remove,empty,estim_params_.corrn,
+ep_fs_remove,empty,estim_params_.skew_exo,
+ep_fs_remove,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_fs_remove,field,bayestopt_.name,stderr e_a alp bet gam mst rho psi
+ep_sw_base,option,seconds,0.53
+ep_sw_base,warning,Dynare:ParameterCalibration:NaNValues,Some of the parameters have no value (ccs; cinvs; crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block; Dynare may not be able to solve the model. Note that simul; perfect_foresight_setup; and perfect_foresight_solver do not automatically call the steady state file.
+ep_sw_base,empty,estim_params_.var_endo,
+ep_sw_base,empty,estim_params_.corrx,
+ep_sw_base,empty,estim_params_.corrn,
+ep_sw_base,empty,estim_params_.skew_exo,
+ep_sw_base,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_sw_base,field,bayestopt_.name,stderr ea stderr eb stderr eg stderr eqs stderr em stderr epinf stderr ew crhoa crhob crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa
+ep_sw_bounds_remove,option,seconds,0.49
+ep_sw_bounds_remove,warning,Dynare:ParameterCalibration:NaNValues,Some of the parameters have no value (ccs; cinvs; crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block; Dynare may not be able to solve the model. Note that simul; perfect_foresight_setup; and perfect_foresight_solver do not automatically call the steady state file.
+ep_sw_bounds_remove,empty,estim_params_.var_endo,
+ep_sw_bounds_remove,empty,estim_params_.corrx,
+ep_sw_bounds_remove,empty,estim_params_.corrn,
+ep_sw_bounds_remove,empty,estim_params_.skew_exo,
+ep_sw_bounds_remove,field,estim_params_,var_exo var_endo corrx corrn param_vals skew_exo nendoinit endo_init_vals nvx nvn ncx ncn nsx np full_calibration_detected H_entries_to_check_for_positive_definiteness Sigma_e_entries_to_check_for_positive_definiteness
+ep_sw_bounds_remove,field,bayestopt_.name,stderr ea stderr eb stderr eqs stderr em stderr epinf stderr ew crhoa crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa
+fs_resid,option,seconds,0.36
+fs_resid,option,solve_tolf,6.0554544523933429e-06
+fs_resid,option,steady_non_zero,1
+fs_resid,option,number_of_printed_residual_lines,14
+hv_a,option,seconds,0.43
+hv_a,option,maximum_lag,1
+hv_a,option,orig_maximum_lag,2
+hv_a,size,endo_histval,3x1
+hv_a,size,exo_histval,1x1
+hv_a,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hv_b,option,seconds,0.38
+hv_b,option,maximum_lag,1
+hv_b,option,orig_maximum_lag,2
+hv_b,size,endo_histval,3x1
+hv_b,size,exo_histval,1x1
+hv_b,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hv_c,option,seconds,0.39
+hv_c,option,maximum_lag,1
+hv_c,option,orig_maximum_lag,2
+hv_c,size,endo_histval,3x1
+hv_c,size,exo_histval,1x1
+hv_c,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hv_expr,option,seconds,0.40
+hv_expr,option,maximum_lag,1
+hv_expr,option,orig_maximum_lag,2
+hv_expr,size,endo_histval,3x1
+hv_expr,size,exo_histval,1x1
+hv_expr,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hv_none,option,seconds,0.34
+hv_none,option,maximum_lag,1
+hv_none,option,orig_maximum_lag,2
+hv_none,size,endo_histval,0x0
+hv_none,size,exo_histval,0x0
+hv_pf,option,seconds,0.60
+hv_pf,option,maximum_lag,1
+hv_pf,option,orig_maximum_lag,2
+hv_pf,size,endo_histval,3x1
+hv_pf,size,exo_histval,1x1
+hv_pf,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hv_sim,option,seconds,0.39
+hv_sim,option,maximum_lag,1
+hv_sim,option,orig_maximum_lag,2
+hv_sim,size,endo_histval,3x1
+hv_sim,size,exo_histval,1x1
+hv_sim,field,histval_dseries_names,AUX_ENDO_LAG_0_1 c e x
+hvf_csv_dates,option,seconds,0.43
+hvf_csv_dates,option,maximum_lag,1
+hvf_csv_dates,option,orig_maximum_lag,2
+hvf_csv_dates,size,endo_histval,3x1
+hvf_csv_dates,size,exo_histval,1x1
+hvf_csv_nodates,option,seconds,0.42
+hvf_csv_nodates,option,maximum_lag,1
+hvf_csv_nodates,option,orig_maximum_lag,2
+hvf_csv_nodates,size,endo_histval,3x1
+hvf_csv_nodates,size,exo_histval,1x1
+hvf_err_first_obs,error,dynare,HISTVAL_FILE: first_obs = 9 is larger than the number of observations in the data file (5)
+hvf_err_missing,error,dynare,HISTVAL_FILE: some variables are missing
+hvf_filename,option,seconds,0.41
+hvf_filename,warning,,HISTVAL_FILE: option FILENAME is deprecated; please use option DATAFILE
+hvf_filename,option,maximum_lag,1
+hvf_filename,option,orig_maximum_lag,2
+hvf_filename,size,endo_histval,3x1
+hvf_filename,size,exo_histval,1x1
+hvf_first_sim,option,seconds,0.43
+hvf_first_sim,option,maximum_lag,1
+hvf_first_sim,option,orig_maximum_lag,2
+hvf_first_sim,size,endo_histval,3x1
+hvf_first_sim,size,exo_histval,1x1
+hvf_last_obs,option,seconds,0.43
+hvf_last_obs,option,maximum_lag,1
+hvf_last_obs,option,orig_maximum_lag,2
+hvf_last_obs,size,endo_histval,3x1
+hvf_last_obs,size,exo_histval,1x1
+hvf_m,option,seconds,0.39
+hvf_m,option,maximum_lag,1
+hvf_m,option,orig_maximum_lag,2
+hvf_m,size,endo_histval,3x1
+hvf_m,size,exo_histval,1x1
+hvf_mat,option,seconds,0.38
+hvf_mat,option,maximum_lag,1
+hvf_mat,option,orig_maximum_lag,2
+hvf_mat,size,endo_histval,3x1
+hvf_mat,size,exo_histval,1x1
+hvf_nkm,option,seconds,0.45
+hvf_nkm,warning,Dynare:ParameterCalibration:NaNValues,Some of the parameters have no value (chi; inombar) when using steady. If these parameters are not initialized in a steadystate file or a steady_state_model-block; Dynare may not be able to solve the model. Note that simul; perfect_foresight_setup; and perfect_foresight_solver do not automatically call the steady state file.
+hvf_nkm,option,maximum_lag,1
+hvf_nkm,option,orig_maximum_lag,1
+hvf_nkm,size,endo_histval,24x1
+hvf_nkm,size,exo_histval,3x1
+hvf_no_first_obs,option,seconds,0.42
+hvf_no_first_obs,option,maximum_lag,1
+hvf_no_first_obs,option,orig_maximum_lag,2
+hvf_no_first_obs,size,endo_histval,3x1
+hvf_no_first_obs,size,exo_histval,1x1
+hvf_pf,option,seconds,0.42
+hvf_pf,option,maximum_lag,1
+hvf_pf,option,orig_maximum_lag,2
+hvf_pf,size,endo_histval,3x1
+hvf_pf,size,exo_histval,1x1
+hvf_two_rows,option,seconds,0.42
+hvf_two_rows,option,maximum_lag,1
+hvf_two_rows,option,orig_maximum_lag,2
+hvf_two_rows,size,endo_histval,3x1
+hvf_two_rows,size,exo_histval,1x1
+hvf_xlsx,option,seconds,0.49
+hvf_xlsx,option,maximum_lag,1
+hvf_xlsx,option,orig_maximum_lag,2
+hvf_xlsx,size,endo_histval,3x1
+hvf_xlsx,size,exo_histval,1x1
+resid_ok,option,seconds,0.33
+resid_ok,option,solve_tolf,6.0554544523933429e-06
+resid_ok,option,steady_non_zero,1
+resid_ok,option,number_of_printed_residual_lines,2
+resid_wrong,option,seconds,0.33
+resid_wrong,option,solve_tolf,6.0554544523933429e-06
+resid_wrong,option,steady_non_zero,0
+resid_wrong,option,number_of_printed_residual_lines,2
+resid_wrong_nz,option,seconds,0.33
+resid_wrong_nz,option,solve_tolf,6.0554544523933429e-06
+resid_wrong_nz,option,steady_non_zero,1
+resid_wrong_nz,option,number_of_printed_residual_lines,2
+resid_wrong_partial,option,seconds,0.33
+resid_wrong_partial,option,solve_tolf,6.0554544523933429e-06
+resid_wrong_partial,option,steady_non_zero,1
+resid_wrong_partial,option,number_of_printed_residual_lines,3
+seed_12345,option,seconds,0.36
+seed_12345,option,algo,mt19937ar
+seed_12345,option,seed,12345
+seed_5,option,seconds,0.35
+seed_5,option,algo,mt19937ar
+seed_5,option,seed,5
+seed_5_sim,option,seconds,0.37
+seed_5_sim,option,algo,mt19937ar
+seed_5_sim,option,seed,5
+seed_after_reset,option,seconds,0.38
+seed_after_reset,option,algo,mt19937ar
+seed_after_reset,option,seed,5
+seed_clock,option,seconds,0.35
+seed_clock,option,algo,mt19937ar
+seed_clock,option,seed,3835551402
+seed_clock,info,clock_seed,not reproducible: seed = 3835551402
+seed_default,option,seconds,0.36
+seed_default,option,algo,mt19937ar
+seed_default,option,seed,0
+seed_err_algo,error,dynare, 
+seed_mcg16807,option,seconds,0.36
+seed_mcg16807,option,algo,mcg16807
+seed_mcg16807,option,seed,7
+seed_mlfg6331_64,option,seconds,0.36
+seed_mlfg6331_64,option,algo,mlfg6331_64
+seed_mlfg6331_64,option,seed,7
+seed_mrg32k3a,option,seconds,0.36
+seed_mrg32k3a,option,algo,mrg32k3a
+seed_mrg32k3a,option,seed,7
+seed_mrg32k3a_sim,option,seconds,0.38
+seed_mrg32k3a_sim,option,algo,mrg32k3a
+seed_mrg32k3a_sim,option,seed,7
+seed_mt19937ar,option,seconds,0.50
+seed_mt19937ar,option,algo,mt19937ar
+seed_mt19937ar,option,seed,7
+seed_none,option,seconds,0.47
+seed_none,option,algo,mt19937ar
+seed_none,option,seed,0
+seed_shr3cong,option,seconds,0.43
+seed_shr3cong,option,algo,shr3cong
+seed_shr3cong,option,seed,7
+seed_swb2712,option,seconds,0.39
+seed_swb2712,option,algo,swb2712
+seed_swb2712,option,seed,7

@@ -1,0 +1,19 @@
+# Checks of the forecast fixtures: replay of the simulated bands from the stored draws; fields of the MH forecast objects.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+fs_fc_order2: bands recomputed from the stored draws (1000 replications x 2 x 6): max |difference| to oo_.forecast.HPDinf/HPDsup = 0
+fs_fc_order2_me: bands recomputed from the stored draws (1000 replications x 2 x 6): max |difference| to oo_.forecast.HPDinf/HPDsup = 0
+fs_est_fc_mh oo_.MeanForecast.Mean: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.MeanForecast.Median: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.MeanForecast.Var: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.MeanForecast.deciles: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [9 4]
+fs_est_fc_mh oo_.MeanForecast.HPDinf: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.MeanForecast.HPDsup: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.MeanForecast.density: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [512 2 4]
+fs_est_fc_mh oo_.PointForecast.Mean: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.PointForecast.Median: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.PointForecast.Var: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.PointForecast.deciles: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [9 4]
+fs_est_fc_mh oo_.PointForecast.HPDinf: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.PointForecast.HPDsup: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [4 1]
+fs_est_fc_mh oo_.PointForecast.density: variables m P c e W R k d n l gy_obs gp_obs y dA; size of m: [512 2 4]
+total time 16.7 s

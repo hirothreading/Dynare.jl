@@ -1,0 +1,76 @@
+# Text printed by resid in MATLAB Dynare 7.2 (R2026a, MACA64, 2026-12-20), captured with evalc around dynare(run); written by make_fixtures.m
+
+==== fs_resid ====
+Residuals of the static equations:
+Equation number  1: dA     :       0.000000
+Equation number  2: 2      :       0.000000
+Equation number  3: 3      :       0.000000
+Equation number  4: W      :       0.000000
+Equation number  5: 5      :       0.000000
+Equation number  6: R      :       0.000000
+Equation number  7: 7      :       0.000000
+Equation number  8: 8      :       0.000000
+Equation number  9: 9      :       0.000000
+Equation number 10: 10     :       0.000000
+Equation number 11: e      :       0.000000
+Equation number 12: y      :       0.000000
+Equation number 13: gy_obs :       0.000000
+Equation number 14: gp_obs :       0.000000
+
+
+
+
+Residuals of the static equations:
+All residuals are zero
+
+
+Total computing time : 0h00m00s
+
+
+==== resid_ok ====
+Residuals of the static equations:
+Equation number 1: x :       0.000000
+Equation number 2: c :       0.000000
+
+
+
+
+Residuals of the static equations:
+All residuals are zero
+
+
+Total computing time : 0h00m00s
+
+
+==== resid_wrong ====
+Residuals of the static equations:
+Equation number 1: x :       0.300000
+Equation number 2: c :      -0.350000
+
+
+Total computing time : 0h00m00s
+
+
+==== resid_wrong_nz ====
+Residuals of the static equations:
+Equation number 1: x :       0.300000
+Equation number 2: c :      -0.350000
+
+
+Total computing time : 0h00m00s
+
+
+==== resid_wrong_partial ====
+Residuals of the static equations:
+Equation number 1: ar2     :       0.000000
+Equation number 2: forward :       0.150000
+
+
+
+
+Residuals of the static equations:
+Equation number 2: forward :       0.150000
+
+
+Total computing time : 0h00m00s
+

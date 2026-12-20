@@ -1,0 +1,102 @@
+# Checks of the shock decomposition fixtures: sizes, the identity smoothed = sum of the other columns, run times.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+sw_sd_original: dynare run 1.8 s
+sw_sd_original shock_decomposition: size 40x9x230x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_sd_default: dynare run 0.8 s
+sw_sd_default shock_decomposition: size 40x9x230x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_sd_nobs60: dynare run 0.8 s
+sw_sd_nobs60 shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 4.44e-16
+sw_sd_window: dynare run 0.8 s
+sw_sd_window shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_sd_init_state: dynare run 0.8 s
+sw_sd_init_state shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_sd_calibration: dynare run 0.6 s
+sw_sd_calibration shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_sd_groups: dynare run 0.8 s
+sw_sd_groups shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 4.44e-16
+sw_sd_groups derived_groups.sw_groups: size 40x5x60x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_sd_groups_default: dynare run 0.8 s
+sw_sd_groups_default shock_decomposition: size 40x9x60x, max |smoothed - sum of the other columns| = 4.44e-16
+sw_sd_groups_default derived_groups.default: size 40x3x60x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_sd_squeeze: dynare run 0.8 s
+sw_sd_squeeze shock_decomposition: size 2x9x60x, max |smoothed - sum of the other columns| = 2.22e-16
+sw_sd_squeeze_list: dynare run 0.8 s
+sw_sd_squeeze_list shock_decomposition: size 2x9x60x, max |smoothed - sum of the other columns| = 2.22e-16
+sw_icd: dynare run 8.9 s
+sw_icd initval_decomposition: size 40x42x60x, max |smoothed - sum of the other columns| = 3.55e-15
+sw_rt: dynare run 4.1 s
+sw_rt realtime_shock_decomposition.time_34: size 40x9x38x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt realtime_shock_decomposition.time_40: size 40x9x44x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt realtime_shock_decomposition.pool: size 40x9x44x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 3.55e-15
+sw_rt conditional_shock_decomposition.pool: size 40x9x40x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt realtime_forecast_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt realtime_forecast_shock_decomposition.time_40: size 40x9x5x, max |smoothed - sum of the other columns| = 1.11e-16
+sw_rt realtime_forecast_shock_decomposition.pool: size 40x9x41x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt realtime_conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_rt_presample: dynare run 3.4 s
+sw_rt_presample realtime_shock_decomposition.time_34: size 40x9x38x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt_presample realtime_shock_decomposition.time_40: size 40x9x44x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_presample realtime_shock_decomposition.pool: size 40x9x44x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_presample conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 3.55e-15
+sw_rt_presample conditional_shock_decomposition.pool: size 40x9x40x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_presample realtime_forecast_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt_presample realtime_forecast_shock_decomposition.time_40: size 40x9x5x, max |smoothed - sum of the other columns| = 1.11e-16
+sw_rt_presample realtime_forecast_shock_decomposition.pool: size 40x9x41x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_presample realtime_conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_rt_fast: dynare run 1.2 s
+sw_rt_fast realtime_shock_decomposition.time_34: size 40x9x38x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt_fast realtime_shock_decomposition.time_40: size 40x9x44x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_fast realtime_shock_decomposition.pool: size 40x9x44x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt_fast conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 3.55e-15
+sw_rt_fast conditional_shock_decomposition.pool: size 40x9x40x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_fast realtime_forecast_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 8.88e-16
+sw_rt_fast realtime_forecast_shock_decomposition.time_40: size 40x9x5x, max |smoothed - sum of the other columns| = 1.11e-16
+sw_rt_fast realtime_forecast_shock_decomposition.pool: size 40x9x41x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_fast realtime_conditional_shock_decomposition.time_34: size 40x9x5x, max |smoothed - sum of the other columns| = 7.11e-15
+sw_rt_noforecast: dynare run 3.2 s
+sw_rt_noforecast realtime_shock_decomposition.pool: size 40x9x40x, max |smoothed - sum of the other columns| = 1.78e-15
+sw_rt_noforecast conditional_shock_decomposition.pool: size 40x9x40x, max |smoothed - sum of the other columns| = 1.78e-15
+fs_sd: dynare run 0.4 s
+fs_sd shock_decomposition: size 15x4x192x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_sd_list: dynare run 0.5 s
+fs_sd_list shock_decomposition: size 15x4x192x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_sd_calibration: dynare run 0.7 s
+fs_sd_calibration shock_decomposition: size 16x4x100x, max |smoothed - sum of the other columns| = 1.73e-18
+fs_sd_prior_mean: dynare run 0.4 s
+fs_sd_prior_mean shock_decomposition: size 16x4x100x, max |smoothed - sum of the other columns| = 5.55e-17
+fs_sd_window: dynare run 0.5 s
+fs_sd_window shock_decomposition: size 15x4x100x, max |smoothed - sum of the other columns| = 2.22e-16
+fs_sd_init_state: dynare run 0.6 s
+fs_sd_init_state shock_decomposition: size 15x4x192x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_sd_groups: dynare run 0.6 s
+fs_sd_groups shock_decomposition: size 15x4x192x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_sd_groups derived_groups.fs_groups: size 15x3x192x, max |smoothed - sum of the other columns| = 4.44e-16
+fs_sd_prefilter: ERROR The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+fs_sd_epilogue: dynare run 0.8 s
+fs_sd_epilogue shock_decomposition: size 17x4x192x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_icd: dynare run 7.4 s
+fs_icd initval_decomposition: size 15x17x192x, max |smoothed - sum of the other columns| = 8.88e-16
+fs_rt: dynare run 3.0 s
+fs_rt realtime_shock_decomposition.time_40: size 15x4x44x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt realtime_shock_decomposition.time_60: size 15x4x64x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt realtime_shock_decomposition.pool: size 15x4x64x, max |smoothed - sum of the other columns| = 5.55e-17
+fs_rt conditional_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 8.67e-19
+fs_rt conditional_shock_decomposition.pool: size 15x4x60x, max |smoothed - sum of the other columns| = 4.44e-16
+fs_rt realtime_forecast_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 1.73e-18
+fs_rt realtime_forecast_shock_decomposition.time_60: size 15x4x5x, max |smoothed - sum of the other columns| = 2.78e-17
+fs_rt realtime_forecast_shock_decomposition.pool: size 15x4x61x, max |smoothed - sum of the other columns| = 5.55e-17
+fs_rt realtime_conditional_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 6.94e-18
+fs_rt_fast: dynare run 2.2 s
+fs_rt_fast realtime_shock_decomposition.time_40: size 15x4x44x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt_fast realtime_shock_decomposition.time_60: size 15x4x64x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt_fast realtime_shock_decomposition.pool: size 15x4x64x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt_fast conditional_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 8.67e-19
+fs_rt_fast conditional_shock_decomposition.pool: size 15x4x60x, max |smoothed - sum of the other columns| = 2.22e-16
+fs_rt_fast realtime_forecast_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 1.73e-18
+fs_rt_fast realtime_forecast_shock_decomposition.time_60: size 15x4x5x, max |smoothed - sum of the other columns| = 2.78e-17
+fs_rt_fast realtime_forecast_shock_decomposition.pool: size 15x4x61x, max |smoothed - sum of the other columns| = 1.11e-16
+fs_rt_fast realtime_conditional_shock_decomposition.time_40: size 15x4x5x, max |smoothed - sum of the other columns| = 6.94e-18
+fs_squeeze: dynare run 0.5 s
+fs_squeeze shock_decomposition: size 2x4x60x, max |smoothed - sum of the other columns| = 8.67e-19
+total time 48.3 s

@@ -1,0 +1,115 @@
+# Information on the conditional forecast fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+run,kind,name,value
+fs_cf_cal,constrained_vars,index_in_M_.endo_names,11
+fs_cf_cal,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_cal,option,parameter_set,calibration
+fs_cf_cal,option,controlled_varexo,e_a
+fs_cf_cal,option,periods,10
+fs_cf_cal,option,replic,100
+fs_cf_cal,option,conf_sig,0.80000000000000004
+fs_cf_cal,option,seconds,0.86
+fs_cf_cal,instruments,names,e_a
+fs_cf_cal,controlled_variables,order_var_positions,7
+fs_cf_cal,graph,title,Calibration
+fs_cf_cal_conf,constrained_vars,index_in_M_.endo_names,11
+fs_cf_cal_conf,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_cal_conf,option,parameter_set,calibration
+fs_cf_cal_conf,option,controlled_varexo,e_a
+fs_cf_cal_conf,option,periods,10
+fs_cf_cal_conf,option,replic,100
+fs_cf_cal_conf,option,conf_sig,0.5
+fs_cf_cal_conf,option,seconds,0.30
+fs_cf_cal_conf,instruments,names,e_a
+fs_cf_cal_conf,controlled_variables,order_var_positions,7
+fs_cf_cal_conf,graph,title,Calibration
+fs_cf_cal_default,constrained_vars,index_in_M_.endo_names,11
+fs_cf_cal_default,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_cal_default,option,parameter_set,calibration
+fs_cf_cal_default,option,controlled_varexo,e_a
+fs_cf_cal_default,option,periods,10
+fs_cf_cal_default,option,replic,100
+fs_cf_cal_default,option,conf_sig,<not passed>
+fs_cf_cal_default,option,seconds,0.30
+fs_cf_cal_default,instruments,names,e_a
+fs_cf_cal_default,controlled_variables,order_var_positions,7
+fs_cf_cal_default,graph,title,Calibration
+fs_cf_cal_two,constrained_vars,index_in_M_.endo_names,11 12
+fs_cf_cal_two,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_cal_two,constrained_path,gp_obs,0.02,0.02,NaN
+fs_cf_cal_two,option,parameter_set,calibration
+fs_cf_cal_two,option,controlled_varexo,e_a e_m
+fs_cf_cal_two,option,periods,8
+fs_cf_cal_two,option,replic,50
+fs_cf_cal_two,option,conf_sig,0.80000000000000004
+fs_cf_cal_two,option,seconds,0.33
+fs_cf_cal_two,instruments,names,e_a e_m
+fs_cf_cal_two,controlled_variables,order_var_positions,7 8
+fs_cf_cal_two,graph,title,Calibration
+fs_cf_cal_histval,constrained_vars,index_in_M_.endo_names,11
+fs_cf_cal_histval,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_cal_histval,option,parameter_set,calibration
+fs_cf_cal_histval,option,controlled_varexo,e_a
+fs_cf_cal_histval,option,periods,10
+fs_cf_cal_histval,option,replic,100
+fs_cf_cal_histval,option,conf_sig,0.80000000000000004
+fs_cf_cal_histval,option,seconds,0.47
+fs_cf_cal_histval,instruments,names,e_a
+fs_cf_cal_histval,controlled_variables,order_var_positions,7
+fs_cf_cal_histval,graph,title,Calibration
+fs_cf_est,constrained_vars,index_in_M_.endo_names,11
+fs_cf_est,constrained_path,gy_obs,0.01,0.01,0.01,0,0
+fs_cf_est,option,parameter_set,posterior_mode
+fs_cf_est,option,controlled_varexo,e_a
+fs_cf_est,option,periods,10
+fs_cf_est,option,replic,100
+fs_cf_est,option,conf_sig,0.80000000000000004
+fs_cf_est,option,seconds,0.78
+fs_cf_est,instruments,names,e_a
+fs_cf_est,controlled_variables,order_var_positions,7
+fs_cf_est,graph,title,Posterior Mode
+fs_cf_est_calib,constrained_vars,index_in_M_.endo_names,11
+fs_cf_est_calib,constrained_path,gy_obs,0.01,0.01,0.01
+fs_cf_est_calib,option,parameter_set,calibration
+fs_cf_est_calib,option,controlled_varexo,e_a
+fs_cf_est_calib,option,periods,10
+fs_cf_est_calib,option,replic,100
+fs_cf_est_calib,option,conf_sig,0.80000000000000004
+fs_cf_est_calib,option,seconds,0.49
+fs_cf_est_calib,instruments,names,e_a
+fs_cf_est_calib,controlled_variables,order_var_positions,7
+fs_cf_est_calib,graph,title,Calibration
+sw_cf_est,constrained_vars,index_in_M_.endo_names,2
+sw_cf_est,constrained_path,robs,1.5,1.5,1.5,1.5
+sw_cf_est,option,parameter_set,posterior_mode
+sw_cf_est,option,controlled_varexo,em
+sw_cf_est,option,periods,12
+sw_cf_est,option,replic,50
+sw_cf_est,option,conf_sig,0.80000000000000004
+sw_cf_est,option,seconds,0.67
+sw_cf_est,instruments,names,em
+sw_cf_est,controlled_variables,order_var_positions,2
+sw_cf_est,graph,title,Posterior Mode
+sw_cf_cal,constrained_vars,index_in_M_.endo_names,2
+sw_cf_cal,constrained_path,robs,1.5,1.5,1.5,1.5
+sw_cf_cal,option,parameter_set,calibration
+sw_cf_cal,option,controlled_varexo,em
+sw_cf_cal,option,periods,12
+sw_cf_cal,option,replic,50
+sw_cf_cal,option,conf_sig,0.80000000000000004
+sw_cf_cal,option,seconds,0.40
+sw_cf_cal,instruments,names,em
+sw_cf_cal,controlled_variables,order_var_positions,2
+sw_cf_cal,graph,title,Calibration
+sw_cf_est_two,constrained_vars,index_in_M_.endo_names,2 3
+sw_cf_est_two,constrained_path,robs,1.5,1.5,1.5,1.5
+sw_cf_est_two,constrained_path,pinfobs,1,1,NaN,NaN
+sw_cf_est_two,option,parameter_set,posterior_mode
+sw_cf_est_two,option,controlled_varexo,em epinf
+sw_cf_est_two,option,periods,12
+sw_cf_est_two,option,replic,50
+sw_cf_est_two,option,conf_sig,0.80000000000000004
+sw_cf_est_two,option,seconds,0.65
+sw_cf_est_two,instruments,names,em epinf
+sw_cf_est_two,controlled_variables,order_var_positions,2 3
+sw_cf_est_two,graph,title,Posterior Mode
