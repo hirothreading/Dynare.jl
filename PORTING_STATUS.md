@@ -358,6 +358,10 @@ Decided by the user on 2026-12-20, after this report:
   dependency for the `.mat` files (it brings HDF5_jll; `using MAT` takes about 0.6 s of the 7 s
   `using Dynare`).
 
+`Pkg.test()` on branch `mcmc-defaults-modefile` at `ae75509` (2026-12-20): all parity suites
+pass (as at `3683a69`, plus mode_file 40) and the run stops at the known sparse-grid error, as
+before.
+
 Still open:
 - **Saved contexts**: fields were added to `EstimatedParameters`, `EstimationResults`,
   `OccbinSetup` and `OccbinDM`, so contexts serialized before these commits (e.g. used as
