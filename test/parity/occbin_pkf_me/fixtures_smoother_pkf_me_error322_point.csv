@@ -1,0 +1,12 @@
+# Parameter vector (MATLAB order of the estimated parameters) of nkm_pkf_me_smoother.mod, point 13. Written by make_smoother_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+name,value
+varphip,94.930913351641721
+phipi,1.5616198921424971
+phiy,0.44640269547147693
+h,0.72533612055778685
+rhos,0.97309429978288187
+rhoi,0.75627249212973324
+sigz,0.0082047322740854776
+sigs,0.020902491799038088
+sigi,0.0079902405083417411

@@ -1,0 +1,7 @@
+# Checks of the OccBin smoother fixtures with missing observations. Written by make_smoother_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+Missing observations reaching the smoother as NaN (period:variable): 10:yg 11:yg 12:yg 80:yg 30:inom 31:inom 45:inom 80:inom 50:pi 80:pi
+point mode_file_point: via estimation; error_flag 0, warning_flag 0, loop_counter 1, is_periodic 0, conditional ran 0 converged 0, fallback 0, realtime successful 1 converged 1, stored 1, binding periods final 28 realtime 28, regime_history_iter rows 2; original routines, instrumented routines and direct call are bit-identical (isequaln)
+
+Computing time of make_smoother_fixtures: 20 s

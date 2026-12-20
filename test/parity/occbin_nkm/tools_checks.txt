@@ -1,0 +1,57 @@
+# Checks of the occbin_write_regimes and smoother2histval fixtures. Written by make_tools_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+== nkm_pkf_smoother_write_regimes: M_.fname = nkm_pkf_smoother_write_regimes, M_.dname = nkm_pkf_smoother_write_regimes
+options_.occbin.write_regimes after the last call: type = smoother, periods = 10, filename = nkm_regimes_periods10
+file nkm_pkf_smoother_write_regimes/Output/nkm_pkf_smoother_write_regimes_occbin_regimes.xls: 11776 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 121 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_pkf_smoother_write_regimes/Output/nkm_regimes_named.xls: 11776 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 121 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_pkf_smoother_write_regimes/Output/nkm_regimes_periods10.xls: 6656 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 1 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_pkf_smoother_write_regimes/Output/nkm_pkf_smoother_write_regimes_results.mat: 1253468 bytes, first bytes 4D41544C41422035
+  could not read back: File extension is not supported in this context. Ensure the extension is one of the following: 'XLSX', 'XLS', 'XLSM', 'XLTX', or 'XLTM'.
+file nkm_pkf_smoother_write_regimes/graphs/nkm_pkf_smoother_write_regimes_smoothedshocks_occbin1.eps: 17164 bytes, first bytes 252150532D41646F
+  could not read back: File extension is not supported in this context. Ensure the extension is one of the following: 'XLSX', 'XLS', 'XLSM', 'XLTX', or 'XLTM'.
+== nkm_solver_write_regimes: M_.fname = nkm_solver_write_regimes, M_.dname = nkm_solver_write_regimes
+options_.occbin.write_regimes after the last call: type = simul, periods = 10, filename = nkm_solver_regimes_periods10
+file nkm_solver_write_regimes/Output/nkm_solver_regimes_named.xls: 6656 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 12 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_solver_write_regimes/Output/nkm_solver_regimes_periods10.xls: 6656 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 1 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_solver_write_regimes/Output/nkm_solver_write_regimes_occbin_regimes.xls: 6656 bytes, first bytes D0CF11E0A1B11AE1
+  sheets: Regimes
+  readtable: 12 rows, columns time, regime_sequence, starting_period_of_regime
+file nkm_solver_write_regimes/Output/nkm_solver_write_regimes_results.mat: 58643 bytes, first bytes 4D41544C41422035
+  could not read back: File extension is not supported in this context. Ensure the extension is one of the following: 'XLSX', 'XLS', 'XLSM', 'XLTX', or 'XLTM'.
+== nkm_pkf_smoother_histval: smoother2histval(period=42);
+  M_.endo_histval: changed (size [0 0] -> [24 1])
+  M_.exo_histval: changed (size [0 0] -> [3 1])
+  endo_histval size [24 1] (before: [0 0]), exo_histval size [3 1] (before: [0 0])
+  occbin.forecast after smoother2histval: error_flag 0, fields linear, piecewise, regimes
+== nkm_pkf_smoother_histval_last: smoother2histval;
+  M_.endo_histval: changed (size [0 0] -> [24 1])
+  M_.exo_histval: changed (size [0 0] -> [3 1])
+  endo_histval size [24 1] (before: [0 0]), exo_histval size [3 1] (before: [0 0])
+== nkm_pkf_smoother_histval_outfile: smoother2histval(period=42, outfile=nkm_histval_42);
+  endo_histval size [0 0] (before: [0 0]), exo_histval size [0 0] (before: [0 0])
+  outfile written: nkm_histval_42.mat (1045 bytes) in .
+  nkm_histval_42.mat holds: FREQ__, INIT__, NAMES__, TEX__, OPS__, TAGS__, DATA__
+  dseries fields: FREQ__ = 1, INIT__ = '1Y', NAMES__ = n yg wf inom mc mp pi c y w inomnot s x k yf pigap lam g u ups wg xg rk q epsg epsi epss, DATA__ size [1 27]
+== nkm_pkf_smoother_histval_invars: smoother2histval(period=42, invars=(yg pi inom), outvars=(yg pi inom));
+  M_.endo_histval: changed (size [0 0] -> [24 1])
+  M_.exo_histval: changed (size [0 0] -> [3 1])
+  endo_histval size [24 1] (before: [0 0]), exo_histval size [3 1] (before: [0 0])
+== stoch_simul(order=1, periods=20, drop=0) after smoother2histval(period=42) (nkm_pkf_smoother_histval_stoch_simul.mod)
+  oo_.endo_simul size [24 20]; M_.endo_histval size [24 1]; oo_.steady_state size [24 1]
+  oo_.exo_simul size [20 3]
+  distance of oo_.endo_simul(:,1) to the steady state: 0.293; to M_.endo_histval: 0.141; to dr.ys + ghx*(histval-ys) + ghu*exo_simul(1,:): 2.22e-16 (with exo_simul(2,:): 0.0191)
+== two files: histval_file(filename=nkm_histval_42); perfect_foresight_setup(periods=20); perfect_foresight_solver (nkm_pf_histval_file.mod)
+  ran; deterministic_simulation.status = 1; endo_simul size [24 22]; M_.endo_histval size [24 1]
+
+Computing time of make_tools_fixtures: 30 s

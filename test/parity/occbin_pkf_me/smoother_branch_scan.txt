@@ -1,0 +1,36 @@
+# Summary of smoother_branch_scan.csv. Written by scan_smoother_branches.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+502 points: 200 prior draws of pkf_branch_scan.csv and 300 more from the same generator, the mode-file point and the prior mean.
+
+Paths (a point has exactly one path; see make_path in this script):
+  error_flag_322_realtime_failed       19 points; first: 13 24 46 51 79 127 165 187
+  realtime_converged_no_loop           19 points; first: 36 44 60 83 87 98 122 138
+  warning_320_other_regime_cond_ran   382 points; first: 1 2 3 7 9 11 12 14
+  warning_320_other_regime_realtime_failed_cond_ran    1 points; first: 245
+  warning_321_periodic_cond_ran        80 points; first: 4 5 6 8 10 26 28 49
+  warning_322_realtime_fallback_cond_ran    1 points; first: 137
+
+Branch counts:
+  realtime_successful            true at 482 points, false at 20, exception at 0
+  realtime_converged             true at 19 points, false at 483, exception at 0
+  conditional_ran                true at 483 points, false at 19, exception at 0
+  conditional_converged          true at 0 points, false at 502, exception at 0
+  is_periodic                    true at 80 points, false at 422, exception at 0
+  is_last_simulation_converged   true at 482 points, false at 20, exception at 0
+  fallback_ran                   true at 1 points, false at 501, exception at 0
+  final_block                    true at 483 points, false at 19, exception at 0
+  results_stored                 true at 483 points, false at 19, exception at 0
+  iter == 1                       39 points
+  iter == 2                       252 points
+  iter == 3                       180 points
+  iter == 4                       24 points
+  iter == 5                       7 points
+  error_flag == 0                483 points
+  error_flag == 322              19 points
+  warning_flag == 0              38 points
+  warning_flag == 320            383 points
+  warning_flag == 321            80 points
+  warning_flag == 322            1 points
+  exceptions                     0 points
+
+Seconds per smoother call: median 0.32, max 869.24 (point 462); total scan time 1293 s.

@@ -16,7 +16,7 @@ s = rep(s, ['smoother_field_list = {''SmoothedVariables'', ''UpdatedVariables'',
     ['global SMTRACE' nl 'SMTRACE.entered = true;' nl 'smoother_field_list = {''SmoothedVariables'', ''UpdatedVariables'', ''SmoothedShocks''};' nl]);
 % 1. realtime pass (first DsgeSmoother call with occbin_options)
 a = ['if error_indicator(1) || isempty(alphahat0)' nl];
-s = rep(s, a, ['SMTRACE.realtime = struct(''alphahat'', alphahat, ''etahat'', etahat, ''alphahat0'', alphahat0, ''ahat'', ahat, ''error_indicator'', error_indicator, ''regime_history'', {oo_.occbin.smoother.regime_history});' nl a]);
+s = rep(s, a, ['SMTRACE.realtime = struct(''alphahat'', alphahat, ''etahat'', etahat, ''alphahat0'', alphahat0, ''ahat'', ahat, ''epsilonhat'', epsilonhat, ''error_indicator'', error_indicator, ''regime_history'', {oo_.occbin.smoother.regime_history});' nl a]);
 % 2. state after the first occbin.solver / check_regimes, before the conditional smoother
 a = 'if ~is_realtime_smoother_converged && not(options_.lik_init==2';
 s = rep(s, a, ['SMTRACE.pre = struct(''regime_out'', {regime_history}, ''is_changed'', is_changed, ''error_flag'', oo_.occbin.smoother.error_flag, ''sim_error_flag'', out.error_flag, ''is_realtime_smoother_converged'', is_realtime_smoother_converged, ''is_realtime_smoother_successful'', is_realtime_smoother_successful, ''is_last_simulation_converged'', is_last_simulation_converged);' nl a]);
@@ -25,13 +25,13 @@ a = ['    disp_verbose(sprintf(''OccBin: try conditional smoother iteration.''),
 s = rep(s, a, [a '    SMTRACE.conditional_ran = true;' nl]);
 % 4. result of the conditional smoother call
 a = ['    if c.error_indicator(1)' nl];
-s = rep(s, a, ['    SMTRACE.conditional = struct(''alphahat'', c.alphahat, ''etahat'', c.etahat, ''alphahat0'', c.alphahat0, ''error_indicator'', c.error_indicator, ''regime_history'', {c.regime_history});' nl a]);
+s = rep(s, a, ['    SMTRACE.conditional = struct(''alphahat'', c.alphahat, ''etahat'', c.etahat, ''alphahat0'', c.alphahat0, ''epsilonhat'', c.epsilonhat, ''error_indicator'', c.error_indicator, ''regime_history'', {c.regime_history});' nl a]);
 % 5. after the conditional branch
 a = ['% try consistent estimation of shocks and regime sequence' nl];
 s = rep(s, a, ['SMTRACE.conditional_converged = is_conditional_smoother_converged;' nl 'SMTRACE.after_conditional = struct(''is_changed'', is_changed, ''error_flag'', oo_.occbin.smoother.error_flag);' nl a]);
 % 6. loop: results of the DsgeSmoother call of iteration iter, and the regimes it used
 a = ['    sto_etahat(iter)={etahat};' nl];
-s = rep(s, a, [a '    SMTRACE.iter(iter).alphahat = alphahat; SMTRACE.iter(iter).etahat = etahat; SMTRACE.iter(iter).alphahat0 = alphahat0;' nl ...
+s = rep(s, a, [a '    SMTRACE.iter(iter).alphahat = alphahat; SMTRACE.iter(iter).etahat = etahat; SMTRACE.iter(iter).alphahat0 = alphahat0; SMTRACE.iter(iter).epsilonhat = epsilonhat;' nl ...
     '    SMTRACE.iter(iter).regime_in = occbin_options.opts_regime.regime_history;' nl]);
 % 7. loop: regimes coming out of the iteration (after occbin.solver and check_regimes)
 a = ['    is_changed = ~isequal(regime_history0(iter,:),regime_history);' nl];

@@ -1,0 +1,15 @@
+# Content of nkm_solver_regimes_named.xls written by occbin_write_regimes (model nkm_solver_write_regimes.mod), sheet Regimes, read back with readtable; the file is nkm_solver_write_regimes/Output. Written by make_tools_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+time,regime_sequence,starting_period_of_regime
+1,"0  1  0","1  2  8"
+2,"1  0","1  7"
+3,"1  0","1  6"
+4,"1  0","1  5"
+5,"1  0","1  4"
+6,"1  0","1  3"
+7,"1  0","1  2"
+8,"1  0","1  3"
+9,"1  0","1  2"
+10,"0","1"
+11,"0","1"
+12,"0","1"

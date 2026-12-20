@@ -1,0 +1,20 @@
+# Checks of the OccBin smoother fixtures with measurement errors. Written by make_smoother_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+(nkm_pkf_me) point mode_file_point: via estimation; error_flag 0, warning_flag 320, loop_counter 2, is_periodic 0, conditional ran 1 converged 0, fallback 0, realtime successful 1 converged 0, stored 1, binding periods final 29 realtime 28, regime_history_iter rows 3; original routines, instrumented routines and direct call are bit-identical (isequaln)
+  (nkm_pkf_me) direct call at prior_mean: error_flag 0, warning_flag 321, loop_counter 3, is_periodic 1, conditional ran 1 converged 0, fallback 0
+scan point 4 chosen for "periodic": path warning_321_periodic_cond_ran
+point 4: via estimation; error_flag 0, warning_flag 321, loop_counter 3, is_periodic 1, conditional ran 1 converged 0, fallback 0, realtime successful 1 converged 0, stored 1, binding periods final 30 realtime 30, regime_history_iter rows 4; original routines, instrumented routines and direct call are bit-identical (isequaln)
+scan point 135 chosen for "iter5_320": path warning_320_other_regime_cond_ran
+point 135: via estimation; error_flag 0, warning_flag 320, loop_counter 5, is_periodic 0, conditional ran 1 converged 0, fallback 0, realtime successful 1 converged 0, stored 1, binding periods final 29 realtime 27, regime_history_iter rows 6; original routines, instrumented routines and direct call are bit-identical (isequaln)
+scan point 137 chosen for "fallback": path warning_322_realtime_fallback_cond_ran
+point 137: via estimation; error_flag 0, warning_flag 322, loop_counter 1, is_periodic 0, conditional ran 1 converged 0, fallback 1, realtime successful 1 converged 0, stored 1, binding periods final 20 realtime 20, regime_history_iter rows 2; original routines, instrumented routines and direct call are bit-identical (isequaln)
+scan point 13 chosen for "error322": path error_flag_322_realtime_failed
+point 13: via direct; error_flag 322, warning_flag 0, loop_counter 1, is_periodic 0, conditional ran 1 converged 0, fallback 0, realtime successful 0 converged 0, stored 0, binding periods final 0 realtime 0, regime_history_iter rows 2; the estimation command stops before the smoother (Piecewise linear Kalman filter: There was a problem in obtaining the likelihood.); fixtures from the direct call
+scan: no point for "clean_loop"
+(nkm_pkf_me_est) point mode_file_point: via estimation; error_flag 0, warning_flag 320, loop_counter 2, is_periodic 0, conditional ran 1 converged 0, fallback 0, realtime successful 1 converged 0, stored 1, binding periods final 28 realtime 28, regime_history_iter rows 3; original routines, instrumented routines and direct call are bit-identical (isequaln)
+  (nkm_pkf_me_est) direct call at prior_mean: error_flag 0, warning_flag 320, loop_counter 2, is_periodic 0, conditional ran 1 converged 0, fallback 0
+  (nkm_pkf_me_est) direct call at mode_file_point_se_0.0005: error_flag 0, warning_flag 0, loop_counter 1, is_periodic 0, conditional ran 0 converged 0, fallback 0
+  (nkm_pkf_me_est) direct call at mode_file_point_se_0.004: error_flag 0, warning_flag 320, loop_counter 2, is_periodic 0, conditional ran 1 converged 0, fallback 0
+
+Computing time of make_smoother_fixtures: 124 s

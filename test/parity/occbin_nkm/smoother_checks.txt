@@ -53,4 +53,4 @@ Instrumented run (copy of +occbin/DSGE_smoother.m with save() lines): oo_.Smooth
   IVF UpdatedVariables all NaN: 1
   IVF has FilteredVariables: 0, FilteredVariablesKStepAhead: 0, Smoother.State_uncertainty: 0
 
-Computing time of make_smoother_fixtures (5 Dynare runs): 20 s
+Computing time of make_smoother_fixtures (5 Dynare runs): 24 s

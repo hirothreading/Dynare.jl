@@ -57,3 +57,20 @@ the state variables and the observed ones; the results are the same quantities).
 16 pass. Largest relative gaps: smoothed variables 6.3e-14, updated 6.6e-14, filtered 6.6e-14,
 k-step ahead 6.7e-14, shocks 1.5e-14, state uncertainty 2.3e-12 (0.31 with KalmanFilterTools
 0.1.6).
+
+## smoother_redux on fs2000 (MATLAB 7.2)
+
+`make_fixtures.m` also runs the same estimation with `smoother_redux` added (`fs2000_smoother_redux.mod`,
+written in the temporary folder) and writes `fixtures_fs2000_redux.csv` (0.95 MB; same fields as
+`fixtures_fs2000.csv` but k-step steps 1 and 3 only; `State_uncertainty`: diagonal in all periods and
+the full matrix in periods 1, 96 and 192) and `redux_checks.txt` (redux against the full run, same
+point, same data, MATLAB R2026a, 2026-12-20). `fixtures_fs2000.csv` is regenerated unchanged
+(byte-identical).
+
+On this **linear** model `smoother_redux` agrees with the full smoother in everything, including
+`State_uncertainty`: smoothed 4.3e-14, updated and filtered 3.6e-14, shocks 1.7e-15, k-step ahead
+3.6e-14, state uncertainty 1.4e-13 (no entry of the 43 200 differs by more than 1e-10). This is
+unlike the OccBin NKM model, where the redux `State_uncertainty` is zero outside the restricted state
+vector (`../occbin_nkm/README.md`, "smoother_redux"): the non-OccBin branch of `DsgeSmoother.m`
+reconstructs the uncertainty of the static variables (`sstate_uncertainty(static_var_list, ...)`),
+the OccBin branch does not.

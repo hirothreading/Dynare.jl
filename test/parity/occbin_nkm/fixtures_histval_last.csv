@@ -1,0 +1,30 @@
+# M_.endo_histval and M_.exo_histval after smoother2histval; (NKM, PKF smoother at NKM_mh_mode_saved). maximum_lag = 1, maximum_endo_lag = 1, orig_maximum_lag = 1. Written by make_tools_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+field,variable,lag_position,value
+endo_histval,c,1,0.79881110733097205
+endo_histval,n,1,0.34018666495080135
+endo_histval,y,1,1.070008976874907
+endo_histval,yf,1,1.0723718716059396
+endo_histval,yg,1,1.0073759389419701
+endo_histval,w,1,1.7191197329583596
+endo_histval,wf,1,1.4691882407841612
+endo_histval,pigap,1,1.0026789649323882
+endo_histval,inom,1,1.00658442066732
+endo_histval,inomnot,1,1.0094897724988754
+endo_histval,mc,1,0.83919198195791145
+endo_histval,lam,1,0.20813271651221385
+endo_histval,g,1,0.9959835922967657
+endo_histval,s,1,1.0008079494109445
+endo_histval,mp,1,-0.002882172797438578
+endo_histval,pi,1,1.00799316344653
+endo_histval,x,1,0.27119786954393454
+endo_histval,k,1,9.0141064705917522
+endo_histval,u,1,0.000254403651327944
+endo_histval,ups,1,1.0075842742589232
+endo_histval,wg,1,1.0034106963470155
+endo_histval,xg,1,1.013264292018204
+endo_histval,rk,1,0.034815590474951821
+endo_histval,q,1,1.0241771596544065
+exo_histval,epsg,1,-1.565685506673931
+exo_histval,epsi,1,-1.2323200744883749
+exo_histval,epss,1,-0.57962819612099337

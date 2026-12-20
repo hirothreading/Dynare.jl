@@ -41,11 +41,9 @@ fprintf(fid, '%s', [base(1:k-1) sprintf('verbatim;\noptions_.occbin.smoother.deb
 fclose(fid);
 R.debug = run_model('nkm_pkf_smoother_debug');
 
-tmp = strrep(base, 'smoother, consider_all_endogenous', 'smoother, smoother_redux, consider_all_endogenous');
-assert(~strcmp(tmp, base));
-fid = fopen('nkm_pkf_smoother_redux.mod', 'w');
-fprintf(fid, '%s', tmp);
-fclose(fid);
+redux = fileread('nkm_pkf_smoother_redux.mod');   % committed file: nkm_pkf_smoother.mod with smoother_redux added
+nocomment = @strip_comment_lines;
+assert(strcmp(nocomment(strrep(redux, 'smoother, smoother_redux, consider_all_endogenous', 'smoother, consider_all_endogenous')), nocomment(base)), 'nkm_pkf_smoother_redux.mod must differ from nkm_pkf_smoother.mod only by smoother_redux');
 R.redux = run_model('nkm_pkf_smoother_redux');
 
 %% 3. Instrumented run of the PKF smoother (copy of +occbin in the current folder)
@@ -97,6 +95,7 @@ chk{end+1} = '';
 %% 4. Fixture files
 write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf.csv'), 'PKF', R.pkf, nobs);
 write_smoother_csv(fullfile(outdir, 'fixtures_smoother_ivf.csv'), 'IVF', R.ivf, nobs);
+write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf_redux.csv'), 'PKF with smoother_redux', R.redux, nobs);
 
 %% 5. Regimes
 rf = fullfile(outdir, 'fixtures_smoother_regimes.csv');
@@ -396,4 +395,11 @@ if isfield(oo_, 'MarginalDensity') && isfield(oo_.MarginalDensity, 'LaplaceAppro
 end
 fclose(fid);
 fprintf('%s: wrote %s (%s)\n', file, label, strjoin(written, ', '));
+end
+
+function out = strip_comment_lines(x)
+lines = regexp(x, '[^\n]*', 'match');
+lines = cellfun(@strtrim, lines, 'UniformOutput', false);
+lines = lines(~startsWith(lines, '//'));
+out = strjoin(lines, newline);
 end

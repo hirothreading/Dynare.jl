@@ -1,0 +1,4 @@
+# Content of nkm_regimes_periods10.xls written by occbin_write_regimes (model nkm_pkf_smoother_write_regimes.mod), sheet Regimes, read back with readtable; the file is nkm_pkf_smoother_write_regimes/Output. Written by make_tools_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+time,regime_sequence,starting_period_of_regime
+10,"0","1"

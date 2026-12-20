@@ -360,8 +360,281 @@ Behaviour of `DSGE_smoother.m` seen in these runs:
   converge), and the realtime results are returned.
 - The script keeps the fixtures to five points and two k-step-ahead steps to limit the size.
 
+## smoother_redux (`nkm_pkf_smoother_redux.mod`, `fixtures_smoother_pkf_redux.csv`)
+
+`nkm_pkf_smoother_redux.mod` is `nkm_pkf_smoother.mod` with `smoother_redux` added to the estimation
+options (the second estimation of `NKM.mod`; `make_smoother_fixtures.m` checks that this is the only
+difference). `fixtures_smoother_pkf_redux.csv` (2.3 MB) has the same fields as
+`fixtures_smoother_pkf.csv` (all 8 k-step steps; `State_uncertainty`: diagonal in every period and
+the full matrices in periods 1, 41 and 120); the other fixtures are byte-identical to the previous
+ones (checked with `md5`; only the timing line of `smoother_checks.txt` changed).
+
+What differs from the full run (`smoother_checks.txt` (iv); MATLAB R2026a, 2026-12-20):
+
+| Field | Max abs difference redux - full |
+|---|---|
+| `SmoothedVariables`, `UpdatedVariables`, `FilteredVariables`, `FilteredVariablesKStepAhead` | 1.1e-14 |
+| `SmoothedShocks` | 1.8e-13 |
+| `State_uncertainty`, 10 of 24 variables (the restricted block, below) | 5e-16 in periods 1, 41, 120 |
+| `State_uncertainty`, entries involving the other 14 variables | **up to 2.3e-3 (period 1), 1.6e-5 (period 41), 3.5e-10 (period 120); redux has exactly 0 there** |
+| final regime history | identical |
+
+**Which variables carry uncertainty under redux.** Exactly the 10 variables `c inom inomnot k pi s w
+x y yg`: in `fixtures_smoother_pkf_redux.csv` every entry of `State_uncertainty` involving one of the other 14 variables (diagonals in
+all 120 periods, off-diagonals in the periods 1, 41, 120 that the file holds; magnitudes below 1e-15)
+`g lam mc mp n pigap q rk u ups wf wg xg yf` is exactly zero. (462 of the 552 off-diagonal entries of
+period 1 are exactly zero in redux where the full run is not; the 90 others, among the 10 variables, agree.) The 10
+are the restricted state vector of the code: the 3 observed variables (`yg`, `pi`, `inom`) plus the
+7 predetermined variables (by the rule below).
+
+**Why (code reading, Dynare 7.2; not tested beyond the numbers above).**
+
+1. `estimation/dynare_estimation_init.m` (lines ~375 to 400) sets `oo_.dr.restrict_var_list =
+   union(observed variables, M_.nstatic+1 : M_.nstatic+M_.nspred)` (in decision-rule order): observed
+   plus predetermined variables. With `smoother_redux`, `kalman/DsgeSmoother.m` resolves the model on this
+   restricted state vector (`occbin.dynare_resolve(..., 'restrict')`, which also returns the
+   regime-specific `T0, R0` it passes on) and `missing_DiffuseKalmanSmootherH3_Z.m` runs the
+   smoother on it (`mm` states). With `smoother_redux` it also keeps, per period, the smoothed
+   `aalphahat` and `eetahat`, and stores `V` with an enlarged state `[state; shocks]` of dimension
+   `mm+rr`: `ptmp=[P1 R*Q; (R*Q)' Q]`, `ntmp=[N 0; 0 0]`, `V = ptmp - ptmp*ntmp*ptmp` (lines ~640 to 700;
+   the same for the initial state, `V0`).
+2. The other variables (static and not observed) are reconstructed in `DsgeSmoother.m` after the
+   smoother (lines ~429 to 700, branch `options_.occbin.smoother.status`): for each period `k`, with the
+   regime's transition `A=TT(:,:,k), B=RR(:,:,k), C=CC(:,k)`, `Tstar`, `Rstar`, `Cstar` the rows of the
+   variables outside the list, `AS = Tstar*pinv(TTx(:,:,k))`, `BS = Rstar - AS*RRx(:,:,k)`,
+   `CS = Cstar - AS*CCx(:,k)`; static ones: `aaa(static,k+1) = AS*alphahat(:,k) + BS*etahat(:,k) + CS`;
+   those depending on lagged states (`ilagged`): `Tstar*alphahat(:,k-1) + Rstar*etahat(:,k) + Cstar`.
+   Updated variables are rebuilt the same way, and the k-step forecasts `aK` by one-period `occbin.solver`
+   calls with the regime of the period (`maxit=1`, `init_regime` shifted by `backward_map_regime` and
+   `map_regime`). That is why the means agree to 1e-14.
+3. **State uncertainty is not reconstructed in that branch**: the block
+   `if ~isempty(state_uncertainty)` (line ~600) creates `sstate_uncertainty = zeros(M_.endo_nbr, M_.endo_nbr,
+   gend)` and only fills `(restrict_var_list, restrict_var_list, :)` from `state_uncertainty(1:mm,1:mm,:)`; the same for
+   `state_uncertainty0`. The non-OccBin branch (lines ~770 to 790) has an extra loop that fills the rows and
+   columns of the static variables with `[C D]*V*[C D]'` (what `../smoother` shows for fs2000: redux
+   and full agree to 1e-13); the OccBin branch has no such loop. So the entries of the 14 other variables are zero by
+   construction, not small.
+4. Why period 1 differs most: the differences are exactly the zeroed entries, and the uncertainty
+   of the whole state is largest in period 1 (the smoothed state is least pinned down at the start of the
+   sample) and decays: 2.3e-3 in period 1 (at `(k, wf)`), 1.6e-5 in 41, 3.5e-10 in 120. It is not that the restricted block
+   differs: it agrees to 5e-16 in all three periods.
+
+For the Julia port: `smoother_redux` must reproduce the means and shocks (1e-10 as in `NKM.mod`);
+for `State_uncertainty` either reproduce the zeros (parity with MATLAB's redux, which is what the fixture
+holds) or document that the full computation is returned; `NKM.mod` does not test it.
+
+## occbin_write_regimes (`make_tools_fixtures.m`)
+
+Models: `nkm_pkf_smoother_write_regimes.mod` (the PKF smoother of `nkm_pkf_smoother.mod`, then
+`occbin_write_regimes(smoother)`, `occbin_write_regimes(smoother, filename=nkm_regimes_named)` and
+`occbin_write_regimes(smoother, periods=10, filename=nkm_regimes_periods10)`) and
+`nkm_solver_write_regimes.mod` (the `occbin_solver` simulation of `../occbin_solver/nkm_solver.mod`,
+then `occbin_write_regimes;` (the default is `simul`), `occbin_write_regimes(simul,
+filename=nkm_solver_regimes_named)` and `occbin_write_regimes(simul, periods=10,
+filename=nkm_solver_regimes_periods10)`). `occbin_write_regimes(simul)` and `(smoother)` are
+accepted by 7.2. Results (`tools_checks.txt`, `fixtures_write_regimes_*.csv`):
+
+- **Where and what:** `<M_.dname>/Output/` (relative to the folder the model runs in, here
+  `nkm_pkf_smoother_write_regimes/Output/`), by `occbin.write_regimes_to_xls`
+  (`matlab/+occbin/write_regimes_to_xls.m`). The default name is `<M_.fname>_occbin_regimes.xls`
+  (`options_.occbin.write_regimes.filename = [M_.fname '_occbin_regimes']`); `filename=X` writes `X.xls`
+  (`.xls` is always appended; don't pass an extension) in the same folder. **The file is a real
+  XLS (binary BIFF, OLE2 header `D0CF11E0`), not CSV**, with one sheet named `Regimes`; `writetable` wrote it
+  on this Mac (macOS, no Windows Excel). An existing file is deleted first.
+- **Header and rows:** for one constraint the header is `time, regime_sequence,
+  starting_period_of_regime`; with two constraints `time, regime_sequence_1, starting_period_of_regime_1,
+  regime_sequence_2, starting_period_of_regime_2`. One row per element of the regime history, `time` =
+  1, 2, ...; the two sequence columns are text from `int2str` of the regime vector and of
+  `regimestart`, so the entries are separated by **two spaces** (`"0  1  0"`, `"1  2  8"`), and a single regime
+  is `"0"`/`"1"`. Smoother: the final `oo_.occbin.smoother.regime_history` (121 rows for the PKF; equal
+  to the `final` history of `fixtures_smoother_regimes.csv`, checked), simul:
+  `oo_.occbin.simul.regime_history` (12 rows for `nkm_solver`).
+- Files: `fixtures_write_regimes_pkf_smoother_occbin_regimes.csv` (121 rows),
+  `..._pkf_smoother_nkm_regimes_named.csv` (121), `..._pkf_smoother_nkm_regimes_periods10.csv` (1 row),
+  `fixtures_write_regimes_solver_occbin_regimes.csv` (12), `..._solver_nkm_solver_regimes_named.csv` (12),
+  `..._solver_nkm_solver_regimes_periods10.csv` (1 row): the sheet read back with `readtable`, text in quotes.
+- **Surprise: `periods`.** The manual says "Number of periods for which to write the expected regime
+  durations. Default: write all available periods". The code uses `options_.occbin.write_regimes.periods` as the *list of
+  time points*: `T = periods; for tp = 1:length(T) ... regime_history(tp)`. So `periods=10` writes **one row, `time` = 10,
+  holding the regime of the first history element (period 1)**, not 10 rows
+  (`fixtures_write_regimes_*_periods10.csv`). The code was followed; a port that writes the first 10 periods differs from
+  MATLAB.
+- `type`: `options_.occbin.write_regimes.type` is `simul` by default; the smoother needs
+  `(smoother)`. The options persist in `options_` between calls (after the last call of the first model:
+  `type = smoother`, `periods = 10`, `filename = nkm_regimes_periods10`).
+
+## smoother2histval (`make_tools_fixtures.m`)
+
+Models: `nkm_pkf_smoother_histval.mod` (`smoother2histval(period=42);` as in `NKM.mod`),
+`..._histval_last.mod` (`smoother2histval;`), `..._histval_outfile.mod` (`period=42,
+outfile=nkm_histval_42`), `..._histval_invars.mod` (`period=42, invars=(yg pi inom), outvars=(yg pi inom)`),
+`..._histval_stoch_simul.mod` (the first, then `stoch_simul(order=1, periods=20, drop=0)`) and
+`nkm_pf_histval_file.mod` (second file: `histval_file(filename=nkm_histval_42); perfect_foresight_setup(periods=20);
+perfect_foresight_solver;`). The scripts insert `verbatim` blocks that save `M_` and `oo_` before and after the command;
+`tools_checks.txt` lists the fields that changed.
+
+What it does (`matlab/smoother2histval.m`, read and run):
+
+- Reads `oo_.SmoothedVariables` and `oo_.SmoothedShocks` (after an MCMC the posterior `Mean`). For OccBin
+  nothing is special: they are the levels (steady state added) of the OccBin smoother stored in
+  `oo_` (the PKF smoother's final regime history), so the values are those of
+  `fixtures_smoother_pkf.csv` at the period asked.
+- Only `M_.endo_histval` (and `M_.exo_histval`) change: **from `[]` to `endo_nbr x M_.maximum_lag`
+  (24 x 1) and `exo_nbr x 1` (3 x 1)**; nothing else in `M_` or `oo_`
+  (`tools_checks.txt`). `M_.endo_histval = repmat(oo_.steady_state, 1, maximum_lag)` first (so variables not in `invars` stay at the
+  steady state), then the columns `period-maximum_lag+1 : period` of each variable are copied (one column here). The
+  smoothed shocks go to `M_.exo_histval` (here all three, because the default `invars` is every variable in
+  `SmoothedVariables` and `SmoothedShocks`; the manual says "state endogenous variables and lagged exogenous", the code
+  uses all). `period` defaults to the last observation (120) and must be at least `M_.maximum_endo_lag`;
+  `loglinear` models are exponentiated (not relevant here). Values: `fixtures_histval.csv` (period 42),
+  `fixtures_histval_last.csv` (period 120), `fixtures_histval_invars.csv` (only `yg pi inom`
+  changed, the others at the steady state); columns `field,variable,lag_position,value`.
+- With `outfile=F` nothing changes in `M_`/`oo_` (`endo_histval` stays `[]`): it saves a `dseries` (annual
+  frequency `1Y`, one observation, the variables `invars` in the order of `SmoothedVariables` fields then shocks:
+  the 24 endogenous variables in decision-rule order then `epsg epsi epss`) in `F.mat` **in the current folder**
+  (`o.save([dir fname])` is called with `dir` empty, so a path with a folder would lose its
+  separator: a bug I did not run). The MAT file holds the dseries fields `FREQ__ INIT__ NAMES__ TEX__ OPS__ TAGS__ DATA__`
+  (`fixtures_histval_outfile_content.csv`: `variable,row,value`).
+- What follows: `occbin.forecast` (`NKM.mod`) starts from `M_.endo_histval(:,1) - steady state`
+  (`+occbin/forecast.m` line 71): `fixtures_histval_forecast.csv` has its `piecewise` and `linear` `Mean` (8
+  periods) after `smoother2histval(period=42)`, zero shocks. `stoch_simul(periods>0)` starts the simulation from
+  `M_.endo_histval` (`stoch_simul.m` line 226; period 1 equals `dr.ys + ghx*(histval-ys) + ghu*exo_simul(1,:)` to
+  2e-16, `tools_checks.txt`; it uses the linear decision rule `oo_.dr`, not the OccBin solver). `perfect_foresight` needs a **second file**: the
+  7.2 preprocessor refuses perfect-foresight and stochastic commands in the same `.mod`
+  ("one cannot mix perfect foresight context with stochastic context in the same file"). In the second file
+  `histval_file(filename=nkm_histval_42)` reads the dseries and `perfect_foresight_solver` ran (status 1);
+  `fixtures_histval_perfect_foresight.csv` has `oo_.endo_simul` (24 x 22: the initial condition, 20 periods and the
+  terminal period). The model of the second file is the base model of `NKM_common.inc` (I did not check how its occbin equations enter a perfect-foresight run).
+
+## Smoother after an MCMC (`make_mcmc_fixtures.m`, `smoother_mcmc_fields.txt`)
+
+Models: `nkm_pkf_smoother_mcmc.mod` (PKF, `NKM.mod`'s third estimation: `mh_replic=50, smoother,
+consider_all_endogenous, filter_step_ahead=[1:8], smoothed_state_uncertainty`),
+`nkm_pkf_smoother_mcmc_det.mod` (the same **without** `smoothed_state_uncertainty`, see below) and
+`nkm_ivf_smoother_mcmc.mod` (`occbin_setup(likelihood_inversion_filter, smoother_inversion_filter)`, `NKM.mod`'s
+IVF estimation), all with `set_dynare_seed(20261220);` before the estimation and the mode file
+`NKM_mh_mode_saved` (`mode_compute=0`). Each takes 30 to 55 s in MATLAB. The second run of the `_det`
+model gave identical stored draws and posterior means (checked in `smoother_mcmc_fields.txt`).
+MATLAB's random numbers cannot be reproduced in Julia: the fixtures store the draws, to be fed
+to the Julia posterior smoother.
+
+### Code path (read from `estimation/dynare_estimation_1.m`, `prior_posterior_statistics.m`, `prior_posterior_statistics_core.m`; numbers from the runs)
+
+1. `posterior_sampler`: with `mh_replic=50` and the default 2 chains, 50 draws per chain; `mh_drop=0.5` drops half of them:
+   **25 draws per chain, 50 in all** (`options_.sub_draws = 50`, from `set_number_of_subdraws.m`;
+   `posterior_max_subsample_draws = 1200`).
+2. `prior_posterior_statistics('posterior', ...)` is called (`dynare_estimation_1.m` ~line 575) when `smoother`, `filter_step_ahead` or
+   `forecast` is set. `B = options_.sub_draws`. If `B` equals the number of retained draws (as here) all of them are used, in the order of
+   `GetAllPosteriorDraws`; otherwise `get_posterior_subsample` takes `B` of them at random. Files: `<fname>/metropolis/<fname>_param1.mat`
+   (`stock` 50 x 9, `stock_logpo`, `stock_ys`), `_smooth1.mat` (`stock` 24 x 120 x 50), `_inno1.mat`, `_update1.mat`,
+   `_filter_step_ahead1.mat`, `_occbin_regime1.mat` and `_occbin_realtime_regime1.mat` (struct arrays 121 x 50 for the PKF,
+   120 x 50 for the IVF), `_init_state1.mat`, `_state_uncert1.mat`, ...
+3. Per draw, `prior_posterior_statistics_core.m`: set the parameters, `compute_decision_rules`, then with OccBin
+   (options copied to `opts_local`: `occbin.smoother.debug = false`, `plot = false`, `store_results = false`,
+   `waitbar = false`, **`linear_smoother = false`**, `verbosity = 0`):
+   - **PKF:** `occbin.DSGE_smoother(deep, gend, Y, data_index, missing_value, M_, oo_, opts_local, bayestopt_, estim_params_)`. If `error_flag(1)`:
+     prints `prior_posterior_statistics: One of the draws failed with the error: <message>`, the draw is **not stored** (`is_successful_draw =
+     false`; it does not increment the draw counter). After the draws, `pm3(... 'Params' ...)` returns the number of stored draws `B1`
+     and `B = B1` if smaller: the statistics are over the successful draws only. (No draw failed here: 50 of 50, no message.)
+   - **PKF with `smoothed_state_uncertainty` (the `NKM.mod` option):** after the smoother, the code takes the smoothed initial state
+     `a0T` and its uncertainty `state_uncertainty0`, builds a square root by SVD and draws `alphahat01 = U*sqrt(S)*randn + alphahat1`, then
+     **runs `DSGE_smoother` again from that random initial state** (`M_.endo_initial_state`, `lik_init = 2`, `Harvey_scale_factor = 0`), up to 10 tries
+     (on failure first with the mean initial state, then, in the first or tenth try, with the original settings, otherwise another random draw).
+     So the per-draw smoothed variables, shocks and regimes depend on `randn`: **they are not a function of the parameter draw alone** and cannot be
+     replayed from the draws. `nkm_pkf_smoother_mcmc_det.mod` omits the option so that the per-draw smoother is deterministic.
+   - **IVF:** `occbin.IVF_posterior(deep, dataset_, [], options_, ...)` gives `alphahat`, `etahat`, `regime_history`; on `info(1)` it prints
+     `prior_posterior_statistics: IVF smoother failed for one of the draws: <message>` and drops the draw; no updated variables (`NaN`),
+     the final and the "realtime" regime history are the same; no measurement errors. `options_.smoothed_state_uncertainty`, `filter_step_ahead` and `filtered_vars` are
+     **empty/false after the IVF estimation** (see `smoother_mcmc_fields.txt`) although the `.mod` asks for them.
+4. `pm3` turns the per-draw files into posterior statistics (mean, median, variance, deciles, HPD, density), `dynare_estimation_1.m` then sets
+   `M_` to the posterior mean parameters.
+5. **The classical smoother is not run after the MCMC** (`dynare_estimation_1.m` ~line 597: "Bayesian smoother requested before: nothing to do"). So
+   there is no `oo_.occbin`, no `oo_.occbin.smoother.regime_history` and no plain `oo_.SmoothedVariables.<name>` vector: afterwards
+   `oo_.SmoothedVariables.<name>` is replaced by a struct with `Mean`, `Median`, `Var`, `deciles`, `HPDinf`, `HPDsup`, `density`
+   (`smoother2histval` uses `.Mean`; NKM.mod's `occbin.plot_regimes(oo_.occbin.smoother.regime_history, ...)` is before the MCMC).
+
+### Fields after the PKF run (`smoother_mcmc_fields.txt`; sizes for 120 periods, 24 variables, 3 shocks, 50 draws)
+
+- `oo_.SmoothedVariables`, `UpdatedVariables`, `FilteredVariables`, `Constant`: `Mean`, `Median`, `Var`, `HPDinf`, `HPDsup` (24 fields x 120 x 1),
+  `deciles` (9 x 120), `density` (512 x 2 x 120). `oo_.SmoothedShocks`: the same for `epsg epsi epss`.
+- `oo_.FilteredVariablesKStepAhead` (8 x 24 x 128, the posterior **mean** of the k-step ahead variables) and `...Variances`.
+- `oo_.Smoother.TrendCoeff`, `Init_State`, `Trend` (24 fields x 7 statistics), `State_uncertainty` (`Mean`, `Median`, `var`, `post_deciles`,
+  `HPDinf`, `HPDsup`; 24 x 24 x 120) and `Init_State_uncertainty` (24 x 24), and **`Occbin_Regime`, `Occbin_Realtime_Regime`**
+  (`Mean`, `Median`, `Var`, `deciles`, `HPDinf`, `HPDsup` of `duration` and `start`, 120 x 1): the posterior statistics of the regime
+  duration and starting period at each period.
+- `oo_.posterior_mean.parameters`, `oo_.posterior_mode.parameters` (9 parameters); no forecasts (`forecast = 0`), no `SmoothedMeasurementErrors` (none estimated).
+- The IVF run has `SmoothedVariables`, `SmoothedShocks`, `UpdatedVariables` (all `NaN`), `Constant` and `oo_.Smoother.{TrendCoeff, Init_State, Trend, Occbin_Regime, Occbin_Realtime_Regime}`, but
+  no `FilteredVariables*` and no `State_uncertainty`.
+- MATLAB prints no failed-draw message in any run. The only warnings: "Some of the parameters have no value (chi, inombar) when using steady",
+  "Your parallel setup might be inefficient, you are using 10 Workers" and "MCMC convergence diagnostics are not computed because the total number of draws is too small".
+
+### Fixtures
+
+| File | Content |
+|---|---|
+| `smoother_mcmc_fields.txt` | the fields and sizes above for the three runs, the console message counts, the files of `metropolis/` |
+| `fixtures_smoother_mcmc_{pkf,pkf_det,ivf}_draws.csv` | `draw,logpost,<9 parameters>`: the 50 draws used by the posterior smoother (rows of `_param1.mat`, in the order the smoother used them) |
+| `fixtures_smoother_mcmc_{pkf,pkf_det,ivf}_mean.csv` (**`pkf` is reduced** to `Mean`, `Median`, `HPDinf`, `HPDsup` of `SmoothedVariables` and `SmoothedShocks`, 0.65 MB, because that run has random initial states and cannot be replayed; `pkf_det` 1.37 MB and `ivf` 0.79 MB are complete) | `field,stat,name,period,value`: posterior `Mean`, `Median`, `HPDinf`, `HPDsup` of the smoothed variables and shocks; `Mean` of the updated and filtered variables, `Smoother.Init_State`, the k-step ahead variables (steps 1 and 8, `name@step<k>`), the diagonal of `Smoother.State_uncertainty`; `Mean` and `Median` of `Occbin_Regime`/`Occbin_Realtime_Regime`; the posterior mean parameters |
+| `fixtures_smoother_mcmc_{pkf,pkf_det,ivf}_perdraw.csv` | `quantity,draw,name,period,value`: smoothed variables, shocks and regime history (`regime`, `regimestart`) of draws 1, 25 and 50 as the per-draw smoother stored them |
+
+Replay in Julia: take the 50 draws of `..._pkf_det_draws.csv`, run the OccBin smoother (linear smoother off) at each, and compare the per-draw values of draws 1, 25, 50 and the posterior
+means with `..._pkf_det_perdraw.csv` and `..._pkf_det_mean.csv` (the `pkf` run, with its random initial states, can only be compared statistically; its
+`Mean` fields are in `..._pkf_mean.csv`). The draws of the two PKF runs coincide (same seed, the option only changes the smoother).
+
+## Smoother options of `occbin_setup` (`make_smoother_option_fixtures.m`)
+
+Seven options of `occbin_setup` act on the smoother: `smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`,
+`smoother_curb_retrench`, `smoother_periodic_solution`, `smoother_debug` and `smoother_inversion_filter`. The script runs
+nine variants (`nkm_pkf_smoother_opt_<variant>.mod`: `nkm_pkf_smoother.mod` with the option in
+`occbin_setup(likelihood_piecewise_kalman_filter, <option>)`, so that the option goes through the preprocessor and `occbin.setup`;
+`default` has no smoother option) at three points: the mode-file point (`nkm_mode_file_point.csv`) and draws 18 and 241 of
+`fixtures_smoother_branches_points.csv` (a mode file at the draw is written by the script; the estimation command reaches the smoother
+at all three). Each case is run with the original routines and the instrumented copy (`smoother_instrument.m`) and the two are
+asserted identical (`compare_oo`).
+
+* `fixtures_smoother_options.csv`: `variant,point,field,name,period,value`. `flag` rows (`error_flag`, `warning_flag`, `loop_counter` =
+  variable `iter` of `DSGE_smoother.m` at its end, `is_periodic`, `conditional_ran`, `conditional_converged`, `fallback_ran`,
+  `realtime_successful`, `realtime_converged`, `results_stored`, `n_binding_final`, `n_binding_realtime`); `SmoothedVariables` for
+  `c inom inomnot pi y yg` and `SmoothedShocks` for all shocks, 120 periods (levels, as the estimation command stores them). The
+  inversion-filter smoother (`pkf_ivfsm`) stores only the final regime history, so it has `n_binding_final` as its only flag. When
+  the smoother does not succeed (`error_flag = 322`: `maxit3` and `checkahead5` at draw 241) no results are written to `oo_`, and the
+  case has flags only.
+* `fixtures_smoother_options_regimes.csv`: `variant,point,history,iteration,period,regime,regimestart` for the final (`oo_.occbin.smoother.regime_history`),
+  realtime and `regime_history_iter` histories (not for the inversion-filter smoother, which has the final history only; 120 elements instead of 121).
+* `smoother_option_checks.txt`: the flags per case and the difference to the `default` variant at the same point.
+* Sizes: 1.63 MB and 0.38 MB (2.0 MB in all).
+
+**Check against the port agent's scratch run.** `run_opts.m` (scratch, same options and points, written outside the repo) and this script agree
+exactly: the 27,000 values common to both files (SmoothedVariables and SmoothedShocks, c inom inomnot pi y yg and all shocks, 120 periods,
+all variants and points) differ by 0 (`max |difference| = 0`, bit identical in the `%.17g` text), the 48 error and warning flags agree,
+and all 11,976 regime rows (final, realtime, per iteration) are identical. The scratch loop counter `n_iterations` is `size(regime_history_iter,1)-1`
+and equals `loop_counter` in every case.
+
+What each option changed (flags and differences to `default`, max absolute difference over the six variables / over the shocks):
+
+| option | mode-file point | draw 18 | draw 241 |
+|---|---|---|---|
+| (default) | realtime pass converged, no conditional smoother, 28 binding periods | conditional smoother ran and converged, 21 binding periods (realtime 22) | warning 322: conditional smoother did not converge, fallback to the realtime result, 26 binding |
+| `smoother_maxit=1` | no binding period at all (0), results change (0.009 / 6.4) | same: 0 binding (0.009 / 1.1) | same: 0 binding, realtime pass "converged" (2.3 / 136) |
+| `smoother_maxit=3` | identical to default | identical to default | `error_flag = 322`, realtime not successful, no results in `oo_` |
+| `smoother_check_ahead_periods=5` | warning 322 and fallback (default converged here), results identical (0 / 0) | warning 322 and fallback, 22 binding, small change (1.9e-5 / 0.014) | `error_flag = 322`, no results |
+| `smoother_curb_retrench` | identical to default | identical | identical |
+| `smoother_periodic_solution` | identical | identical | conditional smoother not run, realtime pass converged, results change (2.4 / 136) |
+| `smoother_periods=20` | identical | identical | identical |
+| `smoother_debug` | identical (the option writes `Occbin_smoother_debug_regime_history.mat` in the working folder, which the run leaves behind in its temporary folder; not stored here) | identical | identical |
+| `smoother_inversion_filter` | IVF smoother: 28 binding, results change (0.007 / 2.2), final history only | 22 binding (0.017 / 2.3) | 26 binding (2.3 / 136) |
+
+Where the table says identical, the SmoothedVariables, SmoothedShocks and final regime history equal the default's bit for bit
+(difference 0). `smoother_curb_retrench`, `smoother_periods=20` and `smoother_debug` have no effect at these three points (no loop
+pass runs: `loop_counter` is 1 in all 24 cases that report it), so a test of them with this fixture shows only that the option is accepted and does not
+change the result; the loop and its periodic detection are covered by the scan-point sets of `occbin_pkf_me/`.
+The 136 at draw 241 is the shock difference between the realtime fallback (default) and a different regime solution and comes from MATLAB.
+
 ## Also observed
 
+- MATLAB R2026a crashed with a segmentation violation after the script had finished (after `make_tools_fixtures: done`; exit
+  status 137 of `run_matlab.sh make_tools_fixtures`), as it did after the full `NKM.mod`; the outputs were complete. It happened at the end of every run of
+  `make_tools_fixtures` (5 of 5) and not at the end of `make_mcmc_fixtures` or `make_smoother_fixtures`; cause not investigated.
 - Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
   3 min 3 s of computing time, then MATLAB R2026a crashed with a segmentation violation after
   Dynare's "Total computing time" line, in the plotting/LaTeX tail of the file (exit status 137).
@@ -385,8 +658,11 @@ test/parity/occbin_nkm/run_matlab.sh evaluate_points
 test/parity/occbin_nkm/run_matlab.sh make_smoother_fixtures
 SCAN_EXTRA=1000 test/parity/occbin_nkm/run_matlab.sh scan_smoother_branches
 test/parity/occbin_nkm/run_matlab.sh make_smoother_branch_fixtures
+test/parity/occbin_nkm/run_matlab.sh make_tools_fixtures    # occbin_write_regimes, smoother2histval (about 1 minute)
+test/parity/occbin_nkm/run_matlab.sh make_mcmc_fixtures      # smoother after an MCMC (about 3 minutes)
+test/parity/occbin_nkm/run_matlab.sh make_smoother_option_fixtures   # occbin_setup smoother options (about 12 minutes)
 test/parity/occbin_nkm/run_matlab.sh time_matlab
 ```
 
-All eleven need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+All fourteen need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
 Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.

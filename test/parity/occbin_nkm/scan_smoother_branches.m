@@ -15,7 +15,9 @@ outdir = getenv('OUT_DIR');
 workdir = pwd;
 dynroot = fileparts(which('dynare'));
 t_total = tic;
-S = run_model('nkm_pkf_smoother');            % original Dynare routines
+modname = getenv('SCAN_MOD');                 % default: nkm_pkf_smoother (SCAN_MOD=nkm_pkf_me_smoother in ../occbin_pkf_me)
+if isempty(modname), modname = 'nkm_pkf_smoother'; end
+S = run_model(modname);                       % original Dynare routines
 S = prepare_state(S);
 names = S.bayestopt.name(:)';
 smoother_instrument(dynroot, workdir);
@@ -49,7 +51,7 @@ cols = {'path', 'exception', 'error_flag', 'warning_flag', 'realtime_successful'
         'n_binding_realtime', 'final_block', 'results_stored', 'n_history_iter_rows', 'seconds'};
 rows = cell(n, 1);
 fid = fopen(fullfile(outdir, 'smoother_branch_scan.csv'), 'w');
-fprintf(fid, '# Branches of MATLAB Dynare 7.2''s OccBin smoother (occbin.DSGE_smoother) at the points of pkf_branch_scan.csv, the mode-file point and the prior mean (nkm_pkf_smoother.mod). Written by scan_smoother_branches.m; do not edit.\n');
+fprintf(fid, '# Branches of MATLAB Dynare 7.2''s OccBin smoother (occbin.DSGE_smoother) at the points of pkf_branch_scan.csv, the mode-file point and the prior mean (%s.mod). Written by scan_smoother_branches.m; do not edit.\n', modname);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
 fprintf(fid, '# Flags are 0/1 (empty after an exception). seconds = wall time of the smoother call (the scan ran with other work on the machine only if noted in the README).\n');
 fprintf(fid, 'draw,%s,%s\n', strjoin(names, ','), strjoin(cols, ','));

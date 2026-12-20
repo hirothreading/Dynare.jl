@@ -1,0 +1,5 @@
+# OccBin smoother (PKF) of nkm_pkf_me_smoother.mod at point 13: oo_ as stored by the estimation command (levels), see README.md. Written by make_smoother_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+# Reduced set (scan point): SmoothedVariables, UpdatedVariables, SmoothedShocks, SmoothedMeasurementErrors and the State_uncertainty diagonal only; the mode-point sets of this folder also have FilteredVariables, FilteredVariablesKStepAhead, Init_State and the linear smoother. Source: the estimation command stops before the smoother (Piecewise linear Kalman filter: There was a problem in obtaining the likelihood.); fixtures from the direct call.
+field,name,step,period,name2,value
+no_results,error_flag,0,0,,322

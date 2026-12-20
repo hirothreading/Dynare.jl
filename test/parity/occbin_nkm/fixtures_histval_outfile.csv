@@ -1,0 +1,3 @@
+# M_.endo_histval and M_.exo_histval after smoother2histval(period=42, outfile=nkm_histval_42); (NKM, PKF smoother at NKM_mh_mode_saved). maximum_lag = 1, maximum_endo_lag = 1, orig_maximum_lag = 1. Written by make_tools_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+field,variable,lag_position,value

@@ -1,0 +1,660 @@
+# Smoother after an MCMC on NKM: results of MATLAB Dynare 7.2. Written by make_mcmc_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+# The code path (read from dynare_estimation_1.m, prior_posterior_statistics.m, prior_posterior_statistics_core.m) is in README.md, section "Smoother after an MCMC".
+
+==== nkm_pkf_smoother_mcmc (pkf): 44 s
+options_: mh_replic 50, mh_nblck 2, mh_drop 0.5, sub_draws 50, posterior_max_subsample_draws 1200, smoother 1, smoothed_state_uncertainty 1, filter_step_ahead [1;2;3;4;5;6;7;8], filtered_vars 1
+console: 0 occurrences of "One of the draws failed"
+console: 0 occurrences of "IVF smoother failed"
+console: 0 occurrences of "did not converge"
+console: 0 occurrences of "The algorithm did not reach a fixed point"
+console: 0 occurrences of "OccBin smoother iteration"
+console: 0 occurrences of "No results will be written"
+console: 0 occurrences of "sub_draws"
+console: 3 occurrences of "Warning"
+console: 0 occurrences of "Error"
+console: distinct lines mentioning prior_posterior_statistics, draws, MCMC, posterior or smoother (first 25):
+Estimation::mcmc: Write details about the MCMC... Ok!
+Estimation::mcmc: Details about the MCMC are available in nkm_pkf_smoother_mcmc/metropolis/nkm_pkf_smoother_mcmc_mh_history_0.mat
+In nkm_pkf_smoother_mcmc.driver (line 929)
+In smoother_lib>run_model (line 11)
+In smoother_lib (line 5)
+In make_mcmc_fixtures>@(varargin)smoother_lib(varargin{:}) (line 12)
+MCMC Inefficiency factors per block
+[Warning: MCMC convergence diagnostics are not computed because the total number
+oo_.SmoothedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.SmoothedShocks:
+  Mean: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Median: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Var: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  deciles: struct with 3 fields
+    epsg: double [9 120]
+    epsi: double [9 120]
+    epss: double [9 120]
+  HPDinf: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  HPDsup: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  density: struct with 3 fields
+    epsg: double [512 2 120]
+    epsi: double [512 2 120]
+    epss: double [512 2 120]
+oo_.UpdatedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.FilteredVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.FilteredVariablesKStepAhead:
+  double [8 24 128]
+oo_.SmoothedMeasurementErrors: absent
+oo_.Smoother:
+  loglinear: logical [1 1]
+  TrendCoeff: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Init_State: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Trend: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+  State_uncertainty: struct with 6 fields
+    Mean: double [24 24 120]
+    Median: double [24 24 120]
+    var: double [24 24 120]
+    post_deciles: double [24 24 120 9]
+    HPDinf: double [24 24 120]
+    HPDsup: double [24 24 120]
+  Init_State_uncertainty: struct with 6 fields
+    Mean: double [24 24]
+    Median: double [24 24]
+    var: double [24 24]
+    post_deciles: double [24 24 9]
+    HPDinf: double [24 24]
+    HPDsup: double [24 24]
+  Occbin_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+  Occbin_Realtime_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+oo_.TrendCoeff: absent
+oo_.Init_State: absent
+oo_.Constant:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.Trend: absent
+oo_.StateUncertainty: absent
+oo_.InitStateUncertainty: absent
+oo_.Occbin_Regime: absent
+oo_.Occbin_Realtime_Regime: absent
+oo_.MeanForecast: absent
+oo_.PointForecast: absent
+oo_.occbin: absent
+oo_.posterior_mean:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+oo_.posterior_mode:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+classical smoother after the MCMC: oo_.Smoother field present = 1; oo_.occbin.smoother present = 0; oo_.occbin fields: (no oo_.occbin)
+files in nkm_pkf_smoother_mcmc/metropolis: nkm_pkf_smoother_mcmc_data.mat nkm_pkf_smoother_mcmc_filter_step_ahead1.mat nkm_pkf_smoother_mcmc_init_state1.mat nkm_pkf_smoother_mcmc_init_state_uncert1.mat nkm_pkf_smoother_mcmc_inno1.mat nkm_pkf_smoother_mcmc_mh1_blck1.mat nkm_pkf_smoother_mcmc_mh1_blck2.mat nkm_pkf_smoother_mcmc_mh_history_0.mat nkm_pkf_smoother_mcmc_occbin_realtime_regime1.mat nkm_pkf_smoother_mcmc_occbin_regime1.mat nkm_pkf_smoother_mcmc_param1.mat nkm_pkf_smoother_mcmc_smooth1.mat nkm_pkf_smoother_mcmc_smoothed_constant1.mat nkm_pkf_smoother_mcmc_smoothed_trend1.mat nkm_pkf_smoother_mcmc_state_uncert1.mat nkm_pkf_smoother_mcmc_trend_coeff1.mat nkm_pkf_smoother_mcmc_update1.mat
+draws used by the posterior smoother: 50 (nkm_pkf_smoother_mcmc_param1.mat: stock [50 9], stock_logpo [50 1], stock_ys [50 24])
+nkm_pkf_smoother_mcmc_occbin_regime1.mat: stock is [121 50] of class struct
+
+==== nkm_pkf_smoother_mcmc_det (pkf_det): 33 s
+options_: mh_replic 50, mh_nblck 2, mh_drop 0.5, sub_draws 50, posterior_max_subsample_draws 1200, smoother 1, smoothed_state_uncertainty 0, filter_step_ahead [1;2;3;4;5;6;7;8], filtered_vars 1
+console: 0 occurrences of "One of the draws failed"
+console: 0 occurrences of "IVF smoother failed"
+console: 0 occurrences of "did not converge"
+console: 0 occurrences of "The algorithm did not reach a fixed point"
+console: 0 occurrences of "OccBin smoother iteration"
+console: 0 occurrences of "No results will be written"
+console: 0 occurrences of "sub_draws"
+console: 3 occurrences of "Warning"
+console: 0 occurrences of "Error"
+console: distinct lines mentioning prior_posterior_statistics, draws, MCMC, posterior or smoother (first 25):
+Estimation::mcmc: Write details about the MCMC... Ok!
+Estimation::mcmc: Details about the MCMC are available in nkm_pkf_smoother_mcmc_det/metropolis/nkm_pkf_smoother_mcmc_det_mh_history_0.mat
+In nkm_pkf_smoother_mcmc_det.driver (line 928)
+In smoother_lib>run_model (line 11)
+In smoother_lib (line 5)
+In make_mcmc_fixtures>@(varargin)smoother_lib(varargin{:}) (line 12)
+MCMC Inefficiency factors per block
+[Warning: MCMC convergence diagnostics are not computed because the total number
+oo_.SmoothedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.SmoothedShocks:
+  Mean: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Median: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Var: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  deciles: struct with 3 fields
+    epsg: double [9 120]
+    epsi: double [9 120]
+    epss: double [9 120]
+  HPDinf: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  HPDsup: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  density: struct with 3 fields
+    epsg: double [512 2 120]
+    epsi: double [512 2 120]
+    epss: double [512 2 120]
+oo_.UpdatedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.FilteredVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.FilteredVariablesKStepAhead:
+  double [8 24 128]
+oo_.SmoothedMeasurementErrors: absent
+oo_.Smoother:
+  loglinear: logical [1 1]
+  TrendCoeff: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Init_State: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Trend: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+  Occbin_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+  Occbin_Realtime_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+oo_.TrendCoeff: absent
+oo_.Init_State: absent
+oo_.Constant:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.Trend: absent
+oo_.StateUncertainty: absent
+oo_.InitStateUncertainty: absent
+oo_.Occbin_Regime: absent
+oo_.Occbin_Realtime_Regime: absent
+oo_.MeanForecast: absent
+oo_.PointForecast: absent
+oo_.occbin: absent
+oo_.posterior_mean:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+oo_.posterior_mode:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+classical smoother after the MCMC: oo_.Smoother field present = 1; oo_.occbin.smoother present = 0; oo_.occbin fields: (no oo_.occbin)
+files in nkm_pkf_smoother_mcmc_det/metropolis: nkm_pkf_smoother_mcmc_det_data.mat nkm_pkf_smoother_mcmc_det_filter_step_ahead1.mat nkm_pkf_smoother_mcmc_det_init_state1.mat nkm_pkf_smoother_mcmc_det_inno1.mat nkm_pkf_smoother_mcmc_det_mh1_blck1.mat nkm_pkf_smoother_mcmc_det_mh1_blck2.mat nkm_pkf_smoother_mcmc_det_mh_history_0.mat nkm_pkf_smoother_mcmc_det_occbin_realtime_regime1.mat nkm_pkf_smoother_mcmc_det_occbin_regime1.mat nkm_pkf_smoother_mcmc_det_param1.mat nkm_pkf_smoother_mcmc_det_smooth1.mat nkm_pkf_smoother_mcmc_det_smoothed_constant1.mat nkm_pkf_smoother_mcmc_det_smoothed_trend1.mat nkm_pkf_smoother_mcmc_det_trend_coeff1.mat nkm_pkf_smoother_mcmc_det_update1.mat
+draws used by the posterior smoother: 50 (nkm_pkf_smoother_mcmc_det_param1.mat: stock [50 9], stock_logpo [50 1], stock_ys [50 24])
+nkm_pkf_smoother_mcmc_det_occbin_regime1.mat: stock is [121 50] of class struct
+reproducibility: second run of the same file follows after the three runs.
+
+==== nkm_ivf_smoother_mcmc (ivf): 30 s
+options_: mh_replic 50, mh_nblck 2, mh_drop 0.5, sub_draws 50, posterior_max_subsample_draws 1200, smoother 1, smoothed_state_uncertainty 0, filter_step_ahead [], filtered_vars 0
+console: 0 occurrences of "One of the draws failed"
+console: 0 occurrences of "IVF smoother failed"
+console: 0 occurrences of "did not converge"
+console: 0 occurrences of "The algorithm did not reach a fixed point"
+console: 0 occurrences of "OccBin smoother iteration"
+console: 0 occurrences of "No results will be written"
+console: 0 occurrences of "sub_draws"
+console: 3 occurrences of "Warning"
+console: 0 occurrences of "Error"
+console: distinct lines mentioning prior_posterior_statistics, draws, MCMC, posterior or smoother (first 25):
+Estimation::mcmc: Write details about the MCMC... Ok!
+Estimation::mcmc: Details about the MCMC are available in nkm_ivf_smoother_mcmc/metropolis/nkm_ivf_smoother_mcmc_mh_history_0.mat
+In nkm_ivf_smoother_mcmc.driver (line 930)
+In smoother_lib>run_model (line 11)
+In smoother_lib (line 5)
+In make_mcmc_fixtures>@(varargin)smoother_lib(varargin{:}) (line 12)
+MCMC Inefficiency factors per block
+[Warning: MCMC convergence diagnostics are not computed because the total number
+oo_.SmoothedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.SmoothedShocks:
+  Mean: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Median: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  Var: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  deciles: struct with 3 fields
+    epsg: double [9 120]
+    epsi: double [9 120]
+    epss: double [9 120]
+  HPDinf: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  HPDsup: struct with 3 fields
+    epsg: double [120 1]
+    epsi: double [120 1]
+    epss: double [120 1]
+  density: struct with 3 fields
+    epsg: double [512 2 120]
+    epsi: double [512 2 120]
+    epss: double [512 2 120]
+oo_.UpdatedVariables:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.FilteredVariables: absent
+oo_.FilteredVariablesKStepAhead: absent
+oo_.SmoothedMeasurementErrors: absent
+oo_.Smoother:
+  loglinear: logical [1 1]
+  TrendCoeff: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Init_State: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 1]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [1 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2]
+  Trend: struct with 7 fields
+    Mean: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Median: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    Var: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    deciles: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+    HPDinf: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    HPDsup: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+    density: struct with 24 fields
+      24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+  Occbin_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+  Occbin_Realtime_Regime: struct with 6 fields
+    Mean: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Median: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    Var: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    deciles: struct with 2 fields
+      duration: double [9 120]
+      start: double [9 120]
+    HPDinf: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+    HPDsup: struct with 2 fields
+      duration: double [120 1]
+      start: double [120 1]
+oo_.TrendCoeff: absent
+oo_.Init_State: absent
+oo_.Constant:
+  Mean: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Median: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  Var: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  deciles: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [9 120]
+  HPDinf: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  HPDsup: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [120 1]
+  density: struct with 24 fields
+    24 fields (c n y yf yg w wf pigap inom inomnot mc lam g s mp pi x k u ups wg xg rk q), each double [512 2 120]
+oo_.Trend: absent
+oo_.StateUncertainty: absent
+oo_.InitStateUncertainty: absent
+oo_.Occbin_Regime: absent
+oo_.Occbin_Realtime_Regime: absent
+oo_.MeanForecast: absent
+oo_.PointForecast: absent
+oo_.occbin: absent
+oo_.posterior_mean:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+oo_.posterior_mode:
+  parameters: struct with 9 fields
+    9 fields (varphip phipi phiy h rhos rhoi sigz sigs sigi), each double [1 1]
+classical smoother after the MCMC: oo_.Smoother field present = 1; oo_.occbin.smoother present = 0; oo_.occbin fields: (no oo_.occbin)
+files in nkm_ivf_smoother_mcmc/metropolis: nkm_ivf_smoother_mcmc_data.mat nkm_ivf_smoother_mcmc_init_state1.mat nkm_ivf_smoother_mcmc_inno1.mat nkm_ivf_smoother_mcmc_mh1_blck1.mat nkm_ivf_smoother_mcmc_mh1_blck2.mat nkm_ivf_smoother_mcmc_mh_history_0.mat nkm_ivf_smoother_mcmc_occbin_realtime_regime1.mat nkm_ivf_smoother_mcmc_occbin_regime1.mat nkm_ivf_smoother_mcmc_param1.mat nkm_ivf_smoother_mcmc_smooth1.mat nkm_ivf_smoother_mcmc_smoothed_constant1.mat nkm_ivf_smoother_mcmc_smoothed_trend1.mat nkm_ivf_smoother_mcmc_trend_coeff1.mat nkm_ivf_smoother_mcmc_update1.mat
+draws used by the posterior smoother: 50 (nkm_ivf_smoother_mcmc_param1.mat: stock [50 9], stock_logpo [50 1], stock_ys [50 24])
+nkm_ivf_smoother_mcmc_occbin_regime1.mat: stock is [120 50] of class struct
+
+reproducibility: second run of nkm_pkf_smoother_mcmc_det.mod gives identical stored draws (isequal) = 1, identical Mean SmoothedVariables = 1
+Computing time of make_mcmc_fixtures: 145 s
