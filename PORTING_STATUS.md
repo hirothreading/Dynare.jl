@@ -318,10 +318,20 @@ any of them should be undone.
 | `7a3c47b` | `mcmc_jumping_covariance`; no MCMC with `mode_compute = 0` and no mode file, as MATLAB. Bundles two small features. |
 | `c0b85f3` | OccBin inversion filter likelihood (`likelihood_inversion_filter`). |
 | `8019b4d` | OccBin solver speed-up (bit-identical): PKF 16-18 ms, IVF 30-31 ms per evaluation (MATLAB 60-62 and 94 ms). |
+| `6a52bba` | This report. |
+| `9546d59` | newrat with the IVF: replay of MATLAB's first two iterations (found and fixed a bug on that branch); MATLAB's IVF penalties. |
+| `668c7d2` | Benchmark of the MCMC on NKM with the PKF: MATLAB 274.7 s, Dynare.jl 82.9 s (1 thread), 47.3 s (2 threads); newrat with the IVF is slow, as in MATLAB. |
+| `e90c182` | Second solver speed-up (bit-identical): PKF 15-17 ms, IVF 29-30 ms. |
+
+`Pkg.test()` on this `main` (2026-12-20, 03:39): all parity suites pass (fs2000 183, OccBin
+solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 39 + 7 broken, MCMC 61, Hessian 18,
+IVF 27) and the run stops at the known sparse-grid error (BASELINE.md, Error A), as before.
 
 Decisions:
 
-- **Push**: none of these commits has been pushed to `origin`.
+- **Push**: none of these commits has been pushed to `origin`. `origin/main` (`5603ccb`) has a
+  test that fails under `Pkg.test()` (`using Printf` in `test_occbin_estimation.jl`), fixed in
+  `f54d275`.
 - **Default `mh_replic`**: MATLAB runs 20000 MCMC draws per chain when `estimation` has no
   `mh_replic`; Dynare.jl runs none (`mcmc_replic = 0`). Matching MATLAB would make every
   `estimation` command without `mh_replic` run a long MCMC.
