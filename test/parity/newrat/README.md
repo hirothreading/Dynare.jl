@@ -82,7 +82,11 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
   which is within newrat's own stopping rule (stop when the improvement is below 1e-5); the end
   points differ by up to 0.0157 posterior sd (`del`; `bet` 0.0139, the others below 0.002).
   The pre-registered end-point criteria (0.01 posterior sd, 1e-6) are `@test_broken` with that
-  reason. The `estimation` command's run (the same search from Dynare.jl's own prior mean, which
+  reason. The path depends on the platform's rounding: on the Mac Pro (x86_64, Julia 1.13,
+  2026-12-20) the run also parts at evaluation 30 but takes 2042 evaluations and ends within
+  0.003 posterior sd of MATLAB's end point (log posterior 2.0e-6 higher), so the 0.01 sd
+  criterion is a plain `@test` on x86_64 and stays `@test_broken` on aarch64; the 1e-6 criterion
+  is broken on both. The `estimation` command's run (the same search from Dynare.jl's own prior mean, which
   differs from MATLAB's in the last bits) did end within 0.01 posterior sd of MATLAB's estimation.
 - NKM with the PKF: the sequences also part at evaluation 30. On this kinked objective the two
   searches stop at different points: Dynare.jl after 4169 evaluations at a log posterior of

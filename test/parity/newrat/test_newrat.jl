@@ -165,7 +165,14 @@ end
         @info @sprintf("newrat on fs2000_rho005: %d evaluations (MATLAB %d); first evaluation where the points differ by more than 1e-8 relative: %d; minus log posterior %.9f (MATLAB %.9f); end points differ by %s posterior sd",
                        length(traced.points), length(points), k, res.fval, only(fixture("fs2000_full_filter", "fval")),
                        join([@sprintf("%.4f", d) for d in distance], ", "))
-        @test_broken all(abs.(distance) .<= 0.01)
+        # The end point depends on the platform's rounding (README.md): on x86_64 (Mac Pro, Julia
+        # 1.13) newrat ends within 0.003 sd of MATLAB's despite the early divergence; on aarch64
+        # (Mac mini) it ends farther away, as measured
+        if Sys.ARCH == :x86_64
+            @test all(abs.(distance) .<= 0.01)
+        else
+            @test_broken all(abs.(distance) .<= 0.01)
+        end
         @test_broken abs(res.fval - only(fixture("fs2000_full_filter", "fval"))) <= 1e-6
         @test_broken k == 0
         # the estimation command (same search) against MATLAB's estimation (default riccati_tol)
