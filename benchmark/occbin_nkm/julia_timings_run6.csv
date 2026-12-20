@@ -1,0 +1,7 @@
+# Written by benchmark/occbin_nkm/time_julia.jl. Julia 1.12.5, arm64-apple-darwin24.0.0, Julia threads 1, BLAS threads 1 (libopenblas64_.dylib)
+# 5 warm-up calls excluded; time to first objective value (including compilation): 9.1 s
+filter,point,objective,n,min_s,q25_s,median_s,q75_s,max_s
+pkf,prior_mean,-1615.0006469000966,50,0.0152655,0.0160507,0.0162947,0.0164381,0.249425
+pkf,mode_file_point,-1663.9453595812449,50,0.0165017,0.0178103,0.0180161,0.0181172,0.256701
+ivf,prior_mean,-1610.366870659507,50,0.0290433,0.0298521,0.030071,0.0303312,0.260401
+ivf,mode_file_point,-1660.9588540381569,50,0.0296122,0.0305641,0.0309107,0.0315098,0.257395

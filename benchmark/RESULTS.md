@@ -71,3 +71,31 @@ test in `test/parity/occbin_ivf`). No optimisation has been done.
 Time to the first objective value, including loading and compiling: 57.9 s in the first session
 (which also precompiled the changed Dynare.jl), 8.8 s in the second. 1-minute load averages
 before the runs: 2.80 and 2.32 (no other heavy process; MATLAB idle).
+
+### Julia, after the first optimisation (2026-12-20)
+
+Branch `perf/occbin-likelihood`, guided by profiling (one evaluation allocated 210 MiB, and most
+of the time went to the OccBin solver):
+
+- the solver caches each period's solution matrices under a regime sequence, as MATLAB's
+  persistent cache does (`OccbinDM.ss_cache`): the matrices of periods i..T_max depend only on
+  the regimes of those periods, and the PKF and IVF call the solver many times per period;
+- the simulation over the look-ahead horizon runs in place (`mul!` into views), with the same
+  operations in the same order.
+
+The results are bit-identical: every parity suite gives the same figures as before (for
+example newrat on NKM still takes 4169 evaluations to 1696.158423, a path that changes with any
+difference in the last bits). Same script and protocol, two sessions (`julia_timings_run5.csv`,
+`_run6.csv`), 1 Julia thread, 1 BLAS thread.
+
+| Filter | Point | Median, run 5 | Median, run 6 | IQR, run 5 | Before (run 3) | MATLAB median, 1 thread | MATLAB / Julia |
+|---|---|---|---|---|---|---|---|
+| PKF | prior mean | 16.4 ms | 16.3 ms | 16.2–16.5 ms | 29.1 ms | 61.8 ms | 3.8 |
+| PKF | mode-file point | 17.9 ms | 18.0 ms | 17.8–18.0 ms | 33.7 ms | 60.0 ms | 3.3 |
+| IVF | prior mean | 30.1 ms | 30.1 ms | 30.0–30.3 ms | 50.1 ms | 94.0 ms | 3.1 |
+| IVF | mode-file point | 30.8 ms | 30.9 ms | 30.5–31.0 ms | 51.7 ms | 94.3 ms | 3.1 |
+
+Allocations per evaluation (single `@time` at the mode-file point): PKF 210 → 99 MiB, IVF
+281 → 147 MiB. Time to the first objective value: 9.8 s and 9.1 s (Dynare.jl already
+precompiled). 1-minute load averages before the runs: 3.89 and 3.28 (macOS's `biomesyncd` at
+about one core; no other heavy process).

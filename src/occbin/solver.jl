@@ -5,9 +5,10 @@
 #
 # The two solvers are kept as two functions, as in MATLAB, because they differ in small ways
 # (the periodic-solution threshold test, how violations are counted); only the regime-matrix
-# recursion is shared. MATLAB's persistent caches (the regime matrices, the dictionary of
-# solved regime sequences) are pure memoization and are not reproduced: the same matrices are
-# recomputed with the same operations.
+# recursion is shared. MATLAB's persistent cache of solved regime sequences is reproduced as a
+# cache in OccbinDM (one parameter vector): the matrices of the periods i..T_max depend only on
+# the regimes of those periods, so they are computed once per regime sequence, with the same
+# operations as without the cache (bit-identical results).
 
 """
 Matrices of the model linearized at the reference steady state, for each regime: in the
@@ -24,6 +25,13 @@ struct OccbinRegimeMatrices
     D::Vector{Float64}
 end
 
+"One period of the piecewise solution: y(t) = T y(t-1) + R e(t) + C."
+struct OccbinSS
+    T::Matrix{Float64}
+    R::Matrix{Float64}
+    C::Vector{Float64}
+end
+
 struct OccbinDM
     n_vars::Int
     n_exo::Int
@@ -31,7 +39,12 @@ struct OccbinDM
     regimes::Dict{Vector{Int}, OccbinRegimeMatrices}  # binding pattern (one entry per constraint) => matrices
     decrulea::Matrix{Float64}   # first-order decision rule of the reference regime (get_pq.m)
     decruleb::Matrix{Float64}
+    # one period's solution under a regime sequence: (vec of the binding indicators of periods
+    # i..T_max) => the solution of period i (see occbin_mkdatap)
+    ss_cache::Dict{Vector{Bool}, OccbinSS}
 end
+OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb) =
+    OccbinDM(n_vars, n_exo, base, regimes, decrulea, decruleb, Dict{Vector{Bool}, OccbinSS}())
 
 """
     occbin_get_deriv(context, ws, params, ys)
@@ -106,13 +119,6 @@ function occbin_map_regime(binding_indicator::AbstractVector{Bool})
     return regime, regime_start, error_flag
 end
 
-"One period of the piecewise solution: y(t) = T y(t-1) + R e(t) + C."
-struct OccbinSS
-    T::Matrix{Float64}
-    R::Matrix{Float64}
-    C::Vector{Float64}
-end
-
 # temp = -(M1)\[M2 M3 M4], split into T, R, C as in the mkdatap_* files
 function occbin_ss_from(lhs::Matrix{Float64}, C::Matrix{Float64}, J::Matrix{Float64}, c::Vector{Float64})
     temp = -(lhs \ [C J c])
@@ -140,46 +146,64 @@ function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indica
     ss = OccbinSS[]
     if T_max > 0
         ss = Vector{OccbinSS}(undef, T_max)
+        # the solution of period i depends on the regimes of periods i..T_max only: look it up
+        # in DM's cache, from the last period backwards
+        key(i) = vec(binding_indicator[i:T_max, :])
         # last binding period: the regime that holds at T_max, followed by the reference regime
-        pattern = occbin_terminal_pattern(binding_indicator[T_max, :], nc)
-        M = DM.regimes[pattern]
-        ss[T_max] = occbin_ss_from(M.A * DM.decrulea + M.B, M.C, M.J, M.D)
+        ss[T_max] = get!(DM.ss_cache, key(T_max)) do
+            pattern = occbin_terminal_pattern(binding_indicator[T_max, :], nc)
+            M = DM.regimes[pattern]
+            occbin_ss_from(M.A * DM.decrulea + M.B, M.C, M.J, M.D)
+        end
         for i in T_max-1:-1:1
-            p = Int.(binding_indicator[i, :])
             next = ss[i+1]
-            if any(p .== 1)
-                M = DM.regimes[p]
-                ss[i] = occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C + M.D)
-            else
-                M = DM.base
-                ss[i] = occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C)
+            ss[i] = get!(DM.ss_cache, key(i)) do
+                p = Int.(binding_indicator[i, :])
+                if any(p .== 1)
+                    M = DM.regimes[p]
+                    occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C + M.D)
+                else
+                    M = DM.base
+                    occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C)
+                end
             end
         end
     end
     # MATLAB allocates n_periods + 1 columns, but the loop below writes column n_periods + 2 and
     # MATLAB grows the matrix: the path has n_periods + 1 periods, one per binding indicator entry
-    history = zeros(n_vars, n_periods + 2)
+    history = Matrix{Float64}(undef, n_vars, n_periods + 2)   # every column is written below
     history[:, 1] = init
     errvec = zeros(DM.n_exo)
     errvec[exo_pos] = shocks
     # first period: the shock arrives
+    # (in place, with the operations in the order of `T*y + C + E*e`: same results)
+    shock_impact = zeros(n_vars)
     if 1 <= T_max
         E = ss[1].R
-        history[:, 2] = ss[1].T * history[:, 1] + ss[1].C + E * errvec
+        h2 = view(history, :, 2)
+        mul!(h2, ss[1].T, view(history, :, 1))
+        h2 .+= ss[1].C
+        mul!(shock_impact, E, errvec)
+        h2 .+= shock_impact
         T = ss[1].T
         CONST = ss[1].C
         R = E
     else
-        history[:, 2] = DM.decrulea * history[:, 1] + DM.decruleb * errvec
+        h2 = view(history, :, 2)
+        mul!(h2, DM.decrulea, view(history, :, 1))
+        mul!(shock_impact, DM.decruleb, errvec)
+        h2 .+= shock_impact
     end
     for irfpos in 2:n_periods+1
+        h = view(history, :, irfpos+1)
         if irfpos <= T_max
-            history[:, irfpos+1] = ss[irfpos].T * history[:, irfpos] + ss[irfpos].C
+            mul!(h, ss[irfpos].T, view(history, :, irfpos))
+            h .+= ss[irfpos].C
         else
-            history[:, irfpos+1] = DM.decrulea * history[:, irfpos]
+            mul!(h, DM.decrulea, view(history, :, irfpos))
         end
     end
-    return copy(transpose(history[:, 2:end])), T, R, CONST, ss
+    return permutedims(view(history, :, 2:n_periods+2)), T, R, CONST, ss
 end
 
 # The regime at T_max, as MATLAB chooses it: with one constraint it binds; with two constraints
