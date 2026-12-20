@@ -125,7 +125,7 @@ Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity
   - Julia through juliaup (`~/.juliaup/bin/julia`, not on the non-interactive `PATH`): release
     1.13 and **1.10** (`julia +1.10`), so the compat floor can be tested there.
   - Edit files on the Mac mini; sync through git (commit and push to `origin` from the Mac mini,
-    then `git pull` on the Mac Pro; pushing follows section 9). Don't edit files on the Mac Pro.
+    then `git pull` on the Mac Pro; pushing to sync is allowed, section 9). Don't edit files on the Mac Pro.
   - Parity fixtures must come from one platform per fixture set: MATLAB on x86_64 and arm64 can
     differ in the last bits. Record the machine in the fixture header (the scripts do).
 - Work in the main checkout of each machine listed above. Don't create other clones or worktrees in the
@@ -177,8 +177,9 @@ Some use options that Dynare 7.2 lacks (its `SOURCE.md` lists which): the parity
 ## 9. Git and asking first
 
 - Branch from `main` in this checkout. Never force-push `main`. Push only to `origin` (the
-  fork), only when the user asks. Never push to, or open PRs, issues or comments on,
-  `DynareJulia` repositories.
+  fork), only when the user asks, or to sync the Mac Pro (allowed by the user on 2026-12-20:
+  push the branch or `main` you need there, then `git pull` on the Mac Pro). Never push to,
+  or open PRs, issues or comments on, `DynareJulia` repositories.
 - Ask the user before: adding a dependency; changing compat bounds or the preprocessor pin;
   breaking or renaming public API (`@dynare`, `irf`, `simulation`, `Context` fields);
   deleting or weakening any test; long runs (over ~30 minutes); any GPU work.
