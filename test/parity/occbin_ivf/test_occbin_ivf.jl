@@ -74,6 +74,44 @@ const OCCBIN_IVF_DIR = @__DIR__
             @test maximum(gaps) <= 1e-6
         end
 
+        @testset "missing observations" begin
+            fm = CSV.File(joinpath(OCCBIN_IVF_DIR, "fixtures_missing.csv"); comment = "#", stringtype = String,
+                          types = Dict(:value => Float64))
+            vm(point, quantity, name = "") =
+                only(r.value for r in fm if r.point == point && r.quantity == quantity && coalesce(r.name, "") == name)
+            cp(joinpath(OCCBIN_IVF_DIR, "nkm_data_missing_ivf.csv"), joinpath(dir, "nkm_data_missing_ivf.csv"))
+            obs_m = D.get_transposed_data!(context, joinpath(dir, "nkm_data_missing_ivf.csv"), D.EstimationOptions().data,
+                                           varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 120)
+            @test count(ismissing, obs_m) == 7
+            for point in ("prior_mean", "mode_file_point")
+                loglik = D.occbin_ivf_loglikelihood([vm(point, "param", n) for n in names], context, obs_m)
+                @test abs(loglik - vm(point, "loglik")) <= 1e-6
+            end
+            draws = sort(unique(r.point for r in fm if startswith(r.point, "draw_")), by = p -> parse(Int, p[6:end]))
+            codes_j = Int[]
+            codes_m = Int[]
+            gaps = Float64[]
+            for point in draws
+                loglik, t = D.occbin_ivf_loglikelihood([vm(point, "param", n) for n in names], context, obs_m; trace = true)
+                push!(codes_j, t.error_code)
+                push!(codes_m, Int(vm(point, "info")))
+                t.error_code == 0 && codes_m[end] == 0 && push!(gaps, abs(loglik - vm(point, "loglik")))
+            end
+            @test codes_j == codes_m
+            @test maximum(gaps) <= 1e-6
+            @info @sprintf("IVF with missing observations at %d prior draws: MATLAB fails at %d, Dynare.jl at %d, codes differ at %d; largest log likelihood gap %.2e over %d draws",
+                           length(draws), count(!=(0), codes_m), count(!=(0), codes_j), count(codes_j .!= codes_m),
+                           maximum(gaps), length(gaps))
+            # a period without any observation: an error, as in MATLAB
+            cp(joinpath(OCCBIN_IVF_DIR, "..", "occbin_pkf_missing", "nkm_data_missing.csv"), joinpath(dir, "nkm_data_missing.csv"))
+            obs_80 = D.get_transposed_data!(context, joinpath(dir, "nkm_data_missing.csv"), D.EstimationOptions().data,
+                                            varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 120)
+            @test_throws D.OccbinUnsupportedError D.occbin_ivf_loglikelihood(θ("prior_mean"), context, obs_80)
+            # back to the complete data for the next testset
+            D.get_transposed_data!(context, joinpath(dir, "nkm_data.csv"), D.EstimationOptions().data,
+                                   varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 120)
+        end
+
         @testset "the estimation posterior uses the IVF" begin
             problem = D.DSGELogPosteriorDensity(context, observations, varobs)
             point = "mode_file_point"

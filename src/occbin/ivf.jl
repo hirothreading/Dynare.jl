@@ -169,8 +169,6 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     results = context.results.model_results[1]
     length(setup.constraints) == 1 ||
         throw(OccbinUnsupportedError("OccBin inversion filter: only one constraint is supported yet"))
-    any(ismissing, observations) &&
-        throw(OccbinUnsupportedError("OccBin inversion filter: missing observations are not supported yet"))
     all(iszero, context.work.Sigma_m) ||
         throw(OccbinUnsupportedError("OccBin inversion filter: measurement errors are not supported yet"))
     ws = DynamicWs(context, order = 1)
@@ -197,49 +195,68 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     opts.piecewise_only = true
     opts.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
     opts.init_regime = OccbinRegime[]
-    opts.exo_pos = err_index
-    obs = Float64.(observations)
+    # missing observations: in each period, only the observed variables and their shocks (MATLAB:
+    # IVF_core.m, `inan`); a period without any observation stops MATLAB with an error
+    observed = [findall(!ismissing, view(observations, :, t)) for t in 1:sample_length]
+    any(isempty, observed) &&
+        throw(OccbinUnsupportedError("OccBin inversion filter: a period without observations (MATLAB's IVF stops with an error there)"))
+    obs = Float64.(coalesce.(observations, NaN))
     init_val = zeros(DM.n_vars)
     filtered_errs = zeros(nobs_vars, sample_length)
     Emat = zeros(DM.n_vars, nobs_vars, sample_length)
     regime_history = OccbinRegime[]
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
-    function match(err, current_obs)
+    function match(err, current_obs, ids, exo)
         opts.SHOCKS = reshape(collect(Float64, err), 1, :)
         sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts)
         if sol.error_flag == 0
-            resids = (sol.piecewise[1, varobs_id] .+ ys[varobs_id]) .- current_obs
-            return resids, sol.R[varobs_id, err_index, 1], sol
+            resids = (sol.piecewise[1, ids] .+ ys[ids]) .- current_obs
+            return resids, sol.R[ids, exo, 1], sol
         else
-            return fill(100.0, length(current_obs)), fill(NaN, length(varobs_id), length(err_index)), sol
+            return fill(100.0, length(current_obs)), fill(NaN, length(ids), length(exo)), sol
         end
     end
     solver = OccbinSolverOptions()
     for t in 1:sample_length
-        current_obs = obs[:, t]
+        inan = observed[t]
+        ids = varobs_id[inan]
+        exo = err_index[inan]          # the shock mapped to each observed variable
+        current_obs = obs[inan, t]
         opts.endo_init = copy(init_val)
-        fun = e -> match(e, current_obs)[1:2]
-        err, exitflag = occbin_dynare_solve(fun, zeros(nobs_vars), solver.maxit, solver.solve_tolf)
+        opts.exo_pos = exo
+        fun = e -> match(e, current_obs, ids, exo)[1:2]
+        err, exitflag = occbin_dynare_solve(fun, zeros(length(inan)), solver.maxit, solver.solve_tolf)
         exitflag && return fail(304)
-        resids, _, sol = match(err, current_obs)
+        resids, _, sol = match(err, current_obs, ids, exo)
         sol.error_flag == 0 || return fail(sol.error_flag)
-        filtered_errs[:, t] = err
+        filtered_errs[inan, t] = err
         # MATLAB: out.piecewise(1,:)' - out.ys, with out.piecewise in levels
         init_val = (sol.piecewise[1, :] .+ ys) .- ys
-        Emat[:, :, t] = sol.R[:, err_index, 1]
+        Emat[:, inan, t] = sol.R[:, exo, 1]
         push!(regime_history, sol.regime_history[1])
         maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
         maximum(abs.(resids)) > 0.001 && return fail(303, maximum(abs.(resids)) * 100)
     end
     COVMAT1 = Sigma_e[err_index, err_index]
-    log_det_COV = log(det(COVMAT1))
     likei = zeros(sample_length)
-    for t in 1:sample_length
-        Gmat1 = Emat[varobs_id, :, t]
-        e = filtered_errs[:, t]
-        likei[t] = log_det_COV + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / COVMAT1, e)
+    if all(length(o) == nobs_vars for o in observed)
+        log_det_COV = log(det(COVMAT1))
+        for t in 1:sample_length
+            Gmat1 = Emat[varobs_id, :, t]
+            e = filtered_errs[:, t]
+            likei[t] = log_det_COV + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / COVMAT1, e)
+        end
+        likei .+= length(varobs_id) * log(2π)
+    else
+        # MATLAB's branch for data with missing observations (IVF_posterior.m)
+        for t in 1:sample_length
+            inan = observed[t]
+            Gmat1 = Emat[varobs_id[inan], inan, t]
+            C = COVMAT1[inan, inan]
+            e = filtered_errs[inan, t]
+            likei[t] = log(det(C)) + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / C, e) + length(inan) * log(2π)
+        end
     end
-    likei .+= length(varobs_id) * log(2π)
     like = 0.5 * sum(likei)
     isinf(like) && return fail(301)
     isnan(like) && return fail(302)

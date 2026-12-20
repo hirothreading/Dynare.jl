@@ -71,7 +71,7 @@ file).
 | `stoch_simul` | command | partial | A | | Track A. README: only order=1. Code calls KOrderPerturbations.jl and has order-2 display; IRFs only at order 1. |
 | `extended_path` | command | missing |  | |  |
 | `occbin_constraints` | block | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
-| `occbin_setup` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint, no missing observations or measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
+| `occbin_setup` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint; missing observations, but not a period without any, as MATLAB; no measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
 | `occbin_solver` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Same options as `occbin_setup`. Results in `context.results.model_results[1].occbin.simul`. Untested branch: with two constraints, the first binding alone in the last binding period (see the test's README). |
 | `occbin_graph` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `occbin_write_regimes` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
@@ -328,7 +328,8 @@ any of them should be undone.
 | `5e2d81e` | newrat: MATLAB's penalty `info(2)` at Blanchard-Kahn failures (was 0.1). |
 | `4b848ca` | MCMC replay with one chain (`mh_nblocks = 1`). |
 | `3eebf9a` | OccBin PKF with measurement errors; the periodic-solution branch of `kalman_update_algo_1.m`. |
-| (next) | OccBin PKF with missing observations. |
+| `cb305df` | OccBin PKF with missing observations. |
+| (next) | OccBin IVF with missing observations. |
 
 `Pkg.test()` on `main` at `9864086` (2026-12-20): all parity suites pass (fs2000 183, OccBin
 solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 39 + 7 broken, MCMC 61, Hessian 18,
