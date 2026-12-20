@@ -119,7 +119,13 @@ maxdiff(a, b) = maximum(abs.(a .- b))
                 # evaluation 35 on; the end points differ by 7.1e-9. The two shorter runs end
                 # before that point.
                 @test_broken k == 0
-                @test_broken maxdiff(free.x, fx(run, "x")) <= 1e-10
+                # On x86_64 (2013 Mac Pro, Julia 1.13, 2026-12-20) the path also leaves MATLAB's
+                # but the end point is within 1e-10 of it; on aarch64 it is 7.1e-9 away.
+                if Sys.ARCH == :x86_64
+                    @test maxdiff(free.x, fx(run, "x")) <= 1e-10
+                else
+                    @test_broken maxdiff(free.x, fx(run, "x")) <= 1e-10
+                end
             else
                 @test k == 0
                 @test maxdiff(free.x, fx(run, "x")) <= 1e-10
