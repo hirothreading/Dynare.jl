@@ -335,11 +335,14 @@ any of them should be undone.
 | `2d5761e` | OccBin IVF with missing observations. |
 | `bcb8b01` | OccBin PKF with an estimated measurement error (parity test only; no code change). |
 | `ef8740a` | README wording. |
+| `124908e` | Report. |
+| `3683a69` | Review follow-ups: IVF newrat replayed over MATLAB's whole 13-iteration run; ill-conditioned draws tested or marked broken; no ratio for the 2-thread MCMC row. |
 
-`Pkg.test()` on `main` at `ef8740a` (2026-12-20): all parity suites pass (fs2000 183, OccBin solver 1523, PKF 44 + 1 broken, OccBin
-estimation 5, newrat 48 + 7 broken, MCMC 80, Hessian 18, IVF 33, PKF with measurement errors 16,
-PKF with missing observations 5) and the run stops at the known sparse-grid error (BASELINE.md,
-Error A), as before.
+`Pkg.test()` on `main` at `3683a69` (2026-12-20): all parity suites pass (fs2000 183, OccBin
+solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 47 + 8 broken, MCMC 80, Hessian 18,
+IVF 33, PKF with measurement errors 18, PKF with missing observations 5 + 1 broken) and the run
+stops at the known sparse-grid error (BASELINE.md, Error A), as before: `Pkg.test()` as a whole
+does not pass.
 
 Decisions:
 
@@ -357,6 +360,11 @@ Decisions:
   serially). This could also be opt-in.
 - **Mode file**: `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`.
   Reading MATLAB's `.mat` files would need a dependency (MAT.jl).
+- **Saved contexts**: fields were added to `EstimatedParameters`, `EstimationResults`,
+  `OccbinSetup` and `OccbinDM`, so contexts serialized before these commits (e.g. used as
+  `mode_file`) will probably not deserialize.
+- **Blanchard-Kahn penalty**: checked against MATLAB for code 4 (indeterminacy) at four NKM
+  points only; code 3 follows the same formula but no MATLAB point exercises it.
 - **Definition of "complete"** for the port (the completion plan of 2026-12-19 is not yet in this
   file).
 
