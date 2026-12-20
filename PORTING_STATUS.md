@@ -330,11 +330,13 @@ any of them should be undone.
 | `3eebf9a` | OccBin PKF with measurement errors; the periodic-solution branch of `kalman_update_algo_1.m`. |
 | `cb305df` | OccBin PKF with missing observations. |
 | `2d5761e` | OccBin IVF with missing observations. |
-| (next) | OccBin PKF with an estimated measurement error (parity test only; no code change). |
+| `bcb8b01` | OccBin PKF with an estimated measurement error (parity test only; no code change). |
+| `ef8740a` | README wording. |
 
-`Pkg.test()` on `main` at `9864086` (2026-12-20): all parity suites pass (fs2000 183, OccBin
-solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 39 + 7 broken, MCMC 61, Hessian 18,
-IVF 27) and the run stops at the known sparse-grid error (BASELINE.md, Error A), as before.
+`Pkg.test()` on `main` at `ef8740a` (2026-12-20): all parity suites pass (fs2000 183, OccBin solver 1523, PKF 44 + 1 broken, OccBin
+estimation 5, newrat 48 + 7 broken, MCMC 80, Hessian 18, IVF 33, PKF with measurement errors 16,
+PKF with missing observations 5) and the run stops at the known sparse-grid error (BASELINE.md,
+Error A), as before.
 
 Decisions:
 
