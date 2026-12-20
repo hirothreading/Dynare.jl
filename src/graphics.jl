@@ -120,6 +120,8 @@ function plot_irfs(irfs, model, symboltable, filepath)
 
     endogenous_names = get_endogenous_longname(symboltable)[1:size(first(irfs)[2], 2)]
     exogenous_names = get_exogenous_longname(symboltable)
+    # the keys of irfs: the long names, or the names when the long names are not unique (irfs!)
+    exogenous_keys = allunique(exogenous_names) ? exogenous_names : get_exogenous(symboltable)
     for i = 1:model.exogenous_nbr
         exogenous_name = exogenous_names[i]
         (nbplt, nr, nc, lr, lc, nstar) = pltorg(length(endogenous_names))
@@ -137,7 +139,7 @@ function plot_irfs(irfs, model, symboltable, filepath)
                 nbp += 1
                 j = 1                                
             end
-            irf = Matrix(irfs[Symbol(exogenous_name)][:, p])
+            irf = Matrix(irfs[Symbol(exogenous_keys[i])][:, p])
             if maximum(irf) - minimum(irf) > 1e-10
                 if all(irf .> 0)
                     lims = (0, Inf)

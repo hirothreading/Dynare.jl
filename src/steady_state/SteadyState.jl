@@ -187,8 +187,11 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
     work = context.work
     endogenous_nbr = context.models[1].endogenous_nbr
     exogenous_nbr = context.models[1].exogenous_nbr
-    isempty(trends.endogenous_steady_state) && (trends.endogenous_steady_state = Vector{Float64}(undef, endogenous_nbr))
-    isempty(trends.exogenous_steady_state) && (trends.exogenous_steady_state = Vector{Float64}(undef, exogenous_nbr))
+    # zeros, not undef: these vectors are the solver's starting point and the exogenous values
+    # when no initval block or steady command set them (uninitialised memory made the steady
+    # state of Smets-Wouters 2007 fail at random)
+    isempty(trends.endogenous_steady_state) && (trends.endogenous_steady_state = zeros(endogenous_nbr))
+    isempty(trends.exogenous_steady_state) && (trends.exogenous_steady_state = zeros(exogenous_nbr))
     if check_steadystate_model(context, nocheck)
         
         evaluate_steady_state!(trends.endogenous_steady_state,

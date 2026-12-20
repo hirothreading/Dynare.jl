@@ -95,6 +95,7 @@ for s = 1:size(setups, 1)
     log_lines{end+1} = sprintf('%s: minus log posterior at the mode-file point %.17g; implied by the estimation command''s Laplace approximation %.17g; difference %.3g', setup, fval_mode, fval_laplace, fval_laplace - fval_mode); %#ok<SAGROW>
     assert(abs(fval_laplace - fval_mode) <= 1e-9 * max(1, abs(fval_mode)), 'the objective differs from the one in the estimation command');
     log_lines{end+1} = sprintf('%s: Laplace approximation of the log data density %.17g', setup, oo_.MarginalDensity.LaplaceApproximation); %#ok<SAGROW>
+    lik_rows(end+1, :) = {setup, 'mode_file', 'laplace', oo_.MarginalDensity.LaplaceApproximation};
     full_mode = lik_rows{find(strcmp(lik_rows(:, 1), setup) & strcmp(lik_rows(:, 2), 'mode_file') & strcmp(lik_rows(:, 3), 'logpost_full'), 1), 4};
 
     %% smoother (and shock decomposition) with riccati_tol = -1, in a copy of the .mod with a verbatim block

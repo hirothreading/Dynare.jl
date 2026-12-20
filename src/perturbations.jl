@@ -268,7 +268,7 @@ function display_variance_decomposition(
         k = 1
         for i = 1:model.original_endogenous_nbr
             if stationary_variables[i]
-                data[k+1, j+1] = VD[i, j]
+                data[k+1, j+1] = 100 * VD[i, j]   # variance_decomposition returns shares
                 k += 1
             end
         end
@@ -672,6 +672,13 @@ function irfs!(context, periods)
     results = context.results.model_results[1]
     endogenous_names = [Symbol(n) for n in get_endogenous_longname(context.symboltable)]
     exogenous_names = [Symbol(n) for n in get_exogenous_longname(context.symboltable)]
+    # long names need not be unique (Smets-Wouters 2007: pinf and pinfobs are both "Inflation"),
+    # but the columns of a table and the keys of results.irfs must be: then use the variables' names
+    oen = model.original_endogenous_nbr
+    allunique(view(endogenous_names, 1:oen)) ||
+        (endogenous_names = [Symbol(n) for n in get_endogenous(context.symboltable)])
+    allunique(exogenous_names) ||
+        (exogenous_names = [Symbol(n) for n in get_exogenous(context.symboltable)])
     C = cholesky(model.Sigma_e + 1e-14 * I)
     x = zeros(model.exogenous_nbr)
     A = zeros(model.endogenous_nbr, model.endogenous_nbr)
