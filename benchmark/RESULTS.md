@@ -99,3 +99,34 @@ Allocations per evaluation (single `@time` at the mode-file point): PKF 210 → 
 281 → 147 MiB. Time to the first objective value: 9.8 s and 9.1 s (Dynare.jl already
 precompiled). 1-minute load averages before the runs: 3.89 and 3.28 (macOS's `biomesyncd` at
 about one core; no other heavy process).
+
+## MCMC of the estimation command, NKM model with the OccBin PKF (2026-12-20)
+
+Scripts: `benchmark/occbin_nkm_mcmc/time_matlab.m` (through `run_matlab.sh`) and
+`time_julia.jl`. Random-walk Metropolis-Hastings, 2 chains of 2000 draws, from MATLAB's newrat
+end point (`test/parity/occbin_nkm/fixtures_mode.csv`), proposal covariance from the prior
+variances (`mcmc_jumping_covariance = prior_variance`), `mh_jscale = 0.05`: the settings of the
+`nkm_replay` parity case (`test/parity/mcmc`), whose replay shows the two samplers make the same
+draws from the same random numbers. Timed: the sampling stage only (MATLAB's `posterior_sampler`,
+called directly after an `estimation` run that set everything up; Dynare.jl's `rwmh_sampler`,
+including the per-chain copies of the context when Julia has several threads); one warm-up of
+2 chains of 50 draws excluded, then 3 timed runs. MATLAB's chains run one after the other
+(its parallel sampler switched off); Dynare.jl's run one after the other on 1 Julia thread and in
+parallel on 2. The random numbers differ between the two programs, so the chains differ
+(acceptance ratios 0.31–0.38 on both sides); each evaluation solves the model at a new point, so
+no cache carries over between draws on either side.
+
+| Program | Threads | Run 1 | Run 2 | Run 3 | Median | Per draw | MATLAB / Dynare.jl |
+|---|---|---|---|---|---|---|---|
+| MATLAB R2026a, Dynare 7.2 | `maxNumCompThreads` 10, chains serial | 274.7 s | 276.6 s | 269.9 s | 274.7 s | 68.7 ms | |
+| Dynare.jl, Julia 1.12.5 | 1 Julia thread, 1 BLAS thread | 82.9 s | 81.5 s | 85.6 s | 82.9 s | 20.7 ms | 3.3 |
+| Dynare.jl, Julia 1.12.5 | 2 Julia threads (chains in parallel), 1 BLAS thread | 47.3 s | 46.0 s | 48.7 s | 47.3 s | 11.8 ms | 5.8 |
+
+MATLAB's 10 computational threads don't help at this model size (see the per-evaluation table
+above: 1 thread is as fast). Dynare.jl's draws are identical on 1 and 2 threads (each chain has its
+own random stream). MATLAB's parallel pool (its default for several chains) was not timed: it
+would run the 2 chains in parallel too, after starting a pool. Load averages (1 minute) before the
+runs: MATLAB 2.35; Julia 2.08 (1 thread) and 2.19 (2 threads); macOS's `biomesyncd` was using
+about one core during part of the runs; nothing else heavy ran. Files:
+`benchmark/occbin_nkm_mcmc/matlab_timings.csv`, `julia_timings_1threads.csv`,
+`julia_timings_2threads.csv`.

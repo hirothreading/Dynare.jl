@@ -229,6 +229,14 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
+- **newrat with the OccBin IVF is slow, as in MATLAB**: the IVF objective has no per-period
+  contributions, so newrat has no outer-product Hessian and starts from `1e-4 * I` with BFGS
+  updates (MATLAB's same path, replayed in `test/parity/newrat`). On NKM from the prior mean,
+  Dynare.jl needs about 177 evaluations per iteration: 20 iterations take 117 s (3543
+  evaluations, log posterior 1689.57 and still rising), and a full `estimation` with the IVF
+  didn't finish its mode search within 15 minutes (2026-12-20, stopped). MATLAB's evaluations
+  are about 3 times slower. The MCMC with the IVF runs (2 × 300 draws in 14 s on 2 threads,
+  from the PKF's newrat end point with `mcmc_jumping_covariance = prior_variance`).
 - **newrat end points**: Dynare.jl's newrat follows MATLAB's logic exactly (replay test), but the
   two sides stop at different points on real objectives: newrat's finite differences amplify
   objective differences of about 1e-11 (fs2000: end points 9.8e-6 apart in the objective, within
