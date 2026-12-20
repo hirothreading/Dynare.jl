@@ -81,7 +81,7 @@ file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at both optimizers' end points; the BFGS mode search on this piecewise objective is path-sensitive and is `@test_broken` against MATLAB's newrat end point). MCMC is broken (Known bugs). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at MATLAB's and Dynare.jl's end points). `mode_compute`: 5 (newrat, MATLAB's default, `test/parity/newrat`) and 0; other values raise an error. The posterior variance after the search comes from Dynare.jl's finite-difference Hessian, not MATLAB's `hessian.m`. MCMC is broken (Known bugs). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -207,6 +207,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     Dynare.jl as a dependency, still gets registered LRE 0.5.7, which fails on aarch64.
     To change the fork: push a new commit to the branch, then update `rev`.
 
+- **Posterior mode: the `estimation` command now runs newrat** (`mode_compute = 5`, MATLAB's
+  default; branch `estimation/newrat`). The paragraph below is about `posterior_mode!` and
+  `mode_compute!` (BFGS), which remain available from Julia.
 - **Posterior mode: default changed to match MATLAB.** `posterior_mode!`, `mode_compute!` and
   the `estimation` command used to maximize `TransformedLogDensity` (`transformed_parameters =
   true`), which adds the log-Jacobian of the parameter transformation: the mode of a different
@@ -226,6 +229,17 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     approximation yet). It used to stop with an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
+- **newrat end points**: Dynare.jl's newrat follows MATLAB's logic exactly (replay test), but the
+  two sides stop at different points on real objectives: newrat's finite differences amplify
+  objective differences of about 1e-11 (fs2000: end points 9.8e-6 apart in the objective, within
+  newrat's stopping rule; NKM with OccBin: 2.6 apart in log posterior, Dynare.jl higher).
+  Infeasible points other than out-of-bounds and filter failures get the penalty 0.1 in
+  Dynare.jl; MATLAB uses `info(2)` for some (e.g. about 1.01 for Blanchard-Kahn failures).
+- **`estimated_params` bounds and prior `p3`/`p4`**: Dynare.jl dropped the bounds given in
+  `estimated_params`; they are now kept (`lower_bound`, `upper_bound` of
+  `EstimatedParameters`) and used by newrat. Dynare.jl's priors ignore `p3`/`p4` (generalized
+  distributions); non-default values now raise an error, except for normal priors, where MATLAB
+  uses them only as bounds.
 - **Inverse gamma type 1 prior with `std = inf`: fixed.** `inverse_gamma_1_specification` used
   θ = μ²/√π instead of μ²/π (`matlab/distributions/inverse_gamma_specification.m`), so prior means
   and log densities were wrong. Fixed on branch `parity/fs2000-likelihood`, checked by

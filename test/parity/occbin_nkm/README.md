@@ -200,7 +200,8 @@ minutes): 3 checks pass and 1 is `@test_broken`.
 1. At the prior mean, the posterior that estimation uses equals MATLAB's: pass.
 2. At MATLAB's end point, log posterior and log likelihood within 1e-6: pass.
 3. At the earlier Dynare.jl end point, the same: pass.
-4. The mode search: `@test_broken`. BFGS on this piecewise objective is path-sensitive. With
+4. The mode search: with BFGS (the estimation default until branch `estimation/newrat`),
+   `@test_broken`. BFGS on this piecewise objective is path-sensitive. With
    `--check-bounds=yes` (as `Pkg.test()` runs) it stops at 1692.8355, 0.71 below MATLAB's
    newrat end point, after 4 minutes, with a Hessian that is not positive definite. A run
    without that flag stopped at 1693.8915, 0.345 above MATLAB's, after 24 iterations (about 2
@@ -210,6 +211,11 @@ minutes): 3 checks pass and 1 is `@test_broken`.
 
 The non-positive-definite Hessian used to stop `estimation` with an error; it now warns and
 continues, as MATLAB does (`posterior_mode!`, `src/estimation/estimation.jl`).
+
+Since `estimation` runs newrat (`mode_compute = 5`, MATLAB's default; `../newrat`), criterion 4
+passes: the search reaches a log posterior of 1696.158423, 2.6 above MATLAB's newrat end point,
+in about 3.5 minutes. MATLAB confirms the objective there (point `julia_newrat_end` of
+`fixtures_points.csv`, checked by criterion 3). The test now has 5 checks, all passing.
 
 ## Also observed
 

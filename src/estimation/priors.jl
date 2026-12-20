@@ -429,7 +429,37 @@ function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
             parameters.prior,
             parse_prior_distribution(Val(p["prior_distribution"]), p),
         )
+        push_parameter_bounds!(parameters, p, context)
     end
+end
+
+"""
+    push_parameter_bounds!(parameters, p, context)
+
+Bounds of the estimated parameter `p`: the support of its prior (MATLAB: prior_bounds.m with
+prior_trunc = 0, after set_prior.m fills the defaults), intersected with the bounds given in
+estimated_params (NaN when not given; MATLAB's max/min ignore NaN).
+"""
+function push_parameter_bounds!(parameters, p, context)
+    d = parameters.prior[end]
+    shape = p["prior_distribution"]
+    lb = Float64(minimum(d))
+    ub = Float64(maximum(d))
+    p3 = dynare_parse_eval(p["p3"], context)
+    p4 = dynare_parse_eval(p["p4"], context)
+    if shape == 3
+        # normal prior: p3 and p4 only bound the parameter
+        isnan(p3) || (lb = max(lb, p3))
+        isnan(p4) || (ub = min(ub, p4))
+    elseif shape != 5 && !(isnan(p3) && isnan(p4))
+        name = get(p, "param", get(p, "var", "?"))
+        error("estimated_params: the prior of $name has bounds p3/p4 (a generalized distribution); " *
+              "this is not supported yet")
+    end
+    lower = dynare_parse_eval(p["lower_bound"], context)
+    upper = dynare_parse_eval(p["upper_bound"], context)
+    push!(parameters.lower_bound, isnan(lower) ? lb : max(lb, lower))
+    push!(parameters.upper_bound, isnan(upper) ? ub : min(ub, upper))
 end
 
 function Base.findfirst(pattern::String, collection::Vector{Union{String, Pair{String, String}}})

@@ -41,7 +41,7 @@ const OCCBIN_NKM_EST_DIR = @__DIR__
         end
 
         # criteria 2 and 3: the objective at MATLAB's and at Dynare.jl's end points
-        for (fx, point) in ((fx_mode, matlab_end), (fx_points, "julia_bfgs_end"))
+        for (fx, point) in ((fx_mode, matlab_end), (fx_points, "julia_bfgs_end"), (fx_points, "julia_newrat_end"))
             @testset "objective at $point" begin
                 θ = parameters(fx, point)
                 differences = (abs(log_posterior(θ) + value(fx, point, "objective")),
@@ -58,11 +58,10 @@ const OCCBIN_NKM_EST_DIR = @__DIR__
         @testset "4: the mode search" begin
             mode_julia = context.results.model_results[1].estimation.posterior_mode
             reached = log_posterior(mode_julia)
-            # Broken, as pre-registered in README.md: on this piecewise objective the BFGS search is
-            # path-sensitive. With --check-bounds=yes (as Pkg.test runs it) it stops at a log
-            # posterior 0.71 below MATLAB's newrat end point; a run without that flag reached
-            # 1693.8915, 0.345 above it (and would make this an unexpected pass).
-            @test_broken reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
+            # The estimation command runs newrat (mode_compute = 5, MATLAB's default) since branch
+            # estimation/newrat; it reaches 1696.158423, above MATLAB's newrat end point (with BFGS
+            # this was @test_broken). Same algorithm, different end point: see ../newrat/README.md.
+            @test reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
             # reported, not tested: the distance between the end points, in prior standard deviations
             mode_matlab = parameters(fx_mode, matlab_end)
             distance = (mode_julia .- mode_matlab) ./ D.std.(ep.prior)

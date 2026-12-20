@@ -24,6 +24,7 @@ import LogDensityProblems: dimension, logdensity, logdensity_and_gradient, capab
 
 include("data.jl")
 include("priors.jl")
+include("newrat.jl")
 
 Base.@kwdef struct EstimationOptions
     config_sig::Float64 = 0.8
@@ -39,7 +40,7 @@ Base.@kwdef struct EstimationOptions
     mcmc_jscale::Float64 = 0.2
     mcmc_replic::Int =  0
     mode_check::Bool = false
-    mode_compute::Bool = true
+    mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
     mode_file::String = ""
     nobs::Int = 0
     order::Int = 1
@@ -89,9 +90,12 @@ function estimation!(context, field::Dict{String, Any})
     if options.plot_priors
         plot_priors()
     end 
-    if options.mode_compute
-        (res, mode, tstdh, mode_covariance) = posterior_mode!(context,  initial_parameter_values, observations, varobs)
-        options.display && log_result(res)
+    options.mode_compute in (0, 5) ||
+        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0 and 5, newrat)")
+    if options.mode_compute == 5
+        (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations, varobs)
+        options.display && println("newrat: $(res.message) ($(res.iterations) iterations, " *
+                                   "$(res.fcount) evaluations; minus log posterior $(res.fval))")
         estimation_result_table(
             get_parameter_names(estimated_parameters),
             mode,

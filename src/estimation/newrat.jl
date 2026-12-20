@@ -1,0 +1,653 @@
+# The newrat optimizer (mode_compute = 5). Ported from Dynare 7.2's matlab/optimization/
+# (Dynare Team, GPL-3+): newrat.m, mr_hessian.m (the outer-product-of-gradients path, hflag = 0,
+# which is how newrat calls it), mr_gstep.m (robust = false), csminit1.m (Sims' line search),
+# bfgsi1.m and penalty_objective_function.m.
+#
+# The objective is a function `f(x)` returning `(fval, info1, info4, dlik)` like MATLAB's
+# dsge_likelihood: the value (minus log posterior), the error code and its penalty (both 0 when
+# the point is feasible), and the vector [-log prior; per-period likelihood contributions], empty
+# where the point is infeasible.
+
+"Options of newrat (MATLAB: `options_.newrat`, `options_.gstep`, `options_.gradient_epsilon`)."
+Base.@kwdef struct NewratOptions
+    tolerance_f::Float64 = 1e-5          # options_.newrat.tolerance.f
+    maxiter::Int = 1000                  # options_.newrat.maxiter
+    gradient_epsilon::Float64 = 1e-6     # options_.gradient_epsilon
+    gstep::Vector{Float64} = [1e-2, 1.0] # options_.gstep
+    verbose::Bool = false
+end
+
+"State carried between calls of mr_hessian (MATLAB: `hess_info`)."
+mutable struct NewratHessInfo
+    gstep::Vector{Float64}
+    htol::Float64
+    htol_rel::Float64
+    h1::Vector{Float64}
+    robust::Bool
+end
+
+newrat_verbose(verbose, s) = verbose && println(s)
+
+"Ported from matlab/optimization/penalty_objective_function.m: (value or penalty, exit flag, dlik)."
+function newrat_penalty_objective(f, x, base_penalty)
+    fval, info1, info4, dlik = f(x)
+    if info1 != 0
+        fval = base_penalty + info4
+    end
+    return fval, info1 == 0 ? 1 : 0, dlik
+end
+
+"newrat's check_bounds (newrat.m): points on or beyond a bound are moved `eps()` inside."
+function newrat_check_bounds(x, bounds)
+    x = copy(x)
+    for i in eachindex(x)
+        x[i] >= bounds[i, 2] && (x[i] = bounds[i, 2] - eps())
+        x[i] <= bounds[i, 1] && (x[i] = bounds[i, 1] + eps())
+    end
+    return x
+end
+
+"mr_gstep's check_bounds (mr_gstep.m): points on or beyond a bound are moved 1e-10 inside."
+function mr_gstep_check_bounds(x, bounds)
+    x = copy(x)
+    for i in eachindex(x)
+        x[i] >= bounds[i, 2] && (x[i] = bounds[i, 2] - 1e-10)
+        x[i] <= bounds[i, 1] && (x[i] = bounds[i, 1] + 1e-10)
+    end
+    return x
+end
+
+"""
+    csminit1(f, x0, penalty, f0, g0, badg, H0, verbose)
+
+Ported from matlab/optimization/csminit1.m (Dynare 7.2; C. Sims' line search). Returns
+`(fhat, xhat, fcount, retcode)`.
+"""
+function csminit1(f, x0, penalty, f0, g0, badg, H0, verbose)
+    ANGLE = 0.005
+    THETA = 0.3
+    FCHANGE = 1000
+    MINLAMB = 1e-9
+    MINDFAC = 0.01
+    fcount = 0
+    lambda = 1.0
+    xhat = copy(x0)
+    fhat = f0
+    g = g0
+    gnorm = norm(g)
+    retcode = 0
+    if gnorm < 1e-12 && !badg
+        retcode = 1
+        dxnorm = 0.0
+    else
+        dx = -H0 * g
+        dxnorm = norm(dx)
+        if dxnorm > 1e12
+            newrat_verbose(verbose, "Near-singular H problem.")
+            dx = dx * FCHANGE / dxnorm
+        end
+        dfhat = dot(dx, g0)
+        if !badg
+            a = -dfhat / (gnorm * dxnorm)
+            if a < ANGLE
+                dx = dx - (ANGLE * dxnorm / gnorm + dfhat / (gnorm * gnorm)) * g
+                dfhat = dot(dx, g)
+                dxnorm = norm(dx)
+                newrat_verbose(verbose, "Correct for low angle: $a")
+            end
+        end
+        done = false
+        factor = 3.0
+        shrink = true
+        lambdaMax = Inf
+        lambdaPeak = 0.0
+        fPeak = f0
+        while !done
+            dxtest = x0 + dx * lambda
+            fv, _, _ = newrat_penalty_objective(f, dxtest, penalty)
+            if fv < fhat
+                fhat = fv
+                xhat = dxtest
+            end
+            fcount += 1
+            shrinkSignal = (!badg && (f0 - fv < max(-THETA * dfhat * lambda, 0))) || (badg && (f0 - fv) < 0)
+            growSignal = !badg && ((lambda > 0) && (f0 - fv > -(1 - THETA) * dfhat * lambda))
+            if shrinkSignal && ((lambda > lambdaPeak) || (lambda < 0))
+                if (lambda > 0) && ((!shrink) || (lambda / factor <= lambdaPeak))
+                    shrink = true
+                    factor = factor^0.6
+                    while lambda / factor <= lambdaPeak
+                        factor = factor^0.6
+                    end
+                    if abs(factor - 1) < MINDFAC
+                        retcode = abs(lambda) < 4 ? 2 : 7
+                        done = true
+                    end
+                end
+                if (lambda < lambdaMax) && (lambda > lambdaPeak)
+                    lambdaMax = lambda
+                end
+                lambda = lambda / factor
+                if abs(lambda) < MINLAMB
+                    if (lambda > 0) && (f0 <= fhat)
+                        lambda = -lambda * factor^6
+                    else
+                        retcode = lambda < 0 ? 6 : 3
+                        done = true
+                    end
+                end
+            elseif (growSignal && lambda > 0) || (shrinkSignal && ((lambda <= lambdaPeak) && (lambda > 0)))
+                if shrink
+                    shrink = false
+                    factor = factor^0.6
+                    if abs(factor - 1) < MINDFAC
+                        retcode = abs(lambda) < 4 ? 4 : 7
+                        done = true
+                    end
+                end
+                if (fv < fPeak) && (lambda > 0)
+                    fPeak = fv
+                    lambdaPeak = lambda
+                    if lambdaMax <= lambdaPeak
+                        lambdaMax = lambdaPeak * factor * factor
+                    end
+                end
+                lambda = lambda * factor
+                if abs(lambda) > 1e20
+                    retcode = 5
+                    done = true
+                end
+            else
+                done = true
+                retcode = factor < 1.2 ? 7 : 0
+            end
+        end
+    end
+    return fhat, xhat, fcount, retcode
+end
+
+"""
+    bfgsi1(H0, dg, dx)
+
+Ported from matlab/optimization/bfgsi1.m (Dynare 7.2): BFGS update of the inverse Hessian.
+"""
+function bfgsi1(H0, dg, dx)
+    Hdg = H0 * dg
+    dgdx = dot(dg, dx)
+    if abs(dgdx) > 1e-12
+        return H0 + (1 + dot(dg, Hdg) / dgdx) * (dx * dx') / dgdx - (dx * Hdg' + Hdg * dx') / dgdx
+    else
+        return H0
+    end
+end
+
+"""
+    mr_hessian(x, f, penalty, hflag, htol0, hess_info, bounds)
+
+Ported from matlab/optimization/mr_hessian.m (Dynare 7.2), outer-product-of-gradients path
+(`hflag = 0`, as newrat calls it). Returns `(hessian_mat, gg, htol1, ihh, hh_mat0, hh1, fcount)`
+and updates `hess_info`; `hessian_mat` is `nothing` when the objective gives no per-period vector.
+"""
+function mr_hessian(x, f, penalty, hflag, htol0, hess_info::NewratHessInfo, bounds)
+    hflag == 0 || error("mr_hessian: only the outer-product path (hflag = 0) is ported")
+    fcount = 0
+    n = length(x)
+    f0, _, ff0 = newrat_penalty_objective(f, x, penalty)
+    fcount += 1
+    h2 = bounds[:, 2] - bounds[:, 1]
+    hmax = bounds[:, 2] - x
+    hmax = min.(hmax, x - bounds[:, 1])
+    outer_product_gradient = !isempty(ff0)
+    hess_info.h1 = min.(hess_info.h1, 0.9 .* hmax)
+    if htol0 < hess_info.htol
+        hess_info.htol = htol0
+    end
+    isnan(hess_info.htol_rel) || error("mr_hessian: tolerance.gstep_rel is not ported")
+    xh1 = copy(x)
+    f1 = zeros(n)
+    f_1 = zeros(n)
+    m = length(ff0)
+    ff1 = zeros(m)
+    ff_1 = zeros(m)
+    ggh = zeros(m, n)
+    hhtol = fill(hess_info.htol, n)
+    i = 0
+    while i < n
+        i += 1
+        hess_info.htol = hhtol[i]
+        h10 = hess_info.h1[i]
+        hcheck = false
+        xh1[i] = x[i] + hess_info.h1[i]
+        fx, _, ffx = newrat_penalty_objective(f, xh1, penalty)
+        fcount += 1
+        it = 1
+        dx = [fx - f0]
+        ic = false
+        icount = 0
+        h0 = [hess_info.h1[i]]
+        istoobig = [false]
+        istoosmall = [false]
+        give_it_up = false
+        htol = hess_info.htol
+        while (abs(dx[it]) < 0.5 * htol || abs(dx[it]) > 3 * htol) && icount < 10 && !ic &&
+              hmax[i] > 2 * 1e-10 && !give_it_up
+            icount += 1
+            # MATLAB grows these arrays by assignment
+            length(istoobig) < it && append!(istoobig, falses(it - length(istoobig)))
+            length(istoosmall) < it && append!(istoosmall, falses(it - length(istoosmall)))
+            istoobig[it] = false
+            istoosmall[it] = false
+            if abs(dx[it]) < 0.5 * htol
+                istoosmall[it] = true
+                if hess_info.h1[i] == 0.9 * hmax[i]
+                    give_it_up = true
+                end
+                htmp = abs(dx[it]) != 0 ? 0.9 * htol / abs(dx[it]) * hess_info.h1[i] : 2.1 * hess_info.h1[i]
+                htmp = min(htmp, 0.9 * hmax[i])
+                if any(h0[istoobig[1:it]] .!= 0)
+                    htmp = 0.5 * (minimum(h0[istoobig]) + maximum(h0[istoosmall]))
+                end
+                hess_info.h1[i] = max(htmp, 1e-10)
+                xh1[i] = x[i] + hess_info.h1[i]
+                fx, _, ffx = newrat_penalty_objective(f, xh1, penalty)
+                fcount += 1
+            end
+            if abs(dx[it]) > 3 * htol
+                istoobig[it] = true
+                htmp = htol / abs(dx[it]) * hess_info.h1[i]
+                if any(h0[istoosmall[1:it]] .!= 0)
+                    htmp = 0.5 * (minimum(h0[istoobig]) + maximum(h0[istoosmall]))
+                end
+                hess_info.h1[i] = max(htmp, 1e-10)
+                xh1[i] = x[i] + hess_info.h1[i]
+                fx, _, ffx = newrat_penalty_objective(f, xh1, penalty)
+                fcount += 1
+                iter = 0
+                while (fx - f0) == 0 && iter < 50
+                    hess_info.h1[i] = hess_info.h1[i] * 2
+                    xh1[i] = x[i] + hess_info.h1[i]
+                    fx, _, ffx = newrat_penalty_objective(f, xh1, penalty)
+                    fcount += 1
+                    ic = true
+                    iter += 1
+                end
+            end
+            it += 1
+            push!(dx, fx - f0)
+            push!(h0, hess_info.h1[i])
+            if hess_info.h1[i] < 1e-12 * min(1, h2[i]) && hess_info.h1[i] < 0.9 * hmax[i]
+                ic = true
+                hcheck = true
+            end
+        end
+        if icount == 10 || hess_info.h1[i] == 1e-10
+            length(istoobig) < it && append!(istoobig, falses(it - length(istoobig)))
+            length(istoosmall) < it && append!(istoosmall, falses(it - length(istoosmall)))
+            istoobig[it] = false
+            istoosmall[it] = false
+            abs(dx[it]) < 0.5 * htol && (istoosmall[it] = true)
+            abs(dx[it]) > 3 * htol && (istoobig[it] = true)
+            if any(istoobig) && (istoosmall[it] || istoobig[it])
+                # as in MATLAB: the index of the minimum among the too-big steps is used on h0
+                ddx, ij = findmin(dx[istoobig])
+                fx = f0 + ddx
+                hess_info.h1[i] = h0[ij]
+            end
+        end
+        f1[i] = fx
+        if outer_product_gradient
+            ff1 = (isempty(ffx) || any(isnan, ffx)) ? fill(fx / m, m) : ffx
+        end
+        xh1[i] = x[i] - hess_info.h1[i]
+        fx, _, ffx = newrat_penalty_objective(f, xh1, penalty)
+        fcount += 1
+        f_1[i] = fx
+        if outer_product_gradient
+            ff_1 = (isempty(ffx) || any(isnan, ffx)) ? fill(fx / m, m) : ffx
+            ggh[:, i] = (ff1 - ff_1) ./ (2 * hess_info.h1[i])
+        end
+        xh1[i] = x[i]
+        if hcheck && hess_info.htol < 1
+            hess_info.htol = min(1, max(minimum(abs.(dx)) * 2, hess_info.htol * 10))
+            hess_info.h1[i] = h10
+            hhtol[i] = hess_info.htol
+            i -= 1
+        end
+    end
+    gg = (f1 - f_1) ./ (2 .* hess_info.h1)
+    if outer_product_gradient
+        gga = ggh .* repeat(transpose(2 .* hess_info.h1), m, 1)
+        hh_mat = gga' * gga
+        hh_mat0 = ggh' * ggh
+        A = Diagonal(2 .* hess_info.h1)
+        ihh = A' * (hh_mat \ Matrix(A))
+        hessian_mat = vec(copy(hh_mat0))
+        if any(isnan, hessian_mat)
+            hh_mat0 = Matrix{Float64}(I, n, n)
+            ihh = copy(hh_mat0)
+            hessian_mat = vec(copy(hh_mat0))
+        end
+        hh1 = copy(hess_info.h1)
+    else
+        hessian_mat = nothing
+        ihh = nothing
+        hh_mat0 = nothing
+        hh1 = Float64[]
+    end
+    htol1 = hhtol
+    return hessian_mat, gg, htol1, ihh, hh_mat0, hh1, fcount
+end
+
+"""
+    mr_gstep(h1, x, bounds, f, penalty, htol0, gradient_epsilon, verbose)
+
+Ported from matlab/optimization/mr_gstep.m (Dynare 7.2, `robust = false`): a sequence of
+univariate line searches. Returns `(f0, x, ig, fcount)`.
+"""
+function mr_gstep(h1, x, bounds, f, penalty, htol0, gradient_epsilon, verbose)
+    fcount = 0
+    n = length(x)
+    isempty(h1) && (h1 = fill(gradient_epsilon, n))
+    htol = isempty(htol0) ? fill(1e-6, n) : (length(htol0) == 1 ? fill(htol0[1], n) : copy(htol0))
+    f0, _, _ = newrat_penalty_objective(f, x, penalty)
+    fcount += 1
+    x = copy(x)
+    xh1 = copy(x)
+    f1 = zeros(n)
+    f_1 = zeros(n)
+    ig = zeros(Int, n)
+    for i in 1:n
+        xh1[i] = x[i] + h1[i]
+        f1[i], _, _ = newrat_penalty_objective(f, xh1, penalty)
+        fcount += 1
+        xh1[i] = x[i] - h1[i]
+        f_1[i], _, _ = newrat_penalty_objective(f, xh1, penalty)
+        fcount += 1
+        gg = zeros(n)
+        hh = zeros(n)
+        gg[i] = (f1[i] - f_1[i]) / (2 * h1[i])
+        hh[i] = 1 / max(1e-9, abs((f1[i] + f_1[i] - 2 * f0) / (h1[i] * h1[i])))
+        if gg[i] * (hh[i] * gg[i]) / 2 > htol[i]
+            ff, xx, fc, _ = csminit1(f, x, penalty, f0, gg, false, Diagonal(hh), verbose)
+            fcount += fc
+            ig[i] = 1
+            f0 = ff
+            x = mr_gstep_check_bounds(xx, bounds)
+        end
+        xh1 = copy(x)
+    end
+    return f0, x, ig, fcount
+end
+
+"Result of [`newrat`](@ref)."
+struct NewratResult
+    x::Vector{Float64}
+    hh::Matrix{Float64}
+    gg::Vector{Float64}
+    fval::Float64
+    igg::Matrix{Float64}
+    iterations::Int
+    fcount::Int
+    exitflag::Int
+    message::String
+end
+
+"""
+    newrat(f, x, bounds, options = NewratOptions())
+
+Ported from matlab/optimization/newrat.m (Dynare 7.2) as `dynare_minimize_objective.m` calls it
+for `mode_compute = 5` (no analytic derivatives, `flagg = 0`): minimizes the objective `f` (see
+the top of this file) from `x` within `bounds` (n × 2: lower, upper).
+"""
+function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, options::NewratOptions = NewratOptions())
+    verbose = options.verbose
+    hess_info = NewratHessInfo(options.gstep, options.tolerance_f, NaN, fill(options.gradient_epsilon, length(x)), false)
+    penalty = 1e8
+    fcount = 0
+    icount = 0
+    nx = length(x)
+    xparam1 = collect(x)
+    htol_base = max(1e-7, hess_info.htol)
+    flagit = 0
+    ftol = options.tolerance_f
+    gtol = 1e-3
+    htol = htol_base
+    fv, exit_flag, gg = newrat_penalty_objective(f, xparam1, penalty)
+    fcount += 1
+    fval0 = [fv]
+    fval = fv
+    if exit_flag != 1
+        return NewratResult(xparam1, fill(NaN, nx, nx), Float64[], fval, fill(NaN, nx, nx), 0, fcount, -2,
+                            "Bad initial parameter.")
+    end
+    outer_product_gradient = true
+    penalty = fval0[1]
+    dum, gg, htol0, igg, hhg, h1, fc = mr_hessian(xparam1, f, penalty, flagit, htol, hess_info, bounds)
+    fcount += fc
+    if dum === nothing
+        outer_product_gradient = false
+        igg = 1e-4 * Matrix{Float64}(I, nx, nx)
+        hh = Matrix{Float64}(I, nx, nx)     # not used by MATLAB on this path before it is set
+    else
+        hh = copy(hhg)
+    end
+    H = igg
+    xhist = [copy(xparam1)]
+    ghist = [copy(gg)]
+    check = false
+    igrad = true
+    inx = Matrix{Float64}(I, nx, nx)
+    jit = 0
+    ig = ones(Int, nx)
+    message = ""
+    exitflag = -3
+    while norm(gg) > gtol && !check && jit < options.maxiter
+        jit += 1
+        icount += 1
+        penalty = fval0[icount]
+        newrat_verbose(verbose, "Iteration $icount")
+        fval, x0, fc, _ = csminit1(f, xparam1, penalty, fval0[icount], gg, false, H, verbose)
+        fcount += fc
+        if igrad
+            fval1, x01, fc, _ = csminit1(f, x0, penalty, fval, gg, false, inx, verbose)
+            fcount += fc
+            if (fval - fval1) > 1
+                newrat_verbose(verbose, "Gradient step!!")
+            else
+                igrad = false
+            end
+            fval = fval1
+            x0 = x01
+        end
+        ig_pos = findall(!=(0), ig)
+        if length(ig_pos) < nx
+            ggx = zeros(nx)
+            ggx[ig_pos] = gg[ig_pos]
+            hhx = outer_product_gradient ? reshape(dum, nx, nx) : hh
+            iggx = Matrix{Float64}(I, nx, nx)
+            iggx[ig_pos, ig_pos] = inv(hhx[ig_pos, ig_pos])
+            _, x0, fc, _ = csminit1(f, x0, penalty, fval, ggx, false, iggx, verbose)
+            fcount += fc
+        end
+        if x0 != newrat_check_bounds(x0, bounds)
+            x0 = newrat_check_bounds(x0, bounds)
+            fvala, exit_flag, _ = newrat_penalty_objective(f, x0, penalty)
+            fcount += 1
+            exit_flag == 1 && (penalty = fvala)
+        end
+        fvala, x0, ig, fc = mr_gstep(h1, x0, bounds, f, penalty, htol0, options.gradient_epsilon, verbose)
+        fcount += fc
+        if x0 != newrat_check_bounds(x0, bounds)
+            x0 = newrat_check_bounds(x0, bounds)
+            fvala, exit_flag, _ = newrat_penalty_objective(f, x0, penalty)
+            fcount += 1
+            exit_flag == 1 && (penalty = fvala)
+        end
+        fval = fvala
+        if (fval0[icount] - fval) < ftol && flagit == 0
+            newrat_verbose(verbose, "Try diagonal Hessian")
+            ihh = Diagonal(1 ./ diag(hhg))
+            fval2, x0, fc, _ = csminit1(f, x0, penalty, fval, gg, false, ihh, verbose)
+            fcount += fc
+            x0 = newrat_check_bounds(x0, bounds)
+            fval = fval2
+        end
+        if (fval0[icount] - fval) < ftol && flagit == 0
+            newrat_verbose(verbose, "Try gradient direction")
+            ihh0 = inx .* 1e-4
+            fval3, x0, fc, _ = csminit1(f, x0, penalty, fval, gg, false, ihh0, verbose)
+            fcount += fc
+            x0 = newrat_check_bounds(x0, bounds)
+            fval = fval3
+        end
+        xparam1 = x0
+        push!(xhist, copy(xparam1))
+        push!(fval0, fval)
+        if (fval0[icount] - fval) < ftol
+            message = "No further improvement is possible!"
+            newrat_verbose(verbose, message)
+            check = true
+            push!(ghist, copy(gg))
+        else
+            htol = htol_base
+            if norm(xhist[icount] - xparam1) > 1e-12
+                dum, gg, htol0, igg, hhg, h1, fc = mr_hessian(xparam1, f, penalty, flagit, htol, hess_info, bounds)
+                fcount += fc
+                dum === nothing && (outer_product_gradient = false)
+                if !outer_product_gradient
+                    H = bfgsi1(H, gg - ghist[icount], xparam1 - xhist[icount])
+                    hh = inv(H)
+                    hhg = hh
+                else
+                    hh = copy(hhg)
+                    H = igg
+                end
+            end
+            push!(ghist, copy(gg))
+        end
+    end
+    if jit == options.maxiter
+        message = strip(message * " Maximum number of iterations reached.")
+        exitflag = 0
+    end
+    if norm(gg) <= gtol
+        message = strip(message * " Estimation ended: Gradient norm < $gtol")
+        exitflag = -1
+    end
+    if check
+        message = strip(message * " Estimation successful.")
+        exitflag = 1
+    end
+    return NewratResult(xparam1, hh, gg, fval, igg, jit, fcount, exitflag, message)
+end
+
+# ---------------------------------------------------------------------------------------------
+# The estimation objective, as newrat sees MATLAB's dsge_likelihood
+
+"""
+    newrat_objective(context, observations, varobs)
+
+The objective of the posterior mode search, with the outputs of MATLAB's dsge_likelihood.m that
+newrat uses (Dynare 7.2): `x -> (fval, info1, info4, dlik)`, `fval` minus the log posterior, and
+`dlik = [-log prior; per-period likelihood contributions]` (each contribution is half of
+`log det F + v'F⁻¹v + n log 2π`, as in MATLAB). Out-of-bounds points give MATLAB's codes 41/42
+with the squared distance as penalty; other failures give `info4 = 0.1` (MATLAB uses other
+values for some, e.g. Blanchard-Kahn failures). With OccBin constraints the likelihood is the
+PKF's.
+"""
+function newrat_objective(context::Context, observations, varobs)
+    ep = context.work.estimated_parameters
+    lb = ep.lower_bound
+    ub = ep.upper_bound
+    occbin = !isempty(context.work.occbin.constraints)
+    ssws = occbin ? nothing : SSWs(context, observations, varobs)
+    occbin || all(!ismissing, observations) ||
+        error("mode_compute = 5: missing observations are not supported yet")
+    ny = size(observations, 1)
+    return function (x)
+        k = findall(x .< lb)
+        isempty(k) || return Inf, 41, sum((lb[k] - x[k]) .^ 2), Float64[]
+        k = findall(x .> ub)
+        isempty(k) || return Inf, 42, sum((x[k] - ub[k]) .^ 2), Float64[]
+        local loglik, lik
+        try
+            if occbin
+                loglik, trace = occbin_pkf_loglikelihood(x, context, observations; trace = true)
+                trace === nothing && return Inf, 320, 0.1, Float64[]
+                lik = trace.lik
+            else
+                loglik = loglikelihood(x, context, observations, ssws)
+                lik = 0.5 .* (ssws.kalman_ws.lik[1:size(observations, 2)] .+ ny * log(2π))
+            end
+        catch e
+            e isa OccbinUnsupportedError && rethrow()
+            return Inf, 50, 0.1, Float64[]
+        end
+        isfinite(loglik) || return Inf, 50, 0.1, Float64[]
+        lnprior = logpriordensity(x, ep)
+        isinf(lnprior) && return Inf, 40, 0.1, Float64[]
+        isnan(lnprior) && return Inf, 47, 0.1, Float64[]
+        return -loglik - lnprior, 0, 0.0, vcat(-lnprior, lik)
+    end
+end
+
+"""
+    matlab_parameter_order(ep)
+
+The order of MATLAB Dynare's vector of estimated parameters (`xparam1`, matlab/estimation/
+set_prior.m): shock standard deviations (or variances), measurement-error standard deviations,
+shock correlations, measurement-error correlations, then parameters, each group in the order of
+the estimated_params block. Returns `perm` with `x_matlab = x_dynarejl[perm]`. newrat loops over
+the parameters in order, so its path depends on it.
+"""
+function matlab_parameter_order(ep)
+    group(t) = t in (EstSDShock, EstVarShock) ? 1 :
+               t in (EstSDMeasurement, EstVarMeasurement) ? 2 :
+               t == EstCorrShock ? 3 :
+               t == EstCorrMeasurement ? 4 : 7
+    return sortperm(group.(ep.parametertype); alg = MergeSort)
+end
+
+"""
+    posterior_mode_newrat!(context, initialvalue, observations, varobs; options = NewratOptions())
+
+The posterior mode search of `estimation` with `mode_compute = 5` (MATLAB Dynare's default): newrat
+from `initialvalue`. The mode, its standard deviations and covariance are stored as
+[`posterior_mode!`](@ref) stores them; they come from Dynare.jl's finite-difference Hessian, not
+from MATLAB's hessian.m (not ported).
+"""
+function posterior_mode_newrat!(context, initialvalue, observations, varobs; options = NewratOptions())
+    ep = context.work.estimated_parameters
+    results = context.results.model_results[1].estimation
+    f = newrat_objective(context, observations, varobs)
+    # newrat runs on the parameters in MATLAB's order
+    perm = matlab_parameter_order(ep)
+    iperm = invperm(perm)
+    f_matlab_order = x -> f(x[iperm])
+    bounds = hcat(ep.lower_bound, ep.upper_bound)[perm, :]
+    res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options)
+    mode = res.x[iperm]
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    objective(θ) = -problem(θ)
+    invhess = try
+        hess = finite_difference_hessian(objective, mode)
+        if !isposdef((hess + hess') / 2)
+            @warn "The Hessian at the end of the posterior mode search is not positive definite: " *
+                  "its inverse is not a covariance matrix (MATLAB Dynare reports a NaN Laplace approximation)"
+        end
+        if all(diag(hess) .> 0)
+            hsd = sqrt.(diag(hess))
+            inv(hess ./ (hsd * hsd')) ./ (hsd * hsd')
+        else
+            inv(hess)
+        end
+    catch e
+        e isa OccbinUnsupportedError && rethrow()
+        @warn "The Hessian at the end of the posterior mode search could not be inverted: $e"
+        fill(NaN, length(mode), length(mode))
+    end
+    results.posterior_mode = copy(mode)
+    results.posterior_mode_std = [x >= 0 ? sqrt(x) : NaN for x in diag(invhess)]
+    results.posterior_mode_covariance = copy(invhess)
+    return res, results.posterior_mode, results.posterior_mode_std, results.posterior_mode_covariance
+end

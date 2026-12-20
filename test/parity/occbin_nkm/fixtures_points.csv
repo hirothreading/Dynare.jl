@@ -14,3 +14,16 @@ julia_bfgs_end,objective,,-1693.8915400270796
 julia_bfgs_end,loglik,,1685.2739265624946
 julia_bfgs_end,sensitivity_doubling,,5.0022208597511053e-12
 julia_bfgs_end,sensitivity_parameter,,-2.2737367544323206e-12
+julia_newrat_end,param,varphip,125.75342276450839
+julia_newrat_end,param,phipi,1.7042866723025776
+julia_newrat_end,param,phiy,1.148838741386867
+julia_newrat_end,param,h,0.72151274219470873
+julia_newrat_end,param,rhos,0.85987511781961257
+julia_newrat_end,param,rhoi,0.90225883630950976
+julia_newrat_end,param,sigz,0.0043889267808660658
+julia_newrat_end,param,sigs,0.0031358411083431529
+julia_newrat_end,param,sigi,0.0027377972991071958
+julia_newrat_end,objective,,-1696.1584228117918
+julia_newrat_end,loglik,,1684.8969260263543
+julia_newrat_end,sensitivity_doubling,,2.7284841053187847e-12
+julia_newrat_end,sensitivity_parameter,,6.8212102632969618e-13

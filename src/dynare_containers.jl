@@ -811,6 +811,10 @@ struct EstimatedParameters
     posterior_hpdi_lb::Vector{Float64}
     posterior_hpdi_ub::Vector{Float64}
     prior::Vector{Distribution}
+    # bounds of each estimated parameter: the prior's support combined with the bounds given in
+    # estimated_params (MATLAB: prior_bounds.m with prior_trunc = 0, and set_prior.m)
+    lower_bound::Vector{Float64}
+    upper_bound::Vector{Float64}
     function EstimatedParameters()
         index = Vector{Union{Int,Pair{Int,Int}}}(undef, 0)
         initialvalue = Vector{Union{Float64, Missing}}(undef, 0)
@@ -824,6 +828,8 @@ struct EstimatedParameters
         posterior_hpdi_lb = Vector{Float64}(undef, 0)
         posterior_hpdi_ub = Vector{Float64}(undef, 0)
         prior = Vector{Distribution}(undef, 0)
+        lower_bound = Vector{Float64}(undef, 0)
+        upper_bound = Vector{Float64}(undef, 0)
         new(
             index,
             initialvalue,
@@ -837,6 +843,8 @@ struct EstimatedParameters
             posterior_hpdi_lb,
             posterior_hpdi_ub,
             prior,
+            lower_bound,
+            upper_bound,
         )
     end
 end

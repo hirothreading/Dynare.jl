@@ -1,0 +1,22 @@
+# newrat parity fixtures (fs2000_estimation). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-19
+run,quantity,index,value
+fs2000_estimation,x,1,0.016309461536543113
+fs2000_estimation,x,2,0.0064928265517236201
+fs2000_estimation,x,3,0.3551899979451571
+fs2000_estimation,x,4,0.9935177561417996
+fs2000_estimation,x,5,0.002827067676465365
+fs2000_estimation,x,6,1.0118965170737542
+fs2000_estimation,x,7,0.34377254412650643
+fs2000_estimation,x,8,0.65529507658033814
+fs2000_estimation,x,9,0.0071425314456496913
+fs2000_estimation,fval,1,-1216.0147680190485
+fs2000_estimation,mode_std,1,0.0010843407318447374
+fs2000_estimation,mode_std,2,0.00075466904931408593
+fs2000_estimation,mode_std,3,0.019687661699245306
+fs2000_estimation,mode_std,4,0.001850588152230462
+fs2000_estimation,mode_std,5,0.0010754688864665954
+fs2000_estimation,mode_std,6,0.00073791902508433692
+fs2000_estimation,mode_std,7,0.11475226070375384
+fs2000_estimation,mode_std,8,0.050285482514974625
+fs2000_estimation,mode_std,9,0.0041841442695271193
