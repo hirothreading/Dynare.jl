@@ -16,6 +16,16 @@ using Test
     @test (o.mode_compute, o.mode_file, o.mcmc_replic, o.mcmc_chains) == (0, "m", 10, 3)
     @test (o.mcmc_jscale, o.mcmc_drop, o.mcmc_conf_sig, o.mcmc_init_scale) == (0.3, 0.4, 0.8, 1.5)
     @test o.mcmc_jumping_covariance == "prior_variance"
+    o = tr(Dict{String, Any}("smoother" => true, "filter_step_ahead" => [1, 2, 3], "smoothed_state_uncertainty" => true,
+                             "endo_vars_for_moment_computations_in_estimation" => "all_endogenous_variables"))
+    @test (o.smoother, o.filter_step_ahead, o.smoothed_state_uncertainty) == (true, [1, 2, 3], true)
+    err = try
+        D.translate_estimation_options(Dict{String, Any}("endo_vars_for_moment_computations_in_estimation" => "only_observed_variables"))
+        nothing
+    catch e
+        e
+    end
+    @test err isa ErrorException && err.msg == "estimation: option consider_only_observed is not supported yet"
     # defaults: MATLAB's
     o = tr(Dict{String, Any}())
     @test (o.mcmc_replic, o.mcmc_chains, o.mode_compute, o.plot_priors, o.nograph) == (20000, 2, 5, true, false)
@@ -23,7 +33,7 @@ using Test
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"), ("diffuse_filter", "diffuse_filter"),
                          ("presample", "presample"), ("mode_check.status", "mode_check"),
                          ("forecasts.conf_sig", "conf_sig"), ("no_graph.posterior", "posterior_nograph"),
-                         ("optim_opt", "optim"), ("TeX", "tex"), ("smoother", "smoother"),
+                         ("optim_opt", "optim"), ("TeX", "tex"), ("smoother_redux", "smoother_redux"),
                          ("mh_recover", "mh_recover"), ("kalman_algo", "kalman_algo"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => true))

@@ -262,6 +262,25 @@ times the inverse Hessian at the mode, as in MATLAB Dynare.
 Default: `2.38/sqrt(n)`, where `n` is the number of estimated
 parameters.
 
+- `smoother`
+
+The estimation command always runs the Kalman smoother at the end (at
+the posterior mode, or at the posterior mean after an MCMC), as MATLAB
+Dynare does; `smoother` also makes it run with `mode_compute = 0`
+without a mode file (at the initial values). Results (smoothed,
+updated, filtered and k-step ahead variables, smoothed shocks) are in
+`context.results.model_results[1].estimation.smoother`. With
+`mh_replic > 0`, `smoother` asks for the posterior smoother, which is
+not supported yet.
+
+- `consider_all_endogenous`
+
+Smooth all endogenous variables (Dynare.jl always does).
+
+- `filter_step_ahead = [INTEGER1:INTEGER2]`
+
+The k-step ahead filtered variables to compute.
+
 - `mode_compute = INTEGER`
 
 `5` (newrat, the default) or `0` (no mode search: the mode comes from

@@ -28,6 +28,7 @@ include("newrat.jl")
 include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
+include("smoother.jl")
 
 """
     EstimationOptions
@@ -55,6 +56,9 @@ Base.@kwdef struct EstimationOptions
     nobs::Int = 0
     nograph::Bool = false      # no graphs (prior and posterior densities, MCMC traces)
     plot_priors::Bool = true
+    smoother::Bool = false
+    filter_step_ahead::Vector{Int} = Int[]
+    smoothed_state_uncertainty::Bool = false
 end
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -77,6 +81,11 @@ const ESTIMATION_OPTIONS = Dict(
     "mh_conf_sig" => :mcmc_conf_sig,
     "mh_init_scale_factor" => :mcmc_init_scale,
     "MCMC_jumping_covariance" => :mcmc_jumping_covariance,
+    "smoother" => :smoother,
+    "filter_step_ahead" => :filter_step_ahead,
+    "smoothed_state_uncertainty" => :smoothed_state_uncertainty,
+    # consider_all_endogenous: the smoother covers all endogenous variables in any case
+    "endo_vars_for_moment_computations_in_estimation" => nothing,
 )
 
 # the option names of the manual for the preprocessor's JSON names that differ
@@ -94,6 +103,7 @@ const ESTIMATION_OPTION_NAMES = Dict(
     "lyapunov_srs" => "lyapunov = square_root_solver",
     "posterior_sampler_options.posterior_sampling_method" => "posterior_sampling_method",
     "posterior_sampler_options.sampling_opt" => "posterior_sampler_options",
+    "endo_vars_for_moment_computations_in_estimation" => "consider_all_endogenous",
 )
 
 """
@@ -123,6 +133,11 @@ function translate_estimation_options(options)
             v isa Integer || error("estimation: mode_compute = $v (a user-defined optimizer) is not supported yet")
         elseif k == "plot_priors"
             v = v != 0
+        elseif k == "filter_step_ahead"
+            v = collect(Int, v isa AbstractVector ? v : [v])
+        elseif k == "endo_vars_for_moment_computations_in_estimation"
+            v == "all_endogenous_variables" ||
+                error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
         end
         f = ESTIMATION_OPTIONS[k]
         f === nothing || (new_options[String(f)] = v)
@@ -163,6 +178,18 @@ function estimation!(context, field::Dict{String, Any})
     if options.plot_priors && !options.nograph
         plot_priors()
     end 
+    options.smoother && options.mcmc_replic > 0 &&
+        (options.mode_compute != 0 || !isempty(options.mode_file)) &&
+        error("estimation: the smoother with mh_replic > 0 (the posterior smoother) is not supported yet")
+    if options.mode_compute == 0 && isempty(options.mode_file)
+        # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
+        # mode file, the estimation command runs the smoother at the initial values if asked, and
+        # stops there (no MCMC)
+        options.smoother && estimation_smoother!(context, initial_parameter_values, observations, varobs, options)
+        options.mcmc_replic > 0 &&
+            @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
+        return nothing
+    end
     mode = mode_covariance = nothing
     if options.mode_compute == 5
         (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations, varobs)
@@ -186,11 +213,7 @@ function estimation!(context, field::Dict{String, Any})
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    if options.mcmc_replic > 0 && options.mode_compute == 0 && isempty(options.mode_file)
-        # as MATLAB Dynare 7.2 at order 1: without a mode search or a mode file, the estimation
-        # command stops before the MCMC (matlab/estimation/dynare_estimation_1.m)
-        @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
-    elseif options.mcmc_replic > 0
+    if options.mcmc_replic > 0
         mh_options = MHOptions(replic = options.mcmc_replic, nblck = options.mcmc_chains,
                                jscale = options.mcmc_jscale, init_scale_factor = options.mcmc_init_scale,
                                drop = options.mcmc_drop, conf_sig = options.mcmc_conf_sig)
@@ -203,7 +226,45 @@ function estimation!(context, field::Dict{String, Any})
         output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
         options.display && !options.nograph && plot_prior_posterior(chain; context = context)
     end 
-       
+    # as MATLAB (frequentist_smoother, true by default): the classical smoother at the mode, or at
+    # the posterior mean after an MCMC
+    θ = options.mcmc_replic > 0 ? collect(Float64, estimated_parameters.posterior_mean) : mode
+    estimation_smoother!(context, θ, observations, varobs, options)
+    return nothing
+end
+
+"""
+    estimation_smoother!(context, θ, observations, varobs, options)
+
+The classical smoother that the estimation command runs at the end (MATLAB:
+matlab/kalman/save_display_classical_smoother_results.m, Dynare 7.2), at the estimated parameters
+`θ`; the results are stored in `context.results.model_results[1].estimation.smoother` (a
+[`SmootherResults`](@ref)) and, smoothed variables and shocks, in
+`context.results.model_results[1].smoother`. Where Dynare.jl has no smoother yet (OccBin, unit
+roots), raises an error if the `smoother` option was given, and otherwise says so and returns.
+"""
+function estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions)
+    results = context.results.model_results[1]
+    unsupported = !isempty(context.work.occbin.constraints) ? "the OccBin smoother" : ""
+    if isempty(unsupported)
+        problem = DSGELogPosteriorDensity(context, observations, varobs)
+        isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")
+        count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||
+            (unsupported = "the smoother of models with unit roots (diffuse filter)")
+    end
+    if !isempty(unsupported)
+        options.smoother && error("estimation: $unsupported is not supported yet")
+        options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
+        return nothing
+    end
+    s = dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
+                      state_uncertainty = options.smoothed_state_uncertainty)
+    results.estimation.smoother = s
+    periods = row_labels(context.work.data)
+    if length(periods) == size(s.smoothed_variables, 1)
+        results.smoother = AxisArrayTable(hcat(s.smoothed_variables, s.smoothed_shocks), periods,
+                                          Symbol.(vcat(s.endogenous_names, s.exogenous_names)))
+    end
     return nothing
 end
 
