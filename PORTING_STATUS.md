@@ -299,9 +299,34 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
 
 ## Decisions pending (for the user)
 
+Work of 2026-12-20 (unattended session): local `main` is ahead of `origin/main` by the commits
+below and has not been pushed. `5603ccb` (the newrat commit, pushed) is the point to reset to if
+any of them should be undone.
+
+| Commit | Content |
+|---|---|
+| `eb78b61` | MATLAB's MCMC sampler (random-walk MH), posterior statistics, marginal density; MATLAB's `hessian.m` after newrat and the Laplace approximation; `rwmh_compute!` fixed. Bundles three features in one commit. |
+| `f54d275` | Parity tests import Printf through Dynare (`Pkg.test()` failed on `main` before: `Printf` isn't a test dependency); documentation. |
+| `7a3c47b` | `mcmc_jumping_covariance`; no MCMC with `mode_compute = 0` and no mode file, as MATLAB. Bundles two small features. |
+| `c0b85f3` | OccBin inversion filter likelihood (`likelihood_inversion_filter`). |
+| `8019b4d` | OccBin solver speed-up (bit-identical): PKF 16-18 ms, IVF 30-31 ms per evaluation (MATLAB 60-62 and 94 ms). |
+
+Decisions:
+
+- **Push**: none of these commits has been pushed to `origin`.
 - **Default `mh_replic`**: MATLAB runs 20000 MCMC draws per chain when `estimation` has no
   `mh_replic`; Dynare.jl runs none (`mcmc_replic = 0`). Matching MATLAB would make every
   `estimation` command without `mh_replic` run a long MCMC.
+- **Changed behaviour of `estimation(mh_replic = N)`** (now MATLAB's): 2 chains by default (was
+  1); `mh_jscale` now scales the standard deviations of the proposal (was the covariance), with
+  default `2.38/sqrt(npar)` (was 0.2). Existing `.mod` files tuned for the old meaning, such as
+  `test/models/fs2000/fs2000.mod` (`mh_jscale=2.5`), now propose much wider steps.
+- **Threads**: with several Julia threads, the chains run in parallel by default (same draws as
+  serially). This could also be opt-in.
+- **Mode file**: `mode_file` reads a Dynare.jl serialized context, not MATLAB's `_mode.mat`.
+  Reading MATLAB's `.mat` files would need a dependency (MAT.jl).
+- **Definition of "complete"** for the port (the completion plan of 2026-12-19 is not yet in this
+  file).
 
 ## Known bugs found while porting (not yet fixed)
 
