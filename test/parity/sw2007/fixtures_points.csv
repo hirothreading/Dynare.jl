@@ -1,0 +1,111 @@
+# Smets and Wouters (2007): the three parameter vectors of fixtures_likelihood.csv, in MATLAB's order of the estimated parameters. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+point,name,value
+mode_file,stderr ea,0.45178828166212176
+mode_file,stderr eb,0.24246070101377046
+mode_file,stderr eg,0.52001031920828844
+mode_file,stderr eqs,0.45010690608083065
+mode_file,stderr em,0.23983932548400175
+mode_file,stderr epinf,0.14112385077867301
+mode_file,stderr ew,0.24439160123349973
+mode_file,crhoa,0.95877409533624613
+mode_file,crhob,0.18243934512556007
+mode_file,crhog,0.97616141504649889
+mode_file,crhoqs,0.70956932387360194
+mode_file,crhoms,0.12713147631306751
+mode_file,crhopinf,0.90380734055801126
+mode_file,crhow,0.97185377402444706
+mode_file,cmap,0.74487184668313056
+mode_file,cmaw,0.88814592661824876
+mode_file,csadjcost,5.4881970090606158
+mode_file,csigma,1.3951928979514387
+mode_file,chabb,0.71240063517875241
+mode_file,cprobw,0.73754132377200199
+mode_file,csigl,1.9198838416864004
+mode_file,cprobp,0.6562662602975502
+mode_file,cindw,0.59199830949738619
+mode_file,cindp,0.22835401911534914
+mode_file,czcap,0.54721312923899212
+mode_file,cfc,1.6149795879763305
+mode_file,crpi,2.029467403441132
+mode_file,crr,0.81532487202138493
+mode_file,cry,0.084686905328581835
+mode_file,crdy,0.22292570806394757
+mode_file,constepinf,0.81798222053817216
+mode_file,constebeta,0.16065411471321542
+mode_file,constelab,-0.10306516698580762
+mode_file,ctrend,0.43202637481051603
+mode_file,cgy,0.52612121947084312
+mode_file,calfa,0.19280045641815527
+initial_values,stderr ea,0.46179999999999999
+initial_values,stderr eb,0.18185129999999999
+initial_values,stderr eg,0.60899999999999999
+initial_values,stderr eqs,0.46017000000000002
+initial_values,stderr em,0.2397
+initial_values,stderr epinf,0.14549999999999999
+initial_values,stderr ew,0.2089
+initial_values,crhoa,0.96760000000000002
+initial_values,crhob,0.27029999999999998
+initial_values,crhog,0.99299999999999999
+initial_values,crhoqs,0.57240000000000002
+initial_values,crhoms,0.29999999999999999
+initial_values,crhopinf,0.86919999999999997
+initial_values,crhow,0.9546
+initial_values,cmap,0.76519999999999999
+initial_values,cmaw,0.89359999999999995
+initial_values,csadjcost,6.3324999999999996
+initial_values,csigma,1.2312000000000001
+initial_values,chabb,0.72050000000000003
+initial_values,cprobw,0.79369999999999996
+initial_values,csigl,2.8401000000000001
+initial_values,cprobp,0.78129999999999999
+initial_values,cindw,0.4425
+initial_values,cindp,0.3291
+initial_values,czcap,0.26479999999999998
+initial_values,cfc,1.4672000000000001
+initial_values,crpi,1.7985
+initial_values,crr,0.82579999999999998
+initial_values,cry,0.089300000000000004
+initial_values,crdy,0.22389999999999999
+initial_values,constepinf,0.69999999999999996
+initial_values,constebeta,0.74199999999999999
+initial_values,constelab,1.2918000000000001
+initial_values,ctrend,0.3982
+initial_values,cgy,0.050000000000000003
+initial_values,calfa,0.23999999999999999
+prior_mean,stderr ea,0.10000000000000001
+prior_mean,stderr eb,0.10000000000000001
+prior_mean,stderr eg,0.10000000000000001
+prior_mean,stderr eqs,0.10000000000000001
+prior_mean,stderr em,0.10000000000000001
+prior_mean,stderr epinf,0.10000000000000001
+prior_mean,stderr ew,0.10000000000000001
+prior_mean,crhoa,0.5
+prior_mean,crhob,0.5
+prior_mean,crhog,0.5
+prior_mean,crhoqs,0.5
+prior_mean,crhoms,0.5
+prior_mean,crhopinf,0.5
+prior_mean,crhow,0.5
+prior_mean,cmap,0.5
+prior_mean,cmaw,0.5
+prior_mean,csadjcost,4
+prior_mean,csigma,1.5
+prior_mean,chabb,0.69999999999999996
+prior_mean,cprobw,0.5
+prior_mean,csigl,2
+prior_mean,cprobp,0.5
+prior_mean,cindw,0.5
+prior_mean,cindp,0.5
+prior_mean,czcap,0.5
+prior_mean,cfc,1.25
+prior_mean,crpi,1.5
+prior_mean,crr,0.75
+prior_mean,cry,0.125
+prior_mean,crdy,0.125
+prior_mean,constepinf,0.625
+prior_mean,constebeta,0.25
+prior_mean,constelab,0
+prior_mean,ctrend,0.40000000000000002
+prior_mean,cgy,0.5
+prior_mean,calfa,0.29999999999999999

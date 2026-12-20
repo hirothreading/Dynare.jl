@@ -1,0 +1,163 @@
+# Smets and Wouters (2007): posterior mode of the default set-up (lik_init=1, no presample) from the initial values of estimated_params, MATLAB mode_compute=4 (csminwel) and 5 (newrat). Written by make_mode_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+mode_compute,quantity,name,value
+4,param,stderr ea,0.50743719322585168
+4,hessian_diag,stderr ea,1843.713227785435
+4,param,stderr eb,0.27150926935172831
+4,hessian_diag,stderr eb,6929.3955295112701
+4,param,stderr eg,0.71716316546193593
+4,hessian_diag,stderr eg,732.71027230887057
+4,param,stderr eqs,0.53544187465361015
+4,hessian_diag,stderr eqs,1646.8523287106921
+4,param,stderr em,0.23633431142044595
+4,hessian_diag,stderr em,7622.7894204596987
+4,param,stderr epinf,0.22648228764786227
+4,hessian_diag,stderr epinf,9083.9819309175855
+4,param,stderr ew,0.26967575576285846
+4,hessian_diag,stderr ew,6126.3832894237839
+4,param,crhoa,0.99611802170247021
+4,hessian_diag,crhoa,592902.58079482941
+4,param,crhob,0.4059320207440108
+4,hessian_diag,crhob,1360.2682173946368
+4,param,crhog,0.99049149131037839
+4,hessian_diag,crhog,42335.641437218525
+4,param,crhoqs,0.64299232043096199
+4,hessian_diag,crhoqs,1922.1414053745882
+4,param,crhoms,0.24226469537265585
+4,hessian_diag,crhoms,298.59409694006149
+4,param,crhopinf,0.93617993701871727
+4,hessian_diag,crhopinf,9082.3135617665812
+4,param,crhow,0.97813090728240315
+4,hessian_diag,crhow,69357.540985247746
+4,param,cmap,0.72927289494534353
+4,hessian_diag,cmap,2068.2980224327666
+4,param,cmaw,0.93881832883363714
+4,hessian_diag,cmaw,35387.10990070783
+4,param,csadjcost,6.3403519247575408
+4,hessian_diag,csadjcost,3.3074192791071657
+4,param,csigma,1.2373907767828438
+4,hessian_diag,csigma,292.73411424059327
+4,param,chabb,0.80364666574184929
+4,hessian_diag,chabb,5994.8549721057016
+4,param,cprobw,0.78268956985191374
+4,hessian_diag,cprobw,7534.7073314447534
+4,param,csigl,2.854018830027051
+4,hessian_diag,csigl,7.6022053520631632
+4,param,cprobp,0.50000004146926225
+4,hessian_diag,cprobp,Inf
+4,param,cindw,0.48519907360388798
+4,hessian_diag,cindw,150.23045543112551
+4,param,cindp,0.20406200562500618
+4,hessian_diag,cindp,349.1765632325214
+4,param,czcap,0.27800525399979015
+4,hessian_diag,czcap,259.81963858762299
+4,param,cfc,1.6745820392494455
+4,hessian_diag,cfc,415.51290534284328
+4,param,crpi,1.8101172567600166
+4,hessian_diag,crpi,90.890877443186312
+4,param,crr,0.87764603494498739
+4,hessian_diag,crr,10410.871480007434
+4,param,cry,0.11982553609872841
+4,hessian_diag,cry,3179.2530973571411
+4,param,crdy,0.13432316277528644
+4,hessian_diag,crdy,4170.115601612144
+4,param,constepinf,0.64780610635630342
+4,hessian_diag,constepinf,105.11692340337241
+4,param,constebeta,0.27211857329662775
+4,hessian_diag,constebeta,174.92600076929665
+4,param,constelab,1.2940509907905557
+4,hessian_diag,constelab,0.62716918413271916
+4,param,ctrend,0.39224981711397822
+4,hessian_diag,ctrend,2675.3886818845745
+4,param,cgy,0.51778155391593195
+4,hessian_diag,cgy,133.77688144904585
+4,param,calfa,0.18606982717928913
+4,hessian_diag,calfa,4180.5051335188318
+4,logpost,,-1547.4922221654149
+4,logprior,,-33.312887402816642
+4,logpost_initial_values,,-2166.7531600291013
+4,iterations,,19
+4,funcCount,,841
+4,exitflag,,0
+4,runtime_seconds,,4.0917813333333335
+4,laplace,,NaN
+5,param,stderr ea,0.52877736574020995
+5,hessian_diag,stderr ea,1663.6574117759158
+5,param,stderr eb,0.14757140097184004
+5,hessian_diag,stderr eb,21313.645076108976
+5,param,stderr eg,0.65956094101579521
+5,hessian_diag,stderr eg,1071.8275982986174
+5,param,stderr eqs,0.54258000546150298
+5,hessian_diag,stderr eqs,1578.3211704841331
+5,param,stderr em,0.2331107228921433
+5,hessian_diag,stderr em,8417.4808449964385
+5,param,stderr epinf,0.24751210475530727
+5,hessian_diag,stderr epinf,7552.4943107154659
+5,param,stderr ew,0.27082874994973982
+5,hessian_diag,stderr ew,6354.9805940843744
+5,param,crhoa,0.99162706816007007
+5,hessian_diag,crhoa,215725.4182241431
+5,param,crhob,0.82633314616665043
+5,hessian_diag,crhob,6369.218797992
+5,param,crhog,0.97417904401730926
+5,hessian_diag,crhog,13831.582347899764
+5,param,crhoqs,0.63136945409892764
+5,hessian_diag,crhoqs,1677.8981983255271
+5,param,crhoms,0.13742586665693432
+5,hessian_diag,crhoms,467.03979469275157
+5,param,crhopinf,0.92738330868309826
+5,hessian_diag,crhopinf,11937.386778790171
+5,param,crhow,0.99393609826093909
+5,hessian_diag,crhow,242489.21032346733
+5,param,cmap,0.77817139383500811
+5,hessian_diag,cmap,3666.8358001610522
+5,param,cmaw,0.95976784197986187
+5,hessian_diag,cmaw,48757.173098944455
+5,param,csadjcost,3.7539219023239294
+5,hessian_diag,csadjcost,5.1497658828903639
+5,param,csigma,1.0618043367686836
+5,hessian_diag,csigma,305.50489217698106
+5,param,chabb,0.55219718189665234
+5,hessian_diag,chabb,1975.6610998523711
+5,param,cprobw,0.77653058951799114
+5,hessian_diag,cprobw,8686.3835451238356
+5,param,csigl,2.0389257848021027
+5,hessian_diag,csigl,12.829518673525858
+5,param,cprobp,0.56348199413156674
+5,hessian_diag,cprobp,2264.6192258859132
+5,param,cindw,0.49610298562755095
+5,hessian_diag,cindw,162.75306837265958
+5,param,cindp,0.2110529474940869
+5,hessian_diag,cindp,404.37903009056924
+5,param,czcap,0.3886002382877875
+5,hessian_diag,czcap,230.98967787817037
+5,param,cfc,1.5633077794285559
+5,hessian_diag,cfc,505.79881793680693
+5,param,crpi,2.1019333292535278
+5,hessian_diag,crpi,79.839341901045131
+5,param,crr,0.89523259319773207
+5,hessian_diag,crr,13904.015006515019
+5,param,cry,0.11084443043507754
+5,hessian_diag,cry,2770.4062573932233
+5,param,crdy,0.18438972873860116
+5,hessian_diag,crdy,4447.6436399511504
+5,param,constepinf,0.6255231020909956
+5,hessian_diag,constepinf,122.5171517063885
+5,param,constebeta,0.14005037795382488
+5,hessian_diag,constebeta,354.78492188518425
+5,param,constelab,1.0536800795616263
+5,hessian_diag,constelab,0.91017129387286655
+5,param,ctrend,0.38904094983922627
+5,hessian_diag,ctrend,3949.4691420497788
+5,param,cgy,0.58200657832025393
+5,hessian_diag,cgy,163.16959705340983
+5,param,calfa,0.17381048980165745
+5,hessian_diag,calfa,4870.7066632741507
+5,logpost,,-1527.6583164552148
+5,logprior,,-32.872666270277762
+5,logpost_initial_values,,-2166.7531600291013
+5,iterations,,85
+5,funcCount,,17213
+5,exitflag,,1
+5,runtime_seconds,,165.57447441666667
+5,laplace,,-1614.3126753514032

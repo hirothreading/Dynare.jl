@@ -1,0 +1,64 @@
+make_inputs_check.txt: written by make_inputs.m; do not edit.
+Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+usmodel_data.csv: 230 observations of the series dc dinve dy labobs dw pinfobs robs; read back equal to usmodel_data.mat (isequal).
+
+Original run: Smets_Wouters_2007_45.mod with lines 404-414 removed (the prior_function / ksdensity / figure block, which needs a figure); nothing else changed, so tex, write_latex_prior_table and shock_decomposition y still run.
+
+Data loaded by Dynare (columns in the order of varobs: dy dc dinve labobs pinfobs dw robs): original (.mat) 230x7, clean (CSV) 230x7: isequal to usmodel_data.mat: yes.
+Estimated parameters: 36, same order in the three runs; the mode used is xparam1 of usmodel_mode.mat (isequal).
+Options seen by dsge_likelihood: original presample=4 lik_init=2; clean presample=4 lik_init=2; default presample=0 lik_init=1.
+
+Minus the log posterior kernel at the mode-file point (dsge_likelihood, %.17g):
+  original 1762.5079631076642
+  clean    1762.5079631076642
+  default  1803.3861874640083 (default filter initialisation, no presample: a different objective)
+Log posterior kernel (original) -1762.5079631076642, log prior -23.994069947749836
+Laplace approximation of the log data density (from the hessian of the mode file):
+  original -1844.098558722098
+  clean    -1844.098558722098
+  default  -1884.9767830784422
+Original and clean: log posterior and Laplace approximation exactly equal (==).
+Smoothed variables of the original run (40 variables) exactly equal to the clean run's.
+Smoothed shocks (7) exactly equal.
+Shock decomposition array ([40 9 230]) of the original run exactly equal to the clean run's.
+
+usmodel_mode.mat has xparam1 and hh only (no parameter_names; parameter order taken from Dynare, 36 parameters).
+usmodel_shock_decomp_mode.mat has xparam1, hh and parameter_names, which equal the model's order (shocks spelled 'ea', not 'stderr ea', as in older Dynare versions). xparam1 equal to usmodel_mode.mat: 0; hh equal: 0.
+Largest absolute difference in xparam1: 1.42938 at constelab; 36 of 36 entries differ.
+  stderr ea            usmodel_mode 0.4517882817  shock_decomp_mode 0.5016929491
+  stderr eb            usmodel_mode 0.242460701  shock_decomp_mode 0.3582940306
+  stderr eg            usmodel_mode 0.5200103192  shock_decomp_mode 0.6752319925
+  stderr eqs           usmodel_mode 0.4501069061  shock_decomp_mode 0.5678402103
+  stderr em            usmodel_mode 0.2398393255  shock_decomp_mode 0.2290380928
+  stderr epinf         usmodel_mode 0.1411238508  shock_decomp_mode 0.2180931871
+  stderr ew            usmodel_mode 0.2443916012  shock_decomp_mode 0.2663179245
+  crhoa                usmodel_mode 0.9587740953  shock_decomp_mode 0.9826350669
+  crhob                usmodel_mode 0.1824393451  shock_decomp_mode 0.1391213938
+  crhog                usmodel_mode 0.976161415  shock_decomp_mode 0.9686283559
+  crhoqs               usmodel_mode 0.7095693239  shock_decomp_mode 0.6120644211
+  crhoms               usmodel_mode 0.1271314763  shock_decomp_mode 0.1999329089
+  crhopinf             usmodel_mode 0.9038073406  shock_decomp_mode 0.9856047309
+  crhow                usmodel_mode 0.971853774  shock_decomp_mode 0.98178067
+  cmap                 usmodel_mode 0.7448718467  shock_decomp_mode 0.8339847926
+  cmaw                 usmodel_mode 0.8881459266  shock_decomp_mode 0.933696712
+  csadjcost            usmodel_mode 5.488197009  shock_decomp_mode 6.314383544
+  csigma               usmodel_mode 1.395192898  shock_decomp_mode 1.26790676
+  chabb                usmodel_mode 0.7124006352  shock_decomp_mode 0.8056137794
+  cprobw               usmodel_mode 0.7375413238  shock_decomp_mode 0.7668035086
+  csigl                usmodel_mode 1.919883842  shock_decomp_mode 2.520069416
+  cprobp               usmodel_mode 0.6562662603  shock_decomp_mode 0.5303922681
+  cindw                usmodel_mode 0.5919983095  shock_decomp_mode 0.5345043142
+  cindp                usmodel_mode 0.2283540191  shock_decomp_mode 0.1779073162
+  czcap                usmodel_mode 0.5472131292  shock_decomp_mode 0.3596943331
+  cfc                  usmodel_mode 1.614979588  shock_decomp_mode 1.666963569
+  crpi                 usmodel_mode 2.029467403  shock_decomp_mode 1.868460206
+  crr                  usmodel_mode 0.815324872  shock_decomp_mode 0.8738658583
+  cry                  usmodel_mode 0.08468690533  shock_decomp_mode 0.1203472342
+  crdy                 usmodel_mode 0.2229257081  shock_decomp_mode 0.1281579508
+  constepinf           usmodel_mode 0.8179822205  shock_decomp_mode 0.6364667008
+  constebeta           usmodel_mode 0.1606541147  shock_decomp_mode 0.1126162749
+  constelab            usmodel_mode -0.103065167  shock_decomp_mode 1.326311818
+  ctrend               usmodel_mode 0.4320263748  shock_decomp_mode 0.5113270997
+  cgy                  usmodel_mode 0.5261212195  shock_decomp_mode 0.5881017901
+  calfa                usmodel_mode 0.1928004564  shock_decomp_mode 0.2024305958
