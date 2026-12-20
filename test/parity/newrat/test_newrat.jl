@@ -248,6 +248,17 @@ end
             f, perm, names = newrat_matlab_order(context, observations, varobs)
             @test names == trace_names("nkm_pkf")
             @test hcat(ep.lower_bound, ep.upper_bound)[perm, :] == bounds
+            # Blanchard-Kahn failures: MATLAB's code and penalty info(2) at the points of MATLAB's
+            # trace where it got one (code 4, indeterminacy)
+            tr = CSV.File(joinpath(NEWRAT_DIR, "trace_nkm_pkf.csv"); comment = "#")
+            cols = propertynames(tr)[2:length(x0)+1]
+            bk = [r for r in tr if r.info1 in (3, 4)]
+            @test !isempty(bk)
+            for r in bk
+                _, code, info4, _ = f([Float64(getproperty(r, c)) for c in cols])
+                @test code == r.info1
+                @test abs(info4 - r.info4) <= 1e-8
+            end
             traced = TracedObjective(f)
             res = D.newrat(traced, x0, bounds)
             points, _, _ = newrat_trace("nkm_pkf", length(x0))

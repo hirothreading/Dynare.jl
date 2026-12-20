@@ -552,8 +552,9 @@ The objective of the posterior mode search, with the outputs of MATLAB's dsge_li
 newrat uses (Dynare 7.2): `x -> (fval, info1, info4, dlik)`, `fval` minus the log posterior, and
 `dlik = [-log prior; per-period likelihood contributions]` (each contribution is half of
 `log det F + v'F⁻¹v + n log 2π`, as in MATLAB). Out-of-bounds points give MATLAB's codes 41/42
-with the squared distance as penalty; other failures give `info4 = 0.1` (MATLAB uses other
-values for some, e.g. Blanchard-Kahn failures). With OccBin constraints the likelihood is the
+with the squared distance as penalty; Blanchard-Kahn failures give MATLAB's codes 3/4 and
+penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); other failures give `info4 = 0.1` (MATLAB
+uses other values for some). With OccBin constraints the likelihood is the
 PKF's.
 """
 function newrat_objective(context::Context, observations, varobs)
@@ -591,6 +592,12 @@ function newrat_objective(context::Context, observations, varobs)
             end
         catch e
             e isa OccbinUnsupportedError && rethrow()
+            if e isa UnstableSystemException || e isa UndeterminateSystemException
+                # Blanchard-Kahn failure: MATLAB's code (3 or 4) and penalty info(2)
+                code, p = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
+                                                 context.models[1].n_fwrd + context.models[1].n_both)
+                code != 0 && return Inf, code, isfinite(p) ? p : 0.1, Float64[]
+            end
             return Inf, 50, 0.1, Float64[]
         end
         isfinite(loglik) || return Inf, 50, 0.1, Float64[]
@@ -599,6 +606,31 @@ function newrat_objective(context::Context, observations, varobs)
         isnan(lnprior) && return Inf, 47, 0.1, Float64[]
         return -loglik - lnprior, 0, 0.0, vcat(-lnprior, lik)
     end
+end
+
+"""
+    blanchard_kahn_penalty(eigenvalues, nsfwrd; qz_criterium = 1 - 1e-6)
+
+MATLAB's error code and `info(2)` when the Blanchard-Kahn conditions fail
+(matlab/stochastic_solver/dyn_first_order_solver.m, Dynare 7.2): with `nba` eigenvalues of
+modulus at least `qz_criterium` and `nsfwrd` forward-looking variables, code 3 (`nba > nsfwrd`:
+no stable equilibrium) or 4 (`nba < nsfwrd`: indeterminacy), and the sum of squares of the
+sorted moduli in between, each minus `1 + qz_criterium`. `qz_criterium` is MATLAB's value for
+the estimation of a stationary model (`select_qz_criterium_value.m`, `lik_init = 1`). Returns
+`(0, 0.0)` if the counts agree.
+"""
+function blanchard_kahn_penalty(eigenvalues, nsfwrd::Integer; qz_criterium = 1 - 1e-6)
+    a = sort(abs.(eigenvalues))
+    nd = length(a)
+    nba = nd - count(<(qz_criterium), a)
+    if nba > nsfwrd
+        temp = a[nd-nba+1:nd-nsfwrd] .- 1 .- qz_criterium
+        return 3, dot(temp, temp)
+    elseif nba < nsfwrd
+        temp = a[nd-nsfwrd+1:nd-nba] .- 1 .- qz_criterium
+        return 4, dot(temp, temp)
+    end
+    return 0, 0.0
 end
 
 """

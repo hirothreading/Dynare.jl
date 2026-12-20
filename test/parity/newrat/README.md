@@ -92,7 +92,12 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
 - Penalties: MATLAB's traces contain out-of-bounds points (codes 41/42; same penalty in
   Dynare.jl), PKF failures (code 320, penalty 0.1 on both sides) and, for NKM, four points where
   the Blanchard-Kahn conditions fail (code 4), which MATLAB penalises with `info(2)` (about 1.01)
-  and Dynare.jl with 0.1. Those four come after the sequences have parted.
+  and Dynare.jl did with 0.1. Those four come after the sequences have parted. Since 2026-12-20
+  (branch `estimation/bk-penalty`) Dynare.jl returns MATLAB's code and `info(2)`; the test checks
+  them at the four points (tolerance 1e-8, set before the comparison). A first prototype was
+  4.0e-6 off: MATLAB's estimation uses `qz_criterium = 1 - 1e-6` for a stationary model
+  (`select_qz_criterium_value.m`), not `1 + 1e-6`. Dynare.jl's own newrat paths never hit
+  such a point, so their figures are unchanged.
 
 - NKM with the IVF (added 2026-12-20; criteria set before the comparison: the replay asks for
   MATLAB's points within 1e-10 relative and ends where MATLAB ends; Dynare.jl's objective, error
