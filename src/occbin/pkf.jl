@@ -8,9 +8,9 @@
 # an update attempt fails) with the guess_regime path of kalman_update_algo_1.m and the
 # matrix path of check_regimes.m; the periodic-solution fix of kalman_update_algo_1.m
 # (filter.periodic_solution, MATLAB's default; test/parity/occbin_pkf_me reaches it); measurement
-# errors (test/parity/occbin_pkf_me). Not ported (they raise an error): relaxation
-# (filter_use_relaxation), the loss-function regime guess, particles. Not supported either: two
-# constraints, missing observations, lik_init other than 1, heteroskedastic shocks. See
+# errors (test/parity/occbin_pkf_me); missing observations (test/parity/occbin_pkf_missing). Not
+# ported (they raise an error): relaxation (filter_use_relaxation), the loss-function regime guess,
+# particles. Not supported either: two constraints, lik_init other than 1, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
 """
@@ -500,10 +500,10 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     set_estimated_parameters!(context, collect(θ))
     fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
     m = OccbinPKFModel(context)
-    any(ismissing, observations) &&
-        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: missing observations are not supported yet"))
     obs_ids = m.rv[1:size(m.Z, 1)]
-    Y = Float64.(observations) .- m.ys[obs_ids]
+    # missing observations: NaN in Y, and the observed variables of each period in data_index
+    # (MATLAB: missing_observations_kalman_filter.m)
+    Y = Float64.(coalesce.(observations, NaN)) .- m.ys[obs_ids]
     pp, last = size(Y)
     mm = length(m.rv)
     nc = 1
@@ -523,8 +523,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     P1 = zeros(mm, mm, last)
     vv = zeros(pp, last)
     lik = zeros(last)
-    d_index = collect(1:pp)
-    data_index = fill(d_index, last)
+    data_index = [findall(!ismissing, view(observations, :, t)) for t in 1:last]
     for t in 1:last
         a1[:, t] = a
         P1[:, :, t] = P
@@ -532,7 +531,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
             T = TT[:, :, t+1]
             R = RR[:, :, t+1]
             res = occbin_kalman_update_engine(m, t, a1[:, 1], hcat(a1[:, 1], a), P1[:, :, 1],
-                                              cat(P1[:, :, 1], P1[:, :, 1], dims = 3), [Int[], d_index],
+                                              cat(P1[:, :, 1], P1[:, :, 1], dims = 3), [Int[], data_index[1]],
                                               hcat(zeros(pp), vv[:, 1]), hcat(fill(NaN, pp), Y[:, 1]),
                                               cat(T, TT[:, :, 1], dims = 3), cat(R, RR[:, :, 1], dims = 3),
                                               hcat(zeros(mm), CC[:, 1]), regimes_[t:t+1])
@@ -547,7 +546,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
         a0[:, t] = res.a[:, 1]
         a1[:, t] = res.a1[:, 2]
         a = res.a[:, 2]
-        vv[d_index, t] = res.v[d_index, 2]
+        vv[data_index[t], t] = res.v[data_index[t], 2]
         TT[:, :, t:t+1] = res.T
         RR[:, :, t:t+1] = res.R
         CC[:, t:t+1] = res.C

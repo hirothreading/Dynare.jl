@@ -19,6 +19,7 @@ include("parity/mcmc/test_mcmc.jl")
 include("parity/hessian/test_hessian.jl")
 include("parity/occbin_ivf/test_occbin_ivf.jl")
 include("parity/occbin_pkf_me/test_occbin_pkf_me.jl")
+include("parity/occbin_pkf_missing/test_occbin_pkf_missing.jl")
 include("test_sparsegrids.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()
