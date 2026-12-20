@@ -6,10 +6,11 @@
 #
 # Ported for one constraint: the brute-force regime guesses of kalman_update_engine.m (run when
 # an update attempt fails) with the guess_regime path of kalman_update_algo_1.m and the
-# matrix path of check_regimes.m. Not ported (they raise an error): relaxation
-# (filter_use_relaxation), the loss-function regime guess, particles, and in
-# kalman_update_algo_1.m the periodic-solution fix. Not supported either: two constraints, missing observations,
-# measurement errors, lik_init other than 1, heteroskedastic shocks. See
+# matrix path of check_regimes.m; the periodic-solution fix of kalman_update_algo_1.m
+# (filter.periodic_solution, MATLAB's default; test/parity/occbin_pkf_me reaches it); measurement
+# errors (test/parity/occbin_pkf_me). Not ported (they raise an error): relaxation
+# (filter_use_relaxation), the loss-function regime guess, particles. Not supported either: two
+# constraints, missing observations, lik_init other than 1, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
 """
@@ -301,10 +302,25 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
             out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
             regimes0 = regimes_
             regimes_ = out.regime_history
-            is_periodic = any(regime_hist[k] == regimes_[1] for k in 1:niter-1)
-            is_periodic &&
-                throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: the regime iteration loops (the periodic-solution " *
-                      "branch of kalman_update_algo_1.m is not supported yet)"))
+            k0 = findfirst(k -> regime_hist[k] == regimes_[1], 1:niter-1)
+            is_periodic = k0 !== nothing
+            if is_periodic
+                # options_.occbin.filter.periodic_solution (true by default): project
+                # conditional on the regime of the cycle with the smallest lik (the most likely)
+                _, im = findmin(lik_hist[k0:end])
+                opts.init_regime = [regime_hist[k0+im-1]]
+                opts.periods = max(opts.periods, maximum(maximum(s) for reg in regimes0 for s in reg.regimestart))
+                opts.maxit = 1
+                out = occbin_pkf_solve(m, opts)
+                out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
+                regimes_ = out.regime_history
+                TT[:, :, 2] = out.T[rv, rv, 1]
+                RR[:, :, 2] = out.R[rv, :, 1]
+                CC[:, 2] = out.C[rv, 1]
+                alphahat, etahat, lik, error_flag =
+                    occbin_kalman_update0!(a, a1, P, P1, data_index, m.Z, v, Y, m.H, Q, TT, RR, CC, iF, L)
+                error_flag != 0 && return occbin_pkf_failed(m, error_flag, a, a1, P, P1, v)
+            end
         end
     end
     error_flag = out.error_flag
@@ -452,8 +468,10 @@ function OccbinPKFModel(context::Context)
     for i in 1:pp
         Z[i, i] = 1.0
     end
-    all(iszero, context.work.Sigma_m) ||
-        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: measurement errors are not supported yet"))
+    # measurement errors (MATLAB's M_.H), in the order of the observed variables
+    H = size(context.work.Sigma_m) == (pp, pp) ? Matrix{Float64}(context.work.Sigma_m) :
+        all(iszero, context.work.Sigma_m) ? zeros(pp, pp) :
+        throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: unexpected size of the measurement error covariance"))
     options = OccbinLikelihoodOptions()
     simul = deepcopy(setup.simul)
     simul.curb_retrench = false
@@ -465,7 +483,7 @@ function OccbinPKFModel(context::Context)
     simul.piecewise_only = true
     simul.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
     return OccbinPKFModel(DM, setup.difference, copy(context.work.params), ys, rv,
-                          DM.decrulea[rv, rv], DM.decruleb[rv, :], copy(model.Sigma_e), zeros(pp, pp), Z,
+                          DM.decrulea[rv, rv], DM.decruleb[rv, :], copy(model.Sigma_e), H, Z,
                           simul, options)
 end
 
