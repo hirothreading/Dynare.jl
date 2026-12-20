@@ -206,6 +206,35 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
 - `Pkg.test()` fully green (it stops at the sparse-grid error, BASELINE.md Error A).
 - Tests on Julia 1.10, the compat floor (needs Julia 1.10 installed: ask first).
 
+## Survey of the DSGE_mod models (2026-12-20)
+
+`test/models/DSGE_mod_survey/` (README, `survey.csv`): each of the 68 `.mod` files of
+`test/models/DSGE_mod/` run in Dynare.jl on the Mac Pro, 2 minutes each. "Runs" means no error was
+raised; no numbers were compared with MATLAB.
+
+- 3 run to the end; 10 more fail only at inline MATLAB code; 55 need work in Dynare.jl. All 68 pass
+  the pinned preprocessor. No `estimation` command ran in any of them.
+- What stops them, ranked by models freed if inline MATLAB is skipped: `resid` (8),
+  `write_latex_*` (7), an external `<model>_steadystate.m` file (7), `stoch_simul(order=2)` (4),
+  a partial `steady_state_model` block (3), `discretionary_policy` (2), order 3 and 4 (2),
+  `evaluate_planner_objective` (2), PATHSolver not loaded (2), `occbin_graph` (2), then single
+  models (details in the README).
+- Bugs it found (to fix in phase 2 and 4 unless marked):
+  - `stoch_simul(order=2)` raises `UndefVarError: dynamicws` in every model (the order-2 branch
+    of `compute_stoch_simul!` uses a variable that doesn't exist), and `stoch_simul(order=3)`
+    silently returns the first-order result.
+  - A failed steady-state solve is swallowed and surfaces as "Cannot convert an object of type
+    Nothing to Float64". A partial `steady_state_model` block (and one that only sets
+    parameters) is ignored, and an external `_steadystate.m` file is ignored without a message.
+  - `perfect_foresight_solver` without a prior `steady` raises a `MethodError`.
+  - `stoch_simul` silently ignores options (`loglinear`, `hp_filter`, `pruning`,
+    `k_order_solver`, `drop`, `simul_replic`, `contemporaneous_correlation`,
+    `conditional_variance_decomposition`, `bandpass_filter`), and reads `nar` where the
+    preprocessor writes `ar`; `steady(solve_algo)`, `perfect_foresight_solver(dynatol)` and
+    `ramsey_model(instruments)` are ignored too.
+  - `estimated_params` without a prior (Ireland 2004) raises a `MethodError`; `calib_smoother`
+    fails with "vFstar is singular" on two models; a QZ failure in Collard (2001).
+
 ## Other statement names in the preprocessor's JSON (not listed as commands in the manual)
 
 | JSON statement | Notes |

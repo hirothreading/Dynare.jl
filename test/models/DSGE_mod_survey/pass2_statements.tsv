@@ -1,0 +1,1620 @@
+model	statement_index	statement	status	seconds	error
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	1	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	2	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	3	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	4	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	5	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	6	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	7	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	8	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	9	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	10	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	11	param_init	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	12	shocks	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	13	resid	FAIL	0.1	Unrecognized statement resid
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	14	steady	ok	0.6	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	15	check	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	16	stoch_simul	ok	2.4	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	17	stoch_simul	ok	0.7	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	40	shocks	ok	0.0	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	41	stoch_simul	ok	0.1	
+Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod	-	native (summary)	ok=2 fail=50		send_irfs_to_workspace; => UndefVarError: `send_irfs_to_workspace` not defined in `Dynare` ;; log_Gamma(1,1)=g_eps_g(1,1)+log_Gamma_0;  => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; log_y_nonstationary = zeros(options_.irf,1); => UndefVarError: `options_` not defined in `Dynare`
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	1	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	2	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	3	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	4	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	5	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	6	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	7	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	9	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	10	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	11	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	12	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	13	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	14	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	15	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	16	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	17	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	18	param_init	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	19	param_init	ok	0.1	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	25	shocks	ok	0.0	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	26	steady	ok	3.5	
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	-	native (summary)	ok=None fail=None		
+Andreasen_2012/Andreasen_2012_rare_disasters.mod	-	TIME LIMIT	killed after 120 s		last statement started: stoch_simul#27
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	9	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	18	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	19	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	20	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	21	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	22	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	23	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	24	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	25	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	26	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	27	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	28	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	29	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	30	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	31	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	32	param_init	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	34	steady	ok	0.7	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	35	check	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	36	shocks	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	38	stoch_simul	ok	2.4	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	41	stoch_simul	ok	0.7	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	44	stoch_simul	ok	1.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	47	stoch_simul	ok	0.7	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	63	shocks	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	70	stoch_simul	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	74	stoch_simul	ok	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	79	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	80	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	81	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	82	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	83	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	84	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	85	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	86	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	87	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	88	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	89	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	90	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	91	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	92	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	93	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	94	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	95	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	96	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	97	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	98	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	99	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	100	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	101	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	102	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	103	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	104	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	105	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	106	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	107	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	108	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	109	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	110	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	111	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	112	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	113	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	114	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	115	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	116	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	117	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	118	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	119	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	120	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	121	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	122	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	123	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	124	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	125	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	126	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	127	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	128	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	129	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	130	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	131	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	132	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	133	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	134	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	135	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	136	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	137	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	138	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	139	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	140	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	141	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	142	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	143	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	144	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	145	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	146	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	147	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	148	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	149	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	150	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	151	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	152	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	153	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	154	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	155	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	156	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	157	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	158	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	159	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	160	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	161	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	162	verbatim	skipped (as Dynare.jl does)	0.0	
+Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod	-	native (summary)	ok=17 fail=67		options_.qz_criterium = 1+1e-6;  => UndefVarError: `options_` not defined in `Dynare` ;; set_param_value('trend_inflation',0) => ParseError: ;; irf_0_trend_infl=oo_.irfs; => UndefVarError: `oo_` not defined in `Dynare`
+Basu_Bundick_2017/Basu_Bundick_2017.mod	1	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	2	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	3	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	4	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	5	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	6	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	7	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	8	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	9	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	10	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	11	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	12	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	13	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	14	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	15	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	16	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	17	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	18	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	19	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	20	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	21	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	22	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	23	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	24	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	25	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	26	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	27	param_init	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	28	write_latex_dynamic_model	FAIL	0.1	Unrecognized statement write_latex_dynamic_model
+Basu_Bundick_2017/Basu_Bundick_2017.mod	29	write_latex_static_model	FAIL	0.0	Unrecognized statement write_latex_static_model
+Basu_Bundick_2017/Basu_Bundick_2017.mod	31	shocks	ok	0.0	
+Basu_Bundick_2017/Basu_Bundick_2017.mod	32	steady	FAIL	12.7	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Basu_Bundick_2017/Basu_Bundick_2017.mod	34	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Basu_Bundick_2017/Basu_Bundick_2017.mod	36	stoch_simul	FAIL	1.1	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Basu_Bundick_2017/Basu_Bundick_2017.mod	-	native (summary)	ok=2 fail=107		write_latex_definitions; => UndefVarError: `write_latex_definitions` not defined in `Dynare` ;; options_.TeX=1; => UndefVarError: `options_` not defined in `Dynare` ;; write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare`
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	4	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	5	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	6	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	7	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	8	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	9	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	10	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	11	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	12	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	14	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	15	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	16	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	17	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	18	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	19	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	20	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	21	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	22	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	23	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	24	param_init	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	25	initval	ok	0.2	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	26	shocks	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	28	steady	ok	11.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	29	check	ok	0.0	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	30	stoch_simul	ok	0.4	
+Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod	-	native (summary)	ok=6 fail=127		end_save_string='replication'; => ParseError: ;; country_string='Argentina'; => ParseError: ;; options_.solve_tolf=1E-12; => UndefVarError: `options_` not defined in `Dynare`
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	1	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	2	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	3	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	4	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	5	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	6	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	7	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	8	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	9	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	10	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	11	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	12	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	13	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	14	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	15	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	16	param_init	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	17	shocks	ok	0.0	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	18	stoch_simul	ok	13.6	
+Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod	-	native (summary)	ok=0 fail=0		
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	4	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	5	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	6	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	7	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	8	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	9	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	10	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	11	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	12	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	13	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	14	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	15	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	16	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	17	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	18	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	19	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	20	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	21	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	22	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	23	param_init	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	24	write_latex_original_model	FAIL	0.0	Unrecognized statement write_latex_original_model
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	25	write_latex_static_model	FAIL	0.0	Unrecognized statement write_latex_static_model
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	26	shocks	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	27	stoch_simul	FAIL	1.7	UndefVarError: `dynamicws` not defined in `Dynare`
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	45	shocks	ok	0.0	
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	46	stoch_simul	FAIL	0.0	UndefVarError: `dynamicws` not defined in `Dynare`
+Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod	-	native (summary)	ok=0 fail=37		table_title='Strict targeting'; => ParseError: ;; case_title='Price'; => ParseError: ;; table_title=[table_title,' Calvo']; => ParseError:
+Born_Pfeifer_2020/BP2020_CES.mod	1	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	2	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	3	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	4	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	5	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	6	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	7	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	8	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	9	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	10	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	11	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	12	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	13	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	14	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	16	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	17	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	19	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	20	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	21	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	22	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	23	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	24	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	25	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	26	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	27	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	28	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	29	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	30	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	31	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	32	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	33	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	34	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	35	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	36	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	37	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	38	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	39	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	40	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	41	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	42	shocks	ok	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	43	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	44	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	45	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	46	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	47	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	48	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	49	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	50	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_CES.mod	51	stoch_simul	FAIL	14.6	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Born_Pfeifer_2020/BP2020_CES.mod	-	native (summary)	ok=7 fail=119		options_.irf=20; => UndefVarError: `options_` not defined in `Dynare` ;; for shock_iter=1:size(shocks,1); => MethodError: no method matching dynare_eval(::Base.Meta.ParseError, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; ex_=zeros(burnin+options_.irf,M_.exo_nbr); => UndefVarError: `options_` not defined in `Dynare`
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	1	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	2	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	3	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	4	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	5	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	6	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	7	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	8	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	9	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	10	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	11	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	12	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	13	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	14	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	16	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	17	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	19	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	20	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	21	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	22	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	23	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	24	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	25	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	26	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	27	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	28	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	29	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	30	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	31	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	32	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	33	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	34	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	35	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	36	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	37	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	38	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	39	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	40	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	41	param_init	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	42	shocks	ok	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	43	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	44	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	45	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	46	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	47	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	48	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	49	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	50	verbatim	skipped (as Dynare.jl does)	0.0	
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	-	native (summary)	ok=None fail=None		
+Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod	-	TIME LIMIT	killed after 120 s		last statement started: stoch_simul#51
+Caldara_et_al_2012/Caldara_et_al_2012.mod	1	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	2	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	3	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	4	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	5	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	6	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	7	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	8	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	9	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	10	param_init	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	11	steady	ok	0.6	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	12	check	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	13	shocks	ok	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	14	write_latex_dynamic_model	FAIL	0.1	Unrecognized statement write_latex_dynamic_model
+Caldara_et_al_2012/Caldara_et_al_2012.mod	15	stoch_simul	FAIL	1.2	UndefVarError: `dynamicws` not defined in `Dynare`
+Caldara_et_al_2012/Caldara_et_al_2012.mod	17	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	18	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	19	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	20	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	21	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	22	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	23	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	24	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	25	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	26	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	27	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	28	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	29	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	30	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	31	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	32	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	33	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	34	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	35	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	36	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	37	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	38	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	39	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	40	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	41	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	42	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	43	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	44	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	45	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	46	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	47	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	48	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	49	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	50	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	51	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	52	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	53	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	60	stoch_simul	ok	0.2	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	61	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	62	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	63	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	64	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	65	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	66	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	67	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	68	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	69	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	70	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	71	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	72	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	73	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	74	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	75	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	76	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	77	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	78	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	79	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	80	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	81	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	82	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	83	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	84	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	85	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	86	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	91	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	92	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	93	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	94	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	95	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	96	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	97	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	98	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	99	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	100	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	101	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	102	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	103	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	104	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	105	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	106	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	107	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	108	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	109	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	110	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	111	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	112	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	113	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	114	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	115	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	116	verbatim	skipped (as Dynare.jl does)	0.0	
+Caldara_et_al_2012/Caldara_et_al_2012.mod	-	native (summary)	ok=1 fail=10		send_endogenous_variables_to_workspace; => UndefVarError: `send_endogenous_variables_to_workspace` not defined in `Dynare` ;; sigma_range=log([0.01:0.001:0.045]); => MethodError: no method matching log(::Vector{StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64}}) ;; [k_vec_prun_2,c_vec_k_prun_2,policyfun]=plot_policy_fun('k',k_range,'c',oo_.dr.y... => MethodError: no method matching dynare_eval(::Char, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}})
+Chari_et_al_2007/Chari_et_al_2007.mod	1	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	2	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	3	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	4	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	5	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	6	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	7	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	8	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	9	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	10	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	11	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	12	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	13	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	14	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	15	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	16	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	17	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	18	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	19	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	20	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	21	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	22	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	23	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	24	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	25	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	26	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	27	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	28	param_init	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	29	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	30	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	31	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	32	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	33	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	34	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	35	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	36	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	37	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	38	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	39	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	40	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	41	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	42	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	43	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	44	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	45	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	46	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	47	param_init	FAIL	0.6	UndefVarError: `V` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	48	param_init	FAIL	0.0	UndefVarError: `V` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	49	param_init	FAIL	0.0	UndefVarError: `V` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	50	param_init	FAIL	0.0	UndefVarError: `V` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	51	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	52	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	53	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	54	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	55	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	56	param_init	FAIL	0.0	UndefVarError: `Correlation_matrix` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	57	param_init	FAIL	0.0	UndefVarError: `P0_z_bar0` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	58	param_init	FAIL	0.0	UndefVarError: `P0_tau_l_bar0` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	59	param_init	FAIL	0.0	UndefVarError: `P0_tau_x_bar0` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	60	param_init	FAIL	0.0	UndefVarError: `P0_g_bar0` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	61	shocks	FAIL	0.0	UndefVarError: `s` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	62	steady	FAIL	12.6	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Chari_et_al_2007/Chari_et_al_2007.mod	63	check	ok	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	65	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Chari_et_al_2007/Chari_et_al_2007.mod	67	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Chari_et_al_2007/Chari_et_al_2007.mod	174	calib_smoother	FAIL	5.5	vFstar is singular
+Chari_et_al_2007/Chari_et_al_2007.mod	205	estimated_params	FAIL	0.0	UndefVarError: `P0_z_bar0` not defined in `Dynare`
+Chari_et_al_2007/Chari_et_al_2007.mod	206	estimation	FAIL	0.2	estimation: option mode_check is not supported yet
+Chari_et_al_2007/Chari_et_al_2007.mod	207	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	208	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	209	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	210	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	211	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	212	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	213	verbatim	skipped (as Dynare.jl does)	0.0	
+Chari_et_al_2007/Chari_et_al_2007.mod	-	native (summary)	ok=6 fail=227		write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; collect_latex_files;     => UndefVarError: `collect_latex_files` not defined in `Dynare` ;; CKM_data=load('Data_CKM_orig'); => ParseError:
+Collard_2001/Collard_2001_example1.mod	1	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	2	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	3	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	4	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	5	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	6	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	7	param_init	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	9	initval	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	10	shocks	ok	0.0	
+Collard_2001/Collard_2001_example1.mod	11	stoch_simul	FAIL	12.6	LinearAlgebra.LAPACKException(6)
+Collard_2001/Collard_2001_example1.mod	-	native (summary)	ok=1 fail=0		
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	1	param_init	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	2	param_init	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	3	shocks	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	4	steady	ok	0.7	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	5	check	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	6	stoch_simul	ok	1.3	
+FV_et_al_2007/FV_et_al_2007_ABCD.mod	-	native (summary)	ok=0 fail=1		[result,eigenvalue_modulo,A,B,C,D]=ABCD_test(M_,options_,oo_) => syntax: invalid assignment location "[result, eigenvalue_modulo, A, B, C, D]"
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	1	param_init	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	2	param_init	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	3	shocks	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	4	steady	ok	0.6	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	5	check	ok	0.0	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	6	stoch_simul	ok	1.2	
+FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod	-	native (summary)	ok=0 fail=2		[result,eigenvalue_modulo,A,B,C,D]=ABCD_test(M_,options_,oo_,0);  => syntax: invalid assignment location "[result, eigenvalue_modulo, A, B, C, D]" ;; [result,eigenvalue_modulo,A,B,C,D]=ABCD_test(M_,options_,oo_,1);  => syntax: invalid assignment location "[result, eigenvalue_modulo, A, B, C, D]"
+Faia_2008/Faia_2008.mod	1	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	2	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	3	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	4	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	5	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	6	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	7	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	8	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	9	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	10	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	11	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	12	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	13	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	14	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	15	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	16	param_init	ok	0.0	
+Faia_2008/Faia_2008.mod	17	initval	ok	0.1	
+Faia_2008/Faia_2008.mod	18	resid	FAIL	0.1	Unrecognized statement resid
+Faia_2008/Faia_2008.mod	19	steady	ok	0.9	
+Faia_2008/Faia_2008.mod	20	check	ok	0.0	
+Faia_2008/Faia_2008.mod	21	write_latex_steady_state_model	FAIL	0.0	Unrecognized statement write_latex_steady_state_model
+Faia_2008/Faia_2008.mod	22	write_latex_static_model	FAIL	0.0	Unrecognized statement write_latex_static_model
+Faia_2008/Faia_2008.mod	23	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Faia_2008/Faia_2008.mod	26	shocks	ok	0.0	
+Faia_2008/Faia_2008.mod	27	shocks	ok	0.0	
+Faia_2008/Faia_2008.mod	28	stoch_simul	ok	3.5	
+Faia_2008/Faia_2008.mod	-	native (summary)	ok=0 fail=7		write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; collect_latex_files; => UndefVarError: `collect_latex_files` not defined in `Dynare` ;; fprintf('\nSteady state b/w: %4.3f\n',M_.params(strmatch('b',M_.param_names,'exa... => ParseError:
+Gali_2008/Gali_2008_chapter_2.mod	1	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	2	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	3	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	4	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	5	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	6	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	7	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	8	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	9	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2008/Gali_2008_chapter_2.mod	10	steady	ok	0.7	
+Gali_2008/Gali_2008_chapter_2.mod	11	check	ok	0.0	
+Gali_2008/Gali_2008_chapter_2.mod	12	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2008/Gali_2008_chapter_2.mod	13	stoch_simul	ok	2.2	
+Gali_2008/Gali_2008_chapter_2.mod	-	native (summary)	ok=0 fail=0		
+Gali_2008/Gali_2008_chapter_3.mod	1	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	2	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	3	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	4	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	5	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	6	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	7	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	8	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	9	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	10	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	11	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	12	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	13	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2008/Gali_2008_chapter_3.mod	14	steady	ok	13.1	
+Gali_2008/Gali_2008_chapter_3.mod	15	check	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	16	stoch_simul	ok	2.0	
+Gali_2008/Gali_2008_chapter_3.mod	17	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_3.mod	18	stoch_simul	ok	0.5	
+Gali_2008/Gali_2008_chapter_3.mod	19	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2008/Gali_2008_chapter_3.mod	-	native (summary)	ok=0 fail=0		
+Gali_2008/Gali_2008_chapter_4.mod	1	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	2	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	3	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	4	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	5	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	6	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	7	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	8	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	9	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	10	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	11	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	12	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	13	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	14	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	15	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	16	steady	ok	13.3	
+Gali_2008/Gali_2008_chapter_4.mod	17	check	ok	0.0	
+Gali_2008/Gali_2008_chapter_4.mod	18	stoch_simul	ok	0.4	
+Gali_2008/Gali_2008_chapter_4.mod	-	native (summary)	ok=2 fail=28		y_gap_pos=strmatch('y_gap',var_list_ ,'exact'); => ParseError: ;; pi_pos=strmatch('pi',var_list_ ,'exact'); => ParseError: ;; variance.y_gap=NaN(1,length(rho_zeta_vec)); => MethodError: objects of type Float64 are not callable.
+Gali_2008/Gali_2008_chapter_5_commitment.mod	1	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	2	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	3	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	4	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	5	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	6	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	7	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	8	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	9	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	10	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	11	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	12	planner_objective	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	13	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	14	ramsey_model	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	15	stoch_simul	ok	4.2	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	17	stoch_simul	ok	0.6	
+Gali_2008/Gali_2008_chapter_5_commitment.mod	18	stoch_simul	FAIL	0.8	UndefVarError: `dynamicws` not defined in `Dynare`
+Gali_2008/Gali_2008_chapter_5_commitment.mod	19	evaluate_planner_objective	FAIL	0.0	Unrecognized statement evaluate_planner_objective
+Gali_2008/Gali_2008_chapter_5_commitment.mod	-	native (summary)	ok=0 fail=1		set_param_value('rho_u',0.8); => ParseError:
+Gali_2008/Gali_2008_chapter_5_discretion.mod	1	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	2	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	3	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	4	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	5	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	6	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	7	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	8	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	9	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	10	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	11	shocks	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	12	planner_objective	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	13	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	14	discretionary_policy	FAIL	0.1	Unrecognized statement discretionary_policy
+Gali_2008/Gali_2008_chapter_5_discretion.mod	16	param_init	ok	0.0	
+Gali_2008/Gali_2008_chapter_5_discretion.mod	17	discretionary_policy	FAIL	0.0	Unrecognized statement discretionary_policy
+Gali_2008/Gali_2008_chapter_5_discretion.mod	-	native (summary)	ok=0 fail=1		set_param_value('rho_u',0.8); => ParseError:
+Gali_2010/Gali_2010.mod	1	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	2	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	3	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	4	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	5	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	6	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	7	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	8	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	9	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	10	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	11	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	12	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	13	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	14	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	15	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	16	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	17	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	18	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	19	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	20	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	21	param_init	ok	0.0	
+Gali_2010/Gali_2010.mod	22	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2010/Gali_2010.mod	23	check	ok	0.0	
+Gali_2010/Gali_2010.mod	24	shocks	ok	0.0	
+Gali_2010/Gali_2010.mod	26	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2010/Gali_2010.mod	29	stoch_simul	FAIL	12.7	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2010/Gali_2010.mod	-	native (summary)	ok=0 fail=3		write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; write_latex_definitions; => UndefVarError: `write_latex_definitions` not defined in `Dynare` ;; collect_latex_files; => UndefVarError: `collect_latex_files` not defined in `Dynare`
+Gali_2010/Gali_2010_calib_target.mod	1	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	2	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	3	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	4	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	5	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	6	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	7	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	8	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	9	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	10	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	11	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	12	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	13	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	14	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	15	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	16	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	17	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	18	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	19	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	20	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	21	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	22	param_init	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	23	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2010/Gali_2010_calib_target.mod	24	check	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	25	shocks	ok	0.0	
+Gali_2010/Gali_2010_calib_target.mod	27	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2010/Gali_2010_calib_target.mod	30	stoch_simul	FAIL	13.4	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2010/Gali_2010_calib_target.mod	-	native (summary)	ok=0 fail=3		write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; write_latex_definitions; => UndefVarError: `write_latex_definitions` not defined in `Dynare` ;; collect_latex_files; => UndefVarError: `collect_latex_files` not defined in `Dynare`
+Gali_2015/Gali_2015_chapter_2.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	10	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	11	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2015/Gali_2015_chapter_2.mod	12	steady	FAIL	14.1	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2015/Gali_2015_chapter_2.mod	13	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_2.mod	14	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2015/Gali_2015_chapter_2.mod	15	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2015/Gali_2015_chapter_2.mod	-	native (summary)	ok=0 fail=0		
+Gali_2015/Gali_2015_chapter_3.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	13	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	14	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2015/Gali_2015_chapter_3.mod	15	steady	ok	13.2	
+Gali_2015/Gali_2015_chapter_3.mod	16	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	17	stoch_simul	ok	2.6	
+Gali_2015/Gali_2015_chapter_3.mod	18	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	19	stoch_simul	ok	1.2	
+Gali_2015/Gali_2015_chapter_3.mod	20	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3.mod	21	stoch_simul	ok	1.2	
+Gali_2015/Gali_2015_chapter_3.mod	-	native (summary)	ok=0 fail=0		
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	14	write_latex_dynamic_model	FAIL	0.1	Unrecognized statement write_latex_dynamic_model
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	15	resid	FAIL	0.0	Unrecognized statement resid
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	16	steady	ok	0.7	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	17	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	18	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	19	stoch_simul	ok	3.3	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	20	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	21	stoch_simul	ok	1.4	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	22	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	23	stoch_simul	ok	1.2	
+Gali_2015/Gali_2015_chapter_3_nonlinear.mod	-	native (summary)	ok=0 fail=0		
+Gali_2015/Gali_2015_chapter_4.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	13	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	14	steady	ok	12.2	
+Gali_2015/Gali_2015_chapter_4.mod	15	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	16	stoch_simul	ok	0.2	
+Gali_2015/Gali_2015_chapter_4.mod	21	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	22	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	36	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	37	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	51	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	52	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_4.mod	-	native (summary)	ok=4 fail=44		y_pos=strmatch('y',var_list_ ,'exact'); => ParseError: ;; y_gap_pos=strmatch('y_gap',var_list_ ,'exact'); => ParseError: ;; pi_pos=strmatch('pi',var_list_ ,'exact'); => ParseError:
+Gali_2015/Gali_2015_chapter_5_commitment.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	11	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	12	planner_objective	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	14	ramsey_model	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	15	stoch_simul	ok	3.8	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	17	stoch_simul	ok	0.8	
+Gali_2015/Gali_2015_chapter_5_commitment.mod	-	native (summary)	ok=0 fail=1		set_param_value('rho_u',0.8); => ParseError:
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	7	initval	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	8	steady	ok	12.3	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	9	shocks	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	10	perfect_foresight_setup	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	11	perfect_foresight_solver	FAIL	0.1	You must load PATH with 'using PATHSolver'
+Gali_2015/Gali_2015_chapter_5_commitment_ZLB.mod	-	native (summary)	ok=0 fail=13		figure => UndefVarError: `figure` not defined in `Dynare` ;; subplot(2,2,1) => UndefVarError: `subplot` not defined in `Dynare` ;; plot(0:12,oo_.endo_simul(strmatch('x',M_.endo_names,'exact'),M_.maximum_lag+1:M_... => ParseError:
+Gali_2015/Gali_2015_chapter_5_discretion.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	12	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	13	planner_objective	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	15	discretionary_policy	FAIL	0.1	Unrecognized statement discretionary_policy
+Gali_2015/Gali_2015_chapter_5_discretion.mod	44	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion.mod	45	discretionary_policy	FAIL	0.0	Unrecognized statement discretionary_policy
+Gali_2015/Gali_2015_chapter_5_discretion.mod	-	native (summary)	ok=0 fail=54		par.kappa=M_.params(strmatch('kappa',M_.param_names,'exact')); => ParseError: ;; par.vartheta=M_.params(strmatch('vartheta',M_.param_names,'exact')); => ParseError: ;; par.betta=M_.params(strmatch('betta',M_.param_names,'exact')); => ParseError:
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	8	initval	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	9	steady	ok	12.1	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	10	shocks	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	11	perfect_foresight_setup	ok	0.1	
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	12	perfect_foresight_solver	FAIL	0.2	You must load PATH with 'using PATHSolver'
+Gali_2015/Gali_2015_chapter_5_discretion_ZLB.mod	-	native (summary)	ok=0 fail=13		figure => UndefVarError: `figure` not defined in `Dynare` ;; subplot(2,2,1) => UndefVarError: `subplot` not defined in `Dynare` ;; plot(0:12,oo_.endo_simul(strmatch('x',M_.endo_names,'exact'),M_.maximum_lag+1:M_... => ParseError:
+Gali_2015/Gali_2015_chapter_6.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	15	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	16	resid	FAIL	0.1	Unrecognized statement resid
+Gali_2015/Gali_2015_chapter_6.mod	17	steady	ok	12.3	
+Gali_2015/Gali_2015_chapter_6.mod	18	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_6.mod	19	stoch_simul	ok	2.4	
+Gali_2015/Gali_2015_chapter_6.mod	23	stoch_simul	ok	1.2	
+Gali_2015/Gali_2015_chapter_6.mod	27	stoch_simul	ok	1.1	
+Gali_2015/Gali_2015_chapter_6.mod	44	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_2015/Gali_2015_chapter_6.mod	-	native (summary)	ok=0 fail=23		oo_baseline=oo_; => UndefVarError: `oo_` not defined in `Dynare` ;; set_param_value('theta_w',0.0000000001) => ParseError: ;; set_param_value('theta_p',3/4) => ParseError:
+Gali_2015/Gali_2015_chapter_6_4.mod	1	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	15	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	16	planner_objective	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	17	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	18	ramsey_model	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	19	stoch_simul	ok	3.9	
+Gali_2015/Gali_2015_chapter_6_4.mod	20	evaluate_planner_objective	FAIL	0.1	Unrecognized statement evaluate_planner_objective
+Gali_2015/Gali_2015_chapter_6_4.mod	24	stoch_simul	ok	0.7	
+Gali_2015/Gali_2015_chapter_6_4.mod	25	evaluate_planner_objective	FAIL	0.0	Unrecognized statement evaluate_planner_objective
+Gali_2015/Gali_2015_chapter_6_4.mod	29	stoch_simul	ok	0.6	
+Gali_2015/Gali_2015_chapter_6_4.mod	30	evaluate_planner_objective	FAIL	0.0	Unrecognized statement evaluate_planner_objective
+Gali_2015/Gali_2015_chapter_6_4.mod	48	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_4.mod	51	stoch_simul	ok	0.7	
+Gali_2015/Gali_2015_chapter_6_4.mod	-	native (summary)	ok=0 fail=45		oo_baseline=oo_; => UndefVarError: `oo_` not defined in `Dynare` ;; set_param_value('theta_w',0.0000000001); => ParseError: ;; set_param_value('theta_p',3/4); => ParseError:
+Gali_2015/Gali_2015_chapter_6_5.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	15	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	16	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	17	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	18	stoch_simul	FAIL	13.3	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2015/Gali_2015_chapter_6_5.mod	38	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_6_5.mod	39	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Gali_2015/Gali_2015_chapter_6_5.mod	-	native (summary)	ok=0 fail=37		table_title='Flexible targeting'; => ParseError: ;; case_title='Composite'; => ParseError: ;; y_gap_pos=strmatch('y_gap',var_list_ ,'exact'); => ParseError:
+Gali_2015/Gali_2015_chapter_7.mod	2	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	15	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	16	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	17	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	18	stoch_simul	ok	14.0	
+Gali_2015/Gali_2015_chapter_7.mod	19	stoch_simul	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	24	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	25	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	26	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	27	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	28	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	29	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	30	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	31	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	32	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	33	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	34	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	35	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	36	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	37	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	38	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	39	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	40	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	41	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	42	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	43	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	44	verbatim	skipped (as Dynare.jl does)	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	47	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_7.mod	48	stoch_simul	ok	0.8	
+Gali_2015/Gali_2015_chapter_7.mod	-	native (summary)	ok=6 fail=27		save_name='IRFs_taylor_rule'; => ParseError: ;; u_pos=strmatch('u',var_list_,'exact'); => ParseError: ;; y_pos=strmatch('y',var_list_,'exact'); => ParseError:
+Gali_2015/Gali_2015_chapter_8.mod	3	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	4	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	5	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	6	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	7	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	8	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	9	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	10	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	11	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	12	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	13	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	14	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	15	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	16	param_init	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	17	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	18	steady	ok	13.0	
+Gali_2015/Gali_2015_chapter_8.mod	19	check	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	20	stoch_simul	ok	4.1	
+Gali_2015/Gali_2015_chapter_8.mod	24	shocks	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	25	stoch_simul	ok	0.0	
+Gali_2015/Gali_2015_chapter_8.mod	-	native (summary)	ok=0 fail=31		case_title='Flexible domestic inflation targeting (FDIT)';     => ParseError: ;; short_title='FDIT'; => ParseError: ;; set_param_value('siggma',1); => ParseError:
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	2	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	3	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	4	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	5	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	6	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	7	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	8	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	9	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	10	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	11	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	12	param_init	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	13	shocks	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	14	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	17	stoch_simul	ok	19.4	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	20	shocks	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	21	stoch_simul	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	44	stoch_simul	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	55	stoch_simul	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	66	stoch_simul	ok	0.0	
+Gali_Monacelli_2005/Gali_Monacelli_2005.mod	-	native (summary)	ok=3 fail=82		case_title='Optimal Policy'; => ParseError: ;; write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; write_latex_definitions; => UndefVarError: `write_latex_definitions` not defined in `Dynare`
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	1	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	2	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	3	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	4	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	5	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	6	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	7	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	8	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	9	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	10	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	11	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	12	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	13	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	14	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	15	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	16	param_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	17	shocks	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	18	write_latex_dynamic_model	FAIL	0.1	Unrecognized statement write_latex_dynamic_model
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	19	stoch_simul	ok	1.4	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	28	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	29	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	30	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	31	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	32	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	33	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	34	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	35	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	36	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	37	verbatim	skipped (as Dynare.jl does)	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	44	estimated_params	ok	0.8	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	45	estimated_params_init	ok	0.0	
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	46	estimation	FAIL	0.3	estimation: option consider_only_observed is not supported yet
+GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod	-	native (summary)	ok=0 fail=28		fprintf('%30s \t %5s   \t %5s   \t %5s   \t %5s   \n',' ','g_y','g_c','g_inv','T... => ParseError: ;; fprintf('%30s \t %5.4f \t %5.4f \t %5.4f \t %5.4f \n','Standard Deviations:',sqr... => ParseError: ;; fprintf('%30s \t %5.4f \t %5.4f \t %5.4f \t %5.4f \n','Correlation with g_y:',oo... => ParseError:
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	1	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	2	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	3	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	4	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	5	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	6	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	7	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	8	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	9	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	10	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	11	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	12	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	13	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	14	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	15	param_init	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	16	shocks	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	17	steady	FAIL	19.9	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	18	check	ok	0.0	
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	19	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Ghironi_Melitz_2005/Ghironi_Melitz_2005.mod	-	native (summary)	ok=0 fail=101		figure('Name','Replication of Figure III'); => ParseError: ;; Horizon = (1:length(oo_.irfs.C_eps_Z)+1)/4; => UndefVarError: `oo_` not defined in `Dynare` ;; zeroline = (zeros(length(oo_.irfs.C_eps_Z)+1,1))'; => UndefVarError: `oo_` not defined in `Dynare`
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	1	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	2	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	3	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	4	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	5	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	6	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	7	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	8	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	9	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	10	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	11	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	12	steady	ok	0.6	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	13	occbin_constraints	ok	0.1	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	14	shocks	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	15	occbin_setup	ok	0.2	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	16	occbin_solver	ok	5.6	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	19	occbin_graph	FAIL	0.0	Unrecognized statement occbin_graph
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	21	shocks	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	22	occbin_setup	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	23	occbin_solver	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	26	occbin_graph	FAIL	0.0	Unrecognized statement occbin_graph
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod	-	native (summary)	ok=0 fail=6		oo_.occbin.simul.piecewise = oo_.occbin.simul.piecewise(6:15,:); => UndefVarError: `oo_` not defined in `Dynare` ;; oo_.occbin.simul.linear = oo_.occbin.simul.linear(6:15,:); => UndefVarError: `oo_` not defined in `Dynare` ;; fprintf('positive shock of size %f brings beta up to %f\n',options_.occbin.simul... => ParseError:
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	1	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	2	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	3	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	4	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	5	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	6	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	7	param_init	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	8	steady	ok	0.6	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	9	occbin_constraints	ok	0.2	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	10	shocks	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	11	occbin_setup	ok	0.2	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	12	occbin_solver	ok	5.4	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	13	occbin_graph	FAIL	0.1	Unrecognized statement occbin_graph
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	14	shocks	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	15	occbin_setup	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	16	occbin_solver	ok	0.0	
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	17	occbin_graph	FAIL	0.0	Unrecognized statement occbin_graph
+Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_rbc.mod	-	native (summary)	ok=0 fail=0		
+HP_filter_missing_data/HP_filter_missing_data.mod	1	param_init	ok	0.0	
+HP_filter_missing_data/HP_filter_missing_data.mod	2	steady	ok	0.5	
+HP_filter_missing_data/HP_filter_missing_data.mod	3	shocks	ok	0.0	
+HP_filter_missing_data/HP_filter_missing_data.mod	4	calib_smoother	FAIL	5.2	vFstar is singular
+HP_filter_missing_data/HP_filter_missing_data.mod	-	native (summary)	ok=0 fail=10		temp_data=load('data_spread'); => ParseError: ;; figure => UndefVarError: `figure` not defined in `Dynare` ;; subplot(2,1,1) => UndefVarError: `subplot` not defined in `Dynare`
+Hansen_1985/Hansen_1985.mod	2	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	3	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	4	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	5	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	6	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	7	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	8	param_init	ok	0.0	
+Hansen_1985/Hansen_1985.mod	9	steady	ok	0.6	
+Hansen_1985/Hansen_1985.mod	10	shocks	ok	0.0	
+Hansen_1985/Hansen_1985.mod	11	check	ok	0.0	
+Hansen_1985/Hansen_1985.mod	12	steady	ok	0.0	
+Hansen_1985/Hansen_1985.mod	13	stoch_simul	ok	1.3	
+Hansen_1985/Hansen_1985.mod	14	stoch_simul	ok	0.2	
+Hansen_1985/Hansen_1985.mod	-	native (summary)	ok=0 fail=29		title_string='Economy with indivisble labor'  => ParseError: ;; simulated_series_raw=get_simul_replications(M_,options_); => UndefVarError: `get_simul_replications` not defined in `Dynare` ;; simulated_series_filtered=NaN(size(simulated_series_raw)); => UndefVarError: `simulated_series_raw` not defined in `Dynare`
+Ireland_2004/Ireland_2004.mod	1	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	2	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	3	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	4	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	5	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	6	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	7	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	8	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	9	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	10	param_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	11	shocks	ok	0.0	
+Ireland_2004/Ireland_2004.mod	12	estimated_params	FAIL	1.5	MethodError: no method matching parse_prior_distribution(::Val{0}, ::Dict{String, Any})
+Ireland_2004/Ireland_2004.mod	13	estimated_params_init	ok	0.0	
+Ireland_2004/Ireland_2004.mod	14	stoch_simul	ok	13.1	
+Ireland_2004/Ireland_2004.mod	-	native (summary)	ok=0 fail=57		figure => UndefVarError: `figure` not defined in `Dynare` ;; subplot(4,4,1) => UndefVarError: `subplot` not defined in `Dynare` ;; plot([0:options_.irf],[0 oo_.irfs.ghat_eps_a]*100)  => UndefVarError: `options_` not defined in `Dynare`
+Jermann_1998/Jermann_1998.mod	1	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	2	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	3	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	4	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	5	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	6	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	7	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	8	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	9	param_init	ok	0.0	
+Jermann_1998/Jermann_1998.mod	10	write_latex_dynamic_model	FAIL	0.1	Unrecognized statement write_latex_dynamic_model
+Jermann_1998/Jermann_1998.mod	11	shocks	ok	0.0	
+Jermann_1998/Jermann_1998.mod	12	steady	FAIL	13.3	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_1998/Jermann_1998.mod	13	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_1998/Jermann_1998.mod	14	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_1998/Jermann_1998.mod	-	native (summary)	ok=0 fail=7		send_endogenous_variables_to_workspace; => UndefVarError: `send_endogenous_variables_to_workspace` not defined in `Dynare` ;; E_r_f=mean(exp(log_r_f)-1)*400 => UndefVarError: `v` not defined in local scope ;; R=gamma*(exp(log_V_k(2:end))+exp(log_d(2:end)))./exp(log_V_k(1:end-1)); => ParseError:
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	1	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	2	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	3	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	4	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	5	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	6	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	7	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	8	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	9	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	10	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	11	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	12	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	13	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	14	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	15	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	16	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	17	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	18	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	19	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	20	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	21	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	22	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	23	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	24	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	25	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	26	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	27	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	28	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	29	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	30	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	31	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	32	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	34	shocks	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	35	write_latex_original_model	FAIL	0.0	Unrecognized statement write_latex_original_model
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	37	estimated_params	FAIL	1.2	Prior for eta_bar: the expectation 1.2 cannot be greater than 1, the upper bound of the Beta distribution!
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	39	estimation	FAIL	0.2	estimation: option diffuse_filter is not supported yet
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	43	stoch_simul	FAIL	12.9	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	49	shock_decomposition	FAIL	0.0	Unrecognized statement shock_decomposition
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod	-	native (summary)	ok=1 fail=34		options_.TeX=1; => UndefVarError: `options_` not defined in `Dynare` ;; write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare` ;; options_.MaxNumberOfBytes = 1e7; => UndefVarError: `options_` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	1	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	2	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	3	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	4	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	5	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	6	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	7	param_init	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	11	param_init	FAIL	0.0	UndefVarError: `cov_matrix` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	12	param_init	FAIL	0.0	UndefVarError: `cov_matrix` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	15	param_init	FAIL	0.0	UndefVarError: `bhat_OLS` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	16	param_init	FAIL	0.0	UndefVarError: `bhat_OLS` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	17	param_init	FAIL	0.0	UndefVarError: `bhat_OLS` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	18	param_init	FAIL	0.0	UndefVarError: `bhat_OLS` not defined in `Dynare`
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	20	shocks	ok	0.0	
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	21	steady	FAIL	12.4	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	22	write_latex_original_model	FAIL	0.0	Unrecognized statement write_latex_original_model
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	23	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	27	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	98	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	115	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod	-	native (summary)	ok=2 fail=224		estimated_process=load('innovations_corrected.mat') => ParseError: ;; cov_matrix=estimated_process.cov_matrix; => UndefVarError: `estimated_process` not defined in `Dynare` ;; bhat_OLS=estimated_process.bhat_OLS; => UndefVarError: `estimated_process` not defined in `Dynare`
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	1	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	2	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	3	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	4	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	5	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	6	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	7	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	8	param_init	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	9	shocks	ok	0.0	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	10	stoch_simul	ok	1.9	
+Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod	-	native (summary)	ok=0 fail=0		
+McCandless_2008/McCandless_2008_Chapter_13.mod	1	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	2	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	3	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	4	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	5	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	6	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	7	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	8	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	9	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	10	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	11	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	12	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	13	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	14	shocks	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_13.mod	15	resid	FAIL	0.1	Unrecognized statement resid
+McCandless_2008/McCandless_2008_Chapter_13.mod	16	steady	ok	0.6	
+McCandless_2008/McCandless_2008_Chapter_13.mod	17	stoch_simul	ok	2.3	
+McCandless_2008/McCandless_2008_Chapter_13.mod	-	native (summary)	ok=0 fail=0		
+McCandless_2008/McCandless_2008_Chapter_9.mod	1	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	2	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	3	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	4	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	5	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	6	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	7	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	8	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	9	param_init	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	10	steady	ok	0.6	
+McCandless_2008/McCandless_2008_Chapter_9.mod	11	shocks	ok	0.1	
+McCandless_2008/McCandless_2008_Chapter_9.mod	12	stoch_simul	ok	1.7	
+McCandless_2008/McCandless_2008_Chapter_9.mod	13	shocks	ok	0.0	
+McCandless_2008/McCandless_2008_Chapter_9.mod	14	stoch_simul	ok	0.2	
+McCandless_2008/McCandless_2008_Chapter_9.mod	-	native (summary)	ok=0 fail=0		
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	1	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	2	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	3	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	4	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	5	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	6	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	7	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	8	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	9	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	10	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	11	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	12	param_init	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	13	resid	FAIL	0.1	Unrecognized statement resid
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	14	steady	ok	12.2	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	15	check	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	16	perfect_foresight_setup	ok	0.1	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	23	shocks	FAIL	0.1	UndefVarError: `x` not defined in `Dynare`
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	24	perfect_foresight_setup	ok	0.0	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	25	perfect_foresight_solver	ok	5.2	
+NK_linear_forward_guidance/NK_linear_forward_guidance.mod	-	native (summary)	ok=3 fail=17		options_.verbosity=0; => UndefVarError: `options_` not defined in `Dynare` ;; shock_name='eps_nu'; => ParseError: ;; target_name='i_ann'; => ParseError:
+RBC_IRF_matching/RBC_IRF_matching.mod	1	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	2	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	3	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	4	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	5	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	6	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	7	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	8	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	9	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	10	param_init	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	11	shocks	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	12	resid	FAIL	0.1	Unrecognized statement resid
+RBC_IRF_matching/RBC_IRF_matching.mod	13	steady	ok	0.6	
+RBC_IRF_matching/RBC_IRF_matching.mod	14	check	ok	0.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	15	stoch_simul	ok	2.0	
+RBC_IRF_matching/RBC_IRF_matching.mod	-	native (summary)	ok=3 fail=17		[IRF_empirical,IRF_weighting,IRF_quantiles]=get_empirical_IRFs(80); => syntax: invalid assignment location "[IRF_empirical, IRF_weighting, IRF_quantiles]" ;; options_.nomoments=1; => UndefVarError: `options_` not defined in `Dynare` ;; options_.nofunctions=1; => UndefVarError: `options_` not defined in `Dynare`
+RBC_baseline/RBC_baseline.mod	1	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	2	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	3	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	4	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	5	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	6	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	7	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	8	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	9	param_init	ok	0.0	
+RBC_baseline/RBC_baseline.mod	10	shocks	ok	0.0	
+RBC_baseline/RBC_baseline.mod	11	resid	FAIL	0.1	Unrecognized statement resid
+RBC_baseline/RBC_baseline.mod	12	steady	ok	0.6	
+RBC_baseline/RBC_baseline.mod	13	check	ok	0.0	
+RBC_baseline/RBC_baseline.mod	14	stoch_simul	ok	2.2	
+RBC_baseline/RBC_baseline.mod	-	native (summary)	ok=0 fail=0		
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	1	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	2	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	3	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	4	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	5	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	6	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	7	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	8	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	9	param_init	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	10	shocks	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	11	resid	FAIL	0.1	Unrecognized statement resid
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	12	steady	ok	0.9	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	13	check	ok	0.0	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	14	stoch_simul	ok	1.9	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	16	estimated_params	ok	1.1	
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	18	estimation	FAIL	0.2	estimation: option mode_check is not supported yet
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	19	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+RBC_baseline/RBC_baseline_first_diff_bayesian.mod	-	native (summary)	ok=0 fail=7		datatomfile('first_diff_data',[]); => ParseError: ;; options_.TeX=1; => UndefVarError: `options_` not defined in `Dynare` ;; write_latex_parameter_table; => UndefVarError: `write_latex_parameter_table` not defined in `Dynare`
+RBC_baseline_welfare/RBC_baseline_welfare.mod	1	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	2	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	3	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	4	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	5	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	6	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	7	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	8	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	9	param_init	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	10	shocks	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	11	resid	FAIL	0.1	Unrecognized statement resid
+RBC_baseline_welfare/RBC_baseline_welfare.mod	12	steady	FAIL	13.2	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+RBC_baseline_welfare/RBC_baseline_welfare.mod	13	check	ok	0.0	
+RBC_baseline_welfare/RBC_baseline_welfare.mod	14	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+RBC_baseline_welfare/RBC_baseline_welfare.mod	19	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+RBC_baseline_welfare/RBC_baseline_welfare.mod	-	native (summary)	ok=0 fail=4		options_.noprint=1;  => UndefVarError: `options_` not defined in `Dynare` ;; [tau_hat,W_hat] = fmincon(@return_welfare,0.2,[],[],[],[],0,1); => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; options_.noprint=0;  => UndefVarError: `options_` not defined in `Dynare`
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	1	param_init	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	2	param_init	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	3	param_init	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	4	param_init	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	5	shocks	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	6	resid	FAIL	0.1	Unrecognized statement resid
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	7	steady	ok	0.5	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	8	check	ok	0.0	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	9	stoch_simul	ok	1.7	
+RBC_capitalstock_shock/RBC_capitalstock_shock.mod	-	native (summary)	ok=0 fail=0		
+RBC_news_shock_model/RBC_news_shock_model.mod	1	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	2	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	3	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	4	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	5	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	6	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	7	param_init	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	8	shocks	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	9	write_latex_static_model	FAIL	0.1	Unrecognized statement write_latex_static_model
+RBC_news_shock_model/RBC_news_shock_model.mod	10	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+RBC_news_shock_model/RBC_news_shock_model.mod	11	steady	ok	0.6	
+RBC_news_shock_model/RBC_news_shock_model.mod	12	check	ok	0.0	
+RBC_news_shock_model/RBC_news_shock_model.mod	13	stoch_simul	ok	1.4	
+RBC_news_shock_model/RBC_news_shock_model.mod	-	native (summary)	ok=0 fail=23		initial_condition_states = repmat(oo_.dr.ys,1,M_.maximum_lag); => UndefVarError: `repmat` not defined in `Dynare` ;; shock_matrix = zeros(options_.irf,M_.exo_nbr);  => UndefVarError: `options_` not defined in `Dynare` ;; shock_matrix(1,strmatch('eps_z_news',M_.exo_names,'exact')) = 1;  => ParseError:
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	1	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	2	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	3	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	4	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	5	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	6	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	7	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	8	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	9	param_init	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	10	shocks	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	11	steady	ok	0.6	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	12	check	ok	0.0	
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	13	stoch_simul	FAIL	1.0	UndefVarError: `dynamicws` not defined in `Dynare`
+RBC_state_dependent_GIRF/RBC_state_dependent_GIRF.mod	-	native (summary)	ok=6 fail=71		impulse_vec=zeros(1,M_.exo_nbr);  => UndefVarError: `M_` not defined in `Dynare` ;; impulse_vec(strmatch('eps_g',M_.exo_names,'exact'))=0.01/gshare;  => ParseError: ;; starting_point=oo_.dr.ys;  => UndefVarError: `oo_` not defined in `Dynare`
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	1	param_init	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	2	param_init	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	3	param_init	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	4	param_init	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	5	param_init	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	6	initval	ok	0.2	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	7	check	ok	0.0	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	10	shocks	FAIL	1.0	UndefVarError: `shock_vals_A` not defined in `Dynare`
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	11	endval	ok	0.1	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	12	perfect_foresight_setup	ok	0.1	
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	13	perfect_foresight_solver	FAIL	1.1	MethodError: no method matching perfect_foresight_initialization!(::Context, ::Matrix{Union{Missing, Float64}}, ::Int64, ::String, ::Vector{Float64}, ::Dynare.PerfectForesightWs, ::Dynare.Initializati...
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	14	rplot	FAIL	0.0	Unrecognized statement rplot
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	15	rplot	FAIL	0.0	Unrecognized statement rplot
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	16	rplot	FAIL	0.0	Unrecognized statement rplot
+Ramsey_Cass_Koopmans/Ramsey_Cass_Koopmans.mod	-	native (summary)	ok=0 fail=2		shock_vals_A=cumprod((1+g)*ones(30,1)); => UndefKeywordError: keyword argument `dims` not assigned ;; shock_vals_L=cumprod((1+n)*ones(30,1)); => UndefKeywordError: keyword argument `dims` not assigned
+SGU_2003/SGU_2003.mod	1	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	2	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	3	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	4	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	5	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	6	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	7	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	8	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	9	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	10	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	11	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	12	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	13	param_init	ok	0.0	
+SGU_2003/SGU_2003.mod	14	resid	FAIL	0.1	Unrecognized statement resid
+SGU_2003/SGU_2003.mod	15	check	ok	0.0	
+SGU_2003/SGU_2003.mod	16	steady	ok	0.9	
+SGU_2003/SGU_2003.mod	17	shocks	ok	0.0	
+SGU_2003/SGU_2003.mod	18	stoch_simul	ok	0.3	
+SGU_2003/SGU_2003.mod	54	shocks	ok	0.0	
+SGU_2003/SGU_2003.mod	55	stoch_simul	ok	1.1	
+SGU_2003/SGU_2003.mod	-	native (summary)	ok=0 fail=35		y_pos=strmatch('y',M_.endo_names,'exact'); => ParseError: ;; c_pos=strmatch('c',M_.endo_names,'exact'); => ParseError: ;; i_pos=strmatch('i',M_.endo_names,'exact'); => ParseError:
+SGU_2004/SGU_2004.mod	1	param_init	ok	0.0	
+SGU_2004/SGU_2004.mod	2	param_init	ok	0.0	
+SGU_2004/SGU_2004.mod	3	param_init	ok	0.0	
+SGU_2004/SGU_2004.mod	4	param_init	ok	0.0	
+SGU_2004/SGU_2004.mod	5	param_init	ok	0.0	
+SGU_2004/SGU_2004.mod	6	shocks	ok	0.0	
+SGU_2004/SGU_2004.mod	7	steady	ok	0.5	
+SGU_2004/SGU_2004.mod	8	check	ok	0.0	
+SGU_2004/SGU_2004.mod	9	stoch_simul	FAIL	1.1	UndefVarError: `dynamicws` not defined in `Dynare`
+SGU_2004/SGU_2004.mod	-	native (summary)	ok=0 fail=0		
+Sims_2012/Sims_2012_RBC.mod	1	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	2	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	3	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	4	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	5	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	6	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	7	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	8	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	9	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	10	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	11	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	12	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	13	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	14	param_init	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	15	shocks	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	16	steady	FAIL	13.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Sims_2012/Sims_2012_RBC.mod	17	check	ok	0.0	
+Sims_2012/Sims_2012_RBC.mod	18	write_latex_dynamic_model	FAIL	0.0	Unrecognized statement write_latex_dynamic_model
+Sims_2012/Sims_2012_RBC.mod	19	stoch_simul	FAIL	0.0	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Sims_2012/Sims_2012_RBC.mod	-	native (summary)	ok=2 fail=28		log_a_surprise(1,1)=0;  => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; log_a_antic(1,1)=0;  => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; log_mu_y_surprise(1,1)=log_mu_y_surprise_0;  => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}})
+Smets_Wouters_2007/Smets_Wouters_2007.mod	1	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	2	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	3	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	4	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	5	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	6	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	8	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	9	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	10	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	11	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	12	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	13	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	14	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	15	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	16	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	17	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	18	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	19	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	20	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	21	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	22	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	23	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	24	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	25	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	26	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	27	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	28	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	29	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	30	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	31	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	32	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	33	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	34	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	35	shocks	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	36	estimated_params	ok	1.4	
+Smets_Wouters_2007/Smets_Wouters_2007.mod	37	estimation	FAIL	0.2	estimation: option tex is not supported yet
+Smets_Wouters_2007/Smets_Wouters_2007.mod	38	shock_decomposition	FAIL	0.0	Unrecognized statement shock_decomposition
+Smets_Wouters_2007/Smets_Wouters_2007.mod	-	native (summary)	ok=1 fail=0		
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	1	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	2	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	3	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	4	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	5	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	6	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	8	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	9	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	10	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	11	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	12	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	13	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	14	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	15	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	16	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	17	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	18	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	19	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	20	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	21	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	22	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	23	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	24	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	25	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	26	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	27	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	28	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	29	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	30	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	31	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	32	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	33	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	34	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	35	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	36	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	37	param_init	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	38	shocks	ok	0.0	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	39	estimated_params	ok	1.6	
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	42	prior_posterior_function	FAIL	0.0	Unrecognized statement prior_posterior_function
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	51	estimation	FAIL	0.2	estimation: option tex is not supported yet
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	53	shock_decomposition	FAIL	0.0	Unrecognized statement shock_decomposition
+Smets_Wouters_2007/Smets_Wouters_2007_45.mod	-	native (summary)	ok=3 fail=9		while ~all_positive => MethodError: no method matching dynare_eval(::Base.Meta.ParseError, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}}) ;; PC_slope_vec=cell2mat(oo_.prior_function_results(:,1)); => UndefVarError: `cell2mat` not defined in `Dynare` ;; if all(PC_slope_vec>0) => MethodError: no method matching dynare_eval(::Base.Meta.ParseError, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}})
+Solow_model/Solow_SS_transition.mod	1	param_init	ok	0.0	
+Solow_model/Solow_SS_transition.mod	2	param_init	ok	0.0	
+Solow_model/Solow_SS_transition.mod	3	param_init	ok	0.0	
+Solow_model/Solow_SS_transition.mod	4	param_init	ok	0.0	
+Solow_model/Solow_SS_transition.mod	5	param_init	ok	0.0	
+Solow_model/Solow_SS_transition.mod	7	initval	ok	0.2	
+Solow_model/Solow_SS_transition.mod	8	endval	ok	0.0	
+Solow_model/Solow_SS_transition.mod	9	resid	FAIL	0.1	Unrecognized statement resid
+Solow_model/Solow_SS_transition.mod	10	perfect_foresight_setup	ok	0.1	
+Solow_model/Solow_SS_transition.mod	11	perfect_foresight_solver	FAIL	1.4	MethodError: no method matching perfect_foresight_initialization!(::Context, ::Matrix{Union{Missing, Float64}}, ::Int64, ::String, ::Vector{Float64}, ::Dynare.PerfectForesightWs, ::Dynare.Initializati...
+Solow_model/Solow_SS_transition.mod	12	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_SS_transition.mod	13	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_SS_transition.mod	14	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_SS_transition.mod	-	native (summary)	ok=1 fail=0		
+Solow_model/Solow_growth_rate_changes.mod	1	param_init	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	2	param_init	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	3	param_init	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	4	param_init	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	5	param_init	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	6	initval	ok	0.2	
+Solow_model/Solow_growth_rate_changes.mod	7	endval	ok	0.0	
+Solow_model/Solow_growth_rate_changes.mod	8	steady	FAIL	12.7	MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+Solow_model/Solow_growth_rate_changes.mod	9	perfect_foresight_setup	ok	0.1	
+Solow_model/Solow_growth_rate_changes.mod	12	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_growth_rate_changes.mod	13	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_growth_rate_changes.mod	-	native (summary)	ok=0 fail=18		send_endogenous_variables_to_workspace; => UndefVarError: `send_endogenous_variables_to_workspace` not defined in `Dynare` ;; figure('Name','Change in g') => ParseError: ;; subplot(4,1,1) => UndefVarError: `subplot` not defined in `Dynare`
+Solow_model/Solow_nonstationary.mod	1	param_init	ok	0.0	
+Solow_model/Solow_nonstationary.mod	2	param_init	ok	0.0	
+Solow_model/Solow_nonstationary.mod	3	param_init	ok	0.0	
+Solow_model/Solow_nonstationary.mod	4	param_init	ok	0.0	
+Solow_model/Solow_nonstationary.mod	5	param_init	ok	0.0	
+Solow_model/Solow_nonstationary.mod	6	initval	ok	0.2	
+Solow_model/Solow_nonstationary.mod	9	shocks	FAIL	1.0	UndefVarError: `shock_vals_A` not defined in `Dynare`
+Solow_model/Solow_nonstationary.mod	10	endval	ok	0.1	
+Solow_model/Solow_nonstationary.mod	11	perfect_foresight_setup	ok	0.1	
+Solow_model/Solow_nonstationary.mod	12	perfect_foresight_solver	FAIL	1.1	MethodError: no method matching perfect_foresight_initialization!(::Context, ::Matrix{Union{Missing, Float64}}, ::Int64, ::String, ::Vector{Float64}, ::Dynare.PerfectForesightWs, ::Dynare.Initializati...
+Solow_model/Solow_nonstationary.mod	13	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_nonstationary.mod	14	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_nonstationary.mod	15	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_nonstationary.mod	16	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_nonstationary.mod	17	rplot	FAIL	0.0	Unrecognized statement rplot
+Solow_model/Solow_nonstationary.mod	-	native (summary)	ok=0 fail=2		shock_vals_A=cumprod((1+g)*ones(100,1)); => UndefKeywordError: keyword argument `dims` not assigned ;; shock_vals_L=cumprod((1+n)*ones(100,1)); => UndefKeywordError: keyword argument `dims` not assigned
+Stock_SIR_2020/Stock_SIR_2020.mod	1	param_init	ok	0.0	
+Stock_SIR_2020/Stock_SIR_2020.mod	2	param_init	ok	0.0	
+Stock_SIR_2020/Stock_SIR_2020.mod	3	param_init	ok	0.0	
+Stock_SIR_2020/Stock_SIR_2020.mod	4	param_init	ok	0.0	
+Stock_SIR_2020/Stock_SIR_2020.mod	5	initval	ok	0.1	
+Stock_SIR_2020/Stock_SIR_2020.mod	6	resid	FAIL	0.0	Unrecognized statement resid
+Stock_SIR_2020/Stock_SIR_2020.mod	7	endval	ok	0.0	
+Stock_SIR_2020/Stock_SIR_2020.mod	8	shocks	ok	0.1	
+Stock_SIR_2020/Stock_SIR_2020.mod	9	perfect_foresight_setup	ok	0.1	
+Stock_SIR_2020/Stock_SIR_2020.mod	10	perfect_foresight_solver	FAIL	1.3	MethodError: no method matching perfect_foresight_initialization!(::Context, ::Matrix{Union{Missing, Float64}}, ::Int64, ::String, ::Vector{Float64}, ::Dynare.PerfectForesightWs, ::Dynare.Initializati...
+Stock_SIR_2020/Stock_SIR_2020.mod	11	perfect_foresight_solver	FAIL	0.0	MethodError: no method matching perfect_foresight_initialization!(::Context, ::Matrix{Union{Missing, Float64}}, ::Int64, ::String, ::Vector{Float64}, ::Dynare.PerfectForesightWs, ::Dynare.Initializati...
+Stock_SIR_2020/Stock_SIR_2020.mod	12	rplot	FAIL	0.0	Unrecognized statement rplot
+Stock_SIR_2020/Stock_SIR_2020.mod	13	rplot	FAIL	0.0	Unrecognized statement rplot
+Stock_SIR_2020/Stock_SIR_2020.mod	14	rplot	FAIL	0.0	Unrecognized statement rplot
+Stock_SIR_2020/Stock_SIR_2020.mod	15	rplot	FAIL	0.0	Unrecognized statement rplot
+Stock_SIR_2020/Stock_SIR_2020.mod	-	native (summary)	ok=0 fail=0		
+Woodford_2003/Woodford_2003_Chapter_7.mod	1	param_init	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	2	param_init	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	3	param_init	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	4	param_init	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	5	planner_objective	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	6	param_init	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	7	ramsey_model	ok	0.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	8	steady	ok	1.8	
+Woodford_2003/Woodford_2003_Chapter_7.mod	9	perfect_foresight_setup	ok	0.1	
+Woodford_2003/Woodford_2003_Chapter_7.mod	11	perfect_foresight_solver	ok	13.0	
+Woodford_2003/Woodford_2003_Chapter_7.mod	12	rplot	FAIL	0.0	Unrecognized statement rplot
+Woodford_2003/Woodford_2003_Chapter_7.mod	-	native (summary)	ok=0 fail=1		oo_.endo_simul(:,1)=0;  => MethodError: no method matching dynare_eval(::LineNumberNode, ::Context, ::Vector{SymbolType}, ::Vector{Vector{Float64}})
