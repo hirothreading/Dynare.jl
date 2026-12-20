@@ -33,12 +33,20 @@ struct OccbinUnivariateUpdate
     regimes::Vector{OccbinRegime}
     error_flag::Int
     lik::Float64
+    # for smoother_redux: the smoothed states and shocks of the window (periods t - 1 and t) and
+    # the first-period regime matrices of the simulation over all endogenous variables
+    alphahat::Matrix{Float64}
+    etahat::Matrix{Float64}
+    Tfull::Matrix{Float64}
+    Rfull::Matrix{Float64}
+    Cfull::Vector{Float64}
 end
 
 function occbin_univariate_failed(error_flag, a, a1, P, P1, v, Fi, Ki)
     mm = size(a, 1)
     return OccbinUnivariateUpdate(a, a1, P, P1, v, Fi, Ki, fill(NaN, mm, mm, 0), fill(NaN, mm, 0, 0),
-                                  fill(NaN, mm, 0), OccbinRegime[], error_flag, Inf)
+                                  fill(NaN, mm, 0), OccbinRegime[], error_flag, Inf,
+                                  zeros(0, 0), zeros(0, 0), zeros(0, 0), zeros(0, 0), Float64[])
 end
 
 "Index of the state variable that observed variable `i` is (the 1 in row `i` of `Z`)."
@@ -277,7 +285,8 @@ function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     for j in 1:nk
         Pk[:, :, j+1] = T[:, :, j+1] * Pk[:, :, j] * transpose(T[:, :, j+1]) + QQ
     end
-    return OccbinUnivariateUpdate(a, a1, Pk, P1, v, Fi, Ki, T, R, C, regimes_, error_flag, lik)
+    return OccbinUnivariateUpdate(a, a1, Pk, P1, v, Fi, Ki, T, R, C, regimes_, error_flag, lik,
+                                  alphahat, etahat, out.T[:, :, 1], out.R[:, :, 1], out.C[:, 1])
 end
 
 """
@@ -298,6 +307,16 @@ struct OccbinSmootherPass
     V0::Matrix{Float64}
     regimes::Vector{OccbinRegime}       # T + 1 regimes found by the OccBin update (empty without update)
     error_flag::Int
+    # smoother_redux (empty otherwise): E(y_{t-1} | data up to t), E(e_t | data up to t), and the
+    # regime matrices of each period, restricted (TT) and over all endogenous variables (TTfull)
+    aalphahat::Matrix{Float64}
+    eetahat::Matrix{Float64}
+    TT::Array{Float64, 3}
+    RR::Array{Float64, 3}
+    CC::Matrix{Float64}
+    TTfull::Array{Float64, 3}
+    RRfull::Array{Float64, 3}
+    CCfull::Matrix{Float64}
 end
 
 """
@@ -317,6 +336,7 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
                                     a_initial::AbstractVector, Pstar::AbstractMatrix; update::Bool,
                                     regime_guess::Union{Nothing, Vector{OccbinRegime}} = nothing,
                                     TT = nothing, RR = nothing, CC = nothing,
+                                    TTfull = nothing, RRfull = nothing, CCfull = nothing, redux::Bool = false,
                                     state_uncertainty::Bool = false, kalman_tol::Float64 = 1e-10)
     pp, smpl = size(Y)
     mm = length(m.rv)
@@ -347,6 +367,18 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
     T = m.T0
     R = m.R0
     C = zeros(mm)
+    n = length(m.ys)
+    aalphahat = zeros(mm, redux ? smpl : 0)
+    eetahat = zeros(rr, redux ? smpl : 0)
+    if update && redux
+        # MATLAB's TTT (missing_DiffuseKalmanSmootherH3_Z.m): the base regime, then the
+        # first-period matrices of each period's update
+        TTfull = repeat(m.DM.decrulea, 1, 1, smpl + 1)
+        RRfull = repeat(m.DM.decruleb, 1, 1, smpl + 1)
+        CCfull = zeros(n, smpl + 1)
+    elseif !redux
+        TTfull, RRfull, CCfull = zeros(0, 0, 0), zeros(0, 0, 0), zeros(0, 0)
+    end
     if update
         TT = repeat(m.T0, 1, 1, smpl + 1)
         RR = repeat(m.R0, 1, 1, smpl + 1)
@@ -365,7 +397,8 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
         regimes_ = OccbinRegime[]
     end
     failed(error_flag) = OccbinSmootherPass(alphahat, etahat, epsilonhat, a, aK, P1, V, Float64[], zeros(0, 0),
-                                            OccbinRegime[], error_flag)
+                                            OccbinRegime[], error_flag, aalphahat, eetahat, TT, RR, CC,
+                                            TTfull, RRfull, CCfull)
     for t in 1:smpl
         a[:, t] = a1[:, t]
         P1[:, :, t] = P[:, :, t]
@@ -406,6 +439,13 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
             for jnk in 1:nk
                 aK[jnk, :, t+jnk] = res.a[:, 1+jnk]
             end
+            if redux
+                t > 1 && (aalphahat[:, t-1] = res.alphahat[:, 1])
+                eetahat[:, t] = res.etahat[:, 2]
+                TTfull[:, :, t] = res.Tfull
+                RRfull[:, :, t] = res.Rfull
+                CCfull[:, t] = res.Cfull
+            end
         else
             if t == 1
                 QQ = RR[:, :, t] * Q * transpose(RR[:, :, t])
@@ -426,6 +466,26 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
                     a[:, t] = a[:, t] + k * v[i, t] / Fi[i, t]
                     P[:, :, t] = P[:, :, t] - k * k' / Fi[i, t]
                     P[:, :, t] = (P[:, :, t] + P[:, :, t]') / 2
+                end
+            end
+            if redux
+                # the smoother recursions from t back to t - 1 (H3_Z, smoother_redux)
+                rj = zeros(mm)
+                for st in t:-1:max(1, t - 1)
+                    for i in reverse(data_index[st])
+                        if Fi[i, st] > kalman_tol
+                            Zi = Z[i, :]
+                            Li = I - Ki[:, i, st] * transpose(Zi) / Fi[i, st]
+                            rj = Zi / Fi[i, st] * v[i, st] + transpose(Li) * rj
+                        end
+                    end
+                    if st == t - 1
+                        aalphahat[:, st] = a1[:, st] + P1[:, :, st] * rj
+                    else
+                        T = TT[:, :, st]
+                        eetahat[:, st] = Q * transpose(RR[:, :, st]) * rj
+                    end
+                    rj = transpose(T) * rj
                 end
             end
             QQ = RR[:, :, t+1] * Q * transpose(RR[:, :, t+1])
@@ -473,7 +533,8 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
     alphahat0 = ainit + Pinit * ri
     V0 = state_uncertainty ? Pinit - Pinit * Ni * Pinit : zeros(0, 0)
     epsilonhat = Y - Z * alphahat
-    return OccbinSmootherPass(alphahat, etahat, epsilonhat, a, aK, P1, V, alphahat0, V0, regimes, 0)
+    return OccbinSmootherPass(alphahat, etahat, epsilonhat, a, aK, P1, V, alphahat0, V0, regimes, 0,
+                              aalphahat, eetahat, TT, RR, CC, TTfull, RRfull, CCfull)
 end
 
 # the window (0, 1) of v at t = 1: MATLAB's v0, with v0(:, 2) = v(:, 1)
@@ -500,8 +561,12 @@ function occbin_smoother_simulate(m::OccbinPKFModel, sim::OccbinSimulOptions, et
                                   alphahat0::AbstractVector)
     opts = deepcopy(sim)
     opts.SHOCKS = vcat(Matrix(transpose(etahat)), zeros(1, size(etahat, 1)))
-    endo_init = zeros(length(m.ys))
-    endo_init[m.rv] = alphahat0
+    if length(alphahat0) == length(m.ys)
+        endo_init = collect(alphahat0)
+    else
+        endo_init = zeros(length(m.ys))
+        endo_init[m.rv] = alphahat0
+    end
     opts.endo_init = endo_init
     return occbin_pkf_solve(m, opts)
 end
@@ -522,7 +587,7 @@ variance of the state (`lik_init = 1`). Raises an `OccbinUnsupportedError` for w
 doesn't support.
 """
 function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
-                               options::OccbinSmootherOptions = OccbinSmootherOptions())
+                               options::OccbinSmootherOptions = OccbinSmootherOptions(), redux::Bool = false)
     setup = context.work.occbin
     length(setup.constraints) == 1 ||
         throw(OccbinUnsupportedError("OccBin smoother: only one constraint is supported yet"))
@@ -532,7 +597,8 @@ function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
         throw(OccbinUnsupportedError("OccBin smoother: first_period_occbin_update other than 1 is not supported yet"))
     results = context.results.model_results[1]
     fill!(results.trends.exogenous_steady_state, 0.0)
-    m = OccbinPKFModel(context; all_endogenous = true)
+    # smoother_redux: the restricted state vector of the likelihood (observed and lagged variables)
+    m = OccbinPKFModel(context; all_endogenous = !redux)
     count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||
         throw(OccbinUnsupportedError("OccBin smoother: models with unit roots (diffuse filter) are not supported yet"))
     isdiag(m.H) ||
@@ -585,8 +651,9 @@ MATLAB then stores no results) and an `OccbinSmootherResults`.
 function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, varobs;
                               filter_step_ahead = Int[], state_uncertainty::Bool = false,
                               options::OccbinSmootherOptions = OccbinSmootherOptions(),
-                              trace::Union{Nothing, AbstractDict} = nothing)
-    (; m, Y, data_index, P0) = occbin_smoother_setup(context, observations; options = options)
+                              trace::Union{Nothing, AbstractDict} = nothing, redux::Bool = false,
+                              initial_levels::Union{Nothing, AbstractVector} = nothing)
+    (; m, Y, data_index, P0) = occbin_smoother_setup(context, observations; options = options, redux = redux)
     mm = length(m.rv)
     nexo = size(m.R0, 2)
     ys = m.ys
@@ -595,37 +662,72 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
     nk = isempty(steps) ? 1 : maximum(steps)
     results = context.results.model_results[1]
     base = occbin_base_regime(1)
-    smooth(; kwargs...) = occbin_univariate_smoother(m, Y, data_index, nk, zeros(mm), P0;
-                                                     state_uncertainty = state_uncertainty,
+    n = length(ys)
+    # initial_levels (prior_posterior_statistics_core.m with smoothed_state_uncertainty: MATLAB's
+    # M_.endo_initial_state with lik_init = 2 and Harvey_scale_factor = 0): the state starts at
+    # these levels (state variables only; set_Kalman_starting_values.m) with zero variance, and
+    # there is no conditional smoother
+    a_init = zeros(mm)
+    if initial_levels !== nothing
+        for i in context.models[1].i_bkwrd_b
+            a_init[findfirst(==(i), m.rv)] = initial_levels[i] - ys[i]
+        end
+        P0 = zeros(mm, mm)
+    end
+    smooth(; kwargs...) = occbin_univariate_smoother(m, Y, data_index, nk, a_init, P0;
+                                                     state_uncertainty = state_uncertainty, redux = redux,
                                                      kalman_tol = options.kalman_tol, kwargs...)
+    # a pass's results over all endogenous variables (declaration order): with smoother_redux, the
+    # reconstruction of DsgeSmoother.m (the k-step forecasts only for the realtime pass, the only
+    # ones DSGE_smoother.m keeps); a failed pass is left as MATLAB's early return leaves it
+    function full(p; TTf = p.TTfull, RRf = p.RRfull, CCf = p.CCfull, aK_regimes = nothing)
+        if !redux
+            return (alphahat = p.alphahat, alphahat0 = p.alphahat0, ahat = p.ahat, aK = p.aK, V = p.V, V0 = p.V0,
+                    etahat = p.etahat, epsilonhat = p.epsilonhat)
+        elseif p.error_flag != 0
+            W = zeros(n, size(p.alphahat, 2))
+            U = zeros(n, size(p.ahat, 2))
+            U[m.rv, :] = p.ahat
+            K = zeros(size(p.aK, 1), n, size(p.aK, 3))
+            K[:, m.rv, :] = p.aK
+            return (alphahat = W, alphahat0 = Float64[], ahat = U, aK = K, V = zeros(n, n, size(p.V, 3)),
+                    V0 = zeros(0, 0), etahat = p.etahat, epsilonhat = p.epsilonhat)
+        end
+        return occbin_redux_reconstruct(m, p, TTf, RRf, CCf; aK_regimes = aK_regimes, nk = nk, options = options)
+    end
+    simulation_full(out) = isempty(out.T) ? (zeros(n, n, 0), zeros(n, nexo, 0), zeros(n, 0)) : (out.T, out.R, out.C)
 
-    # 1. linear smoother (lines 67-95)
-    linear = options.linear_smoother ?
-        dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty) :
-        nothing
+    # 1. linear smoother (lines 67-95; with smoother_redux, DsgeSmoother.m's redux branch)
+    linear_smoother() = redux ?
+        dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty) :
+        dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty)
+    initial_levels === nothing || !options.linear_smoother ||
+        throw(OccbinUnsupportedError("OccBin smoother: the linear smoother from a given initial state (lik_init = 2) is not supported yet"))
+    linear = options.linear_smoother ? linear_smoother() : nothing
 
     # 2. realtime pass (lines 133-169)
     rt = smooth(update = true)
     trace === nothing || (trace["realtime"] = rt)
     realtime_ok = rt.error_flag == 0
-    alphahat, etahat, epsilonhat, V, V0 = rt.alphahat, rt.etahat, rt.epsilonhat, rt.V, rt.V0
-    alphahat0 = rt.alphahat0
+    rtf = full(rt; aK_regimes = realtime_ok ? rt.regimes : nothing)
+    alphahat, etahat, epsilonhat, V, V0 = rtf.alphahat, rtf.etahat, rtf.epsilonhat, rtf.V, rtf.V0
+    alphahat0 = rtf.alphahat0
     if realtime_ok
         regime_history = rt.regimes
     else
         # the linear smoother's shocks and initial state
-        linear === nothing &&
-            (linear = dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
-                                    state_uncertainty = state_uncertainty))
+        initial_levels === nothing ||
+            throw(OccbinUnsupportedError("OccBin smoother: the realtime pass failed from a given initial state, and the linear smoother that MATLAB then uses (lik_init = 2) is not supported yet"))
+        linear === nothing && (linear = linear_smoother())
         etahat = Matrix(transpose(linear.smoothed_shocks))
-        alphahat0 = (linear.initial_state .- ys)[m.rv]
+        alphahat0 = linear.initial_state .- ys
         V0 = zeros(0, 0)    # MATLAB: oo_.occbin.linear_smoother.state_uncertainty0 (not kept)
         regime_history = fill(base, size(alphahat, 2) + 1)
     end
     realtime_regime_history = copy(regime_history)
     # the updated variables and k-step ahead forecasts are the realtime pass's (ahat0, aKK)
-    ahat0 = rt.ahat
-    aKK = rt.aK
+    ahat0 = rtf.ahat
+    aKK = rtf.aK
     regime_history0 = [copy(regime_history)]
 
     # 3. first simulation (lines 183-219)
@@ -645,6 +747,7 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         simulated = out.regime_history
     end
     TT, RR, CC = occbin_simulation_matrices(m, out)
+    TTf, RRf, CCf = simulation_full(out)
     regime_history = occbin_smoother_check_regimes(simulated)
     width = length(regime_history0[1])
     is_changed = regime_history0[1] != regime_history
@@ -660,18 +763,20 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
 
     # 4. conditional smoother (lines 266-339): lik_init = 2, Harvey_scale_factor = 0, the initial
     # state set to the smoothed one (states only)
-    if !realtime_converged
+    # (not with lik_init = 2 and Harvey_scale_factor = 0, i.e. a given initial state)
+    if !realtime_converged && initial_levels === nothing
         options.debug && println("OccBin: try conditional smoother iteration.")
         states = context.models[1].i_bkwrd_b
         a_initial = zeros(mm)
-        level = alphahat0 .+ ys[m.rv]
+        level = alphahat0 .+ ys
         for i in states
             k = findfirst(==(i), m.rv)
-            a_initial[k] = level[k] - ys[i]
+            a_initial[k] = level[i] - ys[i]
         end
         c = occbin_univariate_smoother(m, Y, data_index, nk, a_initial, zeros(mm, mm); update = true,
                                        regime_guess = regime_history, state_uncertainty = state_uncertainty,
-                                       kalman_tol = options.kalman_tol)
+                                       redux = redux, kalman_tol = options.kalman_tol)
+        cf = full(c)
         trace === nothing || (trace["conditional"] = c)
         # MATLAB tests DsgeSmoother's info (always 0 here), not a failed OccBin update: then it
         # goes on with the arrays of the early return and an empty regime history
@@ -687,6 +792,7 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
             simulated = out.regime_history
         end
         cTT, cRR, cCC = occbin_simulation_matrices(m, out)
+        cTTf, cRRf, cCCf = simulation_full(out)
         # after a failed simulation, the regimes of the conditional smoother: empty when its
         # OccBin update failed, which check_regimes turns into the reference regime alone
         regime_history = occbin_smoother_check_regimes(simulated)
@@ -694,10 +800,12 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         if !(is_changed || error_flag != 0)
             conditional_converged = true
             TT, RR, CC = cTT, cRR, cCC
+            TTf, RRf, CCf = cTTf, cRRf, cCCf
             # state uncertainty consistent with the regimes of the conditional smoother
             p = smooth(update = false, TT = TT, RR = RR, CC = CC)
-            V, V0 = p.V, p.V0
-            alphahat, etahat, epsilonhat, alphahat0 = c.alphahat, c.etahat, c.epsilonhat, c.alphahat0
+            pf = full(p; TTf = TTf, RRf = RRf, CCf = CCf)
+            V, V0 = pf.V, pf.V0
+            alphahat, etahat, epsilonhat, alphahat0 = cf.alphahat, cf.etahat, cf.epsilonhat, cf.alphahat0
         else
             options.debug && println("OccBin: conditional smoother did not converge.")
         end
@@ -713,7 +821,8 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         options.debug && println("OccBin smoother iteration $iter.")
         p = smooth(update = false, TT = TT, RR = RR, CC = CC)
         trace === nothing || (trace["iter$iter"] = p)
-        alphahat, etahat, epsilonhat, V, alphahat0, V0 = p.alphahat, p.etahat, p.epsilonhat, p.V, p.alphahat0, p.V0
+        pf = full(p; TTf = TTf, RRf = RRf, CCf = CCf)
+        alphahat, etahat, epsilonhat, V, alphahat0, V0 = pf.alphahat, pf.etahat, pf.epsilonhat, pf.V, pf.alphahat0, pf.V0
         push!(regime_history0, occbin_history_row(regime_history, width))
         sto_TT, sto_RR, sto_CC = TT, RR, CC
         out = occbin_smoother_simulate(m, sim, etahat, alphahat0)
@@ -724,6 +833,7 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         end
         regime_history = occbin_smoother_check_regimes(out.regime_history)
         TT, RR, CC = occbin_simulation_matrices(m, out)
+        TTf, RRf, CCf = simulation_full(out)
         is_changed = regime_history0[iter] != regime_history
         last_row = regime_history0[end]
         is_changed_regime = any(last_row[k].regime != regime_history[k].regime for k in eachindex(last_row))
@@ -774,29 +884,25 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
 
     occbin = OccbinSmootherResults(final_regime_history, realtime_regime_history, regime_history0, error_flag,
                                    warning_flag, linear,
-                                   state_uncertainty && !isempty(V0) ? occbin_to_declaration(m, V0) : nothing)
+                                   state_uncertainty && !isempty(V0) ? Matrix(V0) : nothing)
     error_flag != 0 && return nothing, occbin
-    # store_smoother_results.m: levels, declaration order
-    n = length(ys)
-    declaration(x::AbstractVector) = (w = zeros(n); w[m.rv] = x; w)
-    declaration_rows(X::AbstractMatrix) = (W = zeros(n, size(X, 2)); W[m.rv, :] = X; W)
+    # store_smoother_results.m: levels, declaration order (every array is over all endogenous
+    # variables here: the state of the full smoother, or reconstructed with smoother_redux)
     yst = transpose(ys)
-    aKd = zeros(size(aKK, 1), n, size(aKK, 3))
-    aKd[:, m.rv, :] = aKK
-    kstep = isempty(steps) ? zeros(0, n, 0) : aKd[steps, :, :] .+ reshape(ys, 1, n, 1)
+    kstep = isempty(steps) ? zeros(0, n, 0) : aKK[steps, :, :] .+ reshape(ys, 1, n, 1)
     smoother = SmootherResults(
         String.(get_endogenous(context.symboltable)),
         String.(get_exogenous(context.symboltable)),
         String.(varobs),
-        transpose(declaration_rows(alphahat)) .+ yst,
-        transpose(declaration_rows(ahat0)) .+ yst,
-        transpose(aKd[1, :, 2:(gend + 1)]) .+ yst,
+        transpose(alphahat) .+ yst,
+        transpose(ahat0) .+ yst,
+        transpose(aKK[1, :, 2:(gend + 1)]) .+ yst,
         steps,
         kstep,
         Matrix(transpose(etahat)),
         Matrix(transpose(epsilonhat)),
-        state_uncertainty ? occbin_to_declaration(m, V) : nothing,
-        declaration(alphahat0) .+ ys,
+        state_uncertainty ? Array(V) : nothing,
+        alphahat0 .+ ys,
     )
     return smoother, occbin
 end
@@ -862,4 +968,84 @@ function occbin_ivf_smoother(θ, context::Context, observations::AbstractMatrix,
         Float64[],
     )
     return smoother, occbin
+end
+
+"""
+    occbin_redux_reconstruct(m, p, TTfull, RRfull, CCfull; aK_regimes = nothing, nk = 1, options)
+
+The results of a pass of the OccBin smoother with `smoother_redux` over all endogenous variables.
+Ported from the `options_.occbin.smoother.status` branch of matlab/kalman/DsgeSmoother.m
+(Dynare 7.2, lines ~442 to 685): the smoother ran on the restricted state vector `m.rv`; in each
+period k, with the regime's full matrices `A = TTfull[:, :, k]`, `B`, `C`, the other variables are
+`AS α_k + BS e_k + CS` (`AS = A[o, rv] pinv(A[rv, rv])`, `BS = B[o, :] - AS B[rv, :]`,
+`CS = C[o] - AS C[rv]`), or `A[o, rv] α_{k-1} + B[o, :] e_k + C[o]` for those that `AS` doesn't
+reproduce (`|AS A[rv, rv] - A[o, rv]| > 1e-12`); updated variables likewise (from period 2 for the
+latter, as MATLAB). The k-step forecasts (`aK_regimes` given: the realtime pass) come from one
+solver call per period from the updated state with the period's regime moved one period ahead
+(`maxit = 1`). As in MATLAB, the state uncertainty is only that of the restricted block (zero
+elsewhere), and the initial state of the other variables is their steady state.
+"""
+function occbin_redux_reconstruct(m::OccbinPKFModel, p::OccbinSmootherPass, TTfull, RRfull, CCfull;
+                                  aK_regimes = nothing, nk::Int = 1, options::OccbinSmootherOptions = OccbinSmootherOptions())
+    n = length(m.ys)
+    rv = m.rv
+    mm = length(rv)
+    o = setdiff(1:n, rv)
+    gend = size(p.alphahat, 2)
+    alpha = zeros(n, gend + 1)
+    alpha[rv, 1] = p.alphahat0
+    alpha[rv, 2:end] = p.alphahat
+    upd = zeros(n, gend)
+    upd[rv, :] = p.ahat
+    for k in 1:gend
+        A = TTfull[:, :, k]
+        B = RRfull[:, :, k]
+        C = CCfull[:, k]
+        Tstar = A[o, rv]
+        Rstar = B[o, :]
+        Cstar = C[o]
+        Tk = A[rv, rv]
+        AS = Tstar * pinv(Tk)
+        BS = Rstar - AS * B[rv, :]
+        CS = Cstar - AS * C[rv]
+        ilagged = [any(abs.(AS[i, :]' * Tk .- Tstar[i, :]') .> 1e-12) for i in eachindex(o)]
+        nl = .!ilagged
+        alpha[o[nl], k+1] = AS[nl, :] * p.alphahat[:, k] + BS[nl, :] * p.etahat[:, k] + CS[nl]
+        if any(ilagged)
+            prev = k > 1 ? p.alphahat[:, k-1] : p.alphahat0
+            alpha[o[ilagged], k+1] = Tstar[ilagged, :] * prev + Rstar[ilagged, :] * p.etahat[:, k] + Cstar[ilagged]
+        end
+        upd[o[nl], k] = AS[nl, :] * p.ahat[:, k] + BS[nl, :] * p.eetahat[:, k] + CS[nl]
+        if any(ilagged) && k > 1
+            upd[o[ilagged], k] = Tstar[ilagged, :] * p.aalphahat[:, k-1] + Rstar[ilagged, :] * p.eetahat[:, k] + Cstar[ilagged]
+        end
+    end
+    V = zeros(n, n, size(p.V, 3))
+    V[rv, rv, :] = p.V
+    V0 = isempty(p.V0) ? zeros(0, 0) : (W = zeros(n, n); W[rv, rv] = p.V0; W)
+    aK = zeros(nk, n, gend + nk)
+    if aK_regimes !== nothing
+        sim = deepcopy(m.simul)
+        sim.SHOCKS = zeros(nk, size(m.R0, 2))
+        sim.exo_pos = collect(1:size(m.R0, 2))
+        sim.maxit = 1
+        for k in 2:gend+1
+            endo_init = zeros(n)
+            endo_init[rv] = p.ahat[:, k-1]
+            sim.endo_init = endo_init
+            this = aK_regimes[k-1]
+            b = occbin_backward_map_regime(this.regime[1], this.regimestart[1])
+            r, rs, _ = occbin_map_regime(b[2:end])
+            sim.init_regime = [OccbinRegime([r], [rs])]
+            out = occbin_pkf_solve(m, sim)
+            # MATLAB retries with the same regime and then stops with error 327
+            out.error_flag == 0 ||
+                throw(OccbinUnsupportedError("OccBin smoother (smoother_redux): the k-step ahead simulation failed in period $(k - 1) (MATLAB's error 327)"))
+            for j in 1:nk
+                aK[j, :, k+j-1] = (out.piecewise[j, :] .+ m.ys) .- m.ys
+            end
+        end
+    end
+    return (alphahat = alpha[:, 2:end], alphahat0 = alpha[:, 1], ahat = upd, aK = aK, V = V, V0 = V0,
+            etahat = p.etahat, epsilonhat = p.epsilonhat)
 end

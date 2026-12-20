@@ -317,6 +317,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             occbin_constraints!(context, field)
         elseif statementname == "occbin_setup"
             occbin_setup!(context, field)
+        elseif statementname == "smoother_2_histval"
+            smoother2histval!(context, field)
+        elseif statementname == "occbin_write_regimes_xls"
+            occbin_write_regimes!(context, field)
         elseif statementname == "occbin_solver"
             occbin_solver!(context, field)
         elseif statementname == "shocks" && get(field, "surprise", false)

@@ -203,3 +203,84 @@ function occbin_solver!(context::Context, field::Dict{String, Any})
                            copy(setup.simul.SHOCKS), solution)
     return nothing
 end
+
+"""
+    matlab_int2str(v)
+
+MATLAB's `int2str` of an integer row vector: each entry right-aligned in a field of
+(number of digits of the largest magnitude, plus one for a minus sign) + 2 characters, the
+leading blanks removed (`int2str([0 1 0])` is `"0  1  0"`, `int2str([1 5 12])` is `"1   5  12"`).
+"""
+function matlab_int2str(v::AbstractVector)
+    x = round.(Int, v)
+    m = maximum(abs, x; init = 0)
+    d = m == 0 ? 1 : ndigits(m)
+    any(<(0), x) && (d += 1)
+    return lstrip(join(lpad(string(k), d + 2) for k in x))
+end
+
+"""
+    occbin_write_regimes!(context, field)
+
+Handles `occbin_write_regimes` (preprocessor statement `occbin_write_regimes_xls`). Ported from
+matlab/+occbin/write_regimes_to_xls.m (Dynare 7.2), except that it writes a **CSV** file, not an
+Excel one: `<model folder>/output/<filename>.csv` (Dynare.jl's output folder; MATLAB writes
+`<model>/Output/<filename>.xls`, sheet `Regimes`). Columns `time`, `regime_sequence`,
+`starting_period_of_regime` (with two constraints `regime_sequence_1`, `starting_period_of_regime_1`,
+`regime_sequence_2`, `starting_period_of_regime_2`), the sequences as MATLAB's `int2str` writes
+them. Options (they persist from one call to the next, as MATLAB's `options_`): `simul` (the
+default) or `smoother` (the regime history of `occbin_solver` or of the OccBin smoother),
+`filename` (default `<model>_occbin_regimes`), `periods`: as in MATLAB's code (not as its manual
+says), the list of time labels of the rows, row k holding the regime of the k-th element of the
+history (`periods = 10` writes one row, time 10, with the regime of period 1).
+"""
+function occbin_write_regimes!(context::Context, field::Dict{String, Any})
+    check_occbin_constraints(context, "occbin_write_regimes")
+    setup = context.work.occbin
+    fname = basename(context.modfileinfo.modfilepath)
+    wr = setup.write_regimes
+    haskey(wr, "type") || (wr["type"] = "simul")
+    haskey(wr, "filename") || (wr["filename"] = fname * "_occbin_regimes")
+    haskey(wr, "periods") || (wr["periods"] = Int[])
+    for (k, v) in get(field, "options", Dict{String, Any}())
+        if k == "write_regimes.type"
+            wr["type"] = String(v)
+        elseif k == "write_regimes.filename"
+            wr["filename"] = String(v)
+        elseif k == "write_regimes.periods"
+            wr["periods"] = collect(Int, v isa AbstractVector ? v : [v])
+        else
+            error("occbin_write_regimes: option $(replace(k, "write_regimes." => "")) is not supported yet")
+        end
+    end
+    occbin = context.results.model_results[1].occbin
+    type = lowercase(wr["type"])
+    regime_history = if type == "simul"
+        occbin.simul === nothing && error("write_regimes_to_xls: the required field does not exist (no occbin_solver results)")
+        occbin.simul.solution.regime_history
+    elseif type == "smoother"
+        occbin.smoother === nothing && error("write_regimes_to_xls: the required field does not exist (no OccBin smoother results)")
+        occbin.smoother.regime_history
+    else
+        error("write_regimes_to_xls: output type can only be simul or smoother.")
+    end
+    T = isempty(wr["periods"]) ? collect(1:length(regime_history)) : wr["periods"]
+    nc = length(regime_history[1].regime)
+    header = nc == 1 ? ["time", "regime_sequence", "starting_period_of_regime"] :
+             ["time", "regime_sequence_1", "starting_period_of_regime_1", "regime_sequence_2", "starting_period_of_regime_2"]
+    path = mkpath(joinpath(context.modfileinfo.modfilepath, "output"))
+    filename = joinpath(path, wr["filename"] * ".csv")
+    isfile(filename) && rm(filename)
+    open(filename, "w") do io
+        println(io, join(header, ","))
+        for (tp, time) in enumerate(T)
+            r = regime_history[tp]
+            cells = String[string(time)]
+            for c in 1:nc
+                push!(cells, "\"" * matlab_int2str(Int.(r.regime[c])) * "\"", "\"" * matlab_int2str(r.regimestart[c]) * "\"")
+            end
+            println(io, join(cells, ","))
+        end
+    end
+    return nothing
+end

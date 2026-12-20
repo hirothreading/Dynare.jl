@@ -1,0 +1,299 @@
+# The smoother after an MCMC (estimation option `smoother` with `mh_replic > 0`). Ported from
+# Dynare 7.2 (Dynare Team, GPL-3+): matlab/estimation/prior_posterior_statistics.m,
+# prior_posterior_statistics_core.m (the smoother of each posterior draw: DsgeSmoother.m, or with
+# OccBin occbin.DSGE_smoother.m / occbin.IVF_posterior.m), pm3.m and posterior_moments.m (the
+# statistics over the draws), set_number_of_subdraws.m and get_posterior_subsample.m (which
+# draws), and the post-MCMC part of dynare_estimation_1.m.
+
+"""
+Posterior statistics of a smoothed quantity over the draws (MATLAB's pm3.m with
+posterior_moments.m): arrays with the quantity's own dimensions (periods × variables, or
+variables), `deciles` with a leading dimension of 9. The kernel density estimate (`density`) is
+not computed.
+"""
+struct PosteriorMoments{N, M}
+    mean::Array{Float64, N}
+    median::Array{Float64, N}
+    var::Array{Float64, N}
+    hpd_inf::Array{Float64, N}
+    hpd_sup::Array{Float64, N}
+    deciles::Array{Float64, M}
+end
+
+# posterior_moments.m over the last dimension of `draws`
+function posterior_moments_array(draws::AbstractArray, conf_sig)
+    dims = size(draws)[1:end-1]
+    out = [zeros(dims) for _ in 1:5]
+    deciles = zeros(9, dims...)
+    for I in CartesianIndices(dims)
+        m = mh_posterior_moments(vec(draws[I, :]), conf_sig)
+        out[1][I], out[2][I], out[3][I] = m.mean, m.median, m.var
+        out[4][I], out[5][I] = m.hpd_interval[1], m.hpd_interval[2]
+        deciles[:, I] = m.deciles
+    end
+    return PosteriorMoments(out..., deciles)
+end
+
+"""
+Results of the smoother after an MCMC (MATLAB: `oo_.SmoothedVariables.Mean.<variable>` etc.):
+for each quantity, a [`PosteriorMoments`](@ref) over the successful draws, arrays periods ×
+variables (in the order of `endogenous_names`, `exogenous_names`, `observed_names`).
+
+- `draws`: the parameter draws the smoother ran at (draws × estimated parameters, Dynare.jl's
+  order), `successful`: whether the smoother succeeded at each (MATLAB drops the others).
+- `smoothed_variables`, `updated_variables` (all NaN with the IVF smoother, as MATLAB),
+  `smoothed_shocks`, `smoothed_measurement_errors` (with estimated measurement errors only, as
+  MATLAB), `initial_state` (`oo_.Smoother.Init_State`; not with the IVF smoother).
+- `filtered_variables` (`oo_.FilteredVariables`: the first of `filter_step_ahead`, periods 1..T),
+  `filtered_variables_k_step_ahead` (`oo_.FilteredVariablesKStepAhead`: the posterior mean of each
+  step, (step, variable, T + max step), zero where there is no forecast) and
+  `filtered_variables_steps` (`oo_.Filtered_Variables_<k>_step_ahead`, one `PosteriorMoments` per
+  step); empty without `filter_step_ahead`.
+- `state_uncertainty`: mean, median and variance over the draws of Var(y_t | all data)
+  (variable × variable × period; MATLAB's `quantile`-based HPD and deciles are not computed).
+- `occbin_regime`, `occbin_realtime_regime` (OccBin): statistics of the regime `duration`
+  (`regimestart[end] - 1`) and `start` (first binding start - 1, 0 if none) in each period
+  (periods × 2).
+- `per_draw`: the stored results of each successful draw (`smoothed`: T × n × draws, `shocks`,
+  `updated`, `regimes`), for checks.
+"""
+struct PosteriorSmootherResults
+    endogenous_names::Vector{String}
+    exogenous_names::Vector{String}
+    observed_names::Vector{String}
+    draws::Matrix{Float64}
+    successful::Vector{Bool}
+    smoothed_variables::PosteriorMoments
+    updated_variables::PosteriorMoments
+    smoothed_shocks::PosteriorMoments
+    smoothed_measurement_errors::Union{Nothing, PosteriorMoments}
+    initial_state::Union{Nothing, PosteriorMoments}
+    filter_step_ahead::Vector{Int}
+    filtered_variables::Union{Nothing, PosteriorMoments}
+    filtered_variables_k_step_ahead::Array{Float64, 3}
+    filtered_variables_steps::Vector{PosteriorMoments}
+    state_uncertainty::Union{Nothing, NamedTuple}
+    occbin_regime::Union{Nothing, PosteriorMoments}
+    occbin_realtime_regime::Union{Nothing, PosteriorMoments}
+    per_draw::NamedTuple
+end
+
+# duration and start of each period's regime (pm3.m, one constraint)
+function occbin_regime_duration_start(r::OccbinRegime)
+    duration = r.regimestart[1][end] - 1
+    k = findfirst(identity, r.regime[1])
+    start = k === nothing ? 0 : r.regimestart[1][k] - 1
+    return duration, start
+end
+
+"""
+    occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+
+The OccBin smoother of one posterior draw with `smoothed_state_uncertainty` (MATLAB:
+prior_posterior_statistics_core.m): after the smoother, a random initial state is drawn from the
+smoothed initial state and its variance (over the state variables: `U sqrt(S) z + a0`, `U S U'`
+the SVD of the symmetrized variance, singular values above `kalman_tol`, `z` standard normal
+from `rng`), and the smoother runs again from it (`lik_init = 2`, `Harvey_scale_factor = 0`), up to
+10 times, with MATLAB's fallbacks: in the first try after a failure, from the deviation of the
+smoothed initial state taken as a level (MATLAB's code does that), then, in the first or last
+try, the smoother without a given initial state; otherwise another draw. Returns `(s, o)` of the
+last run.
+"""
+function occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+    ys = context.results.model_results[1].trends.endogenous_steady_state
+    states = context.models[1].i_bkwrd_b
+    a0 = s.initial_state .- ys
+    alphahat1 = a0[states]
+    V0 = o.initial_state_uncertainty[states, states]
+    F = svd(0.5 * (V0 + V0'))
+    is = findall(>(1e-10), F.S)
+    sq = Diagonal(sqrt.(F.S[is]))
+    U = F.U[:, is]
+    draw() = isempty(is) ? copy(alphahat1) : U * sq * randn(rng, length(is)) + alphahat1
+    alphahat01 = draw()
+    levels = copy(ys)
+    run(lv) = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = true,
+                                   options = options, initial_levels = lv)
+    error_flag = 1
+    niter = 0
+    while error_flag != 0 && niter < 10
+        niter += 1
+        levels[states] = alphahat01 + ys[states]
+        s, o = run(levels)
+        if o.error_flag != 0
+            if !isempty(is) && niter == 1
+                levels[states] = alphahat1      # as MATLAB: the deviation, as a level
+                s, o = run(levels)
+            end
+            if o.error_flag != 0 && (niter == 1 || niter == 10)
+                s, o = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
+                                            state_uncertainty = true, options = options)
+            else
+                alphahat01 = draw()
+                o.error_flag = 1
+            end
+        end
+        error_flag = o.error_flag
+    end
+    return s, o
+end
+
+"""
+    posterior_smoother(context, draws, observations, varobs; filter_step_ahead = Int[],
+                       state_uncertainty = false, conf_sig = 0.9, rng = Random.default_rng(), display = true)
+
+The smoother at each parameter draw (`draws`: draws × estimated parameters, Dynare.jl's order) and
+the posterior statistics of its results. Ported from matlab/estimation/prior_posterior_statistics.m,
+prior_posterior_statistics_core.m and pm3.m (Dynare 7.2): the classical smoother of a linear
+model, or with OccBin the OccBin smoother (without the linear smoother) or, with
+`smoother_inversion_filter`, the IVF smoother. A draw where the smoother fails is dropped, with
+MATLAB's message, and the statistics are over the others. With OccBin and
+`smoothed_state_uncertainty`, the smoother of each draw restarts from a random initial state
+([`occbin_random_initial_state_smoother`](@ref), with `rng`), as MATLAB. Returns a
+[`PosteriorSmootherResults`](@ref).
+"""
+function posterior_smoother(context::Context, draws::AbstractMatrix, observations, varobs; filter_step_ahead = Int[],
+                            state_uncertainty::Bool = false, conf_sig = 0.9, rng = Random.default_rng(),
+                            display::Bool = true)
+    model = context.models[1]
+    symboltable = context.symboltable
+    results = context.results.model_results[1]
+    endo = String.(get_endogenous(symboltable))
+    exo = String.(get_exogenous(symboltable))
+    n, nx = length(endo), length(exo)
+    T = size(observations, 2)
+    occbin = !isempty(context.work.occbin.constraints)
+    ivf = occbin && context.work.occbin.smoother.inversion_filter
+    steps = ivf ? Int[] : collect(Int, filter_step_ahead)   # MATLAB empties filter_step_ahead after the IVF estimation
+    uncertainty = state_uncertainty && !ivf
+    K = isempty(steps) ? 1 : maximum(steps)
+    options = occbin ? deepcopy(context.work.occbin.smoother) : nothing
+    if occbin
+        options.debug = false
+        options.linear_smoother = false   # MATLAB: a speed-up
+    end
+    nvn = count(t -> t in (EstSDMeasurement, EstVarMeasurement), context.work.estimated_parameters.parametertype)
+    problem = occbin ? nothing : DSGELogPosteriorDensity(context, observations, varobs)
+    B = size(draws, 1)
+    smoothed = fill(NaN, T, n, B)
+    updated = fill(NaN, T, n, B)
+    shocks = fill(NaN, T, nx, B)
+    errors = fill(NaN, T, length(varobs), B)
+    init = fill(NaN, n, B)
+    kstep = fill(NaN, length(steps), n, T + K, B)
+    unc = uncertainty ? fill(NaN, n, n, T, B) : zeros(0, 0, 0, 0)
+    regimes = Vector{Vector{OccbinRegime}}(undef, B)
+    rt_regimes = Vector{Vector{OccbinRegime}}(undef, B)
+    ok = falses(B)
+    for b in 1:B
+        θ = collect(Float64, draws[b, :])
+        s = nothing
+        failure = ""
+        try
+            if ivf
+                s, o = occbin_ivf_smoother(θ, context, observations, varobs)
+                s === nothing && (failure = "the IVF smoother failed (error $(o.error_flag))")
+                s === nothing || (regimes[b] = o.regime_history; rt_regimes[b] = o.regime_history)
+            elseif occbin
+                set_estimated_parameters!(context, θ)
+                s, o = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
+                                            state_uncertainty = uncertainty, options = options)
+                if uncertainty && o.error_flag == 0
+                    s, o = occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+                end
+                if o.error_flag != 0
+                    failure = "OccBin smoother error $(o.error_flag)"
+                    s = nothing
+                else
+                    regimes[b] = o.regime_history
+                    rt_regimes[b] = o.realtime_regime_history
+                end
+            else
+                if isfinite(problem(θ))
+                    s = dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
+                                      state_uncertainty = uncertainty)
+                else
+                    failure = "the model can't be solved at this draw"
+                end
+            end
+        catch e
+            e isa OccbinUnsupportedError && rethrow()
+            failure = sprint(showerror, e)
+            s = nothing
+        end
+        if s === nothing
+            display && println("\nprior_posterior_statistics: One of the draws failed with the error:\n$failure")
+            continue
+        end
+        ok[b] = true
+        smoothed[:, :, b] = s.smoothed_variables
+        updated[:, :, b] = s.updated_variables
+        shocks[:, :, b] = s.smoothed_shocks
+        nvn > 0 && (errors[:, :, b] = s.smoothed_measurement_errors)
+        ivf || (init[:, b] = s.initial_state)
+        if !isempty(steps)
+            kstep[:, :, :, b] = s.filtered_variables_k_step_ahead
+        end
+        uncertainty && (unc[:, :, :, b] = s.state_uncertainty)
+    end
+    good = findall(ok)
+    pm(A) = posterior_moments_array(selectdim(A, ndims(A), good), conf_sig)
+    filtered = nothing
+    kmean = zeros(length(steps), n, T + K)
+    ksteps = PosteriorMoments[]
+    if !isempty(steps)
+        # pm3.m: FilteredVariables from the first step of filter_step_ahead, periods 2..T+1
+        filtered = pm(permutedims(kstep[1, :, 2:T+1, :], (2, 1, 3)))
+        for (i, k) in enumerate(steps)
+            m = pm(permutedims(kstep[i, :, 1+k:T+k, :], (2, 1, 3)))
+            push!(ksteps, m)
+            kmean[i, :, 1+k:T+k] = transpose(m.mean)
+        end
+    end
+    regstats(rs) = begin
+        A = zeros(T, 2, length(good))
+        for (j, b) in enumerate(good), t in 1:T
+            A[t, 1, j], A[t, 2, j] = occbin_regime_duration_start(rs[b][t])
+        end
+        posterior_moments_array(A, conf_sig)
+    end
+    uncertainty_stats = nothing
+    if uncertainty
+        U = unc[:, :, :, good]
+        uncertainty_stats = (mean = dropdims(mean(U; dims = 4); dims = 4), median = dropdims(median(U; dims = 4); dims = 4),
+                             var = dropdims(var(U; dims = 4); dims = 4))
+    end
+    return PosteriorSmootherResults(
+        endo, exo, String.(varobs), Matrix{Float64}(draws), Vector{Bool}(ok),
+        pm(smoothed), pm(updated), pm(shocks),
+        nvn > 0 ? pm(errors) : nothing,
+        pm(init),    # all NaN with the IVF smoother, as MATLAB
+        steps, filtered, kmean, ksteps, uncertainty_stats,
+        occbin ? regstats(regimes) : nothing,
+        occbin ? regstats(rt_regimes) : nothing,
+        (smoothed = smoothed[:, :, good], shocks = shocks[:, :, good], updated = updated[:, :, good],
+         regimes = occbin ? regimes[good] : Vector{OccbinRegime}[]),
+    )
+end
+
+"""
+    posterior_smoother_draws(chains, options; rng = Random.default_rng())
+
+The parameter draws of the smoother after an MCMC (MATLAB's prior_posterior_statistics.m with
+set_number_of_subdraws.m): `B = min(posterior_max_subsample_draws = 1200, kept draws)`; all the
+kept draws, chain after chain (GetAllPosteriorDraws.m), if that is all of them, otherwise `B`
+draws taken at random with replacement (get_posterior_subsample.m: a chain and a draw at random,
+then sorted by chain).
+"""
+function posterior_smoother_draws(chains::MHChains, options::MHOptions; rng = Random.default_rng(),
+                                  max_subsample_draws::Integer = 1200)
+    x, _ = mh_kept_draws(chains, options)
+    replic, npar, nblck = size(chains.draws)
+    number_of_draws = size(x, 1)
+    B = min(max_subsample_draws, number_of_draws)
+    B == number_of_draws && return x
+    per_chain = number_of_draws ÷ nblck
+    address = [(ceil(Int, rand(rng) * nblck), ceil(Int, rand(rng) * per_chain)) for _ in 1:B]
+    sort!(address; by = first, alg = MergeSort)
+    return reduce(vcat, [x[(c - 1) * per_chain + d, :]' for (c, d) in address])
+end

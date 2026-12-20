@@ -116,3 +116,24 @@ It also fills `oo_.UpdatedVariables`.
 calibsmoother!
 ```
 
+
+#### occbin\_write\_regimes
+
+*Command*: `occbin_write_regimes (OPTIONS...);`
+
+Writes the regime history of the last `occbin_solver` run or of the
+last OccBin smoother to a **CSV** file (MATLAB Dynare writes an Excel
+file): `<model folder>/output/<filename>.csv`, with columns `time`,
+`regime_sequence` and `starting_period_of_regime`, the sequences written
+as MATLAB's `int2str` does.
+
+*Options*
+
+- `simul` (the default) or `smoother`: which regime history.
+- `filename = FILENAME`: default `<model name>_occbin_regimes`.
+- `periods = [INTEGERS]`: the time labels of the rows, in order (as in
+  MATLAB Dynare 7.2's code: row k holds the regime of period k of the
+  history).
+
+The options keep their values from one call to the next, as in MATLAB
+Dynare.

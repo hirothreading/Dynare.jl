@@ -83,9 +83,12 @@ mutable struct OccbinSetup
     inversion_filter::Bool
     # options of the OccBin smoother (options_.occbin.smoother)
     smoother::OccbinSmootherOptions
+    # options of occbin_write_regimes (options_.occbin.write_regimes: type, filename, periods),
+    # which persist from one call to the next as in MATLAB
+    write_regimes::Dict{String, Any}
 end
 OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[], false,
-                            OccbinSmootherOptions())
+                            OccbinSmootherOptions(), Dict{String, Any}())
 
 """
 Options of the root-finder that matches the observed variables in the inversion filter

@@ -767,6 +767,7 @@ mutable struct EstimationResults
     mh_statistics        # MHPosteriorStatistics of the kept draws
     marginal_density::Dict{String,Float64}
     smoother             # SmootherResults of the estimation command's smoother (nothing before it runs)
+    posterior_smoother   # PosteriorSmootherResults of the smoother after an MCMC (nothing otherwise)
     function EstimationResults()
         posterior_mode = []
         transformed_posterior_mode = []
@@ -777,7 +778,7 @@ mutable struct EstimationResults
         posterior_mcmc_chains_nbr = 0
         new(posterior_mode, transformed_posterior_mode, posterior_mode_std, transformed_posterior_mode_std,
         posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr,
-        nothing, nothing, Dict{String,Float64}(), nothing)
+        nothing, nothing, Dict{String,Float64}(), nothing, nothing)
     end 
 end
 

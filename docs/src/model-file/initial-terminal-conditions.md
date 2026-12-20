@@ -1019,3 +1019,31 @@ first rows of file `myotherdata.csv`.
 Terminal values and guess values for the simulation are taken
 from file `mydata.csv` starting with the 12th observation in the file.
 There must be at least 212 observations in the file.
+
+*Command*: `smoother2histval (OPTIONS...);`
+
+Takes the smoothed variables and shocks of the last smoother (the
+`smoother` option of `estimation`, with or without OccBin; after an
+MCMC, the posterior mean) in one period and makes them the initial
+conditions (as a `histval` block) of the simulations that follow, for
+example `stoch_simul(periods = ...)`. As in MATLAB Dynare, variables not
+listed in `invars` start at their steady state and shocks at zero.
+
+*Options*
+
+- `period = INTEGER`
+
+The period of the smoother used. Default: the last observation.
+
+- `invars = (VARIABLE_NAME, ...)`
+
+The smoothed variables and shocks to copy. Default: all of them.
+
+- `outvars = (VARIABLE_NAME, ...)`
+
+The variables to copy them to, in the same order. Default: `invars`.
+
+- `outfile = FILENAME`
+
+Not supported yet (MATLAB Dynare writes a file for `histval_file`):
+raises an error.

@@ -269,9 +269,28 @@ the posterior mode, or at the posterior mean after an MCMC), as MATLAB
 Dynare does; `smoother` also makes it run with `mode_compute = 0`
 without a mode file (at the initial values). Results (smoothed,
 updated, filtered and k-step ahead variables, smoothed shocks) are in
-`context.results.model_results[1].estimation.smoother`. With
-`mh_replic > 0`, `smoother` asks for the posterior smoother, which is
-not supported yet.
+`context.results.model_results[1].estimation.smoother`.
+
+With `mh_replic > 0`, `smoother` (or `filter_step_ahead`) runs the
+posterior smoother instead, as MATLAB Dynare: the smoother at each kept
+MCMC draw (all of them up to 1200, otherwise 1200 drawn at random),
+then the posterior mean, median, variance, HPD interval and deciles of
+the smoothed, updated and filtered variables, the smoothed shocks and
+the initial state (and with OccBin, of the regime duration and start in
+each period), in
+`context.results.model_results[1].estimation.posterior_smoother` (a
+`PosteriorSmootherResults`). The classical smoother then does not run.
+Draws where the smoother fails are dropped, as in MATLAB. With OccBin
+and `smoothed_state_uncertainty`, the smoother of each draw restarts
+from a random initial state, as MATLAB Dynare 7.2 does. The kernel
+density estimates are not computed.
+
+- `smoother_redux`
+
+Run the smoother on the restricted state vector (observed and lagged
+variables) and reconstruct the other variables, as MATLAB Dynare. With
+OccBin, the smoothed state uncertainty is only filled for the restricted
+variables (zero elsewhere), as in MATLAB Dynare 7.2.
 
 - `consider_all_endogenous`
 

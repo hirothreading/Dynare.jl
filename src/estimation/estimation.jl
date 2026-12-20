@@ -30,6 +30,7 @@ include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
 include("smoother.jl")
+include("posterior_smoother.jl")
 
 """
     EstimationOptions
@@ -65,6 +66,7 @@ Base.@kwdef struct EstimationOptions
     prefilter::Int = 0                # 0 only (1, demeaned data, raises an error)
     optim::String = ""                # optim = (...) as the preprocessor writes it (JSON optim_opt)
     nodisplay::Bool = false           # no graphs shown (Dynare.jl shows none in estimation)
+    smoother_redux::Bool = false      # the smoother on the restricted state vector
 end
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -95,6 +97,7 @@ const ESTIMATION_OPTIONS = Dict(
     "prefilter" => :prefilter,
     "optim_opt" => :optim,
     "nodisplay" => :nodisplay,
+    "smoother_redux" => :smoother_redux,
     # consider_all_endogenous: the smoother covers all endogenous variables in any case
     "endo_vars_for_moment_computations_in_estimation" => nothing,
 )
@@ -210,9 +213,6 @@ function estimation!(context, field::Dict{String, Any})
     if options.plot_priors && !options.nograph
         plot_priors()
     end 
-    options.smoother && options.mcmc_replic > 0 &&
-        (options.mode_compute != 0 || !isempty(options.mode_file)) &&
-        error("estimation: the smoother with mh_replic > 0 (the posterior smoother) is not supported yet")
     if options.mode_compute == 0 && isempty(options.mode_file)
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
@@ -265,11 +265,28 @@ function estimation!(context, field::Dict{String, Any})
         end
         output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
         options.display && !options.nograph && plot_prior_posterior(chain; context = context)
+        # the smoother after the MCMC (dynare_estimation_1.m: prior_posterior_statistics with
+        # smoother or filter_step_ahead), at MATLAB's selection of the kept draws
+        if options.smoother || !isempty(options.filter_step_ahead)
+            draws = posterior_smoother_draws(results.estimation.mh_chains, mh_options)
+            options.display && println("Posterior smoother: $(size(draws, 1)) draws")
+            results.estimation.posterior_smoother =
+                posterior_smoother(context, draws, observations, varobs; filter_step_ahead = options.filter_step_ahead,
+                                   state_uncertainty = options.smoothed_state_uncertainty,
+                                   conf_sig = options.mcmc_conf_sig, display = options.display)
+            results.estimation.smoother = nothing
+        end
     end 
     # as MATLAB (frequentist_smoother, true by default): the classical smoother at the mode, or at
-    # the posterior mean after an MCMC
+    # the posterior mean after an MCMC; not after an MCMC with the smoother option (the posterior
+    # smoother then ran: "Bayesian smoother requested before: nothing to do")
     θ = options.mcmc_replic > 0 ? collect(Float64, estimated_parameters.posterior_mean) : mode
-    estimation_smoother!(context, θ, observations, varobs, options)
+    if options.mcmc_replic > 0 && options.smoother
+        set_estimated_parameters!(context, θ)
+    else
+        estimation_smoother!(context, θ, observations, varobs, options)
+        options.mcmc_replic > 0 && !isempty(options.filter_step_ahead) || (results.estimation.posterior_smoother = nothing)
+    end
     return nothing
 end
 
@@ -303,8 +320,9 @@ function estimation_smoother!(context, θ, observations, varobs, options::Estima
         options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
         return nothing
     end
-    s = dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
-                      state_uncertainty = options.smoothed_state_uncertainty)
+    s = (options.smoother_redux ? dsge_smoother_redux : dsge_smoother)(context, observations, varobs;
+                                                                        filter_step_ahead = options.filter_step_ahead,
+                                                                        state_uncertainty = options.smoothed_state_uncertainty)
     store_smoother_results!(context, s)
     return nothing
 end
@@ -339,7 +357,7 @@ function occbin_estimation_smoother!(context, θ, observations, varobs, options:
         else
             occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
                                  state_uncertainty = options.smoothed_state_uncertainty,
-                                 options = smoother_options)
+                                 options = smoother_options, redux = options.smoother_redux)
         end
     catch e
         # MATLAB runs this smoother after every estimation; where Dynare.jl lacks a branch, stop

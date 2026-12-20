@@ -23,6 +23,7 @@ using Test
     o = tr(Dict{String, Any}("presample" => 4, "lik_init" => 2, "prefilter" => 0, "nodisplay" => true,
                              "optim_opt" => "''MaxIter'',200,''TolFun'',1e-5"))
     @test (o.presample, o.lik_init, o.prefilter, o.nodisplay) == (4, 2, 0, true)
+    @test tr(Dict{String, Any}("smoother_redux" => true)).smoother_redux
     @test o.optim == "''MaxIter'',200,''TolFun'',1e-5"
     @test D.read_key_value_string(o.optim) == ["MaxIter" => 200.0, "TolFun" => 1e-5]
     for (json, v, msg) in (("lik_init", 3, "lik_init = 3 is not supported yet"),
@@ -49,11 +50,11 @@ using Test
     o = tr(Dict{String, Any}())
     @test (o.mcmc_replic, o.mcmc_chains, o.mode_compute, o.plot_priors, o.nograph) == (20000, 2, 5, true, false)
     # unsupported options, with the manual's names in the message
-    # (presample and optim were in this list until they were ported, 2026-12-20)
+    # (presample, optim and smoother_redux were in this list until they were ported, 2026-12-20)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"), ("diffuse_filter", "diffuse_filter"),
                          ("lyapunov_db", "lyapunov = doubling"), ("mode_check.status", "mode_check"),
                          ("forecasts.conf_sig", "conf_sig"), ("no_graph.posterior", "posterior_nograph"),
-                         ("graph_format", "graph_format"), ("TeX", "tex"), ("smoother_redux", "smoother_redux"),
+                         ("graph_format", "graph_format"), ("TeX", "tex"), ("filter_decomposition", "filter_decomposition"),
                          ("mh_recover", "mh_recover"), ("kalman_algo", "kalman_algo"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => true))

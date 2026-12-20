@@ -80,6 +80,32 @@ end
             @printf("  %-28s gap %.1e\n", "State_uncertainty", gap)
         end
 
+        @testset "smoother_redux" begin
+            # the smoother on the restricted state vector (observed and lagged variables), the other
+            # variables reconstructed (DsgeSmoother.m's redux branch): fixtures_fs2000_redux.csv,
+            # and the full run within 1e-12 (MATLAB's redux and full runs agree to 1.4e-13, redux_checks.txt)
+            fr = CSV.File(joinpath(SMOOTHER_DIR, "fixtures_fs2000_redux.csv"); comment = "#", stringtype = String,
+                          types = Dict(:value => Float64, :name => String, :name2 => String))
+            modfile = smoother_fs2000_mod(tmp, "fs2000_redux",
+                "mode_compute=0, mode_file=fs2000_rho005_mode, smoother, smoother_redux, consider_all_endogenous, filter_step_ahead=[1:3], smoothed_state_uncertainty")
+            context = cd(() -> dynare(modfile, "stoponerror"), tmp)
+            s = context.results.model_results[1].estimation.smoother
+            gaps = smoother_gaps(s, fr)
+            @test Set(keys(gaps)) == Set(r.field for r in fr)
+            for (f, g) in sort(collect(gaps))
+                @test g <= 1e-9
+                @printf("  redux %-28s gap %.1e\n", f, g)
+            end
+            modfile = smoother_fs2000_mod(tmp, "fs2000_noredux",
+                "mode_compute=0, mode_file=fs2000_rho005_mode, smoother, consider_all_endogenous, filter_step_ahead=[1:3], smoothed_state_uncertainty")
+            full = cd(() -> dynare(modfile, "stoponerror"), tmp).results.model_results[1].estimation.smoother
+            for (a, b) in ((s.smoothed_variables, full.smoothed_variables), (s.updated_variables, full.updated_variables),
+                           (s.filtered_variables_k_step_ahead, full.filtered_variables_k_step_ahead),
+                           (s.smoothed_shocks, full.smoothed_shocks), (s.state_uncertainty, full.state_uncertainty))
+                @test maximum(abs.(a .- b)) <= 1e-12
+            end
+        end
+
         @testset "where the smoother runs" begin
             # without the smoother option, as MATLAB (frequentist_smoother): at the mode
             modfile = smoother_fs2000_mod(tmp, "fs2000_default", "mode_compute=0, mode_file=fs2000_rho005_mode")
@@ -92,10 +118,18 @@ end
             context = cd(() -> dynare(modfile, "stoponerror"), tmp)
             @test context.results.model_results[1].estimation.smoother !== nothing
             @test isempty(context.results.model_results[1].estimation.posterior_mode)
-            # the posterior smoother (with an MCMC) is not ported
+            # the posterior smoother (with an MCMC; ported 2026-12-20, parity on NKM in
+            # ../occbin_nkm/test_occbin_smoother_mcmc.jl): it runs at the kept draws, and the
+            # classical smoother doesn't run after it
             modfile = smoother_fs2000_mod(tmp, "fs2000_mcmc",
                 "mode_compute=0, mode_file=fs2000_rho005_mode, smoother, mh_replic=10")
-            @test_throws ErrorException cd(() -> dynare(modfile, "stoponerror"), tmp)
+            context = cd(() -> dynare(modfile, "stoponerror"), tmp)
+            est = context.results.model_results[1].estimation
+            @test est.smoother === nothing
+            ps = est.posterior_smoother
+            @test ps isa Dynare.PosteriorSmootherResults && size(ps.draws, 1) == 10 && all(ps.successful)
+            @test size(ps.smoothed_variables.mean) == (192, length(ps.endogenous_names))
+            @test all(isfinite, ps.smoothed_variables.mean)
         end
     end
 end

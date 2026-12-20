@@ -328,33 +328,111 @@ occbin_fixture_scalar(rg, run, name) = only(r.iteration for r in rg if r.run == 
             c5 = cd(() -> dynare(joinpath(dir, "nkm_smoother_options2.mod"), "stoponerror"), dir)
             @test c5.work.occbin.smoother.maxit == 11 && c5.work.occbin.inversion_filter
 
-            # the options change the smoother's result where MATLAB's does: the mode-file point with
-            # smoother_check_ahead_periods = 5, point 241 with smoother_maxit = 3 or 1 and with
-            # smoother_periodic_solution (a scratch MATLAB 7.2 run of 2026-12-20 found these
-            # effects, and Dynare.jl matched its flags, regimes and results; no committed fixture yet)
+            # the options against MATLAB (fixtures_smoother_options.csv, _regimes.csv: each variant
+            # nkm_pkf_smoother_opt_<variant>.mod at the mode-file point, and at branch points 18
+            # and 241 with the variant's options; flags, regime histories, smoothed variables and
+            # shocks)
+            fo = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_options.csv"); comment = "#",
+                          stringtype = String, types = Dict(:variant => String, :point => String, :value => Float64))
+            fg = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_options_regimes.csv"); comment = "#",
+                          stringtype = String, types = Dict(:variant => String, :point => String, :regime => String,
+                                                            :regimestart => String))
             bpt = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_branches_points.csv"); comment = "#",
                            stringtype = String)
-            names = D.get_parameter_names(context.work.estimated_parameters)
-            p241 = Dict(r.name => Float64(r.value) for r in bpt if r.draw == 241)
-            function flags(θ, options)
-                D.set_estimated_parameters!(context, θ)
-                sx, ox = D.occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = collect(1:8),
-                                                state_uncertainty = true, options = options)
-                return (ox.error_flag, ox.warning_flag), sx
+            pnames = D.get_parameter_names(context.work.estimated_parameters)
+            ints(x) = parse.(Int, split(strip(x)))
+            hist(v, pt, h, it) = [D.OccbinRegime([Bool.(ints(r.regime))], [ints(r.regimestart)])
+                                  for r in sort([r for r in fg if r.variant == v && r.point == pt && r.history == h &&
+                                                 r.iteration == it], by = r -> r.period)]
+            nbind(h) = count(r -> r.regime[1][1] && r.regimestart[1][1] == 1, h)
+            for variant in sort(unique(r.variant for r in fo))
+                cp(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "nkm_pkf_smoother_opt_$variant.mod"),
+                   joinpath(dir, "nkm_pkf_smoother_opt_$variant.mod"); force = true)
+                cv = cd(() -> dynare(joinpath(dir, "nkm_pkf_smoother_opt_$variant.mod"), "stoponerror"), dir)
+                opts = cv.work.occbin.smoother
+                for pt in sort(unique(r.point for r in fo if r.variant == variant))
+                    @testset "$variant at $pt" begin
+                        θ = pt == "mode_file_point" ? cv.results.model_results[1].estimation.posterior_mode :
+                            (v = Dict(r.name => Float64(r.value) for r in bpt if string(r.draw) == pt); [v[n] for n in pnames])
+                        rows = [r for r in fo if r.variant == variant && r.point == pt]
+                        flag = Dict(r.name => Int(r.value) for r in rows if r.field == "flag")
+                        trace = Dict{String, Any}()
+                        if opts.inversion_filter
+                            sv, ov = D.occbin_ivf_smoother(θ, cv, observations, varobs)
+                        else
+                            D.set_estimated_parameters!(cv, θ)
+                            sv, ov = D.occbin_dsge_smoother(cv, observations, varobs; filter_step_ahead = collect(1:8),
+                                                            state_uncertainty = true, options = opts, trace = trace)
+                            @test (ov.error_flag, ov.warning_flag, length(ov.regime_history_iter) - 1) ==
+                                  (flag["error_flag"], flag["warning_flag"], flag["loop_counter"])
+                            @test haskey(trace, "conditional") == (flag["conditional_ran"] == 1)
+                            @test (trace["realtime"].error_flag == 0) == (flag["realtime_successful"] == 1)
+                            @test (sv !== nothing) == (flag["results_stored"] == 1)
+                            # (the regime file has no histories where nothing was stored)
+                            if !isempty(hist(variant, pt, "final", 1))
+                                @test ov.realtime_regime_history == hist(variant, pt, "realtime", 1)
+                                @test ov.regime_history_iter == [hist(variant, pt, "iter", k) for k in 1:flag["loop_counter"]+1]
+                            end
+                            @test nbind(ov.realtime_regime_history) == flag["n_binding_realtime"]
+                        end
+                        isempty(hist(variant, pt, "final", 1)) || @test ov.regime_history == hist(variant, pt, "final", 1)
+                        @test nbind(ov.regime_history) == flag["n_binding_final"]
+                        if sv !== nothing
+                            idx = Dict(nm => i for (i, nm) in enumerate(sv.endogenous_names))
+                            xidx = Dict(nm => i for (i, nm) in enumerate(sv.exogenous_names))
+                            g = 0.0
+                            for r in rows
+                                r.field in ("SmoothedVariables", "SmoothedShocks") || continue
+                                v = r.field == "SmoothedVariables" ? sv.smoothed_variables[r.period, idx[r.name]] :
+                                    sv.smoothed_shocks[r.period, xidx[r.name]]
+                                g = max(g, abs(v - r.value) / max(1, abs(r.value)))
+                            end
+                            @test any(r -> r.field == "SmoothedVariables", rows)
+                            @test g <= 1e-9
+                            @printf("  option %-11s at %-15s gap %.1e\n", variant, pt, g)
+                        else
+                            @test !any(r -> r.field == "SmoothedVariables", rows)
+                        end
+                    end
+                end
             end
-            θmode = results.estimation.posterior_mode
-            θ241 = [p241[n] for n in names]
-            f0, s0 = flags(θmode, D.OccbinSmootherOptions())
-            @test f0 == (o.error_flag, o.warning_flag)
-            @test first(flags(θmode, D.OccbinSmootherOptions(check_ahead_periods = 5))) != f0
-            g0 = first(flags(θ241, D.OccbinSmootherOptions()))
-            for options in (D.OccbinSmootherOptions(maxit = 3), D.OccbinSmootherOptions(maxit = 1),
-                            D.OccbinSmootherOptions(periodic_solution = true))
-                @test first(flags(θ241, options)) != g0
+        end
+
+        @testset "smoother_redux (nkm_pkf_smoother_redux.mod, NKM.mod's second estimation)" begin
+            # the smoother on the restricted state vector (observed and lagged variables), the
+            # other variables reconstructed. As MATLAB, State_uncertainty is that of the 10
+            # restricted variables and exactly zero for the 14 others (fixtures_smoother_pkf_redux.csv;
+            # a quirk of MATLAB's OccBin branch of DsgeSmoother.m, see README.md "smoother_redux")
+            fr = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_pkf_redux.csv"); comment = "#",
+                          stringtype = String, types = Dict(:value => Float64, :name => String, :name2 => String))
+            cp(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "nkm_pkf_smoother_redux.mod"), joinpath(dir, "nkm_pkf_smoother_redux.mod"); force = true)
+            cr = cd(() -> dynare(joinpath(dir, "nkm_pkf_smoother_redux.mod"), "stoponerror"), dir)
+            rr = cr.results.model_results[1]
+            sr = rr.estimation.smoother
+            or = rr.occbin.smoother
+            gaps = occbin_smoother_gaps(sr, or.linear_smoother, rr.estimation.marginal_density["LaplaceApproximation"], fr)
+            for (f, g) in sort(collect(gaps))
+                @test g <= 1e-9
+                @printf("  redux %-28s gap %.1e\n", f, g)
             end
-            # smoother_maxit = 1 also moves the smoothed shocks at the mode-file point
-            _, s1 = flags(θmode, D.OccbinSmootherOptions(maxit = 1))
-            @test s1.smoothed_shocks != s0.smoothed_shocks
+            @test (or.error_flag, or.warning_flag, length(or.regime_history_iter) - 1) == (o.error_flag, o.warning_flag, 1)
+            @test or.regime_history == o.regime_history
+            # NKM.mod's own check: redux reproduces the full smoother within 1e-10
+            for (a, b) in ((sr.smoothed_variables, s.smoothed_variables), (sr.updated_variables, s.updated_variables),
+                           (sr.filtered_variables, s.filtered_variables),
+                           (sr.filtered_variables_k_step_ahead, s.filtered_variables_k_step_ahead))
+                @test maximum(abs.(a .- b)) <= 1e-10
+            end
+            @printf("  redux - full: smoothed %.1e, updated %.1e, filtered %.1e, k-step %.1e, shocks %.1e\n",
+                    maximum(abs.(sr.smoothed_variables .- s.smoothed_variables)), maximum(abs.(sr.updated_variables .- s.updated_variables)),
+                    maximum(abs.(sr.filtered_variables .- s.filtered_variables)),
+                    maximum(abs.(sr.filtered_variables_k_step_ahead .- s.filtered_variables_k_step_ahead)),
+                    maximum(abs.(sr.smoothed_shocks .- s.smoothed_shocks)))
+            # the zeros: State_uncertainty outside the restricted block
+            restricted = Set(["c", "inom", "inomnot", "k", "pi", "s", "w", "x", "y", "yg"])
+            others = [i for (i, nm) in enumerate(sr.endogenous_names) if !(nm in restricted)]
+            @test length(others) == 14
+            @test all(iszero, sr.state_uncertainty[others, :, :]) && all(iszero, sr.state_uncertainty[:, others, :])
         end
 
         @testset "options and commands that are not ported raise an error" begin
@@ -388,23 +466,21 @@ occbin_fixture_scalar(rg, run, name) = only(r.iteration for r in rg if r.run == 
                 end
                 @test occursin("option $(replace(json, "." => "_")) is not supported (MATLAB Dynare 7.2 ignores it", message(e))
             end
-            # smoother_redux
-            e = run_variant("nkm_redux", t -> replace(t, "smoothed_state_uncertainty);" => "smoothed_state_uncertainty, smoother_redux);"))
-            @test occursin("estimation: option smoother_redux is not supported yet", message(e))
+            # (smoother_redux was here until it was ported: see its testset)
             # heteroskedastic_filter
             e = run_variant("nkm_hetero", t -> replace(t, "smoothed_state_uncertainty);" => "smoothed_state_uncertainty, heteroskedastic_filter);"))
             @test occursin("estimation: option heteroskedastic_filter is not supported yet", message(e))
-            # the posterior smoother (smoother with an MCMC)
-            e = run_variant("nkm_mcmc", t -> replace(t, "mh_replic=0" => "mh_replic=10"))
-            @test occursin("posterior smoother) is not supported yet", message(e))
-            # occbin_write_regimes and smoother2histval (commands not ported)
+            # (the posterior smoother, smoother with an MCMC, was here until it was ported: see
+            # test_occbin_smoother_mcmc.jl)
+            # occbin_write_regimes and smoother2histval before there are smoother results: MATLAB's
+            # errors (these two commands were not ported until 2026-12-20; their parity tests are
+            # in test_occbin_tools.jl)
             e = run_variant("nkm_write_regimes", t -> replace(t, "occbin_setup(likelihood_piecewise_kalman_filter);" =>
                                                                  "occbin_setup(likelihood_piecewise_kalman_filter);\noccbin_write_regimes(smoother);"))
-            @test e !== nothing && occursin("occbin_write_regimes", message(e))
+            @test e !== nothing && occursin("the required field does not exist", message(e))
             e = run_variant("nkm_histval", t -> replace(t, "occbin_setup(likelihood_piecewise_kalman_filter);" =>
                                                            "occbin_setup(likelihood_piecewise_kalman_filter);\nsmoother2histval(period = 42);"))
-            # (the preprocessor calls the statement smoother_2_histval)
-            @test e !== nothing && occursin(r"smoother_?2_?histval", message(e))
+            @test e !== nothing && occursin("Could not find smoothed variables", message(e))
         end
     end
 end

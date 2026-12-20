@@ -493,8 +493,9 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         simulresults = Matrix{Float64}(undef, periods + 1, model.endogenous_nbr)
         histval = work.histval
         if modfileinfo.has_histval
-            for i in eachindex(skipmissing(view(work.histval, size(work.histval, 1), :)))
-                y0[i] = work.histval[end, i]
+            # the endogenous columns of the last row (the exogenous ones follow them)
+            for i in 1:model.endogenous_nbr
+                ismissing(work.histval[end, i]) || (y0[i] = work.histval[end, i])
             end
         else
             if work.model_has_trend[1]
