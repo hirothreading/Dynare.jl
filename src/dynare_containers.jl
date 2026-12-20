@@ -782,6 +782,105 @@ mutable struct EstimationResults
     end 
 end
 
+"""
+    StochSimulDecisionRule
+
+The decision rule computed by `stoch_simul`, in the layout of MATLAB Dynare's `oo_.dr` (manual,
+"Typology and ordering of variables", "First-, Second-, Third-order approximation"). Rows of every
+`gh*` array are the endogenous variables in decision-rule order (`order_var`: static, purely
+backward, both, purely forward; declaration order within each group); the state columns are the
+state variables in decision-rule order (`state_var`, declaration indices) and the shock columns the
+shocks in declaration order. Products of states and shocks are unfolded Kronecker products (`ghxu`
+column `(i-1)*nx + j` is state `i` times shock `j`). `g_0` to `g_3` are MATLAB's `oo_.dr.g_0` to
+`oo_.dr.g_3` (`g_2`, `g_3`: folded, lexicographic non-decreasing tuples of `z = [states; shocks]`).
+`ys` is the steady state in declaration order. Arrays of an order above `order` are empty.
+"""
+Base.@kwdef mutable struct StochSimulDecisionRule
+    order::Int = 0
+    order_var::Vector{Int} = Int[]
+    inv_order_var::Vector{Int} = Int[]
+    state_var::Vector{Int} = Int[]
+    nstatic::Int = 0
+    npred::Int = 0
+    nboth::Int = 0
+    nfwrd::Int = 0
+    nspred::Int = 0
+    ys::Vector{Float64} = Float64[]
+    ghx::Matrix{Float64} = zeros(0, 0)
+    ghu::Matrix{Float64} = zeros(0, 0)
+    ghxx::Matrix{Float64} = zeros(0, 0)
+    ghxu::Matrix{Float64} = zeros(0, 0)
+    ghuu::Matrix{Float64} = zeros(0, 0)
+    ghs2::Vector{Float64} = Float64[]
+    ghxxx::Matrix{Float64} = zeros(0, 0)
+    ghxxu::Matrix{Float64} = zeros(0, 0)
+    ghxuu::Matrix{Float64} = zeros(0, 0)
+    ghuuu::Matrix{Float64} = zeros(0, 0)
+    ghxss::Matrix{Float64} = zeros(0, 0)
+    ghuss::Matrix{Float64} = zeros(0, 0)
+    g_0::Vector{Float64} = Float64[]
+    g_1::Matrix{Float64} = zeros(0, 0)
+    g_2::Matrix{Float64} = zeros(0, 0)
+    g_3::Matrix{Float64} = zeros(0, 0)
+end
+
+Base.show(io::IO, dr::StochSimulDecisionRule) = show_field_value(dr)
+
+"""
+    StochSimulMoments
+
+Moments computed by `stoch_simul` for the variables of `var_list` (the variables after the
+command, or all non-auxiliary endogenous variables, in declaration order), as MATLAB's `oo_`
+fields: `mean`, `var` (covariance matrix), `autocorr[k]` (MATLAB's `oo_.autocorr{k}`: the
+correlation of `var_list` at `t` with `var_list` at `t-k`), `contemporaneous_correlation`,
+`skewness` and `kurtosis` (excess kurtosis; simulated moments only), `mean_correction` (order 2
+without pruning: MATLAB's `oo_.gamma_y{ar+3}`, `mean = steady state + mean_correction`),
+`variance_decomposition` (percent, variables x shocks) and `conditional_variance_decomposition`
+(shares, variables x horizons x shocks; the horizons are in
+`conditional_variance_decomposition_horizons`). Empty arrays where MATLAB stores nothing.
+"""
+Base.@kwdef mutable struct StochSimulMoments
+    var_list::Vector{String} = String[]
+    mean::Vector{Float64} = Float64[]
+    var::Matrix{Float64} = zeros(0, 0)
+    autocorr::Vector{Matrix{Float64}} = Matrix{Float64}[]
+    contemporaneous_correlation::Matrix{Float64} = zeros(0, 0)
+    skewness::Vector{Float64} = Float64[]
+    kurtosis::Vector{Float64} = Float64[]
+    mean_correction::Vector{Float64} = Float64[]
+    variance_decomposition::Matrix{Float64} = zeros(0, 0)
+    conditional_variance_decomposition::Array{Float64, 3} = zeros(0, 0, 0)
+    conditional_variance_decomposition_horizons::Vector{Int} = Int[]
+end
+
+Base.show(io::IO, m::StochSimulMoments) = show_field_value(m)
+
+"""
+    StochSimulResults
+
+What the last `stoch_simul` command computed: `dr` (decision rule, MATLAB layout), `order`,
+`pruning`, `theoretical_moments` (`periods = 0`), `simulated_moments` (`periods > 0`, computed
+after dropping `drop` periods), `exo_simul` (the shocks of the simulation, periods x shocks, as
+MATLAB's `oo_.exo_simul`) and `endo_simul` (the simulated endogenous variables, all of them,
+declaration order, variables x periods, without the initial value, as MATLAB's `oo_.endo_simul`),
+`spectral_density_freqs` and `spectral_density` (option `spectral_density`: MATLAB's
+`oo_.SpectralDensity.freqs` and `.density`, variables of `var_list` x frequencies).
+IRFs are in `results.irfs`, simulations also in `results.simulations`.
+"""
+Base.@kwdef mutable struct StochSimulResults
+    order::Int = 0
+    pruning::Bool = false
+    dr::StochSimulDecisionRule = StochSimulDecisionRule()
+    theoretical_moments::StochSimulMoments = StochSimulMoments()
+    simulated_moments::StochSimulMoments = StochSimulMoments()
+    exo_simul::Matrix{Float64} = zeros(0, 0)
+    endo_simul::Matrix{Float64} = zeros(0, 0)
+    spectral_density_freqs::Vector{Float64} = Float64[]
+    spectral_density::Matrix{Float64} = zeros(0, 0)
+end
+
+Base.show(io::IO, r::StochSimulResults) = show_field_value(r)
+
 mutable struct ModelResults
     irfs::Dict{Symbol, AxisArrayTable}
     trends::Trends
@@ -796,7 +895,16 @@ mutable struct ModelResults
     solution_derivatives::Vector{Matrix{Float64}}
     sparsegrids::SparsegridsResults
     occbin::OccbinResults
+    stoch_simul::StochSimulResults
 end
+
+# the constructor without the stoch_simul results (callers written before the field existed)
+ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
+             linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
+             occbin) =
+    ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
+                 linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
+                 occbin, StochSimulResults())
 
 Base.show(io::IO, r::ModelResults) = show_field_value(r)
 

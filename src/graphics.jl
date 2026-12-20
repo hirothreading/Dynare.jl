@@ -119,15 +119,29 @@ function plot(
     end
 end
 
-function plot_irfs(irfs, model, symboltable, filepath)
-    x = axes(first(irfs)[2])[1]
+"""
+    plot_irfs(irfs, model, symboltable, filepath; shocks, threshold = 1e-10, formats = ["png"], nodisplay = false)
 
-    endogenous_names = get_endogenous_longname(symboltable)[1:size(first(irfs)[2], 2)]
+Plots the IRFs of `irfs` (`results.irfs`) for the shocks `shocks` (keys of `irfs`; by default
+every shock found in `irfs`), one panel per variable (the columns of the tables) whose response
+moves by more than `threshold`, nine panels per figure, saved as `<filepath>_<shock>_<k>.<format>`
+for each format of `formats` (the `graph_format` option; Dynare.jl saves PNG files when the format
+is MATLAB's default, eps).
+"""
+function plot_irfs(irfs, model, symboltable, filepath; shocks = nothing, threshold = 1e-10,
+                   formats = ["png"], nodisplay = false)
+    isempty(irfs) && return nothing
     exogenous_names = get_exogenous_longname(symboltable)
     # the keys of irfs: the long names, or the names when the long names are not unique (irfs!)
     exogenous_keys = allunique(exogenous_names) ? exogenous_names : get_exogenous(symboltable)
-    for i = 1:model.exogenous_nbr
-        exogenous_name = exogenous_names[i]
+    shocks === nothing && (shocks = [Symbol(k) for k in exogenous_keys if haskey(irfs, Symbol(k))])
+    exts = unique([f == "eps" ? "png" : f for f in formats])
+    for key in shocks
+        i = findfirst(==(String(key)), exogenous_keys)
+        exogenous_name = i === nothing ? String(key) : exogenous_names[i]
+        table = irfs[Symbol(key)]
+        x = axes(table)[1]
+        endogenous_names = String.(collect(AxisArrayTables.Tables.columnnames(table)))
         (nbplt, nr, nc, lr, lc, nstar) = pltorg(length(endogenous_names))
         sp = [Plots.plot(showaxis = false, ticks = false, grid = false) for i = 1:nr*nc]
         p = 1
@@ -136,15 +150,17 @@ function plot_irfs(irfs, model, symboltable, filepath)
         while p <= length(endogenous_names)
             if j > nr*nc
                 title = "Orthogonal shock to $(exogenous_name)" 
-                filename = "$(filepath)_$(exogenous_name)_$(nbp).png"
                 pl = Plots.plot(sp..., layout = (nr, nc), size = (900, 900), plot_title = title)
-                graph_display(pl)
-                savefig(filename)
+                nodisplay || graph_display(pl)
+                for ext in exts
+                    savefig(pl, "$(filepath)_$(exogenous_name)_$(nbp).$(ext)")
+                end
+                sp = [Plots.plot(showaxis = false, ticks = false, grid = false) for i = 1:nr*nc]
                 nbp += 1
                 j = 1                                
             end
-            irf = Matrix(irfs[Symbol(exogenous_keys[i])][:, p])
-            if maximum(irf) - minimum(irf) > 1e-10
+            irf = Matrix(table[:, p])
+            if maximum(abs, irf) >= threshold && maximum(irf) - minimum(irf) > 1e-10
                 if all(irf .> 0)
                     lims = (0, Inf)
                 elseif all(irf .< 0)
@@ -159,10 +175,11 @@ function plot_irfs(irfs, model, symboltable, filepath)
             p += 1
         end
         title = "Orthogonal shock to $(exogenous_name)" 
-        filename = "$(filepath)_$(exogenous_name)_$(nbp).png"
         pl = Plots.plot(sp..., layout = (nr, nc), size = (900, 900), plot_title = title)
-        graph_display(pl)
-        savefig(filename)
+        nodisplay || graph_display(pl)
+        for ext in exts
+            savefig(pl, "$(filepath)_$(exogenous_name)_$(nbp).$(ext)")
+        end
     end
 end
 

@@ -1,47 +1,154 @@
-struct StochSimulOptions
-    display::Bool
-    dr_algo::String
-    first_period::Int64
-    irf::Int64
-    LRE_options::LinearRationalExpectationsOptions
-    nar::Int64
-    nonstationary::Bool
-    order::Int64
-    periods::Int64
+"""
+    StochSimulOptions
+
+Options of `stoch_simul` (MATLAB Dynare 7.2 manual, `stoch_simul`; defaults from
+matlab/default_option_values.m). Built from the JSON options of the preprocessor
+(`StochSimulOptions(::Dict)`): every option of the 7.2 manual is either supported or raises an
+error; unknown keys raise an error too. The code default of `order` is 1 for the internal callers
+that build options from an empty `Dict`; the preprocessor always writes `order` (2 for a bare
+`stoch_simul;`, MATLAB's default).
+"""
+Base.@kwdef struct StochSimulOptions
+    display::Bool = true                 # noprint = false
+    dr_algo::String = "GS"
+    first_period::Int64 = 1
+    irf::Int64 = 40
+    LRE_options::LinearRationalExpectationsOptions = LinearRationalExpectationsOptions()
+    nar::Int64 = 5                       # MATLAB's option ar
+    nonstationary::Bool = false
+    order::Int64 = 1
+    periods::Int64 = 0
+    drop::Int64 = 100
+    replic::Int64 = 50
+    pruning::Bool = false
+    k_order_solver::Bool = false
+    irf_shocks::Vector{String} = String[]
+    relative_irf::Bool = false
+    irf_plot_threshold::Float64 = 1e-10
+    contemporaneous_correlation::Bool = false
+    conditional_variance_decomposition::Vector{Int} = Int[]
+    nocorr::Bool = false
+    nodecomposition::Bool = false
+    nofunctions::Bool = false
+    nomoments::Bool = false
+    nomodelsummary::Bool = false
+    nograph::Bool = false
+    nodisplay::Bool = false
+    graph_format::Vector{String} = ["eps"]
+    dr_display_tol::Float64 = 1e-6
+    hp_filter::Float64 = 0.0
+    one_sided_hp_filter::Float64 = 0.0
+    bandpass_filter::Bool = false
+    bandpass_passband::Vector{Float64} = [6.0, 32.0]
+    filtered_theoretical_moments_grid::Int64 = 512
+    spectral_density::Bool = false
+    loglinear::Bool = false
+    var_list::Vector{String} = String[]  # the variables after the command (symbol_list)
 end
 
-function StochSimulOptions(options::Dict{String,Any})
-    display = true
-    dr_algo = "GS"
-    first_period = 1
-    irf = 40
-    LRE_options = LinearRationalExpectationsOptions()
-    nar = 5
-    nonstationary = false
-    order = 1
-    periods = 0
-    print_results = true
+# the positional constructor of the original 9 fields (localapproximation!)
+StochSimulOptions(display::Bool, dr_algo::String, first_period::Integer, irf::Integer,
+                  LRE_options::LinearRationalExpectationsOptions, nar::Integer, nonstationary::Bool,
+                  order::Integer, periods::Integer) =
+    StochSimulOptions(; display, dr_algo, first_period, irf, LRE_options, nar, nonstationary,
+                      order, periods)
+
+stoch_simul_option_error(k, why = "is not supported yet") =
+    error("stoch_simul: option $k $why")
+
+function StochSimulOptions(options::AbstractDict{String}; symbol_list = String[])
+    kw = Dict{Symbol, Any}()
+    cr_maxiter = 100
+    cr_tol = 1e-8
+    qz_criterium = 1.0 + 1e-6
     for (k, v) in pairs(options)
         if k == "noprint"
-            display = false
-        elseif k == "dr_cycle_reduction" && v::Bool
-            dr_algo = "CR"
+            kw[:display] = !(v::Bool)
+        elseif k == "dr_cycle_reduction"
+            v::Bool && (kw[:dr_algo] = "CR")
+        elseif k == "dr_logarithmic_reduction"
+            v::Bool && stoch_simul_option_error("dr = logarithmic_reduction")
+        elseif k == "aim_solver"
+            v::Bool && stoch_simul_option_error("dr = aim", "is not available in Dynare.jl (AIM is a MATLAB solver)")
+        elseif k == "dr_cycle_reduction_tol"
+            cr_tol = Float64(v)
+        elseif k == "dr_cycle_reduction_maxiter"
+            cr_maxiter = Int(v)
+        elseif k in ("dr_logarithmic_reduction_tol", "dr_logarithmic_reduction_maxiter")
+            # MATLAB uses them only with dr = logarithmic_reduction, which raises an error above
+            nothing
+        elseif k == "qz_criterium"
+            qz_criterium = Float64(v)
         elseif k == "first_period"
-            first_period = v::Int64
+            kw[:first_period] = Int(v)
         elseif k == "irf"
-            irf = v::Int64
-        elseif k == "nar"
-            nar = v::Int64
+            kw[:irf] = Int(v)
+        elseif k == "ar"
+            kw[:nar] = Int(v)
         elseif k == "nonstationary"
-            nonstationary = v::Bool
+            kw[:nonstationary] = v::Bool
         elseif k == "order"
-            order = v::Int64
+            kw[:order] = Int(v)
         elseif k == "periods"
-            periods = v::Int64
+            kw[:periods] = Int(v)
+        elseif k == "drop"
+            kw[:drop] = Int(v)
+        elseif k == "replic"
+            kw[:replic] = Int(v)
+        elseif k == "simul_replic"
+            Int(v) == 1 || stoch_simul_option_error("simul_replic > 1")
+        elseif k == "pruning"
+            kw[:pruning] = v::Bool
+        elseif k == "k_order_solver"
+            kw[:k_order_solver] = v::Bool
+        elseif k == "irf_shocks"
+            kw[:irf_shocks] = String.(v["symbol_list"])
+        elseif k == "relative_irf"
+            kw[:relative_irf] = v::Bool
+        elseif k == "impulse_responses.plot_threshold"
+            kw[:irf_plot_threshold] = Float64(v)
+        elseif k == "contemporaneous_correlation"
+            kw[:contemporaneous_correlation] = v::Bool
+        elseif k == "conditional_variance_decomposition"
+            kw[:conditional_variance_decomposition] = Int.(v isa AbstractVector ? v : [v])
+        elseif k in ("nocorr", "nodecomposition", "nofunctions", "nomoments", "nomodelsummary",
+                     "nograph", "nodisplay")
+            kw[Symbol(k)] = v::Bool
+        elseif k == "graph_format"
+            kw[:graph_format] = String.(v["symbol_list"])
+        elseif k == "dr_display_tol"
+            kw[:dr_display_tol] = Float64(v)
+        elseif k == "hp_filter"
+            kw[:hp_filter] = Float64(v)
+        elseif k == "one_sided_hp_filter"
+            kw[:one_sided_hp_filter] = Float64(v)
+        elseif k == "bandpass.indicator"
+            kw[:bandpass_filter] = v::Bool
+        elseif k == "bandpass.passband"
+            kw[:bandpass_passband] = Float64.(v)
+        elseif k == "filtered_theoretical_moments_grid"
+            kw[:filtered_theoretical_moments_grid] = Int(v)
+        elseif k == "SpectralDensity.trigger"
+            kw[:spectral_density] = v::Bool
+        elseif k == "loglinear"
+            kw[:loglinear] = v::Bool
+        elseif k == "TeX"
+            v::Bool && stoch_simul_option_error("tex", "is not supported: Dynare.jl writes no LaTeX output")
+        elseif k == "partial_information"
+            v::Bool && stoch_simul_option_error("partial_information")
+        elseif k == "qz_zero_threshold"
+            stoch_simul_option_error("qz_zero_threshold")
+        elseif k == "solve_algo"
+            stoch_simul_option_error("solve_algo", "is not supported: use the steady command's options")
+        else
+            stoch_simul_option_error(k, "is unknown")
         end
     end
-    StochSimulOptions(display, dr_algo, first_period, irf, LRE_options, nar, 
-        nonstationary, order, periods)
+    kw[:LRE_options] = LinearRationalExpectationsOptions(
+        cyclic_reduction = LRE.CyclicReductionOptions(maxiter = cr_maxiter, tol = cr_tol),
+        generalized_schur = LRE.GeneralizedSchurOptions(criterium = qz_criterium))
+    kw[:var_list] = String.(symbol_list)
+    return StochSimulOptions(; kw...)
 end
 
 function display_stoch_simul(context::Context, options::StochSimulOptions)
@@ -391,18 +498,22 @@ struct StochSimulWs
         tmp_nbr = m.dynamic_tmp_nbr
         compressed_jacobian = zeros(m.endogenous_nbr, ncol)
         dynamic_variables = Vector{Float64}(undef, 3*m.endogenous_nbr)
-        dynamicws = DynamicWs(context, order=order)
+        # the higher-order derivatives are evaluated by korder_model_derivatives (stoch_simul.jl)
+        dynamicws = DynamicWs(context, order = 1)
         new(compressed_jacobian, dynamic_variables, dynamicws)
     end
 end
 
-function stoch_simul!(context::Context, field::Dict{String,Any})
-    options = StochSimulOptions(field["options"])
-    m = context.models[1]
-    ncol = m.n_bkwrd + m.n_current + m.n_fwrd + 2 * m.n_both
-    tmp_nbr = m.dynamic_tmp_nbr
+"""
+    stoch_simul!(context, field; exo_simul = nothing, irf_draws = nothing)
+
+The `stoch_simul` statement of the preprocessor's JSON (`field`: its `options` and `symbol_list`).
+See `stoch_simul_core!` for the keywords.
+"""
+function stoch_simul!(context::Context, field::AbstractDict{String}; kwargs...)
+    options = StochSimulOptions(field["options"]; symbol_list = get(field, "symbol_list", String[]))
     ws = StochSimulWs(context, options.order)
-    stoch_simul_core!(context, ws.dynamicws, options)
+    stoch_simul_core!(context, ws.dynamicws, options; kwargs...)
 end
 
 """
@@ -437,8 +548,8 @@ function localapproximation!(; context::Context = context,
                              )
     options = StochSimulOptions(display, dr_algo, first_period, irf, LRE_options, nar, 
         nonstationary, order, periods)
-    ws = StochSimulWs(context, order=options.order)
-    stoch_simul_core!(context, ws, options)
+    ws = StochSimulWs(context, options.order)
+    stoch_simul_core!(context, ws.dynamicws, options)
 end
 
 struct ComputeStochSimulWs
@@ -451,72 +562,6 @@ struct ComputeStochSimulWs
         endogenous3 = Vector{Float64}(undef, 3*n)
         compressed_jacobian = Matrix{Float64}(undef, n, n_dyn)
         new(endogenous3, compressed_jacobian)
-    end
-end
-
-function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulOptions)
-    model = context.models[1]
-    modfileinfo = context.modfileinfo
-    results = context.results.model_results[1]
-    work = context.work
-    css_ws = ComputeStochSimulWs(context)
-    #check_parameters(work.params, context.symboltable)
-    #check_endogenous(results.trends.endogenous_steady_state)
-    compute_stoch_simul!(context, ws, css_ws, work.params, options; variance_decomposition = true)
-    if options.display
-        if options.order == 1
-            display_stoch_simul(context, options)
-        elseif options.order == 2
-            display_stoch_simul2(context, options)
-        end
-    end
-    if options.order == 1 && options.irf > 0
-        exogenous_names = get_exogenous_longname(context.symboltable)
-        n = model.endogenous_nbr
-        m = model.exogenous_nbr
-        y = Dict{Symbol,AxisArrayTable}
-        irfs!(context, options.irf)
-        path = "$(context.modfileinfo.modfilepath)/graphs/"
-        mkpath(path)
-        filename = "$(path)/irfs"
-        plot_irfs(
-            context.results.model_results[1].irfs,
-            model,
-            context.symboltable,
-            filename,
-        )
-    end
-    if (periods = options.periods) > 0
-        steadystate = results.trends.endogenous_steady_state
-        linear_trend = results.trends.endogenous_linear_trend
-        y0 = zeros(model.endogenous_nbr)
-        simulresults = Matrix{Float64}(undef, periods + 1, model.endogenous_nbr)
-        histval = work.histval
-        if modfileinfo.has_histval
-            # the endogenous columns of the last row (the exogenous ones follow them)
-            for i in 1:model.endogenous_nbr
-                ismissing(work.histval[end, i]) || (y0[i] = work.histval[end, i])
-            end
-        else
-            if work.model_has_trend[1]
-                y0 = steadystate - linear_trend
-            else
-                y0 = steadystate
-            end
-        end
-        C = cholesky(model.Sigma_e)
-        x = vcat(zeros(1, model.exogenous_nbr), randn(periods, model.exogenous_nbr) * C.U)
-        A = zeros(model.endogenous_nbr, model.endogenous_nbr)
-        B = zeros(model.endogenous_nbr, model.exogenous_nbr)
-        make_A_B!(A, B, model, results)
-        simul_first_order!(simulresults, y0, x, steadystate, A, B, periods)
-        if work.model_has_trend[1]
-            simulresults .+= collect(0:periods) * transpose(linear_trend)
-        end
-        first_period = ExtendedDates.Undated(options.first_period)
-        endogenous_names = [Symbol(n) for n in get_endogenous_longname(context.symboltable)]
-        tdf = AxisArrayTable(simulresults, first_period .+ (0:options.periods), endogenous_names)
-        push!(results.simulations, Simulation(first_period, first_period + periods - 1, "", "stoch_simul", tdf))
     end
 end
 
@@ -560,58 +605,13 @@ function compute_stoch_simul!(
         css_ws,
         options; kwargs...
             )
-    if order == 2
-        @show order
-        steadystate = context.results.model_results[1].trends.endogenous_steady_state
-        values = zeros(size(model.dynamic_g2_sparse_indices, 1))
-        get_dynamic_derivatives2!(
-            dynamicws,
-            params,
-            endogenous3,
-            exogenous,
-            steadystate,
-            values,
-            model,
-        )
-        m = model
-        k = vcat(
-            m.i_bkwrd_b,
-            m.endogenous_nbr .+ model.i_current,
-            2*m.endogenous_nbr .+ model.i_fwrd_b,
-            3*m.endogenous_nbr .+ collect(1:m.exogenous_nbr)
-        )
-        n = 3*m.endogenous_nbr + m.exogenous_nbr
-        nc = m.n_bkwrd + 2*m.n_both + m.n_current + m.n_fwrd + m.exogenous_nbr
-        F1 = zeros(m.endogenous_nbr, nc)
-        @views F1 .= dynamicws.derivatives[1][:, k]
-        kk = vec(reshape(1:n*n, n, n)[k, k])
-
-        sp = dynamicws.derivatives[2]
-        F2 = Matrix(sp)[:, kk]
-        F = [F1, F2]
-        G = Vector{Matrix{Float64}}(undef, 0)
-        push!(G, context.results.model_results[1].linearrationalexpectations.g1)
-        push!(G, zeros(model.endogenous_nbr,
-                       (model.n_states + model.exogenous_nbr + 1)^2))
-        korderws = KOrderPerturbations.KOrderWs(model.endogenous_nbr,
-                                          model.n_fwrd + model.n_both,
-                                          model.n_states,
-                                          model.n_current,
-                                          model.exogenous_nbr,
-                                          model.i_fwrd_b,
-                                          model.i_bkwrd_b,
-                                          model.i_current,
-                                          1:model.n_states,
-                                          order)
-        moments = [0, vec(model.Sigma_e)]
-        KOrderPerturbations.k_order_solution!(G,
-                                              F,
-                                              moments,
-                                              order,
-                                              korderws)
-        copy!(results.solution_derivatives, G)
+    if order >= 2
+        korder_check_order(order)
+        # [g1] alone when the Hessian of the model is zero (MATLAB: M_.hessian_eq_zero)
+        G = korder_solution(context, ws.derivatives[1], order)
+        empty!(results.solution_derivatives)
+        append!(results.solution_derivatives, G)
     end
-                   
 end
 
 function set_compressed_jacobian!(compressed_jacobian, jacobian, context)
@@ -668,35 +668,20 @@ function compute_first_order_solution!(
     end
 end
 
+"""
+    irfs!(context, periods)
+
+First-order IRFs of every shock and every non-auxiliary endogenous variable, `periods` periods,
+in `results.irfs`: the response to column `i` of the lower Cholesky factor of `Sigma_e` (MATLAB's
+orthogonalised shocks, stoch_simul.m); shocks with `cs[i, i] <= 5e-7` are skipped, as MATLAB.
+"""
 function irfs!(context, periods)
     model = context.models[1]
     results = context.results.model_results[1]
-    endogenous_names = [Symbol(n) for n in get_endogenous_longname(context.symboltable)]
-    exogenous_names = [Symbol(n) for n in get_exogenous_longname(context.symboltable)]
-    # long names need not be unique (Smets-Wouters 2007: pinf and pinfobs are both "Inflation"),
-    # but the columns of a table and the keys of results.irfs must be: then use the variables' names
-    oen = model.original_endogenous_nbr
-    allunique(view(endogenous_names, 1:oen)) ||
-        (endogenous_names = [Symbol(n) for n in get_endogenous(context.symboltable)])
-    allunique(exogenous_names) ||
-        (exogenous_names = [Symbol(n) for n in get_exogenous(context.symboltable)])
-    C = cholesky(model.Sigma_e + 1e-14 * I)
-    x = zeros(model.exogenous_nbr)
-    A = zeros(model.endogenous_nbr, model.endogenous_nbr)
-    B = zeros(model.endogenous_nbr, model.exogenous_nbr)
-    make_A_B!(A, B, model, results)
-    oen = model.original_endogenous_nbr
-    for i = 1:model.exogenous_nbr
-        fill!(x, 0)
-        x[i] = robustsqrt(model.Sigma_e[i, i])
-        yy = Matrix{Float64}(undef, size(A, 1), periods)
-        mul!(view(yy, :, 1), B, x)
-        for j = 2:periods
-            mul!(view(yy, :, j), A, view(yy, :, j - 1))
-        end
-        irfs = copy(transpose(yy[1:oen, :]))
-        names = endogenous_names[1:oen]
-        tdf = AxisArrayTable(irfs, Undated(1):Undated(periods), names)
-        results.irfs[exogenous_names[i]] = tdf
-    end
+    dr = StochSimulDecisionRule(model, [results.linearrationalexpectations.g1], 1,
+                                copy(results.trends.endogenous_steady_state))
+    options = StochSimulOptions(irf = periods, order = 1, display = false)
+    compute_irfs!(context, dr, collect(1:model.original_endogenous_nbr), options)
 end
+
+include("stoch_simul.jl")

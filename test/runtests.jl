@@ -33,14 +33,18 @@ include("parity/smoother/test_smoother.jl")
 include("parity/sw2007/test_sw2007.jl")
 include("parity/sw2007/test_sw2007_options.jl")
 include("parity/csminwel/test_csminwel.jl")
+include("parity/stoch_simul/test_stoch_simul.jl")
 include("test_sparsegrids.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()
-@test length(irfs) == 2
+# example1.mod sets corr(e, u) = 1, so Sigma_e is singular. MATLAB Dynare 7.2 (stoch_simul.m)
+# takes the lower Cholesky factor of Sigma_e + 1e-14 I and skips a shock whose diagonal entry is
+# at most 5e-7: here cs(2,2) = 1.4e-7, and oo_.irfs holds responses to e only (checked by running
+# this file in MATLAB Dynare 7.2, 2026-12-20). Before the stoch_simul port Dynare.jl gave u an IRF.
+@test length(irfs) == 1
 irfs_e = irf(:e)
 @test size(irfs_e) == (40, 6)
-irfs_u = irf(:u)
-@test size(irfs_u) == (40, 6)
+@test !haskey(context.results.model_results[1].irfs, :u)
 irfs_e_y = irf(:e, :y)
 #@test Dynare.periods(irfs_e) ==
 #      range(Dynare.UndatedDate(1), stop = Dynare.UndatedDate(40), step = Dynare.Undated(1))

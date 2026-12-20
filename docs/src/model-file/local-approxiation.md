@@ -54,56 +54,59 @@ command (see `shocks-exo`).
 
 ##### Options
 
-- ar = INTEGER
+The options of the Dynare 7.2 manual. Options that Dynare.jl doesn't support raise an error.
 
-Order of autocorrelation coefficients to compute. Default: 5
-
-- `irf = INTEGER`
-
-Number of periods on which to compute the IRFs. Setting `irf=0`
-suppresses the plotting of IRFs. Default: `40`.
-
-- `nonstationary`: declares the model as nonstationary.
-
-- `noprint`: don't print the results
-
-- `order = INTEGER`
-
-Order of Taylor approximation. Note that for third order and above, the
-`k_order_solver` option is implied and only empirical moments are
-available (you must provide a value for `periods` option). Default: `2`
-
-- `periods = INTEGER`
-
-If different from zero, empirical moments will be computed instead of
-theoretical moments. The value of the option specifies the number of
-periods to use in the simulations. Values of the initval block, possibly
-recomputed by `steady`, will be used as starting point for the
-simulation. The simulated endogenous variables are made available to the
-user in Julia variable `context.results.model_results[1].simulation`. Default: `0`.
-
-
-- `dr = OPTION`
-
-Determines the method used to compute the decision rule. Possible values
-for OPTION are:
-
-  `default`
-
-  Uses the default method to compute the decision rule based on the
-    generalized Schur decomposition (see *Villemot (2011)* for more
-    information).
-
-  `cycle_reduction`
-
-  Uses the cycle reduction algorithm to solve the polynomial equation
-    for retrieving the coefficients associated to the endogenous
-    variables in the decision rule. This method is faster than the
-    default one for large scale models.
-
-Default value is `default`.
+- `order = INTEGER`: order of the Taylor approximation, 1, 2 or 3. Default: `2` (the
+  preprocessor writes `order = 2` for a bare `stoch_simul;`). A model with a zero Hessian is solved
+  at order 1. *Currently:* the order-2 solution fails in the installed GeneralizedSylvesterSolver.jl
+  (a bug of that package, reported with a clear error) and order 3 is not available in
+  KOrderPerturbations.jl: `order = 2` and `order = 3` raise an error.
+- `pruning`: prune the simulations, IRFs and theoretical moments at order 2 and 3.
+- `k_order_solver`: accepted (Dynare.jl always uses KOrderPerturbations.jl at order 2 and 3).
+- `periods = INTEGER`: if different from zero, simulated moments are computed instead of
+  theoretical moments, on a simulation of `periods` periods. Default: `0`.
+- `drop = INTEGER`: number of initial periods of the simulation left out of the simulated moments,
+  and burn-in of the IRFs at order 2 and 3. Default: `100`.
+- `replic = INTEGER`: number of simulations of the generalised IRFs at order 2 and 3. Default: `50`.
+- `simul_replic = INTEGER`: only `1` (other values raise an error).
+- `irf = INTEGER`: number of periods of the IRFs; `0`: no IRF. Default: `40`.
+- `irf_shocks = ( VARIABLE_NAME [[,] VARIABLE_NAME ...] )`: the shocks of the IRFs. Default: all.
+- `relative_irf`: IRFs in percent of the size of the shock (order 1), or to a shock of 0.01 (order 2, 3).
+- `irf_plot_threshold = DOUBLE`: IRFs below this value are not plotted. Default: `1e-10`.
+- `ar = INTEGER`: order of the autocorrelation coefficients. Default: `5`.
+- `hp_filter = DOUBLE`: HP filter of the moments (theoretical moments: order 1 only).
+- `one_sided_hp_filter = DOUBLE`: one-sided HP filter (simulated moments only).
+- `bandpass_filter`, `bandpass_filter = [HIGHEST_PERIODICITY LOWEST_PERIODICITY]`: band-pass filter
+  (theoretical moments at order 1; Baxter-King filter of simulated moments). Default band: `[6 32]`.
+- `filtered_theoretical_moments_grid = INTEGER`: grid of the filtered theoretical moments and of the
+  spectral density. Default: `512`.
+- `spectral_density`: theoretical spectral density (order 1).
+- `contemporaneous_correlation`: store the correlation matrix.
+- `conditional_variance_decomposition = INTEGER | [INTEGER1 INTEGER2 ...]`: horizons of the
+  conditional variance decomposition (order 1, and order 2 with pruning).
+- `nocorr`, `nodecomposition`, `nofunctions`, `nomoments`, `nomodelsummary`, `noprint`/`print`,
+  `nograph`/`graph`, `nodisplay`: what is computed, printed and plotted.
+- `graph_format = FORMAT | ( FORMAT, FORMAT... )`: formats of the IRF plots (MATLAB's default `eps` gives PNG files).
+- `dr_display_tol = DOUBLE`: accepted (display).
+- `loglinear`: log-linear approximation (order 1): results for the logarithms of the variables.
+- `dr = default | cycle_reduction`; `dr_cycle_reduction_tol`, `dr_cycle_reduction_maxiter`;
+  `qz_criterium`. `dr = logarithmic_reduction`, `dr = aim`, `qz_zero_threshold`, `solve_algo`,
+  `partial_information` and `tex` raise an error.
+- `nonstationary` (Dynare.jl only): declares the model as nonstationary.
+- The variables after the options (`stoch_simul(order = 1) y c;`) restrict the moments and IRFs to
+  these variables.
 
 ##### Output
+
+`context.results.model_results[1].stoch_simul` (`StochSimulResults`) holds the decision rule in the
+layout of MATLAB's `oo_.dr` (`dr`: `ghx`, `ghu`, `ghxx`, `ghxu`, `ghuu`, `ghs2`, `ghxxx`, ...,
+`g_0`..`g_3`, `order_var`, `state_var`, `ys`), the theoretical moments (`theoretical_moments`: mean,
+variance, autocorrelations, correlations, variance decompositions) or the simulated moments
+(`simulated_moments`, also skewness and kurtosis), the shocks and paths of the simulation
+(`exo_simul`, `endo_simul`) and the spectral density. IRFs are in
+`context.results.model_results[1].irfs` (one table per shock), simulations also in
+`context.results.model_results[1].simulations`.
+
 
 The derivatives of the approximated solution function are availabe in the
 vector of matrices `context.results.model_results[1].solution_derivatives`.

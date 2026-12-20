@@ -68,7 +68,7 @@ file).
 | `perfect_foresight_controlled_paths` | block | missing |  | |  |
 | `shock_paths` | block | missing |  | |  |
 | `database` | command | missing |  | |  |
-| `stoch_simul` | command | partial | A | | Track A. README: only order=1. Code calls KOrderPerturbations.jl and has order-2 display; IRFs only at order 1. |
+| `stoch_simul` | command | partial | A | `test/parity/stoch_simul/test_stoch_simul.jl` (models example1, example2, caldara2012, rbc_loglinear; tolerance 1e-9). Order 1, end to end: steady state, decision rules (`ghx`, `ghu`, also with `dr=cycle_reduction`), theoretical moments, variance and conditional variance decompositions, IRFs (`relative_irf`, `irf_shocks`), simulations and simulated moments with MATLAB's shocks, `hp_filter`, `one_sided_hp_filter`, `bandpass_filter`, `spectral_density`, `loglinear`. Orders 2 and 3, with MATLAB's decision rules fed in (keyword `decision_rule`): `simult_` with and without `pruning`, simulated moments, theoretical moments (mean correction at order 2; pruned state space at orders 2 and 3), generalised IRFs (MATLAB's draws replayed; Dynare.jl's own draws compared statistically, 1000 replications a side, 4 standard errors). | Ported 2026-12-20 from matlab/stoch_simul.m, stochastic_solvers.m, simult_.m, irf.m, th_autocovariances.m, disp_th_moments.m, disp_moments.m, compute_variance_decomposition.m, conditional_variance_decomposition.m, +pruned_SS/pruned_state_space_system.m, disp_th_moments_pruned_state_space.m, UnivariateSpectralDensity.m (`src/stoch_simul.jl`, `src/stoch_simul_pruned.jl`). **Not ported until the solver works: the decision rules at order 2 and 3.** Order 2: `stoch_simul(order=2)` (and a bare `stoch_simul;`, whose default order is 2) raises an error, because GeneralizedSylvesterSolver 0.2.1 fails with QuasiTriangular 0.2.1 (see Known discrepancies); with that worked around in a scratch run, KOrderPerturbations' order-2 rules matched MATLAB within 2.3e-13 on the three models (agent's diagnostic, not in the test file). Order 3: KOrderPerturbations 0.1.2 has no third-order solution; `order=3` raises an error. The end-to-end order-2/3 tests are `@test_broken`. Results in `results.stoch_simul` (`dr` in MATLAB's `oo_.dr` layout, moments, `exo_simul`, `endo_simul`). Every option of the 7.2 manual is supported or raises an error (list in docs/src/model-file/local-approxiation.md); `dr=logarithmic_reduction`, `aim`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `tex`, `simul_replic > 1` raise errors. Untested: plots, `graph_format`, `qz_criterium`, the zero-Hessian fallback to order 1, `histval` with `loglinear`, simulated moments with `loglinear` (the fixture has no shocks for that case). |
 | `extended_path` | command | missing |  | |  |
 | `occbin_constraints` | block | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
 | `occbin_setup` | command | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint; missing observations, but not a period without any, as MATLAB; no measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error naming the option as the manual does. Smoother options (2026-12-20): `smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`, `smoother_curb_retrench`, `smoother_periodic_solution`, `smoother_debug`, `smoother_inversion_filter`, the seven that MATLAB's `+occbin/setup.m` copies; in 24 cases (8 option settings at 3 parameter points) Dynare.jl's flags and regimes equal MATLAB's and results agree within 3.4e-10, from a scratch MATLAB run that is not a committed fixture yet (the committed test checks only that each option changes the outcome). As in MATLAB, options keep their values from one `occbin_setup` to the next (before 2026-12-20 a bare `occbin_setup` reset the likelihood's filter to the PKF). MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
@@ -184,8 +184,10 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    evaluations); MATLAB benchmark again (`benchmark/RESULTS.md`).
 
 **Phase 2: Track A, `stoch_simul` at order 2 and 3**
-1. (L) IRFs at higher order (simulated, `pruning`), theoretical and simulated moments, option
-   audit; parity tests.
+1. (L, done 2026-12-20 except the solver) IRFs at higher order (simulated, `pruning`), theoretical
+   and simulated moments, option audit; parity tests. Left: the decision rules themselves at order
+   2 (a bug between two sibling packages) and order 3 (missing in KOrderPerturbations); both need
+   changes in sibling packages, so the user decides how to host them (Decisions pending).
 2. (S) Parity tests for `steady` and `check`.
 
 **Phase 3: commands used around estimation**
@@ -225,10 +227,12 @@ raised; no numbers were compared with MATLAB.
   - `stoch_simul(order=2)` raises `UndefVarError: dynamicws` in every model (the order-2 branch
     of `compute_stoch_simul!` uses a variable that doesn't exist), and `stoch_simul(order=3)`
     silently returns the first-order result.
+    (2026-12-20: both now raise clear errors; see the `stoch_simul` row.)
   - A failed steady-state solve is swallowed and surfaces as "Cannot convert an object of type
     Nothing to Float64". A partial `steady_state_model` block (and one that only sets
     parameters) is ignored, and an external `_steadystate.m` file is ignored without a message.
   - `perfect_foresight_solver` without a prior `steady` raises a `MethodError`.
+  - (Fixed 2026-12-20 for `stoch_simul`: every option is read or raises an error.)
   - `stoch_simul` silently ignores options (`loglinear`, `hp_filter`, `pruning`,
     `k_order_solver`, `drop`, `simul_replic`, `contemporaneous_correlation`,
     `conditional_variance_decomposition`, `bandpass_filter`), and reads `nar` where the
@@ -311,6 +315,36 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   decomposition table 'in percent' printed shares. Still open: `stoch_simul` ignores `nograph`
   and other options it doesn't know (`StochSimulOptions`), against section 8 of CLAUDE.md;
   autocorrelations and the variance decomposition are displayed but not stored in the results.
+- **`stoch_simul`, order 2: GeneralizedSylvesterSolver 0.2.1 fails with QuasiTriangular 0.2.1**
+  (found 2026-12-20, Julia 1.12.5; both are the latest registered versions and the latest upstream
+  commits). QuasiTriangular exports its own `mul!`, `ldiv!` and `rdiv!` (new functions, not
+  methods of LinearAlgebra's), and GeneralizedSylvesterSolver does `using QuasiTriangular` and
+  `using LinearAlgebra`, so the three names are ambiguous in it:
+  `UndefVarError: ldiv! not defined in GeneralizedSylvesterSolver` at the first call
+  (`KOrderPerturbations.k_order_solution!` at order 2). Not fixed: it needs a change in one of the
+  two packages. Dynare.jl raises an error that names the package.
+- **`stoch_simul`, order 3: no solver.** `KOrderPerturbations.k_order_solution!` (0.1.2) handles
+  the shock and sigma derivatives with the order-2 layout whatever the order and has no
+  g_y,sigma,sigma or g_u,sigma,sigma terms (MATLAB's `ghxss`, `ghuss`); at order 3 it throws a
+  `BoundsError`. Dynare.jl already evaluates the model's third derivatives
+  (`korder_model_derivatives`). `stoch_simul(order=3)` raises an error.
+- **`stoch_simul`: IRFs now use MATLAB's orthogonalised shocks** (column `i` of the lower Cholesky
+  factor of `Sigma_e`, 1e-14 added to the diagonal when it isn't positive definite; a shock with
+  `cs(i,i) <= 5e-7` gets no IRF). Before, Dynare.jl shocked each variable alone by its standard
+  deviation, so the numbers change for models with correlated shocks. `test/models/example1`
+  has `corr(e, u) = 1`: MATLAB and now Dynare.jl compute IRFs for `e` only (checked in MATLAB
+  7.2; the check in `test/runtests.jl` was changed from 2 shocks to 1).
+- **`stoch_simul` with `periods <= drop`: a deliberate difference.** MATLAB prints "STOCH_SIMUL
+  error: The horizon of simulation is shorter than the number of observations to be dropped" and
+  leaves the command (no simulation, no moments, no IRFs). Dynare.jl prints the message, keeps the
+  simulation and the IRFs, and computes no simulated moments, because existing models read the
+  simulation afterwards (`test/models/example3report`: `periods=100`, default `drop=100`, then
+  `simulation(1)`).
+- **`stoch_simul(dr=aim)`**: the pinned preprocessor rejects it with a syntax error (MATLAB 7.2
+  accepts it); the option `aim_solver` raises an error in Dynare.jl.
+- **`stoch_simul` fixtures**: `fixtures_rbc_loglinear_stoch_simul_paths.csv` has no rows (the
+  shocks of `b2_o1_loglinear` weren't recorded), so simulated moments with `loglinear` have a
+  smoke test only.
 - **`dynare()` without `stoponerror` swallows errors**: a preprocessor error, or an error in a
   statement, is printed and `dynare()` returns without raising (existing behaviour; the tests use
   `stoponerror`). A user who misses the message gets an incomplete context. To decide: make
