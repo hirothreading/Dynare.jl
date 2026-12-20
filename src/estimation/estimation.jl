@@ -548,6 +548,9 @@ function (problem::DSGELogPosteriorDensity)(θ)
         lpd = logpriordensity(θ, context.work.estimated_parameters)
         if isempty(context.work.occbin.constraints)
             lpd += loglikelihood(θ, context, problem.observations, problem.ssws)
+        elseif context.work.occbin.inversion_filter
+            # occbin_setup(likelihood_inversion_filter): MATLAB's objective is occbin.IVF_posterior
+            lpd += occbin_ivf_loglikelihood(θ, context, problem.observations)
         else
             # with OccBin constraints, MATLAB Dynare uses an OccBin filter (dsge_likelihood.m)
             lpd += occbin_pkf_loglikelihood(θ, context, problem.observations)

@@ -1,0 +1,246 @@
+# The likelihood of an OccBin model by the inversion filter (IVF): in each period, the shocks
+# that make the OccBin solution match the observed variables, and their density.
+#
+# Ported from (Dynare 7.2): matlab/+occbin/IVF_posterior.m, IVF_core.m, match_function.m,
+# matlab/optimization/dynare_solve.m (solve_algo = 3, with options_.solve_randomize_initial_guess)
+# and matlab/optimization/csolve.m.
+
+"""
+    occbin_rcond(A)
+
+MATLAB's `rcond`: LAPACK's estimate of the reciprocal condition number of `A` in the 1-norm.
+"""
+function occbin_rcond(A::AbstractMatrix)
+    all(isfinite, A) || return NaN
+    F = lu(A; check = false)
+    issuccess(F) || return 0.0
+    return LAPACK.gecon!('1', copy(F.factors), opnorm(A, 1))
+end
+
+"""
+    occbin_csolve(fun, x, crit, itmax; rng = Random.default_rng())
+
+Sims's `csolve`: Newton steps with a line search on the sum of absolute residuals, for
+`fun(x) -> (residuals, jacobian)`. Stops when that sum is below `crit` (return code 0) or after
+`itmax` iterations (4). A random search direction is used when the iterations stall, as in
+MATLAB, with Julia's random numbers (MATLAB's can't be reproduced).
+
+Ported from matlab/optimization/csolve.m (Dynare 7.2), analytic Jacobian.
+"""
+function occbin_csolve(fun, x0::AbstractVector, crit, itmax; rng = Random.default_rng())
+    delta = 1e-6
+    alpha = 1e-3
+    x = collect(Float64, x0)
+    nv = length(x)
+    f0 = fun(x)[1]
+    af0 = sum(abs.(f0))
+    af00 = af0
+    itct = 0
+    done = false
+    rc = 0
+    while !done
+        local dx0
+        if itct > 3 && af00 - af0 < crit * max(1, af0) && rem(itct, 2) == 1
+            randomize = true
+        else
+            f0, grad = fun(x)
+            if occbin_rcond(grad) < 1e-12
+                grad = grad + delta * I
+            end
+            dx0 = -(grad \ f0)
+            randomize = false
+        end
+        if randomize
+            dx0 = norm(x) ./ randn(rng, nv)
+        end
+        lambda = 1.0
+        fmin = f0
+        xmin = x
+        afmin = af0
+        dxSize = norm(dx0)
+        factor = 0.6
+        shrink = true
+        subDone = false
+        while !subDone
+            dx = lambda * dx0
+            f = fun(x + dx)[1]
+            af = sum(abs.(f))
+            if af < afmin
+                afmin = af
+                fmin = f
+                xmin = x + dx
+            end
+            if (lambda > 0 && af0 - af < alpha * lambda * af0) || (lambda < 0 && af0 - af < 0)
+                if !shrink
+                    factor = factor^0.6
+                    shrink = true
+                end
+                if abs(lambda * (1 - factor)) * dxSize > 0.1 * delta
+                    lambda = factor * lambda
+                elseif lambda > 0 && factor == 0.6
+                    lambda = -0.3
+                else
+                    subDone = true
+                    rc = lambda > 0 ? (factor == 0.6 ? 2 : 1) : 3
+                end
+            elseif lambda > 0 && af - af0 > (1 - alpha) * lambda * af0
+                if shrink
+                    factor = factor^0.6
+                    shrink = false
+                end
+                lambda = lambda / factor
+            else
+                subDone = true
+                rc = 0
+            end
+        end
+        itct += 1
+        x = xmin
+        f0 = fmin
+        af00 = af0
+        af0 = afmin
+        if itct >= itmax
+            done = true
+            rc = 4
+        elseif af0 < crit
+            done = true
+            rc = 0
+        end
+    end
+    return x, rc
+end
+
+"""
+    occbin_dynare_solve(fun, x, maxit, tolf; rng = Random.default_rng())
+
+MATLAB's `dynare_solve` with `solve_algo = 3` (csolve) and an analytic Jacobian: returns `x` at
+once if the residuals there are below `tolf`; if they or the Jacobian aren't finite, searches
+random starting points as MATLAB does (`solve_randomize_initial_guess`, with Julia's random
+numbers). Returns `(x, errorflag)`.
+
+Ported from matlab/optimization/dynare_solve.m (Dynare 7.2).
+"""
+function occbin_dynare_solve(fun, x::AbstractVector, maxit, tolf; rng = Random.default_rng())
+    x = collect(Float64, x)
+    x0 = copy(x)
+    nn = length(x)
+    idx = any(!iszero, x) ? findall(!iszero, x) : collect(1:nn)
+    in0 = length(idx)
+    fvec, fjac = fun(x)
+    if all(isfinite, fvec) && maximum(abs.(fvec)) < tolf
+        return x, false
+    end
+    bad(fvec, fjac) = !all(isfinite, fvec) || any(isinf, fjac) || any(isnan, fjac)
+    wrong_initial_guess = bad(fvec, fjac)
+    for draw in (n -> rand(rng, n) * 10, n -> randn(rng, n) * 10, n -> -rand(rng, n) * 10)
+        tentative_number = 0
+        while wrong_initial_guess && tentative_number <= in0 * 10
+            tentative_number += 1
+            x[idx] = draw(in0)
+            fvec, fjac = fun(x)
+            wrong_initial_guess = bad(fvec, fjac)
+        end
+    end
+    wrong_initial_guess && return x0, true
+    x, rc = occbin_csolve(fun, x, tolf, maxit; rng = rng)
+    return x, rc != 0
+end
+
+"""
+    occbin_ivf_loglikelihood(θ, context, observations; trace = false)
+
+Log likelihood of the OccBin model by the inversion filter at the estimated parameters `θ`, for
+`observations` (observed variables × periods, in levels), as MATLAB Dynare's
+`occbin.IVF_posterior` computes it (one shock per observed variable: the shocks with a nonzero
+variance, `IVF_shock_observable_mapping`'s default). Returns `-Inf` where MATLAB returns an
+infinite objective. With `trace = true`, also returns MATLAB's error code (0, or 304: the shocks
+weren't found, 306: shocks above 1e8, 303: residuals above 1e-3, 301/302: infinite or NaN
+likelihood, 310-313: OccBin solver failure), the filtered shocks (shocks with a nonzero variance
+× periods) and each period's regime history.
+"""
+function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
+    fail(code) = trace ? (-Inf, (error_code = code, shocks = zeros(0, 0), regimes = OccbinRegime[])) : -Inf
+    set_estimated_parameters!(context, collect(θ))
+    fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
+    setup = context.work.occbin
+    model = context.models[1]
+    results = context.results.model_results[1]
+    length(setup.constraints) == 1 ||
+        throw(OccbinUnsupportedError("OccBin inversion filter: only one constraint is supported yet"))
+    any(ismissing, observations) &&
+        throw(OccbinUnsupportedError("OccBin inversion filter: missing observations are not supported yet"))
+    all(iszero, context.work.Sigma_m) ||
+        throw(OccbinUnsupportedError("OccBin inversion filter: measurement errors are not supported yet"))
+    ws = DynamicWs(context, order = 1)
+    compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params,
+                         StochSimulOptions(Dict{String, Any}()); variance_decomposition = false)
+    DM = OccbinDM(context, setup.constraints)
+    ys = copy(results.trends.endogenous_steady_state)
+    params = copy(context.work.params)
+    Sigma_e = model.Sigma_e
+    err_index = findall(!iszero, diag(Sigma_e))
+    symboltable = context.symboltable
+    varobs_id = [symboltable[name].orderintype for name in context.work.observed_variables]
+    nobs_vars, sample_length = size(observations)
+    length(err_index) == nobs_vars ||
+        throw(OccbinUnsupportedError("OccBin inversion filter: as many shocks with a nonzero variance as observed variables are needed"))
+    options = OccbinLikelihoodOptions()
+    opts = deepcopy(setup.simul)
+    opts.curb_retrench = false
+    opts.maxit = options.maxit
+    opts.periods = options.periods
+    opts.check_ahead_periods = options.check_ahead_periods
+    opts.max_check_ahead_periods = Inf
+    opts.periodic_solution = false
+    opts.piecewise_only = true
+    opts.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
+    opts.init_regime = OccbinRegime[]
+    opts.exo_pos = err_index
+    obs = Float64.(observations)
+    init_val = zeros(DM.n_vars)
+    filtered_errs = zeros(nobs_vars, sample_length)
+    Emat = zeros(DM.n_vars, nobs_vars, sample_length)
+    regime_history = OccbinRegime[]
+    # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
+    function match(err, current_obs)
+        opts.SHOCKS = reshape(collect(Float64, err), 1, :)
+        sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts)
+        if sol.error_flag == 0
+            resids = (sol.piecewise[1, varobs_id] .+ ys[varobs_id]) .- current_obs
+            return resids, sol.R[varobs_id, err_index, 1], sol
+        else
+            return fill(100.0, length(current_obs)), fill(NaN, length(varobs_id), length(err_index)), sol
+        end
+    end
+    solver = OccbinSolverOptions()
+    for t in 1:sample_length
+        current_obs = obs[:, t]
+        opts.endo_init = copy(init_val)
+        fun = e -> match(e, current_obs)[1:2]
+        err, exitflag = occbin_dynare_solve(fun, zeros(nobs_vars), solver.maxit, solver.solve_tolf)
+        exitflag && return fail(304)
+        resids, _, sol = match(err, current_obs)
+        sol.error_flag == 0 || return fail(sol.error_flag)
+        filtered_errs[:, t] = err
+        # MATLAB: out.piecewise(1,:)' - out.ys, with out.piecewise in levels
+        init_val = (sol.piecewise[1, :] .+ ys) .- ys
+        Emat[:, :, t] = sol.R[:, err_index, 1]
+        push!(regime_history, sol.regime_history[1])
+        maximum(abs.(err)) > 1e8 && return fail(306)
+        maximum(abs.(resids)) > 0.001 && return fail(303)
+    end
+    COVMAT1 = Sigma_e[err_index, err_index]
+    log_det_COV = log(det(COVMAT1))
+    likei = zeros(sample_length)
+    for t in 1:sample_length
+        Gmat1 = Emat[varobs_id, :, t]
+        e = filtered_errs[:, t]
+        likei[t] = log_det_COV + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / COVMAT1, e)
+    end
+    likei .+= length(varobs_id) * log(2π)
+    like = 0.5 * sum(likei)
+    isinf(like) && return fail(301)
+    isnan(like) && return fail(302)
+    trace && return -like, (error_code = 0, shocks = filtered_errs, regimes = regime_history)
+    return -like
+end

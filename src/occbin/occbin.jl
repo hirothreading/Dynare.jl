@@ -67,9 +67,8 @@ const OCCBIN_SIMUL_OPTIONS = Dict("simul.periods" => :periods,
 
 function set_occbin_simul_options!(simul::OccbinSimulOptions, options, statement::String)
     for (k, v) in options
-        # likelihood_piecewise_kalman_filter: the default OccBin likelihood (the inversion filter,
-        # likelihood_inversion_filter, is not ported yet)
-        k == "likelihood.inversion_filter" && v == false && continue
+        # likelihood_piecewise_kalman_filter / likelihood_inversion_filter: read by occbin_setup!
+        k == "likelihood.inversion_filter" && continue
         haskey(OCCBIN_SIMUL_OPTIONS, k) ||
             error("$statement: option $k is not supported yet")
         f = OCCBIN_SIMUL_OPTIONS[k]
@@ -104,7 +103,10 @@ nonzero in some period are kept, as `exo_pos`).
 function occbin_setup!(context::Context, field::Dict{String, Any})
     check_occbin_constraints(context, "occbin_setup")
     setup = context.work.occbin
-    set_occbin_simul_options!(setup.simul, get(field, "options", Dict{String, Any}()), "occbin_setup")
+    options = get(field, "options", Dict{String, Any}())
+    set_occbin_simul_options!(setup.simul, options, "occbin_setup")
+    # as MATLAB, each occbin_setup sets the filter: the PKF unless likelihood_inversion_filter
+    setup.inversion_filter = get(options, "likelihood.inversion_filter", false) == true
     if !isempty(setup.surprise_shocks)
         temp = zeros(maximum(last(s.periods) for s in setup.surprise_shocks), context.models[1].exogenous_nbr)
         for s in setup.surprise_shocks

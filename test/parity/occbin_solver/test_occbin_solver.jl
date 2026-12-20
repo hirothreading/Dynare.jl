@@ -138,7 +138,9 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
         end
         mktempdir() do dir
             cp(joinpath(OCCBIN_SOLVER_DIR, "NKM_common.inc"), joinpath(dir, "NKM_common.inc"))
-            cases = ("occbin_setup(likelihood_inversion_filter);" => "not supported yet",
+            # (likelihood_inversion_filter was the first case until the IVF was ported, branch
+            # occbin/ivf; smoother_inversion_filter is still not ported)
+            cases = ("occbin_setup(smoother_inversion_filter);" => "not supported yet",
                      "occbin_setup;\noccbin_solver(simul_curb_retrench);" => "not supported yet",
                      "calib_smoother(datafile='nodata.csv');" =>
                          "calib_smoother with OccBin (occbin_constraints) is not supported yet")

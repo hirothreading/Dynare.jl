@@ -571,7 +571,16 @@ function newrat_objective(context::Context, observations, varobs)
         isempty(k) || return Inf, 42, sum((x[k] - ub[k]) .^ 2), Float64[]
         local loglik, lik
         try
-            if occbin
+            if occbin && context.work.occbin.inversion_filter
+                # occbin.IVF_posterior returns no per-period contributions (DLIK = []): newrat
+                # then uses no outer-product Hessian, as in MATLAB
+                loglik = occbin_ivf_loglikelihood(x, context, observations)
+                isfinite(loglik) || return Inf, 304, 1000.0, Float64[]
+                lnprior = logpriordensity(x, ep)
+                isinf(lnprior) && return Inf, 40, 1000.0, Float64[]
+                isnan(lnprior) && return Inf, 47, 1000.0, Float64[]
+                return -loglik - lnprior, 0, 0.0, Float64[]
+            elseif occbin
                 loglik, trace = occbin_pkf_loglikelihood(x, context, observations; trace = true)
                 trace === nothing && return Inf, 320, 0.1, Float64[]
                 lik = trace.lik

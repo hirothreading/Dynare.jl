@@ -55,8 +55,22 @@ mutable struct OccbinSetup
     difference::Any   # compiled constraint function, see make_occbin_difference
     simul::OccbinSimulOptions
     surprise_shocks::Vector{OccbinSurpriseShock}
+    # the likelihood of estimation: the inversion filter (likelihood_inversion_filter) if true,
+    # else the piecewise Kalman filter (MATLAB's default)
+    inversion_filter::Bool
 end
-OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[])
+OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[], false)
+
+"""
+Options of the root-finder that matches the observed variables in the inversion filter
+(`options_.occbin.solver`, matlab/+occbin/set_default_options.m, Dynare 7.2: `solve_algo = 3`,
+csolve).
+"""
+Base.@kwdef struct OccbinSolverOptions
+    maxit::Int = 10
+    solve_tolf::Float64 = 1e-5
+    solve_tolx::Float64 = 1e-10
+end
 
 """
 Output of the OccBin solver, as matlab/+occbin/solve_*_constraint(s).m return it: paths in

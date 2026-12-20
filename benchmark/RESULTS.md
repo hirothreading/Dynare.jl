@@ -51,3 +51,23 @@ No optimisation has been done yet.
 Time to the first objective value, including loading and compiling: 53.2 s in the first session
 (which also precompiled the changed Dynare.jl), 10.4 s in the second. 1-minute load averages
 before the runs: 2.11 and 1.87. The IVF is not ported yet.
+
+### Julia, PKF and IVF (2026-12-20)
+
+The same script, extended to the inversion filter (`occbin_ivf_loglikelihood` plus the log prior;
+like MATLAB's `occbin.IVF_posterior`, it recomputes the steady state, the first-order solution
+and the regime matrices), branch `occbin/ivf`. Two sessions (`julia_timings_run3.csv`,
+`_run4.csv`); Julia 1.12.5, 1 Julia thread, 1 BLAS thread (OpenBLAS). Same objective values as
+MATLAB (IVF: −1610.3668706595 and −1660.9588540382, MATLAB −1610.3669 and −1660.9589; parity
+test in `test/parity/occbin_ivf`). No optimisation has been done.
+
+| Filter | Point | Median, run 3 | Median, run 4 | IQR, run 3 | MATLAB median, 1 thread | MATLAB / Julia |
+|---|---|---|---|---|---|---|
+| PKF | prior mean | 29.1 ms | 29.1 ms | 28.6–29.4 ms | 61.8 ms | 2.1 |
+| PKF | mode-file point | 33.7 ms | 33.6 ms | 33.0–34.1 ms | 60.0 ms | 1.8 |
+| IVF | prior mean | 50.1 ms | 50.1 ms | 49.6–50.6 ms | 94.0 ms | 1.9 |
+| IVF | mode-file point | 51.7 ms | 51.9 ms | 51.2–52.4 ms | 94.3 ms | 1.8 |
+
+Time to the first objective value, including loading and compiling: 57.9 s in the first session
+(which also precompiled the changed Dynare.jl), 8.8 s in the second. 1-minute load averages
+before the runs: 2.80 and 2.32 (no other heavy process; MATLAB idle).
