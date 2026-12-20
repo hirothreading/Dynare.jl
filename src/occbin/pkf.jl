@@ -344,16 +344,20 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
 end
 
 """
-    occbin_kalman_update_engine(m, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes_)
+    occbin_kalman_update_engine_core(update, regimes_)
 
-Ported from matlab/+occbin/kalman_update_engine.m (Dynare 7.2, multivariate filter): a first
-update from the reference regime, a second one from the regimes guessed in the previous period,
-and the better of the two; when they find different regimes, the likelihood is their mixture.
+The control flow of matlab/+occbin/kalman_update_engine.m (Dynare 7.2), shared by the
+multivariate update (kalman_update_algo_1.m, the PKF likelihood) and the univariate one
+(kalman_update_algo_3.m, the OccBin smoother): a first update from the reference regime, a
+second one from the regimes guessed in the previous period, and the better of the two; when
+they find different regimes, the likelihood is their mixture. `update(regimes0, guess_regime)`
+runs one update (`regimes0 === nothing`: from the reference regime) and returns a result with
+fields `a`, `regimes`, `error_flag` and `lik`. Returns the chosen result, the error code and the
+likelihood.
 """
-function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC,
-                                     regimes_::Vector{OccbinRegime})
+function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime})
     base = occbin_base_regime(1)
-    res = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, nothing)
+    res = update(nothing, false)
     likvec = Float64[]
     regvec = OccbinRegime[]
     if res.error_flag == 0
@@ -365,7 +369,7 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_
     previous_is_base = regimes_[1] == base && regimes_[2] == base
     if info0 != 0
         if !previous_is_base
-            res = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes_[1:2])
+            res = update(regimes_[1:2], false)
         end
         if res.error_flag == 0
             likvec = [res.lik]
@@ -373,7 +377,7 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_
         end
         info1 = res.error_flag
     elseif !previous_is_base
-        res1 = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes_[1:2])
+        res1 = update(regimes_[1:2], false)
         info1 = res1.error_flag
         if info1 == 0 && res1.regimes != res.regimes
             push!(likvec, res1.lik)
@@ -394,16 +398,14 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_
         info2 = -1
         for k in 1:5
             guess = [OccbinRegime([[false, true, false]], [[1, 5, 5 + 4k]]), base]
-            res2 = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, guess;
-                                               guess_regime = true)
+            res2 = update(guess, true)
             info2 = res2.error_flag
             if info2 == 0
                 use = res2
                 (res.error_flag == 0 && res2.regimes == res.regimes) || break
             end
             guess = [OccbinRegime([[true, false]], [[1, 1 + 4k]]), base]
-            res2 = occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, guess;
-                                               guess_regime = true)
+            res2 = update(guess, true)
             info2 = res2.error_flag
             info2 == 0 && (use = res2)
             if use !== nothing
@@ -436,17 +438,33 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_
             error_flag = 324
         end
     end
+    return res, error_flag, lik
+end
+
+"""
+    occbin_kalman_update_engine(m, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes_)
+
+Ported from matlab/+occbin/kalman_update_engine.m (Dynare 7.2, multivariate filter): see
+[`occbin_kalman_update_engine_core`](@ref), with the updates of kalman_update_algo_1.m.
+"""
+function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC,
+                                     regimes_::Vector{OccbinRegime})
+    update = (regimes0, guess) -> occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC,
+                                                               regimes0; guess_regime = guess)
+    res, error_flag, lik = occbin_kalman_update_engine_core(update, regimes_)
     return OccbinPKFUpdate(res.a, res.a1, res.P, res.P1, res.v, res.T, res.R, res.C, res.regimes, error_flag, lik)
 end
 
 """
-    OccbinPKFModel(context)
+    OccbinPKFModel(context; all_endogenous = false)
 
 The state space of the PKF at the current parameters: steady state, first-order solution and
 its variance (reference regime), OccBin regime matrices, and the restricted state vector
 (MATLAB's `dr.restrict_var_list` order: the observed variables, then the other state variables).
+With `all_endogenous = true` (the OccBin smoother), the state vector is all endogenous variables
+in declaration order.
 """
-function OccbinPKFModel(context::Context)
+function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
     setup = context.work.occbin
     model = context.models[1]
     results = context.results.model_results[1]
@@ -461,12 +479,13 @@ function OccbinPKFModel(context::Context)
     ys = copy(results.trends.endogenous_steady_state)
     symboltable = context.symboltable
     obs_ids = [symboltable[name].orderintype for name in context.work.observed_variables]
-    rv = vcat(obs_ids, [i for i in model.i_bkwrd_b if !(i in obs_ids)])
+    rv = all_endogenous ? collect(1:model.endogenous_nbr) :
+         vcat(obs_ids, [i for i in model.i_bkwrd_b if !(i in obs_ids)])
     pp = length(obs_ids)
     mm = length(rv)
     Z = zeros(pp, mm)
     for i in 1:pp
-        Z[i, i] = 1.0
+        Z[i, findfirst(==(obs_ids[i]), rv)] = 1.0
     end
     # measurement errors (MATLAB's M_.H), in the order of the observed variables
     H = size(context.work.Sigma_m) == (pp, pp) ? Matrix{Float64}(context.work.Sigma_m) :

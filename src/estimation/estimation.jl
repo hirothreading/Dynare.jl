@@ -240,31 +240,69 @@ The classical smoother that the estimation command runs at the end (MATLAB:
 matlab/kalman/save_display_classical_smoother_results.m, Dynare 7.2), at the estimated parameters
 `θ`; the results are stored in `context.results.model_results[1].estimation.smoother` (a
 [`SmootherResults`](@ref)) and, smoothed variables and shocks, in
-`context.results.model_results[1].smoother`. Where Dynare.jl has no smoother yet (OccBin, unit
-roots), raises an error if the `smoother` option was given, and otherwise says so and returns.
+`context.results.model_results[1].smoother`. With OccBin constraints, the OccBin smoother
+([`occbin_dsge_smoother`](@ref)) runs instead, with its own results in
+`context.results.model_results[1].occbin.smoother`; when it fails (`error_flag != 0`), as MATLAB,
+no smoother results are stored. Where Dynare.jl has no smoother yet (unit roots; OccBin cases
+that are not ported), raises an error if the `smoother` option was given, and otherwise says so
+and returns.
 """
 function estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions)
     results = context.results.model_results[1]
-    unsupported = !isempty(context.work.occbin.constraints) ? "the OccBin smoother" : ""
-    if isempty(unsupported)
-        problem = DSGELogPosteriorDensity(context, observations, varobs)
-        isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")
-        count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||
-            (unsupported = "the smoother of models with unit roots (diffuse filter)")
+    if !isempty(context.work.occbin.constraints)
+        return occbin_estimation_smoother!(context, θ, observations, varobs, options)
     end
-    if !isempty(unsupported)
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")
+    if count(results.linearrationalexpectations.stationary_variables) != context.models[1].endogenous_nbr
+        unsupported = "the smoother of models with unit roots (diffuse filter)"
         options.smoother && error("estimation: $unsupported is not supported yet")
         options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
         return nothing
     end
     s = dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
                       state_uncertainty = options.smoothed_state_uncertainty)
+    store_smoother_results!(context, s)
+    return nothing
+end
+
+function store_smoother_results!(context, s::SmootherResults)
+    results = context.results.model_results[1]
     results.estimation.smoother = s
     periods = row_labels(context.work.data)
     if length(periods) == size(s.smoothed_variables, 1)
         results.smoother = AxisArrayTable(hcat(s.smoothed_variables, s.smoothed_shocks), periods,
                                           Symbol.(vcat(s.endogenous_names, s.exogenous_names)))
     end
+    return nothing
+end
+
+"""
+    occbin_estimation_smoother!(context, θ, observations, varobs, options)
+
+The OccBin part of [`estimation_smoother!`](@ref) (MATLAB: the `occbin.DSGE_smoother` branch of
+matlab/kalman/save_display_classical_smoother_results.m and
+matlab/estimation/dynare_estimation_1.m, Dynare 7.2).
+"""
+function occbin_estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions)
+    results = context.results.model_results[1]
+    set_estimated_parameters!(context, collect(θ))
+    s, occbin = try
+        occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
+                             state_uncertainty = options.smoothed_state_uncertainty)
+    catch e
+        # MATLAB runs this smoother after every estimation; where Dynare.jl lacks a branch, stop
+        # only if the smoother was asked for
+        (e isa OccbinUnsupportedError && !options.smoother) || rethrow()
+        options.display && @info "estimation: no OccBin smoother results ($(sprint(showerror, e)))"
+        return nothing
+    end
+    results.occbin.smoother = occbin
+    if s === nothing
+        options.display && println("\nOccBin: smoother did not succeed (error $(occbin.error_flag)). No results will be written.")
+        return nothing
+    end
+    store_smoother_results!(context, s)
     return nothing
 end
 

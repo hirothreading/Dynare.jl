@@ -101,7 +101,37 @@ struct OccbinSimulResults
     solution::OccbinSolution
 end
 
+"""
+OccBin-specific results of the OccBin smoother (`oo_.occbin.smoother` and
+`oo_.occbin.linear_smoother` in MATLAB, matlab/+occbin/DSGE_smoother.m, Dynare 7.2). The smoothed,
+updated and filtered variables and shocks are in the estimation's `SmootherResults`
+(`results.estimation.smoother`), as for linear models.
+
+- `regime_history`: the regime of each period 1..T+1 (`oo_.occbin.smoother.regime_history`).
+- `realtime_regime_history`: the regimes of the first pass, found by the OccBin Kalman update.
+- `regime_history_iter`: one regime history per iteration of the smoother's loop, the realtime
+  one first and the last simulated one last (`regime_history_iter`; MATLAB's iteration count is
+  its length minus one).
+- `error_flag`, `warning_flag`: MATLAB's codes (error 321: a simulation did not converge, 322:
+  the realtime pass failed and the iterations did not converge; warning 320: converged to other
+  regimes than the realtime ones, 321: the regimes cycle, 322: results of the realtime pass,
+  323: fast algorithm). With `error_flag != 0` the estimation stores no smoother results.
+- `linear_smoother`: the `SmootherResults` of the linear smoother (`oo_.occbin.linear_smoother`).
+- `initial_state_uncertainty`: Var(y_0 | all data) (`oo_.Smoother.Init_State_uncertainty`), or
+  `nothing` without `smoothed_state_uncertainty`.
+"""
+mutable struct OccbinSmootherResults
+    regime_history::Vector{OccbinRegime}
+    realtime_regime_history::Vector{OccbinRegime}
+    regime_history_iter::Vector{Vector{OccbinRegime}}
+    error_flag::Int
+    warning_flag::Int
+    linear_smoother::Any
+    initial_state_uncertainty::Union{Nothing, Matrix{Float64}}
+end
+
 mutable struct OccbinResults
     simul::Union{Nothing, OccbinSimulResults}
+    smoother::Union{Nothing, OccbinSmootherResults}
 end
-OccbinResults() = OccbinResults(nothing)
+OccbinResults() = OccbinResults(nothing, nothing)

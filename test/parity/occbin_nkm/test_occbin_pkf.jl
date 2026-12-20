@@ -19,7 +19,7 @@ const OCCBIN_NKM_DIR = @__DIR__
         for file in ("NKM_common.inc", "nkm_data.csv", "nkm_pkf.mod")
             cp(joinpath(OCCBIN_NKM_DIR, file), joinpath(dir, file))
         end
-        # estimation with OccBin is not ported yet: run the model without its estimation command
+        # the likelihood is evaluated directly below: run the model without its estimation command
         modfile = joinpath(dir, "nkm_pkf.mod")
         write(modfile, replace(read(modfile, String), r"estimation\([^;]*\);" => ""))
         context = cd(() -> dynare(modfile, "stoponerror"), dir)

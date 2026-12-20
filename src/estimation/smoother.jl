@@ -22,6 +22,7 @@ declaration order) and `exogenous_names`.
 - `smoothed_measurement_errors`: `oo_.SmoothedMeasurementErrors` (columns: observed variables).
 - `state_uncertainty`: `oo_.Smoother.State_uncertainty` (variable, variable, period), the
   variance of y_t given all data, or `nothing` without `smoothed_state_uncertainty`.
+- `initial_state`: `oo_.Smoother.Init_State_Vector`, E(y_0 | all data) (declaration order).
 """
 struct SmootherResults
     endogenous_names::Vector{String}
@@ -35,6 +36,7 @@ struct SmootherResults
     smoothed_shocks::Matrix{Float64}
     smoothed_measurement_errors::Matrix{Float64}
     state_uncertainty::Union{Nothing, Array{Float64, 3}}
+    initial_state::Vector{Float64}
 end
 
 """
@@ -110,6 +112,9 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     end
     kstep = isempty(steps) ? zeros(0, ns, 0) : aK[steps, :, :] .+ reshape(ys, 1, ns, 1)
     filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(ys)
+    # smoothed state in period 0 (missing_DiffuseKalmanSmootherH1_Z.m): a_0 + P_0 T' r_0, with
+    # a_0 = 0 and P_0 the unconditional variance
+    alphahat0 = Matrix(LRE_results.endogenous_variance) * (transpose(T) * kws.r_1)
     return SmootherResults(
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),
@@ -122,5 +127,6 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
         shocks,
         Matrix(transpose(epsilonh)),
         state_uncertainty ? Valpha : nothing,
+        alphahat0 .+ ys,
     )
 end

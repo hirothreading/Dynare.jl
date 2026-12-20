@@ -69,8 +69,9 @@ function set_occbin_simul_options!(simul::OccbinSimulOptions, options, statement
     for (k, v) in options
         # likelihood_piecewise_kalman_filter / likelihood_inversion_filter: read by occbin_setup!
         k == "likelihood.inversion_filter" && continue
+        # the manual's option name: simul.maxit is simul_maxit, smoother.periods smoother_periods, ...
         haskey(OCCBIN_SIMUL_OPTIONS, k) ||
-            error("$statement: option $k is not supported yet")
+            error("$statement: option $(replace(k, "." => "_")) is not supported yet")
         f = OCCBIN_SIMUL_OPTIONS[k]
         setfield!(simul, f, convert(fieldtype(OccbinSimulOptions, f), v))
     end
