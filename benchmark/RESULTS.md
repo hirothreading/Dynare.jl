@@ -162,7 +162,9 @@ Script `benchmark/estimation_speed/time_newrat.jl`: newrat for a fixed number of
 with the PKF 5, with the IVF 3, SW2007 3) from the prior mean (NKM) or the initial values
 (SW2007), then hessian.m at the end point. Julia 1.12.5, one process with 8 Julia threads, BLAS 1
 thread, 5 timed runs after a warm-up, medians in seconds. Columns: number of tasks. The paths and
-results are bit-identical for every task count (the script checks it). The M4 has 4 performance
+results are bit-identical for every task count (the script checks it). That holds on the M4; on the
+Mac Pro (x86_64, Julia 1.13.2) the SW2007 run with 2 tasks differed from the serial one and the
+script stopped there (2026-12-20, under investigation; NKM agreed for every task count). The M4 has 4 performance
 cores: the columns 6 and 8 mix in efficiency cores.
 
 | Model (iterations, evaluations) | Part | 1 | 2 | 3 | 4 | 6 | 8 |
