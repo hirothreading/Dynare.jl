@@ -70,8 +70,8 @@ file).
 | `database` | command | missing |  | |  |
 | `stoch_simul` | command | partial | A | | Track A. README: only order=1. Code calls KOrderPerturbations.jl and has order-2 display; IRFs only at order 1. |
 | `extended_path` | command | missing |  | |  |
-| `occbin_constraints` | block | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`) and `calib_smoother` raise an error (MATLAB switches to OccBin filters). |
-| `occbin_setup` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; the PKF itself is only reachable as `Dynare.occbin_pkf_loglikelihood` for now); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
+| `occbin_constraints` | block | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
+| `occbin_setup` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error. MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
 | `occbin_solver` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Same options as `occbin_setup`. Results in `context.results.model_results[1].occbin.simul`. Untested branch: with two constraints, the first binding alone in the last binding period (see the test's README). |
 | `occbin_graph` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
 | `occbin_write_regimes` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
@@ -81,7 +81,7 @@ file).
 | `estimated_params_init` | block | partial |  | |  |
 | `estimated_params_bounds` | block | missing |  | |  |
 | `estimated_params_remove` | block | missing |  | |  |
-| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at MATLAB's and Dynare.jl's end points). `mode_compute`: 5 (newrat, MATLAB's default, `test/parity/newrat`) and 0; other values raise an error. The posterior variance after the search comes from Dynare.jl's finite-difference Hessian, not MATLAB's `hessian.m`. MCMC is broken (Known bugs). |
+| `estimation` | command | partial | B | `test/parity/fs2000_likelihood` (log likelihood, log prior, steady state at fixed parameters; posterior mode of the `estimation` command on fs2000_rho005) | Track B goal: estimation with OccBin (inversion filter, piecewise Kalman filter). OccBin PKF log likelihood: `Dynare.occbin_pkf_loglikelihood`, parity in `test/parity/occbin_nkm` (one constraint, with the brute-force regime guesses MATLAB needs at 22% of the NKM prior draws). Used by `estimation`, `mode_compute!` and `rwmh_compute!` when the model has OccBin constraints (`test_occbin_estimation.jl`: objectives match MATLAB at MATLAB's and Dynare.jl's end points). `mode_compute`: 5 (newrat, MATLAB's default, `test/parity/newrat`) and 0; other values raise an error. The posterior variance after the search comes from MATLAB's `hessian.m`, ported (`test/parity/hessian`), with the Laplace approximation of the marginal density. MCMC (`mh_replic > 0`): MATLAB's random-walk Metropolis-Hastings with `mh_nblck`, `mh_jscale`, `mh_init_scale_factor`, `mh_drop`, `mh_conf_sig`, and the posterior mean, median, variance, HPD interval, deciles and modified harmonic mean (`test/parity/mcmc`: draw-for-draw replay of MATLAB's random numbers on fs2000_rho005 and NKM with OccBin; statistical comparison at MATLAB's defaults). `mh_init_scale` (deprecated in 7.2) raises an error; other MCMC options (`mcmc_jumping_covariance`, `mh_tune_jscale`, `load_mh_file`, `mh_recover`, other samplers, `bayesian_irf`, `moments_varendo`, …) are not translated and raise an error from the options constructor. Default `mh_replic` is 0 (MATLAB: 20000; see Decisions pending). |
 | `data` | command | missing |  | |  |
 | `filter_initial_state` | block | missing |  | |  |
 | `bvar_density` | command | missing |  | |  |
@@ -233,6 +233,16 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   two sides stop at different points on real objectives: newrat's finite differences amplify
   objective differences of about 1e-11 (fs2000: end points 9.8e-6 apart in the objective, within
   newrat's stopping rule; NKM with OccBin: 2.6 apart in log posterior, Dynare.jl higher).
+  Dynare.jl's own path is just as sensitive: compiled with `--check-bounds=yes` (as `Pkg.test()`
+  runs) or without, the objective differs in the last bits and newrat takes a different path
+  (fs2000_rho005 from the prior mean: 1307 or 2576 evaluations, end points 0.016 or 0.0016
+  posterior sd from MATLAB's; NKM: 4169 or 1522 evaluations, log posterior 1696.158 or 1696.170).
+  The parity tests' figures are for `--check-bounds=yes`.
+- **Posterior variance at the mode: MATLAB's `hessian.m`** (branch `estimation/mcmc`). After
+  newrat, Dynare.jl used FiniteDiff's Hessian; it now computes MATLAB's (same steps, same order of
+  evaluations), so the reported standard deviations, the Laplace approximation (now computed and
+  printed) and the MCMC proposal covariance follow MATLAB's. `posterior_mode!` and
+  `mode_compute!` (BFGS, from Julia) still use FiniteDiff.
   Infeasible points other than out-of-bounds and filter failures get the penalty 0.1 in
   Dynare.jl; MATLAB uses `info(2)` for some (e.g. about 1.01 for Blanchard-Kahn failures).
 - **`estimated_params` bounds and prior `p3`/`p4`**: Dynare.jl dropped the bounds given in
@@ -262,15 +272,36 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `overwrite` flag in the JSON for surprise shocks (checked 2026-12-19), so Dynare.jl always
   accumulates and can't detect the option. Needs a preprocessor change.
 
+- **MCMC of the `estimation` command: now MATLAB's sampler** (branch `estimation/mcmc`,
+  `src/estimation/mcmc.jl`). It used to run AdvancedMH in transformed coordinates, which failed
+  on TransformVariables 0.8 (below) and differed from MATLAB in several ways. Now, as MATLAB:
+  - sampling in the original parameters, rejecting proposals outside the prior bounds (not the
+    `estimated_params` bounds, which only apply to the mode search: `set_mcmc_prior_bounds.m`);
+  - proposal covariance `mh_jscale² × invhess` (the old code scaled the covariance by
+    `mh_jscale`, not its square), default `mh_jscale = 2.38/sqrt(npar)` (was 0.2);
+  - `mh_nblck = 2` chains by default (was 1), each starting from a draw around the mode;
+  - `mh_drop`, posterior statistics and the marginal density as MATLAB computes them.
+  These change what `estimation(mh_replic = N)` does in existing `.mod` files. The chains run one
+  after the other: the posterior's workspace isn't thread-safe (one per chain would be needed to
+  run them in parallel, as MATLAB does with its parallel pool).
+- **MCMC fixed for TransformVariables 0.8** (`rwmh_compute!`, transformed parameters). The delta
+  method between the parameters and their transformation (`transform_std`, `transform_variance`,
+  `inverse_transform_std`, `inverse_transform_variance`) used `T.transformations` (now `inner`),
+  had methods only for the identity transformation, and transformed rows twice instead of rows
+  and columns; rewritten from the transformation's log-Jacobian. `run_mcmc` read the global
+  `context` for the parameter names. `rwmh_compute!` keeps its conventions (covariance scaled by
+  `mcmc_jscale`, one chain by default); its default `mcmc_jscale = 0.0` gives a zero proposal
+  covariance and now raises a clear error. With several chains and Julia threads,
+  `rwmh_compute!` shares one posterior workspace between threads (not fixed).
+
+## Decisions pending (for the user)
+
+- **Default `mh_replic`**: MATLAB runs 20000 MCMC draws per chain when `estimation` has no
+  `mh_replic`; Dynare.jl runs none (`mcmc_replic = 0`). Matching MATLAB would make every
+  `estimation` command without `mh_replic` run a long MCMC.
+
 ## Known bugs found while porting (not yet fixed)
 
-- **MCMC is broken with the resolved TransformVariables (0.8.30)**, a blocker for Track B.
-  `inverse_transform_variance` and its neighbours (`src/estimation/estimation.jl`, 6 uses of
-  `T.transformations`) fail with `FieldError: type TransformVariables.TransformTuple has no
-  field transformations` (available: `inner`, `dimension`). This hits the `estimation` command
-  with `mh_replic > 0` and `rwmh_compute!` with its defaults (transformed parameters, no
-  `transformed_covariance`). Observed with a 5000-draw run of fs2000_rho005 under both the old
-  and the new posterior-mode default; `main` has the same 6 uses.
 - The repo's other estimation models can't check the posterior-mode default: `test/models/
   estimation`, `herbst_schorfheide/nk_est*` and `example5_est_c` have no data files in the repo,
   and all six `ls2003*.mod` (which have theirs) use the `prior` statement, which

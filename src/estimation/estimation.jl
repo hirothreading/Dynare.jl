@@ -25,6 +25,8 @@ import LogDensityProblems: dimension, logdensity, logdensity_and_gradient, capab
 include("data.jl")
 include("priors.jl")
 include("newrat.jl")
+include("mcmc.jl")
+include("hessian.jl")
 
 Base.@kwdef struct EstimationOptions
     config_sig::Float64 = 0.8
@@ -35,10 +37,13 @@ Base.@kwdef struct EstimationOptions
     fast_kalman_filter::Bool = true
     first_obs::PeriodsSinceEpoch = Undated(typemin(Int))
     last_obs::PeriodsSinceEpoch = Undated(typemin(Int))
-    mcmc_chains::Int = 1
-    mcmc_init_scale::Float64 = 0
-    mcmc_jscale::Float64 = 0.2
-    mcmc_replic::Int =  0
+    # MCMC options, with MATLAB Dynare 7.2's defaults except mcmc_replic (MATLAB: 20000)
+    mcmc_chains::Int = 2              # mh_nblck
+    mcmc_conf_sig::Float64 = 0.9      # mh_conf_sig
+    mcmc_drop::Float64 = 0.5          # mh_drop
+    mcmc_init_scale::Float64 = 2.0    # mh_init_scale_factor
+    mcmc_jscale::Float64 = NaN        # mh_jscale; NaN: 2.38/sqrt(number of estimated parameters)
+    mcmc_replic::Int =  0             # mh_replic
     mode_check::Bool = false
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
     mode_file::String = ""
@@ -64,6 +69,17 @@ function translate_estimation_options(options)
         elseif k == "mh_replic"
             new_options["mcmc_replic"] = v
             delete!(new_options, "mh_replic")
+        elseif k == "mh_drop"
+            new_options["mcmc_drop"] = v
+            delete!(new_options, "mh_drop")
+        elseif k == "mh_conf_sig"
+            new_options["mcmc_conf_sig"] = v
+            delete!(new_options, "mh_conf_sig")
+        elseif k == "mh_init_scale_factor"
+            new_options["mcmc_init_scale"] = v
+            delete!(new_options, "mh_init_scale_factor")
+        elseif k == "mh_init_scale"
+            error("estimation: the mh_init_scale option is deprecated in Dynare 7.2 and not supported; use mh_init_scale_factor")
         elseif k == "plot_priors"
             v == 0 && (options["plot_priors"] = false)
         elseif k == "nobs"
@@ -102,6 +118,8 @@ function estimation!(context, field::Dict{String, Any})
             tstdh,
             "Posterior mode"
         )
+        options.display && @printf("Log data density [Laplace approximation] is %f.\n",
+                                   results.estimation.marginal_density["LaplaceApproximation"])
     end
 
     if !isempty(options.mode_file)
@@ -109,12 +127,17 @@ function estimation!(context, field::Dict{String, Any})
     end
 
     if options.mcmc_replic > 0
-        chain = mh_estimation(context, observations, varobs, mode, 
-                              covariance = options.mcmc_jscale*mode_covariance,
-                              mcmc_replic = options.mcmc_replic,
-                              mcmc_chains = options.mcmc_chains)
+        (@isdefined mode) ||
+            error("estimation: mh_replic > 0 needs a posterior mode: use mode_compute = 5 or a mode_file")
+        mh_options = MHOptions(replic = options.mcmc_replic, nblck = options.mcmc_chains,
+                               jscale = options.mcmc_jscale, init_scale_factor = options.mcmc_init_scale,
+                               drop = options.mcmc_drop, conf_sig = options.mcmc_conf_sig)
+        chain = posterior_sampler!(context, observations, varobs, mode, mode_covariance; options = mh_options)
+        if options.display
+            display_mh_results(context, mh_options)
+        end
         output_MCMCChains(context, chain, options.display, options.display)
-        options.display && plot_prior_posterior(chain)
+        options.display && plot_prior_posterior(chain; context = context)
     end 
        
     return nothing
@@ -227,7 +250,9 @@ runs random walk Monte Carlo simulations of the posterior
 - `initial_values`: initival parameter values for optimization algorithm (default: `estimated_params_init` block if present or prior mean)
 - `last_obs::PeriodsSinceEpoch`: last period (default: last observation in the dataset)
 - `mcmc_chains::Int` number of MCMC chains (default: 1)
-- `mcmc_jscale::Float64`: scale factor of proposal
+- `mcmc_jscale::Float64`: scale factor of the proposal: the proposal covariance is `mcmc_jscale` times
+  `covariance` (MATLAB Dynare's `mh_jscale` scales the standard deviations instead; the `estimation`
+  command follows MATLAB). Must be positive.
 - `mcmc_replic::Int`: =  0,
 - `nobs::Int = 0`: number of observations (default: entire dataset)
 - `plot_chain::Bool`: whether to display standard MCMC chain output (default:true)
@@ -984,13 +1009,13 @@ function mh_estimation(
             else
                 proposal_covariance = inverse_transform_variance(transformation, initial_values, Matrix(covariance))    
             end
-            chain = run_mcmc(transformed_problem, initial_values, proposal_covariance, param_names, mcmc_replic, mcmc_chains)
+            chain = run_mcmc(transformed_problem, initial_values, proposal_covariance, get_parameter_names(ep), mcmc_replic, mcmc_chains)
         end 
         if back_transformation
             transform_chains!(chain, transformation, problem)
         end 
     else
-        chain = run_mcmc(problem, initial_values, Matrix(covariance), param_names, mcmc_replic, mcmc_chains)
+        chain = run_mcmc(problem, initial_values, Matrix(covariance), get_parameter_names(ep), mcmc_replic, mcmc_chains)
     end 
     return chain
 end 
@@ -998,12 +1023,14 @@ end
 function run_mcmc(posterior_density, initial_values, proposal_covariance, param_names, mcmc_replic, mcmc_chains)    
     model = DensityModel(posterior_density)
     proposal_covariance = (proposal_covariance + proposal_covariance')/2
+    isposdef(proposal_covariance) ||
+        error("rwmh_compute!: the proposal covariance is not positive definite (is mcmc_jscale > 0?)")
     spl = RWMH(MvNormal(zeros(length(initial_values)), proposal_covariance))
     if mcmc_chains == 1
         AbstractMCMC.setprogress!(false, silent=true)
         chain = MCMCChains.sample(posterior_density, spl, mcmc_replic,
                    initial_params = Float64.(initial_values),
-                   param_names = get_parameter_names(context.work.estimated_parameters),
+                   param_names = param_names,
                    chain_type = Chains)
     else    
         old_blas_threads = BLAS.get_num_threads()
@@ -1014,7 +1041,7 @@ function run_mcmc(posterior_density, initial_values, proposal_covariance, param_
         chain = MCMCChains.sample(posterior_density, spl, MCMCThreads(), mcmc_replic,
                    mcmc_chains,
                    initial_params = initial_values_,
-                   param_names = get_parameter_names(context.work.estimated_parameters),
+                   param_names = param_names,
                    chain_type = Chains)
         BLAS.set_num_threads(old_blas_threads)
     end 
@@ -1135,49 +1162,50 @@ end
 
 # Pretty printing name of estimated parameters
 
-# transformation of standard errors using delta approach
-function transform_std(T::TransformVariables.TransformTuple, x, std)
-    ts = []
-    for (i, t) in enumerate(T.transformations)
-        push!(ts, transform_std(t, x[i], std[i]))
-    end
-    return ts
+# Delta-method transformation of standard deviations and covariance matrices between the
+# estimated parameters x and their transformation y on R (DSGETransformation): x = t(y) for each
+# parameter, so dx/dy = exp(logjac(t, y)). The point `y` is in transformed coordinates.
+_dxdy(t, y) = exp(TransformVariables.transform_and_logjac(t, y)[2])
+_transform_jacobian(T::TransformVariables.TransformTuple, y) =
+    [_dxdy(t, y[i]) for (i, t) in enumerate(T.inner)]
+
+"""
+    transform_std(T, y, std)
+
+standard deviations of the estimated parameters from those of their transformation `std` at the
+point `y` (transformed coordinates), by the delta method.
+"""
+transform_std(T::TransformVariables.TransformTuple, y, std) = _transform_jacobian(T, y) .* std
+
+"""
+    transform_variance(T, y, var)
+
+covariance matrix of the estimated parameters from that of their transformation `var` at the
+point `y` (transformed coordinates), by the delta method.
+"""
+function transform_variance(T::TransformVariables.TransformTuple, y, var)
+    J = _transform_jacobian(T, y)
+    return J .* var .* J'
 end
 
-function transform_variance(T::TransformVariables.TransformTuple, m, var)
-    var1 = copy(var)
-    for (i, t) in enumerate(T.transformations)
-        transform_std(t, m, view(var1, i, :))
-    end
-    for (i, t) in enumerate(T.transformations)
-        transform_std(t, m, view(var1, i, :))
-    end
-    return var1
+"""
+    inverse_transform_std(T, y, std)
+
+standard deviations of the transformed parameters from those of the estimated parameters `std`,
+at the point `y` (transformed coordinates), by the delta method.
+"""
+inverse_transform_std(T::TransformVariables.TransformTuple, y, std) = std ./ _transform_jacobian(T, y)
+
+"""
+    inverse_transform_variance(T, y, var)
+
+covariance matrix of the transformed parameters from that of the estimated parameters `var`, at
+the point `y` (transformed coordinates), by the delta method.
+"""
+function inverse_transform_variance(T::TransformVariables.TransformTuple, y, var)
+    J = 1 ./ _transform_jacobian(T, y)
+    return J .* var .* J'
 end
-
-transform_std(::TransformVariables.Identity, x, std) = std
-
-# inverse transformation of standard errors using delta approach
-function inverse_transform_std(T::TransformVariables.TransformTuple, x, std)
-    ts = []
-    for (i, t) in enumerate(T.transformations)
-        push!(ts, inverse_transform_std(t, x[i], std[i]))
-    end
-    return ts
-end
-
-function inverse_transform_variance(T::TransformVariables.TransformTuple, m, var)
-    var1 = copy(var)
-    for (i, t) in enumerate(T.transformations)
-        inverse_transform_std(t, m, view(var1, i, :))
-    end
-    for (i, t) in enumerate(T.transformations)
-        inverse_transform_std(t, m, view(var1, i, :))
-    end
-    return var1
-end
-
-inverse_transform_std(::TransformVariables.Identity, x, std) = std
 
 function find(names::Vector, s)
     for (i, n) in enumerate(names)

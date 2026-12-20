@@ -613,8 +613,9 @@ end
 
 The posterior mode search of `estimation` with `mode_compute = 5` (MATLAB Dynare's default): newrat
 from `initialvalue`. The mode, its standard deviations and covariance are stored as
-[`posterior_mode!`](@ref) stores them; they come from Dynare.jl's finite-difference Hessian, not
-from MATLAB's hessian.m (not ported).
+[`posterior_mode!`](@ref) stores them; the covariance is the inverse of the Hessian computed as
+MATLAB's hessian.m does ([`dynare_hessian`](@ref)). Also stores the Laplace approximation of the
+log marginal data density.
 """
 function posterior_mode_newrat!(context, initialvalue, observations, varobs; options = NewratOptions())
     ep = context.work.estimated_parameters
@@ -629,23 +630,20 @@ function posterior_mode_newrat!(context, initialvalue, observations, varobs; opt
     mode = res.x[iperm]
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     objective(θ) = -problem(θ)
+    # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)
     invhess = try
-        hess = finite_difference_hessian(objective, mode)
-        if !isposdef((hess + hess') / 2)
+        hess = dynare_hessian(objective, mode)
+        if !isposdef(Symmetric((hess + hess') / 2))
             @warn "The Hessian at the end of the posterior mode search is not positive definite: " *
                   "its inverse is not a covariance matrix (MATLAB Dynare reports a NaN Laplace approximation)"
         end
-        if all(diag(hess) .> 0)
-            hsd = sqrt.(diag(hess))
-            inv(hess ./ (hsd * hsd')) ./ (hsd * hsd')
-        else
-            inv(hess)
-        end
+        all(diag(hess) .> 0) ? dynare_inverse_hessian(hess) : inv(hess)
     catch e
         e isa OccbinUnsupportedError && rethrow()
         @warn "The Hessian at the end of the posterior mode search could not be inverted: $e"
         fill(NaN, length(mode), length(mode))
     end
+    results.marginal_density["LaplaceApproximation"] = laplace_approximation(invhess, objective(mode))
     results.posterior_mode = copy(mode)
     results.posterior_mode_std = [x >= 0 ? sqrt(x) : NaN for x in diag(invhess)]
     results.posterior_mode_covariance = copy(invhess)

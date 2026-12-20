@@ -90,6 +90,13 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
   the Blanchard-Kahn conditions fail (code 4), which MATLAB penalises with `info(2)` (about 1.01)
   and Dynare.jl with 0.1. Those four come after the sequences have parted.
 
+- Compile flags (recorded 2026-12-20): these figures are for `--check-bounds=yes`, which
+  `Pkg.test()` uses. Without that flag Julia compiles the objective slightly differently, and the
+  same amplification sends Dynare.jl's own newrat on another path: on fs2000_rho005, 2576
+  evaluations, ending 0.0016 posterior sd from MATLAB's end point (so the 0.01 sd check passes,
+  an unexpected pass of its `@test_broken`), objective 3.5e-6 from MATLAB's; on NKM, 1522
+  evaluations and a log posterior of 1696.170183. Run the test as `Pkg.test()` does.
+
 Conclusion: the optimizer is the same, but on these objectives newrat amplifies differences in
 the last bits of the objective, so the two sides cannot be expected to stop at the same point.
 Parity of the estimation is established through the objective itself (equal at any point, within

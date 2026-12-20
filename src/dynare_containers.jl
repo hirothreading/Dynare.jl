@@ -763,6 +763,9 @@ mutable struct EstimationResults
     posterior_mode_covariance
     transformed_posterior_mode_covariance
     posterior_mcmc_chains_nbr
+    mh_chains            # MHChains of the estimation command's MCMC (nothing before it runs)
+    mh_statistics        # MHPosteriorStatistics of the kept draws
+    marginal_density::Dict{String,Float64}
     function EstimationResults()
         posterior_mode = []
         transformed_posterior_mode = []
@@ -772,7 +775,8 @@ mutable struct EstimationResults
         transformed_posterior_mode_covariance = Matrix(undef, 0, 0)
         posterior_mcmc_chains_nbr = 0
         new(posterior_mode, transformed_posterior_mode, posterior_mode_std, transformed_posterior_mode_std,
-        posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr)
+        posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr,
+        nothing, nothing, Dict{String,Float64}())
     end 
 end
 
@@ -815,6 +819,10 @@ struct EstimatedParameters
     # estimated_params (MATLAB: prior_bounds.m with prior_trunc = 0, and set_prior.m)
     lower_bound::Vector{Float64}
     upper_bound::Vector{Float64}
+    # bounds from the prior alone (MATLAB: prior_bounds.m with prior_trunc = 0): the MCMC
+    # rejects proposals outside them (set_mcmc_prior_bounds.m)
+    prior_lower_bound::Vector{Float64}
+    prior_upper_bound::Vector{Float64}
     function EstimatedParameters()
         index = Vector{Union{Int,Pair{Int,Int}}}(undef, 0)
         initialvalue = Vector{Union{Float64, Missing}}(undef, 0)
@@ -830,6 +838,8 @@ struct EstimatedParameters
         prior = Vector{Distribution}(undef, 0)
         lower_bound = Vector{Float64}(undef, 0)
         upper_bound = Vector{Float64}(undef, 0)
+        prior_lower_bound = Vector{Float64}(undef, 0)
+        prior_upper_bound = Vector{Float64}(undef, 0)
         new(
             index,
             initialvalue,
@@ -845,6 +855,8 @@ struct EstimatedParameters
             prior,
             lower_bound,
             upper_bound,
+            prior_lower_bound,
+            prior_upper_bound,
         )
     end
 end

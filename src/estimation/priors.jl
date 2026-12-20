@@ -456,6 +456,8 @@ function push_parameter_bounds!(parameters, p, context)
         error("estimated_params: the prior of $name has bounds p3/p4 (a generalized distribution); " *
               "this is not supported yet")
     end
+    push!(parameters.prior_lower_bound, lb)
+    push!(parameters.prior_upper_bound, ub)
     lower = dynare_parse_eval(p["lower_bound"], context)
     upper = dynare_parse_eval(p["upper_bound"], context)
     push!(parameters.lower_bound, isnan(lower) ? lb : max(lb, lower))
