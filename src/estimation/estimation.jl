@@ -29,69 +29,105 @@ include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
 
+"""
+    EstimationOptions
+
+The options of the `estimation` command that Dynare.jl supports, with MATLAB Dynare 7.2's
+defaults. `translate_estimation_options` builds them from the preprocessor's JSON and raises an
+error for any other option.
+"""
 Base.@kwdef struct EstimationOptions
-    config_sig::Float64 = 0.8
     data::AxisArrayTable = AxisArrayTable(AxisArrayTables.AxisArray(Matrix{Float64}(undef, 0, 0), PeriodsSinceEpoch[], Symbol[]))
     datafile::String = ""
-    diffuse_filter::Bool = false
     display::Bool = true
-    fast_kalman_filter::Bool = true
     first_obs::PeriodsSinceEpoch = Undated(typemin(Int))
     last_obs::PeriodsSinceEpoch = Undated(typemin(Int))
     # MCMC options, with MATLAB Dynare 7.2's defaults
-    mcmc_chains::Int = 2              # mh_nblck
+    mcmc_chains::Int = 2              # mh_nblocks
     mcmc_conf_sig::Float64 = 0.9      # mh_conf_sig
     mcmc_drop::Float64 = 0.5          # mh_drop
     mcmc_init_scale::Float64 = 2.0    # mh_init_scale_factor
     mcmc_jscale::Float64 = NaN        # mh_jscale; NaN: 2.38/sqrt(number of estimated parameters)
-    mcmc_jumping_covariance::String = "hessian"   # MCMC_jumping_covariance
+    mcmc_jumping_covariance::String = "hessian"   # mcmc_jumping_covariance
     mcmc_replic::Int = 20000          # mh_replic
-    mode_check::Bool = false
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
     mode_file::String = ""     # a MATLAB _mode.mat file or a Dynare.jl saved context (.jls)
     nobs::Int = 0
-    order::Int = 1
+    nograph::Bool = false      # no graphs (prior and posterior densities, MCMC traces)
     plot_priors::Bool = true
-    presample::Int = 0
 end
 
+# The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
+# the EstimationOptions field (nothing: accepted, no field). `nodiagnostic` changes nothing:
+# Dynare.jl computes no MCMC convergence diagnostics.
+const ESTIMATION_OPTIONS = Dict(
+    "datafile" => :datafile,
+    "first_obs" => :first_obs,
+    "nobs" => :nobs,
+    "plot_priors" => :plot_priors,
+    "nograph" => :nograph,
+    "nodiagnostic" => nothing,
+    "order" => nothing,                  # 1 only, checked below
+    "mode_compute" => :mode_compute,
+    "mode_file" => :mode_file,
+    "mh_replic" => :mcmc_replic,
+    "mh_nblck" => :mcmc_chains,
+    "mh_jscale" => :mcmc_jscale,
+    "mh_drop" => :mcmc_drop,
+    "mh_conf_sig" => :mcmc_conf_sig,
+    "mh_init_scale_factor" => :mcmc_init_scale,
+    "MCMC_jumping_covariance" => :mcmc_jumping_covariance,
+)
+
+# the option names of the manual for the preprocessor's JSON names that differ
+const ESTIMATION_OPTION_NAMES = Dict(
+    "mh_nblck" => "mh_nblocks",
+    "MCMC_jumping_covariance" => "mcmc_jumping_covariance",
+    "mode_check.status" => "mode_check",
+    "no_graph.posterior" => "posterior_nograph",
+    "forecasts.conf_sig" => "conf_sig",
+    "optim_opt" => "optim",
+    "TeX" => "tex",
+    "hessian.use_penalized_objective" => "use_penalized_objective_for_hessian",
+    "lyapunov_db" => "lyapunov = doubling",
+    "lyapunov_fp" => "lyapunov = fixed_point",
+    "lyapunov_srs" => "lyapunov = square_root_solver",
+    "posterior_sampler_options.posterior_sampling_method" => "posterior_sampling_method",
+    "posterior_sampler_options.sampling_opt" => "posterior_sampler_options",
+)
+
+"""
+    translate_estimation_options(options)
+
+The `estimation` options of the preprocessor's JSON as keyword arguments of
+[`EstimationOptions`](@ref). Raises an error for an option Dynare.jl doesn't support, so that
+none is silently ignored.
+"""
 function translate_estimation_options(options)
-    new_options = copy(options)
+    new_options = Dict{String, Any}()
     for (k, v) in options
-        if k == "first_obs"
-            new_options["first_obs"] = v[1]
-        elseif k == "last_obs"
-            new_options["last_obs"] = v[1]
-        elseif k == "mh_jscale"
-            new_options["mcmc_jscale"] = v
-            delete!(new_options, "mh_jscale")
-        elseif k == "mh_nblck"
-            new_options["mcmc_chains"] = v
-            delete!(new_options, "mh_nblck")
-        elseif k == "mh_replic"
-            new_options["mcmc_replic"] = v
-            delete!(new_options, "mh_replic")
-        elseif k == "mh_drop"
-            new_options["mcmc_drop"] = v
-            delete!(new_options, "mh_drop")
-        elseif k == "mh_conf_sig"
-            new_options["mcmc_conf_sig"] = v
-            delete!(new_options, "mh_conf_sig")
-        elseif k == "mh_init_scale_factor"
-            new_options["mcmc_init_scale"] = v
-            delete!(new_options, "mh_init_scale_factor")
-        elseif k == "MCMC_jumping_covariance"
-            new_options["mcmc_jumping_covariance"] = v
-            delete!(new_options, "MCMC_jumping_covariance")
-        elseif k == "mh_init_scale"
+        if k == "mh_init_scale"
             error("estimation: the mh_init_scale option is deprecated in Dynare 7.2 and not supported; use mh_init_scale_factor")
-        elseif k == "plot_priors"
-            v == 0 && (options["plot_priors"] = false)
-        elseif k == "nobs"
-            new_options["nobs"] = v[1]
         end
+        if !haskey(ESTIMATION_OPTIONS, k)
+            error("estimation: option $(get(ESTIMATION_OPTION_NAMES, k, k)) is not supported yet")
+        end
+        if k in ("first_obs", "nobs")
+            # a range ([INTEGER1:INTEGER2]) asks for recursive estimation
+            v isa AbstractVector && length(v) > 1 &&
+                error("estimation: $k = [$(first(v)):$(last(v))] (recursive estimation) is not supported yet")
+            v = v isa AbstractVector ? only(v) : v
+        elseif k == "order"
+            v == 1 || error("estimation: order = $v is not supported yet (only order = 1)")
+        elseif k == "mode_compute"
+            v isa Integer || error("estimation: mode_compute = $v (a user-defined optimizer) is not supported yet")
+        elseif k == "plot_priors"
+            v = v != 0
+        end
+        f = ESTIMATION_OPTIONS[k]
+        f === nothing || (new_options[String(f)] = v)
     end
-    return new_options 
+    return new_options
 end
 
 function estimation!(context, field::Dict{String, Any})
@@ -124,7 +160,7 @@ function estimation!(context, field::Dict{String, Any})
         mode_file_covariance = invhess === nothing ? nothing : invhess[iperm, iperm]
     end
     set_estimated_parameters!(context, initial_parameter_values)
-    if options.plot_priors
+    if options.plot_priors && !options.nograph
         plot_priors()
     end 
     mode = mode_covariance = nothing
@@ -164,8 +200,8 @@ function estimation!(context, field::Dict{String, Any})
         if options.display
             display_mh_results(context, mh_options)
         end
-        output_MCMCChains(context, chain, options.display, options.display)
-        options.display && plot_prior_posterior(chain; context = context)
+        output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
+        options.display && !options.nograph && plot_prior_posterior(chain; context = context)
     end 
        
     return nothing

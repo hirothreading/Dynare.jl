@@ -202,6 +202,11 @@ Each line has the following syntax:
 
 This command runs Bayesian  estimation.
 
+The options below are supported; `nograph` (no graphs), `nodiagnostic`
+(Dynare.jl computes no MCMC convergence diagnostics) and `order = 1` are
+also accepted. Any other option of the MATLAB Dynare manual raises an
+error.
+
 
 ##### Options
 
