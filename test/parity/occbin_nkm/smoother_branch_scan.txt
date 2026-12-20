@@ -1,0 +1,31 @@
+# Summary of smoother_branch_scan.csv. Written by scan_smoother_branches.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+1202 points: 200 prior draws of pkf_branch_scan.csv and 1000 more from the same generator, the mode-file point and the prior mean.
+
+Paths (a point has exactly one path; see make_path in this script):
+  conditional_converged                39 points; first: 18 91 99 113 250 294 374 411
+  error_flag_322_realtime_failed       59 points; first: 13 24 46 51 62 79 90 112
+  realtime_converged_no_loop         1096 points; first: 1 2 3 4 5 6 7 8
+  warning_320_other_regime_realtime_failed_cond_ran    1 points; first: 63
+  warning_322_realtime_fallback_cond_ran    7 points; first: 241 245 318 557 980 998 1084
+
+Branch counts:
+  realtime_successful            true at 1142 points, false at 60, exception at 0
+  realtime_converged             true at 1096 points, false at 106, exception at 0
+  conditional_ran                true at 106 points, false at 1096, exception at 0
+  conditional_converged          true at 39 points, false at 1163, exception at 0
+  is_periodic                    true at 0 points, false at 1202, exception at 0
+  is_last_simulation_converged   true at 1136 points, false at 66, exception at 0
+  fallback_ran                   true at 7 points, false at 1195, exception at 0
+  final_block                    true at 1143 points, false at 59, exception at 0
+  results_stored                 true at 1143 points, false at 59, exception at 0
+  iter == 1                       1201 points
+  iter == 7                       1 points
+  error_flag == 0                1143 points
+  error_flag == 322              59 points
+  warning_flag == 0              1194 points
+  warning_flag == 320            1 points
+  warning_flag == 322            7 points
+  exceptions                     0 points
+
+Seconds per smoother call: median 0.14, max 212.90 (point 462); total scan time 958 s.

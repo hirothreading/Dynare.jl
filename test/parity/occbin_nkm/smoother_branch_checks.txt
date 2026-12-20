@@ -1,0 +1,24 @@
+# Checks of the OccBin smoother branch fixtures. Written by make_smoother_branch_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+Chosen points (first match of each pattern in ^warning_320 | ^conditional_converged$ | ^warning_322 | ^error_flag_ | ^conditional_converged$ | ^warning_321 | ^loop_converged): 63 18 241 13 91
+  point 63: path warning_320_other_regime_realtime_failed_cond_ran (error_flag 0, warning_flag 320, iter 7, conditional ran 1 converged 0)
+  point 18: path conditional_converged (error_flag 0, warning_flag 0, iter 1, conditional ran 1 converged 1)
+  point 241: path warning_322_realtime_fallback_cond_ran (error_flag 0, warning_flag 322, iter 1, conditional ran 1 converged 0)
+  point 13: path error_flag_322_realtime_failed (error_flag 322, warning_flag 0, iter 1, conditional ran 1 converged 0)
+  point 91: path conditional_converged (error_flag 0, warning_flag 0, iter 1, conditional ran 1 converged 1)
+
+Comparisons (bit identity, isequaln):
+  point 63: the estimation command with a mode file at the point stops before the smoother (the likelihood at the point is not computable; message: Piecewise linear Kalman filter: There was a problem in obtaining the likelihood.). Fixtures from the direct call only.
+  point 18: original vs instrumented estimation command: identical; estimation command vs direct call (occbin.DSGE_smoother + store_smoother_results): identical (smoothed, updated, filtered and k-step ahead variables, shocks, State_uncertainty, regime histories, flags)
+  point 241: original vs instrumented estimation command: identical; estimation command vs direct call (occbin.DSGE_smoother + store_smoother_results): identical (smoothed, updated, filtered and k-step ahead variables, shocks, State_uncertainty, regime histories, flags)
+  point 13: the estimation command with a mode file at the point stops before the smoother (the likelihood at the point is not computable; message: Piecewise linear Kalman filter: There was a problem in obtaining the likelihood.). Fixtures from the direct call only.
+  point 91: original vs instrumented estimation command: identical; estimation command vs direct call (occbin.DSGE_smoother + store_smoother_results): identical (smoothed, updated, filtered and k-step ahead variables, shocks, State_uncertainty, regime histories, flags)
+
+point 63 (warning_320_other_regime_realtime_failed_cond_ran): error_flag 0, warning_flag 320, loop counter iter 7, regime_history_iter rows 8, stored results 1, binding periods in final regime 30, in realtime regime 0, estimation command NaN s
+point 18 (conditional_converged): error_flag 0, warning_flag 0, loop counter iter 1, regime_history_iter rows 2, stored results 1, binding periods in final regime 21, in realtime regime 22, estimation command 5.1 s
+point 241 (warning_322_realtime_fallback_cond_ran): error_flag 0, warning_flag 322, loop counter iter 1, regime_history_iter rows 2, stored results 1, binding periods in final regime 26, in realtime regime 26, estimation command 10.0 s
+point 13 (error_flag_322_realtime_failed): error_flag 322, warning_flag 0, loop counter iter 1, regime_history_iter rows 2, stored results 0, binding periods in final regime 0, in realtime regime 0, estimation command NaN s
+point 91 (conditional_converged): error_flag 0, warning_flag 0, loop counter iter 1, regime_history_iter rows 2, stored results 1, binding periods in final regime 28, in realtime regime 28, estimation command 5.4 s
+
+Computing time of make_smoother_branch_fixtures: 94 s

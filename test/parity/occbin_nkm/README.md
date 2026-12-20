@@ -41,6 +41,11 @@ don't use it.
 | `test_occbin_estimation.jl` | The Julia parity test of estimation with the PKF. |
 | `test_occbin_pkf.jl` | The Julia parity test of the PKF likelihood. |
 | `make_pkf_trace.m` | Per-period trace and branch coverage of MATLAB's PKF likelihood: `pkf_trace.csv`, `pkf_coverage.txt` (see below). |
+| `nkm_pkf_smoother.mod`, `nkm_ivf_smoother.mod` | The smoother models: `@#include "NKM_common.inc"`, `occbin_setup` (PKF; IVF with `smoother_inversion_filter`) and the `estimation` command of the 7.2 `NKM.mod` with `mode_file=NKM_mh_mode_saved`, `mode_compute=0`, `smoother`, `consider_all_endogenous`, `filter_step_ahead=[1:8]`, `smoothed_state_uncertainty`, CSV data and `mh_replic=0`. They need `NKM_mh_mode_saved.mat` next to the `.mod` (`run_matlab.sh` copies it from `full_7.2/`). |
+| `make_smoother_fixtures.m` | Runs both smoother models and writes the smoother fixtures (see "Smoother fixtures"): `fixtures_smoother_pkf.csv`, `fixtures_smoother_ivf.csv`, `fixtures_smoother_regimes.csv`, `fixtures_smoother_pkf_trace.csv`, `smoother_checks.txt`. |
+| `smoother_instrument.m`, `smoother_uninstrument.m` | Put an instrumented copy of Dynare's `+occbin` (only `DSGE_smoother.m` changed, by inserted recording statements) into the temporary folder, and remove it. Used by the two smoother branch scripts. |
+| `scan_smoother_branches.m` | Calls the OccBin smoother at 1202 points and records which branch of `DSGE_smoother.m` ran: `smoother_branch_scan.csv`, `smoother_branch_scan.txt`. |
+| `make_smoother_branch_fixtures.m` | Fixtures at five of those points: `fixtures_smoother_branches.csv`, `fixtures_smoother_branches_regimes.csv`, `fixtures_smoother_branches_trace.csv`, `fixtures_smoother_branches_trace_regimes.csv`, `fixtures_smoother_branches_points.csv`, `smoother_branch_checks.txt`. |
 | `time_matlab.m` | Writes the timing baseline to `benchmark/occbin_nkm/` (results in `benchmark/RESULTS.md`). |
 | `run_matlab.sh` | Runs one of the scripts on copies in a temporary folder. |
 
@@ -217,6 +222,144 @@ passes: the search reaches a log posterior of 1696.158423, 2.6 above MATLAB's ne
 in about 3.5 minutes. MATLAB confirms the objective there (point `julia_newrat_end` of
 `fixtures_points.csv`, checked by criterion 3). The test now has 5 checks, all passing.
 
+## Smoother fixtures
+
+`make_smoother_fixtures.m` (`run_matlab.sh make_smoother_fixtures`, about 25 s of MATLAB time) runs
+the estimation command of the 7.2 `NKM.mod` (its first estimation, and its IVF estimation with
+`mh_replic = 0`) on `nkm_pkf_smoother.mod` and `nkm_ivf_smoother.mod`, with MATLAB R2026a Update 3
+and Dynare 7.2 (`/Applications/Dynare/7.2-arm64`) on an Apple M4. Options: `mode_file`
+(`NKM_mh_mode_saved.mat`, the file of the 7.2 test), `mode_compute=0`, `nobs=120`, `first_obs=1`,
+`smoother`, `consider_all_endogenous`, `filter_step_ahead=[1:8]`, `smoothed_state_uncertainty`,
+`mh_replic=0`, `nograph`. Dynare.jl looks for the mode file next to the `.mod`, so the Julia test
+needs a copy of `full_7.2/NKM_mh_mode_saved.mat` in the folder it runs the `.mod` from (or a path).
+The data are `nkm_data.csv` (identical to `dataobsfile.mat`, see above). The default OccBin
+smoother options are used (`options_.occbin.smoother.debug` is 0; the debug variant is a check below).
+
+Files (all `#` lines at the top are comments; the header names Dynare, MATLAB and the machine):
+
+- `fixtures_smoother_pkf.csv`, `fixtures_smoother_ivf.csv`: columns `field,name,step,period,name2,value`,
+  as `../smoother/fixtures_fs2000.csv`, values in levels with `%.17g`. Fields: `SmoothedVariables`,
+  `UpdatedVariables`, `FilteredVariables`, `FilteredVariablesKStepAhead` (steps 1 to 8 in `step`,
+  periods 1 to 128), `SmoothedShocks`, `State_uncertainty` (diagonal in all periods; off-diagonal
+  entries in periods 1, 41 and 120, listed in the header; 41 is the first period where the ZLB
+  binds in the smoothed regime), `Init_State` (smoothed initial state, period 0),
+  `linear_SmoothedVariables`, `linear_UpdatedVariables`, `linear_SmoothedShocks` (the linear
+  smoother of `oo_.occbin.linear_smoother`, PKF run only), and a `scalar` row
+  `LaplaceApproximation` (MATLAB's value at the mode-file point; `oo_.posterior.optimization.log_density`
+  is empty with `mode_compute=0`, so there is no log posterior row).
+- `fixtures_smoother_regimes.csv`: columns `run,history,iteration,period,regime,regimestart`; `run` is
+  `pkf` or `ivf`; `history` is `final`, `realtime` or `iter` as in the task; `regime` and
+  `regimestart` are space-separated integers. Scalar rows `error_flag`, `warning_flag` and
+  `n_iterations` (value in `iteration`, period 0; empty where the field does not exist).
+  The binding period t is the one whose element t has `regime(1) = 1` and `regimestart(1) = 1`.
+- `fixtures_smoother_pkf_trace.csv`: columns `stage,quantity,name,period,value`, from an instrumented
+  copy of `matlab/+occbin/DSGE_smoother.m` (`save` lines inserted by string replacement, each
+  anchor found exactly once; the copy is put in the temporary folder as `+occbin`, and the script
+  asserts that `which occbin.DSGE_smoother` points there). Stage `realtime` is the first
+  `DsgeSmoother` call with `occbin_options` (the call that also returns the regime history);
+  stages `iter<k>` are the calls inside the `while` loop. Quantities: `alphahat`, `alphahat0`
+  (period 0), `ahat`, `etahat`, plus `P_diag` and `state_uncertainty_diag` (diagonals, realtime only).
+  The endogenous quantities are deviations from the steady state in decision-rule order
+  (`M_.endo_names(oo_.dr.order_var)`); the script asserts that the instrumented run reproduces
+  `SmoothedVariables`, `UpdatedVariables`, `FilteredVariables`, `FilteredVariablesKStepAhead`,
+  `SmoothedShocks`, `State_uncertainty` and the regime history bit for bit.
+- `smoother_checks.txt`: what the script found (below).
+
+Findings (`smoother_checks.txt`):
+
+- The ZLB binds in periods 41 to 68 (28 periods) in the smoothed regime of both filters; the PKF's
+  realtime and final regime histories are equal.
+- The PKF smoother does no iteration here: its realtime pass already gives a fixed point of the
+  regimes (`regime_history_iter` has two equal rows, the realtime one and the final one), the `while`
+  loop and the conditional-smoother branch do not run, `error_flag = 0`, `warning_flag = 0`. The
+  whole PKF smoother is therefore the linear smoother, one `DsgeSmoother` pass with the OccBin
+  Kalman update, one `occbin.solver` call and `occbin.check_regimes`. The `iter<k>` stages of the
+  trace are empty for this reason. Exploratory runs (not committed) showed the same at the prior
+  mean and at 8 random 3% perturbations of the mode-file point: the loop never ran. A forced loop
+  (`is_changed = true` in a scratch copy) confirmed that the `iter<k>` `save` line works, but no
+  fixture exercises the loop.
+- `options_.occbin.smoother.debug = 1` (as `NKM.mod`) gives identical results to the default
+  (smoothed variables and shocks, updated and filtered variables, state uncertainty, regimes).
+- `smoother_redux` agrees with the full run to 1.1e-14 (smoothed, updated, filtered and k-step ahead
+  variables) and 1.8e-13 (shocks), well below the 1e-10 of `NKM.mod`. Its `State_uncertainty`
+  is not the same: it differs by up to 2.3e-3 in period 1 (zero in some entries) and by 3.5e-10 in
+  the last period; `NKM.mod` does not check it.
+- IVF run: `oo_.occbin.smoother` holds only `regime_history` (120 elements, no realtime or iteration
+  history, no flags). Written fields: `SmoothedVariables`, `SmoothedShocks` only. `UpdatedVariables`
+  is all NaN (not written), there is no `FilteredVariables`, `FilteredVariablesKStepAhead`,
+  `State_uncertainty`, `Init_State` or linear smoother, although the estimation command asks for
+  them (the IVF smoother is `occbin.IVF_posterior`, which returns only the smoothed states and
+  shocks).
+- PKF against IVF: smoothed variables differ by at most 0.0216, smoothed shocks by at most 2.21
+  (the IVF smoother uses a different initial condition; information only).
+
+Note on `dynare(..., 'noclearall')`: it keeps `oo_` from the previous run in the session, so the
+script clears the Dynare globals before each run. Without that, the IVF run kept the PKF run's
+`oo_.occbin.*` fields.
+
+## Smoother branches
+
+At the mode-file point the smoother never iterates (see "Smoother fixtures"), so the loop and the
+fallback branches of `+occbin/DSGE_smoother.m` need other points.
+`scan_smoother_branches.m` (`run_matlab.sh scan_smoother_branches`; `SCAN_EXTRA=1000` made the
+committed scan, 16 minutes) calls the smoother at the 200 prior draws of `pkf_branch_scan.csv`,
+1000 more draws of the same seeded generator (draws 201 to 1200), the mode-file point and the prior
+mean. It calls `occbin.DSGE_smoother` and `store_smoother_results` as `dynare_estimation_1.m` does,
+from the state after a run of `nkm_pkf_smoother.mod`, with the instrumented copy of
+`DSGE_smoother.m`. No call raised an error. Summary (`smoother_branch_scan.txt`):
+
+| Path | Points | First draws |
+|---|---|---|
+| realtime regimes already a fixed point, no loop (as the mode-file point) | 1096 | 1, 2, 3, ... (also the mode-file point and the prior mean) |
+| realtime smoother not converged, conditional smoother converged (no warning) | 39 | 18, 91, 99, 113 |
+| realtime not converged, conditional smoother not converged, last simulation not converged: realtime fallback, `warning_flag = 322` | 7 | 241, 245, 318, 557 |
+| realtime smoother failed, no stored results, `error_flag = 322` | 59 | 13, 24, 46, 51 |
+| realtime smoother failed, conditional smoother not converged, `while` loop of 7 iterations converges to another regime, `warning_flag = 320` | 1 | 63 |
+| periodic regimes (`warning_flag = 321`); loop converging without the conditional smoother | 0 | |
+
+In the first 200 draws, the 14 draws with an infinite PKF likelihood are exactly the 13 draws with
+`error_flag = 322` and draw 63. The `while` loop ran at one point only (draw 63, `iter` = 7, from the
+realtime-failed start). A loop that converges after the conditional smoother fails, and periodic
+regimes, were not found in 1202 points. Median time of a smoother call 0.13 s; a few calls took
+much longer (draw 462 213 s, 470 109 s, 505 41 s; the load of the machine during the scan was not controlled, so these
+times are only an upper bound).
+
+`make_smoother_branch_fixtures.m` picks, by a rule written at the top of the script (the first
+point of the scan matching each pattern: `warning_320`, `conditional_converged` twice,
+`warning_322`, `error_flag_`), the draws 63, 18, 241, 13 and 91: the loop with 7 iterations and a
+realtime failure (63), the conditional smoother converging (18, 91), the realtime fallback (241) and
+no stored results (13). For each it writes the points (`fixtures_smoother_branches_points.csv`, the
+nine parameters in MATLAB's order, `%.17g`, enough to set the point), the oo_ results as the
+estimation command stores them (`fixtures_smoother_branches.csv`: smoothed, updated and filtered
+variables, shocks, `FilteredVariablesKStepAhead` for steps 1 and 8 only (to keep the file small), `State_uncertainty` diagonal; at draw 13 only a
+`no_results` row), the regime histories and flags (`fixtures_smoother_branches_regimes.csv`, scalar
+rows `error_flag`, `warning_flag`, `loop_counter`, ...), and the trace of the stages
+(`fixtures_smoother_branches_trace.csv`: `realtime`, `conditional`, `iter<k>`; with the regime
+histories in and out of each stage in `fixtures_smoother_branches_trace_regimes.csv`).
+
+The estimation command with a mode file at the point reaches the smoother at draws 18, 241 and 91
+only. At draws 63 and 13 the likelihood is infinite ("Piecewise linear Kalman filter: There was a
+problem in obtaining the likelihood"), so `estimation` stops before the smoother; those two
+points come from the direct call. At 18, 241 and 91 the script asserts that the estimation command
+(original routines), the same with the instrumented routines, and the direct call give
+bit-identical results (all result fields, regime histories and flags). The direct call is therefore
+the same computation as the smoother inside `estimation` where both exist.
+
+Behaviour of `DSGE_smoother.m` seen in these runs:
+- When the realtime smoother fails (draws 63, 13), the history that enters iteration 2 is a single
+  element (`regime = 0`, `regimestart = 1`; I did not trace which statement produces it); from
+  iteration 3 on the histories have 121 elements again.
+- At the first entry of the `while` loop `error_flag` is reset to 0 whatever the earlier simulations
+  said; the loop only runs if the last simulation converged.
+- `error_flag = 322` (no results) at draw 13: the realtime smoother failed, the conditional smoother ran
+  without converging, and the last simulation did not converge. All 59 such points have a failed realtime smoother.
+- `warning_flag = 320` at draw 63: the smoother converged, but to regimes that differ from the
+  realtime ones (the realtime history is the base regime, no binding period; the final one binds in
+  30 periods).
+- `warning_flag = 322` (draw 241): the loop does not run (`iter` = 1, the last simulation did not
+  converge), and the realtime results are returned.
+- The script keeps the fixtures to five points and two k-step-ahead steps to limit the size.
+
 ## Also observed
 
 - Running the full 7.2 `NKM.mod` (all its estimations, smoothers and 3 × 50 MCMC draws) took
@@ -239,8 +382,11 @@ TRACE_DRAWS=7,37 test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
 test/parity/occbin_nkm/run_matlab.sh scan_pkf_branches
 test/parity/occbin_nkm/run_matlab.sh make_mode_fixtures
 test/parity/occbin_nkm/run_matlab.sh evaluate_points
+test/parity/occbin_nkm/run_matlab.sh make_smoother_fixtures
+SCAN_EXTRA=1000 test/parity/occbin_nkm/run_matlab.sh scan_smoother_branches
+test/parity/occbin_nkm/run_matlab.sh make_smoother_branch_fixtures
 test/parity/occbin_nkm/run_matlab.sh time_matlab
 ```
 
-All eight need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
+All eleven need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Recorded on 2026-12-19 with MATLAB
 Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4.

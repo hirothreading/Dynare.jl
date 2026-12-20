@@ -1,0 +1,56 @@
+# OccBin smoother checks on the NKM model. Written by make_smoother_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-20
+
+Instrumented run (copy of +occbin/DSGE_smoother.m with save() lines): oo_.SmoothedVariables, UpdatedVariables,
+  FilteredVariables, FilteredVariablesKStepAhead, SmoothedShocks, Smoother.State_uncertainty and the final regime history
+  are bit-identical to the run with the original routines (checked with isequaln).
+
+(i) Binding periods of the PKF smoother
+  oo_.occbin.smoother.regime_history has 121 elements (periods 1..121), the first-period regime of element t being the regime of period t
+  (binding when regime(1) == 1 and regimestart(1) == 1).
+  final smoothed regime: the constraint binds in 28 of 120 periods: [41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68]
+  realtime regime:       the constraint binds in 28 of 120 periods: [41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68]
+  smoothed inom in binding periods: min 0.99937900652010725 max 1.0011155435706953; in the others: min 1.00012600255453 max 1.0180697872878399
+  periods of the full State_uncertainty matrices: 1, 41 (first binding period of the final regime), 120
+
+(ii) Iterations and flags of the PKF smoother
+  loop iteration counter at the end (iter) = 1; rows of regime_history_iter = 2
+  error_flag = 0, warning_flag = 0
+  realtime smoother successful = 1, realtime regimes already a fixed point (converged) = 1
+  conditional smoother branch ran = 0, conditional smoother converged = 0
+  last simulation converged = 1; is_changed at the end = 0; is_periodic = 0; max_number_of_iterations = 10
+  final regime equals the realtime regime: 1
+  regime_history_iter row 1 binds in periods [41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68]
+  regime_history_iter row 2 binds in periods [41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68]
+  IVF run: smoother fields in oo_.occbin.smoother: regime_history
+  IVF run: regime_history has 120 elements; the constraint binds in 28 periods: [41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68]
+
+(iii) options_.occbin.smoother.debug = 1 (as in NKM.mod) versus the default
+  oo_.SmoothedVariables: identical = 1, max abs difference = 0
+  oo_.SmoothedShocks: identical = 1, max abs difference = 0
+  oo_.UpdatedVariables: identical = 1, max abs difference = 0
+  oo_.FilteredVariables: identical = 1, max abs difference = 0
+  oo_.Smoother.State_uncertainty: identical = 1, max abs difference = 0
+  final regime history identical = 1; regime_history_iter identical = 1
+
+(iv) smoother_redux versus the full run (NKM.mod requires every difference below 1e-10)
+  oo_.SmoothedVariables: max abs difference = 1.07e-14
+  oo_.UpdatedVariables: max abs difference = 1.07e-14
+  oo_.FilteredVariables: max abs difference = 1.07e-14
+  oo_.FilteredVariablesKStepAhead: sizes [8 24 128] and [8 24 128], max abs difference = 1.07e-14
+  oo_.SmoothedShocks: max abs difference = 1.8e-13
+  oo_.Smoother.State_uncertainty (not checked by NKM.mod): max abs difference = 0.00225 at (k, wf, period 1), full value 0.00225155, redux value 0; max over the diagonals = 0.000158; max in period 1 = 0.00225, in period 120 = 3.54e-10
+  final regime history identical = 1
+
+(v) PKF versus IVF (information only)
+  oo_.SmoothedVariables: max abs difference = 0.0216
+  oo_.SmoothedShocks: max abs difference = 2.21
+
+(vi) Fields written for each run (fixtures_smoother_*.csv); all-NaN fields are not written
+  PKF oo_ fields: dynare_version, exo_simul, endo_simul, dr, exo_steady_state, exo_det_steady_state, exo_det_simul, initval_series, initial_steady_state, initial_exo_steady_state, gui, steady_state, prior, posterior, posterior_mode, posterior_std_at_mode, MarginalDensity, occbin, Smoother, FilteredVariablesKStepAhead, SmoothedVariables, FilteredVariables, UpdatedVariables, SmoothedShocks, time
+  IVF oo_ fields: dynare_version, exo_simul, endo_simul, dr, exo_steady_state, exo_det_steady_state, exo_det_simul, initval_series, initial_steady_state, initial_exo_steady_state, gui, steady_state, prior, posterior, posterior_mode, posterior_std_at_mode, MarginalDensity, occbin, Smoother, SmoothedVariables, UpdatedVariables, SmoothedShocks, time
+  IVF oo_.Smoother fields: occbin, loglinear, SteadyState, TrendCoeffs, Trend, Constant
+  IVF UpdatedVariables all NaN: 1
+  IVF has FilteredVariables: 0, FilteredVariablesKStepAhead: 0, Smoother.State_uncertainty: 0
+
+Computing time of make_smoother_fixtures (5 Dynare runs): 20 s
