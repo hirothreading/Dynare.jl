@@ -1,4 +1,5 @@
 import AxisArrays
+import MAT
 using AxisArrayTables
 using ExtendedDates
 
@@ -31,7 +32,7 @@ function data_(datafile::AbstractString,
                last::PeriodsSinceEpoch,
                nobs::Integer               
                )
-    aat = MyAxisArrayTable(datafile)
+    aat = read_datafile(datafile, variables)
     Ta = typeof(row_labels(aat)[1])
     if Ta <: Dates.UTInstant
         T = Ta.parameters[1]
@@ -293,6 +294,65 @@ function periodparse(period::Union{AbstractString, Number, Date})::ExtendedDates
     else
         throw(ErrorException)
     end
+end
+
+"""
+    resolve_datafile(datafile)
+
+The file that MATLAB Dynare 7.2 reads for the `datafile` option (matlab/utilities/dataset/
+makedataset.m): `datafile` itself if it has an extension; otherwise the only file of its folder
+(the current folder for a bare name) named `datafile` plus one of the extensions m, mat, csv,
+xls, xlsx, with an error if there is none or more than one. Dynare.jl reads .csv and .mat files;
+the other extensions raise an error.
+"""
+function resolve_datafile(datafile::AbstractString)
+    allowed = ("m", "mat", "csv", "xls", "xlsx")
+    path = datafile
+    if isempty(splitext(datafile)[2])
+        dir, name = splitdir(datafile)
+        folder = isempty(dir) ? "." : dir
+        content = isdir(folder) ? readdir(folder) : String[]
+        available = [e for e in allowed if "$name.$e" in content]
+        isempty(available) &&
+            error("datafile: I can't find a datafile $datafile (with allowed extension m, mat, csv, xls or xlsx)")
+        length(available) > 1 &&
+            error("datafile: you did not specify an extension for the datafile $datafile, but more than one candidate " *
+                  "is available in the designated folder ($(join(available, ", "))); add an extension to the datafile")
+        path = "$datafile.$(only(available))"
+    end
+    ext = lowercase(splitext(path)[2])
+    ext in (".csv", ".mat") ||
+        error("datafile: $path: only .csv and .mat data files are supported yet (not $ext)")
+    return path
+end
+
+"""
+    read_datafile(datafile, variables)
+
+The data of `datafile` (see [`resolve_datafile`](@ref)) as an AxisArrayTable. A .mat file is
+read as MATLAB's matlab/utilities/dataset/load_mat_file_data_legacy.m does: one variable of the
+file per observed variable in `variables`, matched by name (all of them must be there), each
+as a vector, periods 1, 2, ... (undated); NaN marks a missing observation. With no `variables`,
+all the vectors of the file are read. MAT v5 and v7.3 (HDF5) files are supported.
+"""
+function read_datafile(datafile::AbstractString, variables::AbstractVector = String[])
+    path = resolve_datafile(datafile)
+    lowercase(splitext(path)[2]) == ".csv" && return MyAxisArrayTable(path)
+    vars = MAT.matread(path)
+    names = isempty(variables) ? sort([k for (k, v) in vars if v isa AbstractArray{<:Real} && count(>(1), size(v)) <= 1]) :
+            String.(variables)
+    missing_names = [n for n in names if !haskey(vars, n)]
+    isempty(missing_names) ||
+        error("datafile: the variable(s) $(join(missing_names, ", ")) listed in varobs are not contained in the dataset $path")
+    columns = [v isa Number ? [Float64(v)] : Float64.(vec(v)) for v in (vars[n] for n in names)]
+    nobs = isempty(columns) ? 0 : length(columns[1])
+    all(length(c) == nobs for c in columns) ||
+        error("datafile: the variables of $path don't have conformable dimensions")
+    data = Matrix{Union{Float64, Missing}}(undef, nobs, length(names))
+    for (j, c) in enumerate(columns), i in 1:nobs
+        data[i, j] = isnan(c[i]) ? missing : c[i]
+    end
+    return AxisArrayTable(data, Undated(1):Undated(nobs), Symbol.(names))
 end
 
 function MyAxisArrayTable(filename)

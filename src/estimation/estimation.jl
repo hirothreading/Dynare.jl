@@ -287,9 +287,17 @@ matlab/estimation/dynare_estimation_1.m, Dynare 7.2).
 function occbin_estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions)
     results = context.results.model_results[1]
     set_estimated_parameters!(context, collect(θ))
+    smoother_options = context.work.occbin.smoother
     s, occbin = try
-        occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
-                             state_uncertainty = options.smoothed_state_uncertainty)
+        if smoother_options.inversion_filter
+            # smoother_inversion_filter, whatever the likelihood (MATLAB tests only
+            # options_.occbin.smoother.inversion_filter)
+            occbin_ivf_smoother(θ, context, observations, varobs)
+        else
+            occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
+                                 state_uncertainty = options.smoothed_state_uncertainty,
+                                 options = smoother_options)
+        end
     catch e
         # MATLAB runs this smoother after every estimation; where Dynare.jl lacks a branch, stop
         # only if the smoother was asked for
@@ -299,7 +307,9 @@ function occbin_estimation_smoother!(context, θ, observations, varobs, options:
     end
     results.occbin.smoother = occbin
     if s === nothing
-        options.display && println("\nOccBin: smoother did not succeed (error $(occbin.error_flag)). No results will be written.")
+        options.display &&
+            println(smoother_options.inversion_filter ? "\nIVF: smoother did not succeed (error $(occbin.error_flag)). No results will be written." :
+                    "\nOccBin: smoother did not succeed (error $(occbin.error_flag)). No results will be written.")
         return nothing
     end
     store_smoother_results!(context, s)

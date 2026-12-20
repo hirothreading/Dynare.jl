@@ -156,12 +156,11 @@ variance, `IVF_shock_observable_mapping`'s default). Returns `-Inf` where MATLAB
 infinite objective. With `trace = true`, also returns MATLAB's error code and penalty `info(4)` (0, or 304: the shocks
 weren't found, 306: shocks above 1e8, 303: residuals above 1e-3, 301/302: infinite or NaN
 likelihood, 310-313: OccBin solver failure), the filtered shocks (shocks with a nonzero variance
-× periods) and each period's regime history.
+× periods), each period's regime history and the states (endogenous variables × periods, in
+deviations from the steady state: MATLAB's `stateval`, transposed; after an error, the periods
+before it).
 """
 function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
-    # MATLAB's info(4), the penalty newrat adds for each error
-    fail(code, penalty = 1000.0) =
-        trace ? (-Inf, (error_code = code, penalty = penalty, shocks = zeros(0, 0), regimes = OccbinRegime[])) : -Inf
     set_estimated_parameters!(context, collect(θ))
     fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
     setup = context.work.occbin
@@ -205,6 +204,14 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     filtered_errs = zeros(nobs_vars, sample_length)
     Emat = zeros(DM.n_vars, nobs_vars, sample_length)
     regime_history = OccbinRegime[]
+    stateval = zeros(DM.n_vars, sample_length)
+    # MATLAB's info(4), the penalty newrat adds for each error (defined after the arrays it
+    # returns, so that they are not boxed in the loop below)
+    fail(code, penalty = 1000.0) =
+        trace ? (-Inf, (error_code = code, penalty = penalty,
+                        # MATLAB's filtered_errs is NaN after an error of IVF_core.m
+                        shocks = code in (301, 302) ? filtered_errs : zeros(0, 0), regimes = regime_history,
+                        states = stateval)) : -Inf
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
     function match(err, current_obs, ids, exo)
         opts.SHOCKS = reshape(collect(Float64, err), 1, :)
@@ -232,6 +239,7 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
         filtered_errs[inan, t] = err
         # MATLAB: out.piecewise(1,:)' - out.ys, with out.piecewise in levels
         init_val = (sol.piecewise[1, :] .+ ys) .- ys
+        stateval[:, t] = init_val
         Emat[:, inan, t] = sol.R[:, exo, 1]
         push!(regime_history, sol.regime_history[1])
         maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
@@ -260,6 +268,7 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     like = 0.5 * sum(likei)
     isinf(like) && return fail(301)
     isnan(like) && return fail(302)
-    trace && return -like, (error_code = 0, penalty = 0.0, shocks = filtered_errs, regimes = regime_history)
+    trace && return -like, (error_code = 0, penalty = 0.0, shocks = filtered_errs, regimes = regime_history,
+                            states = stateval)
     return -like
 end

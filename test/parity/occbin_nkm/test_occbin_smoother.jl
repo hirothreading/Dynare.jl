@@ -244,6 +244,119 @@ occbin_fixture_scalar(rg, run, name) = only(r.iteration for r in rg if r.run == 
             end
         end
 
+        @testset "IVF smoother (smoother_inversion_filter)" begin
+            # nkm_ivf_smoother.mod: occbin_setup(likelihood_inversion_filter, smoother_inversion_filter)
+            # and the same estimation command; MATLAB stores only the smoothed variables and shocks
+            # (UpdatedVariables all NaN; no filtered, k-step ahead, state uncertainty or initial state)
+            ivf = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_ivf.csv"); comment = "#",
+                           stringtype = String, types = Dict(:value => Float64, :name => String, :name2 => String))
+            cp(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "nkm_ivf_smoother.mod"), joinpath(dir, "nkm_ivf_smoother.mod"); force = true)
+            civf = cd(() -> dynare(joinpath(dir, "nkm_ivf_smoother.mod"), "stoponerror"), dir)
+            ri = civf.results.model_results[1]
+            si = ri.estimation.smoother
+            oi = ri.occbin.smoother
+            n = length(si.endogenous_names)
+            @test all(isnan, si.updated_variables) && size(si.updated_variables) == (120, n)
+            @test size(si.filtered_variables) == (0, n)
+            @test isempty(si.filter_step_ahead) && size(si.filtered_variables_k_step_ahead) == (0, n, 0)
+            @test si.state_uncertainty === nothing
+            @test isempty(si.initial_state)
+            @test size(si.smoothed_measurement_errors) == (120, 0)
+            @test Set(r.field for r in ivf) == Set(["SmoothedVariables", "SmoothedShocks", "scalar"])
+            gaps = occbin_smoother_gaps(si, nothing, ri.estimation.marginal_density["LaplaceApproximation"], ivf)
+            for f in ("SmoothedVariables", "SmoothedShocks", "scalar")
+                @test gaps[f] <= 1e-9
+                @printf("  IVF %-24s gap %.1e\n", f, gaps[f])
+            end
+            # oo_.occbin.smoother.regime_history: one regime per period
+            @test oi.regime_history == occbin_fixture_history(rg, "ivf", "final", 1)
+            @test oi.error_flag == 0
+            @test isempty(oi.realtime_regime_history) && isempty(oi.regime_history_iter) && oi.linear_smoother === nothing
+
+            # the PKF likelihood with smoother_inversion_filter: MATLAB's estimation tests only
+            # options_.occbin.smoother.inversion_filter, so the smoother is the IVF one
+            text = read(joinpath(dir, "nkm_pkf_smoother.mod"), String)
+            write(joinpath(dir, "nkm_pkf_ivfsmoother.mod"),
+                  replace(text, "occbin_setup(likelihood_piecewise_kalman_filter);" =>
+                                "occbin_setup(likelihood_piecewise_kalman_filter, smoother_inversion_filter);"))
+            c2 = cd(() -> dynare(joinpath(dir, "nkm_pkf_ivfsmoother.mod"), "stoponerror"), dir)
+            s2 = c2.results.model_results[1].estimation.smoother
+            @test c2.work.occbin.inversion_filter == false && c2.work.occbin.smoother.inversion_filter
+            @test s2.smoothed_variables == si.smoothed_variables && s2.smoothed_shocks == si.smoothed_shocks
+            @test c2.results.model_results[1].occbin.smoother.regime_history == oi.regime_history
+            # ... and the IVF likelihood without smoother_inversion_filter: the PKF smoother
+            write(joinpath(dir, "nkm_ivf_pkfsmoother.mod"),
+                  replace(text, "occbin_setup(likelihood_piecewise_kalman_filter);" =>
+                                "occbin_setup(likelihood_inversion_filter);"))
+            c3 = cd(() -> dynare(joinpath(dir, "nkm_ivf_pkfsmoother.mod"), "stoponerror"), dir)
+            s3 = c3.results.model_results[1].estimation.smoother
+            @test c3.work.occbin.inversion_filter && !c3.work.occbin.smoother.inversion_filter
+            g3 = occbin_smoother_gaps(s3, c3.results.model_results[1].occbin.smoother.linear_smoother, NaN,
+                                      (r for r in fx if r.field in ("SmoothedVariables", "SmoothedShocks", "UpdatedVariables",
+                                                                    "FilteredVariablesKStepAhead", "State_uncertainty")))
+            @test all(g <= 1e-9 for g in values(g3)) && length(g3) == 5
+            @test c3.results.model_results[1].occbin.smoother.regime_history == occbin_fixture_history(rg, "pkf", "final", 1)
+        end
+
+        @testset "smoother options of occbin_setup" begin
+            varobs = context.work.observed_variables
+            observations = D.get_transposed_data!(context, joinpath(dir, "nkm_data.csv"), D.EstimationOptions().data,
+                                                  varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 120)
+            text = read(joinpath(dir, "nkm_pkf_smoother.mod"), String)
+            # every option that MATLAB's occbin.setup copies reaches OccbinSmootherOptions
+            write(joinpath(dir, "nkm_smoother_options.mod"),
+                  replace(text, r"occbin_setup\(likelihood_piecewise_kalman_filter\);" =>
+                                "occbin_setup(likelihood_piecewise_kalman_filter, smoother_periods=7, smoother_maxit=11, " *
+                                "smoother_check_ahead_periods=13, smoother_curb_retrench, smoother_periodic_solution, smoother_debug);",
+                          r"estimation\(.*\);"s => ""))
+            c4 = cd(() -> dynare(joinpath(dir, "nkm_smoother_options.mod"), "stoponerror"), dir)
+            so = c4.work.occbin.smoother
+            @test (so.periods, so.maxit, so.check_ahead_periods, so.curb_retrench, so.periodic_solution, so.debug) ==
+                  (7, 11, 13, true, true, true)
+            @test !so.inversion_filter
+            # ... and the solver of the smoother (DSGE_smoother.m's opts_simul, also used by the
+            # OccBin Kalman update)
+            D.set_estimated_parameters!(c4, results.estimation.posterior_mode)
+            (; m) = D.occbin_smoother_setup(c4, observations; options = so)
+            @test (m.simul.periods, m.simul.maxit, m.simul.check_ahead_periods, m.simul.curb_retrench,
+                   m.simul.periodic_solution) == (7, 11, 13, true, true)
+            # options keep their values across occbin_setup commands, as MATLAB's occbin.set_option
+            write(joinpath(dir, "nkm_smoother_options2.mod"),
+                  replace(text, r"occbin_setup\(likelihood_piecewise_kalman_filter\);" =>
+                                "occbin_setup(likelihood_inversion_filter, smoother_maxit=11);\noccbin_setup;",
+                          r"estimation\(.*\);"s => ""))
+            c5 = cd(() -> dynare(joinpath(dir, "nkm_smoother_options2.mod"), "stoponerror"), dir)
+            @test c5.work.occbin.smoother.maxit == 11 && c5.work.occbin.inversion_filter
+
+            # the options change the smoother's result where MATLAB's does: the mode-file point with
+            # smoother_check_ahead_periods = 5, point 241 with smoother_maxit = 3 or 1 and with
+            # smoother_periodic_solution (a scratch MATLAB 7.2 run of 2026-12-20 found these
+            # effects, and Dynare.jl matched its flags, regimes and results; no committed fixture yet)
+            bpt = CSV.File(joinpath(OCCBIN_NKM_SMOOTHER_DIR, "fixtures_smoother_branches_points.csv"); comment = "#",
+                           stringtype = String)
+            names = D.get_parameter_names(context.work.estimated_parameters)
+            p241 = Dict(r.name => Float64(r.value) for r in bpt if r.draw == 241)
+            function flags(θ, options)
+                D.set_estimated_parameters!(context, θ)
+                sx, ox = D.occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = collect(1:8),
+                                                state_uncertainty = true, options = options)
+                return (ox.error_flag, ox.warning_flag), sx
+            end
+            θmode = results.estimation.posterior_mode
+            θ241 = [p241[n] for n in names]
+            f0, s0 = flags(θmode, D.OccbinSmootherOptions())
+            @test f0 == (o.error_flag, o.warning_flag)
+            @test first(flags(θmode, D.OccbinSmootherOptions(check_ahead_periods = 5))) != f0
+            g0 = first(flags(θ241, D.OccbinSmootherOptions()))
+            for options in (D.OccbinSmootherOptions(maxit = 3), D.OccbinSmootherOptions(maxit = 1),
+                            D.OccbinSmootherOptions(periodic_solution = true))
+                @test first(flags(θ241, options)) != g0
+            end
+            # smoother_maxit = 1 also moves the smoothed shocks at the mode-file point
+            _, s1 = flags(θmode, D.OccbinSmootherOptions(maxit = 1))
+            @test s1.smoothed_shocks != s0.smoothed_shocks
+        end
+
         @testset "options and commands that are not ported raise an error" begin
             text = read(joinpath(dir, "nkm_pkf_smoother.mod"), String)
             function run_variant(name, f)
@@ -256,11 +369,25 @@ occbin_fixture_scalar(rg, run, name) = only(r.iteration for r in rg if r.run == 
                 end
             end
             message(e) = e === nothing ? "" : sprint(showerror, e)
-            # the IVF smoother
-            e = run_variant("nkm_ivf_smoother_variant",
+            # smoother options of the manual that MATLAB's occbin.setup doesn't copy (MATLAB ignores
+            # them): an error naming the option. The pinned preprocessor (DynarePreprocessor_jll
+            # 7.0.0) knows only smoother_max_check_ahead_periods (the others are a syntax error
+            # there), so the other three are checked on the JSON the 7.2 preprocessor writes
+            e = run_variant("nkm_ignored_option",
                             t -> replace(t, "occbin_setup(likelihood_piecewise_kalman_filter);" =>
-                                            "occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);"))
-            @test occursin("smoother_inversion_filter is not supported yet", message(e))
+                                            "occbin_setup(likelihood_piecewise_kalman_filter, smoother_max_check_ahead_periods=10);"))
+            @test occursin("option smoother_max_check_ahead_periods is not supported (MATLAB Dynare 7.2 ignores it", message(e))
+            for (json, value) in ("smoother.max_check_ahead_periods" => 10, "smoother.first_period_occbin_update" => 2,
+                                  "smoother.max_number_of_iterations" => 5, "smoother.plot" => true)
+                e = try
+                    D.occbin_setup!(context, Dict{String, Any}("statementName" => "occbin_setup",
+                                                              "options" => Dict{String, Any}(json => value)))
+                    nothing
+                catch err
+                    err
+                end
+                @test occursin("option $(replace(json, "." => "_")) is not supported (MATLAB Dynare 7.2 ignores it", message(e))
+            end
             # smoother_redux
             e = run_variant("nkm_redux", t -> replace(t, "smoothed_state_uncertainty);" => "smoothed_state_uncertainty, smoother_redux);"))
             @test occursin("estimation: option smoother_redux is not supported yet", message(e))

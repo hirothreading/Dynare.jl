@@ -67,13 +67,42 @@ const OCCBIN_SIMUL_OPTIONS = Dict("simul.periods" => :periods,
 
 function set_occbin_simul_options!(simul::OccbinSimulOptions, options, statement::String)
     for (k, v) in options
-        # likelihood_piecewise_kalman_filter / likelihood_inversion_filter: read by occbin_setup!
+        # likelihood_piecewise_kalman_filter / likelihood_inversion_filter and the smoother
+        # options: read by occbin_setup!
         k == "likelihood.inversion_filter" && continue
+        statement == "occbin_setup" && haskey(OCCBIN_SMOOTHER_OPTIONS, k) && continue
         # the manual's option name: simul.maxit is simul_maxit, smoother.periods smoother_periods, ...
+        k in OCCBIN_IGNORED_SMOOTHER_OPTIONS &&
+            error("$statement: option $(replace(k, "." => "_")) is not supported (MATLAB Dynare 7.2 ignores it: " *
+                  "occbin.setup doesn't copy it into options_.occbin.smoother)")
         haskey(OCCBIN_SIMUL_OPTIONS, k) ||
             error("$statement: option $(replace(k, "." => "_")) is not supported yet")
         f = OCCBIN_SIMUL_OPTIONS[k]
         setfield!(simul, f, convert(fieldtype(OccbinSimulOptions, f), v))
+    end
+end
+
+# options of the OccBin smoother that matlab/+occbin/setup.m (Dynare 7.2) copies into
+# options_.occbin.smoother (JSON name => OccbinSmootherOptions field). The manual also documents
+# smoother_max_check_ahead_periods, smoother_first_period_occbin_update,
+# smoother_max_number_of_iterations and smoother_plot, but setup.m doesn't copy them, so MATLAB
+# ignores them: they raise an error here, as any other option
+const OCCBIN_SMOOTHER_OPTIONS = Dict("smoother.periods" => :periods,
+                                     "smoother.maxit" => :maxit,
+                                     "smoother.check_ahead_periods" => :check_ahead_periods,
+                                     "smoother.curb_retrench" => :curb_retrench,
+                                     "smoother.periodic_solution" => :periodic_solution,
+                                     "smoother.debug" => :debug,
+                                     "smoother.inversion_filter" => :inversion_filter)
+
+const OCCBIN_IGNORED_SMOOTHER_OPTIONS = ("smoother.max_check_ahead_periods", "smoother.first_period_occbin_update",
+                                         "smoother.max_number_of_iterations", "smoother.plot")
+
+function set_occbin_smoother_options!(smoother::OccbinSmootherOptions, options)
+    for (k, v) in options
+        haskey(OCCBIN_SMOOTHER_OPTIONS, k) || continue
+        f = OCCBIN_SMOOTHER_OPTIONS[k]
+        setfield!(smoother, f, convert(fieldtype(OccbinSmootherOptions, f), v))
     end
 end
 
@@ -98,16 +127,20 @@ end
     occbin_setup!(context, field)
 
 Handles `occbin_setup`. Ported from matlab/+occbin/setup.m (Dynare 7.2): sets the given options
-and builds the shock sequence from the `shocks(surprise)` blocks (only the shocks that are
-nonzero in some period are kept, as `exo_pos`).
+(the others keep their values, as MATLAB's occbin.set_option) and builds the shock sequence from
+the `shocks(surprise)` blocks (only the shocks that are nonzero in some period are kept, as
+`exo_pos`).
 """
 function occbin_setup!(context::Context, field::Dict{String, Any})
     check_occbin_constraints(context, "occbin_setup")
     setup = context.work.occbin
     options = get(field, "options", Dict{String, Any}())
     set_occbin_simul_options!(setup.simul, options, "occbin_setup")
-    # as MATLAB, each occbin_setup sets the filter: the PKF unless likelihood_inversion_filter
-    setup.inversion_filter = get(options, "likelihood.inversion_filter", false) == true
+    set_occbin_smoother_options!(setup.smoother, options)
+    # likelihood_inversion_filter / likelihood_piecewise_kalman_filter (the preprocessor writes
+    # likelihood.inversion_filter true / false); without either, the filter set before is kept
+    haskey(options, "likelihood.inversion_filter") &&
+        (setup.inversion_filter = options["likelihood.inversion_filter"] == true)
     if !isempty(setup.surprise_shocks)
         temp = zeros(maximum(last(s.periods) for s in setup.surprise_shocks), context.models[1].exogenous_nbr)
         for s in setup.surprise_shocks

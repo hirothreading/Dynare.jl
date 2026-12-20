@@ -139,8 +139,9 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
         mktempdir() do dir
             cp(joinpath(OCCBIN_SOLVER_DIR, "NKM_common.inc"), joinpath(dir, "NKM_common.inc"))
             # (likelihood_inversion_filter was the first case until the IVF was ported, branch
-            # occbin/ivf; smoother_inversion_filter is still not ported)
-            cases = ("occbin_setup(smoother_inversion_filter);" => "not supported yet",
+            # occbin/ivf, then smoother_inversion_filter until the IVF smoother was ported;
+            # smoother_max_check_ahead_periods is ignored by MATLAB 7.2's occbin.setup)
+            cases = ("occbin_setup(smoother_max_check_ahead_periods=10);" => "is not supported",
                      "occbin_setup;\noccbin_solver(simul_curb_retrench);" => "not supported yet",
                      "calib_smoother(datafile='nodata.csv');" =>
                          "calib_smoother with OccBin (occbin_constraints) is not supported yet")

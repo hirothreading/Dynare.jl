@@ -49,6 +49,29 @@ struct OccbinSurpriseShock
     value::Float64
 end
 
+"""
+Options of the OccBin smoother (`options_.occbin.smoother`, matlab/+occbin/set_default_options.m,
+Dynare 7.2, with its defaults). `occbin_setup` sets those that matlab/+occbin/setup.m copies:
+`smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`, `smoother_curb_retrench`,
+`smoother_periodic_solution`, `smoother_debug`, `smoother_inversion_filter` (the IVF smoother
+instead of the piecewise Kalman smoother); the others keep MATLAB's defaults.
+"""
+Base.@kwdef mutable struct OccbinSmootherOptions
+    max_number_of_iterations::Int = 10   # iterations of DSGE_smoother.m's loop
+    maxit::Int = 30                      # of the solver
+    periods::Int = 3
+    check_ahead_periods::Int = 200
+    max_check_ahead_periods::Float64 = Inf
+    curb_retrench::Bool = false
+    periodic_solution::Bool = false
+    first_period_occbin_update::Int = 1
+    linear_smoother::Bool = true
+    fast::Bool = false
+    debug::Bool = false
+    inversion_filter::Bool = false       # smoother_inversion_filter
+    kalman_tol::Float64 = 1e-10          # options_.kalman_tol
+end
+
 "What the `occbin_constraints`, `shocks(surprise)` and `occbin_setup` statements declared."
 mutable struct OccbinSetup
     constraints::Vector{OccbinConstraint}
@@ -58,8 +81,11 @@ mutable struct OccbinSetup
     # the likelihood of estimation: the inversion filter (likelihood_inversion_filter) if true,
     # else the piecewise Kalman filter (MATLAB's default)
     inversion_filter::Bool
+    # options of the OccBin smoother (options_.occbin.smoother)
+    smoother::OccbinSmootherOptions
 end
-OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[], false)
+OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[], false,
+                            OccbinSmootherOptions())
 
 """
 Options of the root-finder that matches the observed variables in the inversion filter

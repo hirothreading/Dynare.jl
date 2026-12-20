@@ -18,26 +18,6 @@
 # variables in decision-rule order, as with consider_all_endogenous); results are the same up to
 # rounding.
 
-"""
-Options of the OccBin smoother (`options_.occbin.smoother`, matlab/+occbin/set_default_options.m,
-Dynare 7.2). Only MATLAB's defaults are supported: the `occbin_setup` options that change them
-raise an error.
-"""
-Base.@kwdef struct OccbinSmootherOptions
-    max_number_of_iterations::Int = 10   # iterations of DSGE_smoother.m's loop
-    maxit::Int = 30                      # of the solver
-    periods::Int = 3
-    check_ahead_periods::Int = 200
-    max_check_ahead_periods::Float64 = Inf
-    curb_retrench::Bool = false
-    periodic_solution::Bool = false
-    first_period_occbin_update::Int = 1
-    linear_smoother::Bool = true
-    fast::Bool = false
-    debug::Bool = false
-    kalman_tol::Float64 = 1e-10          # options_.kalman_tol
-end
-
 "Result of one univariate update (the outputs of kalman_update_algo_3.m that the smoother uses)."
 struct OccbinUnivariateUpdate
     a::Matrix{Float64}            # mm × (nk + 1): the updated state at t, then the 1..nk step forecasts
@@ -831,4 +811,55 @@ function occbin_to_declaration(m::OccbinPKFModel, V::AbstractArray)
         W[m.rv, m.rv, :] = V
     end
     return W
+end
+
+"""
+    occbin_ivf_smoother(θ, context, observations, varobs)
+
+The OccBin smoother by the inversion filter (`occbin_setup(smoother_inversion_filter)`) at the
+estimated parameters `θ`. Ported from the `options_.occbin.smoother.inversion_filter`
+branch of matlab/estimation/dynare_estimation_1.m and
+matlab/kalman/save_display_classical_smoother_results.m, with matlab/+occbin/IVF_posterior.m and
+IVF_core.m (Dynare 7.2): the smoothed variables are the states of the inversion filter and the
+smoothed shocks its filtered shocks (zero for the shocks with no variance).
+
+MATLAB stores only what the filter gives (store_smoother_results.m with `options_.nk` unset):
+- `updated_variables` is all NaN (MATLAB: `atT*nan` plus the steady state);
+- no filtered or k-step ahead variables (`filtered_variables` is 0 × n, `filter_step_ahead` empty,
+  `filtered_variables_k_step_ahead` 0 × n × 0), no state uncertainty (`nothing`), no smoothed
+  measurement errors (T × 0) and no initial state (empty `initial_state`).
+
+When the filter fails with MATLAB's codes 303, 304 or 306 (and the other codes of Dynare.jl's
+IVF, 310 to 313, which MATLAB reports as 303 there), no results: `nothing`. Returns
+`(smoother, occbin)`, `occbin` holding the regime history of each period
+(`oo_.occbin.smoother.regime_history`) and, in `error_flag`, the filter's error code.
+"""
+function occbin_ivf_smoother(θ, context::Context, observations::AbstractMatrix, varobs)
+    _, t = occbin_ivf_loglikelihood(θ, context, observations; trace = true)
+    occbin = OccbinSmootherResults(t.regimes, OccbinRegime[], Vector{OccbinRegime}[], t.error_code, 0, nothing, nothing)
+    # MATLAB (dynare_estimation_1.m): no results for 303, 304 and 306; with 301 or 302 (infinite
+    # or NaN likelihood) IVF_posterior has the states and shocks, which are stored
+    t.error_code in (0, 301, 302) || return nothing, occbin
+    model = context.models[1]
+    ys = context.results.model_results[1].trends.endogenous_steady_state
+    n = model.endogenous_nbr
+    gend = size(observations, 2)
+    innov = zeros(model.exogenous_nbr, gend)
+    innov[findall(!iszero, diag(model.Sigma_e)), :] = t.shocks
+    atT = t.states
+    smoother = SmootherResults(
+        String.(get_endogenous(context.symboltable)),
+        String.(get_exogenous(context.symboltable)),
+        String.(varobs),
+        transpose(atT) .+ transpose(ys),
+        fill(NaN, gend, n),
+        zeros(0, n),
+        Int[],
+        zeros(0, n, 0),
+        Matrix(transpose(innov)),
+        zeros(gend, 0),
+        nothing,
+        Float64[],
+    )
+    return smoother, occbin
 end
