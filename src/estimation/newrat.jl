@@ -538,7 +538,8 @@ function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, 
         message = strip(message * " Estimation successful.")
         exitflag = 1
     end
-    return NewratResult(xparam1, hh, gg, fval, igg, jit, fcount, exitflag, message)
+    # without the outer-product Hessian, mr_hessian returns no igg (MATLAB: [])
+    return NewratResult(xparam1, hh, gg, fval, igg === nothing ? zeros(0, 0) : igg, jit, fcount, exitflag, message)
 end
 
 # ---------------------------------------------------------------------------------------------
@@ -574,8 +575,8 @@ function newrat_objective(context::Context, observations, varobs)
             if occbin && context.work.occbin.inversion_filter
                 # occbin.IVF_posterior returns no per-period contributions (DLIK = []): newrat
                 # then uses no outer-product Hessian, as in MATLAB
-                loglik = occbin_ivf_loglikelihood(x, context, observations)
-                isfinite(loglik) || return Inf, 304, 1000.0, Float64[]
+                loglik, t = occbin_ivf_loglikelihood(x, context, observations; trace = true)
+                t.error_code == 0 || return Inf, t.error_code, t.penalty, Float64[]
                 lnprior = logpriordensity(x, ep)
                 isinf(lnprior) && return Inf, 40, 1000.0, Float64[]
                 isnan(lnprior) && return Inf, 47, 1000.0, Float64[]

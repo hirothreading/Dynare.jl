@@ -153,13 +153,15 @@ Log likelihood of the OccBin model by the inversion filter at the estimated para
 `observations` (observed variables × periods, in levels), as MATLAB Dynare's
 `occbin.IVF_posterior` computes it (one shock per observed variable: the shocks with a nonzero
 variance, `IVF_shock_observable_mapping`'s default). Returns `-Inf` where MATLAB returns an
-infinite objective. With `trace = true`, also returns MATLAB's error code (0, or 304: the shocks
+infinite objective. With `trace = true`, also returns MATLAB's error code and penalty `info(4)` (0, or 304: the shocks
 weren't found, 306: shocks above 1e8, 303: residuals above 1e-3, 301/302: infinite or NaN
 likelihood, 310-313: OccBin solver failure), the filtered shocks (shocks with a nonzero variance
 × periods) and each period's regime history.
 """
 function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
-    fail(code) = trace ? (-Inf, (error_code = code, shocks = zeros(0, 0), regimes = OccbinRegime[])) : -Inf
+    # MATLAB's info(4), the penalty newrat adds for each error
+    fail(code, penalty = 1000.0) =
+        trace ? (-Inf, (error_code = code, penalty = penalty, shocks = zeros(0, 0), regimes = OccbinRegime[])) : -Inf
     set_estimated_parameters!(context, collect(θ))
     fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
     setup = context.work.occbin
@@ -226,8 +228,8 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
         init_val = (sol.piecewise[1, :] .+ ys) .- ys
         Emat[:, :, t] = sol.R[:, err_index, 1]
         push!(regime_history, sol.regime_history[1])
-        maximum(abs.(err)) > 1e8 && return fail(306)
-        maximum(abs.(resids)) > 0.001 && return fail(303)
+        maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
+        maximum(abs.(resids)) > 0.001 && return fail(303, maximum(abs.(resids)) * 100)
     end
     COVMAT1 = Sigma_e[err_index, err_index]
     log_det_COV = log(det(COVMAT1))
@@ -241,6 +243,6 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     like = 0.5 * sum(likei)
     isinf(like) && return fail(301)
     isnan(like) && return fail(302)
-    trace && return -like, (error_code = 0, shocks = filtered_errs, regimes = regime_history)
+    trace && return -like, (error_code = 0, penalty = 0.0, shocks = filtered_errs, regimes = regime_history)
     return -like
 end

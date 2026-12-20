@@ -21,7 +21,7 @@ exact for out-of-bounds points (squared distance, codes 41/42); 0.1 otherwise (M
 values for some failures, e.g. Blanchard-Kahn ones); the evaluation traces show whether such
 points occur.
 
-## Fixtures (written by `make_fixtures.m`), in three layers
+## Fixtures (written by `make_fixtures.m`), in four layers
 
 1. A closed-form objective (`toy_objective.m` and the same formula in Julia): newrat's building
    blocks (`csminit1`, `mr_hessian`, `mr_gstep`) and a full newrat run, without any filter. The
@@ -30,6 +30,10 @@ points occur.
    period, as in Dynare.jl): a full newrat run from the prior mean. Also the run with MATLAB's
    default `riccati_tol`, which is what `estimation` does in MATLAB.
 3. NKM with the OccBin PKF: a full newrat run from the prior mean.
+4. NKM with the inversion filter (`NEWRAT_ONLY_IVF=1`, added 2026-12-20): the first two
+   iterations of newrat from the prior mean (`newrat.maxiter = 2`). The IVF objective returns no
+   per-period contributions, so `mr_hessian` uses no outer-product Hessian: a branch the other
+   runs don't reach.
 
 For each newrat run, the sequence of objective evaluations (point, value, `info`) is recorded
 through a copy of `penalty_objective_function.m` with one added line, written into the temporary
@@ -90,6 +94,12 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
   the Blanchard-Kahn conditions fail (code 4), which MATLAB penalises with `info(2)` (about 1.01)
   and Dynare.jl with 0.1. Those four come after the sequences have parted.
 
+- NKM with the IVF (added 2026-12-20; criteria set before the comparison: the replay asks for
+  MATLAB's points within 1e-10 relative and ends where MATLAB ends; Dynare.jl's objective, error
+  code and penalty at MATLAB's points within 1e-6, equal, 1e-10): all pass. The replay requests
+  MATLAB's 247 points within 1.7e-16; the objectives agree within 8.9e-10, including the 29
+  out-of-bounds points (codes 41 and 42). It found a bug on this branch: newrat failed when
+  building its result, as `mr_hessian` returns no inverse Hessian there (MATLAB: `[]`).
 - Compile flags (recorded 2026-12-20): these figures are for `--check-bounds=yes`, which
   `Pkg.test()` uses. Without that flag Julia compiles the objective slightly differently, and the
   same amplification sends Dynare.jl's own newrat on another path: on fs2000_rho005, 2576

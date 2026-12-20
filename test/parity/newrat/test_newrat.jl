@@ -41,7 +41,7 @@ function (t::TracedObjective)(x)
 end
 
 function newrat_fixture()
-    runs = ("toy", "fs2000_estimation", "fs2000_full_filter", "nkm_pkf")
+    runs = ("toy", "fs2000_estimation", "fs2000_full_filter", "nkm_pkf", "nkm_ivf")
     fx = Dict(run => CSV.File(joinpath(NEWRAT_DIR, "fixtures_$run.csv"); comment = "#", stringtype = String,
                               types = Dict(:value => Float64)) for run in runs)
     return (run, q) -> [r.value for r in sort([r for r in fx[run] if r.quantity == q], by = r -> r.index)]
@@ -171,6 +171,65 @@ end
         # the estimation command (same search) against MATLAB's estimation (default riccati_tol)
         mode = context.results.model_results[1].estimation.posterior_mode[perm]
         @test all(abs.(mode .- fixture("fs2000_estimation", "x")) .<= 0.01 .* sd)
+    end
+
+    @testset "NKM with the OccBin IVF (replay of a prefix)" begin
+        # The IVF objective returns no per-period contributions (MATLAB: DLIK = []), so newrat's
+        # mr_hessian uses no outer-product Hessian: a branch the other runs don't reach. MATLAB's
+        # run stops after 2 iterations (newrat.maxiter = 2).
+        src = joinpath(NEWRAT_DIR, "..", "occbin_nkm")
+        mktempdir() do dir
+            for file in ("NKM_common.inc", "nkm_data.csv", "nkm_ivf.mod")
+                cp(joinpath(src, file), joinpath(dir, file))
+            end
+            context = cd(() -> dynare(joinpath(dir, "nkm_ivf.mod"), "stoponerror"), dir)   # mode_compute = 0
+            ep = context.work.estimated_parameters
+            varobs = context.work.observed_variables
+            observations = D.get_transposed_data!(context, joinpath(dir, "nkm_data.csv"), D.EstimationOptions().data,
+                                                  varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 120)
+            x0 = fixture("nkm_ivf", "x0")
+            bounds = hcat(fixture("nkm_ivf", "lb"), fixture("nkm_ivf", "ub"))
+            f, perm, names = newrat_matlab_order(context, observations, varobs)
+            @test names == trace_names("nkm_ivf")
+            @test hcat(ep.lower_bound, ep.upper_bound)[perm, :] == bounds
+            tr = CSV.File(joinpath(NEWRAT_DIR, "trace_nkm_ivf.csv"); comment = "#")
+            cols = propertynames(tr)[2:length(x0)+1]
+            points = [[Float64(getproperty(r, c)) for c in cols] for r in tr]
+            values = [Float64(r.fval) for r in tr]
+            info1 = [Int(r.info1) for r in tr]
+            info4 = [Float64(r.info4) for r in tr]
+            # Dynare.jl's objective at MATLAB's points: value, error code and penalty (MATLAB's trace
+            # holds the penalized value where the code isn't 0)
+            out = [f(p) for p in points]
+            finite = info1 .== 0
+            @test isfinite.(first.(out)) == finite
+            gap = maximum(abs.(first.(out)[finite] .- values[finite]))
+            @test gap <= 1e-6
+            @test [o[2] for o in out] == info1
+            @test maximum(abs.([o[3] for o in out] .- info4)) <= 1e-10
+            @test all(isempty(o[4]) for o in out)
+            # replay: Julia's newrat gets MATLAB's values and must ask for MATLAB's points
+            requested = Vector{Vector{Float64}}()
+            replay = function (x)
+                push!(requested, copy(x))
+                k = length(requested)
+                k <= length(points) || return NaN, 0, 0.0, Float64[]
+                return values[k], info1[k], info4[k], Float64[]
+            end
+            opts = D.NewratOptions(maxiter = Int(only(fixture("nkm_ivf", "maxiter"))))
+            res = D.newrat(replay, x0, bounds, opts)
+            @test length(requested) == length(points)
+            n = min(length(requested), length(points))
+            point_gap = maximum(maximum(abs.(requested[k] .- points[k]) ./ max.(1, abs.(points[k]))) for k in 1:n)
+            @test point_gap <= 1e-10
+            @test maximum(abs.(res.x .- fixture("nkm_ivf", "x")) ./ max.(1, abs.(fixture("nkm_ivf", "x")))) <= 1e-10
+            @test res.fval == only(fixture("nkm_ivf", "fval"))
+            @test res.iterations == only(fixture("nkm_ivf", "iterations"))
+            @test res.fcount == only(fixture("nkm_ivf", "fcount"))
+            @test res.exitflag == only(fixture("nkm_ivf", "exitflag"))
+            @info @sprintf("newrat on NKM with the IVF (replay, %d iterations): %d of %d evaluations requested, points within %.1e; Dynare.jl's objective at MATLAB's points within %.1e",
+                           res.iterations, length(requested), length(points), point_gap, gap)
+        end
     end
 
     @testset "NKM with the OccBin PKF" begin
