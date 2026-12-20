@@ -31,13 +31,13 @@ only_toy = strcmp(getenv('NEWRAT_ONLY_TOY'), '1');   % regenerate only the close
 
 %% NKM with the OccBin inversion filter (NEWRAT_ONLY_IVF=1 runs only this): the objective is
 % occbin.IVF_posterior, which returns no per-period contributions, so newrat's mr_hessian uses no
-% outer-product Hessian. newrat.maxiter = 2 (a prefix of the search) keeps the run short.
+% outer-product Hessian. newrat.maxiter = 20 (a prefix of the search) keeps the run to minutes.
 if strcmp(getenv('NEWRAT_ONLY_IVF'), '1')
     dynare('nkm_ivf', 'noclearall', 'nograph')
     [dataset_, dataset_info] = makedataset(options_);
     options_ = select_qz_criterium_value(options_);
     bounds = estimation_bounds(bayestopt_, estim_params_, M_, options_);
-    options_.newrat.maxiter = 2;
+    options_.newrat.maxiter = 20;
     run_newrat('nkm_ivf', @occbin.IVF_posterior, bayestopt_.p1, [bounds.lb bounds.ub], bayestopt_.p2, bayestopt_.name', options_, ...
                dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state);
     add('nkm_ivf', 'maxiter', options_.newrat.maxiter);

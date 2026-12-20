@@ -48,6 +48,9 @@ const OCCBIN_PKF_MISSING_DIR = @__DIR__
         @test failed_j == failed_m
         regular = [g for (p, g) in gaps if !(p in ill_conditioned)]
         @test maximum(regular) <= 1e-6
+        # Broken, as measured (README.md): at draws 7 and 37, where MATLAB's own result is
+        # ill-conditioned (../occbin_nkm/README.md), the gaps are 5.2e-5 and 2.0e-6
+        @test_broken all(g <= 1e-6 for (p, g) in gaps if p in ill_conditioned)
         @info @sprintf("PKF with missing observations at %d prior draws: both fail at %d (%s); largest gap %.2e over %d regular draws; at the ill-conditioned draws %s",
                        length(draws), length(failed_m), join(failed_m, ", "), maximum(regular), length(regular),
                        join(["$p: $(@sprintf("%.1e", g))" for (p, g) in gaps if p in ill_conditioned], ", "))

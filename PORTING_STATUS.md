@@ -229,13 +229,16 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     an error.
   - On fs2000 (no mode), BFGS stops at a local maximum with `rho` ≈ 0.731 (log posterior
     1231.50), while newrat drifts to the boundary `rho` → 0 (1300.47 and rising).
-- **newrat with the OccBin IVF is slow, as in MATLAB**: the IVF objective has no per-period
-  contributions, so newrat has no outer-product Hessian and starts from `1e-4 * I` with BFGS
-  updates (MATLAB's same path, replayed in `test/parity/newrat`). On NKM from the prior mean,
-  Dynare.jl needs about 177 evaluations per iteration: 20 iterations take 117 s (3543
-  evaluations, log posterior 1689.57 and still rising), and a full `estimation` with the IVF
-  didn't finish its mode search within 15 minutes (2026-12-20, stopped). MATLAB's evaluations
-  are about 3 times slower. The MCMC with the IVF runs (2 × 300 draws in 14 s on 2 threads,
+- **newrat with the OccBin IVF takes a long path in Dynare.jl**: the IVF objective has no
+  per-period contributions, so newrat has no outer-product Hessian and starts from `1e-4 * I`
+  with BFGS updates. MATLAB's run on NKM from the prior mean stops by itself after 13 iterations
+  (1779 evaluations, log posterior 1690.93); the replay of that run in `test/parity/newrat`
+  matches its decisions, evaluation count and end point (the intermediate points drift by
+  roundoff, up to 3.7e-8). Dynare.jl's own run takes another path, as for the PKF (last-bit
+  differences of the objective, amplified): after 40 iterations (7505 evaluations, 232 s) its log
+  posterior is 1693.48, above MATLAB's end point, and still rising. A full `estimation` with the
+  IVF from a `.mod` file didn't finish its mode search within 15 minutes (twice, stopped; one run
+  with BLAS on several threads). The MCMC with the IVF runs (2 × 300 draws in 14 s on 2 threads,
   from the PKF's newrat end point with `mcmc_jumping_covariance = prior_variance`).
 - **newrat end points**: Dynare.jl's newrat follows MATLAB's logic exactly (replay test), but the
   two sides stop at different points on real objectives: newrat's finite differences amplify
@@ -322,7 +325,7 @@ any of them should be undone.
 | `8019b4d` | OccBin solver speed-up (bit-identical): PKF 16-18 ms, IVF 30-31 ms per evaluation (MATLAB 60-62 and 94 ms). |
 | `6a52bba` | This report. |
 | `9546d59` | newrat with the IVF: replay of MATLAB's first two iterations (found and fixed a bug on that branch); MATLAB's IVF penalties. |
-| `668c7d2` | Benchmark of the MCMC on NKM with the PKF: MATLAB 274.7 s, Dynare.jl 82.9 s (1 thread), 47.3 s (2 threads); newrat with the IVF is slow, as in MATLAB. |
+| `668c7d2` | Benchmark of the MCMC on NKM with the PKF: MATLAB 274.7 s, Dynare.jl 82.9 s (1 thread), 47.3 s (2 threads, not like for like). Its note that newrat with the IVF is "slow, as in MATLAB" was wrong (corrected below, commit `review/followups`): MATLAB's run stops after 13 iterations, Dynare.jl's takes a longer path. |
 | `e90c182` | Second solver speed-up (bit-identical): PKF 15-17 ms, IVF 29-30 ms. |
 | `9864086` | Report update. |
 | `5e2d81e` | newrat: MATLAB's penalty `info(2)` at Blanchard-Kahn failures (was 0.1). |

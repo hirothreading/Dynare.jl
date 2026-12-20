@@ -38,4 +38,6 @@ mini, 2026-12-20. 5 of 5 checks pass (about 12 seconds).
   1603.4843601197).
 - Prior draws: both fail at the same 14 draws (error 320); at the other 183 regular draws the log
   likelihoods agree within 3.8e-7 (larger than without gaps, 1e-8, but within the tolerance).
-  At the three ill-conditioned draws: 5.2e-5 (draw 7), 2.0e-6 (draw 37), 1.4e-7 (draw 47).
+  At the three ill-conditioned draws: 5.2e-5 (draw 7), 2.0e-6 (draw 37), 1.4e-7 (draw 47); the
+  test marks them with one aggregate `@test_broken` (two exceed 1e-6), as
+  `../occbin_nkm/test_occbin_pkf.jl` does for the same draws without gaps.

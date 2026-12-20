@@ -138,10 +138,12 @@ no cache carries over between draws on either side.
 |---|---|---|---|---|---|---|---|
 | MATLAB R2026a, Dynare 7.2 | `maxNumCompThreads` 10, chains serial | 274.7 s | 276.6 s | 269.9 s | 274.7 s | 68.7 ms | |
 | Dynare.jl, Julia 1.12.5 | 1 Julia thread, 1 BLAS thread | 82.9 s | 81.5 s | 85.6 s | 82.9 s | 20.7 ms | 3.3 |
-| Dynare.jl, Julia 1.12.5 | 2 Julia threads (chains in parallel), 1 BLAS thread | 47.3 s | 46.0 s | 48.7 s | 47.3 s | 11.8 ms | 5.8 |
+| Dynare.jl, Julia 1.12.5 | 2 Julia threads (chains in parallel), 1 BLAS thread | 47.3 s | 46.0 s | 48.7 s | 47.3 s | 11.8 ms | (not comparable) |
 
-MATLAB's 10 computational threads don't help at this model size (see the per-evaluation table
-above: 1 thread is as fast). Dynare.jl's draws are identical on 1 and 2 threads (each chain has its
+The like-for-like comparison is the serial one (3.3). The 2-thread row runs the chains in
+parallel while MATLAB's ran serially; MATLAB's default for several chains is its parallel pool,
+which was not timed, so no ratio is given for that row. MATLAB's 10 computational threads don't
+help at this model size (see the per-evaluation table above: 1 thread is as fast). Dynare.jl's draws are identical on 1 and 2 threads (each chain has its
 own random stream). MATLAB's parallel pool (its default for several chains) was not timed: it
 would run the 2 chains in parallel too, after starting a pool. Load averages (1 minute) before the
 runs: MATLAB 2.35; Julia 2.08 (1 thread) and 2.19 (2 threads); macOS's `biomesyncd` was using
