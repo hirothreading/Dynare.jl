@@ -44,6 +44,7 @@ originals. MATLAB's parallel sampler is switched off, so that the copies see eve
 | Case | Model | Settings | Recorded |
 |---|---|---|---|
 | `fs2000_replay` | `../fs2000_likelihood/fs2000_rho005.mod` | newrat mode, `riccati_tol = -1` (MATLAB's full Kalman filter in every period, as Dynare.jl's), 2 chains of 2000 draws, other options MATLAB's defaults | everything |
+| `fs2000_one_chain` | the same | as `fs2000_replay`, one chain (`mh_nblocks = 1`: it starts at the mode, with no initial draw) of 1000 draws; added 2026-12-20 | everything |
 | `fs2000_default` | the same | MATLAB's defaults (`riccati_tol = 1e-6`), 2 chains of 20000 draws | results, and the batch-means standard error of each posterior mean (50 batches per chain) |
 | `nkm_replay` | `nkm_pkf_mcmc.mod`: the NKM model with the OccBin piecewise Kalman filter | starts at MATLAB's newrat end point (a mode file written from `../occbin_nkm/fixtures_mode.csv`; the Hessian there is not positive definite, so `mcmc_jumping_covariance = prior_variance`), `mh_jscale = 0.05`, 2 chains of 500 draws | everything |
 
@@ -54,7 +55,7 @@ factors, posterior statistics, log marginal density, acceptance ratios),
 
 ## Criteria and tolerances (set before the first comparison)
 
-Replay (`fs2000_replay`, `nkm_replay`): Julia's sampler gets MATLAB's random numbers in MATLAB's
+Replay (`fs2000_replay`, `fs2000_one_chain`, `nkm_replay`): Julia's sampler gets MATLAB's random numbers in MATLAB's
 order, MATLAB's start and proposal covariance, and Julia's own posterior.
 
 | Check | Tolerance | Why |
@@ -104,6 +105,9 @@ MATLAB Dynare 7.2 with MATLAB R2026a and Dynare.jl on Julia 1.12 (`--check-bound
   posterior difference 2.2e-9; draws equal to 9e-16 relative; acceptance ratios equal
   (0.254, 0.2725). Posterior statistics and the marginal density from MATLAB's draws within
   tolerance.
+- `fs2000_one_chain` (added 2026-12-20): 1000 proposals from the mode, 53 rejected outside the
+  bounds; largest log posterior difference 1.0e-9; draws equal to 3e-16 relative; acceptance
+  ratio equal (0.235); posterior statistics within tolerance. With it, 80 of 80 checks pass.
 - `nkm_replay`: 1000 proposals; largest log posterior difference 3.6e-11; draws identical;
   acceptance ratios equal (0.378, 0.388).
 - `fs2000_default`: posterior means within 1.6 combined standard errors of MATLAB's (all nine

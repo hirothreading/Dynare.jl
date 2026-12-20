@@ -324,8 +324,11 @@ any of them should be undone.
 | `9546d59` | newrat with the IVF: replay of MATLAB's first two iterations (found and fixed a bug on that branch); MATLAB's IVF penalties. |
 | `668c7d2` | Benchmark of the MCMC on NKM with the PKF: MATLAB 274.7 s, Dynare.jl 82.9 s (1 thread), 47.3 s (2 threads); newrat with the IVF is slow, as in MATLAB. |
 | `e90c182` | Second solver speed-up (bit-identical): PKF 15-17 ms, IVF 29-30 ms. |
+| `9864086` | Report update. |
+| `5e2d81e` | newrat: MATLAB's penalty `info(2)` at Blanchard-Kahn failures (was 0.1). |
+| (next) | MCMC replay with one chain (`mh_nblocks = 1`). |
 
-`Pkg.test()` on this `main` (2026-12-20, 03:39): all parity suites pass (fs2000 183, OccBin
+`Pkg.test()` on `main` at `9864086` (2026-12-20): all parity suites pass (fs2000 183, OccBin
 solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 39 + 7 broken, MCMC 61, Hessian 18,
 IVF 27) and the run stops at the known sparse-grid error (BASELINE.md, Error A), as before.
 

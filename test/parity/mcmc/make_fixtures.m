@@ -14,6 +14,8 @@
 % Cases (MCMC_ONLY=<case> runs one of them):
 % - fs2000_replay:  fs2000_rho005, newrat mode, riccati_tol = -1 (the full Kalman filter in every
 %                   period, as Dynare.jl), 2 chains of 2000 draws; everything recorded.
+% - fs2000_one_chain: as fs2000_replay with one chain of 1000 draws (mh_nblocks = 1: the chain
+%                   starts at the mode, without drawing an initial point).
 % - fs2000_default: fs2000_rho005, MATLAB's defaults (riccati_tol = 1e-6), 2 chains of 20000
 %                   draws; results only, with batch-means standard errors of the posterior means.
 % - nkm_replay:     NKM with the OccBin piecewise Kalman filter, from MATLAB's newrat end point
@@ -51,6 +53,11 @@ assert(startsWith(which('posterior_sampler_iteration'), pwd), 'the copy of poste
 if isempty(only) || strcmp(only, 'fs2000_replay')
     run_case('fs2000_replay', 'fs2000_rho005', ...
              'estimation(datafile=''fs2000_data.csv'', nobs=192, mh_replic=2000, plot_priors=0, nograph);', ...
+             'options_.riccati_tol = -1;', true, outdir);
+end
+if isempty(only) || strcmp(only, 'fs2000_one_chain')
+    run_case('fs2000_one_chain', 'fs2000_rho005', ...
+             'estimation(datafile=''fs2000_data.csv'', nobs=192, mh_replic=1000, mh_nblocks=1, plot_priors=0, nograph);', ...
              'options_.riccati_tol = -1;', true, outdir);
 end
 if isempty(only) || strcmp(only, 'fs2000_default')

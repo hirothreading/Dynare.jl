@@ -131,6 +131,8 @@ end
     @testset "fs2000_rho005: replay" begin
         names = check_replay("fs2000_replay", x -> problem(x[iperm]), perm, ep)
         @test names == [startswith(n, "Std(") ? "stderr " * n[5:end-1] : n for n in D.get_parameter_names(ep)[perm]]
+        # one chain (mh_nblocks = 1): it starts at the mode, without an initial draw
+        check_replay("fs2000_one_chain", x -> problem(x[iperm]), perm, ep)
     end
 
     @testset "fs2000_rho005: statistical, MATLAB's defaults" begin
