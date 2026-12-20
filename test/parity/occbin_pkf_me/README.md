@@ -10,8 +10,8 @@ MATLAB files (Dynare 7.2): the PKF of `../occbin_nkm` (`matlab/+occbin/kalman_up
 and its callers) already adds `H` to the variance of the forecast errors,
 `F = Z P Z' + H(di,di)`; Dynare.jl's port did too, but raised an error when the model had
 measurement errors. It now takes `H` from `context.work.Sigma_m` (in the order of `varobs`, as
-`M_.H`). Not covered: estimated measurement errors (`stderr` of observed variables in
-`estimated_params`), correlated measurement errors, the IVF with measurement errors (still an
+`M_.H`). Not covered: estimated measurement errors are covered by the case below; not
+covered: correlated measurement errors, the IVF with measurement errors (still an
 error).
 
 ## Fixtures
@@ -27,6 +27,20 @@ mode-file point and the 200 prior draws of `../occbin_nkm/pkf_branch_scan.csv`.
 | Log likelihood at the prior mean and the mode-file point | abs 1e-6 (as without measurement errors) |
 | Prior draws: failure (error 320) at the same draws | equal |
 | Prior draws: log likelihood where both succeed | abs 1e-6, except at draws where MATLAB's own result is ill-conditioned without measurement errors (draws 7, 37 and 47 of `../occbin_nkm`, see its README), which are reported |
+
+## Estimated measurement error (added 2026-12-20)
+
+`nkm_pkf_me_est.mod` includes `NKM_common_me_est.inc`, a copy of `../occbin_nkm/NKM_common.inc`
+with one line added to its `estimated_params` block: `stderr yg` with an inverse gamma prior
+(mean 0.002, standard deviation 0.001). It comes first in MATLAB's parameter vector (measurement
+errors before parameters). `PKF_ME_ESTIMATED=1 run_matlab.sh` writes `fixtures_estimated.csv`:
+the objective, error code, log prior and log likelihood at the prior mean, at the mode-file
+point with the measurement error at 0.0005, 0.002 and 0.004, and at the 200 prior draws with
+the measurement error at its prior mean.
+
+Criteria (set before the first comparison): log prior abs 1e-10; log likelihood abs 1e-6 at the
+named points and at the regular draws where both succeed (the ill-conditioned draws 7, 37 and 47
+are reported); the same failing draws.
 
 ## What the first run found
 
@@ -45,3 +59,6 @@ mini, 2026-12-20. 5 of 5 checks pass (about 12 seconds).
   1628.9706797149).
 - Prior draws: both fail at the same 8 draws (error 320); at the other 189 regular draws the log
   likelihoods agree within 7.7e-9, and at the three ill-conditioned draws within 6.3e-9.
+- Estimated measurement error: log priors within 1e-10, log likelihoods within 1e-6 at the four
+  named points; both fail at the same 9 draws; within 4.7e-8 at the other 188 regular draws
+  (1.1e-7 at draw 37). With it, 16 of 16 checks pass.

@@ -329,7 +329,8 @@ any of them should be undone.
 | `4b848ca` | MCMC replay with one chain (`mh_nblocks = 1`). |
 | `3eebf9a` | OccBin PKF with measurement errors; the periodic-solution branch of `kalman_update_algo_1.m`. |
 | `cb305df` | OccBin PKF with missing observations. |
-| (next) | OccBin IVF with missing observations. |
+| `2d5761e` | OccBin IVF with missing observations. |
+| (next) | OccBin PKF with an estimated measurement error (parity test only; no code change). |
 
 `Pkg.test()` on `main` at `9864086` (2026-12-20): all parity suites pass (fs2000 183, OccBin
 solver 1523, PKF 44 + 1 broken, OccBin estimation 5, newrat 39 + 7 broken, MCMC 61, Hessian 18,
