@@ -176,6 +176,14 @@ end
         @test draws_serial[1:2000, :, :] == serial
     end
 
+    @testset "marginal density with every proposal rejected" begin
+        # constant draws: a singular covariance; as MATLAB (inv gives Inf), no error and an
+        # infinite estimate (seen on the Mac Pro with 50 draws and a tiny proposal)
+        draws = repeat(reshape([0.3, 0.9], 1, 2, 1), 20, 1, 1)
+        chains = D.MHChains(draws, fill(-1.0, 20, 1), reshape([0.3, 0.9], 1, 2), [-1.0], [0], 0.5)
+        @test isinf(D.mh_marginal_density(chains, D.MHOptions(replic = 20)))
+    end
+
     @testset "the estimation command with mh_replic, and rwmh_compute!" begin
         # not a parity check: the options reach the sampler, results are stored, and the older
         # rwmh_compute! (transformed parameters, AdvancedMH) runs (it failed with a FieldError on

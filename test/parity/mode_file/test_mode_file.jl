@@ -133,6 +133,7 @@ end
             D.MAT.matwrite(joinpath(tmp, "fs2000_indefinite_mode.mat"), vars)
             modfile = write_fs2000_mod(tmp, "fs2000_indefinite",
                                        MODE_FILE_ESTIMATION * ", mh_replic=50, mode_compute=0, mode_file=fs2000_indefinite_mode, mcmc_jumping_covariance=identity_matrix, mh_nblocks=1, mh_jscale=0.001);")
+            D.Random.seed!(20261220)   # the MCMC draws from the default random stream
             context = cd(() -> dynare(modfile, "stoponerror"), tmp)
             ep = context.work.estimated_parameters
             est = context.results.model_results[1].estimation

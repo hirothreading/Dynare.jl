@@ -376,7 +376,15 @@ function mh_marginal_density(chains::MHChains, options::MHOptions)
     first = mh_first_draw(replic, options.drop)
     todrop = floor(Int, options.drop * replic)
     MU, SIGMA, _, lpost_mode = mh_covariance_matrix(chains, options)
-    invSIGMA = inv(SIGMA)
+    # MATLAB's inv returns a matrix of Inf for a singular covariance (e.g. when every proposal was
+    # rejected) and goes on: no draw then falls in the coverage sets and the estimate is Inf
+    invSIGMA = try
+        inv(SIGMA)
+    catch e
+        e isa SingularException || rethrow()
+        @warn "marginal density: the covariance of MCMC draws is singular"
+        fill(Inf, npar, npar)
+    end
     F = cholesky(Symmetric(SIGMA, :U); check = false)
     logdetSIGMA = issuccess(F) ? 2 * sum(log.(diag(F.U))) : NaN
     issuccess(F) || @warn "marginal density: the covariance of MCMC draws is not positive definite. You may have too few MCMC draws."
