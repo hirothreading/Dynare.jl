@@ -26,10 +26,25 @@ using Test
     @test tr(Dict{String, Any}("smoother_redux" => true)).smoother_redux
     @test o.optim == "''MaxIter'',200,''TolFun'',1e-5"
     @test D.read_key_value_string(o.optim) == ["MaxIter" => 200.0, "TolFun" => 1e-5]
+    # ported 2026-12-21 (test/parity/estimation_options2): prefilter = 1, loglinear, logdata,
+    # filtered_vars, filter_covariance, filter_decomposition, mode_check and its options
+    o = tr(Dict{String, Any}("prefilter" => 1, "loglinear" => true, "logdata" => true, "filtered_vars" => true,
+                             "filter_covariance" => true, "filter_decomposition" => true, "mode_check.status" => true,
+                             "mode_check.neighbourhood_size" => 0.2, "mode_check.symmetric_plots" => 0,
+                             "mode_check.number_of_points" => 15))
+    @test (o.prefilter, o.loglinear, o.logdata, o.filtered_vars, o.filter_covariance, o.filter_decomposition) ==
+          (1, true, true, true, true, true)
+    @test (o.mode_check, o.mode_check_neighbourhood_size, o.mode_check_symmetric_plots, o.mode_check_number_of_points) ==
+          (true, 0.2, false, 15)
+    o = tr(Dict{String, Any}())
+    @test (o.prefilter, o.loglinear, o.mode_check, o.mode_check_neighbourhood_size, o.mode_check_symmetric_plots,
+           o.mode_check_number_of_points) == (0, false, false, 0.5, true, 20)
     for (json, v, msg) in (("lik_init", 3, "lik_init = 3 is not supported yet"),
                            ("lik_init", 4, "lik_init = 4 is not supported yet"),
                            ("lik_init", 5, "lik_init = 5 is not supported yet"),
-                           ("prefilter", 1, "prefilter = 1 (demeaned data) is not supported yet"),
+                           ("prefilter", 2, "prefilter must be 0 or 1"),
+                           ("mode_check.number_of_points", 0, "mode_check_number_of_points must be a positive integer"),
+                           ("mode_check.neighbourhood_size", -1, "mode_check_neighbourhood_size must be positive"),
                            ("presample", -1, "presample must be a nonnegative integer"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => v))
@@ -51,11 +66,11 @@ using Test
     @test (o.mcmc_replic, o.mcmc_chains, o.mode_compute, o.plot_priors, o.nograph) == (20000, 2, 5, true, false)
     # unsupported options, with the manual's names in the message
     # (presample, optim, smoother_redux and conf_sig were in this list until they were ported,
-    # 2026-12-20 and 21)
+    # 2026-12-20 and 21; mode_check and filter_decomposition until 2026-12-21)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"), ("diffuse_filter", "diffuse_filter"),
-                         ("lyapunov_db", "lyapunov = doubling"), ("mode_check.status", "mode_check"),
+                         ("lyapunov_db", "lyapunov = doubling"),
                          ("no_graph.posterior", "posterior_nograph"),
-                         ("graph_format", "graph_format"), ("TeX", "tex"), ("filter_decomposition", "filter_decomposition"),
+                         ("graph_format", "graph_format"), ("TeX", "tex"),
                          ("mh_recover", "mh_recover"), ("kalman_algo", "kalman_algo"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => true))

@@ -40,21 +40,25 @@ struct SmootherResults
 end
 
 """
-    dsge_smoother(context, observations, varobs; filter_step_ahead = Int[],
-                  state_uncertainty = false, a_initial = nothing)
+    smoother_state_space(context, observations, varobs; loglinear = false)
 
-The Kalman smoother of a linear model at the current parameters of `context` (the model must
-have been solved at them). The state vector is all endogenous variables, its initial variance
-the unconditional one (`lik_init = 1`, MATLAB's default; models with unit roots raise an
-error). `a_initial` (`calib_smoother` with a `filter_initial_state` block): the prediction of the
-state for period 1, in deviations from the steady state (DsgeSmoother.m's `T*a_initial`); by
-default 0. Returns a [`SmootherResults`](@ref).
-Ported from matlab/kalman/DsgeSmoother.m and matlab/kalman/store_smoother_results.m (Dynare 7.2).
+The state space of the linear smoother of the estimation command, all endogenous variables in
+declaration order as state, at the current solution of `context` (MATLAB: DsgeSmoother.m's
+`dynare_resolve` and `kalman_transition_matrix`, Dynare 7.2): `Y` the observations in deviations
+from the constant of the measurement equation, `Z`, `H`, `T`, `R`, `Q`, the initial variance `P0`
+(`lik_init` 1 or 2), `obs_ids`, `ys` (the steady state, in levels) and `constant` (the constant of
+every variable: `ys`, or `log.(ys)` with `loglinear`).
+
+With `loglinear` (MATLAB's options_.loglinear: stochastic_solvers.m and dsge_likelihood.m), the
+state is the logarithm of the variables: the first-order solution in levels is rescaled,
+`T[i, j] * ys[j] / ys[i]` and `R[i, :] / ys[i]` (as stochastic_solvers.m rescales `ghx`, `ghu`),
+the unconditional variance `P0[i, j] / (ys[i] ys[j])` (the Lyapunov equation of the rescaled
+system; MATLAB solves that equation directly), and the observations (already in logs) are taken
+in deviations from `log(ys)`. As in MATLAB, every variable must have a positive steady state;
+auxiliary variables for lagged or leaded exogenous variables (which MATLAB doesn't log) raise an
+error.
 """
-function dsge_smoother(context::Context, observations, varobs; filter_step_ahead = Int[],
-                       state_uncertainty::Bool = false, a_initial = nothing)
-    # Var(y_t | all data) needs the KalmanFilterTools fork of [sources] (0.1.7-DEV): 0.1.6
-    # computes it with N_t instead of N_{t-1} (Durbin and Koopman 4.44)
+function smoother_state_space(context::Context, observations, varobs; loglinear::Bool = false)
     model = context.models[1]
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -64,11 +68,18 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     context.work.likelihood.lik_init == 2 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
         error("estimation: the smoother of models with unit roots (diffuse filter) is not supported yet")
     ns = model.endogenous_nbr
-    np = model.exogenous_nbr
+    ys = Vector{Float64}(results.trends.endogenous_steady_state)
     Y = Matrix{Union{Missing, Float64}}(observations)
-    detrend_data!(Y, context, varobs, dim = 1)
     ny, nobs = size(Y)
     obs_ids = [symboltable[String(v)].orderintype for v in varobs]
+    if loglinear
+        loglinear_check(context)
+        for t in 1:nobs, i in 1:ny
+            ismissing(Y[i, t]) || (Y[i, t] -= log(ys[obs_ids[i]]))
+        end
+    else
+        detrend_data!(Y, context, varobs, dim = 1)
+    end
     Z = zeros(ny, ns)
     for i in 1:ny
         Z[i, obs_ids[i]] = 1.0
@@ -78,6 +89,92 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     T[:, model.i_bkwrd_b] .= LRE_results.g1_1
     R = Matrix{Float64}(LRE_results.g1_2)
     Q = Matrix{Float64}(model.Sigma_e)
+    # the variance of the state in period 1 (DsgeSmoother.m): with lik_init = 1 the unconditional
+    # variance, with lik_init = 2 Harvey_scale_factor * I over all the smoother's variables (here
+    # all endogenous variables; a_0 = 0 and no T P T' + R Q R' step)
+    likelihood_options = context.work.likelihood
+    P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance) :
+         likelihood_options.harvey_scale_factor * Matrix{Float64}(I, ns, ns)
+    if loglinear
+        T .= T .* transpose(ys) ./ ys
+        R ./= ys
+        likelihood_options.lik_init == 1 && (P0 ./= ys .* transpose(ys))
+    end
+    constant = loglinear ? log.(ys) : copy(ys)
+    return (Y = Y, Z = Z, H = H, T = T, R = R, Q = Q, P0 = P0, obs_ids = obs_ids, ys = ys, constant = constant)
+end
+
+"""
+    loglinear_check(context)
+
+The conditions of MATLAB's `loglinear` option (stochastic_solvers.m, Dynare 7.2): a strictly
+positive steady state, and no auxiliary variables for lagged or leaded exogenous variables
+(MATLAB doesn't take their logarithm; not ported).
+"""
+function loglinear_check(context::Context)
+    for a in context.models[1].auxiliary_variables
+        get(a, "type", -1) in (2, 3) &&
+            error("estimation: loglinear with auxiliary variables for lagged exogenous variables is not supported yet")
+    end
+    any(<=(0), context.results.model_results[1].trends.endogenous_steady_state) &&
+        error("estimation: the loglinearization of the model cannot be performed, because the steady state is not strictly positive")
+    return nothing
+end
+
+# the constant of each variable in the smoother's results (store_smoother_results.m): `constant`,
+# except for the observed variables with prefilter = 1, whose constant is the mean of the data
+function smoother_constants(constant, obs_ids, observed_constant)
+    c = copy(constant)
+    observed_constant === nothing || (c[obs_ids] .= observed_constant)
+    return c
+end
+
+# oo_.FilteredVariablesKStepAhead (store_smoother_results.m): step × variable × (nobs + max step),
+# the k-step ahead forecasts `aK` (deviations) plus the constant of each variable. As MATLAB, the
+# constant `observed` of the observed variables (the mean of the data with prefilter = 1) is only
+# added where a forecast exists (periods k + 1 to nobs + k of step k); elsewhere, as for the other
+# variables, the entry is `constant` (the steady state, or its log)
+function kstep_levels(aK, steps, constant, observed, nobs)
+    isempty(steps) && return zeros(0, size(aK, 2), 0)
+    kstep = aK[steps, :, :] .+ reshape(constant, 1, :, 1)
+    for (j, k) in enumerate(steps), i in eachindex(constant)
+        observed[i] == constant[i] && continue
+        for t in (k + 1):(nobs + k)
+            kstep[j, i, t] = aK[k, i, t] + observed[i]
+        end
+    end
+    return kstep
+end
+
+"""
+    dsge_smoother(context, observations, varobs; filter_step_ahead = Int[],
+                  state_uncertainty = false, a_initial = nothing, loglinear = false,
+                  observed_constant = nothing)
+
+The Kalman smoother of a linear model at the current parameters of `context` (the model must
+have been solved at them). The state vector is all endogenous variables, its initial variance
+the unconditional one (`lik_init = 1`, MATLAB's default; models with unit roots raise an
+error). `a_initial` (`calib_smoother` with a `filter_initial_state` block): the prediction of the
+state for period 1, in deviations from the steady state (DsgeSmoother.m's `T*a_initial`); by
+default 0. `loglinear`: the state space in logarithms, `observations` already in logs (see
+[`smoother_state_space`](@ref)). `observed_constant` (estimation with `prefilter = 1`, the
+observations demeaned): the constant added back to the observed variables, the mean of the data
+(store_smoother_results.m); the other variables get their steady state. Returns a
+[`SmootherResults`](@ref).
+Ported from matlab/kalman/DsgeSmoother.m and matlab/kalman/store_smoother_results.m (Dynare 7.2).
+"""
+function dsge_smoother(context::Context, observations, varobs; filter_step_ahead = Int[],
+                       state_uncertainty::Bool = false, a_initial = nothing, loglinear::Bool = false,
+                       observed_constant = nothing)
+    # Var(y_t | all data) needs the KalmanFilterTools fork of [sources] (0.1.7-DEV): 0.1.6
+    # computes it with N_t instead of N_{t-1} (Durbin and Koopman 4.44)
+    model = context.models[1]
+    symboltable = context.symboltable
+    ss = smoother_state_space(context, observations, varobs; loglinear = loglinear)
+    ns = model.endogenous_nbr
+    np = model.exogenous_nbr
+    Y, Z, H, T, R, Q, P0 = ss.Y, ss.Z, ss.H, ss.T, ss.R, ss.Q, ss.P0
+    ny, nobs = size(Y)
     c = zeros(ny)
     d = zeros(ns)
     a = zeros(ns, nobs + 1)          # a[:, t]: E(y_t | data up to t - 1)
@@ -85,12 +182,6 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     att = zeros(ns, nobs)            # E(y_t | data up to t)
     P = zeros(ns, ns, nobs + 1)
     Ptt = zeros(ns, ns, nobs)
-    # the variance of the state in period 1 (DsgeSmoother.m): with lik_init = 1 the unconditional
-    # variance, with lik_init = 2 Harvey_scale_factor * I over all the smoother's variables (here
-    # all endogenous variables; a_0 = 0 and no T P T' + R Q R' step)
-    likelihood_options = context.work.likelihood
-    P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance) :
-         likelihood_options.harvey_scale_factor * Matrix{Float64}(I, ns, ns)
     P[:, :, 1] .= P0
     alphah = zeros(ns, nobs)
     epsilonh = zeros(ny, nobs)
@@ -110,7 +201,9 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     for t in 2:nobs
         shocks[t, :] .= view(etah, :, t - 1)
     end
-    ys = results.trends.endogenous_steady_state
+    # the constant of each variable (store_smoother_results.m): the steady state (its log with
+    # loglinear), the mean of the data for the observed variables with prefilter = 1
+    cst = smoother_constants(ss.constant, ss.obs_ids, observed_constant)
     # k-step ahead forecasts: entry (k, :, t + k) = T^(k-1) a[:, t + 1] (DsgeSmoother's aK)
     steps = collect(Int, filter_step_ahead)
     K = isempty(steps) ? 1 : maximum(steps)
@@ -121,8 +214,8 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
             aK[k, :, t + k] .= T * view(aK, k - 1, :, t + k - 1)
         end
     end
-    kstep = isempty(steps) ? zeros(0, ns, 0) : aK[steps, :, :] .+ reshape(ys, 1, ns, 1)
-    filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(ys)
+    kstep = kstep_levels(aK, steps, ss.constant, cst, nobs)
+    filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(cst)
     # smoothed state in period 0 (missing_DiffuseKalmanSmootherH1_Z.m): a_0 + P_0 T' r_0, with
     # a_0 = 0 (or, as MATLAB, the prediction a_initial for period 1) and P_0 the initial variance above
     alphahat0 = P0 * (transpose(T) * kws.r_1)
@@ -131,16 +224,120 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),
         String.(varobs),
-        transpose(alphah) .+ transpose(ys),
-        transpose(att) .+ transpose(ys),
+        transpose(alphah) .+ transpose(cst),
+        transpose(att) .+ transpose(cst),
         filtered,
         steps,
         kstep,
         shocks,
         Matrix(transpose(epsilonh)),
         state_uncertainty ? Valpha : nothing,
-        alphahat0 .+ ys,
+        # oo_.Smoother.Init_State_Vector: MATLAB adds the steady state in levels, also with
+        # loglinear (store_smoother_results.m)
+        alphahat0 .+ ss.ys,
     )
+end
+
+"""
+    filter_moments(Y, Z, H, T, R, Q, P0, a, nk; covariance, decomposition)
+
+The variances of the filter and the decomposition of the filtered variables by shock that the
+options `filter_covariance` and `filter_decomposition` ask for. Ported from
+matlab/kalman/missing_DiffuseKalmanSmootherH1_Z.m (Dynare 7.2, non-diffuse filter), with the
+arithmetic of `smoother_filter_moments` (src/calib_smoother.jl) for `calib_smoother`: `Y`
+(observed variable × period, deviations, `missing` where not observed), the state space, and `a`
+the predicted states E(y_t | data up to t - 1), deviations, state × (nobs + 1). Returns `P`
+(variable × variable × (nobs + 1), Var(y_t | data up to t - 1)), `PK` (step × variable ×
+variable × (nobs + nk); `PK[k, :, :, t + k]` the variance of the k-step ahead forecast made in t;
+`nothing` without `covariance`) and `decomp` (step × variable × shock × (nobs + nk); `nothing`
+without `decomposition`).
+"""
+function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, decomposition::Bool)
+    ny, nobs = size(Y)
+    ns = size(T, 1)
+    np = size(Q, 1)
+    QQ = R * Q * transpose(R)
+    QRt = Q * transpose(R)
+    data_index = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
+    P = zeros(ns, ns, nobs + 1)
+    P[:, :, 1] .= P0
+    PK = covariance ? zeros(nk, ns, ns, nobs + nk) : nothing
+    iF = Vector{Matrix{Float64}}(undef, nobs)
+    for t in 1:nobs
+        Pt = P[:, :, t]
+        Pt = tril(Pt) + transpose(tril(Pt, -1))      # make sure P is symmetric
+        P[:, :, t] .= Pt
+        di = data_index[t]
+        if isempty(di)
+            iF[t] = zeros(0, 0)
+            P[:, :, t + 1] .= T * Pt * transpose(T) .+ QQ
+        else
+            ZZ = Z[di, :]
+            F = ZZ * Pt * transpose(ZZ) + H[di, di]
+            sig = sqrt.(diag(F))
+            S = sig * transpose(sig)
+            iF[t] = inv(F ./ S) ./ S
+            PZI = Pt * transpose(ZZ) * iF[t]
+            K = T * PZI
+            L = T - K * ZZ
+            P[:, :, t + 1] .= T * Pt * transpose(L) .+ QQ
+        end
+        if covariance
+            Pf = P[:, :, t + 1]
+            for j in 1:nk
+                j > 1 && (Pf = T * Pf * transpose(T) + QQ)
+                PK[j, :, :, t + j] .= Pf
+            end
+        end
+    end
+    decomp = nothing
+    if decomposition
+        decomp = zeros(nk, ns, np, nobs + nk)
+        ZRQinv = inv(Z * QQ * transpose(Z))
+        for t in 1:nobs
+            di = data_index[t]
+            isempty(di) && continue
+            ZZ = Z[di, :]
+            v = Float64.(Y[di, t]) - ZZ * a[:, t]
+            eta_tm1t = QRt * transpose(ZZ) * iF[t] * v
+            AAA = P[:, :, t] * transpose(ZZ) * ZRQinv[di, di] * ((ZZ * R) .* transpose(eta_tm1t))
+            decomp[1, :, :, t + 1] .= AAA
+            for h in 2:nk
+                AAA = T * AAA
+                decomp[h, :, :, t + h] .= AAA
+            end
+        end
+    end
+    return (P = P, PK = PK, decomp = decomp)
+end
+
+"""
+    estimation_filter_moments(context, observations, varobs, s; loglinear, observed_constant,
+                              filter_step_ahead, covariance, decomposition)
+
+[`filter_moments`](@ref) for the smoother `s` (a [`SmootherResults`](@ref) of
+[`dsge_smoother`](@ref) with the same options) of the estimation command: `(P, PK, decomp)`, `PK`
+and `decomp` restricted to the steps of `filter_step_ahead` (as MATLAB stores
+oo_.FilteredVariablesKStepAheadVariances and oo_.FilteredVariablesShockDecomposition), `nothing`
+when not asked for or without steps.
+"""
+function estimation_filter_moments(context::Context, observations, varobs, s::SmootherResults; loglinear::Bool,
+                                   observed_constant, filter_step_ahead, covariance::Bool, decomposition::Bool)
+    ss = smoother_state_space(context, observations, varobs; loglinear = loglinear)
+    cst = smoother_constants(ss.constant, ss.obs_ids, observed_constant)
+    nobs = size(ss.Y, 2)
+    steps = collect(Int, filter_step_ahead)
+    nk = isempty(steps) ? 1 : maximum(steps)
+    # the predicted states, deviations (a_1 = 0: no filter_initial_state block in estimation)
+    a = zeros(size(ss.T, 1), nobs + 1)
+    for t in 1:nobs
+        a[:, t + 1] .= view(s.filtered_variables, t, :) .- cst
+    end
+    m = filter_moments(ss.Y, ss.Z, ss.H, ss.T, ss.R, ss.Q, ss.P0, a, nk;
+                       covariance = covariance, decomposition = decomposition && !isempty(steps))
+    return (P = covariance ? m.P : nothing,
+            PK = (covariance && !isempty(steps)) ? m.PK[steps, :, :, :] : nothing,
+            decomp = (decomposition && !isempty(steps)) ? m.decomp[steps, :, :, :] : nothing)
 end
 
 """
@@ -344,41 +541,33 @@ the other variables are reconstructed from it. With `C = T*(R) pinv(T)` and `D =
 `T* α_{t-1} + R* e_t`; updated variables, k-step forecasts and the state uncertainty (only of the
 former, as MATLAB) the same way. As in MATLAB, the initial state (`initial_state`) of the
 reconstructed variables is their steady state (MATLAB leaves 0 deviations there). Returns a
-[`SmootherResults`](@ref).
+[`SmootherResults`](@ref). `loglinear` and `observed_constant`: as for [`dsge_smoother`](@ref).
 """
 function dsge_smoother_redux(context::Context, observations, varobs; filter_step_ahead = Int[],
-                             state_uncertainty::Bool = false)
+                             state_uncertainty::Bool = false, loglinear::Bool = false,
+                             observed_constant = nothing)
     model = context.models[1]
     symboltable = context.symboltable
-    results = context.results.model_results[1]
-    LRE_results = results.linearrationalexpectations
-    likelihood_options = context.work.likelihood
-    likelihood_options.lik_init in (1, 2) ||
-        error("estimation: the smoother with lik_init = $(likelihood_options.lik_init) is not supported yet")
-    likelihood_options.lik_init == 2 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
-        error("estimation: the smoother of models with unit roots (diffuse filter) is not supported yet")
+    ss = smoother_state_space(context, observations, varobs; loglinear = loglinear)
     n = model.endogenous_nbr
     np = model.exogenous_nbr
-    Y = Matrix{Union{Missing, Float64}}(observations)
-    detrend_data!(Y, context, varobs, dim = 1)
+    Y = ss.Y
     ny, nobs = size(Y)
-    obs_ids = [symboltable[String(v)].orderintype for v in varobs]
+    obs_ids = ss.obs_ids
     # the full transition (MATLAB's kalman_transition_matrix) and the restricted state
-    A = zeros(n, n)
-    A[:, model.i_bkwrd_b] .= LRE_results.g1_1
-    B = Matrix{Float64}(LRE_results.g1_2)
+    A = ss.T
+    B = ss.R
     rv = sort(union(obs_ids, model.i_bkwrd_b))
     mm = length(rv)
     T = A[rv, rv]
     R = B[rv, :]
-    Q = Matrix{Float64}(model.Sigma_e)
-    H = Matrix{Float64}(context.work.Sigma_m)
+    Q = ss.Q
+    H = ss.H
     Z = zeros(ny, mm)
     for i in 1:ny
         Z[i, findfirst(==(obs_ids[i]), rv)] = 1.0
     end
-    P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance[rv, rv]) :
-         likelihood_options.harvey_scale_factor * Matrix{Float64}(I, mm, mm)
+    P0 = ss.P0[rv, rv]
     data_index = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
     Yf = Float64.(coalesce.(Y, NaN))
     steps = collect(Int, filter_step_ahead)
@@ -445,20 +634,22 @@ function dsge_smoother_redux(context::Context, observations, varobs; filter_step
             Vfull[rv, st, k] = transpose(tmp[:, 1:mm])
         end
     end
-    ys = results.trends.endogenous_steady_state
-    kstep = isempty(steps) ? zeros(0, n, 0) : aK[steps, :, :] .+ reshape(ys, 1, n, 1)
+    ys = ss.ys
+    cst = smoother_constants(ss.constant, obs_ids, observed_constant)
+    kstep = kstep_levels(aK, steps, ss.constant, cst, nobs)
     return SmootherResults(
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),
         String.(varobs),
-        transpose(alpha[:, 2:end]) .+ transpose(ys),
-        transpose(upd) .+ transpose(ys),
-        transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(ys),
+        transpose(alpha[:, 2:end]) .+ transpose(cst),
+        transpose(upd) .+ transpose(cst),
+        transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(cst),
         steps,
         kstep,
         Matrix(transpose(s.etahat)),
         Matrix(transpose(s.epsilonhat)),
         Vfull,
+        # as dsge_smoother: the steady state in levels (store_smoother_results.m)
         alpha[:, 1] .+ ys,
     )
 end
@@ -520,7 +711,9 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
     for (vin, vout) in zip(invars, outvars)
         k = findfirst(==(vin), s.endogenous_names)
         values = if k !== nothing
-            s.smoothed_variables[rows, k]
+            # smoother2histval.m: the smoothed variables of a loglinear estimation are logarithms
+            # (oo_.Smoother.loglinear)
+            context.work.likelihood.loglinear ? exp.(s.smoothed_variables[rows, k]) : s.smoothed_variables[rows, k]
         else
             kx = findfirst(==(vin), s.exogenous_names)
             kx === nothing && error("smoother2histval: unknown input variable")

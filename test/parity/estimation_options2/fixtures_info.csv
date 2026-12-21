@@ -1,0 +1,608 @@
+# Information on the estimation_options2 fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,kind,name,value
+fs_pref,option,seconds,1.50
+fs_pref,option,prefilter,1
+fs_pref,option,loglinear,0
+fs_pref,option,logdata,0
+fs_pref,option,riccati_tol,-1
+fs_pref,option,filtered_vars,1
+fs_pref,option,filter_step_ahead,1 2 3
+fs_pref,option,nk,3
+fs_pref,option,filter_covariance,1
+fs_pref,option,filter_decomposition,1
+fs_pref,option,mode_check,0
+fs_pref,option,mode_check.neighbourhood_size,0.5
+fs_pref,option,mode_check.symmetric_plots,1
+fs_pref,option,mode_check.number_of_points,20
+fs_pref,parameter,1,stderr e_a
+fs_pref,parameter,2,stderr e_m
+fs_pref,parameter,3,alp
+fs_pref,parameter,4,bet
+fs_pref,parameter,5,gam
+fs_pref,parameter,6,mst
+fs_pref,parameter,7,rho
+fs_pref,parameter,8,psi
+fs_pref,parameter,9,del
+fs_pref,size,SmoothedVariables,15 fields; first has 192 values
+fs_pref,size,UpdatedVariables,15 fields; first has 192 values
+fs_pref,size,FilteredVariables,15 fields; first has 192 values
+fs_pref,size,SmoothedShocks,2 fields; first has 192 values
+fs_pref,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+fs_pref,option,Smoother.loglinear,0
+fs_pref,size,Smoother.Variance,15x15x193x
+fs_pref,size,FilteredVariablesKStepAhead,3x15x195x
+fs_pref,size,FilteredVariablesKStepAheadVariances,3x15x15x195x
+fs_pref,size,FilteredVariablesShockDecomposition,3x15x2x195x
+fs_pref,likelihood_info,mode_file,0
+fs_pref,likelihood_info,prior_mean,0
+fs_pref_error,error,dynare,The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+fs_loglin,option,seconds,0.49
+fs_loglin,option,prefilter,0
+fs_loglin,option,loglinear,1
+fs_loglin,option,logdata,0
+fs_loglin,option,riccati_tol,-1
+fs_loglin,option,filtered_vars,1
+fs_loglin,option,filter_step_ahead,1 2
+fs_loglin,option,nk,2
+fs_loglin,option,filter_covariance,1
+fs_loglin,option,filter_decomposition,1
+fs_loglin,option,mode_check,0
+fs_loglin,option,mode_check.neighbourhood_size,0.5
+fs_loglin,option,mode_check.symmetric_plots,1
+fs_loglin,option,mode_check.number_of_points,20
+fs_loglin,parameter,1,stderr e_a
+fs_loglin,parameter,2,stderr e_m
+fs_loglin,parameter,3,alp
+fs_loglin,parameter,4,bet
+fs_loglin,parameter,5,gam
+fs_loglin,parameter,6,mst
+fs_loglin,parameter,7,rho
+fs_loglin,parameter,8,psi
+fs_loglin,parameter,9,del
+fs_loglin,size,SmoothedVariables,15 fields; first has 192 values
+fs_loglin,size,UpdatedVariables,15 fields; first has 192 values
+fs_loglin,size,FilteredVariables,15 fields; first has 192 values
+fs_loglin,size,SmoothedShocks,2 fields; first has 192 values
+fs_loglin,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+fs_loglin,option,Smoother.loglinear,1
+fs_loglin,size,Smoother.Variance,15x15x193x
+fs_loglin,size,FilteredVariablesKStepAhead,2x15x194x
+fs_loglin,size,FilteredVariablesKStepAheadVariances,2x15x15x194x
+fs_loglin,size,FilteredVariablesShockDecomposition,2x15x2x194x
+fs_loglin,likelihood_info,mode_file,0
+fs_loglin,likelihood_info,prior_mean,0
+fs_logdata,option,seconds,0.48
+fs_logdata,option,prefilter,0
+fs_logdata,option,loglinear,1
+fs_logdata,option,logdata,1
+fs_logdata,option,riccati_tol,-1
+fs_logdata,option,filtered_vars,1
+fs_logdata,option,filter_step_ahead,1 2
+fs_logdata,option,nk,2
+fs_logdata,option,filter_covariance,0
+fs_logdata,option,filter_decomposition,0
+fs_logdata,option,mode_check,0
+fs_logdata,option,mode_check.neighbourhood_size,0.5
+fs_logdata,option,mode_check.symmetric_plots,1
+fs_logdata,option,mode_check.number_of_points,20
+fs_logdata,parameter,1,stderr e_a
+fs_logdata,parameter,2,stderr e_m
+fs_logdata,parameter,3,alp
+fs_logdata,parameter,4,bet
+fs_logdata,parameter,5,gam
+fs_logdata,parameter,6,mst
+fs_logdata,parameter,7,rho
+fs_logdata,parameter,8,psi
+fs_logdata,parameter,9,del
+fs_logdata,size,SmoothedVariables,15 fields; first has 192 values
+fs_logdata,size,UpdatedVariables,15 fields; first has 192 values
+fs_logdata,size,FilteredVariables,15 fields; first has 192 values
+fs_logdata,size,SmoothedShocks,2 fields; first has 192 values
+fs_logdata,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_logdata,option,Smoother.loglinear,1
+fs_logdata,size,FilteredVariablesKStepAhead,2x15x194x
+fs_logdata,likelihood_info,mode_file,0
+fs_logdata,likelihood_info,prior_mean,0
+fs_loglin_pref_error,error,dynare,The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+fs_filt,option,seconds,0.51
+fs_filt,option,prefilter,0
+fs_filt,option,loglinear,0
+fs_filt,option,logdata,0
+fs_filt,option,riccati_tol,-1
+fs_filt,option,filtered_vars,1
+fs_filt,option,filter_step_ahead,1
+fs_filt,option,nk,1
+fs_filt,option,filter_covariance,1
+fs_filt,option,filter_decomposition,1
+fs_filt,option,mode_check,0
+fs_filt,option,mode_check.neighbourhood_size,0.5
+fs_filt,option,mode_check.symmetric_plots,1
+fs_filt,option,mode_check.number_of_points,20
+fs_filt,parameter,1,stderr e_a
+fs_filt,parameter,2,stderr e_m
+fs_filt,parameter,3,alp
+fs_filt,parameter,4,bet
+fs_filt,parameter,5,gam
+fs_filt,parameter,6,mst
+fs_filt,parameter,7,rho
+fs_filt,parameter,8,psi
+fs_filt,parameter,9,del
+fs_filt,size,SmoothedVariables,15 fields; first has 192 values
+fs_filt,size,UpdatedVariables,15 fields; first has 192 values
+fs_filt,size,FilteredVariables,15 fields; first has 192 values
+fs_filt,size,SmoothedShocks,2 fields; first has 192 values
+fs_filt,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+fs_filt,option,Smoother.loglinear,0
+fs_filt,size,Smoother.Variance,15x15x193x
+fs_filt,size,FilteredVariablesKStepAhead,1x15x193x
+fs_filt,size,FilteredVariablesKStepAheadVariances,1x15x15x193x
+fs_filt,size,FilteredVariablesShockDecomposition,1x15x2x193x
+fs_filt3,option,seconds,0.52
+fs_filt3,option,prefilter,0
+fs_filt3,option,loglinear,0
+fs_filt3,option,logdata,0
+fs_filt3,option,riccati_tol,-1
+fs_filt3,option,filtered_vars,1
+fs_filt3,option,filter_step_ahead,1 2 3
+fs_filt3,option,nk,3
+fs_filt3,option,filter_covariance,1
+fs_filt3,option,filter_decomposition,1
+fs_filt3,option,mode_check,0
+fs_filt3,option,mode_check.neighbourhood_size,0.5
+fs_filt3,option,mode_check.symmetric_plots,1
+fs_filt3,option,mode_check.number_of_points,20
+fs_filt3,parameter,1,stderr e_a
+fs_filt3,parameter,2,stderr e_m
+fs_filt3,parameter,3,alp
+fs_filt3,parameter,4,bet
+fs_filt3,parameter,5,gam
+fs_filt3,parameter,6,mst
+fs_filt3,parameter,7,rho
+fs_filt3,parameter,8,psi
+fs_filt3,parameter,9,del
+fs_filt3,size,SmoothedVariables,15 fields; first has 192 values
+fs_filt3,size,UpdatedVariables,15 fields; first has 192 values
+fs_filt3,size,FilteredVariables,15 fields; first has 192 values
+fs_filt3,size,SmoothedShocks,2 fields; first has 192 values
+fs_filt3,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+fs_filt3,option,Smoother.loglinear,0
+fs_filt3,size,Smoother.Variance,15x15x193x
+fs_filt3,size,FilteredVariablesKStepAhead,3x15x195x
+fs_filt3,size,FilteredVariablesKStepAheadVariances,3x15x15x195x
+fs_filt3,size,FilteredVariablesShockDecomposition,3x15x2x195x
+fs_mc,option,seconds,1.00
+fs_mc,option,prefilter,0
+fs_mc,option,loglinear,0
+fs_mc,option,logdata,0
+fs_mc,option,riccati_tol,-1
+fs_mc,option,filtered_vars,0
+fs_mc,option,filter_step_ahead,
+fs_mc,option,nk,
+fs_mc,option,filter_covariance,0
+fs_mc,option,filter_decomposition,0
+fs_mc,option,mode_check,1
+fs_mc,option,mode_check.neighbourhood_size,0.5
+fs_mc,option,mode_check.symmetric_plots,1
+fs_mc,option,mode_check.number_of_points,20
+fs_mc,parameter,1,stderr e_a
+fs_mc,parameter,2,stderr e_m
+fs_mc,parameter,3,alp
+fs_mc,parameter,4,bet
+fs_mc,parameter,5,gam
+fs_mc,parameter,6,mst
+fs_mc,parameter,7,rho
+fs_mc,parameter,8,psi
+fs_mc,parameter,9,del
+fs_mc,size,SmoothedVariables,15 fields; first has 192 values
+fs_mc,size,UpdatedVariables,15 fields; first has 192 values
+fs_mc,absent,FilteredVariables,
+fs_mc,size,SmoothedShocks,2 fields; first has 192 values
+fs_mc,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_mc,option,Smoother.loglinear,0
+fs_mc,mode_check_name,1,SE_e_a
+fs_mc,mode_check_points,1,21
+fs_mc,mode_check_name,2,SE_e_m
+fs_mc,mode_check_points,2,21
+fs_mc,mode_check_name,3,alp
+fs_mc,mode_check_points,3,21
+fs_mc,mode_check_name,4,bet
+fs_mc,mode_check_points,4,21
+fs_mc,mode_check_name,5,gam
+fs_mc,mode_check_points,5,21
+fs_mc,mode_check_name,6,mst
+fs_mc,mode_check_points,6,21
+fs_mc,mode_check_name,7,rho
+fs_mc,mode_check_points,7,21
+fs_mc,mode_check_name,8,psi
+fs_mc,mode_check_points,8,21
+fs_mc,mode_check_name,9,del
+fs_mc,mode_check_points,9,21
+fs_mc_opts,option,seconds,0.70
+fs_mc_opts,option,prefilter,0
+fs_mc_opts,option,loglinear,0
+fs_mc_opts,option,logdata,0
+fs_mc_opts,option,riccati_tol,-1
+fs_mc_opts,option,filtered_vars,0
+fs_mc_opts,option,filter_step_ahead,
+fs_mc_opts,option,nk,
+fs_mc_opts,option,filter_covariance,0
+fs_mc_opts,option,filter_decomposition,0
+fs_mc_opts,option,mode_check,1
+fs_mc_opts,option,mode_check.neighbourhood_size,0.2
+fs_mc_opts,option,mode_check.symmetric_plots,0
+fs_mc_opts,option,mode_check.number_of_points,15
+fs_mc_opts,parameter,1,stderr e_a
+fs_mc_opts,parameter,2,stderr e_m
+fs_mc_opts,parameter,3,alp
+fs_mc_opts,parameter,4,bet
+fs_mc_opts,parameter,5,gam
+fs_mc_opts,parameter,6,mst
+fs_mc_opts,parameter,7,rho
+fs_mc_opts,parameter,8,psi
+fs_mc_opts,parameter,9,del
+fs_mc_opts,size,SmoothedVariables,15 fields; first has 192 values
+fs_mc_opts,size,UpdatedVariables,15 fields; first has 192 values
+fs_mc_opts,absent,FilteredVariables,
+fs_mc_opts,size,SmoothedShocks,2 fields; first has 192 values
+fs_mc_opts,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_mc_opts,option,Smoother.loglinear,0
+fs_mc_opts,mode_check_name,1,SE_e_a
+fs_mc_opts,mode_check_points,1,16
+fs_mc_opts,mode_check_name,2,SE_e_m
+fs_mc_opts,mode_check_points,2,16
+fs_mc_opts,mode_check_name,3,alp
+fs_mc_opts,mode_check_points,3,16
+fs_mc_opts,mode_check_name,4,bet
+fs_mc_opts,mode_check_points,4,16
+fs_mc_opts,mode_check_name,5,gam
+fs_mc_opts,mode_check_points,5,16
+fs_mc_opts,mode_check_name,6,mst
+fs_mc_opts,mode_check_points,6,16
+fs_mc_opts,mode_check_name,7,rho
+fs_mc_opts,mode_check_points,7,16
+fs_mc_opts,mode_check_name,8,psi
+fs_mc_opts,mode_check_points,8,16
+fs_mc_opts,mode_check_name,9,del
+fs_mc_opts,mode_check_points,9,16
+fs_mc_inf,option,seconds,0.70
+fs_mc_inf,option,prefilter,0
+fs_mc_inf,option,loglinear,0
+fs_mc_inf,option,logdata,0
+fs_mc_inf,option,riccati_tol,-1
+fs_mc_inf,option,filtered_vars,0
+fs_mc_inf,option,filter_step_ahead,
+fs_mc_inf,option,nk,
+fs_mc_inf,option,filter_covariance,0
+fs_mc_inf,option,filter_decomposition,0
+fs_mc_inf,option,mode_check,1
+fs_mc_inf,option,mode_check.neighbourhood_size,Inf
+fs_mc_inf,option,mode_check.symmetric_plots,0
+fs_mc_inf,option,mode_check.number_of_points,20
+fs_mc_inf,parameter,1,stderr e_a
+fs_mc_inf,parameter,2,stderr e_m
+fs_mc_inf,parameter,3,alp
+fs_mc_inf,parameter,4,bet
+fs_mc_inf,parameter,5,gam
+fs_mc_inf,parameter,6,mst
+fs_mc_inf,parameter,7,rho
+fs_mc_inf,parameter,8,psi
+fs_mc_inf,parameter,9,del
+fs_mc_inf,size,SmoothedVariables,15 fields; first has 192 values
+fs_mc_inf,size,UpdatedVariables,15 fields; first has 192 values
+fs_mc_inf,absent,FilteredVariables,
+fs_mc_inf,size,SmoothedShocks,2 fields; first has 192 values
+fs_mc_inf,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_mc_inf,option,Smoother.loglinear,0
+fs_mc_inf,mode_check_name,1,SE_e_a
+fs_mc_inf,mode_check_points,1,21
+fs_mc_inf,mode_check_name,2,SE_e_m
+fs_mc_inf,mode_check_points,2,21
+fs_mc_inf,mode_check_name,3,alp
+fs_mc_inf,mode_check_points,3,21
+fs_mc_inf,mode_check_name,4,bet
+fs_mc_inf,mode_check_points,4,21
+fs_mc_inf,mode_check_name,5,gam
+fs_mc_inf,mode_check_points,5,21
+fs_mc_inf,mode_check_name,6,mst
+fs_mc_inf,mode_check_points,6,21
+fs_mc_inf,mode_check_name,7,rho
+fs_mc_inf,mode_check_points,7,21
+fs_mc_inf,mode_check_name,8,psi
+fs_mc_inf,mode_check_points,8,21
+fs_mc_inf,mode_check_name,9,del
+fs_mc_inf,mode_check_points,9,21
+fs_mc_loglin,option,seconds,0.65
+fs_mc_loglin,option,prefilter,0
+fs_mc_loglin,option,loglinear,1
+fs_mc_loglin,option,logdata,0
+fs_mc_loglin,option,riccati_tol,-1
+fs_mc_loglin,option,filtered_vars,0
+fs_mc_loglin,option,filter_step_ahead,
+fs_mc_loglin,option,nk,
+fs_mc_loglin,option,filter_covariance,0
+fs_mc_loglin,option,filter_decomposition,0
+fs_mc_loglin,option,mode_check,1
+fs_mc_loglin,option,mode_check.neighbourhood_size,0.5
+fs_mc_loglin,option,mode_check.symmetric_plots,1
+fs_mc_loglin,option,mode_check.number_of_points,8
+fs_mc_loglin,parameter,1,stderr e_a
+fs_mc_loglin,parameter,2,stderr e_m
+fs_mc_loglin,parameter,3,alp
+fs_mc_loglin,parameter,4,bet
+fs_mc_loglin,parameter,5,gam
+fs_mc_loglin,parameter,6,mst
+fs_mc_loglin,parameter,7,rho
+fs_mc_loglin,parameter,8,psi
+fs_mc_loglin,parameter,9,del
+fs_mc_loglin,size,SmoothedVariables,15 fields; first has 192 values
+fs_mc_loglin,size,UpdatedVariables,15 fields; first has 192 values
+fs_mc_loglin,absent,FilteredVariables,
+fs_mc_loglin,size,SmoothedShocks,2 fields; first has 192 values
+fs_mc_loglin,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_mc_loglin,option,Smoother.loglinear,1
+fs_mc_loglin,mode_check_name,1,SE_e_a
+fs_mc_loglin,mode_check_points,1,9
+fs_mc_loglin,mode_check_name,2,SE_e_m
+fs_mc_loglin,mode_check_points,2,9
+fs_mc_loglin,mode_check_name,3,alp
+fs_mc_loglin,mode_check_points,3,9
+fs_mc_loglin,mode_check_name,4,bet
+fs_mc_loglin,mode_check_points,4,9
+fs_mc_loglin,mode_check_name,5,gam
+fs_mc_loglin,mode_check_points,5,9
+fs_mc_loglin,mode_check_name,6,mst
+fs_mc_loglin,mode_check_points,6,9
+fs_mc_loglin,mode_check_name,7,rho
+fs_mc_loglin,mode_check_points,7,9
+fs_mc_loglin,mode_check_name,8,psi
+fs_mc_loglin,mode_check_points,8,9
+fs_mc_loglin,mode_check_name,9,del
+fs_mc_loglin,mode_check_points,9,9
+sw_filt,option,seconds,0.80
+sw_filt,option,prefilter,0
+sw_filt,option,loglinear,0
+sw_filt,option,logdata,0
+sw_filt,option,riccati_tol,-1
+sw_filt,option,filtered_vars,1
+sw_filt,option,filter_step_ahead,1 2
+sw_filt,option,nk,2
+sw_filt,option,filter_covariance,1
+sw_filt,option,filter_decomposition,1
+sw_filt,option,mode_check,0
+sw_filt,option,mode_check.neighbourhood_size,0.5
+sw_filt,option,mode_check.symmetric_plots,1
+sw_filt,option,mode_check.number_of_points,20
+sw_filt,parameter,1,stderr ea
+sw_filt,parameter,2,stderr eb
+sw_filt,parameter,3,stderr eg
+sw_filt,parameter,4,stderr eqs
+sw_filt,parameter,5,stderr em
+sw_filt,parameter,6,stderr epinf
+sw_filt,parameter,7,stderr ew
+sw_filt,parameter,8,crhoa
+sw_filt,parameter,9,crhob
+sw_filt,parameter,10,crhog
+sw_filt,parameter,11,crhoqs
+sw_filt,parameter,12,crhoms
+sw_filt,parameter,13,crhopinf
+sw_filt,parameter,14,crhow
+sw_filt,parameter,15,cmap
+sw_filt,parameter,16,cmaw
+sw_filt,parameter,17,csadjcost
+sw_filt,parameter,18,csigma
+sw_filt,parameter,19,chabb
+sw_filt,parameter,20,cprobw
+sw_filt,parameter,21,csigl
+sw_filt,parameter,22,cprobp
+sw_filt,parameter,23,cindw
+sw_filt,parameter,24,cindp
+sw_filt,parameter,25,czcap
+sw_filt,parameter,26,cfc
+sw_filt,parameter,27,crpi
+sw_filt,parameter,28,crr
+sw_filt,parameter,29,cry
+sw_filt,parameter,30,crdy
+sw_filt,parameter,31,constepinf
+sw_filt,parameter,32,constebeta
+sw_filt,parameter,33,constelab
+sw_filt,parameter,34,ctrend
+sw_filt,parameter,35,cgy
+sw_filt,parameter,36,calfa
+sw_filt,size,SmoothedVariables,40 fields; first has 230 values
+sw_filt,size,UpdatedVariables,40 fields; first has 230 values
+sw_filt,size,FilteredVariables,40 fields; first has 230 values
+sw_filt,size,SmoothedShocks,7 fields; first has 230 values
+sw_filt,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+sw_filt,option,Smoother.loglinear,0
+sw_filt,size,Smoother.Variance,40x40x231x
+sw_filt,size,FilteredVariablesKStepAhead,2x40x232x
+sw_filt,size,FilteredVariablesKStepAheadVariances,2x40x40x232x
+sw_filt,size,FilteredVariablesShockDecomposition,2x40x7x232x
+sw_pref_error,error,dynare,The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+sw_pref,option,seconds,0.70
+sw_pref,option,prefilter,1
+sw_pref,option,loglinear,0
+sw_pref,option,logdata,0
+sw_pref,option,riccati_tol,-1
+sw_pref,option,filtered_vars,1
+sw_pref,option,filter_step_ahead,1 2
+sw_pref,option,nk,2
+sw_pref,option,filter_covariance,1
+sw_pref,option,filter_decomposition,0
+sw_pref,option,mode_check,0
+sw_pref,option,mode_check.neighbourhood_size,0.5
+sw_pref,option,mode_check.symmetric_plots,1
+sw_pref,option,mode_check.number_of_points,20
+sw_pref,parameter,1,stderr ea
+sw_pref,parameter,2,stderr eb
+sw_pref,parameter,3,stderr eg
+sw_pref,parameter,4,stderr eqs
+sw_pref,parameter,5,stderr em
+sw_pref,parameter,6,stderr epinf
+sw_pref,parameter,7,stderr ew
+sw_pref,parameter,8,crhoa
+sw_pref,parameter,9,crhob
+sw_pref,parameter,10,crhog
+sw_pref,parameter,11,crhoqs
+sw_pref,parameter,12,crhoms
+sw_pref,parameter,13,crhopinf
+sw_pref,parameter,14,crhow
+sw_pref,parameter,15,cmap
+sw_pref,parameter,16,cmaw
+sw_pref,parameter,17,csadjcost
+sw_pref,parameter,18,csigma
+sw_pref,parameter,19,chabb
+sw_pref,parameter,20,cprobw
+sw_pref,parameter,21,csigl
+sw_pref,parameter,22,cprobp
+sw_pref,parameter,23,cindw
+sw_pref,parameter,24,cindp
+sw_pref,parameter,25,czcap
+sw_pref,parameter,26,cfc
+sw_pref,parameter,27,crpi
+sw_pref,parameter,28,crr
+sw_pref,parameter,29,cry
+sw_pref,parameter,30,crdy
+sw_pref,parameter,31,cgy
+sw_pref,parameter,32,calfa
+sw_pref,size,SmoothedVariables,40 fields; first has 230 values
+sw_pref,size,UpdatedVariables,40 fields; first has 230 values
+sw_pref,size,FilteredVariables,40 fields; first has 230 values
+sw_pref,size,SmoothedShocks,7 fields; first has 230 values
+sw_pref,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Variance Constant Init_State Init_State_Vector
+sw_pref,option,Smoother.loglinear,0
+sw_pref,size,Smoother.Variance,40x40x231x
+sw_pref,size,FilteredVariablesKStepAhead,2x40x232x
+sw_pref,size,FilteredVariablesKStepAheadVariances,2x40x40x232x
+sw_pref,likelihood_info,initial_values,0
+sw_pref,likelihood_info,prior_mean,0
+sw_mc,option,seconds,10.23
+sw_mc,option,prefilter,0
+sw_mc,option,loglinear,0
+sw_mc,option,logdata,0
+sw_mc,option,riccati_tol,-1
+sw_mc,option,filtered_vars,0
+sw_mc,option,filter_step_ahead,
+sw_mc,option,nk,
+sw_mc,option,filter_covariance,0
+sw_mc,option,filter_decomposition,0
+sw_mc,option,mode_check,1
+sw_mc,option,mode_check.neighbourhood_size,0.5
+sw_mc,option,mode_check.symmetric_plots,1
+sw_mc,option,mode_check.number_of_points,20
+sw_mc,parameter,1,stderr ea
+sw_mc,parameter,2,stderr eb
+sw_mc,parameter,3,stderr eg
+sw_mc,parameter,4,stderr eqs
+sw_mc,parameter,5,stderr em
+sw_mc,parameter,6,stderr epinf
+sw_mc,parameter,7,stderr ew
+sw_mc,parameter,8,crhoa
+sw_mc,parameter,9,crhob
+sw_mc,parameter,10,crhog
+sw_mc,parameter,11,crhoqs
+sw_mc,parameter,12,crhoms
+sw_mc,parameter,13,crhopinf
+sw_mc,parameter,14,crhow
+sw_mc,parameter,15,cmap
+sw_mc,parameter,16,cmaw
+sw_mc,parameter,17,csadjcost
+sw_mc,parameter,18,csigma
+sw_mc,parameter,19,chabb
+sw_mc,parameter,20,cprobw
+sw_mc,parameter,21,csigl
+sw_mc,parameter,22,cprobp
+sw_mc,parameter,23,cindw
+sw_mc,parameter,24,cindp
+sw_mc,parameter,25,czcap
+sw_mc,parameter,26,cfc
+sw_mc,parameter,27,crpi
+sw_mc,parameter,28,crr
+sw_mc,parameter,29,cry
+sw_mc,parameter,30,crdy
+sw_mc,parameter,31,constepinf
+sw_mc,parameter,32,constebeta
+sw_mc,parameter,33,constelab
+sw_mc,parameter,34,ctrend
+sw_mc,parameter,35,cgy
+sw_mc,parameter,36,calfa
+sw_mc,size,SmoothedVariables,40 fields; first has 230 values
+sw_mc,size,UpdatedVariables,40 fields; first has 230 values
+sw_mc,absent,FilteredVariables,
+sw_mc,size,SmoothedShocks,7 fields; first has 230 values
+sw_mc,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+sw_mc,option,Smoother.loglinear,0
+sw_mc,mode_check_name,1,SE_ea
+sw_mc,mode_check_points,1,21
+sw_mc,mode_check_name,2,SE_eb
+sw_mc,mode_check_points,2,21
+sw_mc,mode_check_name,3,SE_eg
+sw_mc,mode_check_points,3,21
+sw_mc,mode_check_name,4,SE_eqs
+sw_mc,mode_check_points,4,21
+sw_mc,mode_check_name,5,SE_em
+sw_mc,mode_check_points,5,21
+sw_mc,mode_check_name,6,SE_epinf
+sw_mc,mode_check_points,6,21
+sw_mc,mode_check_name,7,SE_ew
+sw_mc,mode_check_points,7,21
+sw_mc,mode_check_name,8,crhoa
+sw_mc,mode_check_points,8,21
+sw_mc,mode_check_name,9,crhob
+sw_mc,mode_check_points,9,21
+sw_mc,mode_check_name,10,crhog
+sw_mc,mode_check_points,10,21
+sw_mc,mode_check_name,11,crhoqs
+sw_mc,mode_check_points,11,21
+sw_mc,mode_check_name,12,crhoms
+sw_mc,mode_check_points,12,21
+sw_mc,mode_check_name,13,crhopinf
+sw_mc,mode_check_points,13,21
+sw_mc,mode_check_name,14,crhow
+sw_mc,mode_check_points,14,21
+sw_mc,mode_check_name,15,cmap
+sw_mc,mode_check_points,15,21
+sw_mc,mode_check_name,16,cmaw
+sw_mc,mode_check_points,16,21
+sw_mc,mode_check_name,17,csadjcost
+sw_mc,mode_check_points,17,21
+sw_mc,mode_check_name,18,csigma
+sw_mc,mode_check_points,18,21
+sw_mc,mode_check_name,19,chabb
+sw_mc,mode_check_points,19,21
+sw_mc,mode_check_name,20,cprobw
+sw_mc,mode_check_points,20,21
+sw_mc,mode_check_name,21,csigl
+sw_mc,mode_check_points,21,21
+sw_mc,mode_check_name,22,cprobp
+sw_mc,mode_check_points,22,21
+sw_mc,mode_check_name,23,cindw
+sw_mc,mode_check_points,23,21
+sw_mc,mode_check_name,24,cindp
+sw_mc,mode_check_points,24,21
+sw_mc,mode_check_name,25,czcap
+sw_mc,mode_check_points,25,21
+sw_mc,mode_check_name,26,cfc
+sw_mc,mode_check_points,26,21
+sw_mc,mode_check_name,27,crpi
+sw_mc,mode_check_points,27,21
+sw_mc,mode_check_name,28,crr
+sw_mc,mode_check_points,28,21
+sw_mc,mode_check_name,29,cry
+sw_mc,mode_check_points,29,21
+sw_mc,mode_check_name,30,crdy
+sw_mc,mode_check_points,30,21
+sw_mc,mode_check_name,31,constepinf
+sw_mc,mode_check_points,31,21
+sw_mc,mode_check_name,32,constebeta
+sw_mc,mode_check_points,32,21
+sw_mc,mode_check_name,33,constelab
+sw_mc,mode_check_points,33,21
+sw_mc,mode_check_name,34,ctrend
+sw_mc,mode_check_points,34,21
+sw_mc,mode_check_name,35,cgy
+sw_mc,mode_check_points,35,21
+sw_mc,mode_check_name,36,calfa
+sw_mc,mode_check_points,36,21
+all,option,seconds_total,21.4

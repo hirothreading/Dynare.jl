@@ -1,0 +1,374 @@
+# Parity test: the estimation options prefilter, loglinear, logdata, filtered_vars, filter_covariance,
+# filter_decomposition and mode_check against MATLAB Dynare 7.2. Fixtures, cases and how to
+# regenerate them: README.md here (make_fixtures.m, run_matlab.sh). Each fixture .mod runs unchanged
+# through dynare() in a temporary folder (MATLAB ran a copy with riccati_tol = -1, the full Kalman
+# filter that Dynare.jl runs).
+using Dynare
+using LinearAlgebra
+using Dynare.Printf: @printf
+using Test
+
+const EO2_DIR = @__DIR__
+const EO2_PARITY = joinpath(EO2_DIR, "..")
+const EO2_TOL = 1e-9     # |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|)
+
+# fixtures_values.csv: ragged rows run,object,name,v1,...
+function eo2_read_values(path)
+    fx = Dict{Tuple{String, String, String}, Vector{Float64}}()
+    for line in eachline(path)
+        startswith(line, "#") && continue
+        f = split(line, ',')
+        fx[(String(f[1]), String(f[2]), String(f[3]))] = parse.(Float64, f[4:end])
+    end
+    return fx
+end
+
+# fixtures_info.csv: run,kind,name,value
+function eo2_read_info(path)
+    rows = NamedTuple{(:run, :kind, :name, :value), NTuple{4, String}}[]
+    for line in eachline(path)
+        (startswith(line, "#") || startswith(line, "run,kind")) && continue
+        f = split(line, ','; limit = 4)
+        push!(rows, (run = String(f[1]), kind = String(f[2]), name = String(f[3]), value = length(f) > 3 ? String(f[4]) : ""))
+    end
+    return rows
+end
+
+function eo2_inputs(tmp)
+    for f in readdir(EO2_DIR)
+        (endswith(f, ".mod") || endswith(f, ".inc") || endswith(f, ".csv")) && cp(joinpath(EO2_DIR, f), joinpath(tmp, f))
+    end
+    for f in (joinpath("sw2007", "sw2007_common.inc"), joinpath("sw2007", "usmodel_data.csv"),
+              joinpath("sw2007", "usmodel_mode.mat"), joinpath("fs2000_likelihood", "fs2000_data.csv"),
+              joinpath("mode_file", "fs2000_rho005_mode.mat"))
+        cp(joinpath(EO2_PARITY, f), joinpath(tmp, basename(f)))
+    end
+end
+
+eo2_dynare(tmp, name) = cd(() -> dynare(joinpath(tmp, name * ".mod"), "stoponerror"), tmp)
+
+function eo2_error_message(f)
+    try
+        f()
+    catch e
+        return sprint(showerror, e)
+    end
+    return nothing
+end
+
+# relative gap; NaN equal to NaN only
+eo2_gap(a, b) = length(a) != length(b) ? Inf :
+    maximum((isnan(x) && isnan(y)) ? 0.0 : (isnan(x) || isnan(y)) ? Inf : abs(x - y) / max(1.0, abs(y))
+            for (x, y) in zip(a, b); init = 0.0)
+
+# the Julia value of a fixture row of the smoother
+function eo2_smoother_value(context, object, name)
+    results = context.results.model_results[1]
+    s = results.estimation.smoother
+    si = results.estimation.smoother_info
+    idx(v) = findfirst(==(v), s.endogenous_names)
+    step_index(o) = (k = parse(Int, match(r"step(\d+)", o).captures[1]); findfirst(==(k), si.filter_step_ahead))
+    if object == "SmoothedVariables"
+        return s.smoothed_variables[:, idx(name)]
+    elseif object == "UpdatedVariables"
+        return s.updated_variables[:, idx(name)]
+    elseif object == "FilteredVariables"
+        return s.filtered_variables[:, idx(name)]
+    elseif object == "SmoothedShocks"
+        return s.smoothed_shocks[:, findfirst(==(name), s.exogenous_names)]
+    elseif object == "Smoother.Constant"
+        return [si.constant[idx(name)]]
+    elseif object == "Smoother.SteadyState"
+        return si.steady_state
+    elseif object == "Smoother.Init_State_Vector"
+        return s.initial_state
+    elseif object == "Smoother.Variance.diag"
+        return si.variance[idx(name), idx(name), :]
+    elseif startswith(object, "Smoother.Variance.period")
+        return vec(si.variance[:, :, parse(Int, object[length("Smoother.Variance.period")+1:end])])
+    elseif startswith(object, "FilteredVariablesKStepAhead.step")
+        return s.filtered_variables_k_step_ahead[step_index(object), idx(name), :]
+    elseif startswith(object, "FilteredVariablesKStepAheadVariances.step")
+        if endswith(object, ".diag")
+            return si.k_step_ahead_variances[step_index(object), idx(name), idx(name), :]
+        else
+            a, b = split(name, '|')
+            return si.k_step_ahead_variances[step_index(object), idx(a), idx(b), :]
+        end
+    elseif startswith(object, "FilteredVariablesShockDecomposition.step")
+        shock = split(object, '.')[3]
+        return si.filter_decomposition[step_index(object), idx(name), findfirst(==(shock), s.exogenous_names), :]
+    end
+    return nothing
+end
+
+const EO2_SMOOTHER_OBJECTS = ("SmoothedVariables", "UpdatedVariables", "FilteredVariables", "SmoothedShocks",
+                              "Smoother.Constant", "Smoother.SteadyState", "Smoother.Init_State_Vector",
+                              "Smoother.Variance", "FilteredVariablesKStepAhead",
+                              "FilteredVariablesKStepAheadVariances", "FilteredVariablesShockDecomposition")
+
+eo2_object_group(o) = (k = findfirst(p -> startswith(o, p), reverse(EO2_SMOOTHER_OBJECTS))) === nothing ? nothing :
+                      reverse(EO2_SMOOTHER_OBJECTS)[k]
+
+# compares every smoother row of `run`; returns the largest gap per group of objects
+function eo2_check_smoother(context, fx, run)
+    gaps = Dict{String, Float64}()
+    rows = sort([k for k in keys(fx) if k[1] == run && eo2_object_group(k[2]) !== nothing])
+    @test !isempty(rows)
+    for k in rows
+        v = eo2_smoother_value(context, k[2], k[3])
+        g = v === nothing ? Inf : eo2_gap(v, fx[k])
+        group = eo2_object_group(k[2])
+        gaps[group] = max(get(gaps, group, 0.0), g)
+        g <= EO2_TOL || @printf("    %s %s %s: gap %.2e\n", run, k[2], k[3], g)
+        @test g <= EO2_TOL
+    end
+    for (group, g) in sort(collect(gaps))
+        @printf("  %-12s %-38s max gap %.1e\n", run, group, g)
+    end
+    return gaps
+end
+
+# the observations of the estimation as estimation! prepares them (makedataset.m)
+function eo2_observations(context, datafile, nobs; loglinear = false, logdata = false, prefilter = 0)
+    D = Dynare
+    varobs = context.work.observed_variables
+    obs = D.get_transposed_data!(context, joinpath(dirname(context.modfileinfo.modfilepath), datafile), D.EstimationOptions().data, varobs,
+                                 D.Undated(typemin(Int)), D.Undated(typemin(Int)), nobs)
+    loglinear && !logdata && D.log_observations!(obs)
+    prefilter == 1 && D.demean_observations!(obs)
+    return obs
+end
+
+# log likelihood, log prior, log posterior at the points of `run`
+function eo2_check_likelihood(context, fx, info, run, obs)
+    D = Dynare
+    ep = context.work.estimated_parameters
+    names = D.matlab_parameter_name.(D.get_parameter_names(ep))
+    pnames = [r.value for r in sort([r for r in info if r.run == run && r.kind == "parameter"], by = r -> parse(Int, r.name))]
+    @test sort(pnames) == sort(names)
+    perm = [findfirst(==(n), pnames) for n in names]     # Julia position -> MATLAB position
+    varobs = context.work.observed_variables
+    ssws = D.SSWs(context, obs, varobs)
+    for p in sort(unique(k[2][7:end] for k in keys(fx) if k[1] == run && startswith(k[2], "point.")))
+        θ = fx[(run, "point.$p", "all")][perm]
+        logprior = D.logpriordensity(θ, ep)
+        loglik = D.loglikelihood(θ, context, obs, ssws)
+        g = (eo2_gap([logprior], fx[(run, "logprior", p)]), eo2_gap([loglik], fx[(run, "loglik", p)]),
+             eo2_gap([logprior + loglik], fx[(run, "logpost", p)]))
+        @printf("  %-12s %-38s gaps prior %.1e, loglik %.1e, posterior %.1e\n", run, "at $p", g...)
+        @test all(g .<= EO2_TOL)
+    end
+end
+
+# Grid points of mode_check where Dynare.jl's log posterior differs from MATLAB's (run, MATLAB's
+# parameter name, point): each is a @test_broken with its measured gap, printed when the test runs.
+# The MATLAB side was checked by a diagnostic run of dsge_likelihood at these points (README
+# finding 8, 2026-12-21):
+# - mst < 0 (fs2000's grid of mst, a normal prior, runs from -10 to 2 mst + 10): MATLAB evaluates
+#   the model (log posterior -2.2e6 to -2e10, info 0, a real steady state with m = mst < 0); the
+#   log of the negative m of the model's equations raises a DomainError in Dynare.jl (NaN).
+#   Presumably MATLAB's complex logarithms cancel in its residuals (not checked further).
+# - gam = 8 to 10: MATLAB's multivariate filter fails there (info 50 with
+#   use_univariate_filters_if_singularity_is_detected = 0) and dsge_likelihood.m reruns the
+#   univariate filter (its value equals kalman_algo = 2's). In Dynare.jl the forecast error variance
+#   of period 1 is numerically singular (rcond 5e-15 to 2e-18) and the multivariate filter runs
+#   through (log posterior -8.8e12 instead of -3.9e6): the singularity check and the univariate
+#   fallback of the likelihood are not ported (Known discrepancies).
+# - alp = 0.68 to 0.81, with mode_check_neighbourhood_size = Inf: MATLAB stops at 0.81 with info 7
+#   (an eigenvalue of the generalized Schur decomposition close to 0/0); Dynare.jl's solver makes no
+#   such check and returns a value. At 0.68 and 0.74 (gaps 2.9e-8 and 4.3e-3) MATLAB gives the same
+#   value with lyapunov = doubling, so its Lyapunov solver is not the cause; suspected, not verified:
+#   the first-order solution near the 0/0 eigenvalue.
+const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10), ("fs_mc", "gam", 19), ("fs_mc", "gam", 20), ("fs_mc", "gam", 21),
+                                   ("fs_mc_opts", "mst", 6), ("fs_mc_opts", "mst", 8),
+                                   ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11),
+                                   ("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17), ("fs_mc_inf", "alp", 18)]
+
+# mode_check against the fixture rows of `run`
+function eo2_check_mode_check(mc, fx, info, run)
+    D = Dynare
+    names = D.matlab_parameter_name.(mc.names)
+    pnames = [r.value for r in sort([r for r in info if r.run == run && r.kind == "parameter"], by = r -> parse(Int, r.name))]
+    gaps = zeros(4)
+    nan_ok = true
+    for (i, pn) in enumerate(pnames)
+        k = findfirst(==(pn), names)
+        npoints = parse(Int, only(r.value for r in info if r.run == run && r.kind == "mode_check_points" && r.name == string(i)))
+        @test length(mc.grid[k]) == npoints
+        gaps[1] = max(gaps[1], eo2_gap(mc.grid[k], fx[(run, "mode_check.grid", string(i))]))
+        keep = trues(length(mc.grid[k]))
+        for (r, p, t) in EO2_MODE_CHECK_EXCEPTIONS
+            r == run && p == pn && t <= length(keep) && (keep[t] = false)
+        end
+        lp = fx[(run, "mode_check.logpost", string(i))]
+        lk = fx[(run, "mode_check.loglik_kernel", string(i))]
+        if length(lp) == length(keep)
+            gaps[2] = max(gaps[2], eo2_gap(mc.log_posterior[k][keep], lp[keep]))
+            gaps[3] = max(gaps[3], eo2_gap(mc.log_likelihood_kernel[k][keep], lk[keep]))
+        else
+            gaps[2] = gaps[3] = Inf
+        end
+        gaps[4] = max(gaps[4], eo2_gap([mc.mode[k]], fx[(run, "mode_check.mode", string(i))]))
+        jl = copy(mc.log_posterior[k])
+        ml = fx[(run, "mode_check.logpost", string(i))]
+        for (r, p, t) in EO2_MODE_CHECK_EXCEPTIONS
+            if r == run && p == pn && length(jl) == length(ml)
+                g = eo2_gap([jl[t]], [ml[t]])
+                @printf("    %s %s point %d (%s = %.6g): Julia %.10g, MATLAB %.10g, gap %.1e (known, @test_broken)\n",
+                        run, pn, t, pn, mc.grid[k][t], jl[t], ml[t], g)
+                @test_broken g <= EO2_TOL
+                jl[t] = ml[t]
+            end
+        end
+        same_nan = isnan.(jl) == isnan.(ml)
+        same_nan || @printf("    %s %s: NaN at Julia %s, MATLAB %s\n", run, pn, findall(isnan, mc.log_posterior[k]),
+                            findall(isnan, fx[(run, "mode_check.logpost", string(i))]))
+        nan_ok &= same_nan
+    end
+    @printf("  %-12s %-38s gaps grid %.1e, log posterior %.1e, log lik kernel %.1e, mode %.1e\n", run, "mode_check", gaps...)
+    @test nan_ok
+    @test all(gaps .<= EO2_TOL)
+end
+
+@testset "estimation options prefilter, loglinear, filter_covariance, filter_decomposition, mode_check (MATLAB Dynare 7.2)" begin
+    D = Dynare
+    fx = eo2_read_values(joinpath(EO2_DIR, "fixtures_values.csv"))
+    info = eo2_read_info(joinpath(EO2_DIR, "fixtures_info.csv"))
+    matlab_error(run) = only(r.value for r in info if r.run == run && r.kind == "error")
+    mktempdir() do tmp
+        eo2_inputs(tmp)
+
+        @testset "MATLAB's errors" begin
+            # dynare_estimation_init.m: prefilter = 1 needs a zero steady state of the observed
+            # variables (its log with loglinear)
+            for run in ("fs_pref_error", "fs_loglin_pref_error", "sw_pref_error")
+                msg = eo2_error_message(() -> eo2_dynare(tmp, run))
+                @test msg !== nothing && occursin(replace(matlab_error(run), ';' => ','), msg)
+            end
+        end
+
+        @testset "Dynare.jl's errors" begin
+            # the trends of the measurement equation are not ported for the estimation (its
+            # likelihood and smoother would start the trend index at 1 whatever first_obs is)
+            text = read(joinpath(tmp, "fs_filt.mod"), String)
+            k = findfirst("estimation(", text)
+            write(joinpath(tmp, "jl_obs_trends.mod"),
+                  text[1:first(k)-1] * "observation_trends;\ngy_obs (0.001);\nend;\n\n" * text[first(k):end])
+            msg = eo2_error_message(() -> eo2_dynare(tmp, "jl_obs_trends"))
+            @test msg !== nothing && occursin("estimation: models with deterministic or observation trends are not supported yet", msg)
+            # MATLAB stores no decomposition without k-step ahead forecasts: an error, as calib_smoother
+            write(joinpath(tmp, "jl_dec_nosteps.mod"), replace(text, "filtered_vars, " => ""))
+            msg = eo2_error_message(() -> eo2_dynare(tmp, "jl_dec_nosteps"))
+            @test msg !== nothing && occursin("estimation: filter_decomposition needs filter_step_ahead (or filtered_vars)", msg)
+        end
+
+        @testset "prefilter = 1, fs2000 with demeaned measurement equations" begin
+            context = eo2_dynare(tmp, "fs_pref")
+            @test context.work.likelihood.prefilter == 1
+            eo2_check_smoother(context, fx, "fs_pref")
+            eo2_check_likelihood(context, fx, info, "fs_pref", eo2_observations(context, "fs2000_data.csv", 192; prefilter = 1))
+        end
+
+        @testset "prefilter = 1, Smets and Wouters (2007) without constants, at the initial values" begin
+            context = eo2_dynare(tmp, "sw_pref")
+            eo2_check_smoother(context, fx, "sw_pref")
+            eo2_check_likelihood(context, fx, info, "sw_pref", eo2_observations(context, "usmodel_data.csv", 230; prefilter = 1))
+        end
+
+        @testset "loglinear (data in levels) and loglinear, logdata (data in logs), fs2000 in gross rates" begin
+            for (run, file, logdata) in (("fs_loglin", "fs2000_gross_data.csv", false), ("fs_logdata", "fs2000_log_data.csv", true))
+                context = eo2_dynare(tmp, run)
+                @test context.work.likelihood.loglinear
+                eo2_check_smoother(context, fx, run)
+                eo2_check_likelihood(context, fx, info, run,
+                                     eo2_observations(context, file, 192; loglinear = true, logdata = logdata))
+            end
+        end
+
+        @testset "filtered_vars, filter_step_ahead, filter_covariance, filter_decomposition" begin
+            for run in ("fs_filt", "fs_filt3", "sw_filt")
+                context = eo2_dynare(tmp, run)
+                eo2_check_smoother(context, fx, run)
+            end
+        end
+
+        @testset "mode_check" begin
+            for run in ("fs_mc", "fs_mc_opts", "fs_mc_loglin", "sw_mc")
+                context = eo2_dynare(tmp, run)
+                mc = context.results.model_results[1].estimation.mode_check
+                @test mc isa D.ModeCheckResults
+                eo2_check_mode_check(mc, fx, info, run)
+                if run == "fs_mc"
+                    # mode_check_neighbourhood_size = Inf: the preprocessor writes Inf, which is not
+                    # JSON; MATLAB's grid over the whole domain, from the API
+                    varobs = context.work.observed_variables
+                    mc_inf = D.mode_check(context, mc.mode, eo2_observations(context, "fs2000_data.csv", 192), varobs;
+                                          neighbourhood_size = Inf, symmetric_plots = false, display = false)
+                    eo2_check_mode_check(mc_inf, fx, info, "fs_mc_inf")
+                    # the plots (no MATLAB fixture can cover graphs): one file per 9 parameters
+                    files = D.plot_mode_check(mc; context = context)
+                    @test length(files) == 1 && all(isfile, files)
+                end
+            end
+        end
+
+        @testset "after a mode search (Dynare.jl's own consistency; the modes differ from MATLAB's in the last digits)" begin
+            text = read(joinpath(tmp, "fs_filt3.mod"), String)
+            write(joinpath(tmp, "jl_search.mod"),
+                  replace(text, "mode_compute=0" => "mode_compute=5", "filter_decomposition" =>
+                          "filter_decomposition, mode_check, mode_check_number_of_points=4"))
+            context = eo2_dynare(tmp, "jl_search")
+            results = context.results.model_results[1]
+            mode = collect(Float64, results.estimation.posterior_mode)
+            mc = results.estimation.mode_check
+            @test mc.mode == mode
+            @test all(length.(mc.grid) .== 5)
+            # the grid holds the mode: there, the log posterior is the objective at the mode
+            varobs = context.work.observed_variables
+            obs = eo2_observations(context, "fs2000_data.csv", 192)
+            problem = D.DSGELogPosteriorDensity(context, obs, varobs)
+            k = findfirst(==(mode[1]), mc.grid[1])
+            @test k !== nothing && isapprox(mc.log_posterior[1][k], problem(mode); rtol = 1e-12)
+            # the stored filter moments are those of the smoother at the mode
+            si = results.estimation.smoother_info
+            @test si.filter_step_ahead == [1, 2, 3]
+            problem(mode)
+            s = D.dsge_smoother(context, obs, varobs; filter_step_ahead = [1, 2, 3])
+            m = D.estimation_filter_moments(context, obs, varobs, s; loglinear = false, observed_constant = nothing,
+                                            filter_step_ahead = [1, 2, 3], covariance = true, decomposition = true)
+            @test s.smoothed_variables ≈ results.estimation.smoother.smoothed_variables rtol = 1e-12
+            @test m.P ≈ si.variance rtol = 1e-12
+            @test m.PK ≈ si.k_step_ahead_variances rtol = 1e-12
+            @test m.decomp ≈ si.filter_decomposition rtol = 1e-12 atol = 1e-15
+        end
+
+        @testset "commands after an estimation with loglinear or prefilter = 1" begin
+            paths = "\nconditional_forecast_paths;\nvar gy_obs;\nperiods 1:2;\nvalues 0.01;\nend;\n"
+            for (i, (base, command, message)) in enumerate(
+                (("fs_loglin", "forecast(periods=4);", "forecast: after an estimation with loglinear or prefilter = 1 is not supported yet"),
+                 ("fs_pref", "forecast(periods=4);", "forecast: after an estimation with loglinear or prefilter = 1 is not supported yet"),
+                 ("fs_pref", paths * "conditional_forecast(parameter_set=calibration, controlled_varexo=(e_a), replic=10);",
+                  "conditional_forecast: Conditional forecasting does not support the prefiltering option"),
+                 ("fs_loglin", paths * "conditional_forecast(parameter_set=calibration, controlled_varexo=(e_a), replic=10);",
+                  "conditional_forecast: after an estimation with loglinear is not supported yet"),
+                 ("fs_pref", "calib_smoother(datafile='fs2000_data.csv');",
+                  "calib_smoother: after an estimation with loglinear or prefilter = 1 is not supported yet"),
+                 ("fs_loglin", "shock_decomposition y;", "after an estimation with loglinear or prefilter = 1 is not supported yet")))
+                name = "jl_after_$i"
+                write(joinpath(tmp, name * ".mod"), read(joinpath(tmp, base * ".mod"), String) * "\n" * command * "\n")
+                msg = eo2_error_message(() -> eo2_dynare(tmp, name))
+                ok = msg !== nothing && occursin(message, msg)
+                ok || println("    $base then $command: ", msg === nothing ? "no error" : first(msg, 300))
+                @test ok
+            end
+            # smoother2histval.m: the exponential of the smoothed variables of a loglinear estimation
+            write(joinpath(tmp, "jl_after_loglin_s2h.mod"), read(joinpath(tmp, "fs_loglin.mod"), String) * "\nsmoother2histval;\n")
+            context = eo2_dynare(tmp, "jl_after_loglin_s2h")
+            s = context.results.model_results[1].estimation.smoother
+            h = context.work.histval
+            j = findfirst(==("k"), s.endogenous_names)
+            @test h[end, j] == exp(s.smoothed_variables[end, j])
+        end
+    end
+end

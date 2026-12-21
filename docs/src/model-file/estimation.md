@@ -300,6 +300,59 @@ Smooth all endogenous variables (Dynare.jl always does).
 
 The k-step ahead filtered variables to compute.
 
+- `filtered_vars`
+
+The filtered variables, E(y_{t+1} | data up to t): implies
+`filter_step_ahead = [1]` when `filter_step_ahead` is not given, as in
+MATLAB Dynare (`filter_step_ahead` implies `filtered_vars`). Dynare.jl
+always stores the one-step ahead filtered variables.
+
+- `filter_covariance`
+
+The variances of the filter: Var(y_t | data up to t - 1), all
+endogenous variables, periods 1 to nobs + 1 (MATLAB's
+`oo_.Smoother.Variance`), and with `filter_step_ahead` the variances of
+the k-step ahead forecasts (`oo_.FilteredVariablesKStepAheadVariances`),
+in `context.results.model_results[1].estimation.smoother_info`
+(`variance`, `k_step_ahead_variances`). Not yet with OccBin constraints,
+`smoother_redux` or after an MCMC.
+
+- `filter_decomposition`
+
+With `filter_step_ahead` (or `filtered_vars`), the decomposition of the
+k-step ahead filtered variables by shock
+(`oo_.FilteredVariablesShockDecomposition`: step × variable × shock ×
+period), in `...estimation.smoother_info.filter_decomposition`. Same
+restrictions as `filter_covariance`.
+
+- `mode_check`
+
+After the mode search (or at the mode of `mode_file` with
+`mode_compute = 0`), the log posterior kernel and the log likelihood
+kernel (log likelihood plus the log prior at the mode) on a grid of each
+estimated parameter around the mode, the other parameters at the mode,
+as MATLAB Dynare's `mode_check.m` (also its grid where a bound is
+infinite). Values in
+`context.results.model_results[1].estimation.mode_check` (a
+`ModeCheckResults`; `NaN` where the model can't be evaluated), plots in
+`<model>/graphs/CheckPlots_<k>.png` (unless `nograph`).
+
+- `mode_check_neighbourhood_size = DOUBLE`
+
+The width of the grid, as a share of the mode's value. Default: `0.5`.
+`Inf` (the whole domain) works in MATLAB Dynare but the preprocessor
+writes it into its JSON output as `Inf`, which is not JSON: in
+Dynare.jl only through the function `mode_check` for now.
+
+- `mode_check_symmetric_plots = INTEGER`
+
+`1` (default): grids symmetric around the mode when the bounds allow;
+`0`: not.
+
+- `mode_check_number_of_points = INTEGER`
+
+The number of points of each grid (plus the mode). Default: `20`.
+
 - `mode_compute = INTEGER`
 
 `5` (newrat, the default), `4` (csminwel, Christopher Sims' optimizer as
@@ -336,7 +389,35 @@ with OccBin constraints.
 
 - `prefilter = INTEGER`
 
-`0` (the default) only: `1` (demeaned data) is not supported yet.
+`1`: each observed variable is demeaned before the estimation (its
+mean over the sample, after the logarithm with `loglinear`), as in
+MATLAB Dynare; the steady state of the observed variables must then be
+zero (its logarithm with `loglinear`), otherwise MATLAB's error "The
+option "prefilter" is inconsistent with the non-zero mean measurement
+equations in the model." is raised. The smoothed, updated, filtered and
+k-step ahead values of the observed variables get the mean of the data
+as constant. Default: `0`. Not with OccBin constraints (MATLAB's error),
+nor yet with trends, the `forecast` option, or the smoother after an
+MCMC; the commands that come after such an estimation (`forecast`,
+`conditional_forecast`, `calib_smoother`, the shock decompositions)
+raise an error.
+
+- `loglinear`
+
+Log-linear approximation: the first-order solution of the logarithms of
+the variables (MATLAB Dynare's rescaling of the decision rules), and the
+logarithm of the data (unless `logdata`). The smoothed, updated and
+filtered variables are logarithms (constant `log(ys)`); as in MATLAB,
+the initial state `initial_state` adds the steady state in levels. Every
+variable must have a positive steady state. Not yet with OccBin
+constraints, trends, the `forecast` option or the smoother after an
+MCMC; the commands after such an estimation raise an error, except
+`smoother2histval`, which takes the exponential of the smoothed
+variables as MATLAB does.
+
+- `logdata`
+
+With `loglinear`: the data are already in logarithms.
 
 - `nodisplay`
 

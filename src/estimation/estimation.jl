@@ -31,6 +31,7 @@ include("hessian.jl")
 include("mode_file.jl")
 include("smoother.jl")
 include("posterior_smoother.jl")
+include("mode_check.jl")
 
 """
     EstimationOptions
@@ -63,12 +64,21 @@ Base.@kwdef struct EstimationOptions
     smoothed_state_uncertainty::Bool = false
     presample::Int = 0                # observations filtered but left out of the likelihood
     lik_init::Int = 1                 # 1: unconditional variance, 2: Harvey_scale_factor * I
-    prefilter::Int = 0                # 0 only (1, demeaned data, raises an error)
+    prefilter::Int = 0                # 1: demeaned data (the mean of each observed variable is removed)
     optim::String = ""                # optim = (...) as the preprocessor writes it (JSON optim_opt)
     nodisplay::Bool = false           # no graphs shown (Dynare.jl shows none in estimation)
     smoother_redux::Bool = false      # the smoother on the restricted state vector
     forecast::Int = 0                 # forecast horizon after the smoother (forecast option)
     conf_sig::Float64 = 0.9           # probability of the forecast bands (conf_sig option)
+    loglinear::Bool = false           # log-linear approximation (the model and the data in logs)
+    logdata::Bool = false             # with loglinear: the data are already in logs
+    filtered_vars::Bool = false       # filtered variables (implies filter_step_ahead = [1])
+    filter_covariance::Bool = false   # variances of the filter (oo_.Smoother.Variance, ...)
+    filter_decomposition::Bool = false # decomposition of the k-step ahead filtered variables by shock
+    mode_check::Bool = false          # the posterior around the mode, parameter by parameter
+    mode_check_neighbourhood_size::Float64 = 0.5
+    mode_check_symmetric_plots::Bool = true
+    mode_check_number_of_points::Int = 20
 end
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -102,6 +112,15 @@ const ESTIMATION_OPTIONS = Dict(
     "smoother_redux" => :smoother_redux,
     "forecast" => :forecast,
     "forecasts.conf_sig" => :conf_sig,
+    "loglinear" => :loglinear,
+    "logdata" => :logdata,
+    "filtered_vars" => :filtered_vars,
+    "filter_covariance" => :filter_covariance,
+    "filter_decomposition" => :filter_decomposition,
+    "mode_check.status" => :mode_check,
+    "mode_check.neighbourhood_size" => :mode_check_neighbourhood_size,
+    "mode_check.symmetric_plots" => :mode_check_symmetric_plots,
+    "mode_check.number_of_points" => :mode_check_number_of_points,
     # consider_all_endogenous: the smoother covers all endogenous variables in any case
     "endo_vars_for_moment_computations_in_estimation" => nothing,
 )
@@ -111,6 +130,9 @@ const ESTIMATION_OPTION_NAMES = Dict(
     "mh_nblck" => "mh_nblocks",
     "MCMC_jumping_covariance" => "mcmc_jumping_covariance",
     "mode_check.status" => "mode_check",
+    "mode_check.neighbourhood_size" => "mode_check_neighbourhood_size",
+    "mode_check.symmetric_plots" => "mode_check_symmetric_plots",
+    "mode_check.number_of_points" => "mode_check_number_of_points",
     "no_graph.posterior" => "posterior_nograph",
     "forecasts.conf_sig" => "conf_sig",
     "optim_opt" => "optim",
@@ -157,7 +179,15 @@ function translate_estimation_options(options)
             v in (1, 2) ||
                 error("estimation: lik_init = $v is not supported yet (only 1, the unconditional variance, and 2, Harvey_scale_factor * I)")
         elseif k == "prefilter"
-            v == 0 || error("estimation: prefilter = $v (demeaned data) is not supported yet")
+            v in (0, 1) || error("estimation: prefilter must be 0 or 1")
+        elseif k in ("loglinear", "logdata", "filtered_vars", "filter_covariance", "filter_decomposition", "mode_check.status")
+            v = v != false && v != 0
+        elseif k == "mode_check.symmetric_plots"
+            v = v != 0
+        elseif k == "mode_check.number_of_points"
+            (v isa Integer && v > 0) || error("estimation: mode_check_number_of_points must be a positive integer")
+        elseif k == "mode_check.neighbourhood_size"
+            (v isa Real && v > 0) || error("estimation: mode_check_neighbourhood_size must be positive")
         elseif k == "presample"
             (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
         elseif k == "endo_vars_for_moment_computations_in_estimation"
@@ -172,6 +202,9 @@ end
 
 function estimation!(context, field::Dict{String, Any})
     opt = translate_estimation_options(field["options"])
+    # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
+    # implies filtered_vars)
+    get(opt, "filtered_vars", false) && isempty(get(opt, "filter_step_ahead", Int[])) && (opt["filter_step_ahead"] = [1])
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     symboltable = context.symboltable
@@ -188,13 +221,22 @@ function estimation!(context, field::Dict{String, Any})
     nobs = size(observations, 2)
     options.presample < nobs ||
         error("estimation: presample = $(options.presample) leaves no observation for the likelihood ($nobs observations)")
-    if !isempty(context.work.occbin.constraints) && (options.presample != 0 || options.lik_init != 1)
+    occbin = !isempty(context.work.occbin.constraints)
+    if occbin && (options.presample != 0 || options.lik_init != 1)
         error("estimation: presample and lik_init = 2 are not supported yet with OccBin constraints")
     end
+    estimation_check_data_options(context, options)
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
     options.nodisplay && (GRAPH_DISPLAY[] = false)
-    # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows)
-    context.work.likelihood = LikelihoodOptions(presample = options.presample, lik_init = options.lik_init)
+    # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows, and seen
+    # by the commands after the estimation)
+    context.work.likelihood = LikelihoodOptions(presample = options.presample, lik_init = options.lik_init,
+                                                loglinear = options.loglinear, prefilter = options.prefilter)
+    # makedataset.m: the logarithm of the data (loglinear without logdata), then, with prefilter = 1,
+    # the data less their mean (taken after the logarithm; dataset_info.descriptive.mean is the
+    # constant of the observed variables in the smoother's results)
+    options.loglinear && !options.logdata && log_observations!(observations)
+    data_mean = options.prefilter == 1 ? demean_observations!(observations) : nothing
     estimated_parameters = context.work.estimated_parameters
     # forecast option: after the classical smoother (src/forecast.jl); per posterior draw after an
     # MCMC in MATLAB (oo_.PointForecast, oo_.MeanForecast), not ported
@@ -224,6 +266,7 @@ function estimation!(context, field::Dict{String, Any})
         mode_file_covariance = invhess === nothing ? nothing : invhess[iperm, iperm]
     end
     set_estimated_parameters!(context, initial_parameter_values)
+    options.prefilter == 1 && prefilter_check(context, varobs, options.loglinear)
     if options.plot_priors && !options.nograph
         plot_priors()
     end 
@@ -231,11 +274,14 @@ function estimation!(context, field::Dict{String, Any})
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
         # stops there (no MCMC)
-        options.smoother && estimation_smoother!(context, initial_parameter_values, observations, varobs, options)
+        options.smoother && estimation_smoother!(context, initial_parameter_values, observations, varobs, options;
+                                                 observed_constant = data_mean)
         options.smoother && options.forecast > 0 &&
             estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
         options.mcmc_replic > 0 &&
             @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
+        options.mode_check &&
+            @info "estimation: no mode_check with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
         return nothing
     end
     mode = mode_covariance = nothing
@@ -269,6 +315,18 @@ function estimation!(context, field::Dict{String, Any})
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
+    # mode_check plots (dynare_estimation_1.m: after the mode search or at the mode file's point)
+    options.mode_check && mode === nothing &&
+        error("estimation: mode_check needs a posterior mode: a mode search (mode_compute > 0) or a mode_file with the Hessian at the mode")
+    if options.mode_check
+        results.estimation.mode_check = mode_check(context, mode, observations, varobs;
+                                                    neighbourhood_size = options.mode_check_neighbourhood_size,
+                                                    symmetric_plots = options.mode_check_symmetric_plots,
+                                                    number_of_points = options.mode_check_number_of_points,
+                                                    display = options.display)
+        options.nograph || plot_mode_check(results.estimation.mode_check; context = context)
+    end
+
     if options.mcmc_replic > 0
         mh_options = MHOptions(replic = options.mcmc_replic, nblck = options.mcmc_chains,
                                jscale = options.mcmc_jscale, init_scale_factor = options.mcmc_init_scale,
@@ -300,7 +358,7 @@ function estimation!(context, field::Dict{String, Any})
     if options.mcmc_replic > 0 && options.smoother
         set_estimated_parameters!(context, θ)
     else
-        estimation_smoother!(context, θ, observations, varobs, options)
+        estimation_smoother!(context, θ, observations, varobs, options; observed_constant = data_mean)
         options.mcmc_replic > 0 && !isempty(options.filter_step_ahead) || (results.estimation.posterior_smoother = nothing)
     end
     # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
@@ -310,7 +368,89 @@ function estimation!(context, field::Dict{String, Any})
 end
 
 """
-    estimation_smoother!(context, θ, observations, varobs, options)
+    estimation_check_data_options(context, options)
+
+The combinations of `prefilter`, `loglinear`, `logdata`, `filter_covariance`,
+`filter_decomposition` with other options and model features that MATLAB Dynare 7.2 rejects
+(with its message) or that Dynare.jl doesn't support yet.
+"""
+function estimation_check_data_options(context::Context, options::EstimationOptions)
+    occbin = !isempty(context.work.occbin.constraints)
+    # initial_estimation_checks.m
+    occbin && options.prefilter == 1 &&
+        error("initial_estimation_checks:: OccBin is incompatible with the prefilter option due to the sample mean generally not corresponding to the steady state with an occasionally binding constraint.")
+    occbin && options.loglinear && error("estimation: loglinear is not supported yet with OccBin constraints")
+    options.logdata && !options.loglinear &&
+        @info "estimation: logdata has no effect without loglinear (as in MATLAB Dynare)"
+    # the trend of the measurement equation (dsge_likelihood.m, DsgeSmoother.m: trend coefficients
+    # times first_obs + t - 1, demeaned with prefilter = 1, added to log(ys) with loglinear) is not
+    # ported for the estimation: its likelihood and smoother would remove the trend with the index
+    # starting at 1 whatever first_obs is
+    trends = context.modfileinfo.has_trends ||
+             (haskey(context.workspaces, :observation_trends) && !isempty(context.workspaces[:observation_trends]))
+    trends && error("estimation: models with deterministic or observation trends are not supported yet")
+    if options.loglinear || options.prefilter == 1
+        what = options.loglinear ? "loglinear" : "prefilter = 1"
+        # these commands of Dynare.jl work in levels and with the steady state as constant
+        options.forecast > 0 && error("estimation: the forecast option with $what is not supported yet")
+        options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
+            (options.smoother || !isempty(options.filter_step_ahead)) &&
+            error("estimation: the smoother after an MCMC (smoother or filter_step_ahead with mh_replic > 0) with $what is not supported yet")
+    end
+    # MATLAB stores no decomposition without k-step ahead forecasts (nk = 0); calib_smoother of
+    # Dynare.jl raises this error too
+    options.filter_decomposition && isempty(options.filter_step_ahead) &&
+        error("estimation: filter_decomposition needs filter_step_ahead (or filtered_vars)")
+    if options.filter_covariance || options.filter_decomposition
+        occbin && error("estimation: filter_covariance and filter_decomposition are not supported yet with OccBin")
+        options.smoother_redux &&
+            error("estimation: filter_covariance and filter_decomposition are not supported yet with smoother_redux")
+        options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
+            error("estimation: filter_covariance and filter_decomposition after an MCMC are not supported yet")
+    end
+    return nothing
+end
+
+# makedataset.m with loglinear and without logdata: the data in logs
+function log_observations!(observations)
+    for i in eachindex(observations)
+        x = observations[i]
+        ismissing(x) && continue
+        x > 0 || error("estimation: loglinear: the data must be positive (or in logs, with the logdata option)")
+        observations[i] = log(x)
+    end
+    return observations
+end
+
+# makedataset.m with prefilter = 1 (dseries detrend, demean.m): each observed variable less its
+# mean over the periods where it is observed (nanmean); returns the means
+function demean_observations!(observations)
+    ny = size(observations, 1)
+    m = zeros(ny)
+    for i in 1:ny
+        x = [v for v in view(observations, i, :) if !ismissing(v)]
+        m[i] = sum(x) / length(x)
+        for t in axes(observations, 2)
+            ismissing(observations[i, t]) || (observations[i, t] -= m[i])
+        end
+    end
+    return m
+end
+
+# dynare_estimation_init.m (and initial_estimation_checks.m): with prefilter = 1 the steady state
+# of the observed variables (its log with loglinear) must be zero at the initial parameters
+function prefilter_check(context::Context, varobs, loglinear::Bool)
+    compute_steady_state!(context)
+    ys = context.results.model_results[1].trends.endogenous_steady_state
+    obs = [context.symboltable[String(v)].orderintype for v in varobs]
+    c = loglinear ? log.(ys[obs]) : ys[obs]
+    all(abs.(c) .< 1e-9) ||
+        error("The option \"prefilter\" is inconsistent with the non-zero mean measurement equations in the model.")
+    return nothing
+end
+
+"""
+    estimation_smoother!(context, θ, observations, varobs, options; observed_constant = nothing)
 
 The classical smoother that the estimation command runs at the end (MATLAB:
 matlab/kalman/save_display_classical_smoother_results.m, Dynare 7.2), at the estimated parameters
@@ -323,8 +463,9 @@ no smoother results are stored. Where Dynare.jl has no smoother yet (unit roots;
 that are not ported), raises an error if the `smoother` option was given, and otherwise says so
 and returns.
 """
-function estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions)
+function estimation_smoother!(context, θ, observations, varobs, options::EstimationOptions; observed_constant = nothing)
     results = context.results.model_results[1]
+    results.estimation.smoother_info = nothing
     if !isempty(context.work.occbin.constraints)
         return occbin_estimation_smoother!(context, θ, observations, varobs, options)
     end
@@ -341,8 +482,27 @@ function estimation_smoother!(context, θ, observations, varobs, options::Estima
     end
     s = (options.smoother_redux ? dsge_smoother_redux : dsge_smoother)(context, observations, varobs;
                                                                         filter_step_ahead = options.filter_step_ahead,
-                                                                        state_uncertainty = options.smoothed_state_uncertainty)
+                                                                        state_uncertainty = options.smoothed_state_uncertainty,
+                                                                        loglinear = options.loglinear,
+                                                                        observed_constant = observed_constant)
     store_smoother_results!(context, s)
+    # oo_.Smoother.{SteadyState, Constant, Variance}, oo_.FilteredVariablesKStepAheadVariances and
+    # oo_.FilteredVariablesShockDecomposition (store_smoother_results.m)
+    m = (options.filter_covariance || options.filter_decomposition) ?
+        estimation_filter_moments(context, observations, varobs, s; loglinear = options.loglinear,
+                                  observed_constant = observed_constant, filter_step_ahead = options.filter_step_ahead,
+                                  covariance = options.filter_covariance, decomposition = options.filter_decomposition) :
+        (P = nothing, PK = nothing, decomp = nothing)
+    ss_levels = Vector{Float64}(results.trends.endogenous_steady_state)
+    obs_ids = [context.symboltable[String(v)].orderintype for v in varobs]
+    constant = smoother_constants(options.loglinear ? log.(ss_levels) : copy(ss_levels), obs_ids, observed_constant)
+    labels = row_labels(context.work.data)
+    first_obs = (!isempty(labels) && labels[1] isa Undated) ? Int(labels[1]) : 1
+    n = context.models[1].endogenous_nbr
+    results.estimation.smoother_info =
+        CalibSmootherInfo("estimation", first_obs, size(observations, 2), !isempty(options.filter_step_ahead),
+                          copy(options.filter_step_ahead), 0, options.smoother_redux, false, false, ss_levels,
+                          zeros(n), constant, m.P, m.PK, m.decomp)
     return nothing
 end
 
@@ -927,13 +1087,23 @@ function loglikelihood(
     likelihood_options = work.likelihood
     # build state space representation
     ssws.Y .= observations
-    detrend_data!(
-        ssws.Y,
-        context,
-        context.work.observed_variables,
-        dim = 1
-    )
-    ssws.Y
+    loglinear = likelihood_options.loglinear
+    ys = results.trends.endogenous_steady_state
+    if loglinear
+        # dsge_likelihood.m with loglinear: the constant of the measurement equation is log(ys)
+        # (the observations are already in logs)
+        loglinear_check(context)
+        for (i, k) in enumerate(ssws.obs_idx), t in axes(ssws.Y, 2)
+            ismissing(ssws.Y[i, t]) || (ssws.Y[i, t] -= log(ys[k]))
+        end
+    else
+        detrend_data!(
+            ssws.Y,
+            context,
+            context.work.observed_variables,
+            dim = 1
+        )
+    end
     ns = length(ssws.state_ids)
     np = model.exogenous_nbr
     ny, nobs = size(ssws.Y)
@@ -961,6 +1131,18 @@ function loglikelihood(
         fill!(ssws.P, T(0))
         for i in 1:ns
             ssws.P[i, i] = likelihood_options.harvey_scale_factor
+        end
+    end
+    if loglinear
+        # the first-order solution of the logarithms (stochastic_solvers.m with loglinear:
+        # ghx[i, j] * ys[j] / ys[i], ghu[i, :] / ys[i]) and its unconditional variance (the
+        # Lyapunov equation of the rescaled system, which MATLAB solves directly)
+        for (jj, j) in enumerate(ssws.state_ids), (ii, i) in enumerate(ssws.state_ids)
+            ssws.T[ii, jj] *= ys[j] / ys[i]
+            likelihood_options.lik_init == 1 && (ssws.P[ii, jj] /= ys[i] * ys[j])
+        end
+        for (ii, i) in enumerate(ssws.state_ids)
+            view(ssws.R, ii, :) ./= ys[i]
         end
     end
     start = 1

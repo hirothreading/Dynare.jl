@@ -98,11 +98,14 @@ end
         end
 
         # ------------------------------------------------------------------------------------------
-        @testset "options that stay unsupported raise an error" begin
+        @testset "options that raise an error" begin
+            # lik_init 3 to 5 stay unsupported. prefilter = 1 is ported (2026-12-21,
+            # ../estimation_options2): on this model, whose observed variables have a non-zero
+            # steady state, it raises MATLAB's own error (fixture sw_pref_error there)
             for (opt, expected) in ("lik_init=3" => "lik_init = 3 is not supported yet",
                                     "lik_init=4" => "lik_init = 4 is not supported yet",
                                     "lik_init=5" => "lik_init = 5 is not supported yet",
-                                    "prefilter=1" => "prefilter = 1 (demeaned data) is not supported yet")
+                                    "prefilter=1" => "The option \"prefilter\" is inconsistent with the non-zero mean measurement equations in the model.")
                 name = "sw2007_" * replace(opt, "=" => "_")
                 key = startswith(opt, "lik_init") ? "lik_init=2" : "prefilter=0"
                 write(joinpath(tmp, name * ".mod"), replace(original, key => opt, "shock_decomposition y;" => ""))
