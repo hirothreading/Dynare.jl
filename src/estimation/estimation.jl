@@ -79,7 +79,36 @@ Base.@kwdef struct EstimationOptions
     mode_check_neighbourhood_size::Float64 = 0.5
     mode_check_symmetric_plots::Bool = true
     mode_check_number_of_points::Int = 20
+    # mh_tune_jscale (target acceptance rate), mh_tune_guess (NaN: 2.38/sqrt(npar))
+    mh_tune_jscale::Bool = false
+    mh_tune_target::Float64 = 0.33
+    mh_tune_guess::Float64 = NaN
+    load_mh_file::Bool = false        # continue the MCMC of the previous run (<model>/metropolis)
+    mh_recover::Bool = false          # complete an interrupted MCMC
+    # posterior analyses after the MCMC
+    sub_draws::Int = -1               # -1: min(posterior_max_subsample_draws, kept draws)
+    posterior_max_subsample_draws::Int = 1200
+    bayesian_irf::Bool = false
+    irf::Int = 40
+    relative_irf::Bool = false
+    irf_shocks::Vector{String} = String[]
+    irf_plot_threshold::Float64 = 1e-10   # graphs only (Dynare.jl draws no posterior IRF graphs)
+    moments_varendo::Bool = false
+    ar::Int = 5
+    conditional_variance_decomposition::Vector{Int} = Int[]
+    contemporaneous_correlation::Bool = false
+    nodecomposition::Bool = false
+    # Kalman filter options (MATLAB's defaults; src/estimation/likelihood.jl)
+    kalman_algo::Int = 0
+    diffuse_filter::Bool = false
+    use_univariate_filters_if_singularity_is_detected::Bool = true
+    kalman_tol::Float64 = 1e-10
+    diffuse_kalman_tol::Float64 = 1e-6
 end
+
+# bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
+# EstimationOptions, which it uses)
+include("posterior_analysis.jl")
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
 # the EstimationOptions field (nothing: accepted, no field). `nodiagnostic` changes nothing:
@@ -123,6 +152,30 @@ const ESTIMATION_OPTIONS = Dict(
     "mode_check.number_of_points" => :mode_check_number_of_points,
     # consider_all_endogenous: the smoother covers all endogenous variables in any case
     "endo_vars_for_moment_computations_in_estimation" => nothing,
+    # phase 1 step 3 (2026-12-21): MCMC options and the posterior analyses
+    "mh_tune_jscale.status" => :mh_tune_jscale,
+    "mh_tune_jscale.target" => :mh_tune_target,
+    "mh_tune_jscale.guess" => :mh_tune_guess,
+    "load_mh_file" => :load_mh_file,
+    "mh_recover" => :mh_recover,
+    "sub_draws" => :sub_draws,
+    "posterior_max_subsample_draws" => :posterior_max_subsample_draws,
+    "bayesian_irf" => :bayesian_irf,
+    "irf" => :irf,
+    "relative_irf" => :relative_irf,
+    "irf_shocks" => :irf_shocks,
+    "impulse_responses.plot_threshold" => :irf_plot_threshold,
+    "moments_varendo" => :moments_varendo,
+    "ar" => :ar,
+    "conditional_variance_decomposition" => :conditional_variance_decomposition,
+    "contemporaneous_correlation" => :contemporaneous_correlation,
+    "nodecomposition" => :nodecomposition,
+    # Kalman filter options (2026-12-21, src/estimation/likelihood.jl)
+    "kalman_algo" => :kalman_algo,
+    "diffuse_filter" => :diffuse_filter,
+    "use_univariate_filters_if_singularity_is_detected" => :use_univariate_filters_if_singularity_is_detected,
+    "kalman_tol" => :kalman_tol,
+    "diffuse_kalman_tol" => :diffuse_kalman_tol,
 )
 
 # the option names of the manual for the preprocessor's JSON names that differ
@@ -144,6 +197,10 @@ const ESTIMATION_OPTION_NAMES = Dict(
     "posterior_sampler_options.posterior_sampling_method" => "posterior_sampling_method",
     "posterior_sampler_options.sampling_opt" => "posterior_sampler_options",
     "endo_vars_for_moment_computations_in_estimation" => "consider_all_endogenous",
+    "mh_tune_jscale.status" => "mh_tune_jscale",
+    "mh_tune_jscale.target" => "mh_tune_jscale",
+    "mh_tune_jscale.guess" => "mh_tune_guess",
+    "impulse_responses.plot_threshold" => "irf_plot_threshold",
 )
 
 """
@@ -176,8 +233,12 @@ function translate_estimation_options(options)
         elseif k == "filter_step_ahead"
             v = collect(Int, v isa AbstractVector ? v : [v])
         elseif k == "lik_init"
-            v in (1, 2) ||
-                error("estimation: lik_init = $v is not supported yet (only 1, the unconditional variance, and 2, Harvey_scale_factor * I)")
+            v in (1, 2, 3) ||
+                error("estimation: lik_init = $v is not supported yet (only 1, 2 and 3, the diffuse filter)")
+        elseif k == "kalman_algo"
+            v in 0:4 || error("estimation: kalman_algo = $v is not supported yet")
+        elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected")
+            v = v != false && v != 0
         elseif k == "prefilter"
             v in (0, 1) || error("estimation: prefilter must be 0 or 1")
         elseif k in ("loglinear", "logdata", "filtered_vars", "filter_covariance", "filter_decomposition", "mode_check.status")
@@ -190,6 +251,21 @@ function translate_estimation_options(options)
             (v isa Real && v > 0) || error("estimation: mode_check_neighbourhood_size must be positive")
         elseif k == "presample"
             (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
+        elseif k in ("mh_tune_jscale.status", "load_mh_file", "mh_recover", "bayesian_irf", "relative_irf",
+                     "moments_varendo", "contemporaneous_correlation", "nodecomposition")
+            v = v != false && v != 0
+        elseif k == "mh_tune_jscale.target"
+            (v isa Real && 0 < v < 1) || error("estimation: mh_tune_jscale must be in (0, 1)")
+        elseif k == "mh_tune_jscale.guess"
+            (v isa Real && v > 0) || error("estimation: mh_tune_guess must be positive")
+        elseif k in ("sub_draws", "irf", "ar")
+            (v isa Integer && v >= 0) || error("estimation: $(k) must be a nonnegative integer")
+        elseif k == "posterior_max_subsample_draws"
+            (v isa Integer && v > 0) || error("estimation: posterior_max_subsample_draws must be a positive integer")
+        elseif k == "irf_shocks"
+            v = String.(v isa AbstractDict ? v["symbol_list"] : v)
+        elseif k == "conditional_variance_decomposition"
+            v = collect(Int, v isa AbstractVector ? v : [v])
         elseif k == "endo_vars_for_moment_computations_in_estimation"
             v == "all_endogenous_variables" ||
                 error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
@@ -222,27 +298,42 @@ function estimation!(context, field::Dict{String, Any})
     options.presample < nobs ||
         error("estimation: presample = $(options.presample) leaves no observation for the likelihood ($nobs observations)")
     occbin = !isempty(context.work.occbin.constraints)
-    if occbin && (options.presample != 0 || options.lik_init != 1)
-        error("estimation: presample and lik_init = 2 are not supported yet with OccBin constraints")
+    # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows, and seen
+    # by the commands after the estimation); check_likelihood_options normalises them as
+    # dynare_estimation_init.m (diffuse_filter or kalman_algo 3, 4 imply lik_init = 3)
+    likelihood_options = check_likelihood_options(
+        LikelihoodOptions(presample = options.presample, lik_init = options.lik_init,
+                          loglinear = options.loglinear, prefilter = options.prefilter,
+                          kalman_algo = options.kalman_algo, diffuse_filter = options.diffuse_filter,
+                          use_univariate_filters_if_singularity_is_detected = options.use_univariate_filters_if_singularity_is_detected,
+                          kalman_tol = options.kalman_tol, diffuse_kalman_tol = options.diffuse_kalman_tol))
+    if occbin && (options.presample != 0 || likelihood_options.lik_init != 1 || likelihood_options.kalman_algo != 0 ||
+                  likelihood_options.diffuse_filter)
+        error("estimation: presample, lik_init = 2 or 3, diffuse_filter and kalman_algo are not supported yet with OccBin constraints")
+    end
+    # the diffuse filter (lik_init = 3) is ported for the likelihood only: its smoother (MATLAB's
+    # diffuse smoother in DsgeSmoother.m) is not, for the estimation command
+    if likelihood_options.lik_init == 3
+        options.smoother && error("estimation: the smoother with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
+        options.forecast > 0 && error("estimation: the forecast option with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
+        (options.filtered_vars || !isempty(options.filter_step_ahead)) &&
+            error("estimation: filtered_vars and filter_step_ahead with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) are not supported yet")
+        options.moments_varendo &&
+            error("estimation: moments_varendo with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
     end
     estimation_check_data_options(context, options)
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
     options.nodisplay && (GRAPH_DISPLAY[] = false)
-    # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows, and seen
-    # by the commands after the estimation)
-    context.work.likelihood = LikelihoodOptions(presample = options.presample, lik_init = options.lik_init,
-                                                loglinear = options.loglinear, prefilter = options.prefilter)
+    context.work.likelihood = likelihood_options
     # makedataset.m: the logarithm of the data (loglinear without logdata), then, with prefilter = 1,
     # the data less their mean (taken after the logarithm; dataset_info.descriptive.mean is the
     # constant of the observed variables in the smoother's results)
     options.loglinear && !options.logdata && log_observations!(observations)
     data_mean = options.prefilter == 1 ? demean_observations!(observations) : nothing
     estimated_parameters = context.work.estimated_parameters
-    # forecast option: after the classical smoother (src/forecast.jl); per posterior draw after an
-    # MCMC in MATLAB (oo_.PointForecast, oo_.MeanForecast), not ported
+    # forecast option: after the classical smoother (src/forecast.jl), or per posterior draw after
+    # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
     forecast_var_list = String.(get(field, "symbol_list", String[]))
-    options.forecast > 0 && options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
-        error("estimation: the forecast option with mh_replic > 0 (forecasts per posterior draw, oo_.PointForecast and oo_.MeanForecast) is not supported yet")
     initial_parameter_values = get_initial_value_or_mean(context = context)
     options.mode_compute in (0, 4, 5) ||
         error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel) and 5 (newrat))")
@@ -278,7 +369,7 @@ function estimation!(context, field::Dict{String, Any})
                                                  observed_constant = data_mean)
         options.smoother && options.forecast > 0 &&
             estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
-        options.mcmc_replic > 0 &&
+        (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
             @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
         options.mode_check &&
             @info "estimation: no mode_check with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
@@ -327,42 +418,22 @@ function estimation!(context, field::Dict{String, Any})
         options.nograph || plot_mode_check(results.estimation.mode_check; context = context)
     end
 
-    if options.mcmc_replic > 0
-        mh_options = MHOptions(replic = options.mcmc_replic, nblck = options.mcmc_chains,
-                               jscale = options.mcmc_jscale, init_scale_factor = options.mcmc_init_scale,
-                               drop = options.mcmc_drop, conf_sig = options.mcmc_conf_sig)
-        proposal_covariance = mcmc_jumping_covariance(mode_covariance, estimated_parameters,
-                                                      options.mcmc_jumping_covariance)
-        chain = posterior_sampler!(context, observations, varobs, mode, proposal_covariance; options = mh_options)
-        if options.display
-            display_mh_results(context, mh_options)
-        end
-        output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
-        options.display && !options.nograph && plot_prior_posterior(chain; context = context)
-        # the smoother after the MCMC (dynare_estimation_1.m: prior_posterior_statistics with
-        # smoother or filter_step_ahead), at MATLAB's selection of the kept draws
-        if options.smoother || !isempty(options.filter_step_ahead)
-            draws = posterior_smoother_draws(results.estimation.mh_chains, mh_options)
-            options.display && println("Posterior smoother: $(size(draws, 1)) draws")
-            results.estimation.posterior_smoother =
-                posterior_smoother(context, draws, observations, varobs; filter_step_ahead = options.filter_step_ahead,
-                                   state_uncertainty = options.smoothed_state_uncertainty,
-                                   conf_sig = options.mcmc_conf_sig, display = options.display)
-            results.estimation.smoother = nothing
-        end
-    end 
+    # the MCMC (mh_replic > 0, or the draws of a previous run with load_mh_file) and the posterior
+    # analyses (dynare_estimation_1.m)
+    mcmc = options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover
+    mcmc && estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
     # as MATLAB (frequentist_smoother, true by default): the classical smoother at the mode, or at
     # the posterior mean after an MCMC; not after an MCMC with the smoother option (the posterior
     # smoother then ran: "Bayesian smoother requested before: nothing to do")
-    θ = options.mcmc_replic > 0 ? collect(Float64, estimated_parameters.posterior_mean) : mode
-    if options.mcmc_replic > 0 && options.smoother
+    θ = mcmc ? collect(Float64, estimated_parameters.posterior_mean) : mode
+    if mcmc && options.smoother
         set_estimated_parameters!(context, θ)
     else
         estimation_smoother!(context, θ, observations, varobs, options; observed_constant = data_mean)
-        options.mcmc_replic > 0 && !isempty(options.filter_step_ahead) || (results.estimation.posterior_smoother = nothing)
+        mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
     end
     # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
-    options.forecast > 0 && options.mcmc_replic == 0 &&
+    options.forecast > 0 && !mcmc &&
         estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
     return nothing
 end
@@ -376,6 +447,9 @@ The combinations of `prefilter`, `loglinear`, `logdata`, `filter_covariance`,
 """
 function estimation_check_data_options(context::Context, options::EstimationOptions)
     occbin = !isempty(context.work.occbin.constraints)
+    # an MCMC runs (or a previous one is loaded): not with mode_compute = 0 and no mode_file
+    mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
+           !(options.mode_compute == 0 && isempty(options.mode_file))
     # initial_estimation_checks.m
     occbin && options.prefilter == 1 &&
         error("initial_estimation_checks:: OccBin is incompatible with the prefilter option due to the sample mean generally not corresponding to the steady state with an occasionally binding constraint.")
@@ -393,9 +467,19 @@ function estimation_check_data_options(context::Context, options::EstimationOpti
         what = options.loglinear ? "loglinear" : "prefilter = 1"
         # these commands of Dynare.jl work in levels and with the steady state as constant
         options.forecast > 0 && error("estimation: the forecast option with $what is not supported yet")
-        options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
-            (options.smoother || !isempty(options.filter_step_ahead)) &&
+        mcmc && (options.smoother || !isempty(options.filter_step_ahead)) &&
             error("estimation: the smoother after an MCMC (smoother or filter_step_ahead with mh_replic > 0) with $what is not supported yet")
+        mcmc && (options.bayesian_irf || options.moments_varendo) &&
+            error("estimation: bayesian_irf and moments_varendo with $what are not supported yet")
+    end
+    if mcmc
+        # the forecasts per posterior draw of an OccBin model use MATLAB's occbin.forecast
+        occbin && options.forecast > 0 &&
+            error("estimation: the forecast option after an MCMC with OccBin constraints is not supported yet")
+        context.models[1].maximum_lag > 1 && options.forecast > 0 &&
+            error("estimation: the forecast option after an MCMC with maximum_lag > 1 is not supported yet")
+        options.mh_recover && options.mcmc_replic == 0 &&
+            error("estimation: mh_recover needs mh_replic > 0 (the number of draws of the run to recover)")
     end
     # MATLAB stores no decomposition without k-step ahead forecasts (nk = 0); calib_smoother of
     # Dynare.jl raises this error too
@@ -405,8 +489,7 @@ function estimation_check_data_options(context::Context, options::EstimationOpti
         occbin && error("estimation: filter_covariance and filter_decomposition are not supported yet with OccBin")
         options.smoother_redux &&
             error("estimation: filter_covariance and filter_decomposition are not supported yet with smoother_redux")
-        options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
-            error("estimation: filter_covariance and filter_decomposition after an MCMC are not supported yet")
+        mcmc && error("estimation: filter_covariance and filter_decomposition after an MCMC are not supported yet")
     end
     return nothing
 end
@@ -468,6 +551,14 @@ function estimation_smoother!(context, θ, observations, varobs, options::Estima
     results.estimation.smoother_info = nothing
     if !isempty(context.work.occbin.constraints)
         return occbin_estimation_smoother!(context, θ, observations, varobs, options)
+    end
+    if context.work.likelihood.lik_init == 3
+        # the diffuse smoother is not ported for the estimation command (MATLAB runs it here)
+        unsupported = "the smoother with the diffuse filter (lik_init = 3)"
+        options.smoother && error("estimation: $unsupported is not supported yet")
+        options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
+        set_estimated_parameters!(context, collect(θ))
+        return nothing
     end
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")

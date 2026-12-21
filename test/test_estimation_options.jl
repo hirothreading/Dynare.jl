@@ -39,8 +39,8 @@ using Test
     o = tr(Dict{String, Any}())
     @test (o.prefilter, o.loglinear, o.mode_check, o.mode_check_neighbourhood_size, o.mode_check_symmetric_plots,
            o.mode_check_number_of_points) == (0, false, false, 0.5, true, 20)
-    for (json, v, msg) in (("lik_init", 3, "lik_init = 3 is not supported yet"),
-                           ("lik_init", 4, "lik_init = 4 is not supported yet"),
+    # (lik_init = 3 raised this error until the diffuse filter was ported, 2026-12-21)
+    for (json, v, msg) in (("lik_init", 4, "lik_init = 4 is not supported yet"),
                            ("lik_init", 5, "lik_init = 5 is not supported yet"),
                            ("prefilter", 2, "prefilter must be 0 or 1"),
                            ("mode_check.number_of_points", 0, "mode_check_number_of_points must be a positive integer"),
@@ -67,11 +67,14 @@ using Test
     # unsupported options, with the manual's names in the message
     # (presample, optim, smoother_redux and conf_sig were in this list until they were ported,
     # 2026-12-20 and 21; mode_check and filter_decomposition until 2026-12-21)
-    for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"), ("diffuse_filter", "diffuse_filter"),
+    # (mh_recover was in this list until it was ported, 2026-12-21: test/parity/mcmc_options;
+    # diffuse_filter and kalman_algo until the Kalman filter options were ported, 2026-12-21)
+    for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"),
                          ("lyapunov_db", "lyapunov = doubling"),
                          ("no_graph.posterior", "posterior_nograph"),
                          ("graph_format", "graph_format"), ("TeX", "tex"),
-                         ("mh_recover", "mh_recover"), ("kalman_algo", "kalman_algo"))
+                         ("load_results_after_load_mh", "load_results_after_load_mh"),
+                         ("mh_posterior_mode_estimation", "mh_posterior_mode_estimation"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => true))
             nothing
@@ -80,6 +83,56 @@ using Test
         end
         @test err isa ErrorException && err.msg == "estimation: option $name is not supported yet"
     end
+    # ported 2026-12-21 (test/parity/mcmc_options): mh_tune_jscale, mh_tune_guess, load_mh_file,
+    # mh_recover, sub_draws, posterior_max_subsample_draws, bayesian_irf, irf, relative_irf,
+    # irf_shocks, irf_plot_threshold, moments_varendo, ar, conditional_variance_decomposition,
+    # contemporaneous_correlation, nodecomposition (the JSON names of the pinned preprocessor)
+    o = tr(Dict{String, Any}("mh_tune_jscale.status" => true, "mh_tune_jscale.target" => 0.3, "mh_tune_jscale.guess" => 0.5,
+                             "load_mh_file" => true, "mh_recover" => true, "sub_draws" => 50,
+                             "posterior_max_subsample_draws" => 500, "bayesian_irf" => true, "irf" => 20,
+                             "relative_irf" => true, "irf_shocks" => Dict{String, Any}("symbol_list" => Any["e_a"]),
+                             "impulse_responses.plot_threshold" => 1e-8, "moments_varendo" => true, "ar" => 3,
+                             "conditional_variance_decomposition" => Any[1, 4], "contemporaneous_correlation" => true,
+                             "nodecomposition" => true))
+    @test (o.mh_tune_jscale, o.mh_tune_target, o.mh_tune_guess, o.load_mh_file, o.mh_recover) == (true, 0.3, 0.5, true, true)
+    @test (o.sub_draws, o.posterior_max_subsample_draws, o.bayesian_irf, o.irf, o.relative_irf, o.irf_shocks) ==
+          (50, 500, true, 20, true, ["e_a"])
+    @test (o.irf_plot_threshold, o.moments_varendo, o.ar, o.conditional_variance_decomposition) == (1e-8, true, 3, [1, 4])
+    @test (o.contemporaneous_correlation, o.nodecomposition) == (true, true)
+    o = tr(Dict{String, Any}("mh_tune_jscale.status" => true, "conditional_variance_decomposition" => Any[1]))
+    @test (o.mh_tune_jscale, o.mh_tune_target, isnan(o.mh_tune_guess), o.conditional_variance_decomposition) == (true, 0.33, true, [1])
+    o = tr(Dict{String, Any}())
+    @test (o.mh_tune_jscale, o.load_mh_file, o.mh_recover, o.sub_draws, o.posterior_max_subsample_draws, o.bayesian_irf,
+           o.irf, o.moments_varendo, o.ar) == (false, false, false, -1, 1200, false, 40, false, 5)
+    for (json, v, msg) in (("mh_tune_jscale.target", 1.5, "mh_tune_jscale must be in (0, 1)"),
+                           ("mh_tune_jscale.guess", 0, "mh_tune_guess must be positive"),
+                           ("sub_draws", -2, "sub_draws must be a nonnegative integer"),
+                           ("posterior_max_subsample_draws", 0, "posterior_max_subsample_draws must be a positive integer"))
+        err = try
+            D.translate_estimation_options(Dict{String, Any}(json => v))
+            nothing
+        catch e
+            e
+        end
+        @test err isa ErrorException && occursin(msg, err.msg)
+    end
+    # Kalman filter options (2026-12-21): lik_init = 3, kalman_algo 0-4, diffuse_filter,
+    # use_univariate_filters_if_singularity_is_detected, kalman_tol, diffuse_kalman_tol
+    o = tr(Dict{String, Any}("lik_init" => 3, "kalman_algo" => 4, "diffuse_filter" => true,
+                             "use_univariate_filters_if_singularity_is_detected" => 0, "kalman_tol" => 1e-12,
+                             "diffuse_kalman_tol" => 1e-8))
+    @test (o.lik_init, o.kalman_algo, o.diffuse_filter, o.use_univariate_filters_if_singularity_is_detected,
+           o.kalman_tol, o.diffuse_kalman_tol) == (3, 4, true, false, 1e-12, 1e-8)
+    o = tr(Dict{String, Any}())
+    @test (o.kalman_algo, o.diffuse_filter, o.use_univariate_filters_if_singularity_is_detected, o.kalman_tol,
+           o.diffuse_kalman_tol) == (0, false, true, 1e-10, 1e-6)
+    err = try
+        D.translate_estimation_options(Dict{String, Any}("kalman_algo" => 5))
+        nothing
+    catch e
+        e
+    end
+    @test err isa ErrorException && occursin("kalman_algo = 5 is not supported yet", err.msg)
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("order" => 2))
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("nobs" => [100, 192]))
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("mode_compute" => "my_optimizer"))

@@ -1,0 +1,379 @@
+# MCMC options of MATLAB Dynare 7.2's estimation command, case mo_tune_c (see README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21; MATLAB run 1.9 s
+quantity,index,name,value
+npar,0,,9
+nblck,0,,1
+replic,0,,20
+session_replic,0,,20
+mh_drop,0,,0.5
+mh_conf_sig,0,,0.90000000000000002
+mh_init_scale_factor,0,,2
+MaxNumberOfBytes,0,,100000000
+harmonic_mean_tolerance,0,,0.01
+mh_jscale,0,,0
+log_marginal_density_mhm,0,,Inf
+sub_draws,0,,10
+tune_status,0,,1
+tune_target,0,,0.33000000000000002
+tune_maxiter,0,,200
+tune_rho,0,,0.69999999999999996
+tune_stepsize,0,,50
+tune_c1,0,,0.02
+tune_c2,0,,0.050000000000000003
+tune_c3,0,,4
+tune_guess,0,,30
+acceptance_ratio,1,,1
+start,1,stderr e_a,0.016309451294345679
+jscale,1,stderr e_a,0
+lb,1,stderr e_a,0
+ub,1,stderr e_a,Inf
+posterior_mean,1,stderr e_a,0.016309451294345682
+posterior_median,1,stderr e_a,0.016309451294345679
+posterior_variance,1,stderr e_a,1.3374513502689138e-35
+posterior_hpdinf,1,stderr e_a,NaN
+posterior_hpdsup,1,stderr e_a,NaN
+posterior_decile_1,1,stderr e_a,0.016309451294345679
+posterior_decile_2,1,stderr e_a,0.016309451294345679
+posterior_decile_3,1,stderr e_a,0.016309451294345679
+posterior_decile_4,1,stderr e_a,0.016309451294345679
+posterior_decile_5,1,stderr e_a,0.016309451294345679
+posterior_decile_6,1,stderr e_a,0.016309451294345679
+posterior_decile_7,1,stderr e_a,0.016309451294345679
+posterior_decile_8,1,stderr e_a,0.016309451294345679
+posterior_decile_9,1,stderr e_a,0.016309451294345679
+invhess,1,,1.1757864621609854e-06
+proposal_chol,1,,0.0010843368766951466
+invhess,2,,2.1828392771191475e-09
+proposal_chol,2,,2.0130637664671407e-06
+invhess,3,,1.0905163012702051e-05
+proposal_chol,3,,0.010056988051479834
+invhess,4,,1.9881350869882996e-07
+proposal_chol,4,,0.00018335031572916331
+invhess,5,,1.0204831404673266e-07
+proposal_chol,5,,9.4111263980762685e-05
+invhess,6,,-3.9318413720548263e-09
+proposal_chol,6,,-3.626033068282556e-06
+invhess,7,,-3.0266343951958559e-07
+proposal_chol,7,,-0.0002791230714591635
+invhess,8,,-1.7823356525779032e-05
+proposal_chol,8,,-0.01643710262819913
+invhess,9,,9.2621124444844544e-07
+proposal_chol,9,,0.00085417296446779702
+last_parameters,1,,0.016309451294345679
+start,2,stderr e_m,0.0064925596636415265
+jscale,2,stderr e_m,0
+lb,2,stderr e_m,0
+ub,2,stderr e_m,Inf
+posterior_mean,2,stderr e_m,0.0064925596636415273
+posterior_median,2,stderr e_m,0.0064925596636415265
+posterior_variance,2,stderr e_m,8.3590709391807115e-37
+posterior_hpdinf,2,stderr e_m,NaN
+posterior_hpdsup,2,stderr e_m,NaN
+posterior_decile_1,2,stderr e_m,0.0064925596636415265
+posterior_decile_2,2,stderr e_m,0.0064925596636415265
+posterior_decile_3,2,stderr e_m,0.0064925596636415265
+posterior_decile_4,2,stderr e_m,0.0064925596636415265
+posterior_decile_5,2,stderr e_m,0.0064925596636415265
+posterior_decile_6,2,stderr e_m,0.0064925596636415265
+posterior_decile_7,2,stderr e_m,0.0064925596636415265
+posterior_decile_8,2,stderr e_m,0.0064925596636415265
+posterior_decile_9,2,stderr e_m,0.0064925596636415265
+invhess,10,,2.1828392771191475e-09
+proposal_chol,10,,0
+invhess,11,,5.6931950662814748e-07
+proposal_chol,11,,0.00075452995580190159
+invhess,12,,-2.0987657711498837e-07
+proposal_chol,12,,-0.00030498714277903751
+invhess,13,,1.056974525763474e-08
+proposal_chol,13,,1.351921060526878e-05
+invhess,14,,-1.217328340658546e-08
+proposal_chol,14,,-1.6384684646459999e-05
+invhess,15,,-1.2727859676771345e-08
+proposal_chol,15,,-1.6858920104061847e-05
+invhess,16,,-7.7832537975985221e-05
+proposal_chol,16,,-0.10315293048998324
+invhess,17,,-2.5651358020673377e-07
+proposal_chol,17,,-0.00029611103278563987
+invhess,18,,9.0123546900143992e-08
+proposal_chol,18,,0.00011716439032711928
+last_parameters,2,,0.0064925596636415265
+start,3,alp,0.35520659588597764
+jscale,3,alp,0
+lb,3,alp,0
+ub,3,alp,1
+posterior_mean,3,alp,0.35520659588597769
+posterior_median,3,alp,0.35520659588597764
+posterior_variance,3,alp,3.4238754566884194e-33
+posterior_hpdinf,3,alp,NaN
+posterior_hpdsup,3,alp,NaN
+posterior_decile_1,3,alp,0.35520659588597764
+posterior_decile_2,3,alp,0.35520659588597764
+posterior_decile_3,3,alp,0.35520659588597764
+posterior_decile_4,3,alp,0.35520659588597764
+posterior_decile_5,3,alp,0.35520659588597764
+posterior_decile_6,3,alp,0.35520659588597764
+posterior_decile_7,3,alp,0.35520659588597764
+posterior_decile_8,3,alp,0.35520659588597764
+posterior_decile_9,3,alp,0.35520659588597764
+invhess,19,,1.0905163012702051e-05
+proposal_chol,19,,0
+invhess,20,,-2.0987657711498837e-07
+proposal_chol,20,,0
+invhess,21,,0.000387614852398949
+proposal_chol,21,,0.016922731061329323
+invhess,22,,1.0962865882298602e-06
+proposal_chol,22,,-4.3937480196524149e-05
+invhess,23,,6.0478493130284434e-07
+proposal_chol,23,,-2.048653039279445e-05
+invhess,24,,-9.4963386789154109e-09
+proposal_chol,24,,1.2899146485922117e-06
+invhess,25,,2.4546570715847741e-05
+proposal_chol,25,,-0.0002426682439221583
+invhess,26,,-1.732598878472722e-05
+proposal_chol,26,,0.0087392185903217515
+invhess,27,,3.0159974740836385e-06
+proposal_chol,27,,-0.00032729210023796904
+last_parameters,3,,0.35520659588597764
+start,4,bet,0.9935203948152056
+jscale,4,bet,0
+lb,4,bet,0
+ub,4,bet,1
+posterior_mean,4,bet,0.99352039481520582
+posterior_median,4,bet,0.9935203948152056
+posterior_variance,4,bet,5.4782007307014711e-32
+posterior_hpdinf,4,bet,NaN
+posterior_hpdsup,4,bet,NaN
+posterior_decile_1,4,bet,0.9935203948152056
+posterior_decile_2,4,bet,0.9935203948152056
+posterior_decile_3,4,bet,0.9935203948152056
+posterior_decile_4,4,bet,0.9935203948152056
+posterior_decile_5,4,bet,0.9935203948152056
+posterior_decile_6,4,bet,0.9935203948152056
+posterior_decile_7,4,bet,0.9935203948152056
+posterior_decile_8,4,bet,0.9935203948152056
+posterior_decile_9,4,bet,0.9935203948152056
+invhess,28,,1.9881350869882996e-07
+proposal_chol,28,,0
+invhess,29,,1.056974525763474e-08
+proposal_chol,29,,0
+invhess,30,,1.0962865882298602e-06
+proposal_chol,30,,0
+invhess,31,,3.4214981736256065e-06
+proposal_chol,31,,0.0018400455331665608
+invhess,32,,-7.1569320431072702e-08
+proposal_chol,32,,-4.8641877227125572e-05
+invhess,33,,5.5012809320724626e-09
+proposal_chol,33,,3.5057339693530705e-06
+invhess,34,,-5.3915815834903634e-06
+proposal_chol,34,,-0.0021502295721558149
+invhess,35,,1.4027496330589921e-06
+proposal_chol,35,,0.002611065831889494
+invhess,36,,-7.7207443218523868e-07
+proposal_chol,36,,-0.00051338494516655502
+last_parameters,4,,0.9935203948152056
+start,5,gam,0.0028268384470990643
+jscale,5,gam,0
+lb,5,gam,-Inf
+ub,5,gam,Inf
+posterior_mean,5,gam,0.0028268384470990643
+posterior_median,5,gam,0.0028268384470990643
+posterior_variance,5,gam,0
+posterior_hpdinf,5,gam,NaN
+posterior_hpdsup,5,gam,NaN
+posterior_decile_1,5,gam,0.0028268384470990643
+posterior_decile_2,5,gam,0.0028268384470990643
+posterior_decile_3,5,gam,0.0028268384470990643
+posterior_decile_4,5,gam,0.0028268384470990643
+posterior_decile_5,5,gam,0.0028268384470990643
+posterior_decile_6,5,gam,0.0028268384470990643
+posterior_decile_7,5,gam,0.0028268384470990643
+posterior_decile_8,5,gam,0.0028268384470990643
+posterior_decile_9,5,gam,0.0028268384470990643
+invhess,37,,1.0204831404673266e-07
+proposal_chol,37,,0
+invhess,38,,-1.217328340658546e-08
+proposal_chol,38,,0
+invhess,39,,6.0478493130284434e-07
+proposal_chol,39,,0
+invhess,40,,-7.1569320431072702e-08
+proposal_chol,40,,0
+invhess,41,,1.1567020102648672e-06
+proposal_chol,41,,0.0010699490138404413
+invhess,42,,8.7662551438564115e-08
+proposal_chol,42,,8.2176369270025793e-05
+invhess,43,,6.2644335069611629e-06
+proposal_chol,43,,0.0041974067962850716
+invhess,44,,-5.3439597448800006e-07
+proposal_chol,44,,0.0012278269693543815
+invhess,45,,3.6244315093671208e-07
+proposal_chol,45,,0.00023580419710119848
+last_parameters,5,,0.0028268384470990643
+start,6,mst,1.0118946901083496
+jscale,6,mst,0
+lb,6,mst,-Inf
+ub,6,mst,Inf
+posterior_mean,6,mst,1.0118946901083494
+posterior_median,6,mst,1.0118946901083496
+posterior_variance,6,mst,5.4782007307014711e-32
+posterior_hpdinf,6,mst,NaN
+posterior_hpdsup,6,mst,NaN
+posterior_decile_1,6,mst,1.0118946901083496
+posterior_decile_2,6,mst,1.0118946901083496
+posterior_decile_3,6,mst,1.0118946901083496
+posterior_decile_4,6,mst,1.0118946901083496
+posterior_decile_5,6,mst,1.0118946901083496
+posterior_decile_6,6,mst,1.0118946901083496
+posterior_decile_7,6,mst,1.0118946901083496
+posterior_decile_8,6,mst,1.0118946901083496
+posterior_decile_9,6,mst,1.0118946901083496
+invhess,46,,-3.9318413720548263e-09
+proposal_chol,46,,0
+invhess,47,,-1.2727859676771345e-08
+proposal_chol,47,,0
+invhess,48,,-9.4963386789154109e-09
+proposal_chol,48,,0
+invhess,49,,5.5012809320724626e-09
+proposal_chol,49,,0
+invhess,50,,8.7662551438564115e-08
+proposal_chol,50,,0
+invhess,51,,5.44334088432381e-07
+proposal_chol,51,,0.00073298690807723529
+invhess,52,,1.3923866269086705e-06
+proposal_chol,52,,-0.00093418993621277818
+invhess,53,,-9.1687243834512954e-08
+proposal_chol,53,,-0.00037873220024670589
+invhess,54,,8.3437757557404653e-09
+proposal_chol,54,,-5.1014043397157705e-06
+last_parameters,6,,1.0118946901083496
+start,7,rho,0.34368314688999657
+jscale,7,rho,0
+lb,7,rho,0
+ub,7,rho,1
+posterior_mean,7,rho,0.34368314688999657
+posterior_median,7,rho,0.34368314688999657
+posterior_variance,7,rho,0
+posterior_hpdinf,7,rho,NaN
+posterior_hpdsup,7,rho,NaN
+posterior_decile_1,7,rho,0.34368314688999657
+posterior_decile_2,7,rho,0.34368314688999657
+posterior_decile_3,7,rho,0.34368314688999657
+posterior_decile_4,7,rho,0.34368314688999657
+posterior_decile_5,7,rho,0.34368314688999657
+posterior_decile_6,7,rho,0.34368314688999657
+posterior_decile_7,7,rho,0.34368314688999657
+posterior_decile_8,7,rho,0.34368314688999657
+posterior_decile_9,7,rho,0.34368314688999657
+invhess,55,,-3.0266343951958559e-07
+proposal_chol,55,,0
+invhess,56,,-7.7832537975985221e-05
+proposal_chol,56,,0
+invhess,57,,2.4546570715847741e-05
+proposal_chol,57,,0
+invhess,58,,-5.3915815834903634e-06
+proposal_chol,58,,0
+invhess,59,,6.2644335069611629e-06
+proposal_chol,59,,0
+invhess,60,,1.3923866269086705e-06
+proposal_chol,60,,0
+invhess,61,,0.01316709127304291
+proposal_chol,61,,0.050033118880823048
+invhess,62,,5.6045440334568053e-05
+proposal_chol,62,,0.00046250104366430013
+invhess,63,,-3.2857498369863128e-06
+proposal_chol,63,,0.00013712255399786038
+last_parameters,7,,0.34368314688999657
+start,8,psi,0.65537530304133973
+jscale,8,psi,0
+lb,8,psi,0
+ub,8,psi,1
+posterior_mean,8,psi,0.65537530304133973
+posterior_median,8,psi,0.65537530304133973
+posterior_variance,8,psi,0
+posterior_hpdinf,8,psi,NaN
+posterior_hpdsup,8,psi,NaN
+posterior_decile_1,8,psi,0.65537530304133973
+posterior_decile_2,8,psi,0.65537530304133973
+posterior_decile_3,8,psi,0.65537530304133973
+posterior_decile_4,8,psi,0.65537530304133973
+posterior_decile_5,8,psi,0.65537530304133973
+posterior_decile_6,8,psi,0.65537530304133973
+posterior_decile_7,8,psi,0.65537530304133973
+posterior_decile_8,8,psi,0.65537530304133973
+posterior_decile_9,8,psi,0.65537530304133973
+invhess,64,,-1.7823356525779032e-05
+proposal_chol,64,,0
+invhess,65,,-2.5651358020673377e-07
+proposal_chol,65,,0
+invhess,66,,-1.732598878472722e-05
+proposal_chol,66,,0
+invhess,67,,1.4027496330589921e-06
+proposal_chol,67,,0
+invhess,68,,-5.3439597448800006e-07
+proposal_chol,68,,0
+invhess,69,,-9.1687243834512954e-08
+proposal_chol,69,,0
+invhess,70,,5.6045440334568053e-05
+proposal_chol,70,,0
+invhess,71,,0.0025280749218311218
+proposal_chol,71,,0.046612792091527612
+invhess,72,,9.788189848761415e-06
+proposal_chol,72,,0.00059444825992944204
+last_parameters,8,,0.65537530304133973
+start,9,del,0.0071472207115199906
+jscale,9,del,0
+lb,9,del,0
+ub,9,del,1
+posterior_mean,9,del,0.0071472207115199898
+posterior_median,9,del,0.0071472207115199906
+posterior_variance,9,del,8.3590709391807115e-37
+posterior_hpdinf,9,del,NaN
+posterior_hpdsup,9,del,NaN
+posterior_decile_1,9,del,0.0071472207115199906
+posterior_decile_2,9,del,0.0071472207115199906
+posterior_decile_3,9,del,0.0071472207115199906
+posterior_decile_4,9,del,0.0071472207115199906
+posterior_decile_5,9,del,0.0071472207115199906
+posterior_decile_6,9,del,0.0071472207115199906
+posterior_decile_7,9,del,0.0071472207115199906
+posterior_decile_8,9,del,0.0071472207115199906
+posterior_decile_9,9,del,0.0071472207115199906
+invhess,73,,9.2621124444844544e-07
+proposal_chol,73,,0
+invhess,74,,9.0123546900143992e-08
+proposal_chol,74,,0
+invhess,75,,3.0159974740836385e-06
+proposal_chol,75,,0
+invhess,76,,-7.7207443218523868e-07
+proposal_chol,76,,0
+invhess,77,,3.6244315093671208e-07
+proposal_chol,77,,0
+invhess,78,,8.3437757557404653e-09
+proposal_chol,78,,0
+invhess,79,,-3.2857498369863128e-06
+proposal_chol,79,,0
+invhess,80,,9.788189848761415e-06
+proposal_chol,80,,0
+invhess,81,,1.7532670697257848e-05
+proposal_chol,81,,0.0039988556558874129
+last_parameters,9,,0.0071472207115199906
+last_logpost,1,,1216.0147652244812
+tune_step_iteration,1,,50
+tune_step_scale,1,,3
+tune_step_correction,1,,0
+tune_step_r1,1,,0
+tune_step_r2,1,,0
+tune_step_iteration,2,,100
+tune_step_scale,2,,0.29999999999999999
+tune_step_correction,2,,0
+tune_step_r1,2,,0
+tune_step_r2,2,,0
+tune_step_iteration,3,,150
+tune_step_scale,3,,0
+tune_step_correction,3,,0
+tune_step_r1,3,,0.62
+tune_step_r2,3,,0.20666666666666667
+tune_step_iteration,4,,200
+tune_step_scale,4,,0
+tune_step_correction,4,,0
+tune_step_r1,4,,1
+tune_step_r2,4,,0.40500000000000003

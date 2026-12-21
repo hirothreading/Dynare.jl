@@ -272,9 +272,8 @@ updated, filtered and k-step ahead variables, smoothed shocks) are in
 `context.results.model_results[1].estimation.smoother`.
 
 With `mh_replic > 0`, `smoother` (or `filter_step_ahead`) runs the
-posterior smoother instead, as MATLAB Dynare: the smoother at each kept
-MCMC draw (all of them up to 1200, otherwise 1200 drawn at random),
-then the posterior mean, median, variance, HPD interval and deciles of
+posterior smoother instead, as MATLAB Dynare: the smoother at
+`sub_draws` parameter draws (below), then the posterior mean, median, variance, HPD interval and deciles of
 the smoothed, updated and filtered variables, the smoothed shocks and
 the initial state (and with OccBin, of the regime duration and start in
 each period), in
@@ -285,12 +284,110 @@ and `smoothed_state_uncertainty`, the smoother of each draw restarts
 from a random initial state, as MATLAB Dynare 7.2 does. The kernel
 density estimates are not computed.
 
+- `mh_tune_jscale [= DOUBLE]`
+
+Before the MCMC, tune `mh_jscale` so that the acceptance rate is close
+to the given target (default `0.33`), as MATLAB Dynare's
+`calibrate_mh_scale_parameter.m`: a random-walk chain from the mode,
+whose scale is corrected every 1000 draws from the acceptance rate of
+the last 1000, until for more than 4 corrections in a row the overall
+rate is within 0.05 of the target and the last one within 0.02, or
+200000 draws (MATLAB's defaults, which the `.mod` file can't change;
+the Julia function `tune_mh_jscale` takes them as `MHTuneOptions`). As
+in MATLAB, a step without any accepted draw divides the scale by 10 and
+leaves a correction of 0 that later steps can carry, which can end the
+tuning at a scale of 0. Not with `mh_jscale` (the preprocessor's error).
+With `load_mh_file` or `mh_recover` the previous run's proposal is used.
+
+- `mh_tune_guess = DOUBLE`
+
+The starting value of the tuning. Default: `2.38/sqrt(n)`.
+
+- `load_mh_file`
+
+Continue the MCMC of the previous run of the model: each chain goes on
+from its last draw, with that run's proposal (Cholesky factor and
+scale) and number of chains, for `mh_replic` more draws (`mh_replic =
+0`: no new draws, the posterior statistics and analyses of the previous
+draws). `mh_drop` applies to all the draws. The draws are read from
+`<model>/metropolis`, where every MCMC run of Dynare.jl saves its chains
+(`<model>_mh_history.jls`, `<model>_mh_blck<b>.jls`, with each chain's
+random stream, so that a run of `n` draws continued by `m` gives the
+draws of a run of `n + m`), or, if Dynare.jl has no files there, MATLAB
+Dynare's files (`<model>_mh_history_<k>.mat`, `<model>_mh<f>_blck<b>.mat`;
+the chains then continue with new random streams). As in MATLAB, the
+previous run must have ended, and `load_mh_file` is ignored with
+`mode_compute = 0` and no `mode_file` (no MCMC). `load_results_after_load_mh`
+raises an error.
+
+- `mh_recover`
+
+Complete an MCMC that was interrupted (Dynare.jl's files only): the
+chains that ended are kept, the others continue from their last saved
+draw (each chain's file is saved every 1000 draws and at its end) with
+their saved random stream, so that the result is the uninterrupted
+run's. `mh_replic` is the interrupted run's. MATLAB's error if the run
+ended ("mh_recover option not required!").
+
+- `sub_draws = INTEGER`, `posterior_max_subsample_draws = INTEGER`
+
+The number of parameter draws of the posterior analyses below and of
+the smoother and forecasts after an MCMC. Default: `min(1200, kept
+draws)` (`posterior_max_subsample_draws`, default 1200). As MATLAB's
+code: for the smoother and forecasts, when it equals the kept draws of
+one chain, the first `sub_draws` kept draws (chain 1, then chain 2...),
+otherwise draws taken at random with replacement; for `bayesian_irf` and
+`moments_varendo` always at random. `sub_draws = 0` skips the analyses.
+The random draws use Julia's global random number generator (seed it with
+`Random.seed!` before `dynare` to reproduce a run), so with several chains
+the posterior statistics of the smoother and forecasts vary from run to run.
+
+- `bayesian_irf`, `irf = INTEGER`, `relative_irf`, `irf_shocks = (VARIABLE_NAME...)`, `irf_plot_threshold = DOUBLE`
+
+Posterior IRFs (MATLAB's `oo_.PosteriorIRF.dsge`): the first-order IRFs
+of `stoch_simul` at each parameter draw (`irf` periods, default 40; to
+the shocks of `irf_shocks`, default all; with `relative_irf` 100 times
+the response to a unit shock), then their posterior mean, median,
+variance, HPD interval (`mh_conf_sig`) and deciles, for the variables
+listed after the command (all endogenous variables by default). A
+response whose range is at most 1e-12 is stored as 0, as MATLAB. Results:
+`Dynare.posterior_irf_results(context)`. No graphs
+(`irf_plot_threshold` is accepted for them). With OccBin constraints,
+MATLAB's message and nothing computed.
+
+- `moments_varendo`, `ar = INTEGER`, `conditional_variance_decomposition = [INTEGER...]`, `contemporaneous_correlation`, `nodecomposition`
+
+Posterior theoretical moments (MATLAB's
+`oo_.PosteriorTheoreticalMoments.dsge`) of the listed variables at
+each parameter draw: covariance, autocorrelations up to `ar` lags
+(default 5), contemporaneous correlation (with
+`contemporaneous_correlation`), variance decomposition (unless
+`nodecomposition` or a single shock; as a share, MATLAB displays it in
+percent) and conditional variance decomposition at the given horizons,
+with their posterior statistics. Results:
+`Dynare.posterior_moments_results(context)`. Not with measurement errors
+yet; with OccBin constraints, MATLAB's message and nothing computed.
+
 - `smoother_redux`
 
 Run the smoother on the restricted state vector (observed and lagged
 variables) and reconstruct the other variables, as MATLAB Dynare. With
 OccBin, the smoothed state uncertainty is only filled for the restricted
 variables (zero elsewhere), as in MATLAB Dynare 7.2.
+
+- `forecast = INTEGER`, `conf_sig = DOUBLE`
+
+Without an MCMC, the forecast from the last smoothed values (analytic
+bands, `conf_sig`). After an MCMC, as MATLAB Dynare, the forecasts at
+each of the `sub_draws` parameter draws from that draw's last smoothed
+values, without shocks (`MeanForecast`) and with shocks drawn for each
+draw (`PointForecast`; with measurement errors also `PointForecastME`),
+and their posterior statistics (`mh_conf_sig`), in the
+`mean_forecast`, `point_forecast` and `point_forecast_me` fields of
+`context.results.model_results[1].estimation.posterior_smoother` (all
+endogenous variables); the smoother runs at those draws even without
+the `smoother` option. Not yet with OccBin constraints, `loglinear`,
+`prefilter`, trends or `maximum_lag > 1`.
 
 - `consider_all_endogenous`
 

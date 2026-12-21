@@ -10,7 +10,7 @@
 # error of the difference of two 1000-draw quantiles of a normal distribution,
 # sqrt(2 p (1-p) / 1000) / phi(norminv(p)) * sigma, sigma estimated from MATLAB's band.
 # The forecast after an MCMC (fs_est_fc_mh: oo_.PointForecast, oo_.MeanForecast, per posterior
-# draw) is not ported: the estimation raises an error, checked here.
+# draw): the estimation runs and stores MATLAB's objects; values in ../mcmc_options.
 using Dynare
 using Test
 using Dynare.Printf: @printf
@@ -181,9 +181,31 @@ end
             fc_check(fr, case)
         end
         # after an MCMC MATLAB forecasts per posterior draw (oo_.PointForecast, oo_.MeanForecast; no
-        # oo_.forecast): not ported, the estimation stops with an error before the MCMC
+        # oo_.forecast). Ported 2026-12-21 (src/estimation/posterior_smoother.jl); the values are
+        # compared with MATLAB's draws replayed in ../mcmc_options (MATLAB's MCMC can't be
+        # reproduced here); this case checks that the estimation runs and stores MATLAB's objects:
+        # the 14 variables of forecast_checks.txt, horizon 4, deciles 9 x horizon
         ctx, err = fc_run("fs_est_fc_mh")
-        @test err !== nothing && occursin("forecast", err) && occursin("not supported yet", err)
-        @test_broken err === nothing
+        @test err === nothing
+        if err === nothing
+            @test D.forecast_results(ctx) === nothing        # no oo_.forecast after an MCMC
+            ps = ctx.results.model_results[1].estimation.posterior_smoother
+            endo = String.(D.get_endogenous(ctx.symboltable))
+            checks = filter(l -> startswith(l, "fs_est_fc_mh oo_.MeanForecast.Mean:"), readlines(joinpath(FC_DIR, "forecast_checks.txt")))
+            vars = split(split(only(checks), "variables ")[2], ";")[1] |> split
+            @test all(v -> v in endo, vars)
+            for pm in (ps.mean_forecast, ps.point_forecast)
+                @test pm isa D.PosteriorMoments
+                @test size(pm.mean, 1) == 4 && size(pm.deciles)[1:2] == (9, 4)
+                j = [findfirst(==(v), endo) for v in vars]
+                @test all(isfinite, pm.mean[:, j]) && all(pm.hpd_inf[:, j] .<= pm.hpd_sup[:, j])
+            end
+            # one chain, default sub_draws: the 160 kept draws, in order (prior_posterior_statistics.m)
+            x, _ = D.mh_kept_draws(ctx.results.model_results[1].estimation.mh_chains,
+                                   D.MHOptions(replic = 200, nblck = 1, drop = 0.2))
+            @test ps.draws == x
+        else
+            println("fs_est_fc_mh: ", first(err, 400))
+        end
     end
 end

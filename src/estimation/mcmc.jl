@@ -71,7 +71,10 @@ end
 
 Draws of the random-walk Metropolis-Hastings sampler. `draws[i, :, b]` is the `i`-th draw of
 chain (MATLAB: block) `b` and `logpost[i, b]` its log posterior kernel; the initial points are not
-draws (as in MATLAB). `accepted[b]` counts the accepted proposals of chain `b`.
+draws (as in MATLAB). With `load_mh_file`, the draws of every session, one after the other, and
+`initial` the point the last session started from. `accepted[b]` counts the accepted proposals of
+chain `b` in the last session, of `session_replic` draws (MATLAB's acceptance ratio is of the last
+session).
 """
 struct MHChains
     draws::Array{Float64,3}
@@ -80,7 +83,10 @@ struct MHChains
     initial_logpost::Vector{Float64}
     accepted::Vector{Int}
     jscale::Float64
+    session_replic::Int
 end
+MHChains(draws, logpost, initial, initial_logpost, accepted, jscale) =
+    MHChains(draws, logpost, initial, initial_logpost, accepted, jscale, size(draws, 1))
 
 """
     mh_initial_values(logpost, mode, d, jscale, lb, ub, options, rng)
@@ -141,9 +147,11 @@ chol`). A proposal outside the bounds (strict inequalities) or whose log posteri
 finite is rejected without drawing the uniform of the acceptance test, as in MATLAB. Errors in the
 log posterior give `-Inf`, except `OccbinUnsupportedError`. If `trace` is a vector, the log
 posterior kernel of each proposal and the uniform of its acceptance test (`NaN` if none is drawn)
-are pushed to it. Returns the number of accepted proposals.
+are pushed to it. `after_draw(i, accepted)`, if given, is called after draw `i` is stored
+(`accepted`: the accepted proposals so far). Returns the number of accepted proposals.
 """
-function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRandomSource; trace = nothing)
+function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRandomSource; trace = nothing,
+                          after_draw = nothing)
     npar = length(x0)
     z = zeros(npar)
     par = zeros(npar)
@@ -173,6 +181,7 @@ function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRan
         end
         view(draws, i, :) .= last_draw
         logpo2[i] = last_posterior
+        after_draw === nothing || after_draw(i, accepted)
     end
     return accepted
 end
@@ -242,6 +251,105 @@ function rwmh_sampler(logpost, mode, invhess, lb, ub; options::MHOptions = MHOpt
     draws, logpo2, accepted = mh_sample(logposts, ix2, ilogpo2, d * jscale, lb, ub, options.replic, rngs;
                                         threaded = threaded, trace = trace)
     return MHChains(draws, logpo2, ix2, ilogpo2, accepted, jscale)
+end
+
+# ---------------------------------------------------------------------------------------------
+# mh_tune_jscale: the scale of the proposal tuned to a target acceptance rate
+
+"""
+    MHTuneOptions(; target = 0.33, guess = NaN, maxiter = 200000, rho = 0.7, stepsize = 1000,
+                  c1 = 0.02, c2 = 0.05, c3 = 4)
+
+Options of the tuning of the proposal's scale (`estimation` options `mh_tune_jscale = target` and
+`mh_tune_guess = guess`; the others are MATLAB's `options_.mh_tune_jscale` fields, which the `.mod`
+file can't set), with MATLAB Dynare 7.2's defaults (matlab/default_option_values.m). `guess = NaN`
+means `2.38/sqrt(npar)`.
+"""
+Base.@kwdef struct MHTuneOptions
+    target::Float64 = 0.33
+    guess::Float64 = NaN
+    maxiter::Int = 200000
+    rho::Float64 = 0.7
+    stepsize::Int = 1000
+    c1::Float64 = 0.02
+    c2::Float64 = 0.05
+    c3::Int = 4
+end
+
+"""
+    calibrate_mh_scale_parameter(logpost, invhess, x0, lb, ub, options, rng; trace = nothing,
+                                 steps = nothing) -> scale
+
+The scale of the random-walk proposal tuned to the acceptance rate `options.target` (ported from
+matlab/estimation/calibrate_mh_scale_parameter.m, Dynare 7.2; called by
+matlab/utilities/estimation/tune_mcmc_mh_jscale_wrapper.m for the `mh_tune_jscale` option). A
+random-walk Metropolis-Hastings chain from `x0` with proposal `x + scale * chol(invhess)' * z`
+(bounds strict, as the sampler); every `stepsize` draws the scale is multiplied by a correction
+from the acceptance rate of the last `stepsize` draws (`r1`): `c = r1/target`, the correction is
+`c` if `|c - 1| <= 0.05` and `correction^rho * c^(1 - rho)` otherwise; the scale is divided by 10
+if no draw was accepted. The search stops after `maxiter` draws, or when for more than `c3`
+updates in a row the overall acceptance rate is within `c2` of the target and `r1` within `c1`.
+As in MATLAB, a step without any accepted draw sets the correction to 0, which then stays 0 in
+every later step with `|c - 1| > 0.05`, so that the scale becomes 0. The normals and uniforms come
+from `rng` (MATLAB's `rand` is drawn only for a proposal with a finite posterior). If given,
+`trace` gets `(log posterior, uniform)` of each proposal and `steps` `(draw, scale, correction, r1,
+r2)` of each update.
+"""
+function calibrate_mh_scale_parameter(logpost, invhess, x0, lb, ub, options::MHTuneOptions,
+                                      rng::MHRandomSource; trace = nothing, steps = nothing)
+    n = length(x0)
+    F = cholesky(Symmetric(Matrix{Float64}(invhess), :U); check = false)
+    issuccess(F) || error("The covariance matrix has to be a symmetric positive definite matrix!")
+    dd = Matrix(F.U)
+    scale = isnan(options.guess) ? 2.38 / sqrt(n) : options.guess
+    params = collect(Float64, x0)
+    logpo1 = logpost(params)
+    j = 1
+    jj = 1
+    isux = 0
+    jsux = 0
+    i = 0
+    correction = 1.0
+    z = zeros(n)
+    proposal = zeros(n)
+    while j <= options.maxiter
+        mh_randn!(rng, z)
+        # MATLAB: Parameters + randn(1,n) * (Scale*dd)
+        mul!(proposal, transpose(scale * dd), z)
+        proposal .+= params
+        logpo0 = -Inf
+        if all(proposal .> lb) && all(proposal .< ub)
+            logpo0 = try
+                logpost(proposal)
+            catch e
+                e isa OccbinUnsupportedError && rethrow()
+                -Inf
+            end
+        end
+        u = logpo0 > -Inf ? mh_rand(rng) : NaN
+        trace === nothing || push!(trace, (logpo0, u))
+        if logpo0 > -Inf && log(u) < logpo0 - logpo1
+            params .= proposal
+            logpo1 = logpo0
+            isux += 1
+            jsux += 1
+        end
+        if j % options.stepsize == 0
+            r1 = jsux / jj     # acceptance rate of the last stepsize draws
+            r2 = isux / j      # overall acceptance rate
+            c = r1 / options.target
+            correction = abs(c - 1) > 0.05 ? correction^options.rho * c^(1 - options.rho) : c
+            scale = c > 0 ? scale * correction : scale / 10
+            steps === nothing || push!(steps, (j, scale, correction, r1, r2))
+            jsux = 0
+            jj = 0
+            i = (abs(r2 - options.target) < options.c2 && abs(r1 - options.target) < options.c1) ? i + 1 : 0
+            i > options.c3 && break
+        end
+        j += 1
+        jj += 1
+    end
+    return scale
 end
 
 # ---------------------------------------------------------------------------------------------
@@ -453,11 +561,10 @@ function mh_posterior_statistics(chains::MHChains, options::MHOptions)
     npar = size(x, 2)
     m = [mh_posterior_moments(view(x, :, k), options.conf_sig) for k in 1:npar]
     mhm = mh_marginal_density(chains, options)
-    replic = size(chains.draws, 1)
     return MHPosteriorStatistics(
         [s.mean for s in m], [s.median for s in m], [s.var for s in m],
         [s.hpd_interval[1] for s in m], [s.hpd_interval[2] for s in m],
-        reduce(vcat, [transpose(s.deciles) for s in m]), mhm, chains.accepted ./ replic)
+        reduce(vcat, [transpose(s.deciles) for s in m]), mhm, chains.accepted ./ chains.session_replic)
 end
 
 """
@@ -486,6 +593,8 @@ function mcmc_jumping_covariance(invhess, ep::EstimatedParameters, choice::Abstr
     end
 end
 
+include("mh_files.jl")
+
 # ---------------------------------------------------------------------------------------------
 # The estimation command
 
@@ -506,8 +615,49 @@ mh_log_posterior(problem, context, start, iperm) =
     x -> (reset_steady_state_start!(context, start); problem(x[iperm]))
 
 """
+    mh_setup(context, observations, varobs)
+
+The log posterior kernel the sampler evaluates, in MATLAB's order of the parameters (see
+[`mh_log_posterior`](@ref)), with the permutation to MATLAB's order, the steady state the
+evaluations start from and the prior bounds (MATLAB's order).
+"""
+function mh_setup(context::Context, observations, varobs)
+    ep = context.work.estimated_parameters
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    perm = matlab_parameter_order(ep)
+    iperm = invperm(perm)
+    # the steady state when the sampler starts: every evaluation starts from it (MATLAB's
+    # oo_.steady_state, see mh_log_posterior)
+    start = mode_search_steady_state_start(context)
+    logpost = mh_log_posterior(problem, context, start, iperm)
+    return (logpost = logpost, perm = perm, iperm = iperm, start = start,
+            lb = ep.prior_lower_bound[perm], ub = ep.prior_upper_bound[perm])
+end
+
+"""
+    tune_mh_jscale(context, observations, varobs, mode, invhess; options = MHTuneOptions(),
+                   rng = MHDefaultRandom(), display = true) -> jscale
+
+The `mh_tune_jscale` option (matlab/utilities/estimation/tune_mcmc_mh_jscale_wrapper.m, Dynare
+7.2): [`calibrate_mh_scale_parameter`](@ref) from the posterior `mode` with the proposal covariance
+`invhess` (Dynare.jl's order of the parameters), within the prior bounds, on the log posterior
+kernel of the sampler.
+"""
+function tune_mh_jscale(context::Context, observations, varobs, mode, invhess; options::MHTuneOptions = MHTuneOptions(),
+                        rng::MHRandomSource = MHDefaultRandom(), display::Bool = true)
+    s = mh_setup(context, observations, varobs)
+    options.maxiter < options.stepsize &&
+        @warn "You specified mh_tune_jscale, but the maximum number of iterations is smaller than the step size. No update will take place."
+    jscale = calibrate_mh_scale_parameter(s.logpost, Matrix(invhess)[s.perm, s.perm], collect(Float64, mode)[s.perm],
+                                          s.lb, s.ub, options, rng)
+    display && println("mh_jscale has been set equal to $(@sprintf("%.5g", jscale))")
+    return jscale
+end
+
+"""
     posterior_sampler!(context, observations, varobs, mode, invhess; options = MHOptions(),
-                       rng = MHDefaultRandom(), threaded = nothing)
+                       rng = MHDefaultRandom(), threaded = nothing, storage = nothing,
+                       load = false, recover = false, interrupt = nothing, display = true)
 
 The MCMC of MATLAB Dynare 7.2's `estimation` command after the posterior mode search: random-walk
 Metropolis-Hastings from the posterior `mode` (in Dynare.jl's order of the estimated parameters),
@@ -525,60 +675,166 @@ in parallel when Julia runs with several threads (`julia --threads=auto`, or the
 thread meanwhile; with a single thread, a message says how to start Julia with more.
 `threaded = false` runs them one after the other. A replay source (`MHReplayRandom`) runs the
 chains one after the other on a single stream, as MATLAB does without its parallel pool.
+
+With `storage` (an [`MHStorage`](@ref): the `<model>/metropolis` folder) the run is saved there
+(Dynare.jl's files, see `mh_files.jl`), and `load = true` (the `load_mh_file` option) continues
+the chains of the previous run with `options.replic` more draws each (0: the previous draws only),
+`recover = true` (`mh_recover`) completes a run that was interrupted ([`mh_load_state`](@ref));
+`mode` and `invhess` are then not used. `interrupt(b, i)`, for tests, is called after draw `i` of
+chain `b` is stored; if it returns `true` the run stops with an error (as a crash would).
 """
 function posterior_sampler!(context::Context, observations, varobs, mode, invhess;
                             options::MHOptions = MHOptions(), rng::MHRandomSource = MHDefaultRandom(),
-                            threaded::Union{Nothing, Bool} = nothing)
+                            threaded::Union{Nothing, Bool} = nothing, storage::Union{Nothing, MHStorage} = nothing,
+                            load::Bool = false, recover::Bool = false, interrupt = nothing, display::Bool = true)
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation
-    problem = DSGELogPosteriorDensity(context, observations, varobs)
-    perm = matlab_parameter_order(ep)
-    iperm = invperm(perm)
-    # the steady state when the sampler starts: every evaluation starts from it (MATLAB's
-    # oo_.steady_state, see mh_log_posterior)
-    start = mode_search_steady_state_start(context)
-    logpost = mh_log_posterior(problem, context, start, iperm)
-    lb = ep.prior_lower_bound[perm]
-    ub = ep.prior_upper_bound[perm]
-    any(mode .< ep.prior_lower_bound .|| mode .> ep.prior_upper_bound) &&
-        error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[(mode .< ep.prior_lower_bound) .|| (mode .> ep.prior_upper_bound)], ", ")) are outside the prior bounds")
+    npar = length(ep)
+    s = mh_setup(context, observations, varobs)
+    perm, iperm, lb, ub = s.perm, s.iperm, s.lb, s.ub
+    if load || recover
+        storage === nothing && error("posterior_sampler!: load_mh_file and mh_recover need the MCMC files (storage)")
+        state = mh_load_state(storage, npar, options.replic, options.nblck; recover = recover, display = display)
+        nblck = state.record.nblck
+    else
+        any(mode .< ep.prior_lower_bound .|| mode .> ep.prior_upper_bound) &&
+            error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[(mode .< ep.prior_lower_bound) .|| (mode .> ep.prior_upper_bound)], ", ")) are outside the prior bounds")
+        nblck = options.nblck
+        all(isfinite, invhess) || error("MCMC: the proposal covariance (inverse Hessian at the mode) has non-finite entries")
+        F = cholesky(Symmetric(Matrix{Float64}(invhess)[perm, perm], :U); check = false)
+        issuccess(F) || error("MCMC: the proposal covariance (inverse Hessian at the mode) is not positive definite")
+        d = Matrix(F.U)
+        jscale = mh_jscale(options, npar)
+        ix2, ilogpo2 = mh_initial_values(s.logpost, collect(Float64, mode)[perm], d, jscale, lb, ub, options, rng)
+        record = MHRecord(npar, nblck, [options.replic], d, jscale, copy(ix2), copy(ilogpo2), Any[], zeros(Int, nblck), false)
+        state = MHState([zeros(0, npar) for _ in 1:nblck], [Float64[] for _ in 1:nblck], ix2, ilogpo2,
+                        Any[nothing for _ in 1:nblck], zeros(Int, nblck), fill(options.replic, nblck), options.replic, record)
+    end
     # Each chain draws from its own random stream, seeded from `rng` after the initial points (as
     # MATLAB gives each chain its own seed): the draws don't depend on the number of threads. With
     # several Julia threads, the chains run in parallel (as MATLAB's on its parallel pool), each on
-    # its own copy of the context, which the posterior writes into.
-    chain_rngs = nothing
-    chain_logposts = nothing
+    # its own copy of the context, which the posterior writes into. A chain continued from
+    # Dynare.jl's files goes on with its own stream.
+    nrun = count(>(0), state.remaining)
     if threaded === nothing
         threaded = Threads.nthreads() > 1
-        if !threaded && rng isa MHDefaultRandom && options.nblck > 1
-            @info "MCMC: Julia runs on a single thread, so the $(options.nblck) chains run one after " *
+        if !threaded && rng isa MHDefaultRandom && nrun > 1
+            @info "MCMC: Julia runs on a single thread, so the $nrun chains run one after " *
                   "the other. Start Julia with several threads (julia --threads=auto, or set " *
                   "JULIA_NUM_THREADS) to run them in parallel."
         end
     end
-    threaded = threaded && rng isa MHDefaultRandom && options.nblck > 1
-    if rng isa MHDefaultRandom && options.nblck > 1
-        chain_rngs = () -> MHDefaultRandom(Xoshiro(rand(rng.rng, UInt64)))
-        if threaded
-            chain_logposts = map(1:options.nblck) do _
-                c = deepcopy(context)
-                mh_log_posterior(DSGELogPosteriorDensity(c, observations, varobs), c, start, iperm)
-            end
+    threaded = threaded && rng isa MHDefaultRandom && nrun > 1
+    rngs = Vector{Any}(undef, nblck)
+    for b in 1:nblck
+        rngs[b] = state.rngs[b] !== nothing ? state.rngs[b] :
+                  (rng isa MHDefaultRandom && nblck > 1) ? MHDefaultRandom(Xoshiro(rand(rng.rng, UInt64))) : rng
+    end
+    # each chain's random stream at the start of the session (for mh_recover)
+    recover || (state.record.start_rngs = Any[mh_copy_rng(r) for r in rngs])
+    if !(load || recover)
+        storage === nothing || mh_new_files!(storage, state.record)
+    elseif storage !== nothing && load && !recover && options.replic > 0
+        mh_save(mh_history_file(storage), state.record)    # the new session
+    end
+    logposts = fill(s.logpost, nblck)
+    if threaded
+        logposts = map(1:nblck) do _
+            c = deepcopy(context)
+            mh_log_posterior(DSGELogPosteriorDensity(c, observations, varobs), c, s.start, iperm)
         end
     end
     old_blas_threads = BLAS.get_num_threads()
     threaded && BLAS.set_num_threads(1)
     chains_m = try
-        rwmh_sampler(logpost, collect(Float64, mode)[perm], Matrix(invhess)[perm, perm], lb, ub;
-                     options = options, rng = rng, chain_logposts = chain_logposts,
-                     chain_rngs = chain_rngs, threaded = threaded)
+        mh_run_chains(state, logposts, rngs, lb, ub; threaded = threaded, storage = storage, interrupt = interrupt)
     finally
         threaded && BLAS.set_num_threads(old_blas_threads)
     end
+    if storage !== nothing && (any(>(0), state.remaining) || recover)
+        state.record.accepted = copy(chains_m.accepted)
+        state.record.completed = true
+        mh_save(mh_history_file(storage), state.record)
+    end
+    return store_mh_results!(context, chains_m, options, iperm)
+end
+
+"""
+    mh_run_chains(state, logposts, rngs, lb, ub; threaded = false, storage = nothing,
+                  interrupt = nothing, trace = nothing) -> MHChains
+
+Runs the draws left in each chain of `state` (an [`MHState`](@ref)) with log posterior
+`logposts[b]` and random numbers from `rngs[b]` (see [`mh_sample`](@ref) for `threaded`), with
+the proposal of `state.record`, and returns all the draws (MATLAB's order of the parameters). With
+`storage`, each chain's file is saved every [`MH_CHECKPOINT`](@ref) draws and at the end.
+"""
+function mh_run_chains(state::MHState, logposts, rngs, lb, ub; threaded::Bool = false,
+                       storage::Union{Nothing, MHStorage} = nothing, interrupt = nothing, trace = nothing)
+    record = state.record
+    nblck = record.nblck
+    npar = record.npar
+    P = Matrix(transpose(record.proposal_chol * record.jscale))
+    new_draws = [Matrix{Float64}(undef, state.remaining[b], npar) for b in 1:nblck]
+    new_lp = [Vector{Float64}(undef, state.remaining[b]) for b in 1:nblck]
+    function run_chain(b)
+        n = state.remaining[b]
+        n == 0 && return state.accepted[b]
+        rng = rngs[b]
+        after = (i, acc) -> begin
+            if storage !== nothing && (i % MH_CHECKPOINT == 0 || i == n)
+                mh_save(mh_chain_file(storage, b),
+                        MHChainFile(vcat(state.draws[b], new_draws[b][1:i, :]), vcat(state.logpost[b], new_lp[b][1:i]),
+                                    state.accepted[b] + acc, mh_copy_rng(rng)))
+            end
+            (interrupt !== nothing && interrupt(b, i)) && error("MCMC: chain $b interrupted after draw $i")
+            return nothing
+        end
+        acc = mh_sample_chain!(new_draws[b], new_lp[b], logposts[b], state.x[b, :], state.lp[b], P, lb, ub, rng;
+                               trace = trace, after_draw = after)
+        return state.accepted[b] + acc
+    end
+    accepted = zeros(Int, nblck)
+    if threaded
+        (trace === nothing && allunique(logposts) && allunique(rngs)) ||
+            error("mh_run_chains: threaded chains need their own log posterior and random numbers, and no trace")
+        tasks = [Threads.@spawn(run_chain(b)) for b in 1:nblck]
+        for b in 1:nblck
+            accepted[b] = try
+                fetch(tasks[b])
+            catch e
+                e isa TaskFailedException ? throw(e.task.exception) : rethrow()
+            end
+        end
+    else
+        for b in 1:nblck
+            accepted[b] = run_chain(b)
+        end
+    end
+    total = size(state.draws[1], 1) + state.remaining[1]
+    draws = Array{Float64}(undef, total, npar, nblck)
+    logpost = Matrix{Float64}(undef, total, nblck)
+    for b in 1:nblck
+        size(state.draws[b], 1) + state.remaining[b] == total || error("MCMC: the chains have different lengths")
+        draws[:, :, b] = vcat(state.draws[b], new_draws[b])
+        logpost[:, b] = vcat(state.logpost[b], new_lp[b])
+    end
+    return MHChains(draws, logpost, record.initial, record.initial_logpost, accepted, record.jscale, state.session_replic)
+end
+
+"""
+    store_mh_results!(context, chains_m, options, iperm)
+
+The posterior statistics of the chains `chains_m` (MATLAB's order of the parameters; `iperm` back
+to Dynare.jl's), stored as [`posterior_sampler!`](@ref) describes. Returns the chains as an
+`MCMCChains.Chains`.
+"""
+function store_mh_results!(context::Context, chains_m::MHChains, options::MHOptions, iperm)
+    ep = context.work.estimated_parameters
+    results = context.results.model_results[1].estimation
     stats_m = mh_posterior_statistics(chains_m, options)
     # back to Dynare.jl's order
     chains = MHChains(chains_m.draws[:, iperm, :], chains_m.logpost, chains_m.initial[:, iperm],
-                      chains_m.initial_logpost, chains_m.accepted, chains_m.jscale)
+                      chains_m.initial_logpost, chains_m.accepted, chains_m.jscale, chains_m.session_replic)
     stats = MHPosteriorStatistics(stats_m.mean[iperm], stats_m.median[iperm], stats_m.var[iperm],
                                   stats_m.hpd_lb[iperm], stats_m.hpd_ub[iperm], stats_m.deciles[iperm, :],
                                   stats_m.log_marginal_density_mhm, stats_m.acceptance_ratio)

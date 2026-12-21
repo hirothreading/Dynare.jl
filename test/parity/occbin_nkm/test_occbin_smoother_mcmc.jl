@@ -139,9 +139,14 @@ end
             est = cm.results.model_results[1].estimation
             ps = est.posterior_smoother
             @test ps isa D.PosteriorSmootherResults
-            # mh_replic = 50, 2 chains, mh_drop = 0.5: 25 kept draws per chain, all used (B = 50 <= 1200)
+            # mh_replic = 50, 2 chains, mh_drop = 0.5: 25 kept draws per chain, B = 50. MATLAB's
+            # prior_posterior_statistics.m (Dynare 7.2, lines 205-213) takes the kept draws in order
+            # only when B equals the kept draws of ONE chain (the third output of
+            # set_number_of_subdraws.m); here 50 != 25, so it draws 50 at random with replacement
+            # (get_posterior_subsample.m). Until 2026-12-21 Dynare.jl used all kept draws in order.
             x, _ = D.mh_kept_draws(est.mh_chains, D.MHOptions(replic = 50, nblck = 2, drop = 0.5))
-            @test ps.draws == x && size(x, 1) == 50
+            @test size(x, 1) == 50
+            @test size(ps.draws, 1) == 50 && all(any(r == xr for xr in eachrow(x)) for r in eachrow(ps.draws))
             @test est.smoother === nothing      # no classical smoother after an MCMC with smoother
             @test ps.filter_step_ahead == collect(1:8) && ps.state_uncertainty === nothing
             endo = String.(D.get_endogenous(cm.symboltable))

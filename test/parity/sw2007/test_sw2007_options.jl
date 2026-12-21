@@ -99,10 +99,12 @@ end
 
         # ------------------------------------------------------------------------------------------
         @testset "options that raise an error" begin
-            # lik_init 3 to 5 stay unsupported. prefilter = 1 is ported (2026-12-21,
+            # lik_init 4 and 5 stay unsupported. lik_init = 3 (the diffuse filter) is ported for the
+            # likelihood (2026-12-21, ../likelihood_filters) but not for the smoother, which this
+            # file's estimation asks for. prefilter = 1 is ported (2026-12-21,
             # ../estimation_options2): on this model, whose observed variables have a non-zero
             # steady state, it raises MATLAB's own error (fixture sw_pref_error there)
-            for (opt, expected) in ("lik_init=3" => "lik_init = 3 is not supported yet",
+            for (opt, expected) in ("lik_init=3" => "the smoother with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet",
                                     "lik_init=4" => "lik_init = 4 is not supported yet",
                                     "lik_init=5" => "lik_init = 5 is not supported yet",
                                     "prefilter=1" => "The option \"prefilter\" is inconsistent with the non-zero mean measurement equations in the model.")

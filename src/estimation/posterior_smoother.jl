@@ -55,7 +55,12 @@ variables (in the order of `endogenous_names`, `exogenous_names`, `observed_name
   (`regimestart[end] - 1`) and `start` (first binding start - 1, 0 if none) in each period
   (periods × 2).
 - `per_draw`: the stored results of each successful draw (`smoothed`: T × n × draws, `shocks`,
-  `updated`, `regimes`), for checks.
+  `updated`, `regimes`, `mean_forecast` and `point_forecast`: horizon × n × draws), for checks.
+- `mean_forecast`, `point_forecast` (the `forecast` option; MATLAB: `oo_.MeanForecast`,
+  `oo_.PointForecast`): periods 1..horizon × variables (all endogenous variables), the forecast
+  from the last smoothed values of each draw without shocks, and with shocks drawn for each draw;
+  `point_forecast_me` (`oo_.PointForecastME`, with measurement errors): observed variables, the
+  point forecast plus measurement errors drawn for each draw.
 """
 struct PosteriorSmootherResults
     endogenous_names::Vector{String}
@@ -76,6 +81,9 @@ struct PosteriorSmootherResults
     occbin_regime::Union{Nothing, PosteriorMoments}
     occbin_realtime_regime::Union{Nothing, PosteriorMoments}
     per_draw::NamedTuple
+    mean_forecast::Union{Nothing, PosteriorMoments}
+    point_forecast::Union{Nothing, PosteriorMoments}
+    point_forecast_me::Union{Nothing, PosteriorMoments}
 end
 
 # duration and start of each period's regime (pm3.m, one constraint)
@@ -140,7 +148,8 @@ end
 
 """
     posterior_smoother(context, draws, observations, varobs; filter_step_ahead = Int[],
-                       state_uncertainty = false, conf_sig = 0.9, rng = Random.default_rng(), display = true)
+                       state_uncertainty = false, conf_sig = 0.9, rng = Random.default_rng(), display = true,
+                       forecast = 0, forecast_draws = nothing, forecast_me_draws = nothing)
 
 The smoother at each parameter draw (`draws`: draws × estimated parameters, Dynare.jl's order) and
 the posterior statistics of its results. Ported from matlab/estimation/prior_posterior_statistics.m,
@@ -151,10 +160,19 @@ MATLAB's message, and the statistics are over the others. With OccBin and
 `smoothed_state_uncertainty`, the smoother of each draw restarts from a random initial state
 ([`occbin_random_initial_state_smoother`](@ref), with `rng`), as MATLAB. Returns a
 [`PosteriorSmootherResults`](@ref).
+
+With `forecast = h > 0` (linear models; prior_posterior_statistics_core.m and its
+simulate_posterior_forecasts), at each draw the forecast over `h` periods from the last smoothed
+values with the draw's first-order decision rule, without shocks (`MeanForecast`) and with shocks
+`chol(Σe)' * z` over the shocks of non-zero variance, `z` standard normal `nxs × h`
+(`PointForecast`; `forecast_draws[b]` for draw `b`, or drawn from `rng`, as MATLAB's
+`randn(nxs,1,h)`); with measurement errors, the observed variables of the point forecast plus
+`chol(H) * randn(nobs, h)` as MATLAB's code (`chol` upper; `forecast_me_draws[b]` or `rng`).
 """
 function posterior_smoother(context::Context, draws::AbstractMatrix, observations, varobs; filter_step_ahead = Int[],
                             state_uncertainty::Bool = false, conf_sig = 0.9, rng = Random.default_rng(),
-                            display::Bool = true)
+                            display::Bool = true, forecast::Integer = 0, forecast_draws = nothing,
+                            forecast_me_draws = nothing)
     model = context.models[1]
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -182,6 +200,15 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
     init = fill(NaN, n, B)
     kstep = fill(NaN, length(steps), n, T + K, B)
     unc = uncertainty ? fill(NaN, n, n, T, B) : zeros(0, 0, 0, 0)
+    horizon = Int(forecast)
+    occbin && horizon > 0 && error("estimation: the forecast option after an MCMC with OccBin constraints is not supported yet")
+    nx = length(exo)
+    fmean = fill(NaN, horizon, n, B)
+    fpoint = fill(NaN, horizon, n, B)
+    H = context.work.Sigma_m
+    has_me = horizon > 0 && !isempty(H) && any(!=(0), H)
+    obs_ids = [findfirst(==(String(v)), endo) for v in varobs]
+    fpoint_me = has_me ? fill(NaN, horizon, length(varobs), B) : zeros(0, 0, 0)
     regimes = Vector{Vector{OccbinRegime}}(undef, B)
     rt_regimes = Vector{Vector{OccbinRegime}}(undef, B)
     ok = falses(B)
@@ -240,6 +267,21 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
             kstep[:, :, :, b] = s.filtered_variables_k_step_ahead
         end
         uncertainty && (unc[:, :, :, b] = s.state_uncertainty)
+        if horizon > 0
+            posterior_draw_forecasts!(view(fmean, :, :, b), view(fpoint, :, :, b), context, s, endo, horizon,
+                                      forecast_draws === nothing ? nothing : forecast_draws[b], rng)
+            if has_me
+                # prior_posterior_statistics_core.m: chol(H(i,i))*randn(nxs, horizon) on the observed
+                # variables with a non-zero variance, added to the point forecast
+                i_me = [i for i in axes(H, 1) if H[i, i] != 0]
+                e = forecast_me_draws === nothing ? randn(rng, length(i_me), horizon) : forecast_me_draws[b]
+                me = zeros(length(varobs), horizon)
+                # as MATLAB's code: the upper Cholesky factor times the draws (covariance U*U', which
+                # is H only for uncorrelated measurement errors)
+                me[i_me, :] = cholesky(Symmetric(Matrix{Float64}(H[i_me, i_me]))).U * e
+                fpoint_me[:, :, b] = fpoint[:, obs_ids, b] .+ transpose(me)
+            end
+        end
     end
     good = findall(ok)
     pm(A) = posterior_moments_array(selectdim(A, ndims(A), good), conf_sig)
@@ -277,28 +319,62 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
         occbin ? regstats(regimes) : nothing,
         occbin ? regstats(rt_regimes) : nothing,
         (smoothed = smoothed[:, :, good], shocks = shocks[:, :, good], updated = updated[:, :, good],
-         regimes = occbin ? regimes[good] : Vector{OccbinRegime}[]),
+         regimes = occbin ? regimes[good] : Vector{OccbinRegime}[], mean_forecast = fmean[:, :, good],
+         point_forecast = fpoint[:, :, good]),
+        horizon > 0 ? pm(fmean) : nothing, horizon > 0 ? pm(fpoint) : nothing, has_me ? pm(fpoint_me) : nothing,
     )
 end
 
 """
-    posterior_smoother_draws(chains, options; rng = Random.default_rng())
+    posterior_draw_forecasts!(fmean, fpoint, context, s, endo, horizon, z, rng)
 
-The parameter draws of the smoother after an MCMC (MATLAB's prior_posterior_statistics.m with
-set_number_of_subdraws.m): `B = min(posterior_max_subsample_draws = 1200, kept draws)`; all the
-kept draws, chain after chain (GetAllPosteriorDraws.m), if that is all of them, otherwise `B`
-draws taken at random with replacement (get_posterior_subsample.m: a chain and a draw at random,
-then sorted by chain).
+The forecasts of one parameter draw (prior_posterior_statistics_core.m with
+simulate_posterior_forecasts, Dynare 7.2): from the last smoothed values of the smoother results
+`s`, with the first-order decision rule of the current parameters, `horizon` periods without shocks
+(`fmean`, horizon × endogenous variables) and with the shocks `z' * chol(Σe)` (`fpoint`; `z` the
+standard normal draws, `nxs × horizon`, or drawn from `rng`).
+"""
+function posterior_draw_forecasts!(fmean, fpoint, context::Context, s::SmootherResults, endo, horizon, z, rng)
+    model = context.models[1]
+    n = model.endogenous_nbr
+    nx = model.exogenous_nbr
+    y0 = zeros(n)
+    for (i, v) in enumerate(endo)
+        k = findfirst(==(v), s.endogenous_names)
+        k === nothing && error("estimation: forecast: no smoothed values for $v")
+        y0[i] = s.smoothed_variables[end, k]
+    end
+    dr = current_first_order_dr(context)
+    Y = zeros(n, horizon + 1)
+    simult_!(Y, y0, dr, zeros(horizon, nx), 1, false)
+    fmean .= transpose(view(Y, :, 2:horizon+1))
+    Σe = Matrix{Float64}(model.Sigma_e)
+    i_exo = [j for j in 1:nx if Σe[j, j] != 0]
+    exo = zeros(horizon, nx)
+    if !isempty(i_exo)
+        e = z === nothing ? randn(rng, length(i_exo), horizon) : z
+        size(e) == (length(i_exo), horizon) || error("posterior_smoother: the forecast draws must be $(length(i_exo)) x $horizon")
+        exo[:, i_exo] = transpose(e) * cholesky(Symmetric(Σe[i_exo, i_exo])).U
+    end
+    simult_!(Y, y0, dr, exo, 1, false)
+    fpoint .= transpose(view(Y, :, 2:horizon+1))
+    return nothing
+end
+
+"""
+    posterior_smoother_draws(chains, options; rng = Random.default_rng(), max_subsample_draws = 1200,
+                             sub_draws = -1)
+
+The parameter draws of the smoother after an MCMC, as MATLAB's prior_posterior_statistics.m picks
+them ([`posterior_number_of_subdraws`](@ref), [`posterior_statistics_draws`](@ref)): `B = sub_draws`
+or `min(posterior_max_subsample_draws, kept draws)`; the first `B` kept draws, chain after chain,
+when `B` is the number of kept draws of one chain, otherwise `B` draws at random with replacement
+(uniforms from `rng`).
 """
 function posterior_smoother_draws(chains::MHChains, options::MHOptions; rng = Random.default_rng(),
-                                  max_subsample_draws::Integer = 1200)
-    x, _ = mh_kept_draws(chains, options)
+                                  max_subsample_draws::Integer = 1200, sub_draws::Integer = -1)
     replic, npar, nblck = size(chains.draws)
-    number_of_draws = size(x, 1)
-    B = min(max_subsample_draws, number_of_draws)
-    B == number_of_draws && return x
-    per_chain = number_of_draws ÷ nblck
-    address = [(ceil(Int, rand(rng) * nblck), ceil(Int, rand(rng) * per_chain)) for _ in 1:B]
-    sort!(address; by = first, alg = MergeSort)
-    return reduce(vcat, [x[(c - 1) * per_chain + d, :]' for (c, d) in address])
+    B, _, _ = posterior_number_of_subdraws(replic, nblck, options.drop, sub_draws, max_subsample_draws)
+    return posterior_statistics_draws(chains, options.drop, B; uniform = () -> rand(rng),
+                                      max_nruns = mh_max_nruns(npar, options))
 end
