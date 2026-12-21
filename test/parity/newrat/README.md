@@ -85,8 +85,13 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
   reason. The path depends on the platform's rounding: on the Mac Pro (x86_64, Julia 1.13,
   2026-12-20) the run also parts at evaluation 30 but takes 2042 evaluations and ends within
   0.003 posterior sd of MATLAB's end point (log posterior 2.0e-6 higher), so the 0.01 sd
-  criterion is a plain `@test` on x86_64 and stays `@test_broken` on aarch64; the 1e-6 criterion
-  is broken on both. The `estimation` command's run (the same search from Dynare.jl's own prior mean, which
+  criterion was a plain `@test` on x86_64 and `@test_broken` on aarch64; the 1e-6 criterion
+  is broken on both. Since temporary terms became the default of the generated functions
+  (2026-12-21), the run on aarch64 (Mac mini, Julia 1.12) takes 2040 evaluations and ends within
+  0.0025 posterior sd of MATLAB's end point (minus log posterior -1216.014782336 against MATLAB's
+  -1216.014765224). The 0.01 sd criterion is therefore `@test_broken` only on aarch64 without
+  temporary terms (`notmpterms`) and a plain `@test` otherwise (x86_64 with temporary terms: not
+  yet measured). The `estimation` command's run (the same search from Dynare.jl's own prior mean, which
   differs from MATLAB's in the last bits) did end within 0.01 posterior sd of MATLAB's estimation.
 - NKM with the PKF: the sequences also part at evaluation 30. On this kinked objective the two
   searches stop at different points: Dynare.jl after 4169 evaluations at a log posterior of

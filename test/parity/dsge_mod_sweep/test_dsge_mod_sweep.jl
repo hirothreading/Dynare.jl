@@ -31,18 +31,14 @@ let tol = "ill-conditioned: MATLAB 7.2 on arm64 and on x86_64 differ by as much 
             "gaps 1.3e-8 (order 1), 1.2 (ghxx), 1.7e6 (ghxxx): near-singular model (cond(f_0 + f_+ g_y) = 7e13, " *
             "|ghx| 6e7, |ghxx| 3e14); MATLAB arm64 vs x86_64 differ by up to 16 (relative) at order 3"
     end
-    # only run with SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1 (orders 1 and 2 then pass: 3.7e-11, 1.7e-10)
     SW_KNOWN[("Andreasen_2012__Andreasen_2012_rare_disasters", 3)] =
         "gap 5.3e-9 (ghxuu, ghxxx); MATLAB arm64 vs x86_64 differ by 2.1e-8 there"
 end
 
-# (id, order) => why the case is not even run (it would take too long): reported as broken
-const SW_SKIP = Dict{Tuple{String, Int}, String}(
-    # Dynare.jl runs the preprocessor with notmpterms: the generated second derivatives of this model
-    # are 3 MB of Julia code, which takes more than 10 minutes to compile (measured 2026-12-21, M4);
-    # with temporary terms (SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1) the derivatives take 1.5 s
-    ("Andreasen_2012__Andreasen_2012_rare_disasters", 2) => "order-2 derivatives: > 10 min of compilation (notmpterms)",
-    ("Andreasen_2012__Andreasen_2012_rare_disasters", 3) => "order-3 derivatives: > 10 min of compilation (notmpterms)")
+# (id, order) => why the case is not even run (it would take too long): reported as broken. Empty
+# since Dynare.jl uses temporary terms by default (Andreasen 2012 at orders 2 and 3 was skipped:
+# without them its generated derivatives take more than 10 minutes to compile)
+const SW_SKIP = Dict{Tuple{String, Int}, String}()
 
 # Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): two third-order rules are just
 # above the tolerance (2.5e-9 and 1.1e-9), where the same machine with Julia 1.13.2 gives 9.7e-11
@@ -55,8 +51,8 @@ if VERSION < v"1.11" && Sys.ARCH == :x86_64
         "Julia 1.10 on x86_64: ghxxu gap 1.1e-9 (4.4e-10 with Julia 1.13 on the same machine)"
 end
 
-# extra arguments of dynare(), for diagnosis: SWEEP_ARGS=usetmpterms (temporary terms in the generated
-# derivatives: much smaller code to compile for large models)
+# extra arguments of dynare(), for diagnosis: SWEEP_ARGS=notmpterms (no temporary terms in the generated
+# derivatives: much larger code to compile for large models)
 const SW_ARGS = filter(!isempty, split(get(ENV, "SWEEP_ARGS", ""), ','))
 
 sw_gap(j, m) = (isnan(j) && isnan(m)) ? 0.0 : abs(j - m) / max(1.0, abs(m))

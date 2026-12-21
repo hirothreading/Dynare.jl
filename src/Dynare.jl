@@ -14,7 +14,7 @@ using Tasmanian
 Base.@kwdef struct CommandLineOptions
     compilemodule::Bool = true
     stoponerror::Bool = false
-    usetmpterms::Bool = false
+    usetmpterms::Bool = true
 end
 
 using LinearRationalExpectations
@@ -105,7 +105,11 @@ function dynare(modfile_arg::String, args...)
     compilemodule = true
     preprocessing = true
     stoponerror = false
-    usetmpterms = false
+    # temporary terms in the generated functions by default, as MATLAB Dynare: without them the
+    # derivative code of a large model takes far longer to compile (Andreasen (2012) of DSGE_mod:
+    # 1141 s against 4.4 s for the first stoch_simul(order = 2)); `notmpterms` opts out
+    # (`usetmpterms`, the earlier opt-in, is still accepted)
+    usetmpterms = true
     for (i, a) in enumerate(args)
         if a == "nocompile"
             compilemodule = false
@@ -115,6 +119,8 @@ function dynare(modfile_arg::String, args...)
             stoponerror = true
         elseif a == "usetmpterms"
             usetmpterms = true
+        elseif a == "notmpterms"
+            usetmpterms = false
         else
             push!(arglist, a)
         end

@@ -611,6 +611,17 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     results = context.results.model_results[1]
     work = context.work
     check_stoch_simul_options(options)
+    # the context may be one of an earlier .mod file than the last one run
+    ensure_model_functions!(context)
+    # the Jacobian is evaluated in ws (the derivatives of higher order by korder_model_derivatives,
+    # with its own temporary terms): ws must be sized for this model
+    ntmp = sum(model.dynamic_tmp_nbr[1:2])
+    n = model.endogenous_nbr
+    (length(ws.temporary_values) >= ntmp &&
+     size(ws.derivatives[1]) == (n, 3*n + model.exogenous_nbr)) ||
+        error("stoch_simul: the workspace was not built for this model (room for $(length(ws.temporary_values)) " *
+              "temporary terms and a Jacobian of size $(size(ws.derivatives[1])); the model has $ntmp and " *
+              "$((n, 3*n + model.exogenous_nbr))): use DynamicWs(context)")
     model.exogenous_nbr == 0 &&
         error("stoch_simul: does not support having no varexo in the model. As a workaround you could define a dummy exogenous variable.")
     css_ws = ComputeStochSimulWs(context)

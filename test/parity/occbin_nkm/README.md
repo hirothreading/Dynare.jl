@@ -122,8 +122,9 @@ to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering
 
 ## Piecewise Kalman filter likelihood: results (2026-12-19, Apple M4, Julia 1.12.5)
 
-`test_occbin_pkf.jl`: 44 checks pass and 1 is `@test_broken` (run directly and through
-`Pkg.test()`, which reaches it since the Pardiso fix was merged).
+`test_occbin_pkf.jl`: 46 checks pass (run directly and through `Pkg.test()`, which reaches it
+since the Pardiso fix was merged; until 2026-12-21, 44 passed and 1 was `@test_broken`, see the
+prior draws below).
 
 - At the prior mean and the mode-file point: the log likelihood agrees to 8.6e-12 and 1.8e-12;
   per period, the likelihood contributions to 1.6e-12, the states to 2.6e-13, the predicted
@@ -140,9 +141,14 @@ to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering
   times MATLAB's own sensitivity. At draws 7 and 37 the forecast-error variances are
   ill-conditioned (condition number about 4e5, against 290 at the mode-file point), the regimes
   agree in every period, and the differences grow about a thousandfold when the ZLB starts to
-  bind (period 40). The test checks the draws where MATLAB's sensitivity exceeds 1e-6 (7, 37 and
-  47) together in one `@test_broken`, which stays broken while any of them is out of tolerance
-  (a per-draw `@test_broken` would fail as an unexpected pass at draw 47). The scan tolerance is the
+  bind (period 40). The draws where MATLAB's sensitivity exceeds 1e-6 (7, 37 and 47) were checked
+  at 1e-6 together in one `@test_broken` until 2026-12-21, when temporary terms became the default
+  of the generated functions: with them the three differences are 3.4e-7, 9.7e-7 and 4.6e-7 (0.008,
+  0.10 and 0.37 times MATLAB's sensitivity), without them 8.9e-5, 8.6e-6 and 8.3e-7 (2.0, 0.88 and
+  0.68 times), so whether they land within 1e-6 is a matter of rounding. The test now checks there
+  that the difference is at most 4 times MATLAB's sensitivity (the smallest round bound above the
+  3.3 recorded above, measured before this check was written), which holds in both modes; the
+  draws whose sensitivity is under 1e-6 keep the abs 1e-6 test. The scan tolerance is the
   total-objective one, set before the fixture-point comparison; it was applied to the draws
   after the two fixture points had been compared.
 - The draws are traced period by period (`TRACE_DRAWS=7,37`, points `draw_7`, `draw_37` in

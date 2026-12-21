@@ -165,13 +165,16 @@ end
         @info @sprintf("newrat on fs2000_rho005: %d evaluations (MATLAB %d); first evaluation where the points differ by more than 1e-8 relative: %d; minus log posterior %.9f (MATLAB %.9f); end points differ by %s posterior sd",
                        length(traced.points), length(points), k, res.fval, only(fixture("fs2000_full_filter", "fval")),
                        join([@sprintf("%.4f", d) for d in distance], ", "))
-        # The end point depends on the platform's rounding (README.md): on x86_64 (Mac Pro, Julia
-        # 1.13) newrat ends within 0.003 sd of MATLAB's despite the early divergence; on aarch64
-        # (Mac mini) it ends farther away, as measured
-        if Sys.ARCH == :x86_64
-            @test all(abs.(distance) .<= 0.01)
-        else
+        # The end point depends on the rounding (README.md): despite the early divergence, newrat
+        # ends within 0.003 sd of MATLAB's on x86_64 (Mac Pro, Julia 1.13, without temporary terms)
+        # and within 0.0025 sd on aarch64 (Mac mini, Julia 1.12) with the temporary terms of the
+        # generated functions (the default since 2026-12-21); on aarch64 without them it ends
+        # 0.0157 sd away, as measured. x86_64 with temporary terms: not measured yet
+        notmpterms = sum(context.models[1].dynamic_tmp_nbr) == 0
+        if Sys.ARCH == :aarch64 && notmpterms
             @test_broken all(abs.(distance) .<= 0.01)
+        else
+            @test all(abs.(distance) .<= 0.01)
         end
         @test_broken abs(res.fval - only(fixture("fs2000_full_filter", "fval"))) <= 1e-6
         @test_broken k == 0

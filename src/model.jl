@@ -44,6 +44,29 @@ struct DynamicWs
     end
 end
 
+"""
+    ensure_model_functions!(context)
+
+Makes sure that the generated functions of `DFunctions`, which are global (those of the last `.mod`
+file run), are those of `context`'s model, and loads them again from the files the preprocessor
+wrote for it if they aren't. A context used after another `.mod` file has been run would otherwise
+evaluate the other model's functions: its numbers without temporary terms, and a `BoundsError` with
+temporary terms, whose number depends on the model and on the largest order of derivatives the
+preprocessor computed (the `stoch_simul` order of the `.mod` file). The model is identified by the
+absolute path of its generated files, recorded by `parser` (`context.workspaces[:model_functions]`);
+a context without it (not made by `parser`) is left as it is.
+"""
+function ensure_model_functions!(context::Context)
+    path = get(context.workspaces, :model_functions, nothing)
+    (path === nothing || DFunctions.loaded_model[] == path) && return nothing
+    isdir(joinpath(path, "model", "julia")) ||
+        error("The functions of the model of $path are not loaded (another .mod file has been run since) " *
+              "and the files the preprocessor wrote for it are not in $(joinpath(path, "model", "julia")): " *
+              "run @dynare on it again")
+    DFunctions.load_model_functions(path)
+    return nothing
+end
+
 function DynamicWs(context::Context; order = 1)
     m = context.models[1]
     tmp_nbr = sum(m.dynamic_tmp_nbr[1:(order + 1)])

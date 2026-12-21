@@ -42,7 +42,10 @@ Dynare begins by launching the preprocessor on the `.mod file`.
   Instructs the preprocessor to omit temporary terms in the static and
   dynamic files; this generally decreases performance, but is used for
   debugging purposes since it makes the static and dynamic files more
-  readable.
+  readable. Dynare.jl uses temporary terms by default, as MATLAB Dynare
+  (`usetmpterms`, the earlier way to ask for them, is still accepted):
+  without them, the generated derivatives of a large model can take
+  minutes to compile.
 
 - `savemacro\[=FILENAME\]`
 

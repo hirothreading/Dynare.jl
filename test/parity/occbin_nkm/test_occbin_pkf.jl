@@ -84,16 +84,21 @@ const OCCBIN_NKM_DIR = @__DIR__
         # 200 prior draws evaluated by MATLAB (scan_pkf_branches.m), 44 of which need the
         # brute-force regime guesses and 14 of which end with an infinite objective. The objectives
         # must agree within abs 1e-6 (the tolerance of the totals), and be infinite on both sides
-        # together. Draws where MATLAB's own objective is not determined to 1e-6 (it moves by more
-        # when solving the initial Lyapunov equation by doubling, or when the first parameter
-        # changes by 1e-12 relative; recorded in the scan) are checked together by one
-        # @test_broken: the forecast-error variances are ill-conditioned there and the binding
-        # regime amplifies rounding (see README.md). A single aggregate check stays broken while
-        # any of them is out of tolerance, so a draw that happens to agree doesn't flip it.
+        # together. At the draws where MATLAB's own objective is not determined to 1e-6 (it moves by
+        # more when solving the initial Lyapunov equation by doubling, or when the first parameter
+        # changes by 1e-12 relative: MATLAB's sensitivity, recorded in the scan; draws 7, 37 and 47)
+        # the forecast-error variances are ill-conditioned and the binding regime amplifies
+        # rounding (see README.md): whether Dynare.jl lands within 1e-6 there depends on rounding
+        # (with the temporary terms of the generated functions, the default, all three do; without
+        # them, draws 7 and 37 don't). There the difference is compared with MATLAB's own
+        # sensitivity instead: at most 4 times it, the smallest round bound above the 3.3 times
+        # that README.md records as the largest ratio over the scan (measured without temporary
+        # terms, before this check was written).
         @testset "prior draws (pkf_branch_scan.csv)" begin
             scan = CSV.File(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan.csv"); comment = "#")
             sensitivity(r) = max(abs(r.sensitivity_doubling), abs(r.sensitivity_parameter))
             worst = 0.0
+            # difference / MATLAB's sensitivity at the draws where the sensitivity exceeds 1e-6
             ill_conditioned = Float64[]
             infinite_together = true
             for r in scan
@@ -105,14 +110,15 @@ const OCCBIN_NKM_DIR = @__DIR__
                 end
                 difference = abs(objective - r.objective)
                 if sensitivity(r) > 1e-6
-                    push!(ill_conditioned, difference)
+                    push!(ill_conditioned, difference / sensitivity(r))
                 else
                     worst = max(worst, difference)
                 end
             end
             @test infinite_together
             @test worst <= 1e-6
-            @test_broken all(ill_conditioned .<= 1e-6)
+            @test length(ill_conditioned) == 3
+            @test all(ill_conditioned .<= 4)
         end
 
         @testset "linear likelihood (OccBin off) at the same points" begin

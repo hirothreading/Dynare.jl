@@ -226,6 +226,8 @@ function parser(modfilename::String, commandlineoptions::CommandLineOptions)
     GRAPH_DISPLAY[] = true
     context = make_context(modeljson, modfilename, commandlineoptions)
     context.work.analytical_steadystate_variables = DFunctions.load_model_functions(modfilename)
+    # where the generated functions of this model are (absolute path; see ensure_model_functions!)
+    context.workspaces[:model_functions] = DFunctions.loaded_model[]
     if haskey(modeljson, "statements")
         if commandlineoptions.stoponerror
             parse_statements!(context, modeljson["statements"])

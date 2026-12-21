@@ -440,6 +440,12 @@ end
 
 function make_block_functions(context)
     model = context.models[1]
+    # the blocks are built from the equations of SparseDynamicResid! (and the derivatives of
+    # SparseDynamicG1!) one by one: temporary terms, which those expressions would read from the
+    # vector filled by SparseDynamicResidTT! and SparseDynamicG1TT!, are not supported
+    sum(model.dynamic_tmp_nbr[1:2]) > 0 &&
+        error("The global solution methods (sparsegridapproximation) need the model without temporary " *
+              "terms: run it with dynare(..., \"notmpterms\") (or `@dynare \"<model>\" \"notmpterms\"`)")
     endogenous_nbr = model.endogenous_nbr
     U = get_incidence_bitmatrix_current_forward(context)
     matching = get_maximum_cardinality_matching(context, U)

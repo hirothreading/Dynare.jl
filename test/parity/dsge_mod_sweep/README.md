@@ -45,7 +45,8 @@ Run on the Apple M4 (Julia 1.12) against the x86_64 fixtures of the Mac Pro (MAT
 Dynare.jl's committed source at 5ae3d2d plus this branch's `src/stoch_simul.jl` (sparse third derivatives),
 KOrderPerturbations from the fork's branch `sweep-fixes` (ecac8d1) and QuasiTriangular 51a57ad:
 **97 cases pass, 17 are known failures (`SW_KNOWN`), 2 are not run (`SW_SKIP`)**, 12 are not compared (MATLAB failed or stored no rule).
-54 models are compared, 14 are not comparable.
+54 models are compared, 14 are not comparable. Since temporary terms became the default (2026-12-21, see below)
+nothing is skipped: on the M4 the test file gives 106 passes and 10 `@test_broken` (`SW_KNOWN`), in 2 min 18 s.
 
 Bugs the sweep found and that are fixed:
 - KOrderPerturbations, order 2 (`make_gsk!`): a work vector overflowed with many forward-looking variables
@@ -66,10 +67,11 @@ Found, not fixed here (outside `src/stoch_simul*.jl` and the forks):
   chapter 5 commitment ZLB (r_nat = 1 in initval: residual 17). **Fixed 2026-12-21** (the zeroing removed from
   `compute_stoch_simul!`; `test/parity/steady_check`, "Exogenous steady state cases"): the four models pass
   (gaps 1e-15 to 4e-15); the status rows below are those of the first sweep.
-- **Dynare.jl runs the preprocessor with `notmpterms`**: the generated derivative code of large models is huge
+- **Dynare.jl ran the preprocessor with `notmpterms`**: the generated derivative code of large models is huge
   (Andreasen 2012: 3 MB for the second derivatives) and takes more than 10 minutes to compile; with temporary terms
-  (`dynare(..., "usetmpterms")`) the derivatives are evaluated in 1.5 s and orders 1 and 2 of Andreasen match MATLAB
-  (3.7e-11, 1.7e-10), order 3 within 5.3e-9 (`SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1`).
+  the derivatives are evaluated in 1.5 s and orders 1 and 2 of Andreasen match MATLAB (3.7e-11, 1.7e-10), order 3
+  within 5.3e-9 (`SW_KNOWN`: MATLAB on arm64 and x86_64 differ by 2.1e-8 there). **Fixed 2026-12-21**: temporary
+  terms are the default (`notmpterms` opts out), and Andreasen at orders 2 and 3 is no longer in `SW_SKIP`.
 
 Known differences at the tolerance's scale (ill-conditioned models; MATLAB on arm64 and on x86_64 differ by as much,
 measured by running `make_fixtures.m` on the M4 too): Caldara_et_al_2012 (extreme calibration; Julia 9.1e-9 to
@@ -87,7 +89,7 @@ by inline MATLAB in the originals) and at every order for Gali_2015 chapter 5 di
 ## Time and memory of orders 2 and 3 (Apple M4, after compilation, median of 5)
 
 `k_order_solution!` alone, with F (the model's derivatives) and the first-order solution given; Andreasen with
-temporary terms (`usetmpterms`, see above):
+temporary terms (the default since 2026-12-21, see above):
 
 | model | n | states | shocks | compact columns | nnz F[3] | order 2 | order 3 (of which the third derivatives of f∘h) | F | KOrderWs |
 |---|---|---|---|---|---|---|---|---|---|
@@ -109,7 +111,7 @@ Gaps are the largest relative gap of the case (pass) or what differs (known); "M
 | model | status |
 |---|---|
 | Aguiar_Gopinath_2007__Aguiar_Gopinath_2007 | o1 pass 6.3e-14; o2 pass 6.7e-13; o3 pass 3.1e-12 |
-| Andreasen_2012__Andreasen_2012_rare_disasters | o1 pass 1.1e-11; o2 not run: order-2 derivatives: > 10 min of compilation (notmpterms); o3 not run: order-3 derivatives: > 10 min of compilation (notmpterms) |
+| Andreasen_2012__Andreasen_2012_rare_disasters | o1 pass 1.1e-11; o2 not run: order-2 derivatives: > 10 min of compilation (notmpterms); o3 not run: order-3 derivatives: > 10 min of compilation (notmpterms). With temporary terms (the default since 2026-12-21): o1 pass 3.7e-11; o2 pass 1.7e-10; o3 known 5.3e-9 (ghxuu, ghxxx) |
 | Ascari_Sbordone_2014__Ascari_Sbordone_2014 | o1 pass 5.7e-14; o2 pass 3.8e-13; o3 pass 1.0e-11 |
 | Basu_Bundick_2017__Basu_Bundick_2017 | not comparable: external Basu_Bundick_2017_steadystate.m (MATLAB code; Dynare.jl doesn't run it) |
 | Born_Pfeifer_2014__Born_Pfeifer_RM_Comment | o1 pass 2.4e-12; o2 pass 1.8e-11; o3 pass 3.9e-11 |

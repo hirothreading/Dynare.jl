@@ -7,6 +7,10 @@ using AxisArrayTables
 
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
+# The functions loaded below are global to this module: those of the last model loaded by
+# `load_model_functions`, whose path (absolute) is kept here (see `Dynare.ensure_model_functions!`)
+const loaded_model = Ref{String}("")
+
 function load_model_functions(modelname::String)
     function_root = "$(modelname)/model/julia/"
     global SparseDynamicG1! = load_dynare_function("$(function_root)SparseDynamicG1!.jl")
@@ -43,6 +47,7 @@ function load_model_functions(modelname::String)
         load_dynare_function("$(function_root)DynamicSetAuxiliarySeries.jl")
     global static_auxiliary_variables! =
         load_dynare_function("$(function_root)SetAuxiliaryVariables.jl")
+    loaded_model[] = abspath(modelname)
     return analytical_variables
 end
 
