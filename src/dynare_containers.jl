@@ -1000,6 +1000,13 @@ Base.@kwdef struct LikelihoodOptions
     harvey_scale_factor::Float64 = 10.0
     loglinear::Bool = false    # MATLAB's options_.loglinear (estimation)
     prefilter::Int = 0         # MATLAB's options_.prefilter (estimation: 1 = demeaned data)
+    # MATLAB's Kalman filter options (defaults of default_option_values.m); read by the
+    # likelihood (src/estimation/likelihood.jl)
+    kalman_algo::Int = 0       # 0: multivariate filter, univariate if a singularity is detected
+    use_univariate_filters_if_singularity_is_detected::Bool = true
+    kalman_tol::Float64 = 1e-10
+    diffuse_filter::Bool = false
+    diffuse_kalman_tol::Float64 = 1e-6
 end
 
 mutable struct Work

@@ -21,6 +21,13 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
     Y::Matrix{Union{D,Missing}}
     Z::Matrix{D}
     kalman_ws::KalmanLikelihoodWs{D, I}
+    # MATLAB's DLIK(2:end) of dsge_likelihood after the last evaluation: minus the log density of
+    # each period after the presample (of each period and observed variable, period fastest, with
+    # the univariate filters)
+    lik::Vector{D}
+    # copies of the initial state of the filter (kept for a univariate rerun)
+    a1::Vector{D}
+    P1::Matrix{D}
     function SSWs(context, observations, varobs)
         model = context.models[1]
         D = eltype(context.work.params)
@@ -71,7 +78,10 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
                 ns,
                 np,
                 nobs
-            )
+            ),
+            D[],
+            zeros(D, ns),
+            zeros(D, (ns, ns))
         )
     end
 end
@@ -304,7 +314,8 @@ function loglikelihood(
             ssws.Y,
             context,
             context.work.observed_variables,
-            dim = 1
+            dim = 1,
+            first_period = likelihood_first_period(context)
         )
     end
     ns = length(ssws.state_ids)
@@ -348,51 +359,192 @@ function loglikelihood(
             view(ssws.R, ii, :) ./= ys[i]
         end
     end
-    start = 1
-    last = nobs
-    # the first presample periods are filtered but left out of the likelihood (kalman_filter.m)
-    presample = likelihood_options.presample
-    # workspace for kalman_likelihood
-    klws = ssws.kalman_ws
-    Y = ssws.Y
-    if any(ismissing.(Y))
-        # indices of non-missing observations are in data_pattern
-        data_pattern = Vector{Vector{Int}}(undef, 0)
-        for i = 1:nobs
-            push!(data_pattern, findall(.!ismissing.(view(Y[:, i]))))
-        end
-        return Dynare.kalman_likelihood(
-            Y,
-            ssws.Z,
-            ssws.H,
-            ssws.T,
-            ssws.R,
-            ssws.Q,
-            ssws.a0,
-            ssws.P,
-            start,
-            last,
-            presample,
-            klws,
-            data_pattern,
-        )
-    else
-        return Dynare.kalman_likelihood(
-            Y,
-            ssws.Z,
-            ssws.H,
-            ssws.T,
-            ssws.R,
-            ssws.Q,
-            ssws.a0,
-            ssws.P,
-            start,
-            last,
-            presample,
-            klws,
-        )
-    end
+    return filter_loglikelihood!(ssws, likelihood_options, nobs)
 end
+
+# the row of the data file of the first observation of the sample (MATLAB's options_.first_obs),
+# which dates the observation and deterministic trends (compute_trend_coefficients.m): the first
+# row label of the sample in context.work.data when the data are undated, else 1
+function likelihood_first_period(context::Context)
+    data = context.work.data
+    (isempty(data) || size(data, 1) == 0) && return 1
+    label = row_labels(data)[1]
+    return label isa Undated ? Int(label) : 1
+end
+
+"""
+    check_likelihood_options(options::LikelihoodOptions) -> LikelihoodOptions
+
+Validates the Kalman filter options of the likelihood and returns them as the estimation uses
+them, following matlab/estimation/dynare_estimation_init.m (Dynare 7.2): `diffuse_filter` or
+`kalman_algo` 3 or 4 imply `lik_init = 3` (an error with `lik_init = 2`). `kalman_algo` 0 to 4 and
+`lik_init` 1 to 3 are supported; `kalman_algo = 5` (pruned skewed filter) and `lik_init` 4 and 5
+raise an error, as do non-positive tolerances.
+"""
+function check_likelihood_options(options::LikelihoodOptions)
+    options.kalman_algo in 0:4 ||
+        error("estimation: kalman_algo = $(options.kalman_algo) is not supported yet")
+    options.lik_init in 1:3 ||
+        error("estimation: lik_init = $(options.lik_init) is not supported yet")
+    options.kalman_tol > 0 || error("estimation: kalman_tol must be positive")
+    options.diffuse_kalman_tol > 0 || error("estimation: diffuse_kalman_tol must be positive")
+    lik_init = options.lik_init
+    if options.diffuse_filter || options.kalman_algo in (3, 4)
+        lik_init == 2 && error("options diffuse_filter, lik_init and/or kalman_algo have contradictory settings")
+        lik_init = 3
+    end
+    lik_init == 3 && options.kalman_algo in (1, 2) &&
+        error("The model requires Diffuse filter, but you specified a different Kalman filter. You must set options_.kalman_algo to 0 (default), 3 or 4")
+    return LikelihoodOptions(presample = options.presample, lik_init = lik_init,
+                             harvey_scale_factor = options.harvey_scale_factor,
+                             loglinear = options.loglinear, prefilter = options.prefilter,
+                             kalman_algo = options.kalman_algo,
+                             use_univariate_filters_if_singularity_is_detected = options.use_univariate_filters_if_singularity_is_detected,
+                             kalman_tol = options.kalman_tol, diffuse_filter = options.diffuse_filter || lik_init == 3,
+                             diffuse_kalman_tol = options.diffuse_kalman_tol)
+end
+
+# the variance of the measurement errors for the univariate filters (dsge_likelihood.m): its
+# diagonal, or, for a correlated one, the state vector augmented with the measurement errors
+# (Durbin and Koopman (2012) section 6.4.3): returns (H1, Z, T, R, Q, expanded)
+function univariate_measurement(H, Z, T, R, Q)
+    ny = size(Z, 1)
+    if all(abs(H[i, j]) < 1e-14 for i in 1:ny, j in 1:ny if i != j)
+        return (Vector{Float64}(diag(H)), Z, T, R, Q, false)
+    end
+    ns, np = size(R)
+    Z1 = hcat(Z, Matrix{Float64}(I, ny, ny))
+    T1 = cat(T, zeros(ny, ny); dims = (1, 2))
+    R1 = cat(R, Matrix{Float64}(I, ny, ny); dims = (1, 2))
+    Q1 = cat(Q, H; dims = (1, 2))
+    return (zeros(ny), Z1, T1, R1, Q1, true)
+end
+
+"""
+    filter_loglikelihood!(ssws, options, nobs)
+
+The log likelihood of the state space in `ssws` (`Y` detrended, `Z`, `H`, `T`, `R`, `Q`, the
+initial variance `P` for `lik_init` 1 and 2) with the filters of MATLAB Dynare 7.2's
+dsge_likelihood.m (sections 3 and 4, without the steady-state filter): the multivariate filter
+(KalmanFilterTools' `kalman_likelihood`, which stops at a badly conditioned forecast error
+variance, `kalman_tol`), and then, with `use_univariate_filters_if_singularity_is_detected`, the
+univariate filter from the start (otherwise `-Inf`, MATLAB's info 50); the univariate filter
+(`kalman_algo = 2`; with `lik_init` 1 and 2 every other `kalman_algo` runs the multivariate
+filter); with `lik_init = 3` the diffuse filter (`compute_Pinf_Pstar`, `kalman_algo` 3: the
+multivariate diffuse filter, the univariate one when `Finf` is singular; 4: the univariate
+diffuse filter) on the first periods. A correlated measurement error goes into the state vector
+for the univariate filters. Returns the log likelihood (`NaN` for MATLAB's info 45: a negative
+forecast error variance, or a diffuse filter that never ends; `-Inf` for info 50) and stores
+MATLAB's per-period contributions in `ssws.lik`.
+"""
+function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Integer)
+    Y = ssws.Y
+    ny = size(Y, 1)
+    ns = size(ssws.T, 1)
+    presample = options.presample
+    kalman_tol = options.kalman_tol
+    klws = ssws.kalman_ws
+    missing_observations = any(ismissing, Y)
+    # the observed rows of each period (built only where a filter needs them)
+    pattern() = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
+    lik_init = options.lik_init
+    kalman_algo = options.kalman_algo
+    empty!(ssws.lik)
+    Z, T, R, Q, H = ssws.Z, ssws.T, ssws.R, ssws.Q, ssws.H
+    a = ssws.a0
+    P = ssws.P
+    d = 0
+    dloglik = 0.0
+    dlik = Float64[]                    # diffuse periods: a vector or (univariate) a matrix
+    dlik_univariate = false
+    expanded = false
+    H1 = Float64[]
+    if lik_init in (1, 2)
+        kalman_algo = kalman_algo == 2 ? 2 : 1
+    elseif lik_init == 3
+        kalman_algo == 0 && (kalman_algo = 3)
+        kalman_algo in (3, 4) ||
+            error("The model requires Diffuse filter, but you specified a different Kalman filter. You must set options_.kalman_algo to 0 (default), 3 or 4")
+        Pstar, Pinf = compute_Pinf_Pstar(ssws.obs_idx_state, T, R, Q, 1 + 1e-6;
+                                         restrict_columns = ssws.lagged_state_ids)
+        singular_diffuse_filter = false
+        if kalman_algo == 3
+            dl, dv, a1, Pstar1, d1 = kalman_filter_d_likelihood(Y, Z, H, T, R, Q, zeros(ns), Pinf, Pstar, 1, nobs,
+                                                                presample, kalman_tol, options.diffuse_kalman_tol,
+                                                                pattern(); missing_observations = missing_observations)
+            if dl == -Inf
+                singular_diffuse_filter = true
+            else
+                dloglik, dlik, a, P, d = dl, dv, a1, Pstar1, d1
+            end
+        end
+        if singular_diffuse_filter || kalman_algo == 4
+            H1, Z, T, R, Q, expanded = univariate_measurement(H, Z, T, R, Q)
+            if expanded
+                Pstar = cat(Pstar, H; dims = (1, 2))
+                Pinf = cat(Pinf, zeros(ny, ny); dims = (1, 2))
+            end
+            dl, dv, a1, Pstar1, d1 = univariate_kalman_filter_d_likelihood(Y, Z, H1, T, R, Q, zeros(size(T, 1)), Pinf,
+                                                                           Pstar, 1, nobs, presample, kalman_tol,
+                                                                           options.diffuse_kalman_tol, pattern())
+            dloglik, dlik, a, P, d = dl, dv, a1, Pstar1, d1
+            dlik_univariate = true
+        end
+        isnan(dloglik) && return NaN
+    else
+        error("estimation: lik_init = $lik_init is not supported yet")
+    end
+    # presample periods left after the diffuse periods (dsge_likelihood.m: presample - diffuse_periods)
+    presample1 = max(presample - d, 0)
+    if kalman_algo in (1, 3)
+        # KalmanFilterTools' filter changes a and P: copies, the originals kept for the univariate filter
+        same = size(T, 1) == ns
+        a1 = same ? copyto!(ssws.a1, a) : copy(a)
+        P1 = same ? copyto!(ssws.P1, P) : copy(P)
+        # after the univariate diffuse filter with a correlated measurement error, the state vector
+        # holds the measurement errors (and, as in MATLAB, H is still added to F)
+        ws = same ? klws : KalmanLikelihoodWs(ny, size(T, 1), size(R, 2), nobs)
+        ll = if missing_observations
+            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, pattern();
+                              kalman_tol = kalman_tol)
+        else
+            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws; kalman_tol = kalman_tol)
+        end
+        if ll == -Inf
+            options.use_univariate_filters_if_singularity_is_detected || return -Inf
+            kalman_algo = kalman_algo == 1 ? 2 : 4
+        else
+            # minus the log density of each period: KalmanFilterTools' lik holds log det F + v'iFv
+            # (with the constant ndata*log(2π) when there are missing observations)
+            dv = dlik_univariate ? vec(sum(dlik; dims = 2)) : dlik
+            c = missing_observations ? 0.0 : ny * log(2π)
+            for k in (presample + 1):nobs
+                push!(ssws.lik, k <= d ? dv[k] : 0.5 * (ws.lik[k] + c))
+            end
+            return ll + dloglik
+        end
+    end
+    # univariate filter (kalman_algo 2 and 4)
+    if !expanded
+        H1, Z, T, R, Q, expanded = univariate_measurement(H, Z, T, R, Q)
+        if expanded
+            a = vcat(a, zeros(ny))
+            P = cat(P, H; dims = (1, 2))
+        end
+    end
+    ll, lik = univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern())
+    isnan(ll) && return NaN
+    # after the multivariate diffuse filter MATLAB's [dlik; lik] is a vector over a matrix (an error
+    # in MATLAB when there are diffuse periods and several observed variables): the contribution
+    # of each diffuse period is put in the first column
+    dm = dlik_univariate ? dlik : hcat(dlik, zeros(length(dlik), size(lik, 2) - 1))
+    store_lik!(ssws, d == 0 ? lik : vcat(dm, lik), presample)
+    return ll + dloglik
+end
+
+# MATLAB's DLIK(2:end): lik(presample + 1:end, :)(:)
+store_lik!(ssws::SSWs, lik::AbstractVector, presample) = append!(ssws.lik, view(lik, (presample + 1):length(lik)))
+store_lik!(ssws::SSWs, lik::AbstractMatrix, presample) = append!(ssws.lik, vec(lik[(presample + 1):end, :]))
 
 ## Smooth penalty functions
 """

@@ -787,9 +787,10 @@ function newrat_objective(context::Context, observations, varobs;
                 lik = trace.lik
             else
                 loglik = loglikelihood(x, context, observations, ssws)
-                # the periods after the presample (dsge_likelihood.m: lik(start:end))
-                presample = context.work.likelihood.presample
-                lik = 0.5 .* (ssws.kalman_ws.lik[presample+1:size(observations, 2)] .+ ny * log(2π))
+                # MATLAB's DLIK(2:end), as the filter that ran left it (filter_loglikelihood!): one
+                # value per period after the presample for the multivariate filter, one per period
+                # and observed variable for the univariate filters
+                lik = copy(ssws.lik)
             end
         catch e
             e isa OccbinUnsupportedError && rethrow()
@@ -803,6 +804,9 @@ function newrat_objective(context::Context, observations, varobs;
             end
             return Inf, 50, 0.1, Float64[]
         end
+        # NaN: MATLAB's info 45 (a negative forecast error variance in the univariate filter, or a
+        # diffuse filter that doesn't end); -Inf: info 50 (singular forecast error variance)
+        isnan(loglik) && return Inf, 45, 0.1, Float64[]
         isfinite(loglik) || return Inf, 50, 0.1, Float64[]
         lnprior = logpriordensity(x, ep)
         isinf(lnprior) && return Inf, 40, 0.1, Float64[]

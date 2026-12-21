@@ -888,8 +888,8 @@ function set_covariance!(
             Sigma[k1, k2] = value
             Sigma[k2, k1] = value
         elseif sv1.symboltype === Endogenous
-            k1 = findfirst(c["name", observed_variables])
-            k2 = findfirst(c["name", observed_variables])
+            k1 = findfirst(==(c["name"]), observed_variables)
+            k2 = findfirst(==(c["name2"]), observed_variables)
             Sigma_m[k1, k2] = value
             Sigma_m[k2, k1] = value
         end 
@@ -905,17 +905,17 @@ function set_correlation!(
 )
     for c in correlation
         value = dynare_parse_eval(c["correlation"]::String, context)
-        sv1 = symboltable[s["name"]]
-        sv2 = symboltable[s["name2"]]
-        if sv.symboltype == Exogenous
+        sv1 = symboltable[c["name"]]
+        sv2 = symboltable[c["name2"]]
+        if sv1.symboltype == Exogenous
             k1 = sv1.orderintype
             k2 = sv2.orderintype
             x = sqrt(Sigma[k1, k1] * Sigma[k2, k2]) * value
             Sigma[k1, k2] = x
             Sigma[k2, k1] = x
-        elseif sv.symboltype === Endogenous
-            k1 = findfirst(c["name", observed_variables])
-            k2 = findfirst(c["name2", observed_variables])
+        elseif sv1.symboltype === Endogenous
+            k1 = findfirst(==(c["name"]), observed_variables)
+            k2 = findfirst(==(c["name2"]), observed_variables)
             x = sqrt(Sigma_m[k1, k1] * Sigma_m[k2, k2]) * value
             Sigma_m[k1, k2] = x
             Sigma_m[k2, k1] = x

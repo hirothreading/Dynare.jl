@@ -86,8 +86,8 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
    Dynare.jl's `log` of the negative `m` raises an error (NaN). (b) `gam = 8` to `10` in `fs_mc`: MATLAB's multivariate
    filter fails (info 50 when `use_univariate_filters_if_singularity_is_detected = 0`) and `dsge_likelihood.m` reruns the
    univariate filter (same value as `kalman_algo = 2`); in Dynare.jl the forecast error variance of period 1 is numerically
-   singular (rcond 5e-15 to 2e-18) and the multivariate filter runs through: the singularity fallback of the likelihood is
-   not ported. (c) `alp = 0.68` to `0.81` in `fs_mc_inf`: MATLAB stops at 0.81 with info 7 (an eigenvalue close to 0/0);
+   singular (rcond 5e-15 to 2e-18) and the multivariate filter ran through until the singularity check and the
+   univariate fallback were ported (2026-12-21, `../likelihood_filters`): these three points are now tested. (c) `alp = 0.68` to `0.81` in `fs_mc_inf`: MATLAB stops at 0.81 with info 7 (an eigenvalue close to 0/0);
    at 0.68 and 0.74 (relative gaps 2.9e-8 and 4.3e-3) MATLAB's value is the same with `lyapunov = doubling`; suspected
    cause, not verified: Dynare.jl's first-order solution near that 0/0 eigenvalue. All other points (and every SW2007
    point) agree within 1e-10.

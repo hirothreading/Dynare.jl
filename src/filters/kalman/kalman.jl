@@ -7,16 +7,25 @@ Initial variances of the diffuse Kalman filter (Durbin and Koopman, 2003): `Pinf
 nonstationary part, `Pstar` for the stationary part, from a real Schur decomposition of the
 transition matrix `T` with the unit roots first, the zero columns of `T` (static variables)
 excluded and their variance projected on the stationary states. `mf`: indices of the observed
-variables in the state vector. Ported from matlab/estimation/compute_Pinf_Pstar.m (Dynare 7.2;
-the `restrict_columns` argument of `smoother_redux` is not ported).
+variables in the state vector; `restrict_columns`: the columns of the state variables (MATLAB's
+sixth argument, otherwise the nonzero columns of `T`). Ported from
+matlab/estimation/compute_Pinf_Pstar.m (Dynare 7.2).
 """
 function compute_Pinf_Pstar(mf::AbstractVector{<:Integer}, T::AbstractMatrix{Float64},
-                            R::AbstractMatrix{Float64}, Q::AbstractMatrix{Float64}, qz_criterium::Float64)
+                            R::AbstractMatrix{Float64}, Q::AbstractMatrix{Float64}, qz_criterium::Float64;
+                            restrict_columns::Union{Nothing, AbstractVector{<:Integer}} = nothing)
     np = size(T, 1)
     iszero(Q) && return zeros(np, np), zeros(np, np)
-    colmax = vec(maximum(abs, T; dims = 1))
-    indx = findall(>=(1e-10), colmax)
-    indx0 = findall(<(1e-10), colmax)
+    if restrict_columns === nothing
+        colmax = vec(maximum(abs, T; dims = 1))
+        indx = findall(>=(1e-10), colmax)
+        indx0 = findall(<(1e-10), colmax)
+    else
+        # MATLAB's 6-argument call (the restricted state space of the likelihood): the columns
+        # of the state variables
+        indx = collect(restrict_columns)
+        indx0 = findall(!in(indx), 1:np)
+    end
     np0 = length(indx0)
     T0 = T[indx0, indx]             # static variables vs. dynamic ones
     R0 = R[indx0, :]                # shocks of the static variables
@@ -186,6 +195,36 @@ matlab/estimation/compute_trend_coefficients.m and matlab/kalman/store_smoother_
 function trend_calibsmoother!(context::Context, observations::AbstractMatrix; first_obs::Int = 1)
     (context.work.likelihood.loglinear || context.work.likelihood.prefilter == 1) &&
         error("calib_smoother: after an estimation with loglinear or prefilter = 1 is not supported yet")
+    s, predicted, trend_coeffs = diffuse_smoother_results(context, observations; first_obs = first_obs)
+    results = context.results.model_results[1]
+    symboltable = context.symboltable
+    nobs = size(observations, 2)
+    ys = Vector{Float64}(results.trends.endogenous_steady_state)
+    store_smoother_results!(context, s)
+    results.estimation.calib_smoother = CalibSmootherInfo("calibration", first_obs, nobs, false, Int[], 0, false,
+                                                         false, false, copy(ys), trend_coeffs, copy(ys),
+                                                         nothing, nothing, nothing)
+    periods = row_labels(context.work.data)
+    if length(periods) == nobs
+        lastperiod = periods[end]
+        periods1 = vcat(periods, lastperiod isa Dates.UTInstant ?
+                                 typeof(lastperiod)(lastperiod.periods.value + 1) : lastperiod + 1)
+        results.filter = AxisArrayTable(predicted, periods1, Symbol.(get_endogenous(symboltable)))
+    end
+    return nothing
+end
+
+"""
+    diffuse_smoother_results(context, observations; first_obs = 1) -> (s, predicted, trend_coeffs)
+
+The smoother of [`trend_calibsmoother!`](@ref) without storing anything: the
+[`SmootherResults`](@ref) `s` (smoothed and updated variables, shocks; no filtered k-step ahead
+variables), the one-step-ahead predictions (levels, nobs + 1 periods × all endogenous variables)
+and the trend coefficients of all endogenous variables. At the current first-order solution of
+the model (the caller solves it at the parameters it wants). Usable by the smoother of
+`estimation` with `lik_init = 3` (`diffuse_filter`).
+"""
+function diffuse_smoother_results(context::Context, observations::AbstractMatrix; first_obs::Int = 1)
     symboltable = context.symboltable
     varobs = context.work.observed_variables
     model = context.models[1]
@@ -265,18 +304,7 @@ function trend_calibsmoother!(context::Context, observations::AbstractMatrix; fi
     s = SmootherResults(String.(get_endogenous(symboltable)), String.(get_exogenous(symboltable)),
                         String.(varobs), smoothed, updated, predicted[2:end, :], Int[], zeros(0, ns, 0),
                         shocks, Matrix(transpose(epsilonh)), nothing, fill(NaN, ns))
-    store_smoother_results!(context, s)
-    results.estimation.calib_smoother = CalibSmootherInfo("calibration", first_obs, nobs, false, Int[], 0, false,
-                                                         false, false, copy(ys), trend_coeffs, copy(ys),
-                                                         nothing, nothing, nothing)
-    periods = row_labels(context.work.data)
-    if length(periods) == nobs
-        lastperiod = periods[end]
-        periods1 = vcat(periods, lastperiod isa Dates.UTInstant ?
-                                 typeof(lastperiod)(lastperiod.periods.value + 1) : lastperiod + 1)
-        results.filter = AxisArrayTable(predicted, periods1, Symbol.(get_endogenous(symboltable)))
-    end
-    return nothing
+    return s, predicted, trend_coeffs
 end
 
 function make_state_space!(

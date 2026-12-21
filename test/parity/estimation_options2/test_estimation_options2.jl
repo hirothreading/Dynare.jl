@@ -169,18 +169,15 @@ end
 #   the model (log posterior -2.2e6 to -2e10, info 0, a real steady state with m = mst < 0); the
 #   log of the negative m of the model's equations raises a DomainError in Dynare.jl (NaN).
 #   Presumably MATLAB's complex logarithms cancel in its residuals (not checked further).
-# - gam = 8 to 10: MATLAB's multivariate filter fails there (info 50 with
-#   use_univariate_filters_if_singularity_is_detected = 0) and dsge_likelihood.m reruns the
-#   univariate filter (its value equals kalman_algo = 2's). In Dynare.jl the forecast error variance
-#   of period 1 is numerically singular (rcond 5e-15 to 2e-18) and the multivariate filter runs
-#   through (log posterior -8.8e12 instead of -3.9e6): the singularity check and the univariate
-#   fallback of the likelihood are not ported (Known discrepancies).
+# - (gam = 8 to 10 of fs_mc were in this list until 2026-12-21: MATLAB's multivariate filter finds
+#   a singular forecast error variance there and dsge_likelihood.m reruns the univariate filter;
+#   ported since, ../likelihood_filters, and the three points are tested.)
 # - alp = 0.68 to 0.81, with mode_check_neighbourhood_size = Inf: MATLAB stops at 0.81 with info 7
 #   (an eigenvalue of the generalized Schur decomposition close to 0/0); Dynare.jl's solver makes no
 #   such check and returns a value. At 0.68 and 0.74 (gaps 2.9e-8 and 4.3e-3) MATLAB gives the same
 #   value with lyapunov = doubling, so its Lyapunov solver is not the cause; suspected, not verified:
 #   the first-order solution near the 0/0 eigenvalue.
-const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10), ("fs_mc", "gam", 19), ("fs_mc", "gam", 20), ("fs_mc", "gam", 21),
+const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10),
                                    ("fs_mc_opts", "mst", 6), ("fs_mc_opts", "mst", 8),
                                    ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11),
                                    ("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17), ("fs_mc_inf", "alp", 18)]
