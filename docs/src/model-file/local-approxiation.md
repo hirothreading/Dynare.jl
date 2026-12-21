@@ -58,9 +58,10 @@ The options of the Dynare 7.2 manual. Options that Dynare.jl doesn't support rai
 
 - `order = INTEGER`: order of the Taylor approximation, 1, 2 or 3. Default: `2` (the
   preprocessor writes `order = 2` for a bare `stoch_simul;`). A model with a zero Hessian is solved
-  at order 1. *Currently:* the order-2 solution fails in the installed GeneralizedSylvesterSolver.jl
-  (a bug of that package, reported with a clear error) and order 3 is not available in
-  KOrderPerturbations.jl: `order = 2` and `order = 3` raise an error.
+  at order 1. Orders 2 and 3 use the versions of QuasiTriangular.jl and KOrderPerturbations.jl
+  pinned in this fork's `Project.toml` (`[sources]`, read by Julia 1.11 and later); with the
+  registered versions of those packages, `order = 2` and `order = 3` raise an error. Orders above
+  3 raise an error.
 - `pruning`: prune the simulations, IRFs and theoretical moments at order 2 and 3.
 - `k_order_solver`: accepted (Dynare.jl always uses KOrderPerturbations.jl at order 2 and 3).
 - `periods = INTEGER`: if different from zero, simulated moments are computed instead of

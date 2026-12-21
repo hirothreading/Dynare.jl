@@ -71,9 +71,10 @@ PardisoSolver = "Pardiso"
 PathSolver = "PATHSolver"
 
 [sources]
+KOrderPerturbations = {url = "https://github.com/hirothreading/KOrderPerturbations.jl", rev = "56391cb96ad19bcd3aa72eea7618b3649ccc32ce"}
 KalmanFilterTools = {url = "https://github.com/hirothreading/KalmanFilterTools.jl", rev = "a8f919e9c97ae688fda64a2707951d80723d9f4a"}
 LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "84767301903399ba3307ed1d94da465cb338d9a0"}
-QuasiTriangular = {url = "https://github.com/hirothreading/QuasiTriangular.jl", rev = "369cc64b4d7b3fb26037fc9dfbb2b38e9c65c08a"}
+QuasiTriangular = {url = "https://github.com/hirothreading/QuasiTriangular.jl", rev = "4bec403996a66a1ff87bf426cd7ab5aac105ae6c"}
 
 [compat]
 AbstractMCMC = "4.4.0, 5"

@@ -68,7 +68,7 @@ file).
 | `perfect_foresight_controlled_paths` | block | missing |  | |  |
 | `shock_paths` | block | missing |  | |  |
 | `database` | command | missing |  | |  |
-| `stoch_simul` | command | partial | A | `test/parity/stoch_simul/test_stoch_simul.jl` (models example1, example2, caldara2012, rbc_loglinear; tolerance 1e-9). Order 1, end to end: steady state, decision rules (`ghx`, `ghu`, also with `dr=cycle_reduction`), theoretical moments, variance and conditional variance decompositions, IRFs (`relative_irf`, `irf_shocks`), simulations and simulated moments with MATLAB's shocks, `hp_filter`, `one_sided_hp_filter`, `bandpass_filter`, `spectral_density`, `loglinear`. Orders 2 and 3, with MATLAB's decision rules fed in (keyword `decision_rule`): `simult_` with and without `pruning`, simulated moments, theoretical moments (mean correction at order 2; pruned state space at orders 2 and 3), generalised IRFs (MATLAB's draws replayed; Dynare.jl's own draws compared statistically, 1000 replications a side, 4 standard errors). | Ported 2026-12-20 from matlab/stoch_simul.m, stochastic_solvers.m, simult_.m, irf.m, th_autocovariances.m, disp_th_moments.m, disp_moments.m, compute_variance_decomposition.m, conditional_variance_decomposition.m, +pruned_SS/pruned_state_space_system.m, disp_th_moments_pruned_state_space.m, UnivariateSpectralDensity.m (`src/stoch_simul.jl`, `src/stoch_simul_pruned.jl`). **Order 2 works end to end since the QuasiTriangular fork is pinned** (see Known discrepancies): decision rules within 2.3e-13 of MATLAB on the three models, and a bare `stoch_simul;` (default order 2) runs. **Order 3 is not ported:** KOrderPerturbations 0.1.2 has no third-order solution; `order=3` raises an error. The end-to-end order-3 tests are `@test_broken`. Results in `results.stoch_simul` (`dr` in MATLAB's `oo_.dr` layout, moments, `exo_simul`, `endo_simul`). Every option of the 7.2 manual is supported or raises an error (list in docs/src/model-file/local-approxiation.md); `dr=logarithmic_reduction`, `aim`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `tex`, `simul_replic > 1` raise errors. Untested: plots, `graph_format`, `qz_criterium`, the zero-Hessian fallback to order 1, `histval` with `loglinear`, simulated moments with `loglinear` (the fixture has no shocks for that case). |
+| `stoch_simul` | command | partial | A | `test/parity/stoch_simul/test_stoch_simul.jl` (models example1, example2, caldara2012, rbc_loglinear; tolerance 1e-9). Order 1, end to end: steady state, decision rules (`ghx`, `ghu`, also with `dr=cycle_reduction`), theoretical moments, variance and conditional variance decompositions, IRFs (`relative_irf`, `irf_shocks`), simulations and simulated moments with MATLAB's shocks, `hp_filter`, `one_sided_hp_filter`, `bandpass_filter`, `spectral_density`, `loglinear`. Orders 2 and 3, with MATLAB's decision rules fed in (keyword `decision_rule`): `simult_` with and without `pruning`, simulated moments, theoretical moments (mean correction at order 2; pruned state space at orders 2 and 3), generalised IRFs (MATLAB's draws replayed; Dynare.jl's own draws compared statistically, 1000 replications a side, 4 standard errors). | Ported 2026-12-20 from matlab/stoch_simul.m, stochastic_solvers.m, simult_.m, irf.m, th_autocovariances.m, disp_th_moments.m, disp_moments.m, compute_variance_decomposition.m, conditional_variance_decomposition.m, +pruned_SS/pruned_state_space_system.m, disp_th_moments_pruned_state_space.m, UnivariateSpectralDensity.m (`src/stoch_simul.jl`, `src/stoch_simul_pruned.jl`). **Orders 2 and 3 work end to end with the two forks pinned in `Project.toml`** (QuasiTriangular, KOrderPerturbations; see Known discrepancies): the decision rules (`ghx` to `ghs2`, and at order 3 `ghxxx`, `ghxxu`, `ghxuu`, `ghuuu`, `ghxss`, `ghuss`, `g_0` to `g_3`) are within 1.3e-13 (order 2) and 7.6e-13 (order 3) of MATLAB on example1, example2 and caldara2012; `simult_` is also run with Dynare.jl's own rules at orders 2 and 3; a bare `stoch_simul;` (default order 2) runs. No `@test_broken` is left in the test (960 pass on the M4). Shocks are zero-mean with zero third moments, as in MATLAB's `stoch_simul`. Order 3 was not timed on a model larger than caldara2012 (the product with the third derivatives is dense). Results in `results.stoch_simul` (`dr` in MATLAB's `oo_.dr` layout, moments, `exo_simul`, `endo_simul`). Every option of the 7.2 manual is supported or raises an error (list in docs/src/model-file/local-approxiation.md); `dr=logarithmic_reduction`, `aim`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `tex`, `simul_replic > 1` raise errors. Untested: plots, `graph_format`, `qz_criterium`, the zero-Hessian fallback to order 1, `histval` with `loglinear`, simulated moments with `loglinear` (the fixture has no shocks for that case). |
 | `extended_path` | command | partial |  | x01, x03 (shocks replayed from exo.csv) | Order 0 only (`periods`, `solver_periods`); MATLAB's `extended_path_homotopy` replaced by the perfect-foresight homotopy; order >= 1 raises. |
 | `occbin_constraints` | block | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
 | `occbin_setup` | command | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint; missing observations, but not a period without any, as MATLAB; no measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error naming the option as the manual does. Smoother options (2026-12-20): `smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`, `smoother_curb_retrench`, `smoother_periodic_solution`, `smoother_debug`, `smoother_inversion_filter`, the seven that MATLAB's `+occbin/setup.m` copies; in 24 cases (8 option settings at 3 parameter points) Dynare.jl's flags and regimes equal MATLAB's and results agree within 3.4e-10, from a scratch MATLAB run that is not a committed fixture yet (the committed test checks only that each option changes the outcome). As in MATLAB, options keep their values from one `occbin_setup` to the next (before 2026-12-20 a bare `occbin_setup` reset the likelihood's filter to the PKF). MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
@@ -201,10 +201,10 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    KalmanFilterTools/OpenBLAS contend; suspected cause, not verified).
 
 **Phase 2: Track A, `stoch_simul` at order 2 and 3**
-1. (L, done 2026-12-20 except the solver) IRFs at higher order (simulated, `pruning`), theoretical
-   and simulated moments, option audit; parity tests. Left: the decision rules themselves at order
-   2 (a bug between two sibling packages) and order 3 (missing in KOrderPerturbations); both need
-   changes in sibling packages, so the user decides how to host them (Decisions pending).
+1. (L, done 2026-12-21) IRFs at higher order (simulated, `pruning`), theoretical and simulated
+   moments, option audit; parity tests. The decision rules at order 2 (a bug between two sibling
+   packages) and order 3 (missing in KOrderPerturbations) come from two forks under the user's
+   GitHub account, pinned in `[sources]` (agreed by the user on 2026-12-20).
 2. (S, done 2026-12-20) Parity tests for `steady` and `check` (`test/parity/steady_check`), with the
    steady-state solver, `check` and `resid` ported from MATLAB.
 
@@ -247,7 +247,7 @@ raised; no numbers were compared with MATLAB.
   - `stoch_simul(order=2)` raises `UndefVarError: dynamicws` in every model (the order-2 branch
     of `compute_stoch_simul!` uses a variable that doesn't exist), and `stoch_simul(order=3)`
     silently returns the first-order result.
-    (2026-12-20: both now raise clear errors; see the `stoch_simul` row.)
+    (2026-12-20: both raised clear errors; 2026-12-21: both orders work, see the `stoch_simul` row.)
   - A failed steady-state solve is swallowed and surfaces as "Cannot convert an object of type
     Nothing to Float64". A partial `steady_state_model` block (and one that only sets
     parameters) is ignored, and an external `_steadystate.m` file is ignored without a message.
@@ -341,7 +341,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   in GeneralizedSylvesterSolver and in KroneckerTools, which use both packages
   (`UndefVarError: ldiv! not defined in GeneralizedSylvesterSolver`); QuasiTriangular's own test
   suite failed for the same reason (0 passed, 13 errored on `main`). Fix in the user's fork
-  `hirothreading/QuasiTriangular.jl`, branch `linearalgebra-methods` (`369cc64`): the three
+  `hirothreading/QuasiTriangular.jl`, branch `linearalgebra-methods` (`369cc64`, then `4bec403` with the version number 0.2.2-DEV): the three
   functions extend LinearAlgebra's; the product of two quasi-triangular matrices no longer reads
   the entries below the subdiagonal of the second one; one ambiguous method (`Q1' * Q2'`)
   resolved. Its tests: 49 pass. Pinned in `Project.toml` `[sources]`; because `[sources]` only
@@ -350,11 +350,29 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   tree: `test_stoch_simul.jl` 864 pass, 3 broken (order 3), the order-2 decision rules
   (`ghx` to `ghs2`, `g_0` to `g_2`) within 2.3e-13 of MATLAB on example1, example2 and
   caldara2012. Julia 1.10 cannot read `[sources]` (as for the other two forks).
-- **`stoch_simul`, order 3: no solver.** `KOrderPerturbations.k_order_solution!` (0.1.2) handles
-  the shock and sigma derivatives with the order-2 layout whatever the order and has no
-  g_y,sigma,sigma or g_u,sigma,sigma terms (MATLAB's `ghxss`, `ghuss`); at order 3 it throws a
-  `BoundsError`. Dynare.jl already evaluates the model's third derivatives
-  (`korder_model_derivatives`). `stoch_simul(order=3)` raises an error.
+- **`stoch_simul`, order 3: solved in a fork of KOrderPerturbations** (2026-12-21).
+  `KOrderPerturbations.k_order_solution!` (0.1.2) handled the shock and sigma derivatives with the
+  order-2 layout whatever the order and had no g_y,sigma,sigma or g_u,sigma,sigma terms (MATLAB's
+  `ghxss`, `ghuss`); at order 3 it threw a `BoundsError`. The user's fork
+  `hirothreading/KOrderPerturbations.jl`, branch `order3` (`56391cb`, version 0.1.3-DEV), adds
+  `k_order_solution_3!` (new file `src/KOrderSolver3.jl`): Kamenik's Dynare++ algorithm, the one
+  of Dynare 7.2's `k_order_perturbation` MEX (blocks g_yyy by a generalized Sylvester equation,
+  g_yyu to g_uuu by linear solves, then the sigma blocks; optional third moments of the shocks).
+  It was written from the algorithm, not from the C++ source (none is installed). Checked without
+  MATLAB in the package's tests (34 pass): the closed-form solution of Burnside (1998) at orders 2
+  and 3, and the third-order equilibrium conditions of an RBC model with 3 states and 2 correlated
+  shocks (nested ForwardDiff). Against MATLAB: see the `stoch_simul` row. Not exercised by any
+  test model: a nonzero right-hand side of the g_yy,sigma block (zero for mean-zero shocks).
+  Pinned in `[sources]`; `KORDER_MAX_ORDER` in `src/stoch_simul.jl` is 3 when the loaded
+  KOrderPerturbations defines `k_order_solution_3!`, so with the registered 0.1.2 `order=3`
+  still raises a clear error.
+- **Fork revisions and stale manifests** (2026-12-21). When the revision of a `[sources]` entry
+  changes but the package's version number does not, `Pkg.resolve()` keeps the old source tree
+  under the new revision in an existing `Manifest.toml` (seen with QuasiTriangular: the manifest
+  named the fork's revision and held the registered package's tree, so order 2 failed in that
+  checkout). The two forks now carry development version numbers (QuasiTriangular 0.2.2-DEV at
+  `4bec403`, KOrderPerturbations 0.1.3-DEV), and an existing checkout needs
+  `Pkg.update(["QuasiTriangular", "KOrderPerturbations"])` once after pulling.
 - **`stoch_simul`: IRFs now use MATLAB's orthogonalised shocks** (column `i` of the lower Cholesky
   factor of `Sigma_e`, 1e-14 added to the diagonal when it isn't positive definite; a shock with
   `cs(i,i) <= 5e-7` gets no IRF). Before, Dynare.jl shocked each variable alone by its standard
@@ -372,8 +390,10 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
 - **`stoch_simul` on x86_64: one check above the tolerance** (Mac Pro, Julia 1.13.2, `43ba5f4`,
   2026-12-20; the fixtures are from MATLAB on arm64): caldara2012, `d_b2_o1_hp`, kurtosis of the
   HP-filtered simulated series, gap 1.5e-9 (5.4e-10 on the M4); the other 818 checks pass there.
-  Not yet explained (to check: the sensitivity of that quantity to rounding); the test is
-  unchanged for now and fails on x86_64.
+  Not explained beyond a suspicion (rounding that differs between the two machines, in the
+  least well determined number of that stage: skewness 6.9e-10, variance 5.8e-14 there). Since
+  2026-12-21 that one comparison is `@test_broken` on x86_64 only, with a bound of 1e-8 beside it;
+  on arm64 it is tested at 1e-9 as before.
 - **`stoch_simul` fixtures**: `fixtures_rbc_loglinear_stoch_simul_paths.csv` has no rows (the
   shocks of `b2_o1_loglinear` weren't recorded), so simulated moments with `loglinear` have a
   smoke test only.

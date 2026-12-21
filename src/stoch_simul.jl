@@ -122,8 +122,9 @@ end
 Solves for the derivatives of the decision rule up to `order` with KOrderPerturbations, given the
 first-order solution in `results.linearrationalexpectations`. `G[k]` is `n x N^k`, unfolded, with
 rows in declaration order and columns the Kronecker powers of `[states (model.i_bkwrd_b); shocks;
-σ]`, `N = n_states + nx + 1`. Only orders 1 and 2 are supported by KOrderPerturbations 0.1.2 (see
-`korder_check_order`).
+σ]`, `N = n_states + nx + 1`. Order 3 needs a KOrderPerturbations with the third-order solution
+(`k_order_solution_3!`, the `order3` branch of the user's fork); KOrderPerturbations 0.1.2 stops at
+order 2 (see `korder_check_order`).
 """
 function korder_solution(context::Context, jacobian::AbstractMatrix{Float64}, order::Int)
     model = context.models[1]
@@ -167,16 +168,18 @@ function korder_solution(context::Context, jacobian::AbstractMatrix{Float64}, or
     return G
 end
 
-# KOrderPerturbations 0.1.2 computes the second-order terms only: k_order_solution! at order 3
-# stores the shock derivatives with the second-order layout (store_results_2!) and computes no
-# g_σσ-terms of order 3 (make_gsk! only writes g_σσ of order 2), so there is no ghxss, ghuss
-const KORDER_MAX_ORDER = 2
+# KOrderPerturbations 0.1.2 computes the second-order terms only (k_order_solution! at order 3
+# stores the shock derivatives with the second-order layout and computes no g_yσσ, g_uσσ, so there
+# is no ghxss, ghuss); the third-order solution (g[3] with its σ-terms) comes with
+# k_order_solution_3! (branch order3 of the user's fork of KOrderPerturbations.jl)
+const KORDER_MAX_ORDER = isdefined(KOrderPerturbations, :k_order_solution_3!) ? 3 : 2
 
 function korder_check_order(order::Int)
     if order > KORDER_MAX_ORDER
         error("stoch_simul: order = $order is not supported yet: KOrderPerturbations.jl " *
               "(v$(pkgversion(KOrderPerturbations))) computes the decision rule up to order " *
-              "$(KORDER_MAX_ORDER) only (no third-order derivatives of the solution, no ghxss/ghuss)")
+              "$(KORDER_MAX_ORDER) only" *
+              (KORDER_MAX_ORDER < 3 ? " (no third-order derivatives of the solution, no ghxss/ghuss)" : ""))
     end
 end
 
