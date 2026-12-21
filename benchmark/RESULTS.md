@@ -151,21 +151,21 @@ about one core during part of the runs; nothing else heavy ran. Files:
 `benchmark/occbin_nkm_mcmc/matlab_timings.csv`, `julia_timings_1threads.csv`,
 `julia_timings_2threads.csv`.
 
-## Posterior mode search with parallel finite differences (provisional, 2026-12-20)
+## Posterior mode search with parallel finite differences: Apple M4 (provisional, 2026-12-20)
 
-**Provisional: Apple M4 Mac mini, shared with other jobs while timing (load 1.9 to 4.4). To be
-rerun on the Mac Pro with the MATLAB side (`benchmark/estimation_speed/time_matlab_newrat.m`,
-`run_matlab.sh`, not run yet). No MATLAB comparison exists for these rows, so no speed-up against
-MATLAB is claimed.**
+**Provisional: Apple M4 Mac mini, shared with other jobs while timing (load 1.9 to 4.4), and
+without a MATLAB side: no speed-up against MATLAB is claimed from this section. The comparison
+with MATLAB is in the next section (Mac Pro).**
 
 Script `benchmark/estimation_speed/time_newrat.jl`: newrat for a fixed number of iterations (NKM
 with the PKF 5, with the IVF 3, SW2007 3) from the prior mean (NKM) or the initial values
 (SW2007), then hessian.m at the end point. Julia 1.12.5, one process with 8 Julia threads, BLAS 1
 thread, 5 timed runs after a warm-up, medians in seconds. Columns: number of tasks. The paths and
-results are bit-identical for every task count (the script checks it). That holds on the M4; on the
-Mac Pro (x86_64, Julia 1.13.2) the SW2007 run with 2 tasks differed from the serial one and the
-script stopped there (2026-12-20, under investigation; NKM agreed for every task count). The M4 has 4 performance
-cores: the columns 6 and 8 mix in efficiency cores.
+results are bit-identical for every task count (the script checks it). (On the Mac Pro at
+`43ba5f4` the SW2007 run with 2 tasks differed from the serial one: the objective depended on
+the points evaluated before, through the start of the steady-state computation; fixed in
+`afa9fe1`, see PORTING_STATUS.md.) The M4 has 4 performance cores: the columns 6 and 8 mix in
+efficiency cores.
 
 | Model (iterations, evaluations) | Part | 1 | 2 | 3 | 4 | 6 | 8 |
 |---|---|---|---|---|---|---|---|
@@ -191,3 +191,71 @@ MiB); IVF 27.7 ms and 16.8 MiB (was 30.6 ms, 104 MiB). `smoother_redux` on SW200
 
 All figures in this section were measured by the agent that wrote the code (logs outside the
 repository); the lead reran the tests, not the timings.
+
+## Posterior mode search and Hessian against MATLAB Dynare 7.2: 2013 Mac Pro (2026-12-20/21)
+
+Machine: 2013 Mac Pro, Intel Xeon E5-2697 v2 (12 cores, 24 threads), 64 GB, macOS x86_64. Other
+users' processes kept the load average between about 1.3 and 3.4 before each run (recorded per
+row in the CSV files).
+
+- **Julia**: commit `afa9fe1`, Julia 1.13.2, one process with 12 Julia threads, BLAS 1 thread
+  (OpenBLAS 0.3.30); `benchmark/estimation_speed/time_newrat.jl 1,2,3,4,6,8,12 5`: one warm-up
+  run per task count excluded (compilation), then 5 timed runs, medians. Run by the lead on
+  2026-12-21 (02:27 to 03:01), right after a `Pkg.test()` on the same machine. Raw rows:
+  `benchmark/estimation_speed/macpro_julia_timings_12threads.csv`. The script found every run
+  identical to the run with 1 task (path, end point, Hessian), for the three models.
+- **MATLAB**: R2025b Update 7, Dynare 7.2 (x86_64), `time_matlab_newrat.m` through
+  `run_matlab.sh` at commit `43ba5f4` (the script has not changed since): `newrat`
+  (`mode_compute = 5`) for the same fixed number of iterations from the same start, then
+  `hessian.m` at the end point; one warm-up run excluded, 5 timed runs, medians; once with
+  MATLAB's default threads (`maxNumCompThreads` 12) and once with 1 thread. Run on 2026-12-20
+  (22:33 to 23:59). Raw rows: `macpro_matlab_timings_12threads.csv`,
+  `macpro_matlab_timings_1threads.csv`. (The 1-thread MATLAB process was killed by the system
+  at exit, after writing its results; R2025b/R2026a often end that way in batch mode.)
+
+**The two programs do not walk the same path**: after the same number of newrat iterations they
+have made different numbers of evaluations and are at different points (NKM with the PKF:
+MATLAB 510 evaluations, objective -1691.892; Dynare.jl 816, -1695.529. NKM with the IVF: 327,
+-1681.798 against 340, -1681.732. SW2007: 896, 1542.355 against 859, 1543.506). The objective
+of the OccBin models has jumps and the searches part ways early (PORTING_STATUS.md, newrat).
+So the total times of a search are not times for the same work: **the comparable figure is the
+time per evaluation of the objective** (search time divided by evaluations), and the Hessian,
+which is the same routine with the same number of points on both sides.
+
+Mode search, seconds (median of 5) and milliseconds per evaluation:
+
+| Model | MATLAB, 12 threads | MATLAB, 1 thread | Dynare.jl, 1 task | 2 | 4 | 12 |
+|---|---|---|---|---|---|---|
+| NKM, PKF (5 iterations) | 161.5 s, 510 ev., 317 ms | 157.3 s, 309 ms | 30.4 s, 816 ev., 37.3 ms | 26.1 s | 24.6 s, 30.2 ms | 23.6 s |
+| NKM, IVF (3 iterations) | 167.7 s, 327 ev., 513 ms | 156.0 s, 477 ms | 16.1 s, 340 ev., 47.4 ms | 12.6 s | 11.6 s, 34.2 ms | 11.2 s |
+| SW2007 (3 iterations) | 12.76 s, 896 ev., 14.2 ms | 11.53 s, 12.9 ms | 4.08 s, 859 ev., 4.75 ms | 3.40 s | 3.34 s, 3.89 ms | 3.41 s |
+
+Hessian at the end point (`hessian.m`: 91 evaluations for NKM, 1333 for SW2007), seconds:
+
+| Model | MATLAB, 12 threads | MATLAB, 1 thread | Dynare.jl, 1 task | 2 | 3 | 4 | 6 | 8 | 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| NKM, PKF | 30.16 | 28.38 | 3.65 | 2.06 | 1.56 | 1.32 | 1.15 | 1.01 | 0.94 |
+| NKM, IVF | 48.89 | 45.97 | 4.50 | 2.45 | 1.77 | 1.39 | 1.10 | 0.88 | 0.71 |
+| SW2007 | 19.51 | 17.62 | 6.57 | 4.80 | 4.72 | 4.68 | 4.67 | 4.74 | 4.97 |
+
+Ratios, MATLAB with its default threads over Dynare.jl (time per evaluation for the search;
+total time for the Hessian):
+
+| Model | Search, 1 task | Search, 4 tasks | Hessian, 1 task | Hessian, 4 tasks | Hessian, 12 tasks |
+|---|---|---|---|---|---|
+| NKM, PKF | 8.5x | 10.5x | 8.3x | 22.9x | 31.9x |
+| NKM, IVF | 10.8x | 15.0x | 10.9x | 35.1x | 68.8x |
+| SW2007 | 3.0x | 3.7x | 3.0x | 4.2x | 3.9x |
+
+Against MATLAB limited to 1 thread the ratios are 3% to 10% smaller (MATLAB is slightly
+faster with 1 thread on these models).
+
+Reading:
+- Parallel tasks help the Hessian of the OccBin models up to the 12 cores (3.9x and 6.3x at 12
+  tasks against 1) and the search much less (1.2x to 1.4x at 4 tasks: newrat's line searches are
+  serial).
+- On SW2007 nothing is gained beyond 2 to 3 tasks (search 1.2x, Hessian 1.4x) and 12 tasks are
+  slower than 6, as on the M4: the default stays `min(Threads.nthreads(), 4)` tasks
+  (`MODE_SEARCH_MAX_TASKS`).
+- Time to first result (compilation included) is not in these figures: the whole Julia script,
+  with its warm-up runs, took 2135 s for 21 configurations of 6 runs each.

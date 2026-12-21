@@ -490,6 +490,22 @@ end
 # The estimation command
 
 """
+    mh_log_posterior(problem, context, start, iperm)
+
+The log posterior kernel the sampler evaluates, `x -> problem(x[iperm])` (`x` in MATLAB's order,
+`problem` a [`DSGELogPosteriorDensity`](@ref) on `context`), each evaluation computing the
+steady state from the same starting point `start`, as MATLAB's: posterior_sampler.m (Dynare 7.2,
+line 110) hands `oo_.steady_state`, taken when the sampler starts, to every evaluation of the
+objective (posterior_sampler_iteration.m, lines 95 and 203), and dsge_likelihood starts the
+steady-state computation from it. Without the reset, Dynare.jl would start from the previous
+draw's steady state, so that where the steady state is computed numerically the value at a draw
+would depend, in its last bits, on the draws before (and parallel chains on their own copies of
+the context would not give the serial chains' draws).
+"""
+mh_log_posterior(problem, context, start, iperm) =
+    x -> (reset_steady_state_start!(context, start); problem(x[iperm]))
+
+"""
     posterior_sampler!(context, observations, varobs, mode, invhess; options = MHOptions(),
                        rng = MHDefaultRandom(), threaded = nothing)
 
@@ -518,7 +534,10 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     perm = matlab_parameter_order(ep)
     iperm = invperm(perm)
-    logpost = x -> problem(x[iperm])
+    # the steady state when the sampler starts: every evaluation starts from it (MATLAB's
+    # oo_.steady_state, see mh_log_posterior)
+    start = mode_search_steady_state_start(context)
+    logpost = mh_log_posterior(problem, context, start, iperm)
     lb = ep.prior_lower_bound[perm]
     ub = ep.prior_upper_bound[perm]
     any(mode .< ep.prior_lower_bound .|| mode .> ep.prior_upper_bound) &&
@@ -542,8 +561,8 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
         chain_rngs = () -> MHDefaultRandom(Xoshiro(rand(rng.rng, UInt64)))
         if threaded
             chain_logposts = map(1:options.nblck) do _
-                p = DSGELogPosteriorDensity(deepcopy(context), observations, varobs)
-                x -> p(x[iperm])
+                c = deepcopy(context)
+                mh_log_posterior(DSGELogPosteriorDensity(c, observations, varobs), c, start, iperm)
             end
         end
     end

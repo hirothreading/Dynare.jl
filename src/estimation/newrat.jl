@@ -714,8 +714,9 @@ end
 """
     mode_search_steady_state_start(context)
 
-The starting point of the steady-state computations of a mode search: a copy of the steady state
-in `context`, or zeros if none was computed yet (where compute_steady_state! starts then).
+The starting point of the steady-state computations of a mode search or of the MCMC
+([`mh_log_posterior`](@ref)): a copy of the steady state in `context`, or zeros if none was
+computed yet (where compute_steady_state! starts then).
 """
 function mode_search_steady_state_start(context::Context)
     ys = context.results.model_results[1].trends.endogenous_steady_state

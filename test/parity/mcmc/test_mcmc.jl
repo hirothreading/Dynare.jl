@@ -245,4 +245,58 @@ end
             @test relerr(prior_variance, fx_matrix(fx, "invhess", length(nkm_ep))) <= 1e-10
         end
     end
+
+    @testset "the posterior density at a draw doesn't depend on the draws before (numerical steady state)" begin
+        # fs2000_rho005 without its steady_state_model block: the steady state is solved
+        # numerically, from initval values a little off the solution. The sampler's density
+        # (mh_log_posterior) starts every steady-state computation from the steady state at the
+        # start of the sampler, as MATLAB does (posterior_sampler.m passes oo_.steady_state to every
+        # evaluation): a draw gets the same value whatever was evaluated before it, on any copy of
+        # the context. Evaluated as it is, the density starts from the previous draw's steady
+        # state, and values change in their last bits (the count is printed).
+        D = Dynare
+        src = joinpath(MCMC_DIR, "..", "fs2000_likelihood")
+        mktempdir() do tmp
+            cp(joinpath(src, "fs2000_data.csv"), joinpath(tmp, "fs2000_data.csv"))
+            mod = replace(read(joinpath(src, "fs2000_rho005.mod"), String), r"estimation\([^;]*\);" => "")
+            write(joinpath(tmp, "fs2000_ssm.mod"), mod)
+            c0 = cd(() -> dynare(joinpath(tmp, "fs2000_ssm.mod"), "stoponerror"), tmp)
+            n0 = c0.models[1].original_endogenous_nbr
+            names = D.get_endogenous(c0.symboltable)[1:n0]
+            ys = c0.results.model_results[1].trends.endogenous_steady_state[1:n0]
+            initval = "initval;\n" * join(["$(names[i]) = $(@sprintf("%.4g", ys[i]));" for i in 1:n0], "\n") * "\nend;\n"
+            numerical = replace(mod, r"steady_state_model;.*?\nend;"s => initval)
+            @test !occursin("steady_state_model", numerical)
+            write(joinpath(tmp, "fs2000_numss.mod"), numerical)
+            context = cd(() -> dynare(joinpath(tmp, "fs2000_numss.mod"), "stoponerror"), tmp)
+            @test !context.modfileinfo.has_steadystate_file
+            # the numerical steady state is the block's, within the solver's tolerance (measured 4.5e-6)
+            @test maximum(abs.(context.results.model_results[1].trends.endogenous_steady_state[1:n0] .- ys)) <= 1e-4
+            varobs = context.work.observed_variables
+            observations = D.get_transposed_data!(context, joinpath(tmp, "fs2000_data.csv"), D.EstimationOptions().data,
+                                                  varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 192)
+            ep = context.work.estimated_parameters
+            perm = D.matlab_parameter_order(ep)
+            iperm = invperm(perm)
+            x0 = D.mean.(ep.prior)[perm]
+            draws = [x0 .* (1 .+ 1e-3 .* sin.(k .* (1:length(x0)))) for k in 1:20]
+            other = deepcopy(context)
+            raw_other = deepcopy(context)
+            start = D.mode_search_steady_state_start(context)
+            logpost = D.mh_log_posterior(D.DSGELogPosteriorDensity(context, observations, varobs), context, start, iperm)
+            forward = [logpost(x) for x in draws]
+            @test all(isfinite, forward)
+            logpost_other = D.mh_log_posterior(D.DSGELogPosteriorDensity(other, observations, varobs), other, start, iperm)
+            backward = reverse([logpost_other(x) for x in reverse(draws)])
+            @test isequal(backward, forward)
+            # each draw on its own fresh copy
+            @test all(isequal(D.mh_log_posterior(D.DSGELogPosteriorDensity(c, observations, varobs), c, start, iperm)(x), v)
+                      for (x, v) in zip(draws, forward) for c in (deepcopy(raw_other),))
+            # the density as it is (no reset), for the record
+            raw = D.DSGELogPosteriorDensity(raw_other, observations, varobs)
+            raw_values = reverse([raw(x[iperm]) for x in reverse(draws)])
+            ndiff = count(k -> !isequal(raw_values[k], forward[k]), eachindex(forward))
+            @info "posterior density with a numerical steady state: without the fixed start, $ndiff of $(length(draws)) draws evaluated in reverse order on another copy differ from the sampler's values; with it, none"
+        end
+    end
 end

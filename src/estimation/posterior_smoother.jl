@@ -185,7 +185,12 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
     regimes = Vector{Vector{OccbinRegime}}(undef, B)
     rt_regimes = Vector{Vector{OccbinRegime}}(undef, B)
     ok = falses(B)
+    # every draw starts its steady-state computation from the steady state at this point, as
+    # MATLAB's prior_posterior_statistics_core.m (its oo_.steady_state is not changed in the loop
+    # over the draws); see mh_log_posterior
+    start = mode_search_steady_state_start(context)
     for b in 1:B
+        reset_steady_state_start!(context, start)
         θ = collect(Float64, draws[b, :])
         s = nothing
         failure = ""

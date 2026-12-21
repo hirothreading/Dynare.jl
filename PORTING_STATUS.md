@@ -180,7 +180,8 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
 4. (S, done 2026-12-20) Why newrat with the inversion filter takes a longer path than MATLAB's:
    the objective has jumps and MATLAB's own runs behave the same way (Known discrepancies);
    nothing to fix. Follow-up in step 3: `optim` for newrat (`MaxIter`, `TolFun`).
-5. (M, code done 2026-12-20; benchmark on the Mac Pro and the MATLAB side still to run) Speed:
+5. (M, done 2026-12-21: code, and the benchmark against MATLAB on the Mac Pro in
+   `benchmark/RESULTS.md`) Speed:
    newrat's `mr_hessian` (one task per parameter), the ± pairs of `mr_gstep`, csminwel's
    `numgrad2` and the points of hessian.m are evaluated in parallel by `FDWorkers` (each task on
    its own `deepcopy(context)`, BLAS on 1 thread), with results bit-identical to the serial code
@@ -198,18 +199,28 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    (`mode_search_steady_state_start`), as MATLAB's `dsge_likelihood` starts from
    `oo_.steady_state`; serial results are unchanged. `test_newrat_parallel.jl` now has an SW2007
    case and checks in every case that the objective is a function of the point alone;
-   `benchmark/estimation_speed/check_purity.jl` is the diagnostic. **Not fixed: the MCMC**
-   (`DSGELogPosteriorDensity` in `mcmc.jl`) still starts from the previous draw's steady state,
-   so for a model whose steady state is solved numerically the likelihood at a draw can depend
-   on the chain's history in the last bits; and `solve_partial_block!` starts from the previous
-   values of the unassigned variables.
-   Default: `min(Threads.nthreads(), 4)` tasks (`MODE_SEARCH_MAX_TASKS`, set from the M4 timings;
-   to be reviewed after the Mac Pro benchmark); `ntasks = 1` runs the serial code. newrat's line
+   `benchmark/estimation_speed/check_purity.jl` is the diagnostic. The MCMC and the smoother after it had the
+   same dependence and got the same fixed start (2026-12-21, `mh_log_posterior` in `mcmc.jl`,
+   `posterior_smoother.jl`; MATLAB: posterior_sampler.m line 110 hands `oo_.steady_state` to
+   every iteration, prior_posterior_statistics_core.m keeps it over the draws): the replays of
+   MATLAB's chains are unchanged, and a new case of `test/parity/mcmc` (fs2000 with a
+   numerically solved steady state) shows 19 of 20 draws changing value with the order of
+   evaluation before and none now. Left: `conditional_forecast`'s density evaluation and every
+   other caller of the steady state still start from the previous one (`solve_partial_block!`
+   starts from the previous values of the unassigned variables); the cleaner design is to reset
+   inside `DSGELogPosteriorDensity` itself.
+   Default: `min(Threads.nthreads(), 4)` tasks (`MODE_SEARCH_MAX_TASKS`, set from the M4 timings
+   and kept after the Mac Pro benchmark: SW2007 gains nothing beyond 2 to 3 tasks there, the
+   Hessian of the OccBin models gains up to 12); `ntasks = 1` runs the serial code. newrat's line
    searches (`csminit1`) stay serial, which caps its gain at about 1.4x on the M4. The OccBin
    solver reuses its path arrays (allocations per likelihood: PKF 59.5 to 24.3 MiB, IVF 104 to
    16.8 MiB; values bit-identical) and `smoother_redux`'s filter works in preallocated arrays.
-   Provisional M4 timings in `benchmark/RESULTS.md`; scripts in `benchmark/estimation_speed/`
-   (`time_matlab_newrat.m` and `run_matlab.sh` have not been run yet). Not done: speculative
+   Mac Pro, MATLAB Dynare 7.2 over Dynare.jl (2026-12-21, `benchmark/RESULTS.md`): time per
+   evaluation of the objective in the mode search 8.5x (NKM, PKF), 10.8x (NKM, IVF), 3.0x
+   (SW2007) with 1 task and 10.5x, 15.0x, 3.7x with 4; the Hessian 8.3x, 10.9x, 3.0x with 1 task
+   and 22.9x, 35.1x, 4.2x with 4. The two programs' searches don't take the same path, so whole
+   searches are not compared. Provisional M4 timings are in the same file; scripts in
+   `benchmark/estimation_speed/`. Not done: speculative
    evaluation in `csminit1`; the small allocations of `occbin_kalman_update0!`; on SW2007 more
    than 4 tasks is slower than serial (the Kalman filter's small BLAS calls in
    KalmanFilterTools/OpenBLAS contend; suspected cause, not verified).
@@ -414,6 +425,13 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `simulation(1)`).
 - **`stoch_simul(dr=aim)`**: the pinned preprocessor rejects it with a syntax error (MATLAB 7.2
   accepts it); the option `aim_solver` raises an error in Dynare.jl.
+- **Full test suite on the Mac Pro** (x86_64, Julia 1.13.2, 4 threads, `afa9fe1`, 2026-12-21):
+  every parity suite up to the shock decompositions passes with the M4's counts (differences:
+  newrat 48 pass + 7 broken and csminwel 65 + 1, as before on that machine; `stoch_simul` 960 +
+  1 broken, the x86_64-only kurtosis case below). The run then stops in the example-model block
+  at `example3report` ("Unrecognized statement native print(report)"): over ssh the `PATH` has
+  no `/Library/TeX/texbin`, so `pdflatex` is not found; an environment matter, to rerun with
+  that folder on the `PATH`. The suites added after `afa9fe1` have not run there yet.
 - **`stoch_simul` on x86_64: one check above the tolerance** (Mac Pro, Julia 1.13.2, `43ba5f4`,
   2026-12-20; the fixtures are from MATLAB on arm64): caldara2012, `d_b2_o1_hp`, kurtosis of the
   HP-filtered simulated series, gap 1.5e-9 (5.4e-10 on the M4); the other 818 checks pass there.

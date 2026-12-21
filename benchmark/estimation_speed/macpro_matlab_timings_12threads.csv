@@ -1,0 +1,5 @@
+# Written by benchmark/estimation_speed/time_matlab_newrat.m. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, maxNumCompThreads 12, 20-Dec-2026 22:33:12
+model,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,load_before
+nkm_pkf,5,510,-1691.8916438395238,5,161.503,157.872,163.316,30.1559,30.1202,31.3541,"22:36  up 43 days,  9:24, 2 users, load averages: 1.72 2.16 2.75"
+nkm_ivf,3,327,-1681.7976901926413,5,167.674,166.323,172.063,48.8865,48.5871,49.8422,"22:56  up 43 days,  9:44, 2 users, load averages: 3.04 3.19 3.01"
+sw2007_default,3,896,1542.3554000797367,5,12.7617,12.6901,12.8664,19.5074,19.4917,19.8011,"23:14  up 43 days, 10:03, 2 users, load averages: 2.95 3.06 3.04"
