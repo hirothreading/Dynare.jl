@@ -39,6 +39,11 @@ rows = {
  'z07_numeric_resid_at_initval',             NUM, [ivg sprintf('resid;\n')]
  'z08_deterministic_shocks_then_stoch_simul', SSM, [iv('1.2') sprintf('steady;\nshocks;\nvar A;\nperiods 1:2;\nvalues 1.5;\nend;\n') sto ss1(1)]
  'z09_perfect_foresight_then_stoch_simul',   SSM, [iv('1.2') sprintf('steady;\nshocks;\nvar A;\nperiods 1:2;\nvalues 1.5;\nend;\nperfect_foresight_setup(periods=20);\nperfect_foresight_solver;\n') sto ss1(1)]
+ 'z10_initval_endval_no_steady',             SSM, [iv('1') sprintf('endval;\nA = 1.3;\nend;\n') sto ss1(1)]
+ 'z11_steady_between_only',                  SSM, [iv('1') sprintf('steady;\nendval;\nA = 1.3;\nend;\n') sto ss1(1)]
+ 'z12_initval_endval_steady_after',          SSM, [iv('1') sprintf('endval;\nA = 1.3;\nend;\nsteady;\n') sto ss1(1)]
+ 'z13_numeric_initval_endval_steady',        NUM, [ivg sprintf('endval;\nA = 1.3;\ny = 1.3;\nc = 1;\nk = 13;\nh = 0.3;\nend;\nsteady;\n') sto ss1(1)]
+ 'z14_endval_order2',                        SSM, [iv('1') sprintf('steady;\nendval;\nA = 1.3;\nend;\nsteady;\n') sto ss1(2)]
 };
 
 CASES = {}; SS = {}; RES = {}; EIG = {}; DR = {};

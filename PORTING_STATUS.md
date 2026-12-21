@@ -281,7 +281,7 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
   (9.7e-11 and 4.4e-10 with Julia 1.13 on the same machine) and the end point of the OccBin
   mode search (1692.77 against MATLAB's 1693.55 and 1696.16 with Julia 1.12 and 1.13), both
   `@test_broken` on Julia 1.10 on x86_64 only; and the sparse-grid test, fixed since. Julia 1.13
-  on the same machine and commit: every parity suite passes. To rerun at the final commit.
+  on the same machine and commit: every parity suite passes. Rerun at `bbec544` with these changes: all 45 files pass under Julia 1.10.12 (47 test sets, the sparse-grid runs included).
 
 ## Decision-rule sweep over the DSGE_mod models (2026-12-21)
 
@@ -301,7 +301,12 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
 - Bugs it found outside the perturbation code: **Dynare.jl ignored the values `initval` gives
   to exogenous variables** in `stoch_simul`, the estimation and the OccBin filters (four models:
   Solow_growth_rate_changes, Ramsey_Cass_Koopmans, Solow_nonstationary, Gali_2015 chapter 5
-  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open) makes the generated derivatives of a large model
+  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open:
+  measured 2026-12-21 on the M4, first `dynare()` call of a fresh process: Andreasen (2012) at
+  order 2 takes 1141 s without temporary terms and 4.4 s with them, at order 3 more than 1200 s
+  against 16 s; fs2000 and SW2007 take the same either way; the whole sweep 6 min 49 s against
+  52 s. Upstream switched them off in 2024 without giving a reason; MATLAB uses them. Blocked
+  by a `BoundsError` of the `stoch_simul` tests with temporary terms, being fixed) makes the generated derivatives of a large model
   take more than 10 minutes to compile (Andreasen at orders 2 and 3 is skipped by the test for
   that reason; 16 s with `usetmpterms`).
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
@@ -566,12 +571,16 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   dynare_resolve.m). The resets are removed. `test/parity/steady_check`, cases z01 to z09
   (`make_fixtures_exo.m`): steady state, `oo_.exo_steady_state`, residuals and decision rules
   of a model with non-zero exogenous values, also after a deterministic `shocks` block and
-  after a perfect-foresight run (48 pass, 3 broken). Open, `@test_broken`: **`endval` followed
-  by `stoch_simul`** (z05: MATLAB solves at the terminal steady state, Dynare.jl at the initial
-  one; decision-rule gap 0.34; being fixed); `stoch_simul` without a `steady` command (z03:
-  MATLAB keeps the `initval` values in `oo_.steady_state` and the computed steady state in
-  `oo_.dr.ys`; Dynare.jl has one place and stores the computed one; the rule and `dr.ys`
-  match).
+  after a perfect-foresight run. **After `endval`, `stoch_simul` solves at the terminal steady
+  state**, as MATLAB (its `oo_.steady_state` and `oo_.exo_steady_state` are then the endval
+  side): before, Dynare.jl solved at the initial one (decision-rule gap 0.34 in case z05); cases
+  z05 and z10 to z14 (`endval` with `steady` before, between and after the blocks, order 2).
+  78 pass, 3 `@test_broken`: without a `steady` command after the last block (z03, z10, z11)
+  MATLAB keeps the block's values in `oo_.steady_state` and puts the steady state that
+  `stoch_simul` computes only in `oo_.dr.ys`; Dynare.jl has one place and stores the computed
+  one (the rule and `dr.ys` match). Upstream gives no reason for the resets (commits of 2021
+  and 2023); a deterministic `shocks` block leaves the exogenous steady state alone in both
+  programs, and a `.mod` file can't hold both `perfect_foresight_solver` and `stoch_simul`.
 - **Parameters a `.mod` file never sets are NaN** (2026-12-21), as MATLAB's `M_.params`; Dynare.jl
   left them uninitialised (arbitrary values such as 2.4e-314).
 - **Fork revisions and stale manifests** (2026-12-21). When the revision of a `[sources]` entry

@@ -269,12 +269,20 @@ got a wrong or NaN steady state in `stoch_simul`.
 | z07 | exo_rbc_numeric | `resid` at the `initval` point, no `steady` | |
 | z08 | exo_rbc | a deterministic `shocks` block on `A` before `stoch_simul` | does not change `oo_.exo_steady_state` (1.2) |
 | z09 | exo_rbc | `perfect_foresight_solver` then `stoch_simul` | preprocessor error in 7.2: one file can't mix the two |
+| z10 | exo_rbc | `initval A = 1; endval A = 1.3;` no `steady`, `stoch_simul` | solved at the `endval` side; `oo_.steady_state` keeps the block values |
+| z11 | exo_rbc | `steady` between `initval` and `endval` only | same; `oo_.steady_state` is the `A = 1` steady state |
+| z12 | exo_rbc | `initval; endval; steady;` then `stoch_simul` | |
+| z13 | exo_rbc_numeric | same, numerically solved | |
+| z14 | exo_rbc | `endval` then `steady`, order 2 | |
 
 Tolerances as above: 1e-9 for `exo_rbc.mod` (block), 1e-6 for the numerically solved model at the
 default `tolf` (steady state, eigenvalues and decision rule; residuals below `tolf`); the exogenous
-steady state exactly; the residuals of z07 at 1e-12. z03's `oo_.steady_state` (and the residuals at
-it) is `@test_broken`: Dynare.jl stores the steady state that `stoch_simul` computes (gap 0.23); its
-`dr.ys` matches. z05's decision rule is `@test_broken` (gap 0.34): after `endval`, MATLAB's
-`stoch_simul` uses `oo_.steady_state`/`oo_.exo_steady_state`, the `endval` side, while Dynare.jl's
-`compute_stoch_simul!` uses the initial side of its trends; its `oo_.steady_state` and
-`oo_.exo_steady_state` (the `endval` side, `current_steady_state`) match.
+steady state exactly; the residuals of z07 at 1e-12. Where MATLAB's own `oo_.steady_state` differs
+from its `oo_.dr.ys` (z03, z10, z11: `stoch_simul` computed a steady state that no `steady` command
+stored), `oo_.steady_state` is `@test_broken` (gaps 0.23, 16.7 and 0.51 for z03, z10, z11): Dynare.jl
+keeps one steady state and stores the one `stoch_simul` computes; `dr.ys` and the decision rule
+match, and the residuals at Dynare.jl's stored steady state are tested to be below `tolf` (MATLAB's
+are at its block values).
+After `endval`, MATLAB's `stoch_simul` solves at the `endval` side (`oo_.steady_state`,
+`oo_.exo_steady_state`); `compute_stoch_simul!` now does the same (it copies the terminal side of the
+trends into the initial one: a `.mod` file can't hold both `stoch_simul` and perfect foresight).

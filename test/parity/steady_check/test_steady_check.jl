@@ -266,10 +266,16 @@ scx_record!(k, g) = (SCX_GAPS[k] = max(get(SCX_GAPS, k, 0.0), g))
             end
             scx_record!("exogenous steady state (exact)", gx)
             @test gx == 0
-            if case == "z03_numeric_no_steady_command"
-                # stoch_simul without a steady command: MATLAB computes the steady state into
-                # oo_.dr.ys (compared below) but leaves oo_.steady_state at the initval values;
-                # Dynare.jl stores the computed steady state (measured gap 0.23)
+            # MATLAB's own oo_.steady_state differs from its oo_.dr.ys when stoch_simul computed the
+            # steady state that no steady command stored (z03: no steady; z10: initval and endval
+            # without steady; z11: steady before endval only)
+            mys = Dict(r.row => r.value for r in SCX_DR if r.case == case && r.field == "ys")
+            not_stored = !isempty(mys) && any(r -> r.case == case && r.kind == "endogenous" &&
+                                                   relgap(mys[ctx.symboltable[r.variable].orderintype], r.value) > tol, SCX_SS)
+            if not_stored
+                # MATLAB computes the steady state into oo_.dr.ys (compared below) but leaves
+                # oo_.steady_state at the block values; Dynare.jl stores the computed steady state
+                # in its one place for it (gap 0.23 for z03)
                 println("$case: oo_.steady_state gap $g (Dynare.jl stores the steady state stoch_simul computes)")
                 @test_broken g <= tol
                 continue_residuals = false
@@ -283,8 +289,9 @@ scx_record!(k, g) = (SCX_GAPS[k] = max(get(SCX_GAPS, k, 0.0), g))
             rg = maximum(abs.(res .- mres))
             continue_residuals && scx_record!("residuals", rg)
             if !continue_residuals
-                # residuals at MATLAB's oo_.steady_state (the initval point) differ for the same reason
-                @test_broken rg <= 1e-9
+                # MATLAB's residuals are at its block values, not a steady state: Dynare.jl's stored
+                # steady state must be one
+                @test maximum(abs, res) <= Dynare.DEFAULT_SOLVE_TOLF
             elseif case == "z07_numeric_resid_at_initval"
                 # residuals at the initval point (not a steady state): exact inputs
                 @test rg <= 1e-12
@@ -318,16 +325,8 @@ scx_record!(k, g) = (SCX_GAPS[k] = max(get(SCX_GAPS, k, 0.0), g))
                     v = X isa AbstractVector ? X[r.row] : X[r.row, r.column]
                     dg = max(dg, relgap(v, r.value))
                 end
-                if case == "z05_endval_then_stoch_simul"
-                    # after endval, MATLAB's stoch_simul solves at oo_.steady_state/oo_.exo_steady_state,
-                    # the endval (terminal) side (A = 1.3); Dynare.jl's compute_stoch_simul! uses the
-                    # initial side of its trends (A = 1): measured gap 0.34 (report to the lead)
-                    println("$case: decision rule gap $dg (initial instead of endval side)")
-                    @test_broken dg <= tol
-                else
-                    scx_record!("decision rule ($tol)", dg)
-                    @test dg <= tol
-                end
+                scx_record!("decision rule ($tol)", dg)
+                @test dg <= tol
             end
         end
     end

@@ -587,6 +587,14 @@ function compute_stoch_simul!(
     # initval/endval/steady (MATLAB's oo_.exo_steady_state: resol.m, evaluate_steady_state call, and
     # stochastic_solvers.m, exo_ss), not at zero; don't check the steady state if the model is
     # nonstationary
+    trends = results.trends
+    if context.modfileinfo.has_endval && !isempty(trends.exogenous_terminal_steady_state)
+        # after an endval block MATLAB's oo_.steady_state and oo_.exo_steady_state are the endval
+        # (terminal) side, and stoch_simul (resol.m) solves there; perfect foresight, which needs the
+        # initial side too, can't be in the same .mod file (a preprocessor error)
+        trends.endogenous_steady_state = copy(trends.endogenous_terminal_steady_state)
+        trends.exogenous_steady_state = copy(trends.exogenous_terminal_steady_state)
+    end
     compute_steady_state!(context, nocheck = options.nonstationary)
     endogenous = results.trends.endogenous_steady_state
     endogenous3 = css_ws.endogenous3
