@@ -766,7 +766,13 @@ function shocks!(context::Context, field::Dict{String,Any})
     set_variance!(Sigma, Sigma_m, field["variance"], symboltable, observed_variables)
     set_stderr!(Sigma, Sigma_m, field["stderr"], symboltable, observed_variables)
     set_covariance!(Sigma, Sigma_m, field["covariance"], symboltable, observed_variables)
-    set_correlation!(Sigma, Sigma_m, field["correlation"], symboltable, observed_variables)
+    set_correlation!(Sigma, Sigma_m, field["correlation"], symboltable, observed_variables;
+                     correlation_matrix = context.work.Correlation_matrix,
+                     correlation_matrix_ME = context.work.Correlation_matrix_ME)
+    # the calibration that estimation starts from (MATLAB's check_for_calibrated_covariances.m
+    # reads M_.Sigma_e and M_.H when the estimation starts)
+    context.work.calibrated_Sigma_e .= Sigma
+    context.work.calibrated_Sigma_m .= Sigma_m
     if get(field, "overwrite", false)
         empty!(deterministic_shocks(context))
     end
@@ -906,12 +912,17 @@ function set_covariance!(
     end
 end
 
+# `corr` in a shocks block: the covariance from the variances set so far, and the correlation
+# itself in `correlation_matrix` (shocks) or `correlation_matrix_ME` (measurement errors), as the
+# MATLAB code that the preprocessor writes (M_.Correlation_matrix, M_.Correlation_matrix_ME)
 function set_correlation!(
     Sigma::Matrix{Float64},
     Sigma_m::Matrix{Float64},
     correlation::Vector{Any},
     symboltable::SymbolTable,
-    observed_variables
+    observed_variables;
+    correlation_matrix::Union{Nothing, Matrix{Float64}} = nothing,
+    correlation_matrix_ME::Union{Nothing, Matrix{Float64}} = nothing
 )
     for c in correlation
         value = dynare_parse_eval(c["correlation"]::String, context)
@@ -923,12 +934,20 @@ function set_correlation!(
             x = sqrt(Sigma[k1, k1] * Sigma[k2, k2]) * value
             Sigma[k1, k2] = x
             Sigma[k2, k1] = x
+            if correlation_matrix !== nothing
+                correlation_matrix[k1, k2] = value
+                correlation_matrix[k2, k1] = value
+            end
         elseif sv1.symboltype === Endogenous
             k1 = findfirst(==(c["name"]), observed_variables)
             k2 = findfirst(==(c["name2"]), observed_variables)
             x = sqrt(Sigma_m[k1, k1] * Sigma_m[k2, k2]) * value
             Sigma_m[k1, k2] = x
             Sigma_m[k2, k1] = x
+            if correlation_matrix_ME !== nothing
+                correlation_matrix_ME[k1, k2] = value
+                correlation_matrix_ME[k2, k1] = value
+            end
         end 
     end
 end

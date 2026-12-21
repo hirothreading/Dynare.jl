@@ -90,7 +90,7 @@ function prior!(s::stdev; shape, initialvalue::Union{Real,Missing}=missing, mean
         push!(ep.index, (index => index))
         push!(ep.parametertype, EstSDShock)
     elseif symboltable[name].symboltype == Endogenous
-        index = findfirst(name .== varobs)
+        index = observed_variable_index(name, varobs)
         push!(ep.index, (index => index))
         push!(ep.parametertype, EstSDMeasurement)
     else
@@ -111,7 +111,7 @@ function prior!(s::variance; shape, initialvalue::Union{Real,Missing}=missing, m
         push!(ep.index, (index => index))
         push!(ep.parametertype, EstVarShock)
     elseif symboltable[name].symboltype == Endogenous
-        index = findfirst(name .== varobs)
+        index = observed_variable_index(name, varobs)
         push!(ep.index, (index => index))
         push!(ep.parametertype, EstVarMeasurement)
     else
@@ -134,8 +134,8 @@ function prior!(s::corr; shape, initialvalue::Union{Real,Missing}=missing, mean:
         push!(ep.index, (index1 =>index2))
         push!(ep.parametertype, EstCorrShock)
     elseif symboltable[name1].symboltype == Endogenous
-        index1 = findfirst(name1 .== varobs)
-        index2 = findfirst(name2 .== varobs)
+        index1 = observed_variable_index(name1, varobs)
+        index2 = observed_variable_index(name2, varobs)
         push!(ep.index, (index1 =>index2))
         push!(ep.parametertype, EstCorrMeasurement)
     else
@@ -170,7 +170,8 @@ function prior_(s, shape, mean, stdev, domain, variance, ep)
         end 
         push!(ep.prior, Uniform(a, b))
     elseif shape == Weibull
-        α, β = weibull_specification(mean, stdev)
+        α, β = weibull_specification(mean, variance)
+        isnan(α) && error("Weibull prior for $(s): the shape and scale parameters can't be computed from the expectation and the variance")
         push!(ep.prior, Weibull(α, β))
     else
         error("Unknown prior shape")
@@ -367,6 +368,21 @@ struct Parameters
     end
 end
 
+"""
+    observed_variable_index(name, varobs)
+
+The position of `name` in `varobs`, for a measurement error. An endogenous variable that is not
+observed raises MATLAB's error (estimation/set_prior.m, Dynare 7.2), also for the correlation of
+two measurement errors, where MATLAB 7.2 instead silently scales the variance of the measurement
+error of the observed variable, or stops on a size mismatch (pydynare #418).
+"""
+function observed_variable_index(name, varobs)
+    k = findfirst(==(name), varobs)
+    k === nothing &&
+        error("The variable $name has to be declared as observable since you assume a measurement error on it.")
+    return k
+end
+
 function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
     parameters = context.work.estimated_parameters
     symboltable = context.symboltable
@@ -378,7 +394,7 @@ function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
         elseif "var" in keys(p)
             push!(parameters.name, p["var"])
             if is_endogenous(p["var"], symboltable)
-                k = findfirst(p["var"] .== context.work.observed_variables)
+                k = observed_variable_index(p["var"], context.work.observed_variables)
                 push!(parameters.index, Pair(k, k))
                 push!(parameters.parametertype, EstSDMeasurement)
             elseif is_exogenous(p["var"], symboltable)
@@ -391,8 +407,8 @@ function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
         elseif "var1" in keys(p)
             push!(parameters.name, (p["var1"] => p["var2"]))
             if is_endogenous(p["var1"], symboltable)
-                k1 = findfirst(p["var1"] .== context.work.observed_variables)
-                k2 = findfirst(p["var2"] .== context.work.observed_variables)
+                k1 = observed_variable_index(p["var1"], context.work.observed_variables)
+                k2 = observed_variable_index(p["var2"], context.work.observed_variables)
                 push!(parameters.index, Pair(k1, k2))
                 push!(parameters.parametertype, EstCorrMeasurement)
             elseif is_exogenous(p["var1"], symboltable)
@@ -451,6 +467,9 @@ function push_parameter_bounds!(parameters, p, context)
         # normal prior: p3 and p4 only bound the parameter
         isnan(p3) || (lb = max(lb, p3))
         isnan(p4) || (ub = min(ub, p4))
+    elseif shape == 8
+        # Weibull prior: p3 shifts the distribution (its minimum is p3, parse_prior_distribution);
+        # p4 is ignored, as MATLAB 7.2 (prior_bounds.m: the upper bound is Inf; priordens.m)
     elseif shape != 5 && !(isnan(p3) && isnan(p4))
         name = get(p, "param", get(p, "var", "?"))
         error("estimated_params: the prior of $name has bounds p3/p4 (a generalized distribution); " *
@@ -553,11 +572,15 @@ function parse_prior_distribution(::Val{6}, p)
     d = InverseGamma(α, θ)
 end
 
-# Weibull
+# Weibull: p3 (default 0) is the lower bound, a shift of the distribution; p4 is ignored
+# (set_prior.m, priordens.m, prior_bounds.m in MATLAB Dynare 7.2)
 function parse_prior_distribution(::Val{8}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    α, θ = weibull_specification(μ, σ*σ)
-    d = Weibull(α, θ)
+    shift = isnan(p3) ? 0.0 : p3
+    pname = name isa Pair ? "corr $(name[1]), $(name[2])" : name
+    α, θ = weibull_specification(μ, σ*σ; lb = shift, name = pname)
+    isnan(α) && error("Weibull prior for $pname: the shape and scale parameters can't be computed from the expectation $μ and the standard deviation $σ")
+    d = shift == 0 ? Weibull(α, θ) : Weibull(α, θ) + shift
 end
 
 function get_transformfrom(::Val{1}, p3, p4)

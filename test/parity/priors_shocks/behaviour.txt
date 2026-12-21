@@ -1,0 +1,39 @@
+Written by record_behaviour.m; do not edit.
+Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+
+== ps_me_unobs2
+estim_params_.corrn = [4 27 0.5 -0.9 0.9 3 0 0.3 NaN NaN NaN]
+corrn_observable_correspondence = [1 1]
+parameter names: stderr ea | stderr eb | stderr eg | stderr eqs | stderr em | stderr epinf | stderr ew | corr dy, y | crhoa
+H before set_all_parameters (calibration): [0.040000000000000008 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0]
+H after set_all_parameters at the initial values: [0.020000000000000004 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0]
+Correlation_matrix_ME after set_all_parameters: [0.5 0 0 0 0 0 0;0 1 0 0 0 0 0;0 0 1 0 0 0 0;0 0 0 1 0 0 0;0 0 0 0 1 0 0;0 0 0 0 0 1 0;0 0 0 0 0 0 1]
+dsge_likelihood at the initial values: info 0, minus log posterior 1951.1993984959654
+
+== ps_me_unobs1
+estim_params_.corrn = [27 4 0.5 -0.9 0.9 3 0 0.3 NaN NaN NaN]
+corrn_observable_correspondence = [1 1]
+parameter names: stderr ea | stderr eb | stderr eg | stderr eqs | stderr em | stderr epinf | stderr ew | corr y, dy | crhoa
+H before set_all_parameters (calibration): [0.040000000000000008 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0]
+H after set_all_parameters at the initial values: [0.020000000000000004 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0;0 0 0 0 0 0 0]
+Correlation_matrix_ME after set_all_parameters: [0.5 0 0 0 0 0 0;0 1 0 0 0 0 0;0 0 1 0 0 0 0;0 0 0 1 0 0 0;0 0 0 0 1 0 0;0 0 0 0 0 1 0;0 0 0 0 0 0 1]
+dsge_likelihood at the initial values: info 0, minus log posterior 1951.1993984959654
+
+== ps_me_unobs12
+ERROR (MATLAB:subsassigndimmismatch): Unable to perform assignment because the size of the left side is 1-by-2 and the size of the right side is 0-by-2.
+   at set_prior line 159
+   at dynare_estimation_init line 229
+   at record_behaviour line 25
+
+== ps_me_stderr_unobs
+ERROR (): The variable y has to be declared as observable since you assume a measurement error on it.
+   at set_prior line 97
+   at dynare_estimation_init line 229
+   at record_behaviour line 25
+
+== ps_uniform: calib_smoother(datafile=usmodel_data.csv, first_obs=1, parameter_set=prior_mode) y
+ERROR (): The steady state has NaNs or Inf.
+   at print_info line 33
+   at DsgeSmoother line 151
+   at evaluate_smoother line 123
+   at driver line 1194

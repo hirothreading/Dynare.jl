@@ -1021,6 +1021,8 @@ Base.@kwdef struct LikelihoodOptions
     riccati_tol::Float64 = -1.0
 end
 
+identity_matrix(n) = [i == j ? 1.0 : 0.0 for i = 1:n, j = 1:n]
+
 mutable struct Work
     analytical_steadystate_variables::Vector{Int}
     data::AxisArrayTable
@@ -1054,6 +1056,14 @@ mutable struct Work
     filter_initial_state::Vector{Tuple{Int, String}}
     # the shock_groups blocks (MATLAB's M_.shock_groups): name => [group label => shocks]
     shock_groups::Dict{String, Vector{Pair{String, Vector{String}}}}
+    # the correlations set by `corr` in the shocks blocks (MATLAB's M_.Correlation_matrix and
+    # M_.Correlation_matrix_ME), and the covariance matrices of the shocks and of the measurement
+    # errors as the shocks blocks left them: set_estimated_parameters! rebuilds Sigma_e and Sigma_m
+    # from them (MATLAB's set_all_parameters.m with check_for_calibrated_covariances.m)
+    Correlation_matrix::Matrix{Float64}
+    Correlation_matrix_ME::Matrix{Float64}
+    calibrated_Sigma_e::Matrix{Float64}
+    calibrated_Sigma_m::Matrix{Float64}
     function Work(model, varobs)
         analytical_steadystate_variables = Int[]
         data = AxisArrayTable(AxisArrayTables.AxisArray(Matrix(undef, 0, 0)))
@@ -1118,7 +1128,11 @@ mutable struct Work
             OccbinSetup(),
             LikelihoodOptions(),
             Tuple{Int, String}[],
-            Dict{String, Vector{Pair{String, Vector{String}}}}()
+            Dict{String, Vector{Pair{String, Vector{String}}}}(),
+            identity_matrix(exo_nbr),
+            identity_matrix(length(varobs)),
+            zeros(exo_nbr, exo_nbr),
+            zeros(length(varobs), length(varobs)),
         )
     end
 end

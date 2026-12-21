@@ -141,6 +141,9 @@ function DSGETransformation(ep::EstimatedParameters)
             push!(tvec, as(Real, p.a, p.b))
         elseif typeof(p) <: Distributions.Weibull
             push!(tvec, asℝ₊)
+        elseif p isa Distributions.LocationScale && p.ρ isa Distributions.Weibull
+            # Weibull prior shifted by its lower bound (p3 in estimated_params)
+            push!(tvec, as(Real, minimum(p), TransformVariables.∞))
         else
             error("Unknown prior distribution")
         end 
@@ -185,11 +188,90 @@ function (problem::DSGELogPosteriorDensity)(θ)
     return lpd
 end    
 
+"""
+    set_estimated_parameters!(context, value)
+
+Sets the estimated parameters to `value` (in the order of `context.work.estimated_parameters`), then
+rebuilds the covariance matrices of the shocks (`Sigma_e`) and of the measurement errors
+(`Sigma_m`) from the standard deviations and correlations (`rebuild_covariances!`), as
+matlab/set_all_parameters.m (Dynare 7.2). Every evaluation of the likelihood, the mode search, the
+MCMC, the smoothers and the OccBin filters set the parameters through this function.
+"""
 function set_estimated_parameters!(context::Context, value::AbstractVector{T}) where {T<:Union{Missing,Real}}
     ep = context.work.estimated_parameters
     for (k, p) in enumerate(zip(ep.index, ep.parametertype))
         set_estimated_parameters!(context, p[1], value[k], Val(p[2]))
     end
+    rebuild_covariances!(context, value)
+    return nothing
+end
+
+"""
+    rebuild_covariances!(context, value)
+
+The covariance matrices after the estimated standard deviations (or variances) are on their
+diagonals. Ported from matlab/set_all_parameters.m and
+matlab/estimation/check_for_calibrated_covariances.m (Dynare 7.2):
+
+- Shocks, when a standard deviation or a correlation of the shocks is estimated:
+  `Sigma_e = D*C*D`, `D = diag(sqrt(diag(Sigma_e)))`, where `C` holds the correlations of the
+  shocks blocks (`corr`; `Work.Correlation_matrix`) and the estimated correlations. So a calibrated
+  `corr` keeps its correlation while the standard deviations change, and a calibrated covariance
+  (`var e, u = c`) becomes 0. When at least one correlation of the shocks is estimated, every
+  non-zero off-diagonal entry of the calibrated `Sigma_e` (as the shocks blocks left it,
+  `Work.calibrated_Sigma_e`) that is not estimated keeps its calibrated value (a covariance, also
+  when it came from a `corr`).
+- Measurement errors, when a standard deviation or a correlation of the measurement errors is
+  estimated: the same with `Work.Correlation_matrix_ME`, except that the non-zero calibrated
+  off-diagonal entries of `Sigma_m` that are not estimated always keep their calibrated value.
+
+The result depends on `value` only, not on the previous evaluation, nor on the order of the
+estimated parameters.
+"""
+function rebuild_covariances!(context::Context, value::AbstractVector)
+    ep = context.work.estimated_parameters
+    work = context.work
+    types = ep.parametertype
+    if any(t -> t == EstSDShock || t == EstVarShock || t == EstCorrShock, types)
+        rebuild_covariance!(context.models[1].Sigma_e, work.Correlation_matrix, work.calibrated_Sigma_e,
+                            ep, value, EstCorrShock, any(==(EstCorrShock), types))
+    end
+    if any(t -> t == EstSDMeasurement || t == EstVarMeasurement || t == EstCorrMeasurement, types)
+        rebuild_covariance!(work.Sigma_m, work.Correlation_matrix_ME, work.calibrated_Sigma_m,
+                            ep, value, EstCorrMeasurement, true)
+    end
+    return nothing
+end
+
+function rebuild_covariance!(Σ::AbstractMatrix, C::AbstractMatrix, Σcalibrated::AbstractMatrix,
+                             ep::EstimatedParameters, value::AbstractVector, corrtype::EstimatedParameterType,
+                             keep_calibrated::Bool)
+    n = size(Σ, 1)
+    # D*C*D, entry by entry as MATLAB's product: (sqrt(Σ_ii)*C_ij)*sqrt(Σ_jj); the diagonal last
+    for j = 1:n, i = 1:n
+        i == j && continue
+        Σ[i, j] = (sqrt(Σ[i, i]) * C[i, j]) * sqrt(Σ[j, j])
+    end
+    if keep_calibrated
+        # the calibrated covariances (the estimated correlations replace theirs below)
+        for j = 1:n, i = j+1:n
+            if Σcalibrated[i, j] != 0
+                Σ[i, j] = Σcalibrated[i, j]
+                Σ[j, i] = Σcalibrated[j, i]
+            end
+        end
+    end
+    for (k, t) in enumerate(ep.parametertype)
+        t == corrtype || continue
+        k1, k2 = ep.index[k]
+        Σ[k1, k2] = (sqrt(Σ[k1, k1]) * value[k]) * sqrt(Σ[k2, k2])
+        Σ[k2, k1] = (sqrt(Σ[k2, k2]) * value[k]) * sqrt(Σ[k1, k1])
+    end
+    for i = 1:n
+        s = sqrt(Σ[i, i])
+        Σ[i, i] = (s * C[i, i]) * s
+    end
+    return Σ
 end
 
 function set_estimated_parameters!(
@@ -242,21 +324,14 @@ function set_estimated_parameters!(
     return nothing
 end
 
-function set_covariance!(corr, covariance, index1, index2)
-    V1 = covariance[index1, index1]
-    V2 = covariance[index2, index2]
-    covariance[index1, index2] = corr*sqrt(V1*V2)
-    covariance[index2, index1] = corr*sqrt(V1*V2)
-end
-
+# the estimated correlations enter the covariance matrices in rebuild_covariances!, once all the
+# standard deviations are set (MATLAB's set_all_parameters.m)
 function set_estimated_parameters!(
     context::Context,
     index::Pair{N,N},
     value::T,
     ::Val{EstCorrMeasurement},
 ) where {T<:Real, N<:Integer}
-    set_covariance!(value, context.work.Sigma_m,
-    index[1], index[2])
     return nothing
 end
 
@@ -266,8 +341,6 @@ function set_estimated_parameters!(
     value::T,
     ::Val{EstCorrShock},
 ) where {T<:Real, N<:Integer}
-    set_covariance!(value, context.models[1].Sigma_e,
-    index[1], index[2])
     return nothing
 end
 

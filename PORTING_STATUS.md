@@ -571,6 +571,25 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   exogenous variables too (pydynare's `DYNARE_BUGS.md` #80; case `det_xshock`). The rows of
   `PYDYNARE_TRIAGE.md` for #80, #368, #959 and #340 were written before this port: #80 is now
   reached and reproduced; #368 and #959 are errors at order 2 and above.
+- **Priors and covariances of shocks: where Dynare.jl and MATLAB differ after the port of
+  2026-12-21** (`test/parity/priors_shocks`, fixtures from MATLAB 7.2 on the M4; SW2007 variants
+  and NKM). (1) A Weibull prior with a tiny coefficient of variation: MATLAB's `fzero` returns a
+  negative shape (-12826.2 at 1e-4, which gives a complex log density); Dynare.jl returns the
+  positive root (12824.8), or an error when `log(1+σ²/μ²)` rounds to 0. Above a shape of about
+  200 the two roots agree to about 3.5e-12 only (`@test_broken` at 1e-12 for shape 255.8;
+  Dynare.jl's root is the closer one to the 256-bit root, the agent's measurement). (2) A
+  calibrated covariance `var e, u = c;` with an estimated `stderr` and no estimated `corr`:
+  MATLAB sets it to 0 (`check_for_calibrated_covariances.m`, arguably a bug: the `corr` form
+  keeps its correlation); Dynare.jl **replicates** MATLAB. (3) A measurement error, or a `corr`
+  of measurement errors, on an unobserved variable: MATLAB silently scales another variance or
+  stops on a size mismatch; Dynare.jl raises MATLAB's "has to be declared as observable" error.
+  (4) `parameter_set = prior_mode` with a uniform prior: MATLAB's prior mode is NaN and
+  `calib_smoother` stops ("The steady state has NaNs or Inf."); Dynare.jl uses the mean and
+  runs (not changed). (5) Not ported: MATLAB's definiteness checks of `Sigma_e` and `H` (info
+  43/44/71/72: an indefinite matrix is rejected in Dynare.jl only when the filter fails);
+  `shocks(overwrite)` does not reset the covariance and correlation matrices; the calibrated
+  covariances are recorded at the end of each `shocks` block, MATLAB reads them when an
+  estimation command starts. Not run on the correlation variants: mode search, MCMC, smoothers.
 - **Logarithm of a negative variable**: MATLAB evaluates such a model in complex arithmetic and
   can return a finite value (fs2000 with `mst < 0`: log posterior -2.2e6 to -2e10); Dynare.jl
   raises an error and the point counts as infeasible (the other five `@test_broken` grid
@@ -961,14 +980,19 @@ estimation give another number than MATLAB's. To act on, in the triage's order (
 brackets; update as they are done):
 
 1. #34 `weibull_pdf` priors: `weibull_specification` solves an equation without a root (sign
-   error, read and confirmed by the lead; upstream code); every Weibull prior fails. [open]
+   error, read and confirmed by the lead; upstream code); every Weibull prior failed. [done
+   2026-12-21: ported from `weibull_specification.m`; `p3` shifts the prior, `p4` is ignored as
+   in MATLAB; `test/parity/priors_shocks`]
 2. #985 calibrated covariance or `corr` of shocks with an estimated `stderr`: Dynare.jl keeps the
    covariance of the `shocks` block; MATLAB keeps the correlation (and zeroes a calibrated
-   covariance, its bug). [open]
+   covariance, its bug). [done 2026-12-21: `Sigma_e` and `H` rebuilt in
+   `set_estimated_parameters!` as `set_all_parameters.m` does, MATLAB's zeroing replicated;
+   `test/parity/priors_shocks`, SW2007 variants and NKM with the PKF]
 3. #960 `stoch_simul` drops to order 1 when the Hessian is zero at the steady state; MATLAB only
    when it is structurally zero. [open]
 4. #863 `estimated_params_bounds` with expression bounds: invalid JSON from the preprocessor. [open]
-5. #418 `corr` of measurement errors with an unobserved variable: needs a clear error. [open]
+5. #418 `corr` of measurement errors with an unobserved variable: needs a clear error. [done
+   2026-12-21: MATLAB's "has to be declared as observable" message]
 6. #230 lmmcp: `error` counts residuals at the bounds; `success` ignores the solver's status. [open]
 7. #977 a failed start of csminwel/newrat is reported as the posterior mode. [open]
 8. #21b newrat with the inversion filter: the diagonal-Hessian fallback has no Hessian (both
@@ -978,7 +1002,8 @@ brackets; update as they are done):
 11. #965/#967 `lin_solve.m`'s defaults missing in `sim1!` (may explain t_s04 and t_g01). [open]
 12. #180/#976 cycle reduction: default tolerance 1e-8 against MATLAB's 1e-7, no residual check. [open]
 13. #341 `initval_file` is legacy code, not a port. [open]
-14. to 17. smaller items (prior mode of a uniform prior, `conditional_forecast(replic=1)`, a
+14. to 17. smaller items (prior mode of a uniform prior [measured 2026-12-21, not changed: see
+    Known discrepancies], `conditional_forecast(replic=1)`, a
     singular Jacobian with `solve_algo` 2/4, preprocessor edge cases): see the file.
 
 The file also lists the case families of pydynare's OccBin and estimation case lists that
