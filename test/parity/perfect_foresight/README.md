@@ -375,3 +375,63 @@ whole `.mod` including preprocessing; not a benchmark): x10 (order 2, 81 paths) 
 x19 (order 3, 125 paths) 23 s against 44 s, x24 (order 2, 625 paths) 1.9 s against 4.8 s; but x29
 (order 0, about 1000 perfect foresight solves in the homotopy) 24.5 s against 12.9 s (order 0 solves
 with the dense-Jacobian trust region of `dynare_solve!`).
+
+## initval_file cases (added 2026-12-21: `make_fixtures_ivf.m`)
+
+Reference: MATLAB Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a, Apple M4 (header of every CSV).
+Reproduce: `./run_matlab.sh make_fixtures_ivf` (about 15 s of script time; exit status 137 after the
+script has finished, as above: check for the line `make_fixtures_ivf finished: 22 cases`). Needs
+`git add -f`: `make_fixtures_ivf.m` (`test/.gitignore` ignores `*.m`). It writes `cases_ivf.csv`,
+`setup_ivf.csv` (all of `oo_.endo_simul` and `oo_.exo_simul` right after `perfect_foresight_setup`),
+`paths_ivf.csv` (`oo_.endo_simul` after the solver), the data files `variants/ivf_data.csv`,
+`variants/ivf_data_dates.csv` (first column `2000Q1`...) and `variants/ivf_data_missing.csv` (no column
+`h`), built by the script from the steady state of `pf_rbc.mod` (formula in its header), and
+`variants/v*.mod`. Every case is `pf_rbc.mod` + `initval; A = 1; end; steady;` + the statements in
+`cases_ivf.csv`. The script is a function: as a script, its variable `dates` shadowed the `dates()`
+calls of the generated driver (dynare evaluates the driver in the base workspace) and the dated cases
+failed with "Index exceeds the number of array elements" (`make_fixtures.m` and `make_fixtures_p4.m`
+are scripts too; their cases don't call `dates()` with a variable of that name, not checked further).
+
+Cases (`initval_file` options; the setup has `periods=20` unless said):
+`v01` `datafile`; `v02` `first_obs=3`; `v03` `first_obs=3, last_obs=25`, setup without `periods`
+(MATLAB's `options_.periods` from the file: 21); `v04` `first_simulation_period=4, last_simulation_period=20`
+(17 periods); `v05` `first_obs=2, last_obs=12, nobs=11` (consistent: works, 9 periods); `v06` `last_obs=22`
+(`periods=15`); `v07` `first_obs=2, last_simulation_period=18` (16 periods); `v08` dates `first_obs=2000Q3,
+last_obs=2005Q4`; `v09` dates `first_simulation_period=2000Q3, last_simulation_period=2004Q4`; `v10`
+`filename=` (deprecated, works); `v11` a `shocks` block on top of the file's `e`; `v12` `histval` (`k(0)`; the
+other initial values become 0, MATLAB's `M_.endo_histval`); `v13` setup without `periods` (28 periods).
+Errors: `v20` `nobs=10` alone, `v21` `first_obs=2, nobs=10`, `v22` `first_obs=2, last_obs=12, nobs=5`: all three
+"Assertion failed." (`histvalf_initvalf.m` asserts `strcmp(caller, 'INITVAL')`, but the 7.2 preprocessor calls
+it with `'INITVALF'`: `nobs` works only with `first_obs` and a consistent `last_obs`); `v23` `first_obs=40`,
+`v24` `last_obs=40`, `v25` `last_simulation_period=30` (too large for a lead of 1), `v26` a missing variable,
+`v27` `first_obs=2, first_simulation_period=5` (inconsistent with a lag of 1), `v28` no such file.
+
+What MATLAB does: the preprocessor writes `[oo_.initval_series, options_.periods] = histvalf_initvalf('INITVALF',
+M_, options_initvalf)` (`initvalf.m` no longer exists in 7.2); a later `perfect_foresight_setup(periods=...)`
+overrides `options_.periods`. `make_y_.m` and `make_ex_.m` take rows `orig_maximum_lag - maximum_lag + 1` to
+`orig_maximum_lag + periods + maximum_lead` of the series (the terminal column too), then `histval` replaces
+the first columns, then the `shocks` blocks are applied on top. Error messages start with `INITVALF_FILE:`.
+
+Tolerances (`test_perfect_foresight.jl`, last testset): the setup arrays `1e-12 * max(1, |MATLAB|)`; the
+number of periods, the status, the Newton iterations and the homotopy iterations exactly; the error at
+1e-8 absolute when the iterations agree; the paths 3e-4 (default `tolf`, as the main cases); errors:
+Dynare.jl's message contains MATLAB's.
+
+Results (2026-12-21, Julia 1.12, Apple M4, an environment with PATHSolver and the repository's
+Manifest): 139 pass. Setup arrays equal to MATLAB's (gap 0), paths within 2.7e-13, error within
+7.1e-15 with the same Newton iterations, `options_.periods` and the homotopy iterations equal; all
+nine error cases give MATLAB's message.
+
+## `lin_solve.m` and `lmmcp` (2026-12-21, PYDYNARE_TRIAGE items 11 and 6)
+
+* `t_s04` and `t_g01` (`tolf = 1e-10`): MATLAB's `lin_solve.m` returns a zero Newton step when
+  `norm(residual) < sqrt(eps)` (1.49e-8). With `tolf = 1e-10` its Newton iterations stall at a residual
+  between the two (log of `t_s04`: 4.65e-9 from iteration 3 to 50, and 2.98e-10 in its second
+  homotopy step; `t_g01`: 2.86e-10 at the end of the direct solve), the direct solve fails at `maxit`,
+  and the homotopy takes over (20 and 3 iterations).
+  `sim1!` now does the same (`linear_step`; `lin_solve.m` also sets non-finite entries of the step to
+  0 unless `allow_nonfinite_values`), and the homotopy counts match: the two `@test_broken` are tests.
+* `l01` (`lmmcp`): `oo_.deterministic_simulation.error` is the largest residual with the residuals of
+  the variables at a bound set to 0 (`solve_stacked_problem.m:115`, `dynare_solve.m:306-308`). Dynare.jl
+  reported the residual of the binding equation (0.019); it now reports 2.6e-18 (PATH's solution),
+  MATLAB 6.6e-9 (LMMCP's): within the 1e-8 class of the error. `status` is PATH's status.

@@ -421,6 +421,10 @@ end
 function check_stoch_simul_options(options::StochSimulOptions)
     options.order < 1 && error("stoch_simul: the order of the Taylor approximation cannot be 0")
     options.order > 3 && error("stoch_simul: order = $(options.order) is not supported yet (orders 1, 2 and 3 only)")
+    # k_order_pert.m (Dynare 7.2): MATLAB solves order 3, and order 2 with k_order_solver, with the
+    # k-order solver, which rejects dr = cycle_reduction
+    options.dr_algo == "CR" && (options.k_order_solver || options.order >= 3) &&
+        error("Option dr=cycle_reduction is not compatible with k_order_solver")
     (options.hp_filter > 0) + (options.one_sided_hp_filter > 0) + options.bandpass_filter > 1 &&
         error("stoch_simul: you cannot use more than one filter at the same time")
     any(<=(0), options.conditional_variance_decomposition) &&

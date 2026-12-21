@@ -158,7 +158,7 @@ JSON key = what the 7.2 preprocessor emits (see `preprocessor_options.txt`; note
 | `graph_format = FORMAT` | `eps` | `graph_format.symbol_list` | - |
 | `tex` | off | `TeX` | - |
 | `dr = default / cycle_reduction / logarithmic_reduction / aim` | `default` (generalized Schur) | `dr_cycle_reduction`, `dr_logarithmic_reduction`, `aim_solver` | `d_o1_cr`, `d_o1_lr`, `d_o1_aim` (same decision rule to 3e-14) |
-| `dr_cycle_reduction_tol`, `dr_cycle_reduction_maxiter`, `dr_logarithmic_reduction_tol`, `dr_logarithmic_reduction_maxiter` | 1e-7, 100, 1e-12, 100 | same names | - (no effect on the numbers at convergence) |
+| `dr_cycle_reduction_tol`, `dr_cycle_reduction_maxiter`, `dr_logarithmic_reduction_tol`, `dr_logarithmic_reduction_maxiter` | 1e-7, 100, 1e-12, 100 | same names | `cr_o1_tol12`, `cr_tol16`, `cr_maxit1` to `cr_maxit9` (section "Cycle reduction"; no effect on the numbers at convergence) |
 | `qz_criterium = DOUBLE` | `1+1e-6` | `qz_criterium` | not covered (affects the unit-root classification only) |
 | `qz_zero_threshold = DOUBLE` | 1e-6 | `qz_zero_threshold` | not covered |
 | `solve_algo = INTEGER` | 4 | `solve_algo` | not covered (steady-state solver) |
@@ -198,10 +198,67 @@ JSON key = what the 7.2 preprocessor emits (see `preprocessor_options.txt`; note
 * MATLAB R2026a crashes when it exits after the script finishes (SIGKILL / exit status 137): harmless.
 * `dynare ... noclearall` keeps `M_`/`oo_` of the previous run: the driver clears the globals between cases (otherwise results leak from one case to the next).
 
+## Cycle reduction (added 2026-12-21: `make_fixtures_cr.m`)
+
+Same machine and versions as above (Apple M4, MATLAB R2026a, Dynare 7.2 arm64, 2026-12-21; line 2 of both CSVs).
+Reproduce with `./run_matlab_cr.sh` (about 15 s of script time; MATLAB crashes at exit as above: the script
+checks for its last line). It writes `fixtures_cr.csv` (model, case, status, MATLAB's error message with `,`
+written `;`, options), `fixtures_cr_dr.csv` (the `oo_.dr` arrays of the cases that run, in the layout of
+`fixtures_<model>_dr.csv` with a `model` column) and `<model>/cr_*.mod`. Models: `example1`, `fs2000`, `sw2007`
+(their `common.inc`) and `nocurrent/` (written for this section: a variable `k` that appears only at `t-1` and
+`t+1`). Tolerance: decision rules `1e-9 * max(1, |MATLAB|)` (`SS_TOL`); errors: Dynare.jl's message contains
+MATLAB's. Test: stage 7 of `test_stoch_simul.jl`.
+
+| case | `stoch_simul` options (plus `irf=0, nograph, nomoments`) | MATLAB 7.2 (all three models) |
+|---|---|---|
+| `cr_o1` | `order=1, dr=cycle_reduction` | runs; `ghx`, `ghu` within 2e-14 (example1) and 1.1e-13 (sw2007) of the generalized Schur rule |
+| `cr_o1_tol12` | `dr_cycle_reduction_tol=1e-12` | runs |
+| `cr_o2` | `order=2, dr=cycle_reduction` | runs (cycle reduction at order 1, then the order-2 solver; sw2007 is linear: order-1 arrays only) |
+| `cr_tol16` | `dr_cycle_reduction_tol=1e-16` | error 403 "Cycle reduction converged to a solution that does not solve the matrix equation." (residual 2.3e-15, 1.6e-15, 3.1e-15 > 1e-16) |
+| `cr_maxit1`, `cr_maxit3` | `dr_cycle_reduction_maxiter=1` / `3` | error 403 (residuals 0.91 / 0.31, 8.8e-3 / 1.4e-2, 0.56 / 0.16) |
+| `cr_maxit6`, `cr_maxit8`, `cr_maxit9` | `dr_cycle_reduction_maxiter=6` / `8` / `9` | example1: 403, 401 "Cycle reduction reached the iteration limit. Try increasing maxit.", runs; fs2000: 401, runs, runs; sw2007: 403, 401, 401 |
+| `cr_o2_kord`, `cr_o3` | `order=2, k_order_solver` / `order=3` | error "Option dr=cycle_reduction is not compatible with k_order_solver" (`k_order_pert.m:36-38`) |
+| `nocurrent` `cr_o1` | `order=1, dr=cycle_reduction` | error "The cycle reduction algorithm can't be used when the coefficient matrix for current variables isn't invertible" (`dyn_first_order_solver.m:148-151`) |
+
+What MATLAB does (read in `stochastic_solver/dyn_first_order_solver.m` and established by running the MEX,
+`mex/matlab/.../cycle_reduction.mexmaca64`; its Fortran source is not installed, so the rules below are
+inferred from runs, not read):
+* `dyn_first_order_solver.m:161` calls `cycle_reduction(A1, B1, C1, dr_cycle_reduction_tol, dr_cycle_reduction_maxiter)`.
+  The MEX takes the fifth argument as the iteration limit and always checks the residual
+  `norm(A0 + A1*X + A2*X^2, 1)` of its solution against the tolerance (error 403 when it is larger).
+* With `dr_cycle_reduction_maxiter = k` it makes up to `k + 1` reduction steps, as the `.m` version in
+  `matlab/missing/mex/cycle_reduction/` (its counter starts at 0): on three random 6x6 problems (a scratch
+  run, not kept), `k = 5` succeeds where `A0` is still above the tolerance after 5 steps and below it
+  after 6; in the cases above, example1 needs `k = 9` and fs2000 `k = 8`, one less than the Julia kernel.
+* At the iteration limit it computes `X` from the last step and reports error 403 if its residual is
+  above the tolerance, error 401 otherwise (the same random problems: 403 while the residual of the
+  last `X` printed by the MEX exceeds the tolerance, 401 after; `cr_maxit6`/`8`/`9` above).
+* Default tolerance 1e-7 (`default_option_values.m:763`), default limit 100.
+* `cr_o1_tol12` and `cr_o1` give the same rule, to the last digit (both converge; the criterion is on `A0` and `A2`).
+
+Dynare.jl (`cycle_reduction_first_order!` in `src/perturbations.jl`): the kernel is
+PolynomialMatrixEquations' `cyclic_reduction!` (unchanged), given `dr_cycle_reduction_maxiter + 1` steps.
+Dynare.jl computes the residual of its solution from the matrices LinearRationalExpectations passes it
+(the dynamic equations after the elimination of the static variables, as MATLAB's `Q'*jacobia`; the
+1-norm does not depend on the ordering of rows and columns) and raises MATLAB's 403 message; when the
+kernel stops at the iteration limit (it throws `UnstableSystemException`/`UndeterminateSystemException`)
+Dynare.jl computes the MEX's `X` from the kernel's last step and its residual, and raises 403 or 401 as
+the MEX does. The kernel's convergence test sums the absolute values of `A0` (MATLAB: the 1-norm, the
+largest column sum), which can make it stop one step later than MATLAB near the tolerance.
+
+Results (2026-12-21, Julia 1.12, Apple M4): stage 7, all pass (counts in the lead's report). Decision
+rules within 2.5e-14 (sw2007), 7.8e-15 (fs2000), 6.9e-15 (example1, order 2 included); the error cases
+give MATLAB's messages. Dynare.jl's residuals at convergence (`cr_o1_tol12`): 1.9e-15 (example1), 6.1e-16
+(fs2000), 1.9e-15 (sw2007), against MATLAB's 2.3e-15, 1.6e-15, 3.1e-15 (printed by the MEX in
+`cr_tol16`): the same order, other last bits. In `cr_tol16` the residual check fires in Dynare.jl; in
+`cr_maxit1` and `cr_maxit3` the iteration-limit branch.
+
 ## Not covered / unverified
 
 * `qz_criterium`, `qz_zero_threshold`, `solve_algo`, `partial_information`, `simul_replic > 1`, `symbol_list`, skew-normal shocks, `bandpass_filter` with a user band, plotting options. Models with unit roots or `histval`/`initval` interactions are not in the set.
 * Order 3 theoretical moments of the non-pruned system do not exist in MATLAB, so there are none to compare.
+* Cycle reduction: the NaN/Inf branch (MATLAB 402) has no case; the MEX's rules at the iteration limit are
+  inferred from runs (its source is not installed).
 * Whether MATLAB Dynare 7.2 on x86_64 gives the same last bits: fixtures come from the arm64 machine only.
 * The 7.0 jll preprocessor JSON was not diffed against 7.2 (could not be run outside Julia).
 * Thinning (size budget about 2.6 MB of fixtures): decision-rule arrays are written for 4 cases only; moments of option cases that duplicate `a_o1` are not repeated; draws of `irf.m` are stored once; paths 100 periods, `simult_` 60 periods; the statistical IRFs have 30 periods.

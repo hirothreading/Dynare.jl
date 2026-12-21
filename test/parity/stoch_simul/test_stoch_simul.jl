@@ -726,4 +726,34 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
             end
         end
     end
+    @testset "stage 7: dr = cycle_reduction (make_fixtures_cr.m)" begin
+        # fixtures_cr.csv (status and message of each case) and fixtures_cr_dr.csv (the decision
+        # rules of the cases that run), written by make_fixtures_cr.m (README.md, "Cycle reduction").
+        # Cases that MATLAB rejects: the same error message (its text, `,` written `;` in the CSV);
+        # cases that run: ghx, ghu (and the order-2 arrays) within SS_TOL.
+        fcr = CSV.File(joinpath(SS_DIR, "fixtures_cr.csv"); comment = "#", stringtype = String)
+        fdr = collect(CSV.File(joinpath(SS_DIR, "fixtures_cr_dr.csv"); comment = "#", stringtype = String,
+                               silencewarnings = true))
+        for r in fcr
+            context = nothing
+            msg = ss_error_message(() -> (context = ss_run(r.model, r.case)))
+            if r.status == "error"
+                expected = replace(r.message, ";" => ",")
+                ok = msg !== nothing && occursin(expected, msg)
+                ok || println("  $(r.model) $(r.case): MATLAB \"$expected\", Dynare.jl \"$(something(msg, "no error"))\"")
+                @test ok
+                continue
+            end
+            @test msg === nothing
+            msg === nothing || (println("  $(r.model) $(r.case): ", first(msg, 300)); continue)
+            dr = context.results.model_results[1].stoch_simul.dr
+            rows = [x for x in fdr if x.model == r.model && x.case == r.case]
+            @test !isempty(rows)
+            for f in unique(x.field for x in rows)
+                g = ss_dr_gap(dr, rows, r.case, f)
+                @printf("  %-12s %-21s %-27s gap %.1e\n", r.model, r.case, f, g)
+                @test g !== nothing && g <= SS_TOL
+            end
+        end
+    end
 end

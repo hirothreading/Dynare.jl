@@ -86,7 +86,9 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     nx = m.exogenous_nbr
     ml = m.maximum_lag
     mlead = m.maximum_lead
-    periods = Int(get(options, "periods", 0))
+    # MATLAB's options_.periods: the periods option, else the number of periods left by an
+    # earlier initval_file (histvalf_initvalf.m)
+    periods = Int(get(options, "periods", get(context.workspaces, :initval_file_periods, 0)))
     first_period = haskey(options, "simul.first_simulation_period") ?
         parse_dynare_date(options["simul.first_simulation_period"]) : nothing
     last_period = haskey(options, "simul.last_simulation_period") ?
@@ -97,6 +99,9 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         end
         periods = date_difference(last_period, first_period) + 1
         periods > 0 || error("perfect_foresight_setup: last_simulation_period must come after first_simulation_period")
+    elseif !isnothing(first_period) && !isnothing(last_period)
+        periods == date_difference(last_period, first_period) + 1 ||
+            error("Options first_simulation_period, last_simulation_period and periods are inconsistent")
     elseif !isnothing(first_period)
         last_period = shift_date(first_period, periods - 1)
     elseif !isnothing(last_period)
@@ -132,10 +137,23 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         initial_xss = Float64[]
     end
     ncol = ml + periods + mlead
+    # initval_file (oo_.initval_series): rows orig_maximum_lag - maximum_lag + 1 to
+    # orig_maximum_lag + periods + maximum_lead of the file's observations (make_y_.m, make_ex_.m)
+    series = get(context.workspaces, :initval_series, nothing)
+    if !isnothing(series)
+        rows = (m.orig_maximum_lag - ml + 1):(m.orig_maximum_lag + periods + mlead)
+        last(rows) <= size(series, 1) ||
+            error("perfect_foresight_setup: initval_file: the data hold $(size(series, 1)) observations; $(last(rows)) are needed for $periods periods (MATLAB: Index exceeds the number of array elements)")
+        series = series[rows, :]
+    end
     # make_ex_.m
-    exo_simul = repeat(transpose(xss), ncol, 1)
-    if !isempty(initial_xss)
-        exo_simul[1:ml, :] .= transpose(initial_xss)
+    if isnothing(series)
+        exo_simul = repeat(transpose(xss), ncol, 1)
+        if !isempty(initial_xss)
+            exo_simul[1:ml, :] .= transpose(initial_xss)
+        end
+    else
+        exo_simul = nx > 0 ? series[:, n .+ (1:nx)] : zeros(ncol, nx)
     end
     for s in shocks
         for p in s.periods
@@ -157,9 +175,13 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         end
     end
     # make_y_.m
-    endo_simul = repeat(ss, 1, ncol)
-    if !isempty(initial_ss)
-        endo_simul[:, 1:ml] .= initial_ss
+    if isnothing(series)
+        endo_simul = repeat(ss, 1, ncol)
+        if !isempty(initial_ss)
+            endo_simul[:, 1:ml] .= initial_ss
+        end
+    else
+        endo_simul = permutedims(series[:, 1:n])
     end
     work = context.work
     if context.modfileinfo.has_histval && !isempty(work.histval) && ml > 0
@@ -473,14 +495,25 @@ function compute_maxerror(sm::StackedModel, endo, exo, steadystate, periods)
     return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
 end
 
-function linear_step(A, res, o::PerfectForesightSolverOptions72)
+"""
+    linear_step(A, res, o)
+
+The Newton step `A \\ res` of `sim1.m`, as `lin_solve.m` and `lin_solve_robust` (in `sim1.m`)
+compute it (Dynare 7.2): a zero step when `norm(res) < sqrt(eps)` (`x = 0` is then taken as a
+solution, so Newton's method can't get below that residual and fails at `maxit` when `tolf` is
+smaller), and non-finite entries of the step set to 0 unless `allow_nonfinite_values`.
+`lin_solve = false` (`stack_solve_algo` 1 and 6: `sim1_lbj.m` doesn't call `lin_solve.m`) keeps the
+plain sparse LU step. Ported from matlab/perfect-foresight-models/lin_solve.m and sim1.m (Dynare 7.2).
+"""
+function linear_step(A, res, o::PerfectForesightSolverOptions72; lin_solve::Bool = true)
+    lin_solve && norm(res) < sqrt(eps()) && return zeros(length(res))
     F = lu(A; check = false)
     dy = issuccess(F) ? F \ res : fill(NaN, length(res))
     if o.robust_lin_solve && !all(isfinite, dy)
         # lin_solve_robust of sim1.m: fall back on a least-squares solution
         dy = qr(Matrix(A), ColumnNorm()) \ res
-        o.allow_nonfinite_values || (dy[.!isfinite.(dy)] .= 0.0)
     end
+    lin_solve && !o.allow_nonfinite_values && (dy[.!isfinite.(dy)] .= 0.0)
     return dy
 end
 
@@ -524,7 +557,7 @@ function sim1!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
         if !lbj && err < o.tolf
             converged = true
         else
-            dy = linear_step(A, res, o)
+            dy = linear_step(A, res, o; lin_solve = !lbj)
             y = view(endo, :, ml .+ (1:P))
             y .-= reshape(dy, n, P)
             if lbj
@@ -588,7 +621,9 @@ function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float
             end
         end
     end
-    dY = -(lu(A) \ res)
+    # lin_solve.m: no step when norm(res) < sqrt(eps), non-finite entries set to 0
+    dY = norm(res) < sqrt(eps()) ? zeros(length(res)) : -(lu(A) \ res)
+    o.allow_nonfinite_values || (dY[.!isfinite.(dY)] .= 0.0)
     view(Y, :, ml .+ (1:periods)) .+= reshape(dY, n, periods)
     endo .= Y .+ ybar
     err = maximum(abs, A * dY .+ res; init = 0.0)
@@ -708,7 +743,28 @@ function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Fl
     return success, err, iter
 end
 
-# lmmcp: the PATH solver of the former Dynare.jl code (mcp_perfectforesight_core!)
+"""
+    pf_lmmcp!(context, sm, endo, exo, steadystate, periods, o) -> (success, maxerror, missing)
+
+`lmmcp` option: the mixed complementarity problem solved by PATH (the PATH solver of the former
+Dynare.jl code, `mcp_perfectforesight_core!`; MATLAB uses its own LMMCP solver, `solve_algo = 10`,
+so the paths agree only to the solvers' accuracy). As `solve_stacked_problem.m` and
+`dynare_solve.m` (`solve_algo == 10`) report them (Dynare 7.2):
+- `success` is the solver's status: PATH's `MCP_Solved` (MATLAB: LMMCP's `errorcode == 1`). A PATH
+  failure other than a licence error gives `success = false` (and the homotopy steps of
+  `perfect_foresight_solver`), as a failed LMMCP does in MATLAB; the path is then left at the
+  starting values (MATLAB keeps LMMCP's last iterate);
+- `maxerror` is the largest absolute residual of the stacked system in the order the MCP solver
+  sees it (each bounded variable paired with its equation), where the residual of a bounded
+  variable is set to 0 in the periods where the variable is at a bound (within `eps`): there the
+  complementarity condition, not the equation, holds. MATLAB zeroes these residuals in
+  `dynare_solve.m` (correct indexing) and again in `solve_stacked_problem.m:115`, whose logical
+  column index is wrong with several bounded variables (Dynare issue reported by pydynare,
+  DYNARE_BUGS #230): it can only zero further residuals of bounded equations; Dynare.jl does the
+  first (correct) masking only.
+Ported from matlab/perfect-foresight-models/solve_stacked_problem.m and
+matlab/optimization/dynare_solve.m (Dynare 7.2).
+"""
 function pf_lmmcp!(context::Context, sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
                    steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72)
     if isnothing(Base.get_extension(Dynare, :PathSolver))
@@ -722,17 +778,23 @@ function pf_lmmcp!(context::Context, sm::StackedModel, endo::Matrix{Float64}, ex
                            m.dynamic_g1_sparse_colptr, m.dynamic_g1_sparse_rowval)
     trends = context.results.model_results[1].trends
     saved_ss = trends.endogenous_steady_state
-    try
     pfws = PerfectForesightWs(context, periods)
-    # the exogenous paths of the setup (row-major vector of the simulation periods)
-    pfws.x .= vec(transpose(exo[ml .+ (1:periods), :]))
-    initial_values = ml > 0 ? endo[:, ml] : endo[:, 1]
-    terminal_values = sm.mlead > 0 ? endo[:, ml+periods+1] : endo[:, ml+periods]
-    guess_values = vec(endo[:, ml .+ (1:periods)])
-    trends.endogenous_steady_state = steadystate
+    solved = true
+    try
+        # the exogenous paths of the setup (row-major vector of the simulation periods)
+        pfws.x .= vec(transpose(exo[ml .+ (1:periods), :]))
+        initial_values = ml > 0 ? endo[:, ml] : endo[:, 1]
+        terminal_values = sm.mlead > 0 ? endo[:, ml+periods+1] : endo[:, ml+periods]
+        guess_values = vec(endo[:, ml .+ (1:periods)])
+        trends.endogenous_steady_state = steadystate
         mcp_perfectforesight_core!(PathNLS(), pfws, context, periods, guess_values,
                                    initial_values, terminal_values, dynamic_ws,
                                    maxit = o.maxit, tolf = o.tolf, tolx = o.tolx)
+    catch e
+        # PATH's status other than MCP_Solved (solve_path! of ext/PathSolver.jl); the licence
+        # error stays an error
+        (e isa ErrorException && startswith(e.msg, "PATH MCP solver failed")) || rethrow()
+        solved = false
     finally
         trends.endogenous_steady_state = saved_ss
     end
@@ -740,11 +802,35 @@ function pf_lmmcp!(context::Context, sm::StackedModel, endo::Matrix{Float64}, ex
     if length(sims) > nsims
         data = Matrix(sims[end].data)
         pop!(sims)
-        endo[:, ml .+ (1:periods)] .= transpose(data[2:periods+1, 1:n])
+        solved && (endo[:, ml .+ (1:periods)] .= transpose(data[2:periods+1, 1:n]))
     end
-    err = compute_maxerror(sm, endo, exo, steadystate, periods)
-    # the complementarity conditions make residuals of equations at a bound non-zero
-    return all(isfinite, endo), err, missing
+    err = lmmcp_maxerror(sm, endo, exo, steadystate, periods, pfws, m.mcps)
+    return solved && all(isfinite, view(endo, :, ml .+ (1:periods))), err, missing
+end
+
+# the largest absolute residual of the MCP (solve_stacked_problem.m, dynare_solve.m): residuals in
+# the solver's order (each bounded variable's row holds its equation, the swaps of get_residuals!),
+# 0 for a bounded variable at a bound (|distance| <= eps)
+function lmmcp_maxerror(sm::StackedModel, endo, exo, steadystate, periods, pfws, mcps)
+    n = sm.n
+    res = zeros(n * periods)
+    stacked_residuals!(res, sm, endo, exo, steadystate, periods)
+    lb, ub = pfws.lb, pfws.ub
+    length(lb) == n * periods || return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
+    for t in 1:periods
+        off = (t - 1) * n
+        for p in mcps
+            i, j = p[1] + off, p[2] + off
+            res[i], res[j] = res[j], res[i]
+        end
+        for v in 1:n
+            k = off + v
+            (isfinite(lb[k]) || isfinite(ub[k])) || continue
+            y = endo[v, sm.ml + t]
+            (y <= lb[k] + eps() || y >= ub[k] - eps()) && (res[k] = 0.0)
+        end
+    end
+    return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
 end
 
 #

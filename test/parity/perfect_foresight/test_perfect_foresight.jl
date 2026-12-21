@@ -11,8 +11,8 @@
 #   - status and homotopy completion share exactly; Newton iteration counts exactly where
 #     Dynare.jl runs MATLAB's algorithm (`sim1.m`, `sim1_lbj.m` without homotopy); the largest
 #     residual (`oo_.deterministic_simulation.error`) at 1e-8 absolute (the accuracy of the tight
-#     paths) where the iteration counts agree; homotopy iteration counts exactly, @test_broken with
-#     the difference where they don't (printed).
+#     paths) where the iteration counts agree; homotopy iteration counts exactly; lmmcp (l01): the
+#     largest residual, with the residuals of the variables at a bound set to 0, at 1e-8 absolute.
 # Cases that can't match are @test_broken with the reason.
 using Dynare
 using CSV
@@ -227,18 +227,22 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                     @test egap <= 1e-8
                 end
             end
+            if row.group == "l" && row.det_sim_status == 1
+                # lmmcp (PYDYNARE_TRIAGE #230): oo_.deterministic_simulation.error is the largest
+                # residual with the residuals of the variables at a bound set to 0
+                # (solve_stacked_problem.m, dynare_solve.m); the class of the error above (1e-8 absolute)
+                egap = abs(res.error - row.det_sim_error)
+                pf_record!("lmmcp error (absolute)", egap)
+                @test egap <= 1e-8
+            end
             if !isnan(row.homotopy_iterations)
                 @test res.homotopy_completion_share == row.homotopy_completion_share
                 d = res.homotopy_iterations - Int(row.homotopy_iterations)
                 pf_record!("homotopy iterations (difference)", abs(d))
-                if startswith(case, "t_s04") || startswith(case, "t_g01")
-                    # tolf = 1e-10: MATLAB's direct solve fails and it needs homotopy steps (20 and
-                    # 3 iterations); Dynare.jl's direct solve succeeds. The paths match (above).
-                    println("$case: homotopy iterations Julia $(res.homotopy_iterations), MATLAB $(Int(row.homotopy_iterations))")
-                    @test_broken d == 0
-                else
-                    @test d == 0
-                end
+                # t_s04, t_g01 (tolf = 1e-10): MATLAB's direct solve stalls (lin_solve.m returns a
+                # zero step once norm(residual) < sqrt(eps), above tolf) and it needs 20 and 3
+                # homotopy iterations; Dynare.jl does the same since the port of that shortcut
+                @test d == 0
             end
             if row.group == "e"
                 # oo_.pfwee.terminal_info and shocks_info (exact: they are built from the blocks)
@@ -507,5 +511,97 @@ end
     end
     for (k, v) in sort(collect(PF4_GAPS))
         println(@sprintf("perfect_foresight phase 4: largest gap %-40s %.2e", k, v))
+    end
+end
+
+#
+# initval_file cases (make_fixtures_ivf.m, README "initval_file cases"): initval_file followed by
+# perfect_foresight_setup and perfect_foresight_solver on pf_rbc.mod, with the data files
+# variants/ivf_data*.csv written by the script.
+#
+# Tolerances:
+#   - oo_.endo_simul and oo_.exo_simul after perfect_foresight_setup (setup_ivf.csv): every column,
+#     1e-12*max(1,|MATLAB|) (the file's numbers; no computation but the auxiliary variables);
+#   - the number of periods (options_.periods) exactly; the status exactly; Newton iterations
+#     exactly, and then the largest residual at 1e-8 absolute (as the main cases);
+#   - the paths after the solver: 3e-4 (default tolf = 1e-5, the class of the main cases);
+#   - MATLAB's errors: Dynare.jl's message contains MATLAB's (`,` is `;` in the CSV).
+const PFV_CASES = pf_read("cases_ivf.csv")
+const PFV_SETUP = pf_read("setup_ivf.csv")
+const PFV_PATHS = pf_read("paths_ivf.csv")
+const PFV_GAPS = Dict{String,Float64}()
+pfv_record!(k, g) = (PFV_GAPS[k] = max(get(PFV_GAPS, k, 0.0), g))
+
+function pfv_run(case)
+    tmp = mktempdir()
+    cp(joinpath(PF_DIR, "variants", case * ".mod"), joinpath(tmp, case * ".mod"))
+    for f in ("ivf_data.csv", "ivf_data_dates.csv", "ivf_data_missing.csv")
+        cp(joinpath(PF_DIR, "variants", f), joinpath(tmp, f))
+    end
+    ctx = nothing
+    err = nothing
+    try
+        ctx = redirect_stdout(devnull) do
+            cd(() -> dynare(joinpath(tmp, case * ".mod"), "stoponerror"), tmp)
+        end
+    catch e
+        err = sprint(showerror, e)
+    end
+    err === nothing && !(ctx isa Dynare.Context) && (err = "preprocessing failed")
+    return ctx, err
+end
+
+@testset "perfect foresight: initval_file (MATLAB Dynare 7.2 parity)" begin
+    for row in PFV_CASES
+        case = row.case
+        @testset "$case" begin
+            ctx, err = pfv_run(case)
+            if row.run_status == "error"
+                expected = replace(row.message, ";" => ",")
+                ok = err !== nothing && occursin(expected, err)
+                ok || println("$case: MATLAB \"$expected\", Dynare.jl \"$(something(err, "no error"))\"")
+                @test ok
+                continue
+            end
+            @test err === nothing
+            err === nothing || (println("$case: ", first(err, 400)); continue)
+            setup = ctx.workspaces[:perfect_foresight_setup]
+            @test setup.periods == row.periods
+            g = 0.0
+            n = 0
+            for r in PFV_SETUP
+                r.case == case || continue
+                n += 1
+                if r.kind == "endo"
+                    v = setup.endo_simul[ctx.symboltable[r.variable].orderintype, r.column]
+                else
+                    v = setup.exo_simul[r.column, ctx.symboltable[r.variable].orderintype]
+                end
+                g = max(g, abs(v - r.value) / max(1, abs(r.value)))
+            end
+            pfv_record!("setup endo_simul and exo_simul (1e-12)", g)
+            @test n == (ctx.models[1].endogenous_nbr + ctx.models[1].exogenous_nbr) * Int(row.endo_simul_columns)
+            @test g <= 1e-12
+            res = Dynare.deterministic_simulation(ctx)
+            @test res.status == (row.det_sim_status == 1)
+            @test size(res.endo_simul, 2) == row.endo_simul_columns
+            gap = 0.0
+            for r in PFV_PATHS
+                r.case == case || continue
+                gap = max(gap, abs(res.endo_simul[ctx.symboltable[r.variable].orderintype, r.column] - r.value))
+            end
+            pfv_record!("path (3e-4)", gap)
+            @test gap <= 3e-4
+            @test res.iterations == row.solver_iterations
+            if res.iterations == row.solver_iterations
+                egap = abs(res.error - row.det_sim_error)
+                pfv_record!("error, same iterations (absolute)", egap)
+                @test egap <= 1e-8
+            end
+            @test res.homotopy_iterations == row.homotopy_iterations
+        end
+    end
+    for (k, v) in sort(collect(PFV_GAPS))
+        println(@sprintf("perfect_foresight initval_file: largest gap %-40s %.2e", k, v))
     end
 end

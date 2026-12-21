@@ -229,34 +229,7 @@ function histval_file!(context::Context, field::Dict{String,Any})
             error("$(caller)_FILE: option $(k) is not supported")
     end
 
-    names, data, firstperiod = read_dseries_file(datafile, caller)
-    nobs0 = size(data, 1)
-
-    # every original endogenous, exogenous and exogenous deterministic variable is required
-    endo = get_endogenous(symboltable)
-    exo = get_exogenous(symboltable)
-    required = vcat(endo[1:m.original_endogenous_nbr], exo, get_exogenousdeterministic(symboltable))
-    missing_names = [v for v in required if !(v in names)]
-    if !isempty(missing_names)
-        for v in missing_names
-            println("$(caller)_FILE: variable $v is missing")
-        end
-        error("$(caller)_FILE: some variables are missing")
-    end
-
-    # all rows of the series with the auxiliary variables (MATLAB: dynamic_set_auxiliary_series)
-    ncol = m.endogenous_nbr + m.exogenous_nbr
-    table = Matrix{Union{Float64, Missing}}(missing, nobs0, ncol)
-    for (j, v) in enumerate(vcat(endo, exo))
-        c = findfirst(==(v), names)
-        c === nothing && continue
-        for i in 1:nobs0
-            table[i, j] = isnan(data[i, c]) ? missing : data[i, c]
-        end
-    end
-    aat = AxisArrayTable(table, Undated(1):Undated(nobs0), Symbol.(vcat(endo, exo)))
-    DFunctions.dynamic_auxiliary_variables!(aat, context.work.params)
-    table = Matrix{Union{Float64, Missing}}(Matrix(aat))
+    table, nobs0, firstperiod = histvalf_initvalf_table(context, datafile, caller)
 
     # the observations used
     L = m.orig_maximum_lag
@@ -306,6 +279,51 @@ function histval_file!(context::Context, field::Dict{String,Any})
     set_histval_table!(context, table[first_obs:last_obs, :])
     context.modfileinfo.has_histval = true
     return context.work.histval
+end
+
+"""
+    histvalf_initvalf_table(context, datafile, caller) -> (table, nobs0, firstperiod)
+
+The part of `histvalf_initvalf.m` (Dynare 7.2) that `histval_file` and `initval_file` share: reads
+the data file, checks that every original endogenous, exogenous and exogenous deterministic
+variable is in it ("<caller>_FILE: some variables are missing"), and computes the auxiliary
+variables (MATLAB: `dynamic_set_auxiliary_series`). `table`: one row per observation of the file,
+the columns of the endogenous (auxiliary included) then exogenous variables, `missing` where the
+file has NaN or no value.
+"""
+function histvalf_initvalf_table(context::Context, datafile::AbstractString, caller::AbstractString)
+    m = context.models[1]
+    symboltable = context.symboltable
+    names, data, firstperiod = read_dseries_file(datafile, caller)
+    nobs0 = size(data, 1)
+
+    # every original endogenous, exogenous and exogenous deterministic variable is required
+    endo = get_endogenous(symboltable)
+    exo = get_exogenous(symboltable)
+    required = vcat(endo[1:m.original_endogenous_nbr], exo, get_exogenousdeterministic(symboltable))
+    missing_names = [v for v in required if !(v in names)]
+    if !isempty(missing_names)
+        for v in missing_names
+            println("$(caller)_FILE: variable $v is missing")
+        end
+        error("$(caller)_FILE: some variables are missing")
+    end
+
+    # all rows of the series with the auxiliary variables (MATLAB: dynamic_set_auxiliary_series)
+    ncol = m.endogenous_nbr + m.exogenous_nbr
+    table = Matrix{Union{Float64, Missing}}(missing, nobs0, ncol)
+    for (j, v) in enumerate(vcat(endo, exo))
+        c = findfirst(==(v), names)
+        c === nothing && continue
+        for i in 1:nobs0
+            table[i, j] = isnan(data[i, c]) ? missing : data[i, c]
+        end
+    end
+    aat = AxisArrayTable(table, Undated(1):Undated(nobs0), Symbol.(vcat(endo, exo)))
+    DFunctions.dynamic_auxiliary_variables!(aat, context.work.params)
+    table = Matrix{Union{Float64, Missing}}(Matrix(aat))
+
+    return table, nobs0, firstperiod
 end
 
 # observation number of a first_obs/last_obs/first_simulation_period option: an integer, or a date
@@ -461,104 +479,123 @@ function dseries_columns(path, names, columns, firstperiod)
     return names, data, firstperiod
 end
 
+"""
+    initval_file!(context, field)
+
+`initval_file(datafile = FILENAME, ...)` (ported from matlab/histvalf_initvalf.m, Dynare 7.2,
+which the 7.2 preprocessor calls as `[oo_.initval_series, options_.periods] =
+histvalf_initvalf('INITVALF', M_, options_initvalf)`): reads the paths of every variable from a
+file, for `perfect_foresight_setup` (MATLAB's `oo_.initval_series`, used by `make_y_.m` and
+`make_ex_.m`). Every original endogenous and exogenous variable must be in the file; the auxiliary
+variables are computed from them. The observations kept run from `first_obs` (default: the first
+one; or `first_simulation_period` minus the maximum lag) to `last_obs` (default: the last one; or
+`last_simulation_period` plus the maximum lead), as observation numbers or dates. The number of
+simulation periods they leave (`last_obs - maximum lead - (first_obs + maximum lag) + 1`, or up to
+`last_simulation_period`) is MATLAB's `options_.periods`, used by `perfect_foresight_setup` when it
+has no `periods` option.
+
+`nobs`: MATLAB 7.2 stops with "Assertion failed." (its `assert(strcmp(caller, 'INITVAL'))` is
+called with `'INITVALF'`) unless `first_obs` (or `first_simulation_period`), `last_obs` and `nobs`
+are all given and consistent; Dynare.jl raises the same error in the same cases. Files: as
+`histval_file` (`.csv`, `.m`, `.mat`; spreadsheets and `series =` raise an error). The error
+messages are MATLAB's, with its `INITVALF_FILE` prefix.
+"""
 function initval_file!(context::Context, field::Dict{String,Any})
     m = context.models[1]
-    work = context.work
     options = field["options"]
-    symboltable = context.symboltable
-
-    if haskey(options, "datafile")
-        tdf = MyTimeDataFrame("$(options["datafile"])")
-    else
-        error("option datafile or series must be provided")
+    caller = "INITVALF"
+    haskey(options, "series") &&
+        error("$(caller)_FILE: option SERIES (a dseries of the MATLAB workspace) is not supported by Dynare.jl; use DATAFILE")
+    for k in keys(options)
+        k in ("datafile", "filename", "first_obs", "last_obs", "nobs", "first_simulation_period",
+              "last_simulation_period") || error("$(caller)_FILE: option $(k) is not supported")
     end
-    tdf_nrow = TimeDataFrames.nrow(tdf)
-
-    # if auxiliary variables are present, we need only one period of observations
-    auxiliary_variables_present =
-        check_predetermined_variables(context.symboltable, m, names(tdf))
-    if auxiliary_variables_present
-        required_lags = 1
-    else
-        required_lags = m.orig_maximum_lag
-        add_auxiliary_variables(
-            tdf,
-            symboltable,
-            m.endogenous_nbr,
-            m.original_endogenous_nbr,
-        )
-        DFunctions.dynamic_auxiliary_variables!(tdf, work.params)
+    datafile = ""
+    if haskey(options, "filename")
+        @warn "$(caller)_FILE: option FILENAME is deprecated, please use option DATAFILE"
+        haskey(options, "datafile") &&
+            error("$(caller)_FILE: you can't use option DATAFILE and option FILENAME at the same time")
+        datafile = String(options["filename"])
     end
+    haskey(options, "datafile") && (datafile = String(options["datafile"]))
+    isempty(datafile) && error("$(caller)_FILE: option DATAFILE must be provided")
 
-    # check options consistency
-    (first_obs, last_obs, first_simulation_period, last_simulation_period, nobs, P) =
-        check_periods_options(options; required_lags)
+    table, nobs0, firstperiod = histvalf_initvalf_table(context, datafile, caller)
 
-    tdf_periods = getfield(tdf, :periods)
-    if P != UndatedDate && P != typeof(tdf_periods)
-        error("Data frequency is different from frequency used in options")
+    L = m.orig_maximum_lag
+    lead = m.orig_maximum_lead
+    isnumber(v) = v isa Number || (v isa AbstractVector && length(v) == 1 && only(v) isa Number)
+    obsindex(name) = dseries_option_index(options[name], firstperiod, caller, name)
+    # an observation as MATLAB prints it (dseries numbers the observations of an undated file 1Y, 2Y, ...)
+    obsname(i) = firstperiod === nothing ? "$(i)Y" : string(firstperiod + Delta(typeof(firstperiod))(i - 1))
+    assertion() = error("$(caller)_FILE: Assertion failed. (MATLAB Dynare 7.2, histvalf_initvalf.m: the NOBS option of initval_file works only with FIRST_OBS and a consistent LAST_OBS)")
+    nobs = 0
+    if haskey(options, "nobs")
+        v = options["nobs"]
+        v isa AbstractVector && (v = only(v))
+        nobs = v isa AbstractString ? parse(Int, v) : Int(v)
     end
-
-    # DP is type of period interval
-    DP = typeof(P(1) - P(0))
-
-    start = stop = nothing
-    if isnothing(first_obs)
-        if isnothing(first_simulation_period)
-            start = UndatedDate(1)
+    first_obs_ispresent = false
+    first_obs = 1
+    if haskey(options, "first_obs")
+        first_obs = obsindex("first_obs")
+        if isnumber(options["first_obs"])
+            first_obs < 1 && error("$(caller)_FILE: first_obs must be a positive number")
+            first_obs > nobs0 &&
+                error("$(caller)_FILE: first_obs = $first_obs is larger than the number of observations in the data file ($nobs0)")
+        end
+        if haskey(options, "first_simulation_period")
+            fs = obsindex("first_simulation_period")
+            if first_obs != fs - L
+                fsname = isnumber(options["first_simulation_period"]) ? string(fs) : obsname(fs)
+                error("$(caller)_FILE: first_obs = $(obsname(first_obs)) and first_simulation_period = $fsname have values inconsistent with a maximum lag of $L periods")
+            end
+        end
+        first_obs_ispresent = true
+    elseif haskey(options, "first_simulation_period")
+        fs = obsindex("first_simulation_period")
+        if isnumber(options["first_simulation_period"])
+            fs < L && error("$(caller)_FILE: first_simulation_period = $fs must be larger than the maximum lag ($L)")
+            fs > nobs0 &&
+                error("$(caller)_FILE: first_simulation_period = $fs is larger than the number of observations in the data file ($nobs0)")
+        end
+        first_obs = fs - L
+        first_obs_ispresent = true
+    end
+    if haskey(options, "last_obs")
+        last_obs = obsindex("last_obs")
+        if isnumber(options["last_obs"])
+            last_obs > nobs0 &&
+                error("$(caller)_FILE: last_obs = $last_obs is larger than the number of observations in the dataset ($nobs0)")
         else
-            start = first_simulation_period - DP(required_lags)
+            last_obs > nobs0 &&
+                error("$(caller)_FILE: last_obs = $(obsname(last_obs)) is larger than the number of observations in the dataset ($(obsname(nobs0)))")
         end
-    end
-    if isnothing(last_obs)
-        if isnothing(last_simulation_period)
-            stop = UndatedDate(tdf_nrow)
+        if first_obs_ispresent
+            nobs > 0 && last_obs != first_obs + nobs - 1 && assertion()
         else
-            stop = last_simulation_period + DP(required_leads)
+            nobs > 0 && assertion()
         end
+    elseif nobs > 0
+        assertion()
+    else
+        last_obs = nobs0
     end
-
-    istart = ExtendedDates.value(start) - ExtendedDates.value(tdf_periods[1]) + 1
-    istop = ExtendedDates.value(stop) - ExtendedDates.value(tdf_periods[1]) + 1
-    nobs = istop - istart + 1
-    data_ = Matrix(getfield(tdf, :data))
-    let colindex, endogenous_names, exogenous_names, exogenousdeterministic_names
-        endogenous_names = get_endogenous(symboltable)
-        exogenous_names = get_exogenous(symboltable)
-        exogenousdeterministic_names = get_exogenousdeterministic(symboltable)
-        dnames = names(tdf)
-        work.initval_endogenous = Matrix{Float64}(undef, m.endogenous_nbr, nobs)
-        work.initval_exogenous = Matrix{Float64}(undef, m.exogenous_nbr, nobs)
-        work.initval_exogenous_deterministic =
-            Matrix{Float64}(undef, m.exogenous_deterministic_nbr, nobs)
-        lli = m.lead_lag_incidence
-        for (i, vname) in enumerate(endogenous_names)
-            colindex = findfirst(x -> x == vname, dnames)
-            if !isnothing(colindex)
-                work.initval_endogenous[i, :] .= tdf[!, colindex][istart:istop]
-            end
-        end
-        for (i, vname) in enumerate(exogenous_names)
-            colindex = findfirst(x -> x == vname, dnames)
-            if isnothing(colindex)
-                @warn(
-                    "INITVAL_FILE: Variable $vname doesn't exist in $(options["datafile"]). Initial value set to zero"
-                )
-            else
-                work.initval_exogenous[i, :] .= tdf[!, colindex][istart:istop]
-            end
-        end
-        for (i, vname) in enumerate(exogenousdeterministic_names)
-            colindex = findfirst(x -> x == vname, dnames)
-            if isnothing(colindex)
-                @warn(
-                    "INITVAL_FILE: Variable $vname doesn't exist in $(options["datafile"]). Initial value set to zero"
-                )
-            else
-                work.initval_exogenous_deterministic[i, :] .= tdf[!, colindex][istart:istop]
-            end
-        end
+    if haskey(options, "last_simulation_period")
+        lastsim = obsindex("last_simulation_period")
+        lastsim <= last_obs - lead ||
+            error("$(caller)_FILE: LAST_SIMULATION_PERIOD is too large compared to the available data.")
+        last_obs = lastsim + lead
+        p = lastsim - (first_obs + L) + 1
+    else
+        p = (last_obs - lead) - (first_obs + L) + 1
     end
+    (first_obs < 1 || last_obs < first_obs) &&
+        error("$(caller)_FILE: the observations $(obsname(first_obs)) to $(obsname(last_obs)) are not in the data file ($(obsname(1)) to $(obsname(nobs0)))")
+    series = Matrix{Float64}(coalesce.(table[first_obs:last_obs, :], NaN))
+    context.workspaces[:initval_series] = series
+    context.workspaces[:initval_file_periods] = p
+    return series
 end
 
 function param_init!(context::Context, field::Dict{String,Any})

@@ -13,7 +13,9 @@ Base.@kwdef struct StochSimulOptions
     dr_algo::String = "GS"
     first_period::Int64 = 1
     irf::Int64 = 40
-    LRE_options::LinearRationalExpectationsOptions = LinearRationalExpectationsOptions()
+    # MATLAB's dr_cycle_reduction_tol default (1e-7, default_option_values.m); LRE's own is 1e-8
+    LRE_options::LinearRationalExpectationsOptions = LinearRationalExpectationsOptions(
+        cyclic_reduction = LRE.CyclicReductionOptions(tol = 1e-7))
     nar::Int64 = 5                       # MATLAB's option ar
     nonstationary::Bool = false
     order::Int64 = 1
@@ -59,7 +61,7 @@ stoch_simul_option_error(k, why = "is not supported yet") =
 function StochSimulOptions(options::AbstractDict{String}; symbol_list = String[])
     kw = Dict{Symbol, Any}()
     cr_maxiter = 100
-    cr_tol = 1e-8
+    cr_tol = 1e-7   # MATLAB's dr_cycle_reduction_tol (default_option_values.m)
     qz_criterium = 1.0 + 1e-6
     for (k, v) in pairs(options)
         if k == "noprint"
@@ -519,7 +521,7 @@ end
 """
     localapproximation!(; context::Context=context, display = true,
                         dr_algo::String = "GS", irf::Int = 40,
-                        LRE_options = LinearRationalExpectationsOptions(),
+                        LRE_options = StochSimulOptions().LRE_options,
                         nar::Int = 5, nonstationary::Bool = false,
                         order::Int = 1, periods::Int = 0 )
 computes a local approximation of a model contained in `context`
@@ -530,7 +532,8 @@ computes a local approximation of a model contained in `context`
  - `dr_algo::String`: solution algorithm, either "GS" for generalized Schur decomposition (default)
                       or "CR" for cyclic reduction
  - `irf::Int = 40`: number of periods for IRFs. Use 0 for no IRF computation
- - `LRE_options::LinearRationalExpectationsOptions = LinearRationalExpectationsOptions()`: options passed to the LinearRationalExpectation package
+ - `LRE_options::LinearRationalExpectationsOptions`: options passed to the LinearRationalExpectation package
+   (default: its defaults, with MATLAB's cycle reduction tolerance `dr_cycle_reduction_tol = 1e-7`)
  - `nar::Int = 5`: numnber of periods for autocorrelations. Use 0 for no autocorrelation computation
  - `nonstationary::Bool = false`: to specify a nonstationary model
  - `periods::Int = 0`: number of periods for an optional Monte Carlo simulation of the model
@@ -540,7 +543,7 @@ function localapproximation!(; context::Context = context,
                              dr_algo = "GS",
                              first_period = 1,
                              irf = 40,
-                             LRE_options = LinearRationalExpectationsOptions(),
+                             LRE_options = StochSimulOptions().LRE_options,
                              nar = 5,
                              nonstationary = false,
                              order = 1,
@@ -669,11 +672,70 @@ function compute_first_order_solution!(
     )
     set_compressed_jacobian!(css_ws.compressed_jacobian, jacobian, context)
 
-    LRE.first_order_solver!(LRE_results, css_ws.compressed_jacobian, options.LRE_options,
-                            workspace(LRE.LinearRationalExpectationsWs, context, algo=options.dr_algo))
+    lre_ws = workspace(LRE.LinearRationalExpectationsWs, context, algo=options.dr_algo)
+    if options.dr_algo == "CR"
+        cycle_reduction_first_order!(LRE_results, css_ws.compressed_jacobian, options.LRE_options,
+                                     lre_ws, model)
+    else
+        LRE.first_order_solver!(LRE_results, css_ws.compressed_jacobian, options.LRE_options, lre_ws)
+    end
     if variance_decomposition
         compute_variance!(LRE_results, model.Sigma_e, workspace(LRE.VarianceWs, context, algo=options.dr_algo))
     end
+end
+
+"""
+    cycle_reduction_first_order!(results, jacobian, options, ws, model)
+
+`dr = cycle_reduction` as `dyn_first_order_solver.m` runs it with the `cycle_reduction` MEX
+(Dynare 7.2): an error when a dynamic variable doesn't appear at the current period; the
+quadratic matrix equation `A0 + A1 X + A2 X^2 = 0` (rows of the dynamic equations after the
+elimination of the static variables) solved by PolynomialMatrixEquations' cycle reduction with
+`dr_cycle_reduction_tol`; then the residual check of the MEX: `norm(A0 + A1 X + A2 X^2, 1) >
+dr_cycle_reduction_tol` is MATLAB's error 403.
+
+The MEX's iteration limit, as measured (make_fixtures_cr.m, README of test/parity/stoch_simul):
+with `dr_cycle_reduction_maxiter = k` it makes up to `k + 1` reduction steps (as the `.m` version
+in matlab/missing/mex/cycle_reduction/, whose counter starts at 0), so the Julia kernel, which makes
+up to `k` steps, is given `k + 1`. When the limit is reached the MEX computes `X` from the last
+step and reports error 403 if its residual is above the tolerance, else error 401 ("reached the
+iteration limit"); the Julia kernel throws there, and Dynare.jl computes the same `X`
+(`-Ahat1 \\ A0`) and the same residual to choose between the two messages.
+Ported from matlab/stochastic_solver/dyn_first_order_solver.m (Dynare 7.2); the MEX's source is not
+installed: its behaviour was established by running it.
+"""
+function cycle_reduction_first_order!(results, jacobian, options::LinearRationalExpectationsOptions,
+                                      ws::LRE.LinearRationalExpectationsWs, model::Model)
+    model.n_current < model.endogenous_nbr &&
+        error("The cycle reduction algorithm can't be used when the coefficient matrix for current variables isn't invertible")
+    cr = ws.solver_ws
+    tol = options.cyclic_reduction.tol
+    maxiter = options.cyclic_reduction.maxiter
+    kernel_options = LinearRationalExpectationsOptions(
+        cyclic_reduction = LRE.CyclicReductionOptions(maxiter = maxiter + 1, tol = tol),
+        generalized_schur = options.generalized_schur)
+    msg403 = "Cycle reduction converged to a solution that does not solve the matrix equation."
+    residual(x) = opnorm(cr.c .+ cr.b * x .+ cr.a * (x * x), 1)
+    fmt(v) = @sprintf("%.2e", v)
+    try
+        LRE.first_order_solver!(results, jacobian, kernel_options, ws)
+    catch e
+        (e isa LRE.UnstableSystemException || e isa LRE.UndeterminateSystemException) || rethrow()
+        # the kernel throws either on NaN/Inf (MATLAB's error 402) or at the iteration limit
+        k = cr.solver_ws
+        all(isfinite, k.m) || error("Cycle reduction terminated with NaN/Inf. (MATLAB Dynare error 402)")
+        # the MEX's X at the iteration limit
+        x = -(lu(k.ahat1; check = false) \ cr.c)
+        res = all(isfinite, x) ? residual(x) : Inf
+        res > tol &&
+            error("$msg403 (MATLAB Dynare error 403 at the iteration limit dr_cycle_reduction_maxiter = $maxiter: the norm of the residual is $(fmt(res)), whereas the tolerance criterion is $(fmt(tol)))")
+        error("Cycle reduction reached the iteration limit. Try increasing maxit. (MATLAB Dynare error 401: dr_cycle_reduction_maxiter = $maxiter)")
+    end
+    LRE.n_forward(ws.ids) == 0 && return results
+    res = residual(cr.x)
+    res > tol &&
+        error("$msg403 (MATLAB Dynare error 403: the norm of the residual is $(fmt(res)), whereas the tolerance criterion is $(fmt(tol)))")
+    return results
 end
 
 """
