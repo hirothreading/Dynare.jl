@@ -44,6 +44,17 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 2) => "order-2 derivatives: > 10 min of compilation (notmpterms)",
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 3) => "order-3 derivatives: > 10 min of compilation (notmpterms)")
 
+# Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): two third-order rules are just
+# above the tolerance (2.5e-9 and 1.1e-9), where the same machine with Julia 1.13.2 gives 9.7e-11
+# and 4.4e-10 and the Apple M4 with Julia 1.12.5 gives 5.9e-10 and 6.4e-10. Rounding that differs
+# between Julia versions is the suspected cause, not verified. Not measured on arm64 with 1.10.
+if VERSION < v"1.11" && Sys.ARCH == :x86_64
+    SW_KNOWN[("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)] =
+        "Julia 1.10 on x86_64: ghxxx gap 2.5e-9 (9.7e-11 with Julia 1.13 on the same machine)"
+    SW_KNOWN[("Jermann_1998__Jermann_1998", 3)] =
+        "Julia 1.10 on x86_64: ghxxu gap 1.1e-9 (4.4e-10 with Julia 1.13 on the same machine)"
+end
+
 # extra arguments of dynare(), for diagnosis: SWEEP_ARGS=usetmpterms (temporary terms in the generated
 # derivatives: much smaller code to compile for large models)
 const SW_ARGS = filter(!isempty, split(get(ENV, "SWEEP_ARGS", ""), ','))

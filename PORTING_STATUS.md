@@ -270,7 +270,18 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
   the sparse-grid results themselves, threaded against single-threaded. Other `.mod` files of
   `test/models/global` with the three-value unpacking are run by no test; the last run of the
   test passes `SOLVER="PATHSolver"` to a model that doesn't read it.
-- Tests on Julia 1.10, the compat floor (needs Julia 1.10 installed: ask first).
+- Tests on Julia 1.10, the compat floor: run 2026-12-21 on the Mac Pro (x86_64, Julia 1.10.12,
+  4 threads, `49549af`). Julia 1.10 doesn't read `[sources]`: the four forks are added by `url`
+  and `rev` to a temporary environment in which Dynare.jl is `Pkg.develop`ed, and every file of
+  `test/runtests.jl` is run separately. 40 of 45 files pass with the counts of Julia 1.13 on that
+  machine. The others: a `LAPACKException` from the inverse of a zero covariance in
+  `mh_marginal_density` (Julia 1.10 raises it for a singular triangular matrix; fixed, it is
+  handled like the `SingularException` of later versions; it broke one MCMC parity check and
+  the `mh_tune_jscale` replay); two third-order rules of the DSGE_mod sweep at 2.5e-9 and 1.1e-9
+  (9.7e-11 and 4.4e-10 with Julia 1.13 on the same machine) and the end point of the OccBin
+  mode search (1692.77 against MATLAB's 1693.55 and 1696.16 with Julia 1.12 and 1.13), both
+  `@test_broken` on Julia 1.10 on x86_64 only; and the sparse-grid test, fixed since. Julia 1.13
+  on the same machine and commit: every parity suite passes. To rerun at the final commit.
 
 ## Decision-rule sweep over the DSGE_mod models (2026-12-21)
 

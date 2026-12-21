@@ -489,7 +489,9 @@ function mh_marginal_density(chains::MHChains, options::MHOptions)
     invSIGMA = try
         inv(SIGMA)
     catch e
-        e isa SingularException || rethrow()
+        # Julia 1.10 raises a LAPACKException for a singular triangular matrix (a zero covariance is
+        # one); later versions a SingularException or no exception
+        e isa Union{SingularException, LinearAlgebra.LAPACKException} || rethrow()
         @warn "marginal density: the covariance of MCMC draws is singular"
         fill(Inf, npar, npar)
     end
