@@ -301,14 +301,31 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
 - Bugs it found outside the perturbation code: **Dynare.jl ignored the values `initval` gives
   to exogenous variables** in `stoch_simul`, the estimation and the OccBin filters (four models:
   Solow_growth_rate_changes, Ramsey_Cass_Koopmans, Solow_nonstationary, Gali_2015 chapter 5
-  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open:
-  measured 2026-12-21 on the M4, first `dynare()` call of a fresh process: Andreasen (2012) at
-  order 2 takes 1141 s without temporary terms and 4.4 s with them, at order 3 more than 1200 s
-  against 16 s; fs2000 and SW2007 take the same either way; the whole sweep 6 min 49 s against
-  52 s. Upstream switched them off in 2024 without giving a reason; MATLAB uses them. Blocked
-  by a `BoundsError` of the `stoch_simul` tests with temporary terms, being fixed) makes the generated derivatives of a large model
-  take more than 10 minutes to compile (Andreasen at orders 2 and 3 is skipped by the test for
-  that reason; 16 s with `usetmpterms`).
+  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open, for the user to decide; branch `tmpterms-default`,
+  commit `e76053c`, not merged). Measured 2026-12-21 on the M4, first `dynare()` call of a fresh
+  process: Andreasen (2012) at order 2 takes 1141 s without temporary terms and 4.4 s with them,
+  at order 3 more than 1200 s against 16 s; fs2000 and SW2007 take the same either way; the
+  `stoch_simul` suite 23 s against 2 min 51 s. Upstream switched them off in 2024, six days after
+  the sparse-grid work, whose block functions can't use them (probable reason, not stated).
+  MATLAB uses them. What the branch showed: (a) the `BoundsError` that blocked it came from the
+  generated functions being module globals (those of the last `.mod` file run), so a context used
+  after another model has run evaluates the other model's functions, with or without temporary
+  terms; the branch makes `stoch_simul` reload its own (`ensure_model_functions!`), other
+  commands are not guarded yet. (b) Results change in the last bits and the mode searches
+  amplify that differently on each platform. M4, Julia 1.12: `Pkg.test()` passes (NKM PKF newrat
+  1036 evaluations instead of 4169, ending at 1695.85 instead of 1696.16; MATLAB 1693.55).
+  Mac Pro, Julia 1.13: `Pkg.test()` **fails** in `fs2000_likelihood` (the mode of fs2000_rho005
+  from the `estimation` command ends 0.017 and 0.015 sd from MATLAB's for two parameters,
+  tolerance 0.01), while the same files run one by one in a fresh environment (other versions of
+  the dependencies) all pass. Mac Pro, Julia 1.10: two `@test_broken` that are specific to that
+  platform pass unexpectedly (the OccBin mode search, Jermann (1998) at order 3). (c) The global
+  methods need `notmpterms` (the branch raises a clear error). (d) One check of
+  `test_occbin_pkf.jl` on three ill-conditioned draws passes or fails by rounding, and the branch
+  replaces its criterion (a bound of 4 times MATLAB's own sensitivity, chosen after seeing the
+  data: for the user to accept or not). The lead's recommendation: keep `notmpterms` as the
+  default for now (`usetmpterms` is there for large models), and bring the guard of (a) into
+  the main branch on its own. Andreasen at orders 2 and 3 is skipped by the sweep test because
+  of the compile time (it runs on the branch: order 2 within 1.7e-10).
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
   al. (2010), Andreasen at order 3 and Kiyotaki-Moore (1997) differ from MATLAB by about as much
   as MATLAB on arm64 differs from MATLAB on x86_64 (measured: 1e-8 for the first three; Kiyotaki
