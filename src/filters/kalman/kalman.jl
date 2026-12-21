@@ -68,8 +68,10 @@ function compute_Pinf_Pstar(mf::AbstractVector{<:Integer}, T::AbstractMatrix{Flo
             end
             S = ST[nk1:i, nk1:i]
             Id = Matrix{Float64}(I, i - nk, i - nk)
-            q = [Id .- S .* ST[i, i]  .-S .* ST[i, i - 1];
-                 .-S .* ST[i - 1, i]  Id .- S .* ST[i - 1, i - 1]]
+            # the four blocks in parentheses: `a  .-S` inside an array literal is parsed as two
+            # elements by Julia 1.12 and as `a .- S` by Julia 1.13
+            q = [(Id .- S .* ST[i, i])  ((.-S) .* ST[i, i - 1]);
+                 ((.-S) .* ST[i - 1, i])  (Id .- S .* ST[i - 1, i - 1])]
             z = q \ vcat(B[nk1:i, i] .+ c, B[nk1:i, i - 1] .+ c1)
             Pstar[nk1:i, i] = z[1:(i - nk)]
             Pstar[nk1:i, i - 1] = z[(i - nk + 1):end]

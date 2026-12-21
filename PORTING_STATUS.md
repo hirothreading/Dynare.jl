@@ -507,6 +507,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `simulation(1)`).
 - **`stoch_simul(dr=aim)`**: the pinned preprocessor rejects it with a syntax error (MATLAB 7.2
   accepts it); the option `aim_solver` raises an error in Dynare.jl.
+- **Array literals and Julia versions** (2026-12-21): `[a  .-S; ...]` (two spaces, a broadcast
+  unary minus) is parsed as two blocks by Julia 1.12 and as `a .- S` by Julia 1.13. It made
+  `compute_Pinf_Pstar` fail on the Mac Pro (SW2007 with the diffuse filter) while passing on
+  the M4; the blocks are in parentheses now. No other literal of this kind was found in `src/`
+  (searched for a sign glued to the next token inside brackets).
 - **Full test suite on the Mac Pro** (x86_64, Julia 1.13.2, 4 threads, `afa9fe1`, 2026-12-21):
   every parity suite up to the shock decompositions passes with the M4's counts (differences:
   newrat 48 pass + 7 broken and csminwel 65 + 1, as before on that machine; `stoch_simul` 960 +
