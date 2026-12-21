@@ -1,0 +1,9 @@
+source: test/models/DSGE_mod/HP_filter_missing_data/HP_filter_missing_data.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): yes
+comparable: yes
+dropped:
+  calib_smoother: 1
+  inline MATLAB line: 10
+  steady: 1
+  varobs: 1

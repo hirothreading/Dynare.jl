@@ -1,0 +1,12 @@
+source: test/models/DSGE_mod/Gali_2010/Gali_2010.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: no: external Gali_2010_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
+dropped:
+  check: 1
+  inline MATLAB line: 1
+  resid: 1
+  stoch_simul: 1
+  write_latex_definitions: 1
+  write_latex_dynamic_model: 1
+  write_latex_parameter_table: 1

@@ -1,0 +1,12 @@
+source: test/models/DSGE_mod/NK_linear_forward_guidance/NK_linear_forward_guidance.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): yes
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 20
+  perfect_foresight_setup: 2
+  perfect_foresight_solver: 1
+  resid: 1
+  shocks: 1
+  steady: 1

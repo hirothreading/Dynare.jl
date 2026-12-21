@@ -1,0 +1,9 @@
+source: test/models/DSGE_mod/Jermann_1998/Jermann_1998.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 2
+model(linear): no
+comparable: yes
+dropped:
+  inline MATLAB line: 7
+  steady: 1
+  stoch_simul: 2
+  write_latex_dynamic_model: 1

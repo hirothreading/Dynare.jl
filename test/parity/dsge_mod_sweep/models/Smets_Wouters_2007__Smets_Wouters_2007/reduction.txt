@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Smets_Wouters_2007/Smets_Wouters_2007.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): yes
+comparable: yes
+dropped:
+  estimated_params block: 1
+  estimation: 1
+  inline MATLAB line: 1
+  shock_decomposition: 1
+  varobs: 1

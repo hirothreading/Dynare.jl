@@ -1,0 +1,13 @@
+source: test/models/DSGE_mod/GarciaCicco_et_al_2010/GarciaCicco_et_al_2010.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  estimated_params: 1
+  estimated_params_init: 1
+  estimation: 1
+  inline MATLAB line: 28
+  stoch_simul: 1
+  varobs: 1
+  verbatim: 1
+  write_latex_dynamic_model: 1

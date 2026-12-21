@@ -1,0 +1,6 @@
+source: test/models/DSGE_mod/Born_Pfeifer_2018/Monetary_Policy_IRFs/Born_Pfeifer_2018_MP.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  stoch_simul: 1

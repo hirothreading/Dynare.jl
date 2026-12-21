@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Gali_2008/Gali_2008_chapter_5_discretion.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): yes
+comparable: no: discretionary_policy (missing in Dynare.jl)
+dropped:
+  discretionary_policy: 2
+  inline MATLAB line: 1
+note: NOTCOMPARABLE discretionary_policy (missing in Dynare.jl)
+note: dropped inline MATLAB set_param_value: set_param_value('rho_u',0.8);
+note: NOTCOMPARABLE discretionary_policy (missing in Dynare.jl)

@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Gali_2008/Gali_2008_chapter_3.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  check: 1
+  resid: 1
+  shocks: 1
+  steady: 1
+  stoch_simul: 2
+  write_latex_dynamic_model: 1

@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Woodford_2003/Woodford_2003_Chapter_7.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): yes
+comparable: no: no varexo (no stoch_simul possible)
+dropped:
+  inline MATLAB line: 1
+  perfect_foresight_setup: 1
+  perfect_foresight_solver: 1
+  rplot: 1
+  steady: 1

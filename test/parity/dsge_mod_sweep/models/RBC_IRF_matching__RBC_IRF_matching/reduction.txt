@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/RBC_IRF_matching/RBC_IRF_matching.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 20
+  resid: 1
+  steady: 1
+  stoch_simul: 1

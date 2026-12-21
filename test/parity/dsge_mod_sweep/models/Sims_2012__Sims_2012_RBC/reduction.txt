@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Sims_2012/Sims_2012_RBC.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 30
+  steady: 1
+  stoch_simul: 1
+  varobs: 1
+  write_latex_dynamic_model: 1

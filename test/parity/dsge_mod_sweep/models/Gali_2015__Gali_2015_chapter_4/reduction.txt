@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Gali_2015/Gali_2015_chapter_4.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 48
+  shocks: 6
+  steady: 1
+  stoch_simul: 1

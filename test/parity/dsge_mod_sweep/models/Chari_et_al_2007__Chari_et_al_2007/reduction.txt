@@ -1,0 +1,17 @@
+source: test/models/DSGE_mod/Chari_et_al_2007/Chari_et_al_2007.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: no: external Chari_et_al_2007_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
+dropped:
+  calib_smoother: 1
+  check: 1
+  estimated_params: 1
+  estimation: 1
+  inline MATLAB line: 232
+  steady: 1
+  stoch_simul: 1
+  varobs: 1
+  verbatim: 1
+  verbatim block: 1
+  write_latex_dynamic_model: 1
+  write_latex_parameter_table: 1

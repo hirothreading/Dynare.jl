@@ -1,0 +1,8 @@
+source: test/models/DSGE_mod/McCandless_2008/McCandless_2008_Chapter_13.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  resid: 1
+  steady: 1
+  stoch_simul: 1

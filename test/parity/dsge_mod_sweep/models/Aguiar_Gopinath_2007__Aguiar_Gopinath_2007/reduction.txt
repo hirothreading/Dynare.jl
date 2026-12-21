@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Aguiar_Gopinath_2007/Aguiar_Gopinath_2007.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 52
+  resid: 1
+  shocks: 1
+  steady: 1
+  stoch_simul: 3

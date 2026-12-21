@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/FV_et_al_2007/FV_et_al_2007_ABCD_minreal.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 2
+  steady: 1
+  stoch_simul: 1
+  varobs: 1

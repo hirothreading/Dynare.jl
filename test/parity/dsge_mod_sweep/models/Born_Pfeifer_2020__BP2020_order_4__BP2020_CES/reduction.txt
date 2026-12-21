@@ -1,0 +1,8 @@
+source: test/models/DSGE_mod/Born_Pfeifer_2020/BP2020_order_4/BP2020_CES.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 4
+model(linear): no
+comparable: no: external BP2020_CES_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
+dropped:
+  inline MATLAB line: 126
+  stoch_simul: 1
+  verbatim block: 1

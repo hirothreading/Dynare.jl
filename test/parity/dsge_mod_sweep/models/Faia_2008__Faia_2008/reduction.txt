@@ -1,0 +1,14 @@
+source: test/models/DSGE_mod/Faia_2008/Faia_2008.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 6
+  resid: 1
+  steady: 1
+  stoch_simul: 1
+  write_latex_dynamic_model: 1
+  write_latex_parameter_table: 1
+  write_latex_static_model: 1
+  write_latex_steady_state_model: 1

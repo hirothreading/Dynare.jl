@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Ireland_2004/Ireland_2004.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  estimated_params block: 1
+  estimated_params_init block: 1
+  inline MATLAB line: 57
+  stoch_simul: 1
+  varobs: 1

@@ -1,0 +1,29 @@
+source: test/models/DSGE_mod/Ascari_Sbordone_2014/Ascari_Sbordone_2014.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 84
+  shocks: 1
+  steady: 1
+  stoch_simul: 6
+  verbatim: 1
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',0)
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',2)
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',4)
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',6)
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',0);
+note: dropped inline MATLAB set_param_value: set_param_value('phi_par',1);
+note: dropped inline MATLAB set_param_value: set_param_value('rho_a',0.95);
+note: dropped inline MATLAB set_param_value: set_param_value('rho_i',0);
+note: dropped inline MATLAB set_param_value: set_param_value('phi_pi',1.5);
+note: dropped inline MATLAB set_param_value: set_param_value('phi_y',0.5/4);
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',4);
+note: dropped inline MATLAB set_param_value: set_param_value('phi_par',1);
+note: dropped inline MATLAB set_param_value: set_param_value('rho_i',0);
+note: dropped inline MATLAB set_param_value: set_param_value('theta',0.75);
+note: dropped inline MATLAB set_param_value: set_param_value('epsilon',10);
+note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',trend_inflation_vector(trend_inflation_iter));
+note: dropped inline MATLAB set_param_value: set_param_value('phi_pi',phi_pi_mat(phi_pi_iter,phi_y_iter));
+note: dropped inline MATLAB set_param_value: set_param_value('phi_y',phi_y_mat(phi_pi_iter,phi_y_iter));

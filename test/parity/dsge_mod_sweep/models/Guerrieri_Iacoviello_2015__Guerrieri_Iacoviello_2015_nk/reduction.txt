@@ -1,0 +1,13 @@
+source: test/models/DSGE_mod/Guerrieri_Iacoviello_2015/Guerrieri_Iacoviello_2015_nk.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): no
+comparable: yes
+dropped:
+  inline MATLAB line: 6
+  occbin_constraints block: 1
+  occbin_graph: 2
+  occbin_setup: 2
+  occbin_solver: 2
+  shocks: 1
+  shocks block with deterministic periods: 1
+  steady: 1

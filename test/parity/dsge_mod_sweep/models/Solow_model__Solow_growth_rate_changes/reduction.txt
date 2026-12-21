@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Solow_model/Solow_growth_rate_changes.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): no
+comparable: yes
+dropped:
+  endval block: 1
+  inline MATLAB line: 18
+  perfect_foresight_setup: 1
+  perfect_foresight_solver: 1
+  rplot: 2
+  steady: 1

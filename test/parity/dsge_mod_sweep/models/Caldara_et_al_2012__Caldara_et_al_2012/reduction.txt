@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Caldara_et_al_2012/Caldara_et_al_2012.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 2
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 11
+  steady: 1
+  stoch_simul: 2
+  verbatim: 3
+  write_latex_dynamic_model: 1

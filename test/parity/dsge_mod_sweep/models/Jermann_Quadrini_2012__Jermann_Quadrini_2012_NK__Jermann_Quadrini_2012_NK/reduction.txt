@@ -1,0 +1,13 @@
+source: test/models/DSGE_mod/Jermann_Quadrini_2012/Jermann_Quadrini_2012_NK/Jermann_Quadrini_2012_NK.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: no: external Jermann_Quadrini_2012_NK_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
+dropped:
+  estimated_params block: 1
+  estimation: 1
+  inline MATLAB line: 34
+  shock_decomposition: 1
+  stoch_simul: 1
+  varobs: 1
+  write_latex_original_model: 1
+  write_latex_parameter_table: 1

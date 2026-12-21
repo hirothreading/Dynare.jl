@@ -1,0 +1,19 @@
+source: test/models/DSGE_mod/Jermann_Quadrini_2012/Jermann_Quadrini_2012_RBC/Jermann_Quadrini_2012_RBC.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: no: external Jermann_Quadrini_2012_RBC_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
+dropped:
+  inline MATLAB line: 225
+  steady: 1
+  stoch_simul: 3
+  write_latex_dynamic_model: 1
+  write_latex_original_model: 1
+  write_latex_parameter_table: 1
+note: dropped inline MATLAB set_param_value: set_param_value('A12',0);
+note: dropped inline MATLAB set_param_value: set_param_value('A21',0);
+note: dropped inline MATLAB set_param_value: set_param_value('kappa',0);
+note: dropped inline MATLAB set_param_value: set_param_value('tau',0.00001);
+note: dropped inline MATLAB set_param_value: set_param_value('A12',estimated_process.bhat_OLS(1,2));
+note: dropped inline MATLAB set_param_value: set_param_value('A21',estimated_process.bhat_OLS(2,1));
+note: dropped inline MATLAB set_param_value: set_param_value('kappa',kappa_store);
+note: dropped inline MATLAB set_param_value: set_param_value('tau',0.35);

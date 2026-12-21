@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Gali_2008/Gali_2008_chapter_4.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 30
+  steady: 1
+  stoch_simul: 1
+note: dropped inline MATLAB set_param_value: set_param_value('rho_zeta',rho_zeta_vec(ii));
+note: dropped inline MATLAB set_param_value: set_param_value('sigma_zeta',sigma_zeta_vec(ii));

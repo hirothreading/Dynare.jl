@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/RBC_news_shock_model/RBC_news_shock_model.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  check: 1
+  inline MATLAB line: 23
+  steady: 1
+  stoch_simul: 1
+  write_latex_dynamic_model: 1
+  write_latex_static_model: 1

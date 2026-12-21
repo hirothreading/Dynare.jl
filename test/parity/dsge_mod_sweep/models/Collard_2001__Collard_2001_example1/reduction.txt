@@ -1,0 +1,7 @@
+source: test/models/DSGE_mod/Collard_2001/Collard_2001_example1.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  inline MATLAB line: 1
+  stoch_simul: 1

@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Gali_2015/Gali_2015_chapter_7.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): yes
+comparable: yes
+dropped:
+  inline MATLAB line: 33
+  shocks: 1
+  stoch_simul: 3
+  verbatim: 1
+note: dropped inline MATLAB set_param_value: set_param_value('theta_w',3/4);
+note: dropped inline MATLAB set_param_value: set_param_value('rho_nu',0.5);

@@ -1,0 +1,6 @@
+source: test/models/DSGE_mod/Kiyotaki_Moore_1997/Kiyotaki_Moore_1997.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 1
+model(linear): no
+comparable: yes
+dropped:
+  stoch_simul: 1

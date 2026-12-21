@@ -1,0 +1,10 @@
+source: test/models/DSGE_mod/Born_Pfeifer_2018/Welfare/Born_Pfeifer_2018_welfare.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: 2
+model(linear): no
+comparable: yes
+dropped:
+  inline MATLAB line: 37
+  shocks: 1
+  stoch_simul: 2
+  write_latex_original_model: 1
+  write_latex_static_model: 1

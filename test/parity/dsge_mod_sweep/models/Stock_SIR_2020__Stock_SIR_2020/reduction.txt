@@ -1,0 +1,11 @@
+source: test/models/DSGE_mod/Stock_SIR_2020/Stock_SIR_2020.mod (macro-expanded by the Dynare 7.2 preprocessor)
+first stoch_simul order in the file: none (no stoch_simul)
+model(linear): no
+comparable: yes
+dropped:
+  endval block: 1
+  perfect_foresight_setup: 1
+  perfect_foresight_solver: 2
+  resid: 1
+  rplot: 4
+  shocks block with deterministic periods: 1
