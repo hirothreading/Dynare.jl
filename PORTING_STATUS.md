@@ -908,6 +908,43 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   covariance and now raises a clear error. With several chains and Julia threads,
   `rwmh_compute!` shares one posterior workspace between threads (not fixed).
 
+## pydynare's list of Dynare bugs against Dynare.jl (2026-12-21)
+
+`PYDYNARE_TRIAGE.md` is a triage, by reading code only (nothing was run), of the entries of
+pydynare's `DYNARE_BUGS.md` (CLAUDE.md section 2) in the areas Dynare.jl has ported: 180 entries,
+of which 108 can't be reached in Dynare.jl, 30 where Dynare.jl does what was intended, 20 where it
+raises an error, 14 where it gives MATLAB's (buggy) result, 6 unknown. It is an agent's reading,
+checked by the lead only where a line below says so. No OccBin entry makes a successful OccBin
+estimation give another number than MATLAB's. To act on, in the triage's order (status in
+brackets; update as they are done):
+
+1. #34 `weibull_pdf` priors: `weibull_specification` solves an equation without a root (sign
+   error, read and confirmed by the lead; upstream code); every Weibull prior fails. [open]
+2. #985 calibrated covariance or `corr` of shocks with an estimated `stderr`: Dynare.jl keeps the
+   covariance of the `shocks` block; MATLAB keeps the correlation (and zeroes a calibrated
+   covariance, its bug). [open]
+3. #960 `stoch_simul` drops to order 1 when the Hessian is zero at the steady state; MATLAB only
+   when it is structurally zero. [open]
+4. #863 `estimated_params_bounds` with expression bounds: invalid JSON from the preprocessor. [open]
+5. #418 `corr` of measurement errors with an unobserved variable: needs a clear error. [open]
+6. #230 lmmcp: `error` counts residuals at the bounds; `success` ignores the solver's status. [open]
+7. #977 a failed start of csminwel/newrat is reported as the posterior mode. [open]
+8. #21b newrat with the inversion filter: the diagonal-Hessian fallback has no Hessian (both
+   sides fail there). [open]
+9. #82 `conditional_forecast(parameter_set=...)` leaves its parameters in the context. [open]
+10. #266 `smoother2histval` after an MCMC on a model with auxiliary variables. [open]
+11. #965/#967 `lin_solve.m`'s defaults missing in `sim1!` (may explain t_s04 and t_g01). [open]
+12. #180/#976 cycle reduction: default tolerance 1e-8 against MATLAB's 1e-7, no residual check. [open]
+13. #341 `initval_file` is legacy code, not a port. [open]
+14. to 17. smaller items (prior mode of a uniform prior, `conditional_forecast(replic=1)`, a
+    singular Jacobian with `solve_algo` 2/4, preprocessor edge cases): see the file.
+
+The file also lists the case families of pydynare's OccBin and estimation case lists that
+exercise ported options and have no parity test here (OccBin smoother with missing observations
+and with measurement errors, regime loops 310/313 in the solver and the filter, constraints
+written as expressions, the IVF at failure points, prior and MCMC edge cases, the diffuse filter
+with unobserved unit roots).
+
 ## Decisions pending (for the user)
 
 Work of 2026-12-20 (unattended session): local `main` is ahead of `origin/main` by the commits
