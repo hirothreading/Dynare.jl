@@ -774,6 +774,11 @@ mutable struct EstimationResults
     # ShockDecompositionResults of shock_decomposition, realtime_shock_decomposition,
     # initial_condition_decomposition (nothing before one of them runs)
     shock_decomposition
+    # CalibSmootherInfo of the smoother of the estimation command (oo_.Smoother.Constant, SteadyState,
+    # Variance, k-step variances, filter decomposition; nothing before it runs)
+    smoother_info
+    # ModeCheckResults of estimation(mode_check) (src/estimation/mode_check.jl; nothing otherwise)
+    mode_check
     function EstimationResults()
         posterior_mode = []
         transformed_posterior_mode = []
@@ -784,7 +789,7 @@ mutable struct EstimationResults
         posterior_mcmc_chains_nbr = 0
         new(posterior_mode, transformed_posterior_mode, posterior_mode_std, transformed_posterior_mode_std,
         posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr,
-        nothing, nothing, Dict{String,Float64}(), nothing, nothing, nothing, nothing)
+        nothing, nothing, Dict{String,Float64}(), nothing, nothing, nothing, nothing, nothing, nothing)
     end 
 end
 
@@ -993,6 +998,8 @@ Base.@kwdef struct LikelihoodOptions
     presample::Int = 0
     lik_init::Int = 1
     harvey_scale_factor::Float64 = 10.0
+    loglinear::Bool = false    # MATLAB's options_.loglinear (estimation)
+    prefilter::Int = 0         # MATLAB's options_.prefilter (estimation: 1 = demeaned data)
 end
 
 mutable struct Work

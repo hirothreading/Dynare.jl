@@ -465,6 +465,10 @@ declaration order; columns: the state variables `states`), `ghu`).
 function evaluate_smoother!(context::Context, observations::AbstractMatrix, varobs, opts::SmootherCommandOptions;
                             command::AbstractString, parameter_set::AbstractString, first_obs::Int = 1,
                             store::Bool = true)
+    # MATLAB's DsgeSmoother and store_smoother_results then work in logs, with the mean of the
+    # data as the constant of the observed variables; this state space is in levels
+    (context.work.likelihood.loglinear || context.work.likelihood.prefilter == 1) &&
+        error("$command: after an estimation with loglinear or prefilter = 1 is not supported yet")
     model = context.models[1]
     results = context.results.model_results[1]
     work = context.work
@@ -515,7 +519,7 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
                         "\nOccBin: smoother did not succeed (error $(occbin_results.error_flag)). No results will be written.")
             end
         else
-            context.modfileinfo.has_trends &&
+            (context.modfileinfo.has_trends || !isempty(observation_trend_coeffs(context))) &&
                 error("$command: models with deterministic trends are not supported yet")
             smoother_solve!(context)
             LRE_results = results.linearrationalexpectations
@@ -645,7 +649,7 @@ end
 # models that the smoother of calib_smoother (and of the estimation) doesn't handle yet: deterministic
 # trends, or unit roots (as found by the previous stoch_simul) with the default initial variance
 smoother_trends_or_unit_roots(context::Context) =
-    context.modfileinfo.has_trends ||
+    context.modfileinfo.has_trends || !isempty(observation_trend_coeffs(context)) ||
     (context.modfileinfo.has_stoch_simul && context.work.likelihood.lik_init == 1 &&
      count(context.results.model_results[1].linearrationalexpectations.stationary_variables) !=
      context.models[1].endogenous_nbr)
@@ -690,7 +694,8 @@ function calibsmoother!(; context = context,
                         )
     varobs = context.work.observed_variables
     observations = get_transposed_data!(context, datafile, data, varobs, first_obs, last_obs, nobs)
-    if !context.modfileinfo.has_trends && isempty(context.work.occbin.constraints)
+    if !context.modfileinfo.has_trends && isempty(observation_trend_coeffs(context)) &&
+       isempty(context.work.occbin.constraints)
         smoother_solve!(context)
         if count(context.results.model_results[1].linearrationalexpectations.stationary_variables) ==
            context.models[1].endogenous_nbr

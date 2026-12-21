@@ -83,9 +83,10 @@ function tm_check_solution(context, run)
 end
 
 # smoothed and updated variables, smoothed shocks (the first period on its own), trends and constants
-# `broken_shocks`: KalmanFilterTools' univariate diffuse smoother step (used when Finf is singular)
-# computes the shocks of the diffuse periods from the wrong r (README.md, "Known gap"): the shocks of
-# period 2 are `@test_broken`, the other periods tested.
+# `broken_shocks`: two observed variables and one unit root, so Finf is singular and
+# KalmanFilterTools takes its univariate diffuse step, whose shocks of the diffuse periods were
+# computed from the wrong r before the fork revision f88a02f (README.md): period 2 is printed
+# with Julia's period 1 for the record, and tested.
 # `ypot_trend`: the Dynare.jl files with `deterministic_trends; y (g); ypot (g);`: Dynare.jl adds the
 # trend to the unobserved ypot too, MATLAB's twin (observation_trends on y) doesn't; the expected ypot
 # is MATLAB's plus MATLAB's trend of y (oo_.Smoother.Trend.y), the trend coefficients of y and ypot
@@ -113,9 +114,8 @@ function tm_check_smoother(context, run; broken_shocks = false, ypot_trend = fal
                 @printf("  %-20s %-18s %-5s gap %.2e (period 1: %.2e, periods 3 to end: %.2e)\n", run, object, v, gap,
                         tm_gap(x[1:1], ref[1:1]), tm_gap(x[3:end], ref[3:end]))
                 if broken_shocks && object == "SmoothedShocks"
-                    # measured 2026-12-21: gap 0.93 (eg) and 1.0 (ep), in period 2 (the shock that
-                    # KalmanFilterTools computes in the diffuse period 1)
-                    @test_broken tm_gap(x[2:2], ref[2:2]) <= TM_TOL
+                    # with KalmanFilterTools a8f919e: gap 0.93 (eg) and 1.0 (ep) in period 2
+                    @test tm_gap(x[2:2], ref[2:2]) <= TM_TOL
                     @test tm_gap(x[3:end], ref[3:end]) <= TM_TOL
                     @printf("  %-20s %-18s %-5s period 2: Julia %.6g, MATLAB %.6g; Julia's period 1: %.6g\n",
                             run, object, v, x[2], ref[2], x[1])
@@ -149,10 +149,7 @@ end
     @testset "steady without a steady_state_model block: no solution, as MATLAB" begin
         # MATLAB: "Impossible to find the steady state (the sum of squared residuals of the static
         # equations is 4.0000) ..." (the static ypot equation has the residual -g everywhere)
-        # (calib1_matlab_noblock fails in MATLAB with the same message; it can't run in Dynare.jl:
-        # observation_trends)
-        @test tm_info("calib1_matlab_noblock", "error", "dynare") == tm_info("calib1_noblock", "error", "dynare")
-        for run in ("calib1_noblock", "trend1_noblock")
+        for run in ("calib1_noblock", "calib1_matlab_noblock", "trend1_noblock")
             msg = tm_info(run, "error", "dynare")
             @test length(msg) == 1
             m = match(r"sum of squared residuals of the static equations is ([0-9.]+)", msg[1])
@@ -191,10 +188,22 @@ end
         end
     end
 
-    @testset "calib1_matlab.mod unchanged (observation_trends)" begin
-        # DynareParser.jl has no handler for observation_trends yet (README.md); the Dynare.jl twin
-        # calib1_jl.mod writes the block as deterministic_trends
-        @test_broken tm_run("calib1_matlab.mod") isa Dynare.Context
+    @testset "calib1_matlab.mod unchanged: observation_trends, diffuse filter, one observed variable" begin
+        context = tm_run("calib1_matlab.mod")
+        @test context isa Dynare.Context
+        if context isa Dynare.Context
+            tm_check_solution(context, "calib1_matlab")
+            tm_check_smoother(context, "calib1_matlab")
+        end
+    end
+
+    @testset "calib1_matlab_2obs.mod unchanged: observation_trends, two observed variables" begin
+        context = tm_run("calib1_matlab_2obs.mod")
+        @test context isa Dynare.Context
+        if context isa Dynare.Context
+            tm_check_solution(context, "calib1_matlab_2obs")
+            tm_check_smoother(context, "calib1_matlab_2obs"; broken_shocks = true)
+        end
     end
 
     @testset "calib1_jl: calib_smoother, diffuse filter, one observed variable" begin

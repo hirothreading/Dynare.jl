@@ -224,6 +224,10 @@ initial point (row 1) in `context.results.model_results[1].forecast` (accessor `
 """
 function forecast!(context::Context, field::Dict{String,Any})
     options = get(field, "options", Dict{String,Any}())
+    # after an estimation with loglinear or prefilter = 1 MATLAB forecasts in logs and adds the mean
+    # of the data to the observed variables (+forecasts/run.m): not ported
+    (context.work.likelihood.loglinear || context.work.likelihood.prefilter == 1) &&
+        error("forecast: after an estimation with loglinear or prefilter = 1 is not supported yet")
     for k in keys(options)
         k in FORECAST_OPTIONS || error("forecast: option $k is not supported")
     end

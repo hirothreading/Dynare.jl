@@ -103,6 +103,12 @@ bands are order statistics of the replications). Results: [`conditional_forecast
 """
 function conditional_forecast!(context::Context, field::Dict{String,Any}; draws = nothing, rng = Random.default_rng())
     options = get(field, "options", Dict{String,Any}())
+    # +conditional_forecasts/run.m: MATLAB's error with prefilter; with loglinear MATLAB works in
+    # logs (not ported)
+    context.work.likelihood.prefilter == 1 &&
+        error("conditional_forecast: Conditional forecasting does not support the prefiltering option")
+    context.work.likelihood.loglinear &&
+        error("conditional_forecast: after an estimation with loglinear is not supported yet")
     for k in keys(options)
         k in CONDITIONAL_FORECAST_OPTIONS || error("conditional_forecast: option $k is not supported")
     end

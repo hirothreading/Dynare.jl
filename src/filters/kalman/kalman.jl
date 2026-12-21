@@ -129,6 +129,42 @@ function compute_Pinf_Pstar(mf::AbstractVector{<:Integer}, T::AbstractMatrix{Flo
 end
 
 """
+    observation_trends!(context, field)
+
+Handles the `observation_trends` block: a linear trend `g * (first_obs + t - 1)` in observed
+variables (MATLAB's `options_.trend_coeffs`, compute_trend_coefficients.m, Dynare 7.2). Each
+variable must be observed (`varobs`, as the MATLAB driver requires); a coefficient is a parameter
+or a number, taken with the parameter values when the block is read (MATLAB evaluates it when the
+smoother runs). The coefficients are kept in `context.workspaces[:observation_trends]` (all
+endogenous variables, declaration order); unlike a `deterministic_trends` block they apply to the
+observed data only (`calib_smoother`, `detrend_data!`), not to `stoch_simul`.
+"""
+function observation_trends!(context::Context, field::Dict{String, Any})
+    st = context.symboltable
+    varobs = String.(context.work.observed_variables)
+    coeffs = zeros(context.models[1].endogenous_nbr)
+    for (name, value) in field["trends"]
+        name in varobs ||
+            error("observation_trends: $name is not an observed variable (varobs)")
+        v = String(strip(String(value)))
+        c = if haskey(st, v) && is_parameter(v, st)
+            context.work.params[st[v].orderintype]
+        else
+            x = tryparse(Float64, v)
+            x === nothing && error("observation_trends: the trend of $name must be a parameter or a number (got $v)")
+            x
+        end
+        coeffs[st[name].orderintype] = c
+    end
+    context.workspaces[:observation_trends] = coeffs
+    return nothing
+end
+
+# the observation_trends coefficients (all endogenous variables), empty without the block
+observation_trend_coeffs(context::Context) =
+    haskey(context.workspaces, :observation_trends) ? context.workspaces[:observation_trends]::Vector{Float64} : Float64[]
+
+"""
     trend_calibsmoother!(context, observations; first_obs = 1)
 
 The smoother of `calib_smoother` (and [`calibsmoother!`](@ref)) for models with deterministic
@@ -148,6 +184,8 @@ matlab/estimation/compute_trend_coefficients.m and matlab/kalman/store_smoother_
 (Dynare 7.2).
 """
 function trend_calibsmoother!(context::Context, observations::AbstractMatrix; first_obs::Int = 1)
+    (context.work.likelihood.loglinear || context.work.likelihood.prefilter == 1) &&
+        error("calib_smoother: after an estimation with loglinear or prefilter = 1 is not supported yet")
     symboltable = context.symboltable
     varobs = context.work.observed_variables
     model = context.models[1]
@@ -162,15 +200,14 @@ function trend_calibsmoother!(context::Context, observations::AbstractMatrix; fi
     trend_coeffs = zeros(ns)
     lt = results.trends.endogenous_linear_trend
     context.modfileinfo.has_trends && !isempty(lt) && (trend_coeffs .= lt)
+    ot = observation_trend_coeffs(context)
+    isempty(ot) || (trend_coeffs .+= ot)
     obs_ids = [symboltable[String(v)].orderintype for v in varobs]
     ny, nobs = size(observations)
     trend_index = first_obs:(first_obs + nobs - 1)
     # DsgeSmoother.m: data1 = Y - trend, trend = constant + trend_coeff * (first_obs:first_obs+nobs-1)
-    Y = Matrix{Union{Missing, Float64}}(undef, ny, nobs)
-    for t in 1:nobs, i in 1:ny
-        y = observations[i, t]
-        Y[i, t] = ismissing(y) ? missing : y - ys[obs_ids[i]] - trend_coeffs[obs_ids[i]] * trend_index[t]
-    end
+    Y = Matrix{Union{Missing, Float64}}(observations)
+    detrend_data!(Y, context, varobs; dim = 1, first_period = first_obs)
     Z = zeros(ny, ns)
     for i in 1:ny
         Z[i, obs_ids[i]] = 1.0
@@ -188,11 +225,7 @@ function trend_calibsmoother!(context::Context, observations::AbstractMatrix; fi
     alphah = zeros(ns, nobs)
     epsilonh = zeros(ny, nobs)
     etah = zeros(np, nobs)
-    # the variances of the smoothed state are not stored, but asking for them makes
-    # KalmanFilterTools' diffuse smoother take its univariate step with the N matrices: the
-    # variant without them fails with a DimensionMismatch (KalmanFilterTools fork a8f919e,
-    # univariate_step.jl) when Finf is singular (more observed variables than unit roots)
-    Valpha = zeros(ns, ns, nobs)
+    Valpha = zeros(ns, ns, 0)
     Vepsilon = zeros(ny, ny, 0)
     Veta = zeros(np, np, 0)
     data_pattern = [findall(.!ismissing.(view(Y, :, t))) for t in 1:nobs]

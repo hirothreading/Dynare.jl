@@ -161,52 +161,51 @@ function get_detrended_data(context::Context,
     return aat
 end 
 
-function detrend_data(context::Context, variables::Vector{<:Union{String, Symbol}}; dim = 2)
-    aat = copy(context.work.data)
-    detrend_data!(aat, context, variables, dim)
+"""
+    detrend_data(context, variables)
+
+The observations of `variables` in `context.work.data` (period × variable) without their steady
+state and deterministic trends (see [`detrend_data!`](@ref)).
+"""
+function detrend_data(context::Context, variables::Vector{<:Union{String, Symbol}})
+    names = column_labels(context.work.data)
+    columns = [findfirst(==(Symbol(v)), names) for v in variables]
+    any(isnothing, columns) && error("detrend_data: $(variables[isnothing.(columns)]) not in the data")
+    data = Matrix(context.work.data)
+    aat = Matrix{Union{Missing, Float64}}(data[:, columns])
+    detrend_data!(aat, context, variables, dim = 2)
     return aat
 end
 
+"""
+    detrend_data!(data, context, variables; dim = 2, first_period = 1)
+
+Removes from the observations of `variables` their steady state and, with a `deterministic_trends`
+or an `observation_trends` block, their linear (and quadratic) trend: `y - ys - g*τ - q*τ^2` with `τ = first_period + t - 1`
+in period `t` of the data (MATLAB's observation trends: τ is the row of the period in the data
+file, `first_obs + t - 1`, compute_trend_coefficients.m). `dim` is the dimension of the
+variables in `data`: 1, variable × period; 2, period × variable.
+"""
 function detrend_data!(dtdata, context::Context,
                        variables::Vector{<:Union{String, Symbol}};
-                       dim = 2
+                       dim = 2,
+                       first_period::Integer = 1
                        )
-
-    endogenous_names = get_endogenous(context.symboltable)
+    dim in (1, 2) || error("detrend_data!: dim must be 1 or 2")
+    st = context.symboltable
     trends = context.results.model_results[1].trends
-    steady_state = []
-    linear_trend = []
-    quadratic_trend = []
-    if !isempty(trends.endogenous_steady_state)
-        steady_state = AxisArrays.AxisArray(trends.endogenous_steady_state, endogenous_names)[variables]
-    end
-    if !isempty(trends.endogenous_linear_trend)
-        linear_trend = AxisArrays.AxisArray(trends.endogenous_linear_trend, endogenous_names)[variables]
-    end
-    if !isempty(trends.endogenous_quadratic_trend)
-        quadratic_trend = AxisArrays.AxisArray(trends.endogenous_quadratic_trend, endogenous_names)[variables]
-    end
-    if context.modfileinfo.has_trends
-        if !isempty(quadratic_trend)
-            remove_quadratic_trend!(dtdata, 
-                                    steady_state, 
-                                    linear_trend, 
-                                    quadratic_trend,
-                                    variables
-                                    )
-        else
-            remove_linear_trend!(dtdata, 
-                                 steady_state, 
-                                 linear_trend,
-                                 variables
-                                 )
-        end
-    else
-        remove_steadystate!(dtdata, steady_state, variables)
-    end
-
+    ids = [st[String(v)].orderintype for v in variables]
+    pick(x) = isempty(x) ? zeros(length(ids)) : Float64[x[i] for i in ids]
+    steady_state = pick(trends.endogenous_steady_state)
+    # deterministic_trends block, and observation_trends block (MATLAB's options_.trend_coeffs)
+    has_trends = context.modfileinfo.has_trends
+    linear_trend = pick(has_trends ? trends.endogenous_linear_trend : Float64[]) .+
+                   pick(observation_trend_coeffs(context))
+    quadratic_trend = pick(has_trends ? trends.endogenous_quadratic_trend : Float64[])
+    remove_quadratic_trend!(dtdata, steady_state, linear_trend, quadratic_trend; dim = dim,
+                            first_period = first_period)
     return dtdata
-end 
+end
 
 function find_letter_in_period(period::AbstractString)
     for c in period
@@ -389,35 +388,30 @@ function is_continuous(periods::Vector{ExtendedDates.DatePeriod})
     end
 end
 
-function remove_quadratic_trend!(data::Matrix, steadystate::AxisArrays.AxisArray, linear_trend::AxisArrays.AxisArray, quadratic_trend::AxisArrays.AxisArray, variables)
-    for (c, v) in enumerate(variables)
-        ss = steadystate[v]
-        lt = linear_trend[v]
-        sqt = quadratic_trend[v]
-        for t in axes(data, 2)
-            data[c, t] -= ss + lt*t + qt*t^2
+# data[i, t] (dim = 1) or data[t, i] (dim = 2) -= ys[i] + g[i]*τ + q[i]*τ^2, τ = first_period + t - 1
+function remove_quadratic_trend!(data::AbstractMatrix, steadystate::AbstractVector, linear_trend::AbstractVector,
+                                 quadratic_trend::AbstractVector; dim = 1, first_period::Integer = 1)
+    nv = dim == 1 ? size(data, 1) : size(data, 2)
+    np = dim == 1 ? size(data, 2) : size(data, 1)
+    for c in 1:nv, t in 1:np
+        τ = first_period + t - 1
+        x = steadystate[c] + linear_trend[c]*τ + quadratic_trend[c]*τ^2
+        if dim == 1
+            data[c, t] -= x
+        else
+            data[t, c] -= x
         end
     end
     return data
 end
 
-function remove_linear_trend!(data::Matrix, steadystate::AxisArrays.AxisArray, linear_trend::AxisArrays.AxisArray, variables)
-    for (c, v) in enumerate(variables)
-        ss = steadystate[v]
-        lt = linear_trend[v]
-        for t = 1:axes(data, 2)
-            data[c, t] -= ss + lt*t
-        end
-    end
-    return data
+function remove_linear_trend!(data::AbstractMatrix, steadystate::AbstractVector, linear_trend::AbstractVector;
+                              dim = 1, first_period::Integer = 1)
+    return remove_quadratic_trend!(data, steadystate, linear_trend, zeros(length(linear_trend));
+                                   dim = dim, first_period = first_period)
 end
 
-function remove_steadystate!(data::Matrix, steadystate::AxisArrays.AxisArray, variables)
-    for (c, v) in enumerate(variables)
-        ss = steadystate[v]
-        for t in axes(data, 2)
-            data[c, t] -= ss
-        end
-    end
-    return data
+function remove_steadystate!(data::AbstractMatrix, steadystate::AbstractVector; dim = 1)
+    z = zeros(length(steadystate))
+    return remove_quadratic_trend!(data, steadystate, z, z; dim = dim)
 end

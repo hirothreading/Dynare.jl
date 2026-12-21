@@ -39,12 +39,12 @@ the smoother) don't check it either.
 
 | File | Twin of | Difference |
 |---|---|---|
-| `calib1_jl.mod` | `calib1_matlab` | `observation_trends` written `deterministic_trends`: `DynareParser.jl` has no handler for `observation_trends` ("Unrecognized statement observation_trends"). With only observed variables in the block the two mean the same here |
+| `calib1_jl.mod` | `calib1_matlab` | `observation_trends` written `deterministic_trends` (written when Dynare.jl had no `observation_trends` handler; kept: with only observed variables in the block the two give the same smoother results) |
 | `calib1_jl_2obs.mod` | `calib1_matlab_2obs` | the same |
 | `calib1_jl_orig.mod` | `calib1_matlab_2obs` | `calib1.mod` itself (Dynare.jl syntax: `deterministic_trends; y (g); ypot (g);`, `stoch_simul(..., nonstationary)`, no `diffuse_filter`) with the `steady_state_model` block of `calib1_matlab.mod`. Dynare.jl adds the trend to the unobserved `ypot` too: the expected `ypot` is MATLAB's plus MATLAB's trend of `y` |
 | `trend1_jl_orig.mod` | `trend1_matlab` | `trend1.mod` itself with the `steady_state_model` block |
 
-`trend1_matlab.mod`, `calib1_noblock.mod` and `trend1_noblock.mod` run unchanged in Dynare.jl; the `calib1_matlab*.mod` files don't (`observation_trends`).
+Every MATLAB file of this folder runs unchanged in Dynare.jl (`observation_trends` since 2026-12-21: `observation_trends!`, src/filters/kalman/kalman.jl).
 
 ## Conventions (MATLAB's, followed by Dynare.jl)
 
@@ -68,24 +68,23 @@ the smoother) don't check it either.
 
 ## Results (Dynare.jl, 2026-12-21)
 
-- `steady` without a block fails as in MATLAB (same message and residuals): `calib1_noblock`, `trend1_noblock`.
+- `steady` without a block fails as in MATLAB (same message and residuals): `calib1_noblock`, `calib1_matlab_noblock`, `trend1_noblock`.
 - `trend1_matlab` (unchanged): steady state and decision rules match.
 - `calib1_jl` (one observed variable, multivariate diffuse smoother on both sides): smoothed and updated variables and
   smoothed shocks within 3.3e-15 of MATLAB.
-- `calib1_jl_2obs`: smoothed and updated variables within 7.5e-15. **Known gap: the smoothed shocks of period 2 differ
-  (0.93 for `eg`, 1.0 for `ep`; `@test_broken`)**: with more observed variables than unit roots `Finf` is singular and
-  KalmanFilterTools' diffuse smoother takes its univariate step (`univariate_diffuse_smoother_step!`,
-  `diffuse_kalman_smoother_coda!`, fork revision a8f919e), which computes `eta_t = Q R' r` in the diffuse periods with
-  `r` after the observations of period `t` have been processed instead of `r_t`. The step without the `N` matrices
-  also fails with a `DimensionMismatch` (`view(K0, :, i)` on a row-major `K0`); Dynare.jl asks for the smoothed state
-  variances to take the other one. Both are to be fixed in KalmanFilterTools. Check of the diagnosis: Julia's shocks of
-  period 2 equal its shocks of period 1 (which match MATLAB), e.g. `eg` -0.410909 in both, MATLAB 0.523455 in period 2.
-- `calib1_jl_orig` (the Dynare.jl model with a block): as `calib1_jl_2obs`, with the same known gap; `trend1_jl_orig`:
+- `calib1_jl_2obs`: smoothed and updated variables within 7.5e-15, smoothed shocks within 4.1e-14. With more observed
+  variables than unit roots `Finf` is singular and KalmanFilterTools' diffuse smoother takes its univariate step. Up to
+  the fork revision a8f919e that step computed the shocks of the diffuse periods from `r_{t-1}` instead of `r_t` (the
+  shocks of period 2 were those of period 1: `eg` -0.410909 where MATLAB has 0.523455; gaps 0.93 and 1.0), and its
+  variant without the N matrices raised a `DimensionMismatch` (Dynare.jl asked for the state variances to avoid it).
+  Fixed in the fork revision f88a02f (port of missing_DiffuseKalmanSmootherH3_Z.m's backward pass), which the test needs.
+- `calib1_jl_orig` (the Dynare.jl model with a block): as `calib1_jl_2obs`; `trend1_jl_orig`:
   as `trend1_matlab`.
 - `compute_Pinf_Pstar` is ported whole, but this model (two dynamic states, one unit root, three static variables)
   doesn't reach the Lyapunov recursion of the stable block, its 2x2 (complex pair) branch, nor the branch without
   static variables.
-- `calib1_matlab.mod` unchanged: `@test_broken` until `observation_trends` has a handler in `DynareParser.jl`.
+- `calib1_matlab.mod` and `calib1_matlab_2obs.mod` unchanged (`observation_trends`): compared with their own fixtures, as the
+  `calib1_jl*` twins.
 - Deliberate difference: with a unit root and no `diffuse_filter` option MATLAB's `calib_smoother` stops
   (`calib1_matlab_nodiffuse`: Blanchard-Kahn error); Dynare.jl uses the diffuse filter anyway (former Dynare.jl behaviour,
   kept).

@@ -322,6 +322,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
                     error("""Unrecognized statement $(statementname) $(field["string"])""")
                 end
             end
+        elseif statementname == "observation_trends"
+            observation_trends!(context, field)
         elseif statementname == "param_init"
             # implicit parameter initialization in the *.mod file
             param_init!(context, field)

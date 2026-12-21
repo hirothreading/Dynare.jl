@@ -29,6 +29,17 @@ end;
 
 varobs y infl;
 
+// The static model has no solution (the static form of the ypot equation is 0 = g): the steady
+// state must be given by a steady_state_model block, as MATLAB Dynare 7.2 requires too
+// (test/parity/trend_models/README.md).
+steady_state_model;
+  y = 100;
+  ypot = 100;
+  ygap = 0;
+  infl = 0;
+  r = 0;
+end;
+
 steady(nocheck);
 
 stoch_simul(order=1, nonstationary);

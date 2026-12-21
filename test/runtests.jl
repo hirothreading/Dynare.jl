@@ -10,6 +10,7 @@ using Test
 include("test_steadystate.jl")
 include("test_scenario.jl")
 include("test_deterministic_trends.jl")
+include("test_detrend_data.jl")
 include("parity/fs2000_likelihood/test_fs2000_likelihood.jl")
 include("parity/occbin_solver/test_occbin_solver.jl")
 include("parity/occbin_nkm/test_occbin_pkf.jl")
