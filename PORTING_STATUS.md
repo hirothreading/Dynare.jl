@@ -524,11 +524,29 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `loglik_default`, `small_commands` `ep_fs_remove` and `ep_fs_both`, now `@test_broken` for
   this reason, and others) would become exact tests. Not exercised: KalmanFilterTools' own
   per-period univariate fallback with the switch on; `lik_init = 2` with the switch on.
-- **First-order solver: no check for an eigenvalue close to 0/0** (MATLAB's info 7; 2026-12-21,
-  open): on fs2000 with `alp` = 0.81 MATLAB stops and Dynare.jl returns a value; at 0.68 and
-  0.74 the log posterior differs by 2.9e-8 and 4.3e-3 (suspected, not verified: Dynare.jl's
-  solution near that eigenvalue). Three of the 8 `@test_broken` grid points of
-  `test/parity/estimation_options2`.
+- **First-order solver: an eigenvalue close to 0/0 (MATLAB's info 7), tested on
+  LinearRationalExpectations' pencil** (2026-12-21). LinearRationalExpectations 0.5.9-DEV (fork,
+  branch `qz-zero-check`, pinned) makes the test of MATLAB's `mjdgges`: a real pair with
+  `|alpha| <= 1e-6` and `|beta| <= 1e-6` raises `QZZeroEigenvalueException`, before the
+  Blanchard-Kahn conditions; complex pairs are not tested. The rule was established by experiment
+  with Dynare 7.2's `mjdgges` on hand-built pencils (its source is not installed): the bound is
+  absolute and inclusive. The estimation's objective returns code 7 with penalty 0.1
+  (`dsge_likelihood.m`), `check` and `stoch_simul` raise the error. `qz_zero_threshold` is not
+  wired (the option still raises an error). **Remaining discrepancy:** LinearRationalExpectations
+  puts the current value of a variable with a lag and a lead in D, MATLAB
+  (`dyn_first_order_solver.m`) in E. The two pencils are equivalent in exact arithmetic, but their
+  (alpha, beta) pairs differ, so near a singular pencil the test can fire on another pair or not
+  at all. In fs2000, `alp = 0.81` agrees (NaN on both sides, on different pairs; also at eleven
+  points within 5e-13 relative of it, arm64 only). A `check` at `alp = 0.8066` raises the error
+  in Dynare.jl while MATLAB prints its eigenvalues (before this change Dynare.jl already disagreed
+  there: 8 explosive eigenvalues against MATLAB's 7). At `alp = 0.68` and `0.74`
+  (`test/parity/estimation_options2`, two `@test_broken` grid points) the ill-conditioned root
+  near 0.99 depends on the layout (0.9945297 in MATLAB against 0.9945863 at 0.74; Dynare.jl's
+  pencil rewritten in MATLAB's layout gives MATLAB's root; that this explains the whole gap of
+  4.3e-3 in the log posterior is inferred). The gap at 0.68 (5e-9) is within both sides' noise
+  (a change of `alp` by 1e-13 relative moves the log posterior by 4e-7 in MATLAB, 4e-8 in
+  Dynare.jl). Possible fix, not started: build LinearRationalExpectations' pencil in MATLAB's
+  layout, with the sweeps as regression tests. The other measurements are the agent's, not rerun.
 - **Logarithm of a negative variable**: MATLAB evaluates such a model in complex arithmetic and
   can return a finite value (fs2000 with `mst < 0`: log posterior -2.2e6 to -2e10); Dynare.jl
   raises an error and the point counts as infeasible (the other five `@test_broken` grid

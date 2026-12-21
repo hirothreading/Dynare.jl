@@ -172,15 +172,20 @@ end
 # - (gam = 8 to 10 of fs_mc were in this list until 2026-12-21: MATLAB's multivariate filter finds
 #   a singular forecast error variance there and dsge_likelihood.m reruns the univariate filter;
 #   ported since, ../likelihood_filters, and the three points are tested.)
-# - alp = 0.68 to 0.81, with mode_check_neighbourhood_size = Inf: MATLAB stops at 0.81 with info 7
-#   (an eigenvalue of the generalized Schur decomposition close to 0/0); Dynare.jl's solver makes no
-#   such check and returns a value. At 0.68 and 0.74 (gaps 2.9e-8 and 4.3e-3) MATLAB gives the same
-#   value with lyapunov = doubling, so its Lyapunov solver is not the cause; suspected, not verified:
-#   the first-order solution near the 0/0 eigenvalue.
+# - alp = 0.68 and 0.74, with mode_check_neighbourhood_size = Inf (gaps about 5e-9 and 4.3e-3; the
+#   steady state explodes as alp grows: k = 2.2e4 at 0.68, 5e5 at 0.74): the QZ pencil is close to
+#   singular and its eigenvalue near 0.99 is ill-conditioned (alpha and beta both about 3e-4 in
+#   MATLAB at 0.74). Dynare.jl's pencil (LinearRationalExpectations) puts the current value of the
+#   variable with a lag and a lead (P) in D, MATLAB's (dyn_first_order_solver.m) in E: Julia's
+#   pencil rewritten in MATLAB's layout gives MATLAB's root (0.9945297 at 0.74), Julia's layout
+#   0.9945863, through either LAPACK (README finding 8c). A change of alp by 1e-13 relative moves
+#   the log posterior by up to 4e-7 (MATLAB) and 4e-8 (Julia) relative at 0.68, 8e-5 (both) at 0.74.
+#   (alp = 0.81, MATLAB's info 7, an eigenvalue close to 0/0, is tested since LinearRationalExpectations
+#   0.5.9-DEV makes MATLAB's 0/0 test: NaN on both sides, though Julia's 0/0 pair is not MATLAB's.)
 const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10),
                                    ("fs_mc_opts", "mst", 6), ("fs_mc_opts", "mst", 8),
                                    ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11),
-                                   ("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17), ("fs_mc_inf", "alp", 18)]
+                                   ("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17)]
 
 # mode_check against the fixture rows of `run`
 function eo2_check_mode_check(mc, fx, info, run)

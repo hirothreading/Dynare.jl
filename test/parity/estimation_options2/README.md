@@ -87,10 +87,21 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
    filter fails (info 50 when `use_univariate_filters_if_singularity_is_detected = 0`) and `dsge_likelihood.m` reruns the
    univariate filter (same value as `kalman_algo = 2`); in Dynare.jl the forecast error variance of period 1 is numerically
    singular (rcond 5e-15 to 2e-18) and the multivariate filter ran through until the singularity check and the
-   univariate fallback were ported (2026-12-21, `../likelihood_filters`): these three points are now tested. (c) `alp = 0.68` to `0.81` in `fs_mc_inf`: MATLAB stops at 0.81 with info 7 (an eigenvalue close to 0/0);
-   at 0.68 and 0.74 (relative gaps 2.9e-8 and 4.3e-3) MATLAB's value is the same with `lyapunov = doubling`; suspected
-   cause, not verified: Dynare.jl's first-order solution near that 0/0 eigenvalue. All other points (and every SW2007
-   point) agree within 1e-10.
+   univariate fallback were ported (2026-12-21, `../likelihood_filters`): these three points are now tested. (c) `alp = 0.68` to `0.81` in `fs_mc_inf` (diagnosed 2026-12-21). MATLAB stops at 0.81 with info 7: one pair
+   (alpha, beta) of `mjdgges` has both `|alpha|` and `|beta|` at most `qz_zero_threshold = 1e-6` (an eigenvalue close
+   to 0/0). LinearRationalExpectations makes the same test since 0.5.9-DEV (`QZZeroEigenvalueException`, error code 7
+   in the estimation's objective), and the point is tested: NaN on both sides. The pencil is numerically singular there
+   (entries up to 9e5, `k` = 8.8e7 in the steady state): MATLAB's own pencil, Julia's, and Julia's Jacobian in MATLAB's
+   layout each have a 0/0 pair, though not the same one. At 0.68 and 0.74 (relative gaps about 5e-9 and 4.3e-3) neither
+   side has a 0/0 pair; the near-unit eigenvalue is ill-conditioned (alpha and beta about 3e-4 at 0.74 in MATLAB) and
+   depends on how the pencil is laid out: MATLAB (`dyn_first_order_solver.m`) puts the current value of the variable
+   with a lag and a lead (`P`) in `E`, LinearRationalExpectations in `D`. At 0.74 MATLAB's root is 0.9945297, Julia's
+   0.9945863; Julia's pencil rewritten in MATLAB's layout gives 0.9945297 (Julia's LAPACK), and MATLAB's `mjdgges` on
+   Julia's pencil gives Julia's root: the layout, not LAPACK, moves the root (verified). That this accounts for the
+   whole gap of the log posterior is inferred, not verified; neither value is more correct than the other. When `alp`
+   moves by 1e-13 relative, the log posterior moves by up to 4e-7 (MATLAB) and 4e-8 (Julia) relative at 0.68, so a
+   tolerance of 1e-9 can't be met there; at 0.74 by 8e-5 on both sides, 50 times less than the gap (systematic). These
+   two points stay `@test_broken`. All other points (and every SW2007 point) agree within 1e-10.
 
 ## Not covered
 

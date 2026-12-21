@@ -743,8 +743,9 @@ newrat uses (Dynare 7.2): `x -> (fval, info1, info4, dlik)`, `fval` minus the lo
 `dlik = [-log prior; per-period likelihood contributions]` (each contribution is half of
 `log det F + v'F⁻¹v + n log 2π`, as in MATLAB). Out-of-bounds points give MATLAB's codes 41/42
 with the squared distance as penalty; Blanchard-Kahn failures give MATLAB's codes 3/4 and
-penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); other failures give `info4 = 0.1` (MATLAB
-uses other values for some). With OccBin constraints the likelihood is the
+penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); a generalized eigenvalue close to 0/0
+(LinearRationalExpectations' `QZZeroEigenvalueException`) gives MATLAB's code 7; other failures give
+`info4 = 0.1` (MATLAB uses other values for some). With OccBin constraints the likelihood is the
 PKF's.
 
 Every evaluation computes the steady state from the same starting point, `steady_state_start`
@@ -794,6 +795,9 @@ function newrat_objective(context::Context, observations, varobs;
             end
         catch e
             e isa OccbinUnsupportedError && rethrow()
+            # an eigenvalue close to 0/0 (dyn_first_order_solver.m: info 7, penalty 0.1 in
+            # dsge_likelihood.m); LinearRationalExpectations tests it before the Blanchard-Kahn conditions
+            e isa LinearRationalExpectations.QZZeroEigenvalueException && return Inf, 7, 0.1, Float64[]
             if e isa UnstableSystemException || e isa UndeterminateSystemException
                 # Blanchard-Kahn failure: MATLAB's code (3 or 4) and penalty info(2)
                 # qz_criterium: 1 - 1e-6 with lik_init = 1, 1 + 1e-6 otherwise (select_qz_criterium_value.m)

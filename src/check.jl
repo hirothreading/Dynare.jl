@@ -36,7 +36,9 @@ from the current steady state; `steady(nocheck)` stays in force), then the eigen
 first-order problem at that point, and checks the Blanchard-Kahn order condition (number of
 eigenvalues larger than 1 + 1e-6 in modulus equal to the number of forward-looking variables)
 and the rank condition. Prints as MATLAB and stores a `CheckResults` in
-`context.workspaces[:check]` (MATLAB stores only `oo_.dr.eigval`). Options: `solve_algo`
+`context.workspaces[:check]` (MATLAB stores only `oo_.dr.eigval`). A generalized eigenvalue close
+to 0/0 (MATLAB's error code 7, threshold 1e-6) raises LinearRationalExpectations'
+`QZZeroEigenvalueException`. Options: `solve_algo`
 (steady-state solver); `qz_zero_threshold` raises an error.
 """
 function dynare_check!(context::Context, field::Dict{String,Any} = Dict{String,Any}())
@@ -115,8 +117,10 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
     try
         LRE.first_order_solver!(lre_results, compressed, options, lre_ws)
     catch e
-        # Blanchard-Kahn failures: LinearRationalExpectations stores the eigenvalues first
+        # Blanchard-Kahn failures: LinearRationalExpectations stores the eigenvalues first; an
+        # eigenvalue close to 0/0 is an error, as in MATLAB (check.m: print_info for info 7)
         e isa InterruptException && rethrow()
+        e isa LRE.QZZeroEigenvalueException && rethrow()
         isempty(lre_results.eigenvalues) && rethrow()
     end
     eigenvalues = ComplexF64.(lre_results.eigenvalues)
