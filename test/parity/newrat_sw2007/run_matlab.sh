@@ -1,0 +1,19 @@
+#!/bin/bash
+# Regenerates the fixtures of this folder with MATLAB Dynare 7.2, on copies in a temporary folder
+# and in batch mode with output redirected (CLAUDE.md §6). Override paths with DYNARE_REF / MATLAB.
+# Usage: run_matlab.sh   (a few minutes: the full newrat search takes most of it)
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
+MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
+TMP=$(mktemp -d)
+cp "$HERE/make_fixtures.m" "$TMP/"
+cp "$HERE/../sw2007/sw2007_common.inc" "$HERE/../sw2007/sw2007_default.mod" "$HERE/../sw2007/usmodel_data.csv" \
+   "$HERE/../sw2007/usmodel_mode.mat" "$TMP/"
+cd "$TMP"
+echo "running MATLAB in $TMP (log: $TMP/run.log)"
+OUT_DIR="$HERE" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null
+status=$?
+tail -3 "$TMP/run.log"
+echo "exit status $status"
+exit $status
