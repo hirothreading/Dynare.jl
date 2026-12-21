@@ -26,6 +26,20 @@ run by MATLAB. What Dynare.jl does today for the same statement is in `dynare_jl
 | `caldara2012/` | `test/models/DSGE_mod/Caldara_et_al_2012`: 12 endogenous, 2 shocks (level and volatility), recursive preferences. The original runs `stoch_simul(order=2,...)` and `order=3` | the published DSGE_mod model with order 2 and 3 and stochastic volatility; the third-order terms matter. Its `steady_state_model` also changes the parameter `nu` (recorded in `fixtures_caldara2012_model.csv`): a Dynare.jl issue to watch |
 | `rbc_loglinear/` | a four-variable RBC written for this folder | the three models above have zero steady-state values (`a`, `b`, ...), so `loglinear` cannot be tested on them; `rbc_loglinear` has strictly positive steady states. Used for the `loglinear` cases only (order 1) |
 
+**Added 2026-12-21 (same machine and versions; the fixtures of the four models above were not regenerated):**
+
+| model | what | why |
+|---|---|---|
+| `fs2000/` | fs2000 at the calibration of `../forecast/fs2000_common.inc` (= `../fs2000_likelihood/fs2000_rho005.mod`), without `steady`, `estimated_params`, `varobs`: 15 endogenous (one auxiliary for `c(+2)`, `P(+2)`), 2 shocks | static, purely forward and "both" variables, and a state (`y(-1)`) that only a static equation uses. Its second-order rule exposed a bug: the generalized Sylvester solver lost all accuracy on a 2x2 Schur block with a tiny subdiagonal element (QuasiTriangular, fixed in the user's fork; see `PORTING_STATUS.md`) |
+| `sw2007/` | Smets and Wouters (2007), `../sw2007/sw2007_common.inc` up to the `shocks` block | the medium-scale model of the port. It is `model(linear)`: at `order=2` MATLAB solves at order 1 (zero Hessian; `oo_.dr` has `ghx`, `ghu` only), and `order=3` and `k_order_solver` fail in MATLAB 7.2 (`k_order_pert was unable to compute the solution`: the file has three parameters that are never set, `ccs`, `cinvs`, `crdpi`, NaN, which the k-order MEX refuses). The test compares what MATLAB computes and skips the failed cases (`sw2007/cases.csv`) |
+
+These two models have the cases `a_o1`, `a_o2`, `a_o3` (options `periods=0, irf=0, nograph, nomoments`) and
+`d_o2_kord` only (`ss_cases.m`), and are used by stage 1 of `test_stoch_simul.jl` (decision rules) only.
+`make_fixtures.m` also wrote the other fixture files for them (`shocks_`, `fixtures_*_simult.csv`, ...: some
+are empty or partial because the other cases don't exist, and `checks_sw2007.txt` records the `simult_`
+FAILs of the order-1 fallback); nothing reads them yet. Regenerate with `./run_matlab.sh fs2000` and
+`./run_matlab.sh sw2007` (about 30 s each).
+
 Each model folder has `common.inc` (the model; `@#include`d by every case) and one `<case>.mod` per case:
 `@#include "common.inc"` plus one `stoch_simul(...)` line (`cases.csv` lists the options and the run status).
 No inline MATLAB (`verbatim`), no `check`, `steady` or plotting. Dynare.jl can run every `.mod`

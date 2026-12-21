@@ -99,7 +99,7 @@ file).
 | `initial_condition_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (2 runs) | From matlab/shock_decomposition/initial_condition_decomposition.m. It always plots, as MATLAB (`nodisplay` saves without showing). |
 | `squeeze_shock_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (3 runs) |  |
 | `calib_smoother` | command | ported |  | `test/parity/calib_smoother/test_calib_smoother.jl` (19 MATLAB runs: fs2000, SW2007, NKM with the OccBin PKF, IVF and without `occbin_setup`; smoothed, updated and filtered variables, k-step-ahead forecasts and variances, shocks, OccBin regimes) | Ported 2026-12-20 from matlab/kalman/evaluate_smoother.m, DsgeSmoother.m, store_smoother_results.m, missing_DiffuseKalmanSmootherH1_Z.m (filter covariances and decomposition) and estimation/dynare_estimation_init.m (`src/calib_smoother.jl`; it reuses the estimation smoothers). Smoothed shocks are dated as MATLAB (they were one period early). A model with `occbin_constraints` runs the OccBin smoother, with or without `occbin_setup`, as MATLAB. Tested: `datafile`, `first_obs`, `nobs`, `parameter_set` (calibration, prior_mean, prior_mode), `filtered_vars`, `filter_step_ahead`, `filter_covariance`, `filter_decomposition`, `smoother_redux`, `kalman_algo` 2-4, the `prefilter` error, the `filter_initial_state` block. Untested: the posterior parameter sets, measurement errors, missing observations. Raise an error: `loglinear`, `diffuse_filter` with OccBin, `diffuse_kalman_tol`, `heteroskedastic_filter`, `xls_sheet`, `xls_range`, `kalman_tol`, `mle_mode`; `filter_covariance`, `filter_decomposition` and `filter_initial_state` with OccBin or `smoother_redux`. Models with deterministic trends or unit roots, and the `diffuse_filter` option (2026-12-21): DsgeSmoother's diffuse initialisation (matlab/estimation/compute_Pinf_Pstar.m ported, `lik_init = 3`), observation trends removed as compute_trend_coefficients.m (`g*(first_obs+t-1)`), KalmanFilterTools' diffuse smoother (`trend_calibsmoother!`); `test/parity/trend_models` (a model with a stochastic trend with drift): smoothed and updated variables and shocks within 4.1e-14 of MATLAB, with one observed variable and with two (more observed variables than unit roots: MATLAB's univariate diffuse smoother; needs the KalmanFilterTools fork at `diffuse-univariate-smoother`, Known discrepancies). MATLAB's own `calib1_matlab.mod` (with `observation_trends`) runs unchanged. Only `datafile`, `first_obs`, `nobs` and `diffuse_filter` are supported on that path. Unlike MATLAB, a unit root without `diffuse_filter` runs (MATLAB stops with a Blanchard-Kahn error). Most of `compute_Pinf_Pstar` (the Lyapunov recursion over the stable block) is exercised by no test model yet. The keyword API `calibsmoother!` now starts the trend index at 1 (was 0). No smoother graphs. |
-| `forecast` | command | partial |  | `test/parity/forecast/test_forecast.jl` (fs2000, SW2007, a small model: `oo_.forecast` Mean, HPDinf, HPDsup and the measurement-error bands) | Ported 2026-12-21 from matlab/+forecasts/run.m, stochastic_classical.m, graph.m (`src/forecast.jl`: `forecast!`, results in `Dynare.forecast_results(context)`). Order 1 within 1.8e-15: `periods`, `conf_sig`, variable list, start at `histval`, measurement errors, `nograph`. **Order 2 and 3 (simulated bands, MATLAB's 1000 draws replayed) are written but not verified**: Dynare.jl's order-2 decision rule of fs2000 is wrong (Known discrepancies), the two cases are `@test_broken`. Not ported: `varexo_det` models. Untested: `nodisplay`, `graph_format`. The keyword API `forecasting!`, `recursive_forecasting!` is unchanged. |
+| `forecast` | command | partial |  | `test/parity/forecast/test_forecast.jl` (fs2000, SW2007, a small model: `oo_.forecast` Mean, HPDinf, HPDsup and the measurement-error bands) | Ported 2026-12-21 from matlab/+forecasts/run.m, stochastic_classical.m, graph.m (`src/forecast.jl`: `forecast!`, results in `Dynare.forecast_results(context)`). Order 1 within 1.8e-15: `periods`, `conf_sig`, variable list, start at `histval`, measurement errors, `nograph`. Order 2 (simulated bands, MATLAB's 1000 draws replayed; measurement-error bands compared statistically) on fs2000, since the QuasiTriangular fix of 2026-12-21 (Known discrepancies). Order 3: written, no fixture. Not ported: `varexo_det` models. Untested: `nodisplay`, `graph_format`. The keyword API `forecasting!`, `recursive_forecasting!` is unchanged. |
 | `conditional_forecast` | command | ported |  | `test/parity/conditional_forecast/test_conditional_forecast.jl` (10 MATLAB runs, fs2000 and SW2007, MATLAB's recorded draws replayed; within 7.8e-13) | Ported 2026-12-21 from matlab/+conditional_forecasts/run.m, get_shock_paths.m (`src/conditional_forecast.jl`). `parameter_set` calibration and posterior_mode tested; posterior_mean, posterior_median, prior_mode, prior_mean written, untested; `mle_mode` and OccBin models raise an error. `controlled_varexo`, `periods`, `replic`, `conf_sig`, start at `histval`. |
 | `conditional_forecast_paths` | block | ported |  | `test/parity/conditional_forecast` |  |
 | `plot_conditional_forecast` | command | partial |  | smoke test (a png is written) | From matlab/+conditional_forecasts/plot.m; no MATLAB fixture covers the graphs. |
@@ -391,18 +391,33 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   Pinned in `[sources]`; `KORDER_MAX_ORDER` in `src/stoch_simul.jl` is 3 when the loaded
   KOrderPerturbations defines `k_order_solution_3!`, so with the registered 0.1.2 `order=3`
   still raises a clear error.
-- **`stoch_simul`, order 2 on fs2000: wrong decision rule** (found 2026-12-21 by the forecast
-  tests, open). `stoch_simul(order=2)` on fs2000 gives a `ghxx` with one entry of 1.9e13 (the
-  others are O(1)); simulated paths match MATLAB for 3 periods and then explode. The parity test
-  of `stoch_simul` covers example1, example2 and caldara2012 only and did not see it; fs2000 and
-  SW2007 are being added to it. Until fixed, the order-2 cases of `test/parity/forecast` are
-  `@test_broken`.
+- **`stoch_simul`, order 2 on fs2000: wrong decision rule, fixed in the QuasiTriangular fork**
+  (found by the forecast tests and fixed 2026-12-21). `stoch_simul(order=2)` on fs2000 gave a
+  `ghxx` with one entry of 1.9e13 and simulated paths that exploded after 3 periods. Cause:
+  QuasiTriangular solved every 2x2 diagonal block of a quasi-triangular matrix by dividing by
+  the block's subdiagonal element whatever its size (`ldiv!`, `rdiv!`, `I_plus_rA_ldiv_B!`,
+  `I_plus_rA_plus_sB_ldiv_C!`); fs2000's zero eigenvalues give the generalized Sylvester
+  equation of the order-2 solution a 2x2 block with eigenvalues of about 1e-8 and a tiny
+  subdiagonal element, and all accuracy was lost (residual 1.9e13 against 7e-16 for a dense
+  solve). example1, example2 and caldara2012 have no such block, so the parity test did not
+  see it. Fix in the user's fork, branch `stable-2x2` (version 0.2.3-DEV): the blocks are
+  solved with partial pivoting; its test has blocks with subdiagonal elements of 1e-17. fs2000
+  and Smets-Wouters 2007 are now in stage 1 of `test/parity/stoch_simul` (decision rules at
+  orders 1, 2, 3 and with `k_order_solver`): fs2000 within 1.9e-14 at order 2 and 3.5e-14 at
+  order 3. **SW2007 is `model(linear)`**: at order 2 MATLAB and Dynare.jl both solve at order
+  1 (ghx, ghu within 1.4e-13), and MATLAB's order 3 and `k_order_solver` fail on it (three
+  parameters the file never sets are NaN, which its k-order MEX refuses), so **no medium-scale
+  nonlinear model is compared or timed at orders 2 and 3 yet**. Not checked: whether
+  GeneralizedSylvesterSolver has similar weaknesses elsewhere (complex blocks of the other
+  matrix of the equation).
+- **Parameters a `.mod` file never sets are NaN** (2026-12-21), as MATLAB's `M_.params`; Dynare.jl
+  left them uninitialised (arbitrary values such as 2.4e-314).
 - **Fork revisions and stale manifests** (2026-12-21). When the revision of a `[sources]` entry
   changes but the package's version number does not, `Pkg.resolve()` keeps the old source tree
   under the new revision in an existing `Manifest.toml` (seen with QuasiTriangular: the manifest
   named the fork's revision and held the registered package's tree, so order 2 failed in that
   checkout). The two forks now carry development version numbers (QuasiTriangular 0.2.2-DEV at
-  `4bec403`, KOrderPerturbations 0.1.3-DEV). An existing checkout needs its manifest refreshed
+  `4bec403`, then 0.2.3-DEV; KOrderPerturbations 0.1.3-DEV; KalmanFilterTools 0.1.8-DEV). An existing checkout needs its manifest refreshed
   once after pulling. On Julia 1.12 `Pkg.update(["QuasiTriangular", "KOrderPerturbations"])` does
   it. **On Julia 1.13.2 that call does the opposite** (Mac Pro, 2026-12-21): it rewrote
   `Project.toml`'s `[sources]` from the stale manifest (QuasiTriangular back to the old
@@ -623,9 +638,17 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     architectures.
   - newrat stops in either mode by its 1e-5 improvement rule with a gradient norm of about 0.65
     left in stiff directions; the spread of end points within a mode is 2.5e-4 in value.
-  - So the free newrat end point on this model is not a parity test. To add (not committed yet):
-    objective parity on a thinned trace, the replay on a few iterations, and a restart from
-    MATLAB's mode. For users: compare the log posterior of several starts, or give a `mode_file`.
+  - So the free newrat end point on this model is not a parity test; instead
+    (`test/parity/newrat_sw2007`, MATLAB fixtures from the Apple M4, 2026-12-21; MATLAB's full
+    search there: 85 iterations, 17,213 evaluations, minus log posterior 1527.6583): Dynare.jl's
+    objective at 478 points of MATLAB's search (every 40th and all 46 with error codes) within
+    1.3e-13 relative, error codes and penalties equal; a replay of MATLAB's first 2 iterations
+    (MATLAB's values and `mr_hessian` vectors fed in) asks for MATLAB's 689 points in order
+    within 1e-13 and ends with MATLAB's iterations, evaluations, exit flag and value exactly;
+    restarted at MATLAB's end point, newrat stops by its rule (newrat.m line 246) after 2
+    iterations as MATLAB does (improvement 1.65e-5, MATLAB 1.49e-5), and hessian.m's Hessian
+    there is within 7.6e-7 of MATLAB's (tolerance 1e-6, as `test/parity/hessian`), the posterior
+    standard deviations within 5.3e-7 and the Laplace approximation equal (-1614.312675). For users: compare the log posterior of several starts, or give a `mode_file`.
 - **Posterior smoother with OccBin and `smoothed_state_uncertainty`: MATLAB restarts each draw's
   smoother from a random initial state** (prior_posterior_statistics_core.m), drawn from the
   smoothed initial state and its variance. Mirrored (`occbin_random_initial_state_smoother`, with

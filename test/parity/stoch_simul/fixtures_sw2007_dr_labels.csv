@@ -1,0 +1,30 @@
+# sw2007: what the columns of the decision rule arrays are. Columns: field, column (c<column>), kind-index pairs of the tuple (S = state variable number, in the decision-rule order of the states, X = shock number, Z = element of z = [states; shocks]), label (names joined by *). Rows are always the endogenous variables in decision-rule order (fixtures_sw2007_model.csv, quantity order_var). ghs2, g_0: one column. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+field,column,tuple,label
+ghx,1,S1,ewma
+ghx,2,S2,epinfma
+ghx,3,S3,yf
+ghx,4,S4,y
+ghx,5,S5,r
+ghx,6,S6,a
+ghx,7,S7,b
+ghx,8,S8,g
+ghx,9,S9,qs
+ghx,10,S10,ms
+ghx,11,S11,spinf
+ghx,12,S12,sw
+ghx,13,S13,kpf
+ghx,14,S14,kp
+ghx,15,S15,cf
+ghx,16,S16,invef
+ghx,17,S17,c
+ghx,18,S18,inve
+ghx,19,S19,pinf
+ghx,20,S20,w
+ghu,1,X1,ea
+ghu,2,X2,eb
+ghu,3,X3,eg
+ghu,4,X4,eqs
+ghu,5,X5,em
+ghu,6,X6,epinf
+ghu,7,X7,ew

@@ -1,0 +1,248 @@
+# fs2000: what the columns of the decision rule arrays are. Columns: field, column (c<column>), kind-index pairs of the tuple (S = state variable number, in the decision-rule order of the states, X = shock number, Z = element of z = [states; shocks]), label (names joined by *). Rows are always the endogenous variables in decision-rule order (fixtures_fs2000_model.csv, quantity order_var). ghs2, g_0: one column. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+field,column,tuple,label
+ghx,1,S1,m
+ghx,2,S2,k
+ghx,3,S3,y
+ghx,4,S4,P
+ghu,1,X1,e_a
+ghu,2,X2,e_m
+ghxx,1,S1 S1,m*m
+ghxx,2,S1 S2,m*k
+ghxx,3,S1 S3,m*y
+ghxx,4,S1 S4,m*P
+ghxx,5,S2 S1,k*m
+ghxx,6,S2 S2,k*k
+ghxx,7,S2 S3,k*y
+ghxx,8,S2 S4,k*P
+ghxx,9,S3 S1,y*m
+ghxx,10,S3 S2,y*k
+ghxx,11,S3 S3,y*y
+ghxx,12,S3 S4,y*P
+ghxx,13,S4 S1,P*m
+ghxx,14,S4 S2,P*k
+ghxx,15,S4 S3,P*y
+ghxx,16,S4 S4,P*P
+ghxu,1,S1 X1,m*e_a
+ghxu,2,S1 X2,m*e_m
+ghxu,3,S2 X1,k*e_a
+ghxu,4,S2 X2,k*e_m
+ghxu,5,S3 X1,y*e_a
+ghxu,6,S3 X2,y*e_m
+ghxu,7,S4 X1,P*e_a
+ghxu,8,S4 X2,P*e_m
+ghuu,1,X1 X1,e_a*e_a
+ghuu,2,X1 X2,e_a*e_m
+ghuu,3,X2 X1,e_m*e_a
+ghuu,4,X2 X2,e_m*e_m
+ghs2,1,,
+ghxxx,1,S1 S1 S1,m*m*m
+ghxxx,2,S1 S1 S2,m*m*k
+ghxxx,3,S1 S1 S3,m*m*y
+ghxxx,4,S1 S1 S4,m*m*P
+ghxxx,5,S1 S2 S1,m*k*m
+ghxxx,6,S1 S2 S2,m*k*k
+ghxxx,7,S1 S2 S3,m*k*y
+ghxxx,8,S1 S2 S4,m*k*P
+ghxxx,9,S1 S3 S1,m*y*m
+ghxxx,10,S1 S3 S2,m*y*k
+ghxxx,11,S1 S3 S3,m*y*y
+ghxxx,12,S1 S3 S4,m*y*P
+ghxxx,13,S1 S4 S1,m*P*m
+ghxxx,14,S1 S4 S2,m*P*k
+ghxxx,15,S1 S4 S3,m*P*y
+ghxxx,16,S1 S4 S4,m*P*P
+ghxxx,17,S2 S1 S1,k*m*m
+ghxxx,18,S2 S1 S2,k*m*k
+ghxxx,19,S2 S1 S3,k*m*y
+ghxxx,20,S2 S1 S4,k*m*P
+ghxxx,21,S2 S2 S1,k*k*m
+ghxxx,22,S2 S2 S2,k*k*k
+ghxxx,23,S2 S2 S3,k*k*y
+ghxxx,24,S2 S2 S4,k*k*P
+ghxxx,25,S2 S3 S1,k*y*m
+ghxxx,26,S2 S3 S2,k*y*k
+ghxxx,27,S2 S3 S3,k*y*y
+ghxxx,28,S2 S3 S4,k*y*P
+ghxxx,29,S2 S4 S1,k*P*m
+ghxxx,30,S2 S4 S2,k*P*k
+ghxxx,31,S2 S4 S3,k*P*y
+ghxxx,32,S2 S4 S4,k*P*P
+ghxxx,33,S3 S1 S1,y*m*m
+ghxxx,34,S3 S1 S2,y*m*k
+ghxxx,35,S3 S1 S3,y*m*y
+ghxxx,36,S3 S1 S4,y*m*P
+ghxxx,37,S3 S2 S1,y*k*m
+ghxxx,38,S3 S2 S2,y*k*k
+ghxxx,39,S3 S2 S3,y*k*y
+ghxxx,40,S3 S2 S4,y*k*P
+ghxxx,41,S3 S3 S1,y*y*m
+ghxxx,42,S3 S3 S2,y*y*k
+ghxxx,43,S3 S3 S3,y*y*y
+ghxxx,44,S3 S3 S4,y*y*P
+ghxxx,45,S3 S4 S1,y*P*m
+ghxxx,46,S3 S4 S2,y*P*k
+ghxxx,47,S3 S4 S3,y*P*y
+ghxxx,48,S3 S4 S4,y*P*P
+ghxxx,49,S4 S1 S1,P*m*m
+ghxxx,50,S4 S1 S2,P*m*k
+ghxxx,51,S4 S1 S3,P*m*y
+ghxxx,52,S4 S1 S4,P*m*P
+ghxxx,53,S4 S2 S1,P*k*m
+ghxxx,54,S4 S2 S2,P*k*k
+ghxxx,55,S4 S2 S3,P*k*y
+ghxxx,56,S4 S2 S4,P*k*P
+ghxxx,57,S4 S3 S1,P*y*m
+ghxxx,58,S4 S3 S2,P*y*k
+ghxxx,59,S4 S3 S3,P*y*y
+ghxxx,60,S4 S3 S4,P*y*P
+ghxxx,61,S4 S4 S1,P*P*m
+ghxxx,62,S4 S4 S2,P*P*k
+ghxxx,63,S4 S4 S3,P*P*y
+ghxxx,64,S4 S4 S4,P*P*P
+ghxxu,1,S1 S1 X1,m*m*e_a
+ghxxu,2,S1 S1 X2,m*m*e_m
+ghxxu,3,S1 S2 X1,m*k*e_a
+ghxxu,4,S1 S2 X2,m*k*e_m
+ghxxu,5,S1 S3 X1,m*y*e_a
+ghxxu,6,S1 S3 X2,m*y*e_m
+ghxxu,7,S1 S4 X1,m*P*e_a
+ghxxu,8,S1 S4 X2,m*P*e_m
+ghxxu,9,S2 S1 X1,k*m*e_a
+ghxxu,10,S2 S1 X2,k*m*e_m
+ghxxu,11,S2 S2 X1,k*k*e_a
+ghxxu,12,S2 S2 X2,k*k*e_m
+ghxxu,13,S2 S3 X1,k*y*e_a
+ghxxu,14,S2 S3 X2,k*y*e_m
+ghxxu,15,S2 S4 X1,k*P*e_a
+ghxxu,16,S2 S4 X2,k*P*e_m
+ghxxu,17,S3 S1 X1,y*m*e_a
+ghxxu,18,S3 S1 X2,y*m*e_m
+ghxxu,19,S3 S2 X1,y*k*e_a
+ghxxu,20,S3 S2 X2,y*k*e_m
+ghxxu,21,S3 S3 X1,y*y*e_a
+ghxxu,22,S3 S3 X2,y*y*e_m
+ghxxu,23,S3 S4 X1,y*P*e_a
+ghxxu,24,S3 S4 X2,y*P*e_m
+ghxxu,25,S4 S1 X1,P*m*e_a
+ghxxu,26,S4 S1 X2,P*m*e_m
+ghxxu,27,S4 S2 X1,P*k*e_a
+ghxxu,28,S4 S2 X2,P*k*e_m
+ghxxu,29,S4 S3 X1,P*y*e_a
+ghxxu,30,S4 S3 X2,P*y*e_m
+ghxxu,31,S4 S4 X1,P*P*e_a
+ghxxu,32,S4 S4 X2,P*P*e_m
+ghxuu,1,S1 X1 X1,m*e_a*e_a
+ghxuu,2,S1 X1 X2,m*e_a*e_m
+ghxuu,3,S1 X2 X1,m*e_m*e_a
+ghxuu,4,S1 X2 X2,m*e_m*e_m
+ghxuu,5,S2 X1 X1,k*e_a*e_a
+ghxuu,6,S2 X1 X2,k*e_a*e_m
+ghxuu,7,S2 X2 X1,k*e_m*e_a
+ghxuu,8,S2 X2 X2,k*e_m*e_m
+ghxuu,9,S3 X1 X1,y*e_a*e_a
+ghxuu,10,S3 X1 X2,y*e_a*e_m
+ghxuu,11,S3 X2 X1,y*e_m*e_a
+ghxuu,12,S3 X2 X2,y*e_m*e_m
+ghxuu,13,S4 X1 X1,P*e_a*e_a
+ghxuu,14,S4 X1 X2,P*e_a*e_m
+ghxuu,15,S4 X2 X1,P*e_m*e_a
+ghxuu,16,S4 X2 X2,P*e_m*e_m
+ghuuu,1,X1 X1 X1,e_a*e_a*e_a
+ghuuu,2,X1 X1 X2,e_a*e_a*e_m
+ghuuu,3,X1 X2 X1,e_a*e_m*e_a
+ghuuu,4,X1 X2 X2,e_a*e_m*e_m
+ghuuu,5,X2 X1 X1,e_m*e_a*e_a
+ghuuu,6,X2 X1 X2,e_m*e_a*e_m
+ghuuu,7,X2 X2 X1,e_m*e_m*e_a
+ghuuu,8,X2 X2 X2,e_m*e_m*e_m
+ghxss,1,S1,m
+ghxss,2,S2,k
+ghxss,3,S3,y
+ghxss,4,S4,P
+ghuss,1,X1,e_a
+ghuss,2,X2,e_m
+g_0,1,,
+g_1,1,Z1,m
+g_1,2,Z2,k
+g_1,3,Z3,y
+g_1,4,Z4,P
+g_1,5,Z5,e_a
+g_1,6,Z6,e_m
+g_2,1,Z1 Z1,m*m
+g_2,2,Z1 Z2,m*k
+g_2,3,Z1 Z3,m*y
+g_2,4,Z1 Z4,m*P
+g_2,5,Z1 Z5,m*e_a
+g_2,6,Z1 Z6,m*e_m
+g_2,7,Z2 Z2,k*k
+g_2,8,Z2 Z3,k*y
+g_2,9,Z2 Z4,k*P
+g_2,10,Z2 Z5,k*e_a
+g_2,11,Z2 Z6,k*e_m
+g_2,12,Z3 Z3,y*y
+g_2,13,Z3 Z4,y*P
+g_2,14,Z3 Z5,y*e_a
+g_2,15,Z3 Z6,y*e_m
+g_2,16,Z4 Z4,P*P
+g_2,17,Z4 Z5,P*e_a
+g_2,18,Z4 Z6,P*e_m
+g_2,19,Z5 Z5,e_a*e_a
+g_2,20,Z5 Z6,e_a*e_m
+g_2,21,Z6 Z6,e_m*e_m
+g_3,1,Z1 Z1 Z1,m*m*m
+g_3,2,Z1 Z1 Z2,m*m*k
+g_3,3,Z1 Z1 Z3,m*m*y
+g_3,4,Z1 Z1 Z4,m*m*P
+g_3,5,Z1 Z1 Z5,m*m*e_a
+g_3,6,Z1 Z1 Z6,m*m*e_m
+g_3,7,Z1 Z2 Z2,m*k*k
+g_3,8,Z1 Z2 Z3,m*k*y
+g_3,9,Z1 Z2 Z4,m*k*P
+g_3,10,Z1 Z2 Z5,m*k*e_a
+g_3,11,Z1 Z2 Z6,m*k*e_m
+g_3,12,Z1 Z3 Z3,m*y*y
+g_3,13,Z1 Z3 Z4,m*y*P
+g_3,14,Z1 Z3 Z5,m*y*e_a
+g_3,15,Z1 Z3 Z6,m*y*e_m
+g_3,16,Z1 Z4 Z4,m*P*P
+g_3,17,Z1 Z4 Z5,m*P*e_a
+g_3,18,Z1 Z4 Z6,m*P*e_m
+g_3,19,Z1 Z5 Z5,m*e_a*e_a
+g_3,20,Z1 Z5 Z6,m*e_a*e_m
+g_3,21,Z1 Z6 Z6,m*e_m*e_m
+g_3,22,Z2 Z2 Z2,k*k*k
+g_3,23,Z2 Z2 Z3,k*k*y
+g_3,24,Z2 Z2 Z4,k*k*P
+g_3,25,Z2 Z2 Z5,k*k*e_a
+g_3,26,Z2 Z2 Z6,k*k*e_m
+g_3,27,Z2 Z3 Z3,k*y*y
+g_3,28,Z2 Z3 Z4,k*y*P
+g_3,29,Z2 Z3 Z5,k*y*e_a
+g_3,30,Z2 Z3 Z6,k*y*e_m
+g_3,31,Z2 Z4 Z4,k*P*P
+g_3,32,Z2 Z4 Z5,k*P*e_a
+g_3,33,Z2 Z4 Z6,k*P*e_m
+g_3,34,Z2 Z5 Z5,k*e_a*e_a
+g_3,35,Z2 Z5 Z6,k*e_a*e_m
+g_3,36,Z2 Z6 Z6,k*e_m*e_m
+g_3,37,Z3 Z3 Z3,y*y*y
+g_3,38,Z3 Z3 Z4,y*y*P
+g_3,39,Z3 Z3 Z5,y*y*e_a
+g_3,40,Z3 Z3 Z6,y*y*e_m
+g_3,41,Z3 Z4 Z4,y*P*P
+g_3,42,Z3 Z4 Z5,y*P*e_a
+g_3,43,Z3 Z4 Z6,y*P*e_m
+g_3,44,Z3 Z5 Z5,y*e_a*e_a
+g_3,45,Z3 Z5 Z6,y*e_a*e_m
+g_3,46,Z3 Z6 Z6,y*e_m*e_m
+g_3,47,Z4 Z4 Z4,P*P*P
+g_3,48,Z4 Z4 Z5,P*P*e_a
+g_3,49,Z4 Z4 Z6,P*P*e_m
+g_3,50,Z4 Z5 Z5,P*e_a*e_a
+g_3,51,Z4 Z5 Z6,P*e_a*e_m
+g_3,52,Z4 Z6 Z6,P*e_m*e_m
+g_3,53,Z5 Z5 Z5,e_a*e_a*e_a
+g_3,54,Z5 Z5 Z6,e_a*e_a*e_m
+g_3,55,Z5 Z6 Z6,e_a*e_m*e_m
+g_3,56,Z6 Z6 Z6,e_m*e_m*e_m

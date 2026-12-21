@@ -1,0 +1,3 @@
+# sw2007: the random shocks used by irf.m (argument ex1 after the Cholesky factor, (long+drop) x exo_nbr per replication) for the cases c_o2 .. c_o3p_rel with replic=20 and drop=20: one row per shock of the IRF, replication and period. Other cases with the same draws are not repeated (see checks); a case with different draws is added. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+case,shock,replic,period,ea,eb,eg,eqs,em,epinf,ew

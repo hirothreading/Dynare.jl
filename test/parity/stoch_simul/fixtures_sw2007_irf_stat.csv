@@ -1,0 +1,3 @@
+# sw2007: statistical IRF references: cases c_stat_*: stoch_simul(order=k, [pruning], irf=30, replic=1000) with the default drop=100; cases c_default_*: stoch_simul(order=k, pruning, irf=30) with the default replic=50 and drop=100. Rows: case, quantity (mean = oo_.irfs, se = Monte Carlo standard error of the mean over the replications = sqrt(sample variance/replic) of the differences y2-y1), shock, period, then one column per variable of var_list. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+case,quantity,shock,period,labobs,robs,pinfobs,dy,dc,dinve,dw,ewma,epinfma,zcapf,rkf,kf,pkf,cf,invef,yf,labf,wf,rrf,mc,zcap,rk,k,pk,c,inve,y,lab,pinf,w,r,a,b,g,qs,ms,spinf,sw,kpf,kp

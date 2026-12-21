@@ -14,6 +14,14 @@ using Test
 const SS_DIR = @__DIR__
 const SS_TOL = 1e-9
 const SS_FULL_MODELS = ("example1", "example2", "caldara2012")
+# models with decision-rule fixtures only (stage 1; added 2026-12-21, see README.md): fs2000 (variables
+# that are static, purely forward, both, a lead of 2, and a state that only a static equation uses) and
+# Smets and Wouters (2007) (linear: MATLAB goes back to order 1 at order 2)
+const SS_DR_MODELS = ("fs2000", "sw2007")
+
+# status of a case in MATLAB (<model>/cases.csv, written by make_fixtures.m)
+ss_case_status(model, case) = only(r.status for r in CSV.File(joinpath(SS_DIR, model, "cases.csv"); comment = "#",
+                                                             stringtype = String) if r.case == case)
 
 ss_gap(julia, matlab) = abs(julia - matlab) / max(1.0, abs(matlab))
 ss_int(x) = x isa Integer ? Int(x) : parse(Int, x)
@@ -186,13 +194,22 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
 
     # --------------------------------------------------------------------------------------------
     @testset "stage 1: steady state and decision rules" begin
-        for model in SS_FULL_MODELS
+        for model in (SS_FULL_MODELS..., SS_DR_MODELS...)
             @testset "$model" begin
                 fm = ss_fixture(model, "model")
                 q(name) = [r for r in fm if r.quantity == name]
                 fx = ss_fixture(model, "dr")
                 for (case, modcase) in (("o1", "a_o1"), ("o2", "a_o2"), ("o2k", "d_o2_kord"), ("o3", "a_o3"))
                     order = case == "o3" ? 3 : case == "o1" ? 1 : 2
+                    if model in SS_DR_MODELS && ss_case_status(model, modcase) != "ok"
+                        # MATLAB failed on this case (sw2007, a linear model with three unused NaN
+                        # parameters: k_order_pert refuses at order 3 and with k_order_solver):
+                        # nothing to compare with
+                        println("  $model $modcase: MATLAB ", ss_case_status(model, modcase), "; not compared")
+                        continue
+                    end
+                    # MATLAB solves at order 1 when the Hessian is zero (no ghxx in the fixture)
+                    order > 1 && !any(r.case == case && r.field == "ghxx" for r in fx) && (order = 1)
                     # orders 2 and 3 need the forks of QuasiTriangular and KOrderPerturbations pinned in
                     # Project.toml [sources]: an error here means the environment holds other versions
                     context = ss_run(model, modcase)
@@ -205,9 +222,14 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
                     if case == "o1"
                         @testset "parameters, shocks, steady state, ordering" begin
                             pnames = String.(D.get_parameter(context.symboltable))
-                            gp = maximum(ss_gap(context.work.params[findfirst(==(r.name), pnames)], r.value) for r in q("param"))
+                            pval(r) = context.work.params[findfirst(==(r.name), pnames)]
+                            gp = maximum(ss_gap(pval(r), r.value) for r in q("param") if !isnan(r.value))
                             @printf("  %-12s %-28s gap %.1e\n", model, "parameters", gp)
                             @test gp <= SS_TOL
+                            # parameters that the .mod file never sets (sw2007: ccs, cinvs, crdpi): NaN, as
+                            # in MATLAB (Dynare.jl left them uninitialised until 2026-12-21)
+                            unset = [r for r in q("param") if isnan(r.value)]
+                            isempty(unset) || @test all(isnan(pval(r)) for r in unset)
                             xidx = Dict(n => i for (i, n) in enumerate(exo))
                             gs = maximum(ss_gap(m.Sigma_e[xidx[r.name], xidx[r.name2]], r.value) for r in q("Sigma_e"))
                             @test gs <= SS_TOL

@@ -1,0 +1,7 @@
+# Internal consistency checks of make_fixtures.m for sw2007 (PASS/FAIL: must hold; INFO: recorded, see README.md). Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+INFO cases that failed: a_o3 d_o2_kord
+FAIL simult_ o2: Unrecognized field name "ghs2".
+FAIL simult_ o2_y0: Unrecognized field name "ghs2".
+PASS order-1 dr of a_o2 = a_o1: max abs diff 0
+PASS order 1, zero shocks stays at the steady state: max abs deviation 0
+FAIL section 6: Unrecognized field name "ghs2". (simult_ line 81)

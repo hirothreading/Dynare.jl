@@ -1044,7 +1044,8 @@ mutable struct Work
         exo_det_nbr = model.exogenous_deterministic_nbr
         ncol = model.n_bkwrd + model.n_current + model.n_fwrd + 2 * model.n_both
         ncol1 = ncol + exo_nbr
-        params = Vector{Float64}(undef, model.parameter_nbr)
+        # NaN until a value is assigned, as MATLAB's M_.params (they were left uninitialised)
+        params = fill(NaN, model.parameter_nbr)
         residuals = Vector{Float64}(undef, endo_nbr)
         dynamic_variables = Vector{Float64}(undef, ncol)
         # reserve enough space for a single period computation

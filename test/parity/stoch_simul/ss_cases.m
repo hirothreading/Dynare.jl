@@ -7,10 +7,19 @@ function cases = ss_cases(model)
 % MODEL is only used to pick the name of the first shock (irf_shocks) and nothing else: the case list is
 % the same for the three models.
 shock1 = 'e';
-if ~ismember(model, {'example1', 'example2', 'caldara2012', 'rbc_loglinear'})
+if ~ismember(model, {'example1', 'example2', 'caldara2012', 'rbc_loglinear', 'fs2000', 'sw2007'})
     error('unknown model %s', model);
 end
 cases = struct('name', {}, 'kind', {}, 'order', {}, 'pruning', {}, 'opts', {}, 'record_draws', {}, 'keep_log', {});
+if ismember(model, {'fs2000', 'sw2007'})
+    % added 2026-12-21: decision rules only (stage 1 of the Julia test), orders 1, 2, 3 and k_order_solver at 2
+    common = 'periods=0, irf=0, nograph, nomoments';
+    cases(end+1) = mk('a_o1', 'a', 1, false, ['order=1, ' common], false, false);
+    cases(end+1) = mk('a_o2', 'a', 2, false, ['order=2, ' common], false, false);
+    cases(end+1) = mk('a_o3', 'a', 3, false, ['order=3, ' common], false, false);
+    cases(end+1) = mk('d_o2_kord', 'd', 2, false, ['order=2, k_order_solver, ' common], false, false);
+    return
+end
 if strcmp(model, 'rbc_loglinear')
     % only for the loglinear option (order 1 only: "Loglinear options currently only works at order 1")
     cases(end+1) = mk('a_o1', 'a', 1, false, 'order=1, periods=0, irf=0, nograph, contemporaneous_correlation, conditional_variance_decomposition=[1 4 20]', false, false);

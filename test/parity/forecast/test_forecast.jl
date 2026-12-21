@@ -143,16 +143,6 @@ end
             fr = D.forecast_results(ctx)
             @test fr.order == 2
             ss = ctx.results.model_results[1].stoch_simul
-            # Broken, as measured (2026-12-21, Apple M4): Dynare.jl's order-2 decision rule of fs2000 is
-            # wrong (one entry of ghxx is 1.9e13, the others are O(1); the simulated paths explode
-            # after 3 periods), a bug of the order-2 solution that the three models of
-            # ../stoch_simul don't show; under investigation. The comparisons below run as soon as
-            # the rule is finite and of ordinary size (this @test_broken then reports an
-            # unexpected pass: remove the guard).
-            if maximum(abs, ss.dr.ghxx) > 1e6
-                @test_broken maximum(abs, ss.dr.ghxx) <= 1e6
-                continue
-            end
             fc_check(fr, case; objects = ("Mean",))
             # replay with MATLAB's draws
             draws = [reshape(z, 2, fr.horizon) for z in FC_DRAWS[case]]

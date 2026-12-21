@@ -1,0 +1,3 @@
+# fs2000: oo_.exo_simul (the shocks stoch_simul drew, after the Cholesky factor: transpose(randn(nxs, periods))*chol(Sigma_e), see simult.m) and oo_.endo_simul (all endogenous variables in declaration order) of stoch_simul(order=k, periods=100, drop=30) for the five cases b2_o1 .. b2_o3p. Period t of the shocks is the shock of period t; the initial value (oo_.dr.ys) is not in oo_.endo_simul. The moments of fixtures_fs2000_moments.csv drop the first 30 periods (drop=30). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+case,period,e_a,e_m,m,P,c,e,W,R,k,d,n,l,gy_obs,gp_obs,y,dA,AUX_ENDO_LEAD_66
