@@ -46,7 +46,42 @@ parameters trend_inflation
     rho_i   ${\rho_i}$      (long_name='interest rate smoothing parameter')
     ;
 
+// inline MATLAB variables of the original file, declared as parameters by make_models.py
+parameters beta_ss alpha_ss theta_ss epsilon_ss sigma_ss phi_par_ss var_rho_ss trend_inflation_ss p_star_ss s_ss N_ss y_ss A_ss phi_ss psi_ss w_ss;
+
+beta_ss = 0.99;
+
+alpha_ss = 0;
+
+theta_ss = 0.75;
+
+epsilon_ss = 10;
+
+sigma_ss = 1;
+
+phi_par_ss = 1;
+
+var_rho_ss = 0;
+
+trend_inflation_ss = 0;
+
 Pi_bar = (1+0/100)^(1/4);
+
+p_star_ss = ((1-theta_ss*Pi_bar^((epsilon_ss-1)*(1-var_rho_ss)))/(1-theta_ss))^(1/(1-epsilon_ss));
+
+s_ss = (1-theta_ss)/(1-theta_ss*Pi_bar^((epsilon_ss*(1-var_rho_ss))/(1-alpha_ss)))*p_star_ss^(-epsilon_ss/(1^-alpha_ss));
+
+N_ss = 1/3;
+
+y_ss = (N_ss/s_ss)^(1-alpha_ss);
+
+A_ss = 1;
+
+phi_ss = y_ss^(1-sigma_ss)/(1-theta_ss*beta_ss*Pi_bar^((epsilon_ss-1)*(1-var_rho_ss)));
+
+psi_ss = p_star_ss^(1+epsilon_ss*alpha_ss/(1-alpha_ss))*phi_ss/(epsilon_ss/((epsilon_ss-1)*(1-alpha_ss)));
+
+w_ss = psi_ss*(1-theta_ss*beta_ss*Pi_bar^((epsilon_ss*(1-var_rho_ss))/(1-alpha_ss)))/(A_ss^(-1/(1-alpha_ss))*y_ss^(1/(1-alpha_ss)-sigma_ss));
 
 d_n=w_ss/(N_ss^phi_par_ss*y_ss^sigma_ss);
 

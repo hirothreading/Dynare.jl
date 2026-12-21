@@ -3,7 +3,7 @@ first stoch_simul order in the file: 1
 model(linear): no
 comparable: no: external Jermann_Quadrini_2012_RBC_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
 dropped:
-  inline MATLAB line: 225
+  inline MATLAB line: 223
   steady: 1
   stoch_simul: 3
   write_latex_dynamic_model: 1
@@ -17,3 +17,4 @@ note: dropped inline MATLAB set_param_value: set_param_value('A12',estimated_pro
 note: dropped inline MATLAB set_param_value: set_param_value('A21',estimated_process.bhat_OLS(2,1));
 note: dropped inline MATLAB set_param_value: set_param_value('kappa',kappa_store);
 note: dropped inline MATLAB set_param_value: set_param_value('tau',0.35);
+note: inline MATLAB assignments kept as parameters: kappa_store covariance_z_xi

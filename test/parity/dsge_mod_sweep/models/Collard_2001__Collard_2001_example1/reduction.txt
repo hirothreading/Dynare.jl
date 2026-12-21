@@ -3,5 +3,5 @@ first stoch_simul order in the file: 1
 model(linear): no
 comparable: yes
 dropped:
-  inline MATLAB line: 1
   stoch_simul: 1
+note: inline MATLAB assignments kept as parameters: phi

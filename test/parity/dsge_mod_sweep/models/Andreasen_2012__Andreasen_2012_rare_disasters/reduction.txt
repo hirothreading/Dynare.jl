@@ -3,7 +3,8 @@ first stoch_simul order in the file: 3
 model(linear): no
 comparable: yes
 dropped:
-  inline MATLAB line: 69
+  inline MATLAB line: 66
   steady: 1
   stoch_simul: 1
   varobs: 1
+note: inline MATLAB assignments kept as parameters: ALFAp IES RRA

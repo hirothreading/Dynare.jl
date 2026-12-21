@@ -4,8 +4,8 @@ model(linear): no
 comparable: no: no varexo (no stoch_simul possible)
 dropped:
   endval block: 1
-  inline MATLAB line: 1
   perfect_foresight_setup: 1
   perfect_foresight_solver: 1
   resid: 1
   rplot: 3
+note: inline MATLAB assignments kept as parameters: g_initial

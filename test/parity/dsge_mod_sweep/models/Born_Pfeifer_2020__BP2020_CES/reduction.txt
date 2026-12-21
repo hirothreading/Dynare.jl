@@ -3,6 +3,7 @@ first stoch_simul order in the file: 3
 model(linear): no
 comparable: no: external BP2020_CES_steadystate.m (MATLAB code; Dynare.jl doesn't run it)
 dropped:
-  inline MATLAB line: 126
+  inline MATLAB line: 124
   stoch_simul: 1
   verbatim block: 1
+note: inline MATLAB assignments kept as parameters: Calvo_duration Calvo_wage_target

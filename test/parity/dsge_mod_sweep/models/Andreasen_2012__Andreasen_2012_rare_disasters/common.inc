@@ -168,6 +168,9 @@ parameters
   Ass                             (long_name='steady-state level of technology')
 ;
 
+// inline MATLAB variables of the original file, declared as parameters by make_models.py
+parameters ALFAp IES RRA;
+
 Ass = 1;
 
 GAMA = 2.5;
@@ -181,6 +184,8 @@ ALFA = -110;
 THETA = 0.36;
 
 ETA = 6;
+
+ALFAp = 0.75;
 
 DELTA = 0.025;
 
@@ -203,6 +208,10 @@ PAI = 1.008;
 MUZ = 1.005;
 
 XI = (1-THETA+ETA*THETA)*(ETA-1)*ALFAp/((1-ALFAp)*(1-THETA)*(1-ALFAp*BETTA*MUZ^(NU*(1-GAMA))));
+
+IES = 1/(1-NU*(1-GAMA));
+
+RRA = (GAMA+ALFA*(1-GAMA));
 
 model;
     

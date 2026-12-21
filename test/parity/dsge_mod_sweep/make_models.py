@@ -74,6 +74,7 @@ STATEMENTS = CUT | DECLARATIONS | {
     "compilation_setup", "matched_moments", "native", "subsamples", "write_latex_dynamic_model"}
 KEEP_STATEMENTS = {"planner_objective", "ramsey_model"}
 KEEP_BLOCKS = {"model", "steady_state_model", "initval", "shocks", "ramsey_constraints"}
+MATH = {"exp", "log", "log10", "sqrt", "abs", "max", "min", "sin", "cos", "tan", "atan", "normcdf", "normpdf"}
 DROP_MODEL_OPTIONS = {"use_dll", "block", "bytecode", "mfs", "cutoff", "parallel_local_files",
                       "balanced_growth_test_tol"}
 
@@ -201,11 +202,36 @@ def reduce(stmts):
     cut = False
     has_varexo = False
 
+    declared = {}      # name -> declaration keyword
+    promoted = []      # inline MATLAB variables turned into parameters
+    first_nondecl = None
+
     def drop(what):
         dropped[what] = dropped.get(what, 0) + 1
 
+    # model-local variables (#name = ...) can't also be parameters
+    local_names = set()
+    for kind, word, text in stmts:
+        if kind == "block" and word == "model":
+            local_names.update(re.findall(r"#\s*([A-Za-z_][A-Za-z0-9_]*)\s*=", text))
     for kind, word, text in stmts:
         if kind == "native":
+            # a one-line MATLAB assignment `x = <expression>;` of a new name, whose expression uses only
+            # numbers, parameters, earlier such names and elementary functions, before the first computing
+            # command: x becomes a parameter (same value in MATLAB and Dynare.jl), because later parameter
+            # assignments or shocks blocks may use it (Andreasen 2012, Ascari and Sbordone 2014, Collard 2001)
+            m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*([^;'\"\[\]{}]*);\s*$", text)
+            if m and not cut and m.group(1) not in declared and m.group(1) not in local_names:
+                rhs = re.sub(r"(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?", " ", m.group(2))
+                names = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", rhs))
+                known = {n for n, k in declared.items() if k == "parameters"} | set(promoted) | MATH
+                if names <= known and m.group(2).strip():
+                    if m.group(1) not in promoted:
+                        promoted.append(m.group(1))
+                    keep.append("%s = %s;" % (m.group(1), m.group(2).strip()))
+                    if first_nondecl is None:
+                        first_nondecl = len(keep) - 1
+                    continue
             drop("inline MATLAB line")
             if "set_param_value" in text:
                 notes.append("dropped inline MATLAB set_param_value: " + text.strip()[:120])
@@ -237,6 +263,8 @@ def reduce(stmts):
             continue
         if kind == "assign":
             keep.append(text.strip())
+            if first_nondecl is None:
+                first_nondecl = len(keep) - 1
             continue
         if kind == "block":
             if word not in KEEP_BLOCKS:
@@ -258,16 +286,26 @@ def reduce(stmts):
                     head = "model(" + ", ".join(kept) + ")" if kept else "model"
                 text = head + ";" + body
             keep.append(text.strip())
+            if first_nondecl is None:
+                first_nondecl = len(keep) - 1
             continue
         if word in DECLARATIONS:
             if word == "varexo":
                 has_varexo = True
+            body = re.sub(r"\$[^$]*\$|\([^)]*\)", " ", text.strip()[len(word):-1])
+            for n in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", body):
+                declared.setdefault(n, word)
             keep.append(text.strip())
             continue
         if word in KEEP_STATEMENTS:
             keep.append(text.strip())
             continue
         drop(word)
+    if promoted:
+        at = first_nondecl if first_nondecl is not None else len(keep)
+        keep.insert(at, "// inline MATLAB variables of the original file, declared as parameters by make_models.py\n"
+                        "parameters " + " ".join(promoted) + ";")
+        notes.append("inline MATLAB assignments kept as parameters: " + " ".join(promoted))
     return keep, dropped, notes, linear, first_order, has_stoch_simul, has_varexo
 
 

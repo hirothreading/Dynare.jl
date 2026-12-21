@@ -7,6 +7,9 @@ varexo e, u;
 
 parameters beta, rho, alpha, delta, theta, psi, tau;
 
+// inline MATLAB variables of the original file, declared as parameters by make_models.py
+parameters phi;
+
 alpha = 0.36;
 
 rho   = 0.95;
@@ -20,6 +23,8 @@ delta = 0.025;
 psi   = 0;
 
 theta = 2.95;
+
+phi = 0.1;
 
 model;
 c*theta*h^(1+psi)=(1-alpha)*y;

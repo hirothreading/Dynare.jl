@@ -1,6 +1,13 @@
 // Reduced copy of test/models/DSGE_mod/Born_Pfeifer_2014/Born_Pfeifer_RM_Comment.mod, written by make_models.py; do not edit.
 // What was dropped: reduction.txt.
 
+// inline MATLAB variables of the original file, declared as parameters by make_models.py
+parameters replications estimation_replications;
+
+replications = 10000;
+
+estimation_replications = 200;
+
 var sigma_r sigma_tb eps_r eps_tb X  D K lambda C H Y  I phi r NX NX_Y CA CA_Y NX_Y_quarterly;
 
 varexo u_x u_tb u_r u_sigma_tb u_sigma_r;

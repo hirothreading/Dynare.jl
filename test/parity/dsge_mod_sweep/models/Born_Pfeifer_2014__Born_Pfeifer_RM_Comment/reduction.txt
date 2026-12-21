@@ -4,6 +4,7 @@ model(linear): no
 comparable: yes
 dropped:
   check: 1
-  inline MATLAB line: 133
+  inline MATLAB line: 131
   steady: 1
   stoch_simul: 1
+note: inline MATLAB assignments kept as parameters: replications estimation_replications

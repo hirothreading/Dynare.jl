@@ -4,7 +4,7 @@ model(linear): no
 comparable: yes
 dropped:
   check: 1
-  inline MATLAB line: 84
+  inline MATLAB line: 68
   shocks: 1
   steady: 1
   stoch_simul: 6
@@ -27,3 +27,4 @@ note: dropped inline MATLAB set_param_value: set_param_value('epsilon',10);
 note: dropped inline MATLAB set_param_value: set_param_value('trend_inflation',trend_inflation_vector(trend_inflation_iter));
 note: dropped inline MATLAB set_param_value: set_param_value('phi_pi',phi_pi_mat(phi_pi_iter,phi_y_iter));
 note: dropped inline MATLAB set_param_value: set_param_value('phi_y',phi_y_mat(phi_pi_iter,phi_y_iter));
+note: inline MATLAB assignments kept as parameters: beta_ss alpha_ss theta_ss epsilon_ss sigma_ss phi_par_ss var_rho_ss trend_inflation_ss p_star_ss s_ss N_ss y_ss A_ss phi_ss psi_ss w_ss
