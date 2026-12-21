@@ -1,0 +1,22 @@
+# Solow_model__Solow_growth_rate_changes: steady state and decision rules of stoch_simul(order=K, irf=0, periods=0, nograph, nomoments, noprint) on the reduced copy models/Solow_model__Solow_growth_rate_changes (see README.md for the row format)
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-21
+case,field,kind,values
+o1,status,ok
+o1,seconds,,1.7515661650000001
+o1,order,,1
+o1,endo_names,,c,k,y,invest,log_c,log_k,log_y,log_invest,g_k_aggregate,g_k_per_capita,g_k_intensive
+o1,order_var,,1,3,4,5,6,7,8,9,10,11,2
+o1,state_var,,2
+o1,ys,,0.96157651767536112,1.8463450800218146,1.2019706470942013,0.2403941294188402,-0.039181135554109243,0.61320805253366828,0.18396241576010045,-1.4254754966740002,0.029999999999999999,0.02,0
+o1,ghx,dims,11,1
+o1,ghx,stride,1
+o1,ghx,values,0.15624000000000002,0.19529999999999997,0.039059999999999997,0.16248316917900066,0.49369522050486103,0.16248316917900066,0.16248316917900069,-0.047915343425141144,-0.047915343425141144,-0.047915343425141144,0.91153174140943505
+o1,ghx,summary,2.1395304391758749,2.4270224997267213,0.91153174140943505
+o1,ghu,dims,11,2
+o1,ghu,stride,1
+o1,ghu,values,0,0,0,-0,-0.99009900990099009,-0,0,0.0099009900990099098,-0.99009900990099009,-0.99009900990099009,-1.828064435665163,0,0,0,-0,-0.98039215686274517,-0,0,0.019607843137254832,0.019607843137254832,-0.98039215686274517,-1.8101422353155046
+o1,ghu,summary,-8.5201713380356079,8.618404690782647,1.828064435665163
+o2,status,error: 2nd and 3rd order approximation not implemented for purely backward models
+o2,seconds,,0.78388663700000005
+o3,status,error: 2nd and 3rd order approximation not implemented for purely backward models
+o3,seconds,,0.77181045500000001

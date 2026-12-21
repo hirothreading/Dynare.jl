@@ -1,0 +1,24 @@
+# Stock_SIR_2020__Stock_SIR_2020: steady state and decision rules of stoch_simul(order=K, irf=0, periods=0, nograph, nomoments, noprint) on the reduced copy models/Stock_SIR_2020__Stock_SIR_2020 (see README.md for the row format)
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-21
+case,field,kind,values
+o1,status,ok
+o1,seconds,,1.7795559089999999
+o1,order,,1
+o1,endo_names,,S,I,R,P_I_given_symptoms,P_symptomatic,R_0,Total_infected,P_I_and_Symptoms,junk
+o1,order_var,,4,5,6,7,8,1,2,3,9
+o1,state_var,,1,2,3
+o1,ys,,0.99999984802431607,1.5197568389057751e-07,0,0,0.020000103343465046,3.8181818181818179,0,1.0638297872340425e-07,0
+o2,status,ok
+o2,seconds,,0.81617647199999999
+o2,order,,2
+o2,endo_names,,S,I,R,P_I_given_symptoms,P_symptomatic,R_0,Total_infected,P_I_and_Symptoms,junk
+o2,order_var,,4,5,6,7,8,1,2,3,9
+o2,state_var,,1,2,3
+o2,ys,,0.99999984802431607,1.5197568389057751e-07,0,0,0.020000103343465046,3.8181818181818179,0,1.0638297872340425e-07,0
+o3,status,ok
+o3,seconds,,0.89634776199999999
+o3,order,,3
+o3,endo_names,,S,I,R,P_I_given_symptoms,P_symptomatic,R_0,Total_infected,P_I_and_Symptoms,junk
+o3,order_var,,4,5,6,7,8,1,2,3,9
+o3,state_var,,1,2,3
+o3,ys,,0.99999984802431607,1.5197568389057751e-07,0,0,0.020000103343465046,3.8181818181818179,0,1.0638297872340425e-07,0

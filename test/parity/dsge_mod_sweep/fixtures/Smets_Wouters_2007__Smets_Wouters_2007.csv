@@ -1,0 +1,5 @@
+# Smets_Wouters_2007__Smets_Wouters_2007: steady state and decision rules of stoch_simul(order=K, irf=0, periods=0, nograph, nomoments, noprint) on the reduced copy models/Smets_Wouters_2007__Smets_Wouters_2007 (see README.md for the row format)
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-21
+case,field,kind,values
+o1,status,error: The steady state has NaNs or Inf.
+o1,seconds,,1.693029149

@@ -1,0 +1,18 @@
+# HP_filter_missing_data__HP_filter_missing_data: steady state and decision rules of stoch_simul(order=K, irf=0, periods=0, nograph, nomoments, noprint) on the reduced copy models/HP_filter_missing_data__HP_filter_missing_data (see README.md for the row format)
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-21
+case,field,kind,values
+o1,status,ok
+o1,seconds,,1.7163777120000001
+o1,order,,1
+o1,endo_names,,y,g,AUX_ENDO_LAG_1_1
+o1,order_var,,1,2,3
+o1,state_var,,2,3
+o1,ys,,1,1,1
+o1,ghx,dims,3,2
+o1,ghx,stride,1
+o1,ghx,values,2,2,1,-1,-1,-0
+o1,ghx,summary,3,7,2
+o1,ghu,dims,3,2
+o1,ghu,stride,1
+o1,ghu,values,1,1,-0,40,-0,-0
+o1,ghu,summary,42,42,40

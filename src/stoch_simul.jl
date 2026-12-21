@@ -44,6 +44,12 @@ function korder_columns(model::Model)
                 3*n .+ collect(1:model.exogenous_nbr))
 end
 
+# largest dense third-derivative array of the model that korder_model_derivatives allocates (GB)
+const KORDER_DENSE_F3_MAX_GB = 2.0
+# KOrderPerturbations (fork, branch sweep-fixes) takes the third derivatives of the model in a sparse
+# matrix: no dense n x nc^3 array
+const KORDER_SPARSE_F3 = isdefined(KOrderPerturbations, :f3_mul_kron3!)
+
 function read_dynamic_g3_sparse_indices(context::Context)
     file = joinpath(context.modfileinfo.modfilepath, "model", "json", "modfile.json")
     isfile(file) || error("stoch_simul(order = 3): $file, written by the preprocessor, is missing")
@@ -74,7 +80,7 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
     steadystate = results.trends.endogenous_steady_state
     endogenous3 = repeat(steadystate, 3)
     exogenous = results.trends.exogenous_steady_state
-    F = Vector{Matrix{Float64}}(undef, order)
+    F = Vector{AbstractMatrix{Float64}}(undef, order)
     F[1] = Matrix(jacobian)[:, k]
     T = zeros(sum(model.dynamic_tmp_nbr[1:min(order + 1, length(model.dynamic_tmp_nbr))]))
     if order >= 2
@@ -98,20 +104,37 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
         F[2] = F2
     end
     if order >= 3
+        if !KORDER_SPARSE_F3
+            # dense third derivatives: n x nc^3 Float64 (Andreasen (2012) of DSGE_mod: 134 x 224^3, 12 GB)
+            gb = 8.0*n*float(nc)^3/2^30
+            gb <= KORDER_DENSE_F3_MAX_GB ||
+                error(@sprintf("stoch_simul(order = 3): the third derivatives of the model, stored dense (%d x %d^3), would need %.1f GB (limit %.1f GB): models of this size are not supported at order 3 yet",
+                               n, nc, gb, KORDER_DENSE_F3_MAX_GB))
+        end
         indices3 = read_dynamic_g3_sparse_indices(context)
         values3 = zeros(length(indices3))
         DFunctions.dynamic_derivatives3!(T, values3, endogenous3, exogenous, params, steadystate)
-        F3 = zeros(n, nc^3)
+        # every permutation of each nonzero, once (the preprocessor lists each derivative once, with
+        # sorted indices; a permutation can repeat when two indices are equal)
+        entries = Dict{Tuple{Int, Int}, Float64}()
         for (v, (eq, i1, i2, i3)) in zip(values3, indices3)
             p = (pos[i1], pos[i2], pos[i3])
             any(iszero, p) && (iszero(v) ? continue :
                 error("stoch_simul: a third derivative with respect to a variable absent from the first-order structure"))
             for (a, b, c) in ((p[1], p[2], p[3]), (p[1], p[3], p[2]), (p[2], p[1], p[3]),
                               (p[2], p[3], p[1]), (p[3], p[1], p[2]), (p[3], p[2], p[1]))
-                F3[eq, ((a - 1)*nc + b - 1)*nc + c] = v
+                entries[(eq, ((a - 1)*nc + b - 1)*nc + c)] = v
             end
         end
-        F[3] = F3
+        if KORDER_SPARSE_F3
+            F[3] = sparse([e[1] for e in keys(entries)], [e[2] for e in keys(entries)], collect(values(entries)), n, nc^3)
+        else
+            F3 = zeros(n, nc^3)
+            for ((eq, col), v) in entries
+                F3[eq, col] = v
+            end
+            F[3] = F3
+        end
     end
     return F
 end
@@ -151,7 +174,9 @@ function korder_solution(context::Context, jacobian::AbstractMatrix{Float64}, or
     moments = [zeros(1), vec(model.Sigma_e)]
     try
         for i in 2:order
-            KOrderPerturbations.k_order_solution!(G, F, moments, i, korderws)
+            # the second-order code of KOrderPerturbations takes dense matrices only
+            Fi = i == 2 ? Matrix{Float64}[F[1], F[2]] : F
+            KOrderPerturbations.k_order_solution!(G, Fi, moments, i, korderws)
         end
     catch e
         if e isa UndefVarError && e.var in (:ldiv!, :mul!, :rdiv!)
