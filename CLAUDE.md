@@ -57,6 +57,32 @@ in `~/Documents/MATLAB/dynare-master-tests-occbin/` on the Mac mini.
 medium-scale estimated model: run it in MATLAB Dynare 7.2 and in Dynare.jl and compare (likelihood,
 mode, smoother, MCMC, and each command the port adds). `NKM.mod` stays the OccBin reference.
 
+**pydynare as test material and checklist** (added 2026-12-21 at the user's request).
+`https://github.com/harry-jackson/pydynare` is a port of Dynare 7.2 and 6.5 to Python by a friend
+of the user (GPL-3 or later; looked at commit `98b1b3b`). Use it in three ways:
+- **`DYNARE_BUGS.md`**: about 490 bugs of Dynare's own code found while porting, by area (OccBin,
+  DSGE estimation, MCMC, optimizers, forecasts, shock decompositions, `smoother2histval`,
+  `histval_file`, `k_order`, Kalman options, ...). Before porting or reviewing a routine, read its
+  section. For each entry that applies, check it in MATLAB Dynare 7.2 first (some are Octave-only),
+  then decide whether Dynare.jl gives MATLAB's result, the intended one, or an error, and record it
+  in `PORTING_STATUS.md` under Known discrepancies.
+- **Test models and case lists**: `tests/dynare_runs/7.2/` (Dynare's own test suite, about 840
+  `.mod` files macro-expanded, without native code, that run to the end), `tests/models/` (small
+  models by feature) and the case lists `tests/occ_branch_cases.txt`, `occ_stress_cases.txt`,
+  `est_branch_cases.txt`, `pfm_cases.txt` (options and data that reach rarely used branches).
+  `tests/external/DSGE_mod.json` records which DSGE_mod models Dynare 7.2 runs.
+- **`LIMITATIONS.md`**: where another faithful port agrees with Dynare only to rounding.
+
+Limits. Its reference is Dynare under **Octave 11.3**, not MATLAB, and its reference results are
+not in the repository: expected values still come only from our own MATLAB Dynare 7.2 scripts
+(section 5), never from pydynare. The MATLAB source stays the source of truth for porting
+(section 4): don't port from the Python code. Don't install or run pydynare without asking
+(section 6). Don't snapshot the repository (its `tests/` is 94 MB): read it from a clone outside
+the checkout, and copy only the files a test uses into `test/parity/<feature>/` or `test/models/`,
+with a `SOURCE.md` naming the pydynare commit. **Never copy `tests/models/external/mmb-rep`,
+`central_banks` or `outside`**: its own README says the first two carry no licence and must not be
+published, and this fork is public.
+
 ## 3. Architecture: do not rebuild what exists
 
 - Parsing is done by the C++ Dynare preprocessor (`DynarePreprocessor_jll`, pinned `~7.0.0`;
