@@ -84,6 +84,7 @@ Base.@kwdef struct EstimationOptions
     mh_tune_target::Float64 = 0.33
     mh_tune_guess::Float64 = NaN
     load_mh_file::Bool = false        # continue the MCMC of the previous run (<model>/metropolis)
+    frequentist_smoother::Bool = true # the classical smoother where the posterior smoother doesn't run
     mh_recover::Bool = false          # complete an interrupted MCMC
     # posterior analyses after the MCMC
     sub_draws::Int = -1               # -1: min(posterior_max_subsample_draws, kept draws)
@@ -157,6 +158,7 @@ const ESTIMATION_OPTIONS = Dict(
     "mh_tune_jscale.target" => :mh_tune_target,
     "mh_tune_jscale.guess" => :mh_tune_guess,
     "load_mh_file" => :load_mh_file,
+    "frequentist_smoother" => :frequentist_smoother,
     "mh_recover" => :mh_recover,
     "sub_draws" => :sub_draws,
     "posterior_max_subsample_draws" => :posterior_max_subsample_draws,
@@ -241,7 +243,8 @@ function translate_estimation_options(options)
             v = v != false && v != 0
         elseif k == "prefilter"
             v in (0, 1) || error("estimation: prefilter must be 0 or 1")
-        elseif k in ("loglinear", "logdata", "filtered_vars", "filter_covariance", "filter_decomposition", "mode_check.status")
+        elseif k in ("loglinear", "logdata", "filtered_vars", "filter_covariance", "filter_decomposition", "mode_check.status",
+                     "frequentist_smoother")
             v = v != false && v != 0
         elseif k == "mode_check.symmetric_plots"
             v = v != 0
@@ -428,12 +431,18 @@ function estimation!(context, field::Dict{String, Any})
     # analyses (dynare_estimation_1.m)
     mcmc = options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover
     mcmc && estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
-    # as MATLAB (frequentist_smoother, true by default): the classical smoother at the mode, or at
-    # the posterior mean after an MCMC; not after an MCMC with the smoother option (the posterior
-    # smoother then ran: "Bayesian smoother requested before: nothing to do")
+    # as MATLAB (dynare_estimation_1.m; frequentist_smoother, true by default): the classical
+    # smoother at the mode, or at the posterior mean after an MCMC; not after an MCMC with the
+    # smoother option (the posterior smoother then ran: "Bayesian smoother requested before:
+    # nothing to do"), and not with frequentist_smoother = false
     θ = mcmc ? collect(Float64, estimated_parameters.posterior_mean) : mode
     if mcmc && options.smoother
         set_estimated_parameters!(context, θ)
+    elseif !options.frequentist_smoother
+        options.forecast > 0 && !mcmc &&
+            error("estimation: the forecast option needs the smoother, which frequentist_smoother = false turns off")
+        set_estimated_parameters!(context, θ)
+        mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
     else
         estimation_smoother!(context, θ, observations, varobs, options; observed_constant = data_mean)
         mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)

@@ -318,8 +318,11 @@ function parse_statements!(context::Context, statements::Vector{Any})
             else
                 try
                     dynare_parse_eval(field["string"], context)
-                catch
-                    error("""Unrecognized statement $(statementname) $(field["string"])""")
+                catch e
+                    # the line is evaluated as Julia code: it is either not Julia (inline MATLAB)
+                    # or Julia that fails; the cause is kept in the message
+                    error("""Unrecognized statement $(statementname) $(field["string"])""" *
+                          "\n  (evaluated as Julia code, it raised: " * first(sprint(showerror, e), 600) * ")")
                 end
             end
         elseif statementname == "observation_trends"

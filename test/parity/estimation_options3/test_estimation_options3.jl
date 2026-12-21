@@ -173,6 +173,31 @@ end
             @test g3 <= EO3_TOL
         end
 
+        @testset "frequentist_smoother = false: no classical smoother" begin
+            # dynare_estimation_1.m (Dynare 7.2, lines 596-609): without an MCMC the smoothed
+            # variables come from the classical smoother, which this option turns off (no MATLAB
+            # fixture: MATLAB then stores no oo_.SmoothedVariables; the default is tested above).
+            # The 7.2 preprocessor accepts the option; the pinned one rejects it (syntax error), so
+            # the estimation statement of fs_nodiffuse.mod is run again with the option added
+            text = read(joinpath(tmp, "fs_nodiffuse.mod"), String)
+            @test occursin("smoother, consider_all_endogenous", text)
+            write(joinpath(tmp, "fs_nofreq.mod"), replace(text, "smoother, consider_all_endogenous" =>
+                                                          "smoother, frequentist_smoother=false, consider_all_endogenous"))
+            # (a preprocessor error is printed and dynare returns no context)
+            @test_broken eo3_dynare(tmp, "fs_nofreq") isa D.Context
+            write(joinpath(tmp, "fs_nofreq.mod"), text)
+            ctx = eo3_dynare(tmp, "fs_nofreq")
+            @test ctx.results.model_results[1].estimation.smoother !== nothing
+            field = only(st for st in D.JSON.parsefile(joinpath(tmp, "fs_nofreq", "model", "json", "modfile.json");
+                                                       dicttype = Dict{String, Any})["statements"]
+                         if st["statementName"] == "estimation")
+            field["options"]["frequentist_smoother"] = false
+            # the first run's results are removed, to see that this run stores none
+            ctx.results.model_results[1].estimation.smoother = nothing
+            cd(() -> D.estimation!(ctx, field), tmp)
+            @test ctx.results.model_results[1].estimation.smoother === nothing
+        end
+
         @testset "what the diffuse smoother doesn't support raises an error" begin
             text = read(joinpath(tmp, "fs_diffuse.mod"), String)
             for (option, message) in
