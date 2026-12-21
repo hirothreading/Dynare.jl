@@ -177,8 +177,8 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    `filter_covariance`, `filter_decomposition`, `filtered_vars`, `prefilter = 1`,
    `loglinear`/`logdata`, `forecast` with and without an MCMC, `diffuse_filter` and `kalman_algo`
    for the likelihood, `mh_recover`, `load_mh_file`, `mh_tune_jscale`, `bayesian_irf`,
-   `moments_varendo`, the estimation smoother with the diffuse filter). Left: MATLAB's switch
-   to the steady-state Kalman filter (`riccati_tol`, in progress), posterior graphs.
+   `moments_varendo`, the estimation smoother with the diffuse filter, MATLAB's switch to the
+   steady-state Kalman filter as an option that is off by default). Left: posterior graphs.
 4. (S, done 2026-12-20) Why newrat with the inversion filter takes a longer path than MATLAB's:
    the objective has jumps and MATLAB's own runs behave the same way (Known discrepancies);
    nothing to fix. Follow-up in step 3: `optim` for newrat (`MaxIter`, `TolFun`).
@@ -473,11 +473,35 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   cost is about 1% (`benchmark/RESULTS.md`), with bit-identical results. Wired into the `estimation` command the same day
   (`estimation` row). Not done:
   the estimation smoother with `lik_init = 3` (`diffuse_smoother_results` exists for it);
-  MATLAB's switch to the steady-state filter (`riccati_tol`); `lik_init` 4 and 5. Two places
+  `lik_init` 4 and 5. Two places
   where MATLAB's own code errors or double-counts (a switch to the univariate filter after
   multivariate diffuse periods; `H` added twice with a correlated measurement error after the
   univariate diffuse filter): Dynare.jl stores the diffuse contributions in the first column
   in the first case and follows MATLAB's arithmetic in the second.
+- **Steady-state Kalman filter (`riccati_tol`): ported, off by default** (2026-12-21; the default
+  is a decision for the user). MATLAB's filters test the change of the gain in every period
+  (`max(abs(K(:)-oldK)) > riccati_tol`, default 1e-6; only after the last missing observation;
+  NaN skipped in the univariate filter) and run `kalman_filter_ss.m` or
+  `univariate_kalman_filter_ss.m` from the period it converges; the diffuse filters never
+  switch. So MATLAB's default log likelihood differs from the full filter's by about 1e-6 where
+  a switch happens (fs2000 at the prior mean, from period 172; not at its mode, and never on
+  SW2007 within 230 periods). Ported in the KalmanFilterTools fork (branch
+  `riccati-steady-state`, `da29db9`, 0.1.11-DEV: keywords `riccati_tol`, `steady_state_start`)
+  and read from `context.work.likelihood.riccati_tol` (not an option of the `estimation`
+  command, in MATLAB either: the value set there before the command is kept).
+  `test/parity/likelihood_filters` (1812 more checks, fixtures of `make_fixtures_riccati.m`
+  with MATLAB's default and looser tolerances): log likelihood and contributions within
+  7.2e-10 at the singular points and 4e-12 elsewhere, and **the switch period equals MATLAB's
+  in all 360 evaluations**. Off, the results are bit-identical to the previous fork revision.
+  Timings in `benchmark/RESULTS.md`: no gain at MATLAB's tolerance at the modes. If the default
+  became MATLAB's 1e-6: the fixture sets made with the full filter (`likelihood_filters`,
+  `estimation_options2` and `3`, `mode_file`, `smoother`, `mcmc` replays, `mcmc_options`,
+  `newrat` and `newrat_sw2007`, `csminwel` runs 2 and 3, `hessian`, `sw2007` and
+  `fs2000_likelihood` `loglik_full`) would have to set -1, 136 checks fail otherwise (the
+  agent's measurement), and the fixtures made with MATLAB's default (`fs2000_likelihood`
+  `loglik_default`, `small_commands` `ep_fs_remove` and `ep_fs_both`, now `@test_broken` for
+  this reason, and others) would become exact tests. Not exercised: KalmanFilterTools' own
+  per-period univariate fallback with the switch on; `lik_init = 2` with the switch on.
 - **First-order solver: no check for an eigenvalue close to 0/0** (MATLAB's info 7; 2026-12-21,
   open): on fs2000 with `alp` = 0.81 MATLAB stops and Dynare.jl returns a value; at 0.68 and
   0.74 the log posterior differs by 2.9e-8 and 4.3e-3 (suspected, not verified: Dynare.jl's

@@ -1,8 +1,9 @@
 # Parity test: the Kalman filters of the likelihood against MATLAB Dynare 7.2's dsge_likelihood.m
 # (kalman_algo 0 to 4, lik_init 1 and 3, use_univariate_filters_if_singularity_is_detected,
-# presample, measurement errors, missing observations). Fixtures, models and how to regenerate them:
-# README.md here (make_fixtures.m, run_matlab.sh). The log likelihood and MATLAB's per-period
-# contributions (dsge_likelihood's DLIK) are compared at the parameter points of the fixtures.
+# presample, measurement errors, missing observations, and the switch to the steady-state filter,
+# riccati_tol). Fixtures, models and how to regenerate them: README.md here (make_fixtures.m,
+# make_fixtures_riccati.m, run_matlab.sh). The log likelihood and MATLAB's per-period contributions
+# (dsge_likelihood's DLIK) are compared at the parameter points of the fixtures.
 using Dynare
 using Dynare.Printf: @printf
 using Test
@@ -81,10 +82,10 @@ function lf_setup(run)
 end
 
 # θ in Dynare.jl's order from the fixture point (MATLAB's order and names)
-function lf_theta(context, run, point)
+function lf_theta(context, run, point; fx = LF_FX, info = LF_INFO)
     D = Dynare
-    mnames = [r.value for r in sort([r for r in LF_INFO if r.run == run && r.kind == "parameter"], by = r -> parse(Int, r.name))]
-    x = LF_FX[(run, "point", point)]
+    mnames = [r.value for r in sort([r for r in info if r.run == run && r.kind == "parameter"], by = r -> parse(Int, r.name))]
+    x = fx[(run, "point", point)]
     jnames = D.matlab_parameter_name.(D.get_parameter_names(context.work.estimated_parameters))
     return [x[findfirst(==(n), mnames)] for n in jnames]
 end
@@ -139,6 +140,78 @@ end
     for run in unique([r.run for r in LF_INFO])
         @testset "$run" begin
             lf_check_run(run)
+        end
+    end
+end
+
+# MATLAB's switch to the steady-state Kalman filter (options_.riccati_tol; README.md, "Steady-state
+# filter"): fixtures of make_fixtures_riccati.m, variants `<variant>_r6` (riccati_tol = 1e-6,
+# MATLAB's default) and `<variant>_r4` (1e-4); SW2007 also `_r3` (1e-3) and `_r2` (1e-2). Besides the log likelihood and the contributions,
+# the first period of the steady-state filter must be MATLAB's exactly (`none`: no switch, nobs + 1
+# in Dynare.jl).
+const LF_RICCATI_TOL = Dict("r6" => 1e-6, "r4" => 1e-4, "r3" => 1e-3, "r2" => 1e-2)
+const LF_RFX = lf_read_values(joinpath(LF_DIR, "fixtures_riccati_values.csv"))
+const LF_RINFO = lf_read_info(joinpath(LF_DIR, "fixtures_riccati_info.csv"))
+
+function lf_check_riccati_run(run)
+    D = Dynare
+    context, Y = lf_setup(run)
+    nobs = size(Y, 2)
+    ssws = D.SSWs(context, Y, context.work.observed_variables)
+    tags = unique([r.name for r in LF_RINFO if r.run == run && r.kind in ("info", "error")])
+    maxgap = 0.0
+    switches = String[]
+    for tag in tags
+        variant, point = split(tag, '/')
+        base, rt = rsplit(variant, '_'; limit = 2)
+        ka, li, uni, pre = LF_VARIANTS[base]
+        context.work.likelihood = D.LikelihoodOptions(kalman_algo = ka, lik_init = li,
+                                                      use_univariate_filters_if_singularity_is_detected = uni,
+                                                      presample = pre, riccati_tol = LF_RICCATI_TOL[rt])
+        θ = lf_theta(context, run, point; fx = LF_RFX, info = LF_RINFO)
+        err = [r.value for r in LF_RINFO if r.run == run && r.kind == "error" && r.name == tag]
+        if !isempty(err)
+            e = try
+                D.loglikelihood(θ, context, Y, ssws)
+                nothing
+            catch e
+                e
+            end
+            @test e isa ErrorException && replace(e.msg, ',' => ';') == err[1]
+            continue
+        end
+        info = split(only(r.value for r in LF_RINFO if r.run == run && r.kind == "info" && r.name == tag))
+        ll = D.loglikelihood(θ, context, Y, ssws)
+        # MATLAB's steady-state filters in this evaluation (`m<start>` or `u<start>`, or none)
+        sw = split(only(r.value for r in LF_RINFO if r.run == run && r.kind == "switch" && r.name == tag))
+        ref_start = sw == ["none"] ? nobs + 1 : parse(Int, last(sw)[2:end])
+        if info[1] == "50"
+            @test ll == -Inf
+            continue
+        end
+        @test info[1] == "0"
+        @test length(sw) == 1
+        g = lf_gap([ll], LF_RFX[(run, "loglik", tag)])
+        ref = LF_RFX[(run, "dlik", tag)]
+        gl = length(ssws.lik) == length(ref) ? lf_gap(ssws.lik, ref) : Inf
+        maxgap = max(maxgap, g, gl)
+        push!(switches, "$(variant)/$(point) $(join(sw, ' '))")
+        (g > LF_TOL || gl > LF_TOL || ssws.steady_state_start[] != ref_start) &&
+            @printf("  %-20s %-26s loglik Julia %.12g MATLAB %.12g gap %.2e; contributions gap %.2e (%d vs %d); steady state from %d (MATLAB %s)\n",
+                    run, tag, ll, LF_RFX[(run, "loglik", tag)][1], g, gl, length(ssws.lik), length(ref),
+                    ssws.steady_state_start[], join(sw, ' '))
+        @test g <= LF_TOL
+        @test gl <= LF_TOL
+        @test ssws.steady_state_start[] == ref_start
+    end
+    @printf("  %-20s %d evaluations, largest gap %.2e; MATLAB's steady-state filter: %s\n", run, length(tags), maxgap,
+            join(unique(last.(split.(switches, ' '))), ", "))
+end
+
+@testset verbose = true "likelihood filters, steady-state filter (MATLAB Dynare 7.2, riccati_tol)" begin
+    for run in unique([r.run for r in LF_RINFO])
+        @testset "$run" begin
+            lf_check_riccati_run(run)
         end
     end
 end

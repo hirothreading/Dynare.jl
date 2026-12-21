@@ -28,6 +28,9 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
     # copies of the initial state of the filter (kept for a univariate rerun)
     a1::Vector{D}
     P1::Matrix{D}
+    # the first period of MATLAB's steady-state filter in the last evaluation (riccati_tol >= 0;
+    # nobs + 1: none)
+    steady_state_start::Base.RefValue{Int}
     function SSWs(context, observations, varobs)
         model = context.models[1]
         D = eltype(context.work.params)
@@ -81,7 +84,8 @@ struct SSWs{D<:AbstractFloat,I<:Integer}
             ),
             D[],
             zeros(D, ns),
-            zeros(D, (ns, ns))
+            zeros(D, (ns, ns)),
+            Ref(0)
         )
     end
 end
@@ -379,7 +383,8 @@ Validates the Kalman filter options of the likelihood and returns them as the es
 them, following matlab/estimation/dynare_estimation_init.m (Dynare 7.2): `diffuse_filter` or
 `kalman_algo` 3 or 4 imply `lik_init = 3` (an error with `lik_init = 2`). `kalman_algo` 0 to 4 and
 `lik_init` 1 to 3 are supported; `kalman_algo = 5` (pruned skewed filter) and `lik_init` 4 and 5
-raise an error, as do non-positive tolerances.
+raise an error, as do non-positive tolerances. `riccati_tol` is passed through (negative: no
+switch to the steady-state filter).
 """
 function check_likelihood_options(options::LikelihoodOptions)
     options.kalman_algo in 0:4 ||
@@ -401,7 +406,7 @@ function check_likelihood_options(options::LikelihoodOptions)
                              kalman_algo = options.kalman_algo,
                              use_univariate_filters_if_singularity_is_detected = options.use_univariate_filters_if_singularity_is_detected,
                              kalman_tol = options.kalman_tol, diffuse_filter = options.diffuse_filter || lik_init == 3,
-                             diffuse_kalman_tol = options.diffuse_kalman_tol)
+                             diffuse_kalman_tol = options.diffuse_kalman_tol, riccati_tol = options.riccati_tol)
 end
 
 # the variance of the measurement errors for the univariate filters (dsge_likelihood.m): its
@@ -425,7 +430,7 @@ end
 
 The log likelihood of the state space in `ssws` (`Y` detrended, `Z`, `H`, `T`, `R`, `Q`, the
 initial variance `P` for `lik_init` 1 and 2) with the filters of MATLAB Dynare 7.2's
-dsge_likelihood.m (sections 3 and 4, without the steady-state filter): the multivariate filter
+dsge_likelihood.m (sections 3 and 4): the multivariate filter
 (KalmanFilterTools' `kalman_likelihood`, which stops at a badly conditioned forecast error
 variance, `kalman_tol`), and then, with `use_univariate_filters_if_singularity_is_detected`, the
 univariate filter from the start (otherwise `-Inf`, MATLAB's info 50); the univariate filter
@@ -433,9 +438,14 @@ univariate filter from the start (otherwise `-Inf`, MATLAB's info 50); the univa
 filter); with `lik_init = 3` the diffuse filter (`compute_Pinf_Pstar`, `kalman_algo` 3: the
 multivariate diffuse filter, the univariate one when `Finf` is singular; 4: the univariate
 diffuse filter) on the first periods. A correlated measurement error goes into the state vector
-for the univariate filters. Returns the log likelihood (`NaN` for MATLAB's info 45: a negative
-forecast error variance, or a diffuse filter that never ends; `-Inf` for info 50) and stores
-MATLAB's per-period contributions in `ssws.lik`.
+for the univariate filters. With `options.riccati_tol >= 0` the multivariate and univariate
+filters that follow the diffuse periods switch to MATLAB's steady-state filter once the gain has
+converged (kalman_filter_ss.m, univariate_kalman_filter_ss.m; the test of kalman_filter.m,
+missing_observations_kalman_filter.m and univariate_kalman_filter.m, made only after the last
+period with a missing observation; the diffuse filters never switch); the first period of the
+steady-state filter goes to `ssws.steady_state_start[]` (`nobs + 1`: none). Returns the log
+likelihood (`NaN` for MATLAB's info 45: a negative forecast error variance, or a diffuse filter
+that never ends; `-Inf` for info 50) and stores MATLAB's per-period contributions in `ssws.lik`.
 """
 function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Integer)
     Y = ssws.Y
@@ -449,6 +459,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     pattern() = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
     lik_init = options.lik_init
     kalman_algo = options.kalman_algo
+    riccati_tol = options.riccati_tol
+    ssws.steady_state_start[] = nobs + 1
     empty!(ssws.lik)
     Z, T, R, Q, H = ssws.Z, ssws.T, ssws.R, ssws.Q, ssws.H
     a = ssws.a0
@@ -506,9 +518,11 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
         ws = same ? klws : KalmanLikelihoodWs(ny, size(T, 1), size(R, 2), nobs)
         ll = if missing_observations
             kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, pattern();
-                              kalman_tol = kalman_tol)
+                              kalman_tol = kalman_tol, riccati_tol = riccati_tol,
+                              steady_state_start = ssws.steady_state_start)
         else
-            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws; kalman_tol = kalman_tol)
+            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws; kalman_tol = kalman_tol,
+                              riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start)
         end
         if ll == -Inf
             options.use_univariate_filters_if_singularity_is_detected || return -Inf
@@ -532,7 +546,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
             P = cat(P, H; dims = (1, 2))
         end
     end
-    ll, lik = univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern())
+    ll, lik = univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern();
+                                           riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start)
     isnan(ll) && return NaN
     # after the multivariate diffuse filter MATLAB's [dlik; lik] is a vector over a matrix (an error
     # in MATLAB when there are diffuse periods and several observed variables): the contribution

@@ -309,7 +309,10 @@ function estimation!(context, field::Dict{String, Any})
                           loglinear = options.loglinear, prefilter = options.prefilter,
                           kalman_algo = options.kalman_algo, diffuse_filter = options.diffuse_filter,
                           use_univariate_filters_if_singularity_is_detected = options.use_univariate_filters_if_singularity_is_detected,
-                          kalman_tol = options.kalman_tol, diffuse_kalman_tol = options.diffuse_kalman_tol))
+                          kalman_tol = options.kalman_tol, diffuse_kalman_tol = options.diffuse_kalman_tol,
+                          # not an option of the estimation command (nor of MATLAB's): the value set
+                          # in context.work.likelihood before the command is kept
+                          riccati_tol = context.work.likelihood.riccati_tol))
     if occbin && (options.presample != 0 || likelihood_options.lik_init != 1 || likelihood_options.kalman_algo != 0 ||
                   likelihood_options.diffuse_filter)
         error("estimation: presample, lik_init = 2 or 3, diffuse_filter and kalman_algo are not supported yet with OccBin constraints")

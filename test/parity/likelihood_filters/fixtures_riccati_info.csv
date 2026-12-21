@@ -1,0 +1,1240 @@
+# Information on the likelihood_filters riccati_tol fixtures: run,kind,name,value.
+# Written by make_fixtures_riccati.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,kind,name,value
+fs_lf,parameter,1,stderr e_a
+fs_lf,parameter,2,stderr e_m
+fs_lf,parameter,3,alp
+fs_lf,parameter,4,bet
+fs_lf,parameter,5,gam
+fs_lf,parameter,6,mst
+fs_lf,parameter,7,rho
+fs_lf,parameter,8,psi
+fs_lf,parameter,9,del
+fs_lf,option,first_obs,NaN
+fs_lf,option,nobs,192
+fs_lf,info,ka0_r6/mode,0 0
+fs_lf,switch,ka0_r6/mode,none
+fs_lf,size,ka0_r6/mode,192
+fs_lf,info,ka0_r6/prior_mean,0 0
+fs_lf,switch,ka0_r6/prior_mean,m172
+fs_lf,size,ka0_r6/prior_mean,192
+fs_lf,info,ka0_r6/mode_gam19,0 0
+fs_lf,switch,ka0_r6/mode_gam19,u4
+fs_lf,size,ka0_r6/mode_gam19,384
+fs_lf,info,ka0_r6/mode_gam20,0 0
+fs_lf,switch,ka0_r6/mode_gam20,u4
+fs_lf,size,ka0_r6/mode_gam20,384
+fs_lf,info,ka0_r6/mode_gam21,0 0
+fs_lf,switch,ka0_r6/mode_gam21,u4
+fs_lf,size,ka0_r6/mode_gam21,384
+fs_lf,info,ka0_r4/mode,0 0
+fs_lf,switch,ka0_r4/mode,m170
+fs_lf,size,ka0_r4/mode,192
+fs_lf,info,ka0_r4/prior_mean,0 0
+fs_lf,switch,ka0_r4/prior_mean,m120
+fs_lf,size,ka0_r4/prior_mean,192
+fs_lf,info,ka0_r4/mode_gam19,0 0
+fs_lf,switch,ka0_r4/mode_gam19,u4
+fs_lf,size,ka0_r4/mode_gam19,384
+fs_lf,info,ka0_r4/mode_gam20,0 0
+fs_lf,switch,ka0_r4/mode_gam20,u4
+fs_lf,size,ka0_r4/mode_gam20,384
+fs_lf,info,ka0_r4/mode_gam21,0 0
+fs_lf,switch,ka0_r4/mode_gam21,u4
+fs_lf,size,ka0_r4/mode_gam21,384
+fs_lf,info,ka0_nouni_r6/mode,0 0
+fs_lf,switch,ka0_nouni_r6/mode,none
+fs_lf,size,ka0_nouni_r6/mode,192
+fs_lf,info,ka0_nouni_r6/prior_mean,0 0
+fs_lf,switch,ka0_nouni_r6/prior_mean,m172
+fs_lf,size,ka0_nouni_r6/prior_mean,192
+fs_lf,info,ka0_nouni_r6/mode_gam19,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r6/mode_gam19,none
+fs_lf,info,ka0_nouni_r6/mode_gam20,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r6/mode_gam20,none
+fs_lf,info,ka0_nouni_r6/mode_gam21,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r6/mode_gam21,none
+fs_lf,info,ka0_nouni_r4/mode,0 0
+fs_lf,switch,ka0_nouni_r4/mode,m170
+fs_lf,size,ka0_nouni_r4/mode,192
+fs_lf,info,ka0_nouni_r4/prior_mean,0 0
+fs_lf,switch,ka0_nouni_r4/prior_mean,m120
+fs_lf,size,ka0_nouni_r4/prior_mean,192
+fs_lf,info,ka0_nouni_r4/mode_gam19,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r4/mode_gam19,none
+fs_lf,info,ka0_nouni_r4/mode_gam20,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r4/mode_gam20,none
+fs_lf,info,ka0_nouni_r4/mode_gam21,50 0.10000000000000001
+fs_lf,switch,ka0_nouni_r4/mode_gam21,none
+fs_lf,info,ka2_r6/mode,0 0
+fs_lf,switch,ka2_r6/mode,none
+fs_lf,size,ka2_r6/mode,384
+fs_lf,info,ka2_r6/prior_mean,0 0
+fs_lf,switch,ka2_r6/prior_mean,u163
+fs_lf,size,ka2_r6/prior_mean,384
+fs_lf,info,ka2_r6/mode_gam19,0 0
+fs_lf,switch,ka2_r6/mode_gam19,u4
+fs_lf,size,ka2_r6/mode_gam19,384
+fs_lf,info,ka2_r6/mode_gam20,0 0
+fs_lf,switch,ka2_r6/mode_gam20,u4
+fs_lf,size,ka2_r6/mode_gam20,384
+fs_lf,info,ka2_r6/mode_gam21,0 0
+fs_lf,switch,ka2_r6/mode_gam21,u4
+fs_lf,size,ka2_r6/mode_gam21,384
+fs_lf,info,ka2_r4/mode,0 0
+fs_lf,switch,ka2_r4/mode,u164
+fs_lf,size,ka2_r4/mode,384
+fs_lf,info,ka2_r4/prior_mean,0 0
+fs_lf,switch,ka2_r4/prior_mean,u111
+fs_lf,size,ka2_r4/prior_mean,384
+fs_lf,info,ka2_r4/mode_gam19,0 0
+fs_lf,switch,ka2_r4/mode_gam19,u4
+fs_lf,size,ka2_r4/mode_gam19,384
+fs_lf,info,ka2_r4/mode_gam20,0 0
+fs_lf,switch,ka2_r4/mode_gam20,u4
+fs_lf,size,ka2_r4/mode_gam20,384
+fs_lf,info,ka2_r4/mode_gam21,0 0
+fs_lf,switch,ka2_r4/mode_gam21,u4
+fs_lf,size,ka2_r4/mode_gam21,384
+fs_lf,info,ka2_pre4_r6/mode,0 0
+fs_lf,switch,ka2_pre4_r6/mode,none
+fs_lf,size,ka2_pre4_r6/mode,376
+fs_lf,info,ka2_pre4_r6/prior_mean,0 0
+fs_lf,switch,ka2_pre4_r6/prior_mean,u163
+fs_lf,size,ka2_pre4_r6/prior_mean,376
+fs_lf,info,ka2_pre4_r6/mode_gam19,0 0
+fs_lf,switch,ka2_pre4_r6/mode_gam19,u4
+fs_lf,size,ka2_pre4_r6/mode_gam19,376
+fs_lf,info,ka2_pre4_r6/mode_gam20,0 0
+fs_lf,switch,ka2_pre4_r6/mode_gam20,u4
+fs_lf,size,ka2_pre4_r6/mode_gam20,376
+fs_lf,info,ka2_pre4_r6/mode_gam21,0 0
+fs_lf,switch,ka2_pre4_r6/mode_gam21,u4
+fs_lf,size,ka2_pre4_r6/mode_gam21,376
+fs_lf,info,ka2_pre4_r4/mode,0 0
+fs_lf,switch,ka2_pre4_r4/mode,u164
+fs_lf,size,ka2_pre4_r4/mode,376
+fs_lf,info,ka2_pre4_r4/prior_mean,0 0
+fs_lf,switch,ka2_pre4_r4/prior_mean,u111
+fs_lf,size,ka2_pre4_r4/prior_mean,376
+fs_lf,info,ka2_pre4_r4/mode_gam19,0 0
+fs_lf,switch,ka2_pre4_r4/mode_gam19,u4
+fs_lf,size,ka2_pre4_r4/mode_gam19,376
+fs_lf,info,ka2_pre4_r4/mode_gam20,0 0
+fs_lf,switch,ka2_pre4_r4/mode_gam20,u4
+fs_lf,size,ka2_pre4_r4/mode_gam20,376
+fs_lf,info,ka2_pre4_r4/mode_gam21,0 0
+fs_lf,switch,ka2_pre4_r4/mode_gam21,u4
+fs_lf,size,ka2_pre4_r4/mode_gam21,376
+fs_lf,info,li3_ka3_r6/mode,0 0
+fs_lf,switch,li3_ka3_r6/mode,none
+fs_lf,size,li3_ka3_r6/mode,192
+fs_lf,info,li3_ka3_r6/prior_mean,0 0
+fs_lf,switch,li3_ka3_r6/prior_mean,m172
+fs_lf,size,li3_ka3_r6/prior_mean,192
+fs_lf,info,li3_ka3_r6/mode_gam19,0 0
+fs_lf,switch,li3_ka3_r6/mode_gam19,u4
+fs_lf,size,li3_ka3_r6/mode_gam19,384
+fs_lf,info,li3_ka3_r6/mode_gam20,0 0
+fs_lf,switch,li3_ka3_r6/mode_gam20,u4
+fs_lf,size,li3_ka3_r6/mode_gam20,384
+fs_lf,info,li3_ka3_r6/mode_gam21,0 0
+fs_lf,switch,li3_ka3_r6/mode_gam21,u4
+fs_lf,size,li3_ka3_r6/mode_gam21,384
+fs_lf,info,li3_ka3_r4/mode,0 0
+fs_lf,switch,li3_ka3_r4/mode,m170
+fs_lf,size,li3_ka3_r4/mode,192
+fs_lf,info,li3_ka3_r4/prior_mean,0 0
+fs_lf,switch,li3_ka3_r4/prior_mean,m120
+fs_lf,size,li3_ka3_r4/prior_mean,192
+fs_lf,info,li3_ka3_r4/mode_gam19,0 0
+fs_lf,switch,li3_ka3_r4/mode_gam19,u4
+fs_lf,size,li3_ka3_r4/mode_gam19,384
+fs_lf,info,li3_ka3_r4/mode_gam20,0 0
+fs_lf,switch,li3_ka3_r4/mode_gam20,u4
+fs_lf,size,li3_ka3_r4/mode_gam20,384
+fs_lf,info,li3_ka3_r4/mode_gam21,0 0
+fs_lf,switch,li3_ka3_r4/mode_gam21,u4
+fs_lf,size,li3_ka3_r4/mode_gam21,384
+fs_lf,info,li3_ka4_r6/mode,0 0
+fs_lf,switch,li3_ka4_r6/mode,none
+fs_lf,size,li3_ka4_r6/mode,384
+fs_lf,info,li3_ka4_r6/prior_mean,0 0
+fs_lf,switch,li3_ka4_r6/prior_mean,u163
+fs_lf,size,li3_ka4_r6/prior_mean,384
+fs_lf,info,li3_ka4_r6/mode_gam19,0 0
+fs_lf,switch,li3_ka4_r6/mode_gam19,u4
+fs_lf,size,li3_ka4_r6/mode_gam19,384
+fs_lf,info,li3_ka4_r6/mode_gam20,0 0
+fs_lf,switch,li3_ka4_r6/mode_gam20,u4
+fs_lf,size,li3_ka4_r6/mode_gam20,384
+fs_lf,info,li3_ka4_r6/mode_gam21,0 0
+fs_lf,switch,li3_ka4_r6/mode_gam21,u4
+fs_lf,size,li3_ka4_r6/mode_gam21,384
+fs_lf,info,li3_ka4_r4/mode,0 0
+fs_lf,switch,li3_ka4_r4/mode,u164
+fs_lf,size,li3_ka4_r4/mode,384
+fs_lf,info,li3_ka4_r4/prior_mean,0 0
+fs_lf,switch,li3_ka4_r4/prior_mean,u111
+fs_lf,size,li3_ka4_r4/prior_mean,384
+fs_lf,info,li3_ka4_r4/mode_gam19,0 0
+fs_lf,switch,li3_ka4_r4/mode_gam19,u4
+fs_lf,size,li3_ka4_r4/mode_gam19,384
+fs_lf,info,li3_ka4_r4/mode_gam20,0 0
+fs_lf,switch,li3_ka4_r4/mode_gam20,u4
+fs_lf,size,li3_ka4_r4/mode_gam20,384
+fs_lf,info,li3_ka4_r4/mode_gam21,0 0
+fs_lf,switch,li3_ka4_r4/mode_gam21,u4
+fs_lf,size,li3_ka4_r4/mode_gam21,384
+fs_lf_me,parameter,1,stderr e_a
+fs_lf_me,parameter,2,stderr e_m
+fs_lf_me,parameter,3,alp
+fs_lf_me,parameter,4,bet
+fs_lf_me,parameter,5,gam
+fs_lf_me,parameter,6,mst
+fs_lf_me,parameter,7,rho
+fs_lf_me,parameter,8,psi
+fs_lf_me,parameter,9,del
+fs_lf_me,option,first_obs,NaN
+fs_lf_me,option,nobs,192
+fs_lf_me,info,ka0_r6/mode,0 0
+fs_lf_me,switch,ka0_r6/mode,none
+fs_lf_me,size,ka0_r6/mode,192
+fs_lf_me,info,ka0_r6/prior_mean,0 0
+fs_lf_me,switch,ka0_r6/prior_mean,m169
+fs_lf_me,size,ka0_r6/prior_mean,192
+fs_lf_me,info,ka0_r6/mode_gam19,0 0
+fs_lf_me,switch,ka0_r6/mode_gam19,m4
+fs_lf_me,size,ka0_r6/mode_gam19,192
+fs_lf_me,info,ka0_r6/mode_gam20,0 0
+fs_lf_me,switch,ka0_r6/mode_gam20,m4
+fs_lf_me,size,ka0_r6/mode_gam20,192
+fs_lf_me,info,ka0_r6/mode_gam21,0 0
+fs_lf_me,switch,ka0_r6/mode_gam21,m4
+fs_lf_me,size,ka0_r6/mode_gam21,192
+fs_lf_me,info,ka0_r4/mode,0 0
+fs_lf_me,switch,ka0_r4/mode,m166
+fs_lf_me,size,ka0_r4/mode,192
+fs_lf_me,info,ka0_r4/prior_mean,0 0
+fs_lf_me,switch,ka0_r4/prior_mean,m118
+fs_lf_me,size,ka0_r4/prior_mean,192
+fs_lf_me,info,ka0_r4/mode_gam19,0 0
+fs_lf_me,switch,ka0_r4/mode_gam19,m4
+fs_lf_me,size,ka0_r4/mode_gam19,192
+fs_lf_me,info,ka0_r4/mode_gam20,0 0
+fs_lf_me,switch,ka0_r4/mode_gam20,m4
+fs_lf_me,size,ka0_r4/mode_gam20,192
+fs_lf_me,info,ka0_r4/mode_gam21,0 0
+fs_lf_me,switch,ka0_r4/mode_gam21,m4
+fs_lf_me,size,ka0_r4/mode_gam21,192
+fs_lf_me,info,ka2_r6/mode,0 0
+fs_lf_me,switch,ka2_r6/mode,none
+fs_lf_me,size,ka2_r6/mode,384
+fs_lf_me,info,ka2_r6/prior_mean,0 0
+fs_lf_me,switch,ka2_r6/prior_mean,u161
+fs_lf_me,size,ka2_r6/prior_mean,384
+fs_lf_me,info,ka2_r6/mode_gam19,0 0
+fs_lf_me,switch,ka2_r6/mode_gam19,u5
+fs_lf_me,size,ka2_r6/mode_gam19,384
+fs_lf_me,info,ka2_r6/mode_gam20,0 0
+fs_lf_me,switch,ka2_r6/mode_gam20,u5
+fs_lf_me,size,ka2_r6/mode_gam20,384
+fs_lf_me,info,ka2_r6/mode_gam21,0 0
+fs_lf_me,switch,ka2_r6/mode_gam21,u5
+fs_lf_me,size,ka2_r6/mode_gam21,384
+fs_lf_me,info,ka2_r4/mode,0 0
+fs_lf_me,switch,ka2_r4/mode,u162
+fs_lf_me,size,ka2_r4/mode,384
+fs_lf_me,info,ka2_r4/prior_mean,0 0
+fs_lf_me,switch,ka2_r4/prior_mean,u109
+fs_lf_me,size,ka2_r4/prior_mean,384
+fs_lf_me,info,ka2_r4/mode_gam19,0 0
+fs_lf_me,switch,ka2_r4/mode_gam19,u4
+fs_lf_me,size,ka2_r4/mode_gam19,384
+fs_lf_me,info,ka2_r4/mode_gam20,0 0
+fs_lf_me,switch,ka2_r4/mode_gam20,u4
+fs_lf_me,size,ka2_r4/mode_gam20,384
+fs_lf_me,info,ka2_r4/mode_gam21,0 0
+fs_lf_me,switch,ka2_r4/mode_gam21,u4
+fs_lf_me,size,ka2_r4/mode_gam21,384
+fs_lf_me,info,li3_ka3_r6/mode,0 0
+fs_lf_me,switch,li3_ka3_r6/mode,none
+fs_lf_me,size,li3_ka3_r6/mode,192
+fs_lf_me,info,li3_ka3_r6/prior_mean,0 0
+fs_lf_me,switch,li3_ka3_r6/prior_mean,m169
+fs_lf_me,size,li3_ka3_r6/prior_mean,192
+fs_lf_me,info,li3_ka3_r6/mode_gam19,0 0
+fs_lf_me,switch,li3_ka3_r6/mode_gam19,m4
+fs_lf_me,size,li3_ka3_r6/mode_gam19,192
+fs_lf_me,info,li3_ka3_r6/mode_gam20,0 0
+fs_lf_me,switch,li3_ka3_r6/mode_gam20,m4
+fs_lf_me,size,li3_ka3_r6/mode_gam20,192
+fs_lf_me,info,li3_ka3_r6/mode_gam21,0 0
+fs_lf_me,switch,li3_ka3_r6/mode_gam21,m4
+fs_lf_me,size,li3_ka3_r6/mode_gam21,192
+fs_lf_me,info,li3_ka3_r4/mode,0 0
+fs_lf_me,switch,li3_ka3_r4/mode,m166
+fs_lf_me,size,li3_ka3_r4/mode,192
+fs_lf_me,info,li3_ka3_r4/prior_mean,0 0
+fs_lf_me,switch,li3_ka3_r4/prior_mean,m118
+fs_lf_me,size,li3_ka3_r4/prior_mean,192
+fs_lf_me,info,li3_ka3_r4/mode_gam19,0 0
+fs_lf_me,switch,li3_ka3_r4/mode_gam19,m4
+fs_lf_me,size,li3_ka3_r4/mode_gam19,192
+fs_lf_me,info,li3_ka3_r4/mode_gam20,0 0
+fs_lf_me,switch,li3_ka3_r4/mode_gam20,m4
+fs_lf_me,size,li3_ka3_r4/mode_gam20,192
+fs_lf_me,info,li3_ka3_r4/mode_gam21,0 0
+fs_lf_me,switch,li3_ka3_r4/mode_gam21,m4
+fs_lf_me,size,li3_ka3_r4/mode_gam21,192
+fs_lf_me,info,li3_ka4_r6/mode,0 0
+fs_lf_me,switch,li3_ka4_r6/mode,none
+fs_lf_me,size,li3_ka4_r6/mode,384
+fs_lf_me,info,li3_ka4_r6/prior_mean,0 0
+fs_lf_me,switch,li3_ka4_r6/prior_mean,u161
+fs_lf_me,size,li3_ka4_r6/prior_mean,384
+fs_lf_me,info,li3_ka4_r6/mode_gam19,0 0
+fs_lf_me,switch,li3_ka4_r6/mode_gam19,u5
+fs_lf_me,size,li3_ka4_r6/mode_gam19,384
+fs_lf_me,info,li3_ka4_r6/mode_gam20,0 0
+fs_lf_me,switch,li3_ka4_r6/mode_gam20,u5
+fs_lf_me,size,li3_ka4_r6/mode_gam20,384
+fs_lf_me,info,li3_ka4_r6/mode_gam21,0 0
+fs_lf_me,switch,li3_ka4_r6/mode_gam21,u5
+fs_lf_me,size,li3_ka4_r6/mode_gam21,384
+fs_lf_me,info,li3_ka4_r4/mode,0 0
+fs_lf_me,switch,li3_ka4_r4/mode,u162
+fs_lf_me,size,li3_ka4_r4/mode,384
+fs_lf_me,info,li3_ka4_r4/prior_mean,0 0
+fs_lf_me,switch,li3_ka4_r4/prior_mean,u109
+fs_lf_me,size,li3_ka4_r4/prior_mean,384
+fs_lf_me,info,li3_ka4_r4/mode_gam19,0 0
+fs_lf_me,switch,li3_ka4_r4/mode_gam19,u4
+fs_lf_me,size,li3_ka4_r4/mode_gam19,384
+fs_lf_me,info,li3_ka4_r4/mode_gam20,0 0
+fs_lf_me,switch,li3_ka4_r4/mode_gam20,u4
+fs_lf_me,size,li3_ka4_r4/mode_gam20,384
+fs_lf_me,info,li3_ka4_r4/mode_gam21,0 0
+fs_lf_me,switch,li3_ka4_r4/mode_gam21,u4
+fs_lf_me,size,li3_ka4_r4/mode_gam21,384
+fs_lf_mecorr,parameter,1,stderr e_a
+fs_lf_mecorr,parameter,2,stderr e_m
+fs_lf_mecorr,parameter,3,alp
+fs_lf_mecorr,parameter,4,bet
+fs_lf_mecorr,parameter,5,gam
+fs_lf_mecorr,parameter,6,mst
+fs_lf_mecorr,parameter,7,rho
+fs_lf_mecorr,parameter,8,psi
+fs_lf_mecorr,parameter,9,del
+fs_lf_mecorr,option,first_obs,NaN
+fs_lf_mecorr,option,nobs,192
+fs_lf_mecorr,info,ka0_r6/mode,0 0
+fs_lf_mecorr,switch,ka0_r6/mode,none
+fs_lf_mecorr,size,ka0_r6/mode,192
+fs_lf_mecorr,info,ka0_r6/prior_mean,0 0
+fs_lf_mecorr,switch,ka0_r6/prior_mean,m168
+fs_lf_mecorr,size,ka0_r6/prior_mean,192
+fs_lf_mecorr,info,ka0_r6/mode_gam19,0 0
+fs_lf_mecorr,switch,ka0_r6/mode_gam19,m4
+fs_lf_mecorr,size,ka0_r6/mode_gam19,192
+fs_lf_mecorr,info,ka0_r6/mode_gam20,0 0
+fs_lf_mecorr,switch,ka0_r6/mode_gam20,m4
+fs_lf_mecorr,size,ka0_r6/mode_gam20,192
+fs_lf_mecorr,info,ka0_r6/mode_gam21,0 0
+fs_lf_mecorr,switch,ka0_r6/mode_gam21,m4
+fs_lf_mecorr,size,ka0_r6/mode_gam21,192
+fs_lf_mecorr,info,ka0_r4/mode,0 0
+fs_lf_mecorr,switch,ka0_r4/mode,m164
+fs_lf_mecorr,size,ka0_r4/mode,192
+fs_lf_mecorr,info,ka0_r4/prior_mean,0 0
+fs_lf_mecorr,switch,ka0_r4/prior_mean,m117
+fs_lf_mecorr,size,ka0_r4/prior_mean,192
+fs_lf_mecorr,info,ka0_r4/mode_gam19,0 0
+fs_lf_mecorr,switch,ka0_r4/mode_gam19,m4
+fs_lf_mecorr,size,ka0_r4/mode_gam19,192
+fs_lf_mecorr,info,ka0_r4/mode_gam20,0 0
+fs_lf_mecorr,switch,ka0_r4/mode_gam20,m4
+fs_lf_mecorr,size,ka0_r4/mode_gam20,192
+fs_lf_mecorr,info,ka0_r4/mode_gam21,0 0
+fs_lf_mecorr,switch,ka0_r4/mode_gam21,m4
+fs_lf_mecorr,size,ka0_r4/mode_gam21,192
+fs_lf_mecorr,info,ka2_r6/mode,0 0
+fs_lf_mecorr,switch,ka2_r6/mode,none
+fs_lf_mecorr,size,ka2_r6/mode,384
+fs_lf_mecorr,info,ka2_r6/prior_mean,0 0
+fs_lf_mecorr,switch,ka2_r6/prior_mean,u159
+fs_lf_mecorr,size,ka2_r6/prior_mean,384
+fs_lf_mecorr,info,ka2_r6/mode_gam19,0 0
+fs_lf_mecorr,switch,ka2_r6/mode_gam19,u5
+fs_lf_mecorr,size,ka2_r6/mode_gam19,384
+fs_lf_mecorr,info,ka2_r6/mode_gam20,0 0
+fs_lf_mecorr,switch,ka2_r6/mode_gam20,u5
+fs_lf_mecorr,size,ka2_r6/mode_gam20,384
+fs_lf_mecorr,info,ka2_r6/mode_gam21,0 0
+fs_lf_mecorr,switch,ka2_r6/mode_gam21,u5
+fs_lf_mecorr,size,ka2_r6/mode_gam21,384
+fs_lf_mecorr,info,ka2_r4/mode,0 0
+fs_lf_mecorr,switch,ka2_r4/mode,u160
+fs_lf_mecorr,size,ka2_r4/mode,384
+fs_lf_mecorr,info,ka2_r4/prior_mean,0 0
+fs_lf_mecorr,switch,ka2_r4/prior_mean,u108
+fs_lf_mecorr,size,ka2_r4/prior_mean,384
+fs_lf_mecorr,info,ka2_r4/mode_gam19,0 0
+fs_lf_mecorr,switch,ka2_r4/mode_gam19,u4
+fs_lf_mecorr,size,ka2_r4/mode_gam19,384
+fs_lf_mecorr,info,ka2_r4/mode_gam20,0 0
+fs_lf_mecorr,switch,ka2_r4/mode_gam20,u4
+fs_lf_mecorr,size,ka2_r4/mode_gam20,384
+fs_lf_mecorr,info,ka2_r4/mode_gam21,0 0
+fs_lf_mecorr,switch,ka2_r4/mode_gam21,u4
+fs_lf_mecorr,size,ka2_r4/mode_gam21,384
+fs_lf_mecorr,info,li3_ka3_r6/mode,0 0
+fs_lf_mecorr,switch,li3_ka3_r6/mode,none
+fs_lf_mecorr,size,li3_ka3_r6/mode,192
+fs_lf_mecorr,info,li3_ka3_r6/prior_mean,0 0
+fs_lf_mecorr,switch,li3_ka3_r6/prior_mean,m168
+fs_lf_mecorr,size,li3_ka3_r6/prior_mean,192
+fs_lf_mecorr,info,li3_ka3_r6/mode_gam19,0 0
+fs_lf_mecorr,switch,li3_ka3_r6/mode_gam19,m4
+fs_lf_mecorr,size,li3_ka3_r6/mode_gam19,192
+fs_lf_mecorr,info,li3_ka3_r6/mode_gam20,0 0
+fs_lf_mecorr,switch,li3_ka3_r6/mode_gam20,m4
+fs_lf_mecorr,size,li3_ka3_r6/mode_gam20,192
+fs_lf_mecorr,info,li3_ka3_r6/mode_gam21,0 0
+fs_lf_mecorr,switch,li3_ka3_r6/mode_gam21,m4
+fs_lf_mecorr,size,li3_ka3_r6/mode_gam21,192
+fs_lf_mecorr,info,li3_ka3_r4/mode,0 0
+fs_lf_mecorr,switch,li3_ka3_r4/mode,m164
+fs_lf_mecorr,size,li3_ka3_r4/mode,192
+fs_lf_mecorr,info,li3_ka3_r4/prior_mean,0 0
+fs_lf_mecorr,switch,li3_ka3_r4/prior_mean,m117
+fs_lf_mecorr,size,li3_ka3_r4/prior_mean,192
+fs_lf_mecorr,info,li3_ka3_r4/mode_gam19,0 0
+fs_lf_mecorr,switch,li3_ka3_r4/mode_gam19,m4
+fs_lf_mecorr,size,li3_ka3_r4/mode_gam19,192
+fs_lf_mecorr,info,li3_ka3_r4/mode_gam20,0 0
+fs_lf_mecorr,switch,li3_ka3_r4/mode_gam20,m4
+fs_lf_mecorr,size,li3_ka3_r4/mode_gam20,192
+fs_lf_mecorr,info,li3_ka3_r4/mode_gam21,0 0
+fs_lf_mecorr,switch,li3_ka3_r4/mode_gam21,m4
+fs_lf_mecorr,size,li3_ka3_r4/mode_gam21,192
+fs_lf_mecorr,info,li3_ka4_r6/mode,0 0
+fs_lf_mecorr,switch,li3_ka4_r6/mode,none
+fs_lf_mecorr,size,li3_ka4_r6/mode,384
+fs_lf_mecorr,info,li3_ka4_r6/prior_mean,0 0
+fs_lf_mecorr,switch,li3_ka4_r6/prior_mean,u159
+fs_lf_mecorr,size,li3_ka4_r6/prior_mean,384
+fs_lf_mecorr,info,li3_ka4_r6/mode_gam19,0 0
+fs_lf_mecorr,switch,li3_ka4_r6/mode_gam19,u5
+fs_lf_mecorr,size,li3_ka4_r6/mode_gam19,384
+fs_lf_mecorr,info,li3_ka4_r6/mode_gam20,0 0
+fs_lf_mecorr,switch,li3_ka4_r6/mode_gam20,u5
+fs_lf_mecorr,size,li3_ka4_r6/mode_gam20,384
+fs_lf_mecorr,info,li3_ka4_r6/mode_gam21,0 0
+fs_lf_mecorr,switch,li3_ka4_r6/mode_gam21,u5
+fs_lf_mecorr,size,li3_ka4_r6/mode_gam21,384
+fs_lf_mecorr,info,li3_ka4_r4/mode,0 0
+fs_lf_mecorr,switch,li3_ka4_r4/mode,u160
+fs_lf_mecorr,size,li3_ka4_r4/mode,384
+fs_lf_mecorr,info,li3_ka4_r4/prior_mean,0 0
+fs_lf_mecorr,switch,li3_ka4_r4/prior_mean,u108
+fs_lf_mecorr,size,li3_ka4_r4/prior_mean,384
+fs_lf_mecorr,info,li3_ka4_r4/mode_gam19,0 0
+fs_lf_mecorr,switch,li3_ka4_r4/mode_gam19,u4
+fs_lf_mecorr,size,li3_ka4_r4/mode_gam19,384
+fs_lf_mecorr,info,li3_ka4_r4/mode_gam20,0 0
+fs_lf_mecorr,switch,li3_ka4_r4/mode_gam20,u4
+fs_lf_mecorr,size,li3_ka4_r4/mode_gam20,384
+fs_lf_mecorr,info,li3_ka4_r4/mode_gam21,0 0
+fs_lf_mecorr,switch,li3_ka4_r4/mode_gam21,u4
+fs_lf_mecorr,size,li3_ka4_r4/mode_gam21,384
+fs_lf_missing,parameter,1,stderr e_a
+fs_lf_missing,parameter,2,stderr e_m
+fs_lf_missing,parameter,3,alp
+fs_lf_missing,parameter,4,bet
+fs_lf_missing,parameter,5,gam
+fs_lf_missing,parameter,6,mst
+fs_lf_missing,parameter,7,rho
+fs_lf_missing,parameter,8,psi
+fs_lf_missing,parameter,9,del
+fs_lf_missing,option,first_obs,NaN
+fs_lf_missing,option,nobs,192
+fs_lf_missing,info,ka0_r6/mode,0 0
+fs_lf_missing,switch,ka0_r6/mode,none
+fs_lf_missing,size,ka0_r6/mode,192
+fs_lf_missing,info,ka0_r6/prior_mean,0 0
+fs_lf_missing,switch,ka0_r6/prior_mean,none
+fs_lf_missing,size,ka0_r6/prior_mean,192
+fs_lf_missing,info,ka0_r6/mode_gam19,0 0
+fs_lf_missing,switch,ka0_r6/mode_gam19,u104
+fs_lf_missing,size,ka0_r6/mode_gam19,384
+fs_lf_missing,info,ka0_r6/mode_gam20,0 0
+fs_lf_missing,switch,ka0_r6/mode_gam20,u104
+fs_lf_missing,size,ka0_r6/mode_gam20,384
+fs_lf_missing,info,ka0_r6/mode_gam21,0 0
+fs_lf_missing,switch,ka0_r6/mode_gam21,u104
+fs_lf_missing,size,ka0_r6/mode_gam21,384
+fs_lf_missing,info,ka0_r4/mode,0 0
+fs_lf_missing,switch,ka0_r4/mode,none
+fs_lf_missing,size,ka0_r4/mode,192
+fs_lf_missing,info,ka0_r4/prior_mean,0 0
+fs_lf_missing,switch,ka0_r4/prior_mean,none
+fs_lf_missing,size,ka0_r4/prior_mean,192
+fs_lf_missing,info,ka0_r4/mode_gam19,0 0
+fs_lf_missing,switch,ka0_r4/mode_gam19,u104
+fs_lf_missing,size,ka0_r4/mode_gam19,384
+fs_lf_missing,info,ka0_r4/mode_gam20,0 0
+fs_lf_missing,switch,ka0_r4/mode_gam20,u104
+fs_lf_missing,size,ka0_r4/mode_gam20,384
+fs_lf_missing,info,ka0_r4/mode_gam21,0 0
+fs_lf_missing,switch,ka0_r4/mode_gam21,u104
+fs_lf_missing,size,ka0_r4/mode_gam21,384
+fs_lf_missing,info,ka2_r6/mode,0 0
+fs_lf_missing,switch,ka2_r6/mode,none
+fs_lf_missing,size,ka2_r6/mode,384
+fs_lf_missing,info,ka2_r6/prior_mean,0 0
+fs_lf_missing,switch,ka2_r6/prior_mean,none
+fs_lf_missing,size,ka2_r6/prior_mean,384
+fs_lf_missing,info,ka2_r6/mode_gam19,0 0
+fs_lf_missing,switch,ka2_r6/mode_gam19,u104
+fs_lf_missing,size,ka2_r6/mode_gam19,384
+fs_lf_missing,info,ka2_r6/mode_gam20,0 0
+fs_lf_missing,switch,ka2_r6/mode_gam20,u104
+fs_lf_missing,size,ka2_r6/mode_gam20,384
+fs_lf_missing,info,ka2_r6/mode_gam21,0 0
+fs_lf_missing,switch,ka2_r6/mode_gam21,u104
+fs_lf_missing,size,ka2_r6/mode_gam21,384
+fs_lf_missing,info,ka2_r4/mode,0 0
+fs_lf_missing,switch,ka2_r4/mode,none
+fs_lf_missing,size,ka2_r4/mode,384
+fs_lf_missing,info,ka2_r4/prior_mean,0 0
+fs_lf_missing,switch,ka2_r4/prior_mean,u185
+fs_lf_missing,size,ka2_r4/prior_mean,384
+fs_lf_missing,info,ka2_r4/mode_gam19,0 0
+fs_lf_missing,switch,ka2_r4/mode_gam19,u104
+fs_lf_missing,size,ka2_r4/mode_gam19,384
+fs_lf_missing,info,ka2_r4/mode_gam20,0 0
+fs_lf_missing,switch,ka2_r4/mode_gam20,u104
+fs_lf_missing,size,ka2_r4/mode_gam20,384
+fs_lf_missing,info,ka2_r4/mode_gam21,0 0
+fs_lf_missing,switch,ka2_r4/mode_gam21,u104
+fs_lf_missing,size,ka2_r4/mode_gam21,384
+fs_lf_missing,info,li3_ka3_r6/mode,0 0
+fs_lf_missing,switch,li3_ka3_r6/mode,none
+fs_lf_missing,size,li3_ka3_r6/mode,192
+fs_lf_missing,info,li3_ka3_r6/prior_mean,0 0
+fs_lf_missing,switch,li3_ka3_r6/prior_mean,none
+fs_lf_missing,size,li3_ka3_r6/prior_mean,192
+fs_lf_missing,info,li3_ka3_r6/mode_gam19,0 0
+fs_lf_missing,switch,li3_ka3_r6/mode_gam19,u104
+fs_lf_missing,size,li3_ka3_r6/mode_gam19,384
+fs_lf_missing,info,li3_ka3_r6/mode_gam20,0 0
+fs_lf_missing,switch,li3_ka3_r6/mode_gam20,u104
+fs_lf_missing,size,li3_ka3_r6/mode_gam20,384
+fs_lf_missing,info,li3_ka3_r6/mode_gam21,0 0
+fs_lf_missing,switch,li3_ka3_r6/mode_gam21,u104
+fs_lf_missing,size,li3_ka3_r6/mode_gam21,384
+fs_lf_missing,info,li3_ka3_r4/mode,0 0
+fs_lf_missing,switch,li3_ka3_r4/mode,none
+fs_lf_missing,size,li3_ka3_r4/mode,192
+fs_lf_missing,info,li3_ka3_r4/prior_mean,0 0
+fs_lf_missing,switch,li3_ka3_r4/prior_mean,none
+fs_lf_missing,size,li3_ka3_r4/prior_mean,192
+fs_lf_missing,info,li3_ka3_r4/mode_gam19,0 0
+fs_lf_missing,switch,li3_ka3_r4/mode_gam19,u104
+fs_lf_missing,size,li3_ka3_r4/mode_gam19,384
+fs_lf_missing,info,li3_ka3_r4/mode_gam20,0 0
+fs_lf_missing,switch,li3_ka3_r4/mode_gam20,u104
+fs_lf_missing,size,li3_ka3_r4/mode_gam20,384
+fs_lf_missing,info,li3_ka3_r4/mode_gam21,0 0
+fs_lf_missing,switch,li3_ka3_r4/mode_gam21,u104
+fs_lf_missing,size,li3_ka3_r4/mode_gam21,384
+fs_lf_missing,info,li3_ka4_r6/mode,0 0
+fs_lf_missing,switch,li3_ka4_r6/mode,none
+fs_lf_missing,size,li3_ka4_r6/mode,384
+fs_lf_missing,info,li3_ka4_r6/prior_mean,0 0
+fs_lf_missing,switch,li3_ka4_r6/prior_mean,none
+fs_lf_missing,size,li3_ka4_r6/prior_mean,384
+fs_lf_missing,info,li3_ka4_r6/mode_gam19,0 0
+fs_lf_missing,switch,li3_ka4_r6/mode_gam19,u104
+fs_lf_missing,size,li3_ka4_r6/mode_gam19,384
+fs_lf_missing,info,li3_ka4_r6/mode_gam20,0 0
+fs_lf_missing,switch,li3_ka4_r6/mode_gam20,u104
+fs_lf_missing,size,li3_ka4_r6/mode_gam20,384
+fs_lf_missing,info,li3_ka4_r6/mode_gam21,0 0
+fs_lf_missing,switch,li3_ka4_r6/mode_gam21,u104
+fs_lf_missing,size,li3_ka4_r6/mode_gam21,384
+fs_lf_missing,info,li3_ka4_r4/mode,0 0
+fs_lf_missing,switch,li3_ka4_r4/mode,none
+fs_lf_missing,size,li3_ka4_r4/mode,384
+fs_lf_missing,info,li3_ka4_r4/prior_mean,0 0
+fs_lf_missing,switch,li3_ka4_r4/prior_mean,u185
+fs_lf_missing,size,li3_ka4_r4/prior_mean,384
+fs_lf_missing,info,li3_ka4_r4/mode_gam19,0 0
+fs_lf_missing,switch,li3_ka4_r4/mode_gam19,u104
+fs_lf_missing,size,li3_ka4_r4/mode_gam19,384
+fs_lf_missing,info,li3_ka4_r4/mode_gam20,0 0
+fs_lf_missing,switch,li3_ka4_r4/mode_gam20,u104
+fs_lf_missing,size,li3_ka4_r4/mode_gam20,384
+fs_lf_missing,info,li3_ka4_r4/mode_gam21,0 0
+fs_lf_missing,switch,li3_ka4_r4/mode_gam21,u104
+fs_lf_missing,size,li3_ka4_r4/mode_gam21,384
+fs_lf_missing_early,parameter,1,stderr e_a
+fs_lf_missing_early,parameter,2,stderr e_m
+fs_lf_missing_early,parameter,3,alp
+fs_lf_missing_early,parameter,4,bet
+fs_lf_missing_early,parameter,5,gam
+fs_lf_missing_early,parameter,6,mst
+fs_lf_missing_early,parameter,7,rho
+fs_lf_missing_early,parameter,8,psi
+fs_lf_missing_early,parameter,9,del
+fs_lf_missing_early,option,first_obs,NaN
+fs_lf_missing_early,option,nobs,192
+fs_lf_missing_early,info,ka0_r6/mode,0 0
+fs_lf_missing_early,switch,ka0_r6/mode,none
+fs_lf_missing_early,size,ka0_r6/mode,192
+fs_lf_missing_early,info,ka0_r6/prior_mean,0 0
+fs_lf_missing_early,switch,ka0_r6/prior_mean,m172
+fs_lf_missing_early,size,ka0_r6/prior_mean,192
+fs_lf_missing_early,info,ka0_r6/mode_gam19,0 0
+fs_lf_missing_early,switch,ka0_r6/mode_gam19,u23
+fs_lf_missing_early,size,ka0_r6/mode_gam19,384
+fs_lf_missing_early,info,ka0_r6/mode_gam20,0 0
+fs_lf_missing_early,switch,ka0_r6/mode_gam20,u23
+fs_lf_missing_early,size,ka0_r6/mode_gam20,384
+fs_lf_missing_early,info,ka0_r6/mode_gam21,0 0
+fs_lf_missing_early,switch,ka0_r6/mode_gam21,u23
+fs_lf_missing_early,size,ka0_r6/mode_gam21,384
+fs_lf_missing_early,info,ka0_r4/mode,0 0
+fs_lf_missing_early,switch,ka0_r4/mode,m171
+fs_lf_missing_early,size,ka0_r4/mode,192
+fs_lf_missing_early,info,ka0_r4/prior_mean,0 0
+fs_lf_missing_early,switch,ka0_r4/prior_mean,m120
+fs_lf_missing_early,size,ka0_r4/prior_mean,192
+fs_lf_missing_early,info,ka0_r4/mode_gam19,0 0
+fs_lf_missing_early,switch,ka0_r4/mode_gam19,u23
+fs_lf_missing_early,size,ka0_r4/mode_gam19,384
+fs_lf_missing_early,info,ka0_r4/mode_gam20,0 0
+fs_lf_missing_early,switch,ka0_r4/mode_gam20,u23
+fs_lf_missing_early,size,ka0_r4/mode_gam20,384
+fs_lf_missing_early,info,ka0_r4/mode_gam21,0 0
+fs_lf_missing_early,switch,ka0_r4/mode_gam21,u23
+fs_lf_missing_early,size,ka0_r4/mode_gam21,384
+fs_lf_missing_early,info,ka0_nouni_r6/mode,0 0
+fs_lf_missing_early,switch,ka0_nouni_r6/mode,none
+fs_lf_missing_early,size,ka0_nouni_r6/mode,192
+fs_lf_missing_early,info,ka0_nouni_r6/prior_mean,0 0
+fs_lf_missing_early,switch,ka0_nouni_r6/prior_mean,m172
+fs_lf_missing_early,size,ka0_nouni_r6/prior_mean,192
+fs_lf_missing_early,info,ka0_nouni_r6/mode_gam19,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r6/mode_gam19,none
+fs_lf_missing_early,info,ka0_nouni_r6/mode_gam20,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r6/mode_gam20,none
+fs_lf_missing_early,info,ka0_nouni_r6/mode_gam21,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r6/mode_gam21,none
+fs_lf_missing_early,info,ka0_nouni_r4/mode,0 0
+fs_lf_missing_early,switch,ka0_nouni_r4/mode,m171
+fs_lf_missing_early,size,ka0_nouni_r4/mode,192
+fs_lf_missing_early,info,ka0_nouni_r4/prior_mean,0 0
+fs_lf_missing_early,switch,ka0_nouni_r4/prior_mean,m120
+fs_lf_missing_early,size,ka0_nouni_r4/prior_mean,192
+fs_lf_missing_early,info,ka0_nouni_r4/mode_gam19,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r4/mode_gam19,none
+fs_lf_missing_early,info,ka0_nouni_r4/mode_gam20,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r4/mode_gam20,none
+fs_lf_missing_early,info,ka0_nouni_r4/mode_gam21,50 0.10000000000000001
+fs_lf_missing_early,switch,ka0_nouni_r4/mode_gam21,none
+fs_lf_missing_early,info,ka2_r6/mode,0 0
+fs_lf_missing_early,switch,ka2_r6/mode,none
+fs_lf_missing_early,size,ka2_r6/mode,384
+fs_lf_missing_early,info,ka2_r6/prior_mean,0 0
+fs_lf_missing_early,switch,ka2_r6/prior_mean,u164
+fs_lf_missing_early,size,ka2_r6/prior_mean,384
+fs_lf_missing_early,info,ka2_r6/mode_gam19,0 0
+fs_lf_missing_early,switch,ka2_r6/mode_gam19,u23
+fs_lf_missing_early,size,ka2_r6/mode_gam19,384
+fs_lf_missing_early,info,ka2_r6/mode_gam20,0 0
+fs_lf_missing_early,switch,ka2_r6/mode_gam20,u23
+fs_lf_missing_early,size,ka2_r6/mode_gam20,384
+fs_lf_missing_early,info,ka2_r6/mode_gam21,0 0
+fs_lf_missing_early,switch,ka2_r6/mode_gam21,u23
+fs_lf_missing_early,size,ka2_r6/mode_gam21,384
+fs_lf_missing_early,info,ka2_r4/mode,0 0
+fs_lf_missing_early,switch,ka2_r4/mode,u165
+fs_lf_missing_early,size,ka2_r4/mode,384
+fs_lf_missing_early,info,ka2_r4/prior_mean,0 0
+fs_lf_missing_early,switch,ka2_r4/prior_mean,u112
+fs_lf_missing_early,size,ka2_r4/prior_mean,384
+fs_lf_missing_early,info,ka2_r4/mode_gam19,0 0
+fs_lf_missing_early,switch,ka2_r4/mode_gam19,u23
+fs_lf_missing_early,size,ka2_r4/mode_gam19,384
+fs_lf_missing_early,info,ka2_r4/mode_gam20,0 0
+fs_lf_missing_early,switch,ka2_r4/mode_gam20,u23
+fs_lf_missing_early,size,ka2_r4/mode_gam20,384
+fs_lf_missing_early,info,ka2_r4/mode_gam21,0 0
+fs_lf_missing_early,switch,ka2_r4/mode_gam21,u23
+fs_lf_missing_early,size,ka2_r4/mode_gam21,384
+fs_lf_missing_early,info,ka2_pre4_r6/mode,0 0
+fs_lf_missing_early,switch,ka2_pre4_r6/mode,none
+fs_lf_missing_early,size,ka2_pre4_r6/mode,376
+fs_lf_missing_early,info,ka2_pre4_r6/prior_mean,0 0
+fs_lf_missing_early,switch,ka2_pre4_r6/prior_mean,u164
+fs_lf_missing_early,size,ka2_pre4_r6/prior_mean,376
+fs_lf_missing_early,info,ka2_pre4_r6/mode_gam19,0 0
+fs_lf_missing_early,switch,ka2_pre4_r6/mode_gam19,u23
+fs_lf_missing_early,size,ka2_pre4_r6/mode_gam19,376
+fs_lf_missing_early,info,ka2_pre4_r6/mode_gam20,0 0
+fs_lf_missing_early,switch,ka2_pre4_r6/mode_gam20,u23
+fs_lf_missing_early,size,ka2_pre4_r6/mode_gam20,376
+fs_lf_missing_early,info,ka2_pre4_r6/mode_gam21,0 0
+fs_lf_missing_early,switch,ka2_pre4_r6/mode_gam21,u23
+fs_lf_missing_early,size,ka2_pre4_r6/mode_gam21,376
+fs_lf_missing_early,info,ka2_pre4_r4/mode,0 0
+fs_lf_missing_early,switch,ka2_pre4_r4/mode,u165
+fs_lf_missing_early,size,ka2_pre4_r4/mode,376
+fs_lf_missing_early,info,ka2_pre4_r4/prior_mean,0 0
+fs_lf_missing_early,switch,ka2_pre4_r4/prior_mean,u112
+fs_lf_missing_early,size,ka2_pre4_r4/prior_mean,376
+fs_lf_missing_early,info,ka2_pre4_r4/mode_gam19,0 0
+fs_lf_missing_early,switch,ka2_pre4_r4/mode_gam19,u23
+fs_lf_missing_early,size,ka2_pre4_r4/mode_gam19,376
+fs_lf_missing_early,info,ka2_pre4_r4/mode_gam20,0 0
+fs_lf_missing_early,switch,ka2_pre4_r4/mode_gam20,u23
+fs_lf_missing_early,size,ka2_pre4_r4/mode_gam20,376
+fs_lf_missing_early,info,ka2_pre4_r4/mode_gam21,0 0
+fs_lf_missing_early,switch,ka2_pre4_r4/mode_gam21,u23
+fs_lf_missing_early,size,ka2_pre4_r4/mode_gam21,376
+fs_lf_missing_early,info,li3_ka3_r6/mode,0 0
+fs_lf_missing_early,switch,li3_ka3_r6/mode,none
+fs_lf_missing_early,size,li3_ka3_r6/mode,192
+fs_lf_missing_early,info,li3_ka3_r6/prior_mean,0 0
+fs_lf_missing_early,switch,li3_ka3_r6/prior_mean,m172
+fs_lf_missing_early,size,li3_ka3_r6/prior_mean,192
+fs_lf_missing_early,info,li3_ka3_r6/mode_gam19,0 0
+fs_lf_missing_early,switch,li3_ka3_r6/mode_gam19,u23
+fs_lf_missing_early,size,li3_ka3_r6/mode_gam19,384
+fs_lf_missing_early,info,li3_ka3_r6/mode_gam20,0 0
+fs_lf_missing_early,switch,li3_ka3_r6/mode_gam20,u23
+fs_lf_missing_early,size,li3_ka3_r6/mode_gam20,384
+fs_lf_missing_early,info,li3_ka3_r6/mode_gam21,0 0
+fs_lf_missing_early,switch,li3_ka3_r6/mode_gam21,u23
+fs_lf_missing_early,size,li3_ka3_r6/mode_gam21,384
+fs_lf_missing_early,info,li3_ka3_r4/mode,0 0
+fs_lf_missing_early,switch,li3_ka3_r4/mode,m171
+fs_lf_missing_early,size,li3_ka3_r4/mode,192
+fs_lf_missing_early,info,li3_ka3_r4/prior_mean,0 0
+fs_lf_missing_early,switch,li3_ka3_r4/prior_mean,m120
+fs_lf_missing_early,size,li3_ka3_r4/prior_mean,192
+fs_lf_missing_early,info,li3_ka3_r4/mode_gam19,0 0
+fs_lf_missing_early,switch,li3_ka3_r4/mode_gam19,u23
+fs_lf_missing_early,size,li3_ka3_r4/mode_gam19,384
+fs_lf_missing_early,info,li3_ka3_r4/mode_gam20,0 0
+fs_lf_missing_early,switch,li3_ka3_r4/mode_gam20,u23
+fs_lf_missing_early,size,li3_ka3_r4/mode_gam20,384
+fs_lf_missing_early,info,li3_ka3_r4/mode_gam21,0 0
+fs_lf_missing_early,switch,li3_ka3_r4/mode_gam21,u23
+fs_lf_missing_early,size,li3_ka3_r4/mode_gam21,384
+fs_lf_missing_early,info,li3_ka4_r6/mode,0 0
+fs_lf_missing_early,switch,li3_ka4_r6/mode,none
+fs_lf_missing_early,size,li3_ka4_r6/mode,384
+fs_lf_missing_early,info,li3_ka4_r6/prior_mean,0 0
+fs_lf_missing_early,switch,li3_ka4_r6/prior_mean,u164
+fs_lf_missing_early,size,li3_ka4_r6/prior_mean,384
+fs_lf_missing_early,info,li3_ka4_r6/mode_gam19,0 0
+fs_lf_missing_early,switch,li3_ka4_r6/mode_gam19,u23
+fs_lf_missing_early,size,li3_ka4_r6/mode_gam19,384
+fs_lf_missing_early,info,li3_ka4_r6/mode_gam20,0 0
+fs_lf_missing_early,switch,li3_ka4_r6/mode_gam20,u23
+fs_lf_missing_early,size,li3_ka4_r6/mode_gam20,384
+fs_lf_missing_early,info,li3_ka4_r6/mode_gam21,0 0
+fs_lf_missing_early,switch,li3_ka4_r6/mode_gam21,u23
+fs_lf_missing_early,size,li3_ka4_r6/mode_gam21,384
+fs_lf_missing_early,info,li3_ka4_r4/mode,0 0
+fs_lf_missing_early,switch,li3_ka4_r4/mode,u165
+fs_lf_missing_early,size,li3_ka4_r4/mode,384
+fs_lf_missing_early,info,li3_ka4_r4/prior_mean,0 0
+fs_lf_missing_early,switch,li3_ka4_r4/prior_mean,u112
+fs_lf_missing_early,size,li3_ka4_r4/prior_mean,384
+fs_lf_missing_early,info,li3_ka4_r4/mode_gam19,0 0
+fs_lf_missing_early,switch,li3_ka4_r4/mode_gam19,u23
+fs_lf_missing_early,size,li3_ka4_r4/mode_gam19,384
+fs_lf_missing_early,info,li3_ka4_r4/mode_gam20,0 0
+fs_lf_missing_early,switch,li3_ka4_r4/mode_gam20,u23
+fs_lf_missing_early,size,li3_ka4_r4/mode_gam20,384
+fs_lf_missing_early,info,li3_ka4_r4/mode_gam21,0 0
+fs_lf_missing_early,switch,li3_ka4_r4/mode_gam21,u23
+fs_lf_missing_early,size,li3_ka4_r4/mode_gam21,384
+sw_lf,parameter,1,stderr ea
+sw_lf,parameter,2,stderr eb
+sw_lf,parameter,3,stderr eg
+sw_lf,parameter,4,stderr eqs
+sw_lf,parameter,5,stderr em
+sw_lf,parameter,6,stderr epinf
+sw_lf,parameter,7,stderr ew
+sw_lf,parameter,8,crhoa
+sw_lf,parameter,9,crhob
+sw_lf,parameter,10,crhog
+sw_lf,parameter,11,crhoqs
+sw_lf,parameter,12,crhoms
+sw_lf,parameter,13,crhopinf
+sw_lf,parameter,14,crhow
+sw_lf,parameter,15,cmap
+sw_lf,parameter,16,cmaw
+sw_lf,parameter,17,csadjcost
+sw_lf,parameter,18,csigma
+sw_lf,parameter,19,chabb
+sw_lf,parameter,20,cprobw
+sw_lf,parameter,21,csigl
+sw_lf,parameter,22,cprobp
+sw_lf,parameter,23,cindw
+sw_lf,parameter,24,cindp
+sw_lf,parameter,25,czcap
+sw_lf,parameter,26,cfc
+sw_lf,parameter,27,crpi
+sw_lf,parameter,28,crr
+sw_lf,parameter,29,cry
+sw_lf,parameter,30,crdy
+sw_lf,parameter,31,constepinf
+sw_lf,parameter,32,constebeta
+sw_lf,parameter,33,constelab
+sw_lf,parameter,34,ctrend
+sw_lf,parameter,35,cgy
+sw_lf,parameter,36,calfa
+sw_lf,option,first_obs,1
+sw_lf,option,nobs,230
+sw_lf,info,ka0_r6/mode,0 0
+sw_lf,switch,ka0_r6/mode,none
+sw_lf,size,ka0_r6/mode,230
+sw_lf,info,ka0_r6/prior_mean,0 0
+sw_lf,switch,ka0_r6/prior_mean,none
+sw_lf,size,ka0_r6/prior_mean,230
+sw_lf,info,ka0_r4/mode,0 0
+sw_lf,switch,ka0_r4/mode,none
+sw_lf,size,ka0_r4/mode,230
+sw_lf,info,ka0_r4/prior_mean,0 0
+sw_lf,switch,ka0_r4/prior_mean,none
+sw_lf,size,ka0_r4/prior_mean,230
+sw_lf,info,ka0_r3/mode,0 0
+sw_lf,switch,ka0_r3/mode,m182
+sw_lf,size,ka0_r3/mode,230
+sw_lf,info,ka0_r3/prior_mean,0 0
+sw_lf,switch,ka0_r3/prior_mean,m121
+sw_lf,size,ka0_r3/prior_mean,230
+sw_lf,info,ka0_r2/mode,0 0
+sw_lf,switch,ka0_r2/mode,m49
+sw_lf,size,ka0_r2/mode,230
+sw_lf,info,ka0_r2/prior_mean,0 0
+sw_lf,switch,ka0_r2/prior_mean,m28
+sw_lf,size,ka0_r2/prior_mean,230
+sw_lf,info,ka2_r6/mode,0 0
+sw_lf,switch,ka2_r6/mode,none
+sw_lf,size,ka2_r6/mode,1610
+sw_lf,info,ka2_r6/prior_mean,0 0
+sw_lf,switch,ka2_r6/prior_mean,none
+sw_lf,size,ka2_r6/prior_mean,1610
+sw_lf,info,ka2_r4/mode,0 0
+sw_lf,switch,ka2_r4/mode,none
+sw_lf,size,ka2_r4/mode,1610
+sw_lf,info,ka2_r4/prior_mean,0 0
+sw_lf,switch,ka2_r4/prior_mean,none
+sw_lf,size,ka2_r4/prior_mean,1610
+sw_lf,info,ka2_r3/mode,0 0
+sw_lf,switch,ka2_r3/mode,u199
+sw_lf,size,ka2_r3/mode,1610
+sw_lf,info,ka2_r3/prior_mean,0 0
+sw_lf,switch,ka2_r3/prior_mean,u91
+sw_lf,size,ka2_r3/prior_mean,1610
+sw_lf,info,ka2_r2/mode,0 0
+sw_lf,switch,ka2_r2/mode,u53
+sw_lf,size,ka2_r2/mode,1610
+sw_lf,info,ka2_r2/prior_mean,0 0
+sw_lf,switch,ka2_r2/prior_mean,u20
+sw_lf,size,ka2_r2/prior_mean,1610
+sw_lf,info,li3_ka0_r6/mode,0 0
+sw_lf,switch,li3_ka0_r6/mode,none
+sw_lf,size,li3_ka0_r6/mode,230
+sw_lf,info,li3_ka0_r6/prior_mean,0 0
+sw_lf,switch,li3_ka0_r6/prior_mean,none
+sw_lf,size,li3_ka0_r6/prior_mean,230
+sw_lf,info,li3_ka0_r4/mode,0 0
+sw_lf,switch,li3_ka0_r4/mode,none
+sw_lf,size,li3_ka0_r4/mode,230
+sw_lf,info,li3_ka0_r4/prior_mean,0 0
+sw_lf,switch,li3_ka0_r4/prior_mean,none
+sw_lf,size,li3_ka0_r4/prior_mean,230
+sw_lf,info,li3_ka0_r3/mode,0 0
+sw_lf,switch,li3_ka0_r3/mode,m182
+sw_lf,size,li3_ka0_r3/mode,230
+sw_lf,info,li3_ka0_r3/prior_mean,0 0
+sw_lf,switch,li3_ka0_r3/prior_mean,m121
+sw_lf,size,li3_ka0_r3/prior_mean,230
+sw_lf,info,li3_ka0_r2/mode,0 0
+sw_lf,switch,li3_ka0_r2/mode,m49
+sw_lf,size,li3_ka0_r2/mode,230
+sw_lf,info,li3_ka0_r2/prior_mean,0 0
+sw_lf,switch,li3_ka0_r2/prior_mean,m28
+sw_lf,size,li3_ka0_r2/prior_mean,230
+sw_lf,info,li3_ka4_r6/mode,0 0
+sw_lf,switch,li3_ka4_r6/mode,none
+sw_lf,size,li3_ka4_r6/mode,1610
+sw_lf,info,li3_ka4_r6/prior_mean,0 0
+sw_lf,switch,li3_ka4_r6/prior_mean,none
+sw_lf,size,li3_ka4_r6/prior_mean,1610
+sw_lf,info,li3_ka4_r4/mode,0 0
+sw_lf,switch,li3_ka4_r4/mode,none
+sw_lf,size,li3_ka4_r4/mode,1610
+sw_lf,info,li3_ka4_r4/prior_mean,0 0
+sw_lf,switch,li3_ka4_r4/prior_mean,none
+sw_lf,size,li3_ka4_r4/prior_mean,1610
+sw_lf,info,li3_ka4_r3/mode,0 0
+sw_lf,switch,li3_ka4_r3/mode,u199
+sw_lf,size,li3_ka4_r3/mode,1610
+sw_lf,info,li3_ka4_r3/prior_mean,0 0
+sw_lf,switch,li3_ka4_r3/prior_mean,u91
+sw_lf,size,li3_ka4_r3/prior_mean,1610
+sw_lf,info,li3_ka4_r2/mode,0 0
+sw_lf,switch,li3_ka4_r2/mode,u53
+sw_lf,size,li3_ka4_r2/mode,1610
+sw_lf,info,li3_ka4_r2/prior_mean,0 0
+sw_lf,switch,li3_ka4_r2/prior_mean,u20
+sw_lf,size,li3_ka4_r2/prior_mean,1610
+tr_lf,parameter,1,stderr eg
+tr_lf,parameter,2,stderr ep
+tr_lf,parameter,3,rho
+tr_lf,parameter,4,phi
+tr_lf,parameter,5,gamma
+tr_lf,parameter,6,theta
+tr_lf,option,first_obs,2
+tr_lf,option,nobs,100
+tr_lf,info,li3_ka0_r6/prior_mean,0 0
+tr_lf,switch,li3_ka0_r6/prior_mean,m100
+tr_lf,size,li3_ka0_r6/prior_mean,100
+tr_lf,info,li3_ka0_r6/shifted,0 0
+tr_lf,switch,li3_ka0_r6/shifted,m54
+tr_lf,size,li3_ka0_r6/shifted,100
+tr_lf,info,li3_ka0_r4/prior_mean,0 0
+tr_lf,switch,li3_ka0_r4/prior_mean,m55
+tr_lf,size,li3_ka0_r4/prior_mean,100
+tr_lf,info,li3_ka0_r4/shifted,0 0
+tr_lf,switch,li3_ka0_r4/shifted,m32
+tr_lf,size,li3_ka0_r4/shifted,100
+tr_lf,info,li3_ka3_r6/prior_mean,0 0
+tr_lf,switch,li3_ka3_r6/prior_mean,m100
+tr_lf,size,li3_ka3_r6/prior_mean,100
+tr_lf,info,li3_ka3_r6/shifted,0 0
+tr_lf,switch,li3_ka3_r6/shifted,m54
+tr_lf,size,li3_ka3_r6/shifted,100
+tr_lf,info,li3_ka3_r4/prior_mean,0 0
+tr_lf,switch,li3_ka3_r4/prior_mean,m55
+tr_lf,size,li3_ka3_r4/prior_mean,100
+tr_lf,info,li3_ka3_r4/shifted,0 0
+tr_lf,switch,li3_ka3_r4/shifted,m32
+tr_lf,size,li3_ka3_r4/shifted,100
+tr_lf,info,li3_ka4_r6/prior_mean,0 0
+tr_lf,switch,li3_ka4_r6/prior_mean,u100
+tr_lf,size,li3_ka4_r6/prior_mean,100
+tr_lf,info,li3_ka4_r6/shifted,0 0
+tr_lf,switch,li3_ka4_r6/shifted,u54
+tr_lf,size,li3_ka4_r6/shifted,100
+tr_lf,info,li3_ka4_r4/prior_mean,0 0
+tr_lf,switch,li3_ka4_r4/prior_mean,u55
+tr_lf,size,li3_ka4_r4/prior_mean,100
+tr_lf,info,li3_ka4_r4/shifted,0 0
+tr_lf,switch,li3_ka4_r4/shifted,u32
+tr_lf,size,li3_ka4_r4/shifted,100
+tr_lf,info,li3_ka3_pre1_r6/prior_mean,0 0
+tr_lf,switch,li3_ka3_pre1_r6/prior_mean,m100
+tr_lf,size,li3_ka3_pre1_r6/prior_mean,99
+tr_lf,info,li3_ka3_pre1_r6/shifted,0 0
+tr_lf,switch,li3_ka3_pre1_r6/shifted,m54
+tr_lf,size,li3_ka3_pre1_r6/shifted,99
+tr_lf,info,li3_ka3_pre1_r4/prior_mean,0 0
+tr_lf,switch,li3_ka3_pre1_r4/prior_mean,m55
+tr_lf,size,li3_ka3_pre1_r4/prior_mean,99
+tr_lf,info,li3_ka3_pre1_r4/shifted,0 0
+tr_lf,switch,li3_ka3_pre1_r4/shifted,m32
+tr_lf,size,li3_ka3_pre1_r4/shifted,99
+tr_lf,info,li3_ka4_pre3_r6/prior_mean,0 0
+tr_lf,switch,li3_ka4_pre3_r6/prior_mean,u100
+tr_lf,size,li3_ka4_pre3_r6/prior_mean,97
+tr_lf,info,li3_ka4_pre3_r6/shifted,0 0
+tr_lf,switch,li3_ka4_pre3_r6/shifted,u54
+tr_lf,size,li3_ka4_pre3_r6/shifted,97
+tr_lf,info,li3_ka4_pre3_r4/prior_mean,0 0
+tr_lf,switch,li3_ka4_pre3_r4/prior_mean,u55
+tr_lf,size,li3_ka4_pre3_r4/prior_mean,97
+tr_lf,info,li3_ka4_pre3_r4/shifted,0 0
+tr_lf,switch,li3_ka4_pre3_r4/shifted,u32
+tr_lf,size,li3_ka4_pre3_r4/shifted,97
+tr_lf_2obs,parameter,1,stderr eg
+tr_lf_2obs,parameter,2,stderr ep
+tr_lf_2obs,parameter,3,rho
+tr_lf_2obs,parameter,4,phi
+tr_lf_2obs,parameter,5,gamma
+tr_lf_2obs,parameter,6,theta
+tr_lf_2obs,option,first_obs,2
+tr_lf_2obs,option,nobs,100
+tr_lf_2obs,info,li3_ka0_r6/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka0_r6/prior_mean,m4
+tr_lf_2obs,size,li3_ka0_r6/prior_mean,100
+tr_lf_2obs,info,li3_ka0_r6/shifted,0 0
+tr_lf_2obs,switch,li3_ka0_r6/shifted,m4
+tr_lf_2obs,size,li3_ka0_r6/shifted,100
+tr_lf_2obs,info,li3_ka0_r4/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka0_r4/prior_mean,m4
+tr_lf_2obs,size,li3_ka0_r4/prior_mean,100
+tr_lf_2obs,info,li3_ka0_r4/shifted,0 0
+tr_lf_2obs,switch,li3_ka0_r4/shifted,m4
+tr_lf_2obs,size,li3_ka0_r4/shifted,100
+tr_lf_2obs,info,li3_ka3_r6/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka3_r6/prior_mean,m4
+tr_lf_2obs,size,li3_ka3_r6/prior_mean,100
+tr_lf_2obs,info,li3_ka3_r6/shifted,0 0
+tr_lf_2obs,switch,li3_ka3_r6/shifted,m4
+tr_lf_2obs,size,li3_ka3_r6/shifted,100
+tr_lf_2obs,info,li3_ka3_r4/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka3_r4/prior_mean,m4
+tr_lf_2obs,size,li3_ka3_r4/prior_mean,100
+tr_lf_2obs,info,li3_ka3_r4/shifted,0 0
+tr_lf_2obs,switch,li3_ka3_r4/shifted,m4
+tr_lf_2obs,size,li3_ka3_r4/shifted,100
+tr_lf_2obs,info,li3_ka4_r6/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka4_r6/prior_mean,u4
+tr_lf_2obs,size,li3_ka4_r6/prior_mean,200
+tr_lf_2obs,info,li3_ka4_r6/shifted,0 0
+tr_lf_2obs,switch,li3_ka4_r6/shifted,u4
+tr_lf_2obs,size,li3_ka4_r6/shifted,200
+tr_lf_2obs,info,li3_ka4_r4/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka4_r4/prior_mean,u4
+tr_lf_2obs,size,li3_ka4_r4/prior_mean,200
+tr_lf_2obs,info,li3_ka4_r4/shifted,0 0
+tr_lf_2obs,switch,li3_ka4_r4/shifted,u4
+tr_lf_2obs,size,li3_ka4_r4/shifted,200
+tr_lf_2obs,info,li3_ka3_pre1_r6/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka3_pre1_r6/prior_mean,m4
+tr_lf_2obs,size,li3_ka3_pre1_r6/prior_mean,99
+tr_lf_2obs,info,li3_ka3_pre1_r6/shifted,0 0
+tr_lf_2obs,switch,li3_ka3_pre1_r6/shifted,m4
+tr_lf_2obs,size,li3_ka3_pre1_r6/shifted,99
+tr_lf_2obs,info,li3_ka3_pre1_r4/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka3_pre1_r4/prior_mean,m4
+tr_lf_2obs,size,li3_ka3_pre1_r4/prior_mean,99
+tr_lf_2obs,info,li3_ka3_pre1_r4/shifted,0 0
+tr_lf_2obs,switch,li3_ka3_pre1_r4/shifted,m4
+tr_lf_2obs,size,li3_ka3_pre1_r4/shifted,99
+tr_lf_2obs,info,li3_ka4_pre3_r6/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka4_pre3_r6/prior_mean,u4
+tr_lf_2obs,size,li3_ka4_pre3_r6/prior_mean,194
+tr_lf_2obs,info,li3_ka4_pre3_r6/shifted,0 0
+tr_lf_2obs,switch,li3_ka4_pre3_r6/shifted,u4
+tr_lf_2obs,size,li3_ka4_pre3_r6/shifted,194
+tr_lf_2obs,info,li3_ka4_pre3_r4/prior_mean,0 0
+tr_lf_2obs,switch,li3_ka4_pre3_r4/prior_mean,u4
+tr_lf_2obs,size,li3_ka4_pre3_r4/prior_mean,194
+tr_lf_2obs,info,li3_ka4_pre3_r4/shifted,0 0
+tr_lf_2obs,switch,li3_ka4_pre3_r4/shifted,u4
+tr_lf_2obs,size,li3_ka4_pre3_r4/shifted,194
+tr_lf_2obs_me,parameter,1,stderr eg
+tr_lf_2obs_me,parameter,2,stderr ep
+tr_lf_2obs_me,parameter,3,rho
+tr_lf_2obs_me,parameter,4,phi
+tr_lf_2obs_me,parameter,5,gamma
+tr_lf_2obs_me,parameter,6,theta
+tr_lf_2obs_me,option,first_obs,2
+tr_lf_2obs_me,option,nobs,100
+tr_lf_2obs_me,info,li3_ka0_r6/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka0_r6/prior_mean,m17
+tr_lf_2obs_me,size,li3_ka0_r6/prior_mean,100
+tr_lf_2obs_me,info,li3_ka0_r6/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka0_r6/shifted,m14
+tr_lf_2obs_me,size,li3_ka0_r6/shifted,100
+tr_lf_2obs_me,info,li3_ka0_r4/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka0_r4/prior_mean,m12
+tr_lf_2obs_me,size,li3_ka0_r4/prior_mean,100
+tr_lf_2obs_me,info,li3_ka0_r4/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka0_r4/shifted,m10
+tr_lf_2obs_me,size,li3_ka0_r4/shifted,100
+tr_lf_2obs_me,info,li3_ka3_r6/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka3_r6/prior_mean,m17
+tr_lf_2obs_me,size,li3_ka3_r6/prior_mean,100
+tr_lf_2obs_me,info,li3_ka3_r6/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka3_r6/shifted,m14
+tr_lf_2obs_me,size,li3_ka3_r6/shifted,100
+tr_lf_2obs_me,info,li3_ka3_r4/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka3_r4/prior_mean,m12
+tr_lf_2obs_me,size,li3_ka3_r4/prior_mean,100
+tr_lf_2obs_me,info,li3_ka3_r4/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka3_r4/shifted,m10
+tr_lf_2obs_me,size,li3_ka3_r4/shifted,100
+tr_lf_2obs_me,info,li3_ka4_r6/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka4_r6/prior_mean,u17
+tr_lf_2obs_me,size,li3_ka4_r6/prior_mean,200
+tr_lf_2obs_me,info,li3_ka4_r6/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka4_r6/shifted,u14
+tr_lf_2obs_me,size,li3_ka4_r6/shifted,200
+tr_lf_2obs_me,info,li3_ka4_r4/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka4_r4/prior_mean,u12
+tr_lf_2obs_me,size,li3_ka4_r4/prior_mean,200
+tr_lf_2obs_me,info,li3_ka4_r4/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka4_r4/shifted,u10
+tr_lf_2obs_me,size,li3_ka4_r4/shifted,200
+tr_lf_2obs_me,info,li3_ka3_pre1_r6/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka3_pre1_r6/prior_mean,m17
+tr_lf_2obs_me,size,li3_ka3_pre1_r6/prior_mean,99
+tr_lf_2obs_me,info,li3_ka3_pre1_r6/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka3_pre1_r6/shifted,m14
+tr_lf_2obs_me,size,li3_ka3_pre1_r6/shifted,99
+tr_lf_2obs_me,info,li3_ka3_pre1_r4/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka3_pre1_r4/prior_mean,m12
+tr_lf_2obs_me,size,li3_ka3_pre1_r4/prior_mean,99
+tr_lf_2obs_me,info,li3_ka3_pre1_r4/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka3_pre1_r4/shifted,m10
+tr_lf_2obs_me,size,li3_ka3_pre1_r4/shifted,99
+tr_lf_2obs_me,info,li3_ka4_pre3_r6/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka4_pre3_r6/prior_mean,u17
+tr_lf_2obs_me,size,li3_ka4_pre3_r6/prior_mean,194
+tr_lf_2obs_me,info,li3_ka4_pre3_r6/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka4_pre3_r6/shifted,u14
+tr_lf_2obs_me,size,li3_ka4_pre3_r6/shifted,194
+tr_lf_2obs_me,info,li3_ka4_pre3_r4/prior_mean,0 0
+tr_lf_2obs_me,switch,li3_ka4_pre3_r4/prior_mean,u12
+tr_lf_2obs_me,size,li3_ka4_pre3_r4/prior_mean,194
+tr_lf_2obs_me,info,li3_ka4_pre3_r4/shifted,0 0
+tr_lf_2obs_me,switch,li3_ka4_pre3_r4/shifted,u10
+tr_lf_2obs_me,size,li3_ka4_pre3_r4/shifted,194
+tr_lf_2obs_mecorr,parameter,1,stderr eg
+tr_lf_2obs_mecorr,parameter,2,stderr ep
+tr_lf_2obs_mecorr,parameter,3,rho
+tr_lf_2obs_mecorr,parameter,4,phi
+tr_lf_2obs_mecorr,parameter,5,gamma
+tr_lf_2obs_mecorr,parameter,6,theta
+tr_lf_2obs_mecorr,option,first_obs,2
+tr_lf_2obs_mecorr,option,nobs,100
+tr_lf_2obs_mecorr,info,li3_ka0_r6/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka0_r6/prior_mean,m15
+tr_lf_2obs_mecorr,size,li3_ka0_r6/prior_mean,100
+tr_lf_2obs_mecorr,info,li3_ka0_r6/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka0_r6/shifted,m12
+tr_lf_2obs_mecorr,size,li3_ka0_r6/shifted,100
+tr_lf_2obs_mecorr,info,li3_ka0_r4/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka0_r4/prior_mean,m11
+tr_lf_2obs_mecorr,size,li3_ka0_r4/prior_mean,100
+tr_lf_2obs_mecorr,info,li3_ka0_r4/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka0_r4/shifted,m8
+tr_lf_2obs_mecorr,size,li3_ka0_r4/shifted,100
+tr_lf_2obs_mecorr,info,li3_ka3_r6/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_r6/prior_mean,m15
+tr_lf_2obs_mecorr,size,li3_ka3_r6/prior_mean,100
+tr_lf_2obs_mecorr,info,li3_ka3_r6/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_r6/shifted,m12
+tr_lf_2obs_mecorr,size,li3_ka3_r6/shifted,100
+tr_lf_2obs_mecorr,info,li3_ka3_r4/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_r4/prior_mean,m11
+tr_lf_2obs_mecorr,size,li3_ka3_r4/prior_mean,100
+tr_lf_2obs_mecorr,info,li3_ka3_r4/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_r4/shifted,m8
+tr_lf_2obs_mecorr,size,li3_ka3_r4/shifted,100
+tr_lf_2obs_mecorr,info,li3_ka4_r6/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_r6/prior_mean,u13
+tr_lf_2obs_mecorr,size,li3_ka4_r6/prior_mean,200
+tr_lf_2obs_mecorr,info,li3_ka4_r6/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_r6/shifted,u11
+tr_lf_2obs_mecorr,size,li3_ka4_r6/shifted,200
+tr_lf_2obs_mecorr,info,li3_ka4_r4/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_r4/prior_mean,u10
+tr_lf_2obs_mecorr,size,li3_ka4_r4/prior_mean,200
+tr_lf_2obs_mecorr,info,li3_ka4_r4/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_r4/shifted,u8
+tr_lf_2obs_mecorr,size,li3_ka4_r4/shifted,200
+tr_lf_2obs_mecorr,info,li3_ka3_pre1_r6/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_pre1_r6/prior_mean,m15
+tr_lf_2obs_mecorr,size,li3_ka3_pre1_r6/prior_mean,99
+tr_lf_2obs_mecorr,info,li3_ka3_pre1_r6/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_pre1_r6/shifted,m12
+tr_lf_2obs_mecorr,size,li3_ka3_pre1_r6/shifted,99
+tr_lf_2obs_mecorr,info,li3_ka3_pre1_r4/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_pre1_r4/prior_mean,m11
+tr_lf_2obs_mecorr,size,li3_ka3_pre1_r4/prior_mean,99
+tr_lf_2obs_mecorr,info,li3_ka3_pre1_r4/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka3_pre1_r4/shifted,m8
+tr_lf_2obs_mecorr,size,li3_ka3_pre1_r4/shifted,99
+tr_lf_2obs_mecorr,info,li3_ka4_pre3_r6/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_pre3_r6/prior_mean,u13
+tr_lf_2obs_mecorr,size,li3_ka4_pre3_r6/prior_mean,194
+tr_lf_2obs_mecorr,info,li3_ka4_pre3_r6/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_pre3_r6/shifted,u11
+tr_lf_2obs_mecorr,size,li3_ka4_pre3_r6/shifted,194
+tr_lf_2obs_mecorr,info,li3_ka4_pre3_r4/prior_mean,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_pre3_r4/prior_mean,u10
+tr_lf_2obs_mecorr,size,li3_ka4_pre3_r4/prior_mean,194
+tr_lf_2obs_mecorr,info,li3_ka4_pre3_r4/shifted,0 0
+tr_lf_2obs_mecorr,switch,li3_ka4_pre3_r4/shifted,u8
+tr_lf_2obs_mecorr,size,li3_ka4_pre3_r4/shifted,194
+tr_lf_missing,parameter,1,stderr eg
+tr_lf_missing,parameter,2,stderr ep
+tr_lf_missing,parameter,3,rho
+tr_lf_missing,parameter,4,phi
+tr_lf_missing,parameter,5,gamma
+tr_lf_missing,parameter,6,theta
+tr_lf_missing,option,first_obs,2
+tr_lf_missing,option,nobs,100
+tr_lf_missing,info,li3_ka0_r6/prior_mean,0 0
+tr_lf_missing,switch,li3_ka0_r6/prior_mean,m62
+tr_lf_missing,size,li3_ka0_r6/prior_mean,100
+tr_lf_missing,info,li3_ka0_r6/shifted,0 0
+tr_lf_missing,switch,li3_ka0_r6/shifted,m62
+tr_lf_missing,size,li3_ka0_r6/shifted,100
+tr_lf_missing,info,li3_ka0_r4/prior_mean,0 0
+tr_lf_missing,switch,li3_ka0_r4/prior_mean,m62
+tr_lf_missing,size,li3_ka0_r4/prior_mean,100
+tr_lf_missing,info,li3_ka0_r4/shifted,0 0
+tr_lf_missing,switch,li3_ka0_r4/shifted,m62
+tr_lf_missing,size,li3_ka0_r4/shifted,100
+tr_lf_missing,info,li3_ka3_r6/prior_mean,0 0
+tr_lf_missing,switch,li3_ka3_r6/prior_mean,m62
+tr_lf_missing,size,li3_ka3_r6/prior_mean,100
+tr_lf_missing,info,li3_ka3_r6/shifted,0 0
+tr_lf_missing,switch,li3_ka3_r6/shifted,m62
+tr_lf_missing,size,li3_ka3_r6/shifted,100
+tr_lf_missing,info,li3_ka3_r4/prior_mean,0 0
+tr_lf_missing,switch,li3_ka3_r4/prior_mean,m62
+tr_lf_missing,size,li3_ka3_r4/prior_mean,100
+tr_lf_missing,info,li3_ka3_r4/shifted,0 0
+tr_lf_missing,switch,li3_ka3_r4/shifted,m62
+tr_lf_missing,size,li3_ka3_r4/shifted,100
+tr_lf_missing,info,li3_ka4_r6/prior_mean,0 0
+tr_lf_missing,switch,li3_ka4_r6/prior_mean,u63
+tr_lf_missing,size,li3_ka4_r6/prior_mean,200
+tr_lf_missing,info,li3_ka4_r6/shifted,0 0
+tr_lf_missing,switch,li3_ka4_r6/shifted,u63
+tr_lf_missing,size,li3_ka4_r6/shifted,200
+tr_lf_missing,info,li3_ka4_r4/prior_mean,0 0
+tr_lf_missing,switch,li3_ka4_r4/prior_mean,u63
+tr_lf_missing,size,li3_ka4_r4/prior_mean,200
+tr_lf_missing,info,li3_ka4_r4/shifted,0 0
+tr_lf_missing,switch,li3_ka4_r4/shifted,u63
+tr_lf_missing,size,li3_ka4_r4/shifted,200
+tr_lf_missing,info,li3_ka3_pre1_r6/prior_mean,0 0
+tr_lf_missing,switch,li3_ka3_pre1_r6/prior_mean,m62
+tr_lf_missing,size,li3_ka3_pre1_r6/prior_mean,99
+tr_lf_missing,info,li3_ka3_pre1_r6/shifted,0 0
+tr_lf_missing,switch,li3_ka3_pre1_r6/shifted,m62
+tr_lf_missing,size,li3_ka3_pre1_r6/shifted,99
+tr_lf_missing,info,li3_ka3_pre1_r4/prior_mean,0 0
+tr_lf_missing,switch,li3_ka3_pre1_r4/prior_mean,m62
+tr_lf_missing,size,li3_ka3_pre1_r4/prior_mean,99
+tr_lf_missing,info,li3_ka3_pre1_r4/shifted,0 0
+tr_lf_missing,switch,li3_ka3_pre1_r4/shifted,m62
+tr_lf_missing,size,li3_ka3_pre1_r4/shifted,99
+tr_lf_missing,info,li3_ka4_pre3_r6/prior_mean,0 0
+tr_lf_missing,switch,li3_ka4_pre3_r6/prior_mean,u63
+tr_lf_missing,size,li3_ka4_pre3_r6/prior_mean,194
+tr_lf_missing,info,li3_ka4_pre3_r6/shifted,0 0
+tr_lf_missing,switch,li3_ka4_pre3_r6/shifted,u63
+tr_lf_missing,size,li3_ka4_pre3_r6/shifted,194
+tr_lf_missing,info,li3_ka4_pre3_r4/prior_mean,0 0
+tr_lf_missing,switch,li3_ka4_pre3_r4/prior_mean,u63
+tr_lf_missing,size,li3_ka4_pre3_r4/prior_mean,194
+tr_lf_missing,info,li3_ka4_pre3_r4/shifted,0 0
+tr_lf_missing,switch,li3_ka4_pre3_r4/shifted,u63
+tr_lf_missing,size,li3_ka4_pre3_r4/shifted,194

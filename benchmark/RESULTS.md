@@ -283,3 +283,27 @@ filter has already computed (two triangular solves with its comparison matrix); 
 runs only where the bound is below 4 `kalman_tol`, which happens in no period at either mode.
 Log likelihoods and the per-period contributions are bit-identical between the two fork
 versions on the 270 evaluations of `test/parity/likelihood_filters`.
+
+## Switch to the steady-state Kalman filter (`riccati_tol`), 2026-12-21
+
+MATLAB's filters stop updating the gain once it has converged to `riccati_tol` (default 1e-6)
+and run the steady-state filter from there. Ported in fork `da29db9` of KalmanFilterTools; in
+Dynare.jl it is off by default (`context.work.likelihood.riccati_tol = -1`).
+
+Apple M4 Mac mini, Julia 1.12.5, 1 Julia thread, BLAS 4 threads, machine load 3.8 to 4.7 from
+other jobs; `Dynare.loglikelihood` after compilation; each figure is the median over 3 rounds of
+the median of 5 x 50 evaluations, the variants interleaved in each round. Allocations are the
+same for every variant (16736 bytes per evaluation for fs2000, 88896 for SW2007). Measured by
+the agent that wrote the code, in a scratch copy; the lead reran the tests, not the timings.
+
+| Model, point | off | 1e-6 (MATLAB's default) | 1e-4 | 1e-3 | 1e-2 |
+|---|---|---|---|---|---|
+| fs2000 (2 observed variables, 192 periods), mode | 0.1575 ms | 0.1577 ms, no switch | 0.1464 ms, from period 170 | | |
+| fs2000, prior mean | 0.1582 ms | 0.1489 ms, from 172 | 0.1241 ms, from 120 | | |
+| SW2007 (7 observed variables, 230 periods), mode | 1.358 ms | 1.373 ms, no switch | 1.386 ms, no switch | 1.160 ms, from 182 | 0.580 ms, from 49 |
+| SW2007, prior mean | 1.358 ms | 1.383 ms, no switch | 1.380 ms, no switch | 0.897 ms, from 121 | 0.490 ms, from 28 |
+
+With MATLAB's default tolerance neither model switches at its mode, so the switch saves nothing
+there (the rows then show the cost of the test of the gain, 1 to 2% on SW2007, inside the spread
+between rounds); it saves 6% on fs2000 at the prior mean. The gains come with looser tolerances,
+which change the likelihood. The switch periods are MATLAB's in every fixture.
