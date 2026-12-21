@@ -3,8 +3,10 @@
 # (FDWorkers: each task on its own deep copy of the context; see src/estimation/newrat.jl).
 #
 # Protocol (CLAUDE.md §7): a fixed number of newrat iterations from a fixed start (so that the
-# compared runs take the same path: the parallel path is bit-identical to the serial one, which
-# this script checks), then the Hessian at the end point; one warm-up run per task count
+# compared runs take the same path: the parallel path is bit-identical to the serial one where the
+# objective gives the same value at a point on every copy of the context, see check_purity.jl;
+# the script reports, for each task count, whether the run equals the first one and if not by how
+# much), then the Hessian at the end point; one warm-up run per task count
 # (compilation) excluded, then `reps` timed runs, medians reported. BLAS on 1 thread throughout
 # (as benchmark/RESULTS.md's other Julia rows); the Julia thread count is the process's.
 #
@@ -28,7 +30,9 @@ BLAS.set_num_threads(1)
 ntasks_list = length(ARGS) >= 1 ? parse.(Int, split(ARGS[1], ",")) : [1, 2, 4, 8]
 reps = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : 5
 models = length(ARGS) >= 3 ? split(ARGS[3], ",") : ["nkm_pkf", "nkm_ivf", "sw2007"]
-const PARITY = joinpath(@__DIR__, "..", "..", "test", "parity")
+# the repository root: this file's, or DYNARE_JL_ROOT when the script is read from stdin (the CSV
+# is then written to the current directory)
+const PARITY = joinpath(get(ENV, "DYNARE_JL_ROOT", joinpath(@__DIR__, "..", "..")), "test", "parity")
 
 # the model from a copy of its files, without its estimation command, and its observations
 function load(srcdir, files, modname, nobs)
@@ -80,14 +84,16 @@ for model in models
         run_hessian(x) = D.dynare_hessian(θ -> -problem(θ), x; workers = hessian)
         res = run_search()                        # warm-up (compilation)
         H = run_hessian(res.x[iperm])
-        # the same path and results for every task count
-        if reference === nothing
-            reference = (res, H)
-        else
-            same = all(isequal(getfield(res, k), getfield(reference[1], k)) for k in fieldnames(D.NewratResult)) &&
-                   isequal(H, reference[2])
-            same || error("$model: the run with $ntasks tasks differs from the run with $(ntasks_list[1])")
-        end
+        # the same path and results for every task count? (if not: the objective is not
+        # bit-reproducible across copies of the context on this machine, see check_purity.jl)
+        reference === nothing && (reference = (res, H))
+        ref, Href = reference
+        same = all(isequal(getfield(res, k), getfield(ref, k)) for k in fieldnames(D.NewratResult)) && isequal(H, Href)
+        rel(a, b) = size(a) == size(b) ? maximum(abs.(a .- b) ./ max.(1.0, abs.(b)); init = 0.0) : NaN
+        dx, dH = rel(res.x, ref.x), rel(H, Href)
+        dfval = abs(res.fval - ref.fval)
+        same || @printf("%-8s %2d tasks: DIFFERS from the run with %d tasks: evaluations %d (%d), iterations %d (%d), end point max relative difference %.2e, |fval difference| %.2e, Hessian max relative difference %.2e\n",
+                        model, ntasks, ntasks_list[1], res.fcount, ref.fcount, res.iterations, ref.iterations, dx, dfval, dH)
         load_before = strip(read(`uptime`, String))
         ts = Float64[]
         th = Float64[]
@@ -99,9 +105,9 @@ for model in models
         @printf("%-8s %2d tasks: newrat %d iterations, %d evaluations: median %.3f s (%.3f s per iteration, min %.3f, max %.3f); Hessian (%d evaluations): median %.3f s (min %.3f, max %.3f); copies %.3f s\n",
                 model, ntasks, res.iterations, res.fcount, median(ts), median(ts) / res.iterations, minimum(ts), maximum(ts),
                 1 + 2n + n * (n - 1), median(th), minimum(th), maximum(th), t_copies)
-        push!(rows, @sprintf("%s,%d,%d,%d,%d,%.17g,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,\"%s\"", model, ntasks, Threads.nthreads(),
+        push!(rows, @sprintf("%s,%d,%d,%d,%d,%.17g,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%s,%.3g,%.3g,%.3g,\"%s\"", model, ntasks, Threads.nthreads(),
                              res.iterations, res.fcount, res.fval, reps, median(ts), minimum(ts), maximum(ts),
-                             median(th), minimum(th), maximum(th), t_copies, load_before))
+                             median(th), minimum(th), maximum(th), t_copies, same, dx, dfval, dH, load_before))
     end
 end
 out = joinpath(@__DIR__, "julia_timings_$(Threads.nthreads())threads.csv")
@@ -109,7 +115,7 @@ open(out, "w") do io
     println(io, "# Written by benchmark/estimation_speed/time_newrat.jl. Julia $(VERSION), $machine, " *
                 "Julia threads $(Threads.nthreads()), BLAS threads $(BLAS.get_num_threads()) ($(basename(BLAS.get_config().loaded_libs[1].libname)))")
     println(io, "# one warm-up run per task count excluded; total script time $(round(time() - t_start, digits = 1)) s")
-    println(io, "model,ntasks,julia_threads,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,copies_s,load_before")
+    println(io, "model,ntasks,julia_threads,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,copies_s,identical_to_first,max_rel_diff_x,abs_diff_fval,max_rel_diff_hessian,load_before")
     foreach(r -> println(io, r), rows)
 end
 println("written: $out")

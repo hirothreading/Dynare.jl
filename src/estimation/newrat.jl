@@ -712,6 +712,29 @@ end
 # The estimation objective, as newrat sees MATLAB's dsge_likelihood
 
 """
+    mode_search_steady_state_start(context)
+
+The starting point of the steady-state computations of a mode search: a copy of the steady state
+in `context`, or zeros if none was computed yet (where compute_steady_state! starts then).
+"""
+function mode_search_steady_state_start(context::Context)
+    ys = context.results.model_results[1].trends.endogenous_steady_state
+    return isempty(ys) ? zeros(context.models[1].endogenous_nbr) : copy(ys)
+end
+
+"""
+    reset_steady_state_start!(context, start)
+
+Sets the steady state in `context`, the starting point of the next steady-state computation, to
+`start` (nothing if `start` is empty): MATLAB's likelihood evaluations all start from the same
+`oo_.steady_state`, Dynare.jl's would otherwise start from the previous evaluation's steady state.
+"""
+function reset_steady_state_start!(context::Context, start::AbstractVector)
+    isempty(start) || (context.results.model_results[1].trends.endogenous_steady_state = copy(start))
+    return nothing
+end
+
+"""
     newrat_objective(context, observations, varobs)
 
 The objective of the posterior mode search, with the outputs of MATLAB's dsge_likelihood.m that
@@ -722,8 +745,16 @@ with the squared distance as penalty; Blanchard-Kahn failures give MATLAB's code
 penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); other failures give `info4 = 0.1` (MATLAB
 uses other values for some). With OccBin constraints the likelihood is the
 PKF's.
+
+Every evaluation computes the steady state from the same starting point, `steady_state_start`
+(by default the steady state in `context` when the objective is built), as MATLAB's
+dsge_likelihood starts from `oo_.steady_state`, which the mode search doesn't change: the value at
+a point then doesn't depend on the points evaluated before (where the steady state is computed
+numerically, a start at the previous point's steady state changed its last bits), which the
+parallel finite differences ([`FDWorkers`](@ref)) need.
 """
-function newrat_objective(context::Context, observations, varobs)
+function newrat_objective(context::Context, observations, varobs;
+                          steady_state_start = mode_search_steady_state_start(context))
     ep = context.work.estimated_parameters
     lb = ep.lower_bound
     ub = ep.upper_bound
@@ -737,6 +768,7 @@ function newrat_objective(context::Context, observations, varobs)
         isempty(k) || return Inf, 41, sum((lb[k] - x[k]) .^ 2), Float64[]
         k = findall(x .> ub)
         isempty(k) || return Inf, 42, sum((x[k] - ub[k]) .^ 2), Float64[]
+        reset_steady_state_start!(context, steady_state_start)
         local loglik, lik
         try
             if occbin && context.work.occbin.inversion_filter
@@ -829,13 +861,18 @@ after it ([`FDWorkers`](@ref)), for `ntasks > 1` tasks; `(nothing, nothing)` for
 in MATLAB's parameter order), the others each on their own `deepcopy(context)`, as the parallel
 chains of the MCMC; the copies are made once and used by the search and by the Hessian. Returns
 `(search, hessian)`: the objectives of newrat (or csminwel), `x -> f(x[iperm])` with the outputs of
-[`newrat_objective`](@ref), and minus the log posterior density in Dynare.jl's order.
+[`newrat_objective`](@ref), and minus the log posterior density in Dynare.jl's order. Every
+evaluation starts its steady-state computation from `start` (see [`newrat_objective`](@ref)), so
+that a point gets the same value in every task.
 """
-function mode_search_workers(context, observations, varobs, f, iperm, ntasks::Integer)
+function mode_search_workers(context, observations, varobs, f, iperm, ntasks::Integer;
+                             start = mode_search_steady_state_start(context))
     ntasks > 1 || return nothing, nothing
     contexts = vcat([context], [deepcopy(context) for _ in 2:ntasks])
-    search = FDWorkers(vcat([f], [(g = newrat_objective(c, observations, varobs); x -> g(x[iperm])) for c in contexts[2:end]]))
-    hessian = FDWorkers([(p = DSGELogPosteriorDensity(c, observations, varobs); θ -> -p(θ)) for c in contexts])
+    search = FDWorkers(vcat([f], [(g = newrat_objective(c, observations, varobs; steady_state_start = start); x -> g(x[iperm]))
+                                  for c in contexts[2:end]]))
+    hessian = FDWorkers([(p = DSGELogPosteriorDensity(c, observations, varobs); θ -> (reset_steady_state_start!(c, start); -p(θ)))
+                         for c in contexts])
     return search, hessian
 end
 
@@ -885,17 +922,19 @@ the results are those of the serial search, bit for bit. `ntasks = 1` runs the s
 function posterior_mode_newrat!(context, initialvalue, observations, varobs; options = NewratOptions(),
                                 ntasks::Integer = mode_search_default_ntasks())
     ep = context.work.estimated_parameters
-    f = newrat_objective(context, observations, varobs)
+    start = mode_search_steady_state_start(context)
+    f = newrat_objective(context, observations, varobs; steady_state_start = start)
     # newrat runs on the parameters in MATLAB's order
     perm = matlab_parameter_order(ep)
     iperm = invperm(perm)
     f_matlab_order = x -> f(x[iperm])
     bounds = hcat(ep.lower_bound, ep.upper_bound)[perm, :]
-    search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks)
+    search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
         res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options; workers = search)
         mode = res.x[iperm]
-        (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian)...)
+        (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
+                                           steady_state_start = start)...)
     end
 end
 
@@ -912,30 +951,37 @@ gradient (numgrad2) and the Hessian are evaluated in parallel, as for newrat.
 function posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions(),
                                   ntasks::Integer = mode_search_default_ntasks())
     ep = context.work.estimated_parameters
-    f = newrat_objective(context, observations, varobs)
+    start = mode_search_steady_state_start(context)
+    f = newrat_objective(context, observations, varobs; steady_state_start = start)
     perm = matlab_parameter_order(ep)
     iperm = invperm(perm)
     f_matlab_order = x -> f(x[iperm])
-    search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks)
+    search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
         res = csminwel1(f_matlab_order, Float64.(collect(initialvalue))[perm], options; workers = search)
         mode = res.x[iperm]
-        (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian)...)
+        (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
+                                           steady_state_start = start)...)
     end
 end
 
 """
-    posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing)
+    posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing,
+                                 steady_state_start = mode_search_steady_state_start(context))
 
 After a mode search: the posterior variance (the inverse of MATLAB's hessian.m Hessian of the
 objective, `dynare_hessian`), the Laplace approximation, and the results stored as
 [`posterior_mode!`](@ref) does. Returns the mode, its standard deviations and covariance. With
-`workers` ([`mode_search_workers`](@ref)), the Hessian's evaluations are made in parallel.
+`workers` ([`mode_search_workers`](@ref)), the Hessian's evaluations are made in parallel. Every
+evaluation starts its steady-state computation from `steady_state_start` (see
+[`newrat_objective`](@ref)).
 """
-function posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing)
+function posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing,
+                                      steady_state_start = mode_search_steady_state_start(context))
     results = context.results.model_results[1].estimation
     problem = DSGELogPosteriorDensity(context, observations, varobs)
-    objective(θ) = -problem(θ)
+    start = steady_state_start
+    objective(θ) = (reset_steady_state_start!(context, start); -problem(θ))
     # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)
     invhess = try
         hess = dynare_hessian(objective, mode; workers = workers)

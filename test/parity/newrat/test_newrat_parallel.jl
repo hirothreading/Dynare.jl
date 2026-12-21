@@ -3,6 +3,14 @@
 # several objectives, each on its own deep copy of the context, a search must evaluate the same
 # points in the same order, get the same values, and end with the same results, bit for bit.
 #
+# The parallel path relies on the objective being a function of the point alone: the same value on
+# every copy of the context, whatever was evaluated before. Each evaluation starts its steady-state
+# computation from the same point (newrat_objective's steady_state_start, as MATLAB): without
+# that, on Smets-Wouters (2007), whose steady state was then computed numerically from the
+# previous evaluation's, values differed by up to 11 ulps between copies and the parallel search
+# took another path (Mac Pro and M4, steady-state code of commit 43ba5f4). Each case below checks
+# that property directly, on points of its search evaluated in another order on another copy.
+#
 # Meaningful with any number of Julia threads: the parallel path runs NRP_NTASKS tasks whatever
 # Threads.nthreads() is (with one thread they interleave on it: same code path, no concurrency),
 # and the serial path is the one that runs without workers. Run with `julia --threads=4` (or
@@ -56,9 +64,11 @@ function nrp_compare(name, context, observations, varobs, x0, bounds, maxiter; c
     ep = context.work.estimated_parameters
     perm = D.matlab_parameter_order(ep)
     iperm = invperm(perm)
-    f = D.newrat_objective(context, observations, varobs)
-    worker_objective(c) = (g = D.newrat_objective(c, observations, varobs); x -> g(x[iperm]))
+    start = D.mode_search_steady_state_start(context)
+    f = D.newrat_objective(context, observations, varobs; steady_state_start = start)
+    worker_objective(c) = (g = D.newrat_objective(c, observations, varobs; steady_state_start = start); x -> g(x[iperm]))
     copies = [deepcopy(context) for _ in 1:NRP_NTASKS]
+    probe = deepcopy(context)
     opts = D.NewratOptions(maxiter = maxiter)
 
     serial = NRPTrace(x -> f(x[iperm]), Any[])
@@ -79,21 +89,31 @@ function nrp_compare(name, context, observations, varobs, x0, bounds, maxiter; c
               "($NRP_NTASKS tasks, $(Threads.nthreads()) Julia threads)"
     end
 
+    @testset "the objective is a function of the point alone" begin
+        # the last 60 points of the serial search, in reverse order, on another copy of the context
+        g = worker_objective(probe)
+        k = max(1, length(serial.log) - 59):length(serial.log)
+        again = [(serial.log[i][1], g(serial.log[i][1])) for i in reverse(k)]
+        @test isequal(reverse(again), serial.log[k])
+    end
+
     @testset "Hessian (hessian.m)" begin
+        # as posterior_mode_after_search! and mode_search_workers: the same steady-state start
         problem = D.DSGELogPosteriorDensity(context, observations, varobs)
+        minus_logpost(c, p) = θ -> (D.reset_steady_state_start!(c, start); -p(θ))
         θ = res_s.x[iperm]
-        hs = NRPTrace(θ -> -problem(θ), Any[])
+        hs = NRPTrace(minus_logpost(context, problem), Any[])
         H_s = D.dynare_hessian(hs, θ)
         hlog = Any[]
-        hworkers = D.FDWorkers([(p = D.DSGELogPosteriorDensity(c, observations, varobs); θ -> -p(θ)) for c in copies];
+        hworkers = D.FDWorkers([minus_logpost(c, D.DSGELogPosteriorDensity(c, observations, varobs)) for c in copies];
                                record = (x, out) -> push!(hlog, (copy(x), out)))
-        H_p = D.dynare_hessian(θ -> -problem(θ), θ; workers = hworkers)
+        H_p = D.dynare_hessian(minus_logpost(context, problem), θ; workers = hworkers)
         n = length(θ)
         @test length(hs.log) == 1 + 2n + n * (n - 1)
         @test isequal(hlog, hs.log)
         @test isequal(H_p, H_s)
         # without workers, or with a single objective, the serial code runs
-        @test isequal(D.dynare_hessian(θ -> -problem(θ), θ; workers = D.FDWorkers(hworkers.objectives[1:1])), H_s)
+        @test isequal(D.dynare_hessian(minus_logpost(context, problem), θ; workers = D.FDWorkers(hworkers.objectives[1:1])), H_s)
     end
 
     if csminwel_iterations > 0
@@ -116,7 +136,7 @@ end
 
 @testset "newrat and the Hessian in parallel: same results as serially" begin
     D = Dynare
-    @test D.mode_search_workers(nothing, nothing, nothing, identity, Int[], 1) == (nothing, nothing)
+    @test D.mode_search_workers(nothing, nothing, nothing, identity, Int[], 1; start = Float64[]) == (nothing, nothing)
 
     @testset "fs2000_rho005" begin
         context, observations, varobs = nrp_load(joinpath(NRP_DIR, "..", "fs2000_likelihood"),
@@ -147,6 +167,19 @@ end
             @test isequal(covn, cov1)
             @test isequal(laplacen, laplace1)
         end
+    end
+
+    @testset "Smets and Wouters (2007)" begin
+        # the general functionality test: a steady_state_model block for 7 of 40 variables (the
+        # others solved numerically), 36 estimated parameters; from the initial values
+        context, observations, varobs = nrp_load(joinpath(NRP_DIR, "..", "sw2007"),
+                                                 ["sw2007_common.inc", "sw2007_default.mod", "usmodel_data.csv"],
+                                                 "sw2007_default", 230)
+        ep = context.work.estimated_parameters
+        perm = D.matlab_parameter_order(ep)
+        x0 = collect(Float64, D.get_initial_value_or_mean(context = context))[perm]
+        bounds = hcat(ep.lower_bound, ep.upper_bound)[perm, :]
+        nrp_compare("Smets-Wouters 2007", context, observations, varobs, x0, bounds, 2)
     end
 
     for filter in ("pkf", "ivf")

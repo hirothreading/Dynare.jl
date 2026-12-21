@@ -185,10 +185,24 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    `numgrad2` and the points of hessian.m are evaluated in parallel by `FDWorkers` (each task on
    its own `deepcopy(context)`, BLAS on 1 thread), with results bit-identical to the serial code
    for any task count on fs2000 and NKM, on both machines
-   (`test/parity/newrat/test_newrat_parallel.jl`, compared with `isequal`). **Not so on SW2007 on
-   the Mac Pro** (x86_64, Julia 1.13.2, 2026-12-20): `time_newrat.jl` found the run with 2 tasks
-   different from the serial one (identical on the M4); cause under investigation (rounding of
-   x86 BLAS kernels that depends on array alignment, or state in the context).
+   (`test/parity/newrat/test_newrat_parallel.jl`, compared with `isequal`). **SW2007 on the Mac
+   Pro at `43ba5f4`** (2026-12-20): `time_newrat.jl` found the run with 2 tasks different from
+   the serial one. Cause found 2026-12-21, not an x86 effect: the objective depended on the
+   points evaluated before. Each steady-state computation started from the previous
+   evaluation's steady state, which stays in the context, and SW2007's steady state was then
+   solved numerically (its `steady_state_model` block assigns 7 of 40 variables); values
+   differed by up to 11 ulps between copies of the context, on both machines once the same
+   steady-state code ran (the M4 runs had been made on a tree with the rewritten steady state,
+   which hid it). Fixed in `src/estimation/newrat.jl`: every evaluation of the mode search and
+   of the Hessian after it starts its steady-state computation from one fixed point
+   (`mode_search_steady_state_start`), as MATLAB's `dsge_likelihood` starts from
+   `oo_.steady_state`; serial results are unchanged. `test_newrat_parallel.jl` now has an SW2007
+   case and checks in every case that the objective is a function of the point alone;
+   `benchmark/estimation_speed/check_purity.jl` is the diagnostic. **Not fixed: the MCMC**
+   (`DSGELogPosteriorDensity` in `mcmc.jl`) still starts from the previous draw's steady state,
+   so for a model whose steady state is solved numerically the likelihood at a draw can depend
+   on the chain's history in the last bits; and `solve_partial_block!` starts from the previous
+   values of the unassigned variables.
    Default: `min(Threads.nthreads(), 4)` tasks (`MODE_SEARCH_MAX_TASKS`, set from the M4 timings;
    to be reviewed after the Mac Pro benchmark); `ntasks = 1` runs the serial code. newrat's line
    searches (`csminit1`) stay serial, which caps its gain at about 1.4x on the M4. The OccBin
