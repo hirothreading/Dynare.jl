@@ -428,9 +428,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   SW2007, the trend model; the log likelihood and every period's contribution): within 7.2e-10
   (at the singular points, values of about -4e6), SW2007 4.0e-12. The default path is
   bit-identical on fs2000 and SW2007 (the agent's measurement at the mode and the prior mean).
-  **Cost**: the check adds time to every evaluation of the linear likelihood, 0.157 to 0.231 ms
-  on fs2000 and 1.352 to 1.605 ms on SW2007 (the agent's measurement; `benchmark/RESULTS.md`
-  predates it); a cheaper certificate of good conditioning is to be tried. Wired into the `estimation` command the same day
+  **Cost**: the first version of the check (a LAPACK condition estimate in every period)
+  added 42% (fs2000) and 14% (SW2007) to an evaluation of the linear likelihood; since fork
+  `2d4227e` (branch `fast-conditioning-test`, 0.1.10-DEV) a rigorous lower bound of the
+  reciprocal condition number from the Cholesky factor decides in almost every period and the
+  cost is about 1% (`benchmark/RESULTS.md`), with bit-identical results. Wired into the `estimation` command the same day
   (`estimation` row). Not done:
   the estimation smoother with `lik_init = 3` (`diffuse_smoother_results` exists for it);
   MATLAB's switch to the steady-state filter (`riccati_tol`); `lik_init` 4 and 5. Two places
@@ -512,13 +514,14 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `compute_Pinf_Pstar` fail on the Mac Pro (SW2007 with the diffuse filter) while passing on
   the M4; the blocks are in parentheses now. No other literal of this kind was found in `src/`
   (searched for a sign glued to the next token inside brackets).
-- **Full test suite on the Mac Pro** (x86_64, Julia 1.13.2, 4 threads, `afa9fe1`, 2026-12-21):
-  every parity suite up to the shock decompositions passes with the M4's counts (differences:
-  newrat 48 pass + 7 broken and csminwel 65 + 1, as before on that machine; `stoch_simul` 960 +
-  1 broken, the x86_64-only kurtosis case below). The run then stops in the example-model block
-  at `example3report` ("Unrecognized statement native print(report)"): over ssh the `PATH` has
-  no `/Library/TeX/texbin`, so `pdflatex` is not found; an environment matter, to rerun with
-  that folder on the `PATH`. The suites added after `afa9fe1` have not run there yet.
+- **Full test suite on the Mac Pro** (x86_64, Julia 1.13.2, 4 threads, `1733551`, 2026-12-21,
+  with `/Library/TeX/texbin` on the `PATH`, which an ssh session lacks and the report example
+  needs): all 42 parity suites pass with the M4's counts, except the known differences of that
+  machine (newrat 48 pass + 7 broken, csminwel 65 + 1, `stoch_simul` 1018 + 1 broken: the
+  x86_64-only kurtosis case below); the example-model block runs, and the run ends at the
+  sparse-grid error as on the M4. The first run at `3e05672` found the Julia 1.13 parsing
+  difference above. The phase 4 perfect-foresight cases take 12 minutes there (under 2 on the
+  M4).
 - **`stoch_simul` on x86_64: one check above the tolerance** (Mac Pro, Julia 1.13.2, `43ba5f4`,
   2026-12-20; the fixtures are from MATLAB on arm64): caldara2012, `d_b2_o1_hp`, kurtosis of the
   HP-filtered simulated series, gap 1.5e-9 (5.4e-10 on the M4); the other 818 checks pass there.

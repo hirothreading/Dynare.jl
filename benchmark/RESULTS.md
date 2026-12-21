@@ -259,3 +259,27 @@ Reading:
   (`MODE_SEARCH_MAX_TASKS`).
 - Time to first result (compilation included) is not in these figures: the whole Julia script,
   with its warm-up runs, took 2135 s for 21 configurations of 6 runs each.
+
+## Cost of MATLAB's conditioning test in the linear likelihood (2026-12-21)
+
+Since `ccbaa0c` the multivariate Kalman filter of the likelihood makes MATLAB's test of a badly
+conditioned forecast error variance in every period (`rcond(F) < kalman_tol`, kalman_filter.m),
+so that a singular point falls back to the univariate filter as in MATLAB. The Mac Pro figures
+for SW2007 in the section above predate that test.
+
+Apple M4 Mac mini, Julia 1.12.5, 1 Julia thread, default BLAS threads; `Dynare.loglikelihood`
+at the mode file's point, after compilation; each figure is the median over 3 rounds of the
+median of 5 x 50 evaluations, the three variants interleaved in each round (machine load 2.8 to
+3.3 from other jobs, the same for the three). Measured by the agent that wrote the code, in a
+scratch copy; the lead reran the tests, not the timings.
+
+| Model (observed variables, states, periods) | no test (code before `ccbaa0c`) | first version (LAPACK estimate `dpocon` every period, fork `78b2416`) | certificate (fork `2d4227e`) | allocations per evaluation (all three) |
+|---|---|---|---|---|
+| fs2000 (2, 6, 192) | 0.156 ms | 0.222 ms (+42%) | 0.158 ms (+1.3%) | 16736 bytes |
+| SW2007 (7, 27, 230) | 1.350 ms | 1.535 ms (+13.7%) | 1.365 ms (+1.1%) | 88896 bytes |
+
+The certificate is a lower bound of the reciprocal condition number from the Cholesky factor the
+filter has already computed (two triangular solves with its comparison matrix); the exact test
+runs only where the bound is below 4 `kalman_tol`, which happens in no period at either mode.
+Log likelihoods and the per-period contributions are bit-identical between the two fork
+versions on the 270 evaluations of `test/parity/likelihood_filters`.
