@@ -1,0 +1,19 @@
+#!/bin/bash
+# Runs the MATLAB script make_fixtures.m of this folder with MATLAB Dynare 7.2, on copies in a temporary
+# folder and in batch mode with output redirected (CLAUDE.md §6). Override paths with DYNARE_REF / MATLAB.
+# Usage: run_matlab.sh [make_fixtures]   (under a minute; checks that no other MATLAB runs: one session at a time)
+set -u
+SCRIPT=${1:-make_fixtures}
+HERE=$(cd "$(dirname "$0")" && pwd)
+DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
+MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
+if pgrep -x MATLAB_maca64 > /dev/null; then echo "another MATLAB is running; wait" >&2; exit 2; fi
+TMP=$(mktemp -d)
+cp "$HERE"/*.m "$HERE"/*.mod "$HERE"/data.csv "$HERE/../_common/fx.m" "$TMP/"
+cd "$TMP"
+echo "running MATLAB in $TMP (log: $TMP/run.log)"
+OUT_DIR="${OUT_DIR:-$HERE}" ONLY="${ONLY:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); $SCRIPT" > "$TMP/run.log" 2>&1 < /dev/null
+status=$?
+tail -3 "$TMP/run.log"
+echo "exit status $status"
+exit $status

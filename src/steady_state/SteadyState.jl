@@ -911,6 +911,13 @@ end
 current_solve_tolf(context::Context) =
     haskey(context.workspaces, :steady_options) ? (context.workspaces[:steady_options]::SteadyOptions).tolf : DEFAULT_SOLVE_TOLF
 
+# options_.steadystate.nocheck after the last steady command: MATLAB's `steady(nocheck)` sets it for
+# the rest of the run, so the later evaluations of a steady_state_model block (stoch_simul's
+# resol.m, the smoother's and the estimation's evaluate_steady_state.m) don't check the residuals
+# either (models with a unit root and a drift, whose static model has no solution)
+current_steady_nocheck(context::Context) =
+    haskey(context.workspaces, :steady_options) && (context.workspaces[:steady_options]::SteadyOptions).nocheck
+
 """
     block_is_complete(context)
 
@@ -1017,8 +1024,9 @@ Steady state used internally by `stoch_simul`, the estimation and the former key
 interface: it starts from the current steady state (or the `initval` values), and computes the
 initial steady state and, after an `endval` block, the terminal one. A complete
 `steady_state_model` block follows MATLAB; with a partial block the unassigned variables are
-solved numerically (`solve_partial_block!`); `nocheck = true` skips the residual check of a block
-(and the solve of a partial block: MATLAB's behaviour) and, for these
+solved numerically (`solve_partial_block!`); `nocheck = true`, or a previous `steady(nocheck)`
+(MATLAB's `options_.steadystate.nocheck` persists), skips the residual check of a block
+(and the solve of a partial block: MATLAB's behaviour); `nocheck = true` also skips, for these
 internal callers, the numerical solve (former Dynare.jl meaning). Raises
 `DynareSteadyStateError` when the steady state can't be computed.
 """
@@ -1041,8 +1049,8 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
         x0 = Vector{Float64}(ys)
         if check_steadystate_model(context) || (steadystate_flag(context) == 2 && !modfileinfo.has_ramsey_model)
             return evaluate_steady_state!(context, x0, Vector{Float64}(xs), context.work.params,
-                                          check_flag = !nocheck, tolf = tolf, tolx = tolx,
-                                          maxit = maxit, solve_algo = solve_algo)
+                                          check_flag = !(nocheck || current_steady_nocheck(context)),
+                                          tolf = tolf, tolx = tolx, maxit = maxit, solve_algo = solve_algo)
         elseif modfileinfo.has_ramsey_model
             trends.exogenous_steady_state .= xs
             solve_ramsey_steady_state!(context, x0, tolf = tolf)

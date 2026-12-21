@@ -1,231 +1,250 @@
 using FastLapackInterface
 
 """
-    trend_calibsmoother!(context, observations)
+    compute_Pinf_Pstar(mf, T, R, Q, qz_criterium)
 
-The smoother of [`calibsmoother!`](@ref) for models with deterministic trends or unit roots
-(KalmanFilterTools' Kalman smoother on detrended data, its diffuse smoother with unit roots),
-at the current solution of the model. Results in `context.results.model_results[1].smoother`
-(smoothed variables and shocks, shocks dated as MATLAB Dynare) and `.filter`. Not compared with
-MATLAB.
+Initial variances of the diffuse Kalman filter (Durbin and Koopman, 2003): `Pinf` for the
+nonstationary part, `Pstar` for the stationary part, from a real Schur decomposition of the
+transition matrix `T` with the unit roots first, the zero columns of `T` (static variables)
+excluded and their variance projected on the stationary states. `mf`: indices of the observed
+variables in the state vector. Ported from matlab/estimation/compute_Pinf_Pstar.m (Dynare 7.2;
+the `restrict_columns` argument of `smoother_redux` is not ported).
 """
-function trend_calibsmoother!(context::Context, observations::AbstractMatrix)
+function compute_Pinf_Pstar(mf::AbstractVector{<:Integer}, T::AbstractMatrix{Float64},
+                            R::AbstractMatrix{Float64}, Q::AbstractMatrix{Float64}, qz_criterium::Float64)
+    np = size(T, 1)
+    iszero(Q) && return zeros(np, np), zeros(np, np)
+    colmax = vec(maximum(abs, T; dims = 1))
+    indx = findall(>=(1e-10), colmax)
+    indx0 = findall(<(1e-10), colmax)
+    np0 = length(indx0)
+    T0 = T[indx0, indx]             # static variables vs. dynamic ones
+    R0 = R[indx0, :]                # shocks of the static variables
+    Tn = T[indx, indx]
+    Rn = R[indx, :]
+    n = size(Tn, 1)
+    F = schur(Tn)
+    ordschur!(F, abs.(F.values) .> 2 - qz_criterium)
+    QT = Matrix(F.Z)
+    ST = Matrix(F.T)
+    nk = count(abs.(F.values) .> 2 - qz_criterium)
+    nk1 = nk + 1
+    Pstar = zeros(n, n)
+    R1 = transpose(QT) * Rn
+    B = R1 * Q * transpose(R1)
+    i = n
+    while i >= nk + 2
+        if ST[i, i - 1] == 0
+            if i == n
+                c = zeros(n - nk)
+            else
+                c = ST[nk1:i, :] * (Pstar[:, (i + 1):end] * ST[i, (i + 1):end]) .+
+                    ST[i, i] .* (ST[nk1:i, (i + 1):end] * Pstar[(i + 1):end, i])
+            end
+            q = Matrix{Float64}(I, i - nk, i - nk) .- ST[nk1:i, nk1:i] .* ST[i, i]
+            Pstar[nk1:i, i] = q \ (B[nk1:i, i] .+ c)
+            Pstar[i, nk1:(i - 1)] = Pstar[nk1:(i - 1), i]
+            i -= 1
+        else
+            if i == n
+                c = zeros(n - nk)
+                c1 = zeros(n - nk)
+            else
+                c = ST[nk1:i, :] * (Pstar[:, (i + 1):end] * ST[i, (i + 1):end]) .+
+                    ST[i, i] .* (ST[nk1:i, (i + 1):end] * Pstar[(i + 1):end, i]) .+
+                    ST[i, i - 1] .* (ST[nk1:i, (i + 1):end] * Pstar[(i + 1):end, i - 1])
+                c1 = ST[nk1:i, :] * (Pstar[:, (i + 1):end] * ST[i - 1, (i + 1):end]) .+
+                     ST[i - 1, i - 1] .* (ST[nk1:i, (i + 1):end] * Pstar[(i + 1):end, i - 1]) .+
+                     ST[i - 1, i] .* (ST[nk1:i, (i + 1):end] * Pstar[(i + 1):end, i])
+            end
+            S = ST[nk1:i, nk1:i]
+            Id = Matrix{Float64}(I, i - nk, i - nk)
+            q = [Id .- S .* ST[i, i]  .-S .* ST[i, i - 1];
+                 .-S .* ST[i - 1, i]  Id .- S .* ST[i - 1, i - 1]]
+            z = q \ vcat(B[nk1:i, i] .+ c, B[nk1:i, i - 1] .+ c1)
+            Pstar[nk1:i, i] = z[1:(i - nk)]
+            Pstar[nk1:i, i - 1] = z[(i - nk + 1):end]
+            Pstar[i, nk1:(i - 1)] = Pstar[nk1:(i - 1), i]
+            Pstar[i - 1, nk1:(i - 2)] = Pstar[nk1:(i - 2), i - 1]
+            i -= 2
+        end
+    end
+    if i == nk + 1
+        c = dot(ST[nk + 1, :], Pstar[:, (nk + 2):end] * ST[nk1, (nk + 2):end]) +
+            ST[nk1, nk1] * dot(ST[nk1, (nk + 2):end], Pstar[(nk + 2):end, nk1])
+        Pstar[nk1, nk1] = (B[nk1, nk1] + c) / (1 - ST[nk1, nk1] * ST[nk1, nk1])
+    end
+    Pinf = zeros(n, n)
+    for j in 1:nk
+        Pinf[j, j] = 1.0
+    end
+    perm = vcat(indx0, indx)
+    if np0 > 0
+        # the static variables: ss = s - A z (stationarized static variables); z - z(-1) (growth
+        # of the unit roots) only depends on the stationary variables
+        Pstar = cat(zeros(np0, np0), Pstar; dims = (1, 2))
+        STf = hcat(zeros(np, np0), vcat(T0 * QT, ST))
+        R1 = vcat(R0, R1)
+        STinf = STf[(np0 + 1):(np0 + nk), (np0 + 1):(np0 + nk)]
+        iSTinf = inv(STinf)
+        ST0 = copy(STf)
+        ST0[:, 1:(np0 + nk)] .= 0.0
+        ST00 = STf[1:np0, (np0 + 1):(np0 + nk)]
+        ST0[1:np0, (np0 + nk + 1):end] = STf[1:np0, (np0 + nk + 1):end] .-
+                                         ST00 * (iSTinf * STf[(np0 + 1):(np0 + nk), (np0 + nk + 1):end])
+        R10 = copy(R1)
+        R10[1:np0, :] = R1[1:np0, :] .- ST00 * (iSTinf * R1[(np0 + 1):(np0 + nk), :])
+        ST0[(np0 + 1):(np0 + nk), :] .= 0.0
+        R10[(np0 + 1):(np0 + nk), :] .= 0.0
+        Pstar = ST0 * Pstar * transpose(ST0) .+ R10 * Q * transpose(R10)
+        STtriu = STinf - I
+        STinf0 = ST00 * (I - iSTinf * STtriu)
+        Pinf = cat(zeros(np0, np0), Pinf; dims = (1, 2))
+        QTb = cat(Matrix{Float64}(I, np0, np0), QT; dims = (1, 2))
+        QTinf = copy(QTb)
+        QTinf[1:np0, (np0 + 1):(np0 + nk)] = STinf0
+        QTinf[perm, :] = copy(QTinf)
+        STinf1 = hcat(zeros(np, np0), vcat(STinf0, Matrix{Float64}(I, nk, nk), zeros(n - nk, nk)), zeros(np, n - nk))
+        # as MATLAB: the mask of the observed variables is built in the order [indx0; indx]
+        # and applied to the rows of QTinf, which are back in the original order
+        mfb = [p in mf for p in perm]
+        for k in 1:nk
+            if norm(QTinf[mfb, :] * STf[perm, k + np0]) < 1e-8
+                Pinf[k + np0, k + np0] = 0.0
+            end
+        end
+        Pinf = STinf1 * Pinf * transpose(STinf1)
+        QTb[perm, :] = copy(QTb)
+        QT = QTb
+    else
+        for k in 1:nk
+            if norm(QT[mf, :] * ST[:, k]) < 1e-8
+                Pinf[k, k] = 0.0
+            end
+        end
+    end
+    Pinf = QT * Pinf * transpose(QT)
+    Pstar = QT * Pstar * transpose(QT)
+    return Pstar, Pinf
+end
+
+"""
+    trend_calibsmoother!(context, observations; first_obs = 1)
+
+The smoother of `calib_smoother` (and [`calibsmoother!`](@ref)) for models with deterministic
+trends or unit roots, at the current first-order solution of the model (`stoch_simul` must have
+run): MATLAB's DsgeSmoother.m with `diffuse_filter` (`lik_init = 3`) for the initial variances
+(`compute_Pinf_Pstar`), and KalmanFilterTools' diffuse Kalman smoother (its plain smoother when
+the model has no unit root). The observed variables are detrended as MATLAB detrends
+observation trends: `y_t - ys - g (first_obs + t - 1)` (compute_trend_coefficients.m), where `g`
+is the `deterministic_trends` coefficient of the variable; the smoothed variables are stored as
+levels, `ys` plus, for each variable with a coefficient (observed or not: the latter is a
+Dynare.jl extension of `deterministic_trends`), the same trend (store_smoother_results.m).
+Smoothed shocks are dated as MATLAB (the shock of period t moves the state from t - 1 to t).
+Results in `context.results.model_results[1].estimation.smoother` (smoothed and updated
+variables, shocks), `.estimation.calib_smoother`, `.smoother` and `.filter` (one-step-ahead
+predictions, levels, nobs + 1 periods). Ported from matlab/kalman/DsgeSmoother.m,
+matlab/estimation/compute_trend_coefficients.m and matlab/kalman/store_smoother_results.m
+(Dynare 7.2).
+"""
+function trend_calibsmoother!(context::Context, observations::AbstractMatrix; first_obs::Int = 1)
     symboltable = context.symboltable
     varobs = context.work.observed_variables
-    has_trends = context.modfileinfo.has_trends
-    endogenous_vars = get_endogenous(symboltable)
-    exogenous_vars = get_exogenous(symboltable)
-    varobs_ids =
-        [symboltable[v].orderintype for v in varobs if is_endogenous(v, symboltable)]
     model = context.models[1]
     results = context.results.model_results[1]
     lre_results = results.linearrationalexpectations
-    Y = deepcopy(observations)
-    detrend_data!(
-        Y,
-        context,
-        context.work.observed_variables,
-        dim = 1
-    )
-
-    periods = row_labels(context.work.data)
-    statevar_ids = model.i_bkwrd_b
-    kalman_statevar_ids = collect(1:model.endogenous_nbr)
-    ns = length(kalman_statevar_ids)
+    (isempty(lre_results.g1_1) && isempty(lre_results.g1_2)) &&
+        error("calib_smoother: with deterministic trends or unit roots, run stoch_simul first")
+    ns = model.endogenous_nbr
     np = model.exogenous_nbr
-    ny, nobs = size(Y)
-    c = zeros(ny)
-    k1 = findall(in(varobs_ids), kalman_statevar_ids)
-    k2 = findall(in(statevar_ids), kalman_statevar_ids)
-   
-    Z = zeros(ny, ns)
-#    Y = zeros(Union{Missing, Float64}, nobs, ny)
-    endo_names = get_endogenous(context.symboltable)
-    for i = 1:ny
-        #        Y[:, i] .= Matrix(data[Symbol(varobs[i])])
-        Z[i, varobs_ids[i]] = 1.0
+    ys = Vector{Float64}(results.trends.endogenous_steady_state)
+    # trend coefficients of all endogenous variables (deterministic_trends), declaration order
+    trend_coeffs = zeros(ns)
+    lt = results.trends.endogenous_linear_trend
+    context.modfileinfo.has_trends && !isempty(lt) && (trend_coeffs .= lt)
+    obs_ids = [symboltable[String(v)].orderintype for v in varobs]
+    ny, nobs = size(observations)
+    trend_index = first_obs:(first_obs + nobs - 1)
+    # DsgeSmoother.m: data1 = Y - trend, trend = constant + trend_coeff * (first_obs:first_obs+nobs-1)
+    Y = Matrix{Union{Missing, Float64}}(undef, ny, nobs)
+    for t in 1:nobs, i in 1:ny
+        y = observations[i, t]
+        Y[i, t] = ismissing(y) ? missing : y - ys[obs_ids[i]] - trend_coeffs[obs_ids[i]] * trend_index[t]
     end
-    H = zeros(ny, ny)
+    Z = zeros(ny, ns)
+    for i in 1:ny
+        Z[i, obs_ids[i]] = 1.0
+    end
+    Sm = context.work.Sigma_m
+    H = size(Sm) == (ny, ny) ? Matrix{Float64}(Sm) : zeros(ny, ny)
+    c = zeros(ny)
     d = zeros(ns)
     T = zeros(ns, ns)
-    vg1 = view(
-        lre_results.g1_1,
-        kalman_statevar_ids,
-        :,
-    )
-    T[:, k2] .= vg1
-    R = zeros(ns, np)
-    vg2 = view(
-        lre_results.g1_2,
-        kalman_statevar_ids,
-        :,
-    )
-    R .= vg2
-    Q = model.Sigma_e
-    a0 = zeros(ns, nobs + 1)
-    alphah = zeros(ns, nobs)
+    T[:, model.i_bkwrd_b] .= lre_results.g1_1
+    R = Matrix{Float64}(lre_results.g1_2)
+    Q = Matrix{Float64}(model.Sigma_e)
+    a = zeros(ns, nobs + 1)
     att = zeros(ns, nobs)
+    alphah = zeros(ns, nobs)
     epsilonh = zeros(ny, nobs)
     etah = zeros(np, nobs)
-    P = zeros(ns, ns, nobs + 1)
-    Ptt = zeros(ns, ns, nobs + 1)
-    vv = view(
-        lre_results.endogenous_variance,
-        kalman_statevar_ids,
-        kalman_statevar_ids,
-    )
-    P[:, :, 1] .= vv
+    # the variances of the smoothed state are not stored, but asking for them makes
+    # KalmanFilterTools' diffuse smoother take its univariate step with the N matrices: the
+    # variant without them fails with a DimensionMismatch (KalmanFilterTools fork a8f919e,
+    # univariate_step.jl) when Finf is singular (more observed variables than unit roots)
     Valpha = zeros(ns, ns, nobs)
-    Vepsilon = zeros(ny, ny, nobs)
-    Veta = zeros(np, np, nobs)
-    start = 1
-    last = nobs
-    presample = 0
-    data_pattern = Vector{Vector{Int64}}(undef, 0)
-    for i = 1:nobs
-        push!(data_pattern, findall(.!ismissing.(Y[:, i])))
-    end
-    diffuse = count(lre_results.stationary_variables) != model.endogenous_nbr
-    tR = R
-    if !diffuse
-        kws = KalmanSmootherWs{Float64,Int64}(ny, ns, model.exogenous_nbr, nobs)
-        kalman_smoother!(
-            Y,
-            c,
-            Z,
-            H,
-            d,
-            T,
-            R,
-            Q,
-            a0,
-            att,
-            P,
-            Ptt,
-            alphah,
-            epsilonh,
-            etah,
-            Valpha,
-            Vepsilon,
-            Veta,
-            start,
-            last,
-            presample,
-            kws,
-            data_pattern
-        )
+    Vepsilon = zeros(ny, ny, 0)
+    Veta = zeros(np, np, 0)
+    data_pattern = [findall(.!ismissing.(view(Y, :, t))) for t in 1:nobs]
+    # options_.qz_criterium: 1 + 1e-6 by default
+    Pstar0, Pinf0 = compute_Pinf_Pstar(obs_ids, T, R, Q, 1 + 1e-6)
+    Pstar = zeros(ns, ns, nobs + 1)
+    Pstartt = zeros(ns, ns, nobs + 1)
+    Pstar[:, :, 1] .= Pstar0
+    if iszero(Pinf0)
+        kws = KalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
+        kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pstar, Pstartt, alphah, epsilonh, etah,
+                         Valpha, Vepsilon, Veta, 1, nobs, 0, kws, data_pattern)
     else
-        schur_ws = SchurWs(T)
-        F = Schur(
-            LAPACK.gees!(
-                schur_ws,
-                'V',
-                T,
-                select = FastLapackInterface.ed,
-                criterium = 1 - 1e-6,
-            )...,
-        )
-        td = transpose(F.Z) * d
-        tR = transpose(F.Z) * R
-        tZ = Z * F.Z
-
-        P = zeros(ns, ns, nobs + 1)
-        k = count(abs.(F.values) .> 1 - 1e-6)
-        vT = view(T, (k+1):ns, (k+1):ns)
-        vP = view(P, (k+1):ns, (k+1):ns, 1)
-        vtR = view(tR, (k+1):ns, :)
-        k1 = ns - k
-        lyapd_ws = LyapdWs(k1)
-        LinearRationalExpectations.extended_lyapd_core!(
-            vP,
-            vT,
-            vtR * Q * transpose(vtR),
-            lyapd_ws,
-        )
         Pinf = zeros(ns, ns, nobs + 1)
-        for i = 1:k
-            Pinf[i, i, 1] = 1.0
-        end
         Pinftt = zeros(ns, ns, nobs + 1)
-        kws = DiffuseKalmanSmootherWs{Float64,Int64}(ny, ns, model.exogenous_nbr, nobs)
-        diffuse_kalman_smoother!(
-            Y,
-            c,
-            tZ,
-            H,
-            td,
-            T,
-            tR,
-            Q,
-            a0,
-            att,
-            Pinf,
-            Pinftt,
-            P,
-            Ptt,
-            alphah,
-            epsilonh,
-            etah,
-            Valpha,
-            Vepsilon,
-            Veta,
-            start,
-            last,
-            presample,
-            1e-8,
-            kws,
-            data_pattern
-        )
-        a0 = F.Z * a0
-        alphah = F.Z * alphah
-    end 
-
-    endo_symb = [Symbol(v) for v in endogenous_vars]
-    exo_symb = [Symbol(v) for v in exogenous_vars]
-    smoother = copy(alphah)
-    filter = copy(a0)
-    steadystate = context.results.model_results[1].trends.endogenous_steady_state
-    if has_trends
-        add_linear_trend!(
-            filter,
-            a0,
-            steadystate,
-            results.trends.endogenous_linear_trend,
-        )
-        add_linear_trend!(
-            smoother,
-            alphah,
-            steadystate,
-            results.trends.endogenous_linear_trend,
-        )
-    else
-        filter .+= steadystate
-        smoother .+= steadystate
+        Pinf[:, :, 1] .= Pinf0
+        kws = DiffuseKalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
+        # options_.diffuse_kalman_tol (1e-6 by default) for the rank of Finf
+        diffuse_kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pinf, Pinftt, Pstar, Pstartt,
+                                 alphah, epsilonh, etah, Valpha, Vepsilon, Veta, 1, nobs, 0, 1e-6,
+                                 kws, data_pattern)
     end
-    lastperiod = periods[end]
-    T = typeof(lastperiod)
-    if T <: Dates.UTInstant
-        periods1 = vcat(periods, T(lastperiod.periods.value + 1))
-    else
-        periods1 = vcat(periods, lastperiod + 1)
-    end 
-    results.filter = AxisArrayTable(transpose(filter), 
-                                    periods1, 
-                                    endo_symb)
-    # shocks dated as MATLAB Dynare (the shock of period t moves the state from t - 1 to t):
-    # KalmanFilterTools dates them as Durbin and Koopman, e_t = eta_{t-1}, and e_1 = Q R' r_0,
-    # r_0 being left in the workspace's r_1 (transformed by the Schur vectors in the diffuse case)
-    shocks = zeros(np, nobs)
-    shocks[:, 1] .= Q * transpose(diffuse ? tR : R) * kws.r_1
+    # KalmanFilterTools dates the shocks as Durbin and Koopman (eta_t = Q R' r_t moves the state
+    # from t to t + 1); MATLAB by the period they hit: e_t = eta_{t-1}, e_1 = Q R' r_0, r_0 being
+    # left in the workspace's r_1
+    shocks = zeros(nobs, np)
+    shocks[1, :] .= Q * transpose(R) * kws.r_1
     for t in 2:nobs
-        shocks[:, t] .= view(etah, :, t - 1)
+        shocks[t, :] .= view(etah, :, t - 1)
     end
-    results.smoother = AxisArrayTable(transpose(vcat(smoother, shocks)),
-                                      periods,
-                                      vcat(endo_symb, exo_symb))
+    trend = [ys[j] + trend_coeffs[j] * trend_index[t] for t in 1:nobs, j in 1:ns]
+    smoothed = transpose(alphah) .+ trend
+    updated = transpose(att) .+ trend
+    # one-step-ahead predictions a_t (t = 1, ..., nobs + 1), levels
+    trend1 = [ys[j] + trend_coeffs[j] * (first_obs + t - 1) for t in 1:(nobs + 1), j in 1:ns]
+    predicted = transpose(a) .+ trend1
+    s = SmootherResults(String.(get_endogenous(symboltable)), String.(get_exogenous(symboltable)),
+                        String.(varobs), smoothed, updated, predicted[2:end, :], Int[], zeros(0, ns, 0),
+                        shocks, Matrix(transpose(epsilonh)), nothing, fill(NaN, ns))
+    store_smoother_results!(context, s)
+    results.estimation.calib_smoother = CalibSmootherInfo("calibration", first_obs, nobs, false, Int[], 0, false,
+                                                         false, false, copy(ys), trend_coeffs, copy(ys),
+                                                         nothing, nothing, nothing)
+    periods = row_labels(context.work.data)
+    if length(periods) == nobs
+        lastperiod = periods[end]
+        periods1 = vcat(periods, lastperiod isa Dates.UTInstant ?
+                                 typeof(lastperiod)(lastperiod.periods.value + 1) : lastperiod + 1)
+        results.filter = AxisArrayTable(predicted, periods1, Symbol.(get_endogenous(symboltable)))
+    end
     return nothing
 end
-
 
 function make_state_space!(
     A::VecOrMat{Float64},

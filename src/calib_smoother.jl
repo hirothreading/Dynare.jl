@@ -607,7 +607,13 @@ variables are stored (Dynare.jl draws no smoother graphs).
 """
 function calib_smoother!(context::Context, field::Dict{String, Any})
     opts = SmootherCommandOptions()
+    diffuse_filter = false
     for (k, v) in get(field, "options", Dict{String, Any}())
+        if k == "diffuse_filter" && isempty(context.work.occbin.constraints)
+            # lik_init = 3: the diffuse filter of the trend and unit-root path (trend_calibsmoother!)
+            diffuse_filter = v == true
+            continue
+        end
         smoother_command_option!(opts, k, v, "calib_smoother") ||
             error("calib_smoother: option $k is not supported yet")
     end
@@ -619,14 +625,16 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     # commands, as MATLAB's options_)
     context.work.data = AxisArrayTable(Matrix(transpose(data.Y)), data.periods, Symbol.(varobs))
     isempty(data.datafile) || (context.work.datafile = data.datafile)
-    if isempty(context.work.occbin.constraints) && smoother_trends_or_unit_roots(context)
-        # deterministic trends or unit roots: the smoother of the keyword interface (KalmanFilterTools'
-        # diffuse smoother; not compared with MATLAB), without the other options
+    if isempty(context.work.occbin.constraints) && (diffuse_filter || smoother_trends_or_unit_roots(context))
+        # deterministic trends, unit roots or diffuse_filter: MATLAB's diffuse filter initialisation
+        # (compute_Pinf_Pstar) and KalmanFilterTools' diffuse smoother (test/parity/trend_models),
+        # without the other options. Unlike MATLAB, unit roots don't need the diffuse_filter option
+        # (MATLAB stops with a Blanchard-Kahn error without it).
         (parameter_set != "calibration" || opts.filtered_vars || !isempty(opts.filter_step_ahead) ||
          opts.filter_covariance || opts.filter_decomposition || opts.smoother_redux || opts.kalman_algo != 0 ||
          opts.prefilter != 0) &&
-            error("calib_smoother: with deterministic trends or unit roots, only the datafile, first_obs and nobs options are supported yet")
-        trend_calibsmoother!(context, data.Y)
+            error("calib_smoother: with deterministic trends, unit roots or diffuse_filter, only the datafile, first_obs and nobs options are supported yet")
+        trend_calibsmoother!(context, data.Y; first_obs = data.first_obs)
         return nothing
     end
     evaluate_smoother!(context, data.Y, varobs, opts; command = "calib_smoother", parameter_set = parameter_set,

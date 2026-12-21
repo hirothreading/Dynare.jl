@@ -1,0 +1,95 @@
+# Information on the trend-model fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,kind,name,value
+calib1_matlab,message,log,STEADY-STATE RESULTS:
+calib1_matlab,option,steadystate_nocheck,1
+calib1_matlab,option,lik_init,3
+calib1_matlab,option,diffuse_filter,1
+calib1_matlab,option,kalman_algo,0
+calib1_matlab,option,first_obs,2
+calib1_matlab,option,nobs,100
+calib1_matlab,option,varobs,y
+calib1_matlab,dr,state_variables,ygap ypot
+calib1_matlab,size,SmoothedVariables,100 periods
+calib1_matlab,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+calib1_matlab_2obs,message,log,STEADY-STATE RESULTS:
+calib1_matlab_2obs,message,log,DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+calib1_matlab_2obs,message,log,DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+calib1_matlab_2obs,message,log,DsgeSmoother: However; occasionally; there is a problem of stochastic singularity.
+calib1_matlab_2obs,option,steadystate_nocheck,1
+calib1_matlab_2obs,option,lik_init,3
+calib1_matlab_2obs,option,diffuse_filter,1
+calib1_matlab_2obs,option,kalman_algo,0
+calib1_matlab_2obs,option,first_obs,2
+calib1_matlab_2obs,option,nobs,100
+calib1_matlab_2obs,option,varobs,y infl
+calib1_matlab_2obs,dr,state_variables,ygap ypot
+calib1_matlab_2obs,size,SmoothedVariables,100 periods
+calib1_matlab_2obs,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+calib1_matlab_nodiffuse,message,log,STEADY-STATE RESULTS:
+calib1_matlab_nodiffuse,error,dynare,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+calib1_matlab_nodiffuse,option,steadystate_nocheck,1
+calib1_matlab_nodiffuse,option,lik_init,1
+calib1_matlab_nodiffuse,option,diffuse_filter,0
+calib1_matlab_nodiffuse,option,kalman_algo,0
+calib1_matlab_nodiffuse,option,first_obs,2
+calib1_matlab_nodiffuse,option,nobs,NaN
+calib1_matlab_nodiffuse,option,varobs,y
+calib1_matlab_nodiffuse,dr,state_variables,ygap ypot
+calib1_matlab_nodiffuse,absent,SmoothedVariables,
+calib1_matlab_noblock,message,log,DYNARE_SOLVE (solve_algo=2|4): the Dulmage-Mendelsohn decomposition returned a non-square block. This means that the Jacobian is singular. You may want to try another value for solve_algo.
+calib1_matlab_noblock,message,log,Residuals of the static equations:
+calib1_matlab_noblock,message,log,Equation number 1: y    :       0.000000
+calib1_matlab_noblock,message,log,Equation number 2: ypot :      -2.000000
+calib1_matlab_noblock,message,log,Equation number 3: ygap :       0.000000
+calib1_matlab_noblock,message,log,Equation number 4: infl :       0.000000
+calib1_matlab_noblock,message,log,Equation number 5: r    :       0.000000
+calib1_matlab_noblock,error,dynare,Impossible to find the steady state (the sum of squared residuals of the static equations is 4.0000). Either the model doesn't have a steady state; there are an infinity of steady states; or the guess values are too far from the solution
+calib1_matlab_noblock,option,steadystate_nocheck,1
+calib1_matlab_noblock,option,lik_init,1
+calib1_matlab_noblock,option,diffuse_filter,0
+calib1_matlab_noblock,option,kalman_algo,0
+calib1_matlab_noblock,option,first_obs,NaN
+calib1_matlab_noblock,option,nobs,NaN
+calib1_matlab_noblock,option,varobs,y
+calib1_matlab_noblock,absent,SmoothedVariables,
+calib1_noblock,message,log,DYNARE_SOLVE (solve_algo=2|4): the Dulmage-Mendelsohn decomposition returned a non-square block. This means that the Jacobian is singular. You may want to try another value for solve_algo.
+calib1_noblock,message,log,Residuals of the static equations:
+calib1_noblock,message,log,Equation number 1: y    :       0.000000
+calib1_noblock,message,log,Equation number 2: ypot :      -2.000000
+calib1_noblock,message,log,Equation number 3: ygap :       0.000000
+calib1_noblock,message,log,Equation number 4: infl :       0.000000
+calib1_noblock,message,log,Equation number 5: r    :       0.000000
+calib1_noblock,error,dynare,Impossible to find the steady state (the sum of squared residuals of the static equations is 4.0000). Either the model doesn't have a steady state; there are an infinity of steady states; or the guess values are too far from the solution
+calib1_noblock,option,steadystate_nocheck,1
+calib1_noblock,option,lik_init,1
+calib1_noblock,option,diffuse_filter,0
+calib1_noblock,option,kalman_algo,0
+calib1_noblock,option,first_obs,NaN
+calib1_noblock,option,nobs,NaN
+calib1_noblock,option,varobs,y infl
+calib1_noblock,absent,SmoothedVariables,
+trend1_matlab,message,log,STEADY-STATE RESULTS:
+trend1_matlab,option,steadystate_nocheck,1
+trend1_matlab,option,lik_init,1
+trend1_matlab,option,diffuse_filter,0
+trend1_matlab,option,kalman_algo,0
+trend1_matlab,option,first_obs,NaN
+trend1_matlab,option,nobs,NaN
+trend1_matlab,dr,state_variables,ygap ypot
+trend1_matlab,absent,SmoothedVariables,
+trend1_noblock,message,log,DYNARE_SOLVE (solve_algo=2|4): the Dulmage-Mendelsohn decomposition returned a non-square block. This means that the Jacobian is singular. You may want to try another value for solve_algo.
+trend1_noblock,message,log,Residuals of the static equations:
+trend1_noblock,message,log,Equation number 1: y    :       0.000000
+trend1_noblock,message,log,Equation number 2: ypot :      -2.000000
+trend1_noblock,message,log,Equation number 3: ygap :       0.000000
+trend1_noblock,message,log,Equation number 4: infl :       0.000000
+trend1_noblock,message,log,Equation number 5: r    :       0.000000
+trend1_noblock,error,dynare,Impossible to find the steady state (the sum of squared residuals of the static equations is 4.0000). Either the model doesn't have a steady state; there are an infinity of steady states; or the guess values are too far from the solution
+trend1_noblock,option,steadystate_nocheck,1
+trend1_noblock,option,lik_init,1
+trend1_noblock,option,diffuse_filter,0
+trend1_noblock,option,kalman_algo,0
+trend1_noblock,option,first_obs,NaN
+trend1_noblock,option,nobs,NaN
+trend1_noblock,absent,SmoothedVariables,
