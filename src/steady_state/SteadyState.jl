@@ -884,6 +884,12 @@ function steady_state_command_value(context::Context, ys::Vector{Float64}, xs::V
         solve_ramsey_steady_state!(context, ys, tolf = tolf)
         return Vector{Float64}(trends.endogenous_steady_state)
     end
+    if context.models[1].exogenous_deterministic_nbr > 0
+        context.modfileinfo.has_endval &&
+            error("steady: varexo_det with an endval block is not supported by Dynare.jl yet")
+        # the static functions take the deterministic exogenous variables after the others
+        xs = exogenous_with_det(context, xs)
+    end
     return evaluate_steady_state!(context, ys, xs, context.work.params,
                                   check_flag = check_flag, tolf = tolf, tolx = tolx,
                                   maxit = maxit, solve_algo = solve_algo)
@@ -1070,12 +1076,16 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
                                           tolf = tolf, tolx = tolx, maxit = maxit, solve_algo = solve_algo)
         end
     end
-    trends.endogenous_steady_state = one_side(trends.endogenous_steady_state, trends.exogenous_steady_state)
+    # the static functions take the deterministic exogenous variables (varexo_det) after the others
+    trends.endogenous_steady_state = one_side(trends.endogenous_steady_state,
+                                              exogenous_with_det(context, trends.exogenous_steady_state))
     if modfileinfo.has_endval
         isempty(trends.endogenous_terminal_steady_state) &&
             (trends.endogenous_terminal_steady_state = copy(trends.endogenous_steady_state))
         isempty(trends.exogenous_terminal_steady_state) &&
             (trends.exogenous_terminal_steady_state = copy(trends.exogenous_steady_state))
+        model.exogenous_deterministic_nbr == 0 ||
+            error("varexo_det with an endval block is not supported yet")
         trends.endogenous_terminal_steady_state =
             one_side(trends.endogenous_terminal_steady_state, trends.exogenous_terminal_steady_state)
     end

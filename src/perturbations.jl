@@ -599,7 +599,9 @@ function compute_stoch_simul!(
     endogenous = results.trends.endogenous_steady_state
     endogenous3 = css_ws.endogenous3
     set_endogenous3!(css_ws.endogenous3, endogenous)
-    exogenous = results.trends.exogenous_steady_state
+    # with varexo_det, the Jacobian is evaluated at [exo_steady_state; exo_det_steady_state]
+    # (stochastic_solvers.m) and has the columns of the deterministic exogenous variables last
+    exogenous = exogenous_with_det(context, results.trends.exogenous_steady_state)
     compute_first_order_solution!(
         context,
         endogenous3,

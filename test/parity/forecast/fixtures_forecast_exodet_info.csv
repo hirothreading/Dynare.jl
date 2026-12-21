@@ -1,0 +1,80 @@
+# Information on the varexo_det forecast fixtures: run,kind,name,value (kinds: ys, option, field, names, error).
+# Written by make_fixtures_exodet.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,kind,name,value
+small_det,names,endo,y c
+small_det,names,exo_det,tau
+small_det,names,orig_endo,y c
+small_det,ys,y,0
+small_det,ys,c,0
+small_det,option,conf_sig,0.90000000000000002
+small_det,option,periods,6
+small_det,option,order,1
+small_det,option,maximum_lag,1
+small_det,option,maximum_lead,1
+det2,names,endo,y pi r k w
+det2,names,exo_det,tau g
+det2,names,orig_endo,y pi r k w
+det2,ys,y,0.12727272727272715
+det2,ys,pi,0.45454545454545497
+det2,ys,r,0.74545454545454592
+det2,ys,k,0.12727272727272715
+det2,ys,w,0.21090909090909071
+det2,option,conf_sig,0.90000000000000002
+det2,option,periods,8
+det2,option,order,1
+det2,option,maximum_lag,1
+det2,option,maximum_lead,1
+det2,field,Mean,y pi r k w
+det2,field,HPDinf,y pi r k w
+det2,field,HPDsup,y pi r k w
+det2,field,Exogenous,tau g
+det2_short,names,endo,y pi r k w
+det2_short,names,exo_det,tau g
+det2_short,names,orig_endo,y pi r k w
+det2_short,ys,y,0.12727272727272715
+det2_short,ys,pi,0.45454545454545497
+det2_short,ys,r,0.74545454545454592
+det2_short,ys,k,0.12727272727272715
+det2_short,ys,w,0.21090909090909071
+det2_short,option,conf_sig,0.80000000000000004
+det2_short,option,periods,2
+det2_short,option,order,1
+det2_short,option,maximum_lag,1
+det2_short,option,maximum_lead,1
+det2_short,field,Mean,y w
+det2_short,field,HPDinf,y w
+det2_short,field,HPDsup,y w
+det2_short,field,Exogenous,tau g
+det2_noperiods,names,endo,y pi r k w
+det2_noperiods,names,exo_det,tau g
+det2_noperiods,names,orig_endo,y pi r k w
+det2_noperiods,ys,y,0.12727272727272715
+det2_noperiods,ys,pi,0.45454545454545497
+det2_noperiods,ys,r,0.74545454545454592
+det2_noperiods,ys,k,0.12727272727272715
+det2_noperiods,ys,w,0.21090909090909071
+det2_noperiods,option,conf_sig,0.90000000000000002
+det2_noperiods,option,periods,0
+det2_noperiods,option,order,1
+det2_noperiods,option,maximum_lag,1
+det2_noperiods,option,maximum_lead,1
+det2_noperiods,field,Mean,y pi r k w
+det2_noperiods,field,HPDinf,y pi r k w
+det2_noperiods,field,HPDsup,y pi r k w
+det2_noperiods,field,Exogenous,tau g
+det_xshock,names,endo,y c
+det_xshock,names,exo_det,tau
+det_xshock,names,orig_endo,y c
+det_xshock,ys,y,0
+det_xshock,ys,c,0
+det_xshock,option,conf_sig,0.90000000000000002
+det_xshock,option,periods,6
+det_xshock,option,order,1
+det_xshock,option,maximum_lag,1
+det_xshock,option,maximum_lead,1
+det_xshock,field,Mean,y c
+det_xshock,field,HPDinf,y c
+det_xshock,field,HPDsup,y c
+det_xshock,field,Exogenous,tau
+det_fwd,error,dynare,var_exo_det not implemented for purely forward models
+det_bwd,error,dynare,var_exo_det not implemented for purely backwards models

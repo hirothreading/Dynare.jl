@@ -600,6 +600,8 @@ function initval!(context::Context, field::Dict{String,Any})
     trends = context.results.model_results[1].trends
     trends.endogenous_steady_state = Vector{Float64}(vec(work.initval_endogenous))
     trends.exogenous_steady_state = Vector{Float64}(vec(work.initval_exogenous))
+    # MATLAB's oo_.exo_det_steady_state (the deterministic exogenous variables of initval)
+    trends.exogenous_det_steady_state = Vector{Float64}(vec(work.initval_exogenous_deterministic))
 end
 
 function endval!(context::Context, field::Dict{String,Any})
@@ -683,7 +685,8 @@ A deterministic shock of a `shocks` or `mshocks` block, kept as declared (MATLAB
 (strings `dates('...')` as given by the preprocessor), `type` is `:level`,
 `:multiply_steady_state` or `:multiply_initial_steady_state`, `learnt_in` the informational
 period (1 for an ordinary `shocks` block) and `learnt_type` `:level`, `:add` or `:multiply`
-for `shocks(learnt_in=...)`.
+for `shocks(learnt_in=...)`. `exo_det` is true for a deterministic exogenous variable (`varexo_det`;
+`exo_id` is then its index among them), as MATLAB's `M_.det_shocks(i).exo_det`.
 """
 struct DeterministicShock
     exo_id::Int
@@ -692,7 +695,10 @@ struct DeterministicShock
     type::Symbol
     learnt_in::Any    # an Int (period) or a date (learnt_in_value)
     learnt_type::Symbol
+    exo_det::Bool
 end
+DeterministicShock(exo_id, periods, value, type, learnt_in, learnt_type) =
+    DeterministicShock(exo_id, periods, value, type, learnt_in, learnt_type, false)
 
 function deterministic_shocks(context::Context)
     if !haskey(context.workspaces, :deterministic_shocks)
@@ -733,12 +739,13 @@ function store_deterministic_shocks!(context::Context, list, type::Symbol; learn
     symboltable = context.symboltable
     for s in list
         i = symboltable[s["var"]].orderintype
-        overwrite && filter!(d -> !(d.exo_id == i && d.learnt_in == learnt_in), shocks)
+        exo_det = symboltable[s["var"]].symboltype == ExogenousDeterministic
+        overwrite && filter!(d -> !(d.exo_id == i && d.exo_det == exo_det && d.learnt_in == learnt_in), shocks)
         for v in s["values"]
             val = Float64(dynare_parse_eval(v["value"], context))
             lt = Symbol(get(v, "type", "level"))
             push!(shocks, DeterministicShock(i, shock_period_list(v["period1"], v["period2"]),
-                                             val, type, learnt_in, lt))
+                                             val, type, learnt_in, lt, exo_det))
         end
     end
 end
@@ -765,11 +772,14 @@ function shocks!(context::Context, field::Dict{String,Any})
     end
     if haskey(field, "deterministic_shocks")
         store_deterministic_shocks!(context, field["deterministic_shocks"], :level)
-        if all(s -> all(v -> v["period1"] isa Integer, s["values"]), field["deterministic_shocks"])
+        # the shocks on the stochastic exogenous variables (varexo; those on varexo_det are only in
+        # deterministic_shocks(context))
+        xshocks = filter(s -> symboltable[s["var"]].symboltype == Exogenous, field["deterministic_shocks"])
+        if !isempty(xshocks) && all(s -> all(v -> v["period1"] isa Integer, s["values"]), xshocks)
             # former representation, used by the perfect_foresight! keyword interface
             context.work.shocks = 
                 set_deterministic_shocks!(
-                        field["deterministic_shocks"],
+                        xshocks,
                         symboltable,
                         context.models[1].exogenous_nbr,
                         context.results.model_results[1].trends.exogenous_steady_state,

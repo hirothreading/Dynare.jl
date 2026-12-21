@@ -79,6 +79,9 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         k in PF_SETUP_OPTIONS || error("perfect_foresight_setup: option $k is not supported by Dynare.jl")
     end
     m = context.models[1]
+    # MATLAB fills oo_.exo_det_simul (make_ex_.m); not ported
+    m.exogenous_deterministic_nbr == 0 ||
+        error("perfect_foresight_setup: models with varexo_det are not supported by Dynare.jl yet")
     n = m.endogenous_nbr
     nx = m.exogenous_nbr
     ml = m.maximum_lag
@@ -1167,6 +1170,8 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
         k in PFWEE_SETUP_OPTIONS ||
             error("perfect_foresight_with_expectation_errors_setup: option $k is not supported by Dynare.jl")
     end
+    context.models[1].exogenous_deterministic_nbr == 0 ||
+        error("perfect_foresight_with_expectation_errors_setup: models with varexo_det are not supported by Dynare.jl yet")
     context.modfileinfo.has_initval_file &&
         error("perfect_foresight_with_expectation_errors_setup: cannot be used in conjunction with initval_file")
     periods, first_period, last_period = pf_simulation_periods(options)

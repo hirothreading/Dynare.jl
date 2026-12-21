@@ -61,6 +61,12 @@ function dynare_check!(context::Context, field::Dict{String,Any} = Dict{String,A
     tolf = current_solve_tolf(context)
     m = context.models[1]
     ys, xs = current_steady_state(context)
+    if m.exogenous_deterministic_nbr > 0
+        context.modfileinfo.has_endval &&
+            error("check: varexo_det with an endval block is not supported by Dynare.jl yet")
+        # the model's functions take the deterministic exogenous variables after the others
+        xs = exogenous_with_det(context, xs)
+    end
     if context.modfileinfo.has_ramsey_model && !check_steadystate_model(context)
         ys = steady_state_command_value(context, ys, xs, check_flag = !nocheck, tolf = tolf,
                                         solve_algo = solve_algo)
@@ -77,13 +83,14 @@ end
 """
     dynamic_jacobian_dense(context, ys, xs)
 
-Dense Jacobian of the dynamic model (`endogenous_nbr × (3 endogenous_nbr + exogenous_nbr)`)
-at the steady state `ys`, `xs`.
+Dense Jacobian of the dynamic model (`endogenous_nbr × (3 endogenous_nbr + exogenous_nbr)`, plus
+the columns of the deterministic exogenous variables with `varexo_det`, whose steady state `xs`
+then includes) at the steady state `ys`, `xs`.
 """
 function dynamic_jacobian_dense(context::Context, ys::Vector{Float64}, xs::Vector{Float64})
     m = context.models[1]
     n = m.endogenous_nbr
-    nx = m.exogenous_nbr
+    nx = m.exogenous_nbr + m.exogenous_deterministic_nbr
     colptr = m.dynamic_g1_sparse_colptr
     rowval = m.dynamic_g1_sparse_rowval
     T = zeros(sum(m.dynamic_tmp_nbr[1:2]))

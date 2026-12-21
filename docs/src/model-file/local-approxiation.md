@@ -108,6 +108,12 @@ variance, autocorrelations, correlations, variance decompositions) or the simula
 `context.results.model_results[1].irfs` (one table per shock), simulations also in
 `context.results.model_results[1].simulations`.
 
+With deterministic exogenous variables (`varexo_det`), at order 1 `dr.ghud[k]` (MATLAB's
+`oo_.dr.ghud{k}`) is the derivative of the decision rule with respect to their values `k - 1`
+periods ahead, for `k` up to `dr.exo_det_length`, the last period of the deterministic shocks of
+the `shocks` blocks; the moments, IRFs and simulations are those of the stochastic shocks, as in
+MATLAB. `varexo_det` at order 2 or 3 and with `loglinear` raises an error.
+
 
 The derivatives of the approximated solution function are availabe in the
 vector of matrices `context.results.model_results[1].solution_derivatives`.

@@ -25,12 +25,19 @@ interpolated quantiles), with Julia's random numbers (see
 - `nograph`, `nodisplay`, `graph_format = FORMAT`: graphs (saved in
   `<model>/graphs/forecast_<k>.<format>`).
 
-Not supported yet: models with `varexo_det` (an error is raised).
+With deterministic exogenous variables (`varexo_det`, order 1 only): their
+path is the steady state (`initval`) with the values of the `shocks`
+block, built as MATLAB's `make_ex_.m` does; the mean forecast adds their
+anticipated effect through the decision rule's `ghud` (MATLAB's
+`simult_varexo_det.m`), the bands are those of the stochastic shocks, and
+`Exogenous` holds the path of each deterministic exogenous variable.
+`varexo_det` at order 2 or 3, or after an `estimation`, raises an error.
 
 *Output*: `Dynare.forecast_results(context)`, MATLAB's `oo_.forecast`:
 for each variable of the list (all original endogenous variables by
-default) `Mean`, `HPDinf`, `HPDsup` (and `HPDinf_ME`, `HPDsup_ME`), the
-forecast periods only. The mean path with its initial point is also in
+default) `Mean`, `HPDinf`, `HPDsup` (and `HPDinf_ME`, `HPDsup_ME`), and
+`Exogenous` for the deterministic exogenous variables, the forecast
+periods only. The mean path with its initial point is also in
 `context.results.model_results[1].forecast` (accessor `forecast`).
 
 The `forecast = INTEGER` option of `estimation` (with `conf_sig`)

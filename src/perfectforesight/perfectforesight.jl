@@ -246,6 +246,8 @@ function perfect_foresight!(;context::Context = context,
                                       homotopy, initialization_algo,
                                       solve_algo, linear_solve_algo, maxit,
                                       mcp, method, periods, show_trace, tolf, tolx)
+    context.models[1].exogenous_deterministic_nbr == 0 ||
+        error("perfect_foresight!: models with varexo_det are not supported by Dynare.jl yet")
 
     scenario = context.work.scenario
     check_scenario(scenario)

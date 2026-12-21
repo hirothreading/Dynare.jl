@@ -23,19 +23,32 @@ fc_gap(j, m) = j == m ? 0.0 : abs(j - m) / max(1.0, abs(m))
 fc_gap(j::AbstractVector, m::AbstractVector) = length(j) == length(m) ? maximum(fc_gap.(j, m); init = 0.0) : Inf
 fc_num(s) = s == "NaN" ? NaN : s == "Inf" ? Inf : s == "-Inf" ? -Inf : parse(Float64, s)
 
+# make_fixtures.m and make_fixtures_exodet.m (the varexo_det runs) write the same formats
 const FC_FX = let d = Dict{Tuple{String,String,String}, Vector{Float64}}()
-    for l in eachline(joinpath(FC_DIR, "fixtures_forecast.csv"))
+    for file in ("fixtures_forecast.csv", "fixtures_forecast_exodet.csv"), l in eachline(joinpath(FC_DIR, file))
         startswith(l, "#") && continue
         f = split(l, ',')
+        @assert !haskey(d, (f[1], f[2], f[3]))
         d[(f[1], f[2], f[3])] = [fc_num(strip(x)) for x in f[4:end] if !isempty(strip(x))]
     end
     d
 end
 const FC_INFO = let d = Dict{Tuple{String,String,String}, String}()
-    for l in eachline(joinpath(FC_DIR, "fixtures_forecast_info.csv"))
+    for file in ("fixtures_forecast_info.csv", "fixtures_forecast_exodet_info.csv"), l in eachline(joinpath(FC_DIR, file))
         (startswith(l, "#") || startswith(l, "run,kind")) && continue
         f = split(l, ','; limit = 4)
+        @assert !haskey(d, (f[1], f[2], f[3])) || file == "fixtures_forecast_exodet_info.csv"
+        haskey(d, (f[1], f[2], f[3])) && continue   # small_det: the values of make_fixtures.m
         d[(f[1], f[2], f[3])] = length(f) == 4 ? String(f[4]) : ""
+    end
+    d
+end
+# the decision rule of the varexo_det runs (make_fixtures_exodet.m): (run, object, index) => values
+const FC_DR = let d = Dict{Tuple{String,String,String}, Vector{Float64}}()
+    for l in eachline(joinpath(FC_DIR, "fixtures_exodet_dr.csv"))
+        startswith(l, "#") && continue
+        f = split(l, ',')
+        d[(f[1], f[2], f[3])] = [fc_num(strip(x)) for x in f[4:end] if !isempty(strip(x))]
     end
     d
 end
@@ -127,12 +140,79 @@ end
         end
     end
 
-    @testset "forecast command with varexo_det (small_det)" begin
-        # not ported: the first-order solution of Dynare.jl has no derivatives with respect to the
-        # deterministic exogenous variables (MATLAB's oo_.dr.ghud)
-        ctx, err = fc_run("small_det")
-        err === nothing || println("small_det: ", first(err, 300))
-        @test_broken err === nothing
+    @testset "stoch_simul and forecast with varexo_det" begin
+        # small_det: unit root, no static variable; det2: static, purely forward, two varexo_det
+        # with a non-zero steady state, forecast longer than the deterministic path; det2_short:
+        # shorter (MATLAB's path grows with zeros, see README), variable list, conf_sig;
+        # det2_noperiods: no periods option (horizon 5, MATLAB's path grows with zeros from period 2);
+        # det_xshock: a deterministic shock on a varexo lengthens exo_det_length (MATLAB)
+        for case in ("small_det", "det2", "det2_short", "det2_noperiods", "det_xshock")
+            ctx, err = fc_run(case)
+            @test err === nothing
+            err === nothing || (println(case, ": ", first(err, 400)); continue)
+            fr = D.forecast_results(ctx)
+            fc_check(fr, case; objects = ("Mean", "HPDinf", "HPDsup", "HPDinf_ME", "HPDsup_ME", "Exogenous"))
+            p = parse(Int, fc_info(case, "option", "periods"))
+            @test fr.horizon == (p == 0 ? 5 : p)
+            # the decision rule of stoch_simul (oo_.dr, decision-rule order)
+            ss = ctx.results.model_results[1].stoch_simul
+            dr = ss.dr
+            @test dr.order_var == Int.(FC_DR[(case, "order_var", "0")])
+            @test dr.exo_det_length == Int(only(FC_DR[(case, "exo_det_length", "0")]))
+            nk = count(k -> k[1] == case && startswith(k[2], "ghud_") && k[3] == "1", keys(FC_DR))
+            @test length(dr.ghud) == nk
+            for (obj, A) in (("ghx", [dr.ghx]), ("ghu", [dr.ghu]), ("ghud", dr.ghud))
+                g = 0.0
+                for k in eachindex(A), i in axes(A[k], 1)
+                    key = (case, obj == "ghud" ? "ghud_$k" : obj, string(i))
+                    g = max(g, haskey(FC_DR, key) ? fc_gap(A[k][i, :], FC_DR[key]) : Inf)
+                end
+                @test fc_report(case, obj, g) <= FC_TOL
+            end
+            @test fc_report(case, "ys", fc_gap(dr.ys, FC_DR[(case, "ys", "0")])) <= FC_TOL
+            xds = ctx.results.model_results[1].trends.exogenous_det_steady_state
+            @test fc_report(case, "exo_det_steady_state", fc_gap(xds, FC_DR[(case, "exo_det_steady_state", "0")])) <= FC_TOL
+            # theoretical moments (MATLAB: NaN for small_det, which has a unit root)
+            V = [FC_DR[(case, "var", string(i))] for i in 1:ctx.models[1].original_endogenous_nbr]
+            if !isempty(V) && !any(isnan, reduce(vcat, V))
+                g = maximum(fc_gap(ss.theoretical_moments.var[i, :], V[i]) for i in eachindex(V))
+                @test fc_report(case, "theoretical variance", g) <= FC_TOL
+            end
+        end
+        # the steady command with varexo_det: MATLAB's steady state of det2 (oo_.dr.ys, the same model)
+        write(joinpath(FC_TMP, "det2_steady.mod"), "@#include \"det2_common.inc\"\nsteady;\n")
+        ctx, err = fc_run("det2_steady")
+        @test err === nothing
+        if err === nothing
+            ys = ctx.results.model_results[1].trends.endogenous_steady_state
+            @test fc_report("det2_steady", "steady", fc_gap(ys, FC_DR[("det2", "ys", "0")])) <= FC_TOL
+        else
+            println("det2_steady: ", first(err, 400))
+        end
+        # purely forward and purely backward models: MATLAB's error (stochastic_solvers.m)
+        ctx, err = fc_run("det_bwd")
+        @test err !== nothing && occursin(fc_info("det_bwd", "error", "dynare"), err)
+        # Dynare.jl can't load purely forward models at all (UndefVarError:
+        # assemble_lead_lag_incidence_2 in the model set-up, with or without varexo_det), so it
+        # stops before MATLAB's error
+        ctx, err = fc_run("det_fwd")
+        @test_broken err !== nothing && occursin(fc_info("det_fwd", "error", "dynare"), err)
+        # the check command with varexo_det: the moduli of the eigenvalues (MATLAB's oo_.dr.eigval
+        # of det2's stoch_simul, the same first-order problem)
+        write(joinpath(FC_TMP, "det2_check.mod"), "@#include \"det2_common.inc\"\nsteady;\ncheck;\n")
+        ctx, err = fc_run("det2_check")
+        @test err === nothing
+        if err === nothing
+            ev = sort(abs.(ctx.workspaces[:check].eigenvalues))
+            @test fc_report("det2_check", "check eigenvalues", fc_gap(ev, FC_DR[("det2", "eigval_abs", "0")])) <= FC_TOL
+        else
+            println("det2_check: ", first(err, 400))
+        end
+        # what is not ported raises an error (CLAUDE.md section 8)
+        src = read(joinpath(FC_DIR, "small_det.mod"), String)
+        write(joinpath(FC_TMP, "small_det_o2.mod"), replace(src, "order=1" => "order=2"))
+        ctx, err = fc_run("small_det_o2")
+        @test err !== nothing && occursin("varexo_det", err)
     end
 
     @testset "forecast command, order 2 (simulated bands)" begin

@@ -279,6 +279,77 @@ end
 reshape_cols(G::Matrix{Float64}, rows::Vector{Int}, cols::Vector{Int}) = G[rows, cols]
 
 """
+    exo_det_length(context) -> Int
+
+MATLAB's `oo_.dr.exo_det_length` (stochastic_solvers.m, Dynare 7.2): the last period of the
+deterministic shocks of the `shocks` blocks (`M_.det_shocks`). As in MATLAB, every deterministic
+shock counts, including those on stochastic exogenous variables (the test there is
+`M_.det_shocks(i).exo_id`, which is never zero). Periods given as dates raise an error.
+"""
+function exo_det_length(context::Context)
+    L = 0
+    for s in deterministic_shocks(context)
+        s.learnt_in == 1 || continue   # shocks(learnt_in = ...) are not in M_.det_shocks
+        for p in s.periods
+            p isa Integer || error("varexo_det: deterministic shocks given with dates are not supported")
+            L = max(L, p)
+        end
+    end
+    return L
+end
+
+"""
+    set_ghud!(dr, jacobian, context)
+
+The first-order derivatives of the decision rule with respect to the deterministic exogenous
+variables (`varexo_det`): `dr.ghud[k]` (MATLAB's `oo_.dr.ghud{k}`, rows in decision-rule order) is
+the effect on `y_t` of the deterministic exogenous variables of period `t + k - 1`, and
+`dr.exo_det_length` (see [`exo_det_length`](@ref)). Ported from
+matlab/stochastic_solver/stochastic_solvers.m (Dynare 7.2, "exogenous deterministic variables",
+algorithm of the Dynare wiki page "varexo_det: Implementation"): with `f0`, `f1`, `fud` the
+derivatives of the model with respect to the current variables, the leads of the forward-looking
+variables and the deterministic exogenous variables, `gx` the rows of `ghx` of the forward-looking
+variables and `M = f0 + [0 f1*gx 0]` (the columns of the state variables),
+`ghud[1] = -M \\ fud` and `ghud[k] = -(M \\ f1) * ghud[k-1][forward rows, :]`. There are
+`max(1, exo_det_length)` matrices (MATLAB grows the empty cell to one element).
+`jacobian` is the Jacobian of the dynamic model at the steady state, `n x (3n + nx + nxd)`.
+"""
+function set_ghud!(dr::StochSimulDecisionRule, jacobian::AbstractMatrix{Float64}, context::Context)
+    model = context.models[1]
+    n = model.endogenous_nbr
+    nx = model.exogenous_nbr
+    nxd = model.exogenous_deterministic_nbr
+    size(jacobian, 2) == 3n + nx + nxd ||
+        error("set_ghud!: the Jacobian has $(size(jacobian, 2)) columns, $(3n + nx + nxd) expected")
+    ov = dr.order_var
+    nstatic, npred, nboth, nfwrd = dr.nstatic, dr.npred, dr.nboth, dr.nfwrd
+    nsfwrd = nboth + nfwrd
+    # MATLAB takes f0 for the variables present at t only (icurr_dr); M is then not square, and
+    # MATLAB fails, unless every variable is present at t
+    all(>(0), view(model.lead_lag_incidence, model.maximum_endo_lag + 1, :)) ||
+        error("varexo_det: every endogenous variable must appear at the current period " *
+              "(MATLAB's stochastic_solvers.m fails otherwise)")
+    J = Matrix{Float64}(jacobian)
+    f1 = J[:, 2n .+ ov[nstatic + npred .+ (1:nsfwrd)]]
+    f0 = J[:, n .+ ov]
+    fud = J[:, 3n + nx .+ (1:nxd)]
+    gx = dr.ghx[nstatic + npred .+ (1:nsfwrd), :]
+    M = copy(f0)
+    M[:, nstatic .+ (1:dr.nspred)] .+= f1*gx
+    F = lu(M)
+    M2 = F \ f1
+    L = exo_det_length(context)
+    ghud = Vector{Matrix{Float64}}(undef, max(1, L))
+    ghud[1] = -(F \ fud)
+    for k in 2:L
+        ghud[k] = -M2*ghud[k - 1][(n - nsfwrd + 1):n, :]
+    end
+    dr.ghud = ghud
+    dr.exo_det_length = L
+    return dr
+end
+
+"""
     set_g_arrays!(dr, nx)
 
 MATLAB's `oo_.dr.g_0` to `g_3` (manual, "Third-order approximation"): `g_0 = ghs2/2`,
@@ -613,6 +684,15 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     check_stoch_simul_options(options)
     model.exogenous_nbr == 0 &&
         error("stoch_simul: does not support having no varexo in the model. As a workaround you could define a dummy exogenous variable.")
+    # MATLAB computes the second-order terms of the deterministic exogenous variables (ghxud, ghuud,
+    # ghudud: stochastic_solvers.m) at order 2, and none at order 3 (k_order_solver): not ported
+    if model.exogenous_deterministic_nbr > 0
+        options.order > 1 &&
+            error("stoch_simul: order = $(options.order) with varexo_det is not supported by Dynare.jl yet (order = 1 is)")
+        # stochastic_solvers.m (Dynare 7.2)
+        model.maximum_endo_lag == 0 && error("var_exo_det not implemented for purely forward models")
+        model.maximum_endo_lead == 0 && error("var_exo_det not implemented for purely backwards models")
+    end
     css_ws = ComputeStochSimulWs(context)
     if decision_rule === nothing
         korder_check_order(options.order)
@@ -635,6 +715,12 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         dr = decision_rule
         order = dr.order
         options.order == order || error("stoch_simul: the decision rule is of order $order, the options ask for order $(options.order)")
+    end
+    # the derivatives with respect to the deterministic exogenous variables (MATLAB computes them
+    # before its loglinear transformation, which leaves them in levels: loglinear isn't ported here)
+    if model.exogenous_deterministic_nbr > 0
+        options.loglinear && error("stoch_simul: loglinear with varexo_det is not supported by Dynare.jl yet")
+        set_ghud!(dr, ws.derivatives[1], context)
     end
     options.loglinear && loglinear_decision_rule!(dr, model)
     ss = results.stoch_simul

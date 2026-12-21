@@ -62,6 +62,8 @@ function forecasting_(; periods,
     first_period = 0, 
     order = 1)
     model = context.models[1]
+    model.exogenous_deterministic_nbr == 0 ||
+        error("forecasting!: models with varexo_det are not supported (use the forecast command after stoch_simul)")
     nendo = model.endogenous_nbr
     nexo = model.exogenous_nbr
     results = context.results.model_results[1]
@@ -221,6 +223,10 @@ its manual). `Mean` is the path with zero shocks; the bands are analytic at orde
 (default 5), `conf_sig` (default 0.9), `nograph`, `nodisplay`, `graph_format`; a variable list.
 Results: [`forecast_results`](@ref) (MATLAB's `oo_.forecast`), and the `Mean` path with its
 initial point (row 1) in `context.results.model_results[1].forecast` (accessor `forecast`).
+With deterministic exogenous variables (`varexo_det`, order 1): their path is built from the
+`shocks` blocks as MATLAB's make_ex_.m does (see [`forecast_exo_det_simul`](@ref)) and the mean
+forecast adds their effect through `ghud` (matlab/stochastic_solver/simult_varexo_det.m); the
+bands are those of the stochastic shocks; `Exogenous` holds the path.
 """
 function forecast!(context::Context, field::Dict{String,Any})
     options = get(field, "options", Dict{String,Any}())
@@ -246,7 +252,17 @@ function forecast!(context::Context, field::Dict{String,Any})
     end
     y0 = context.modfileinfo.has_histval && !isempty(context.work.histval) ?
          endo_histval(context)[:, end] : copy(dr.ys)
-    fr = forecast_core(context, dr, y0, horizon, var_list, conf_sig, order, pruning; task = "simul")
+    model = context.models[1]
+    if model.exogenous_deterministic_nbr > 0
+        # forecasts.run.m: varexo_det at order > 2, or order 2 with pruning, is an error; order 2
+        # (ghxud, ghuud, ghudud) is not ported
+        order == 1 || error("forecast: varexo_det at order $order is not supported by Dynare.jl yet")
+        exo_det_simul = forecast_exo_det_simul(context, Int(get(options, "periods", 0)), horizon)
+    else
+        exo_det_simul = nothing
+    end
+    fr = forecast_core(context, dr, y0, horizon, var_list, conf_sig, order, pruning; task = "simul",
+                       exo_det_simul = exo_det_simul)
     store_forecast!(context, fr)
     if !get(options, "nograph", false)
         formats = haskey(options, "graph_format") ? String.(options["graph_format"]["symbol_list"]) : ["png"]
@@ -299,10 +315,17 @@ add `randn(nobs, horizon+1)' * chol(H)` draws (from `rng`, after all the shock d
 """
 function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::AbstractVector{Float64}, horizon::Int,
                        var_list::Vector{String}, conf_sig::Float64, order::Int, pruning::Bool;
-                       task = "simul", draws = nothing, me_draws = nothing, rng = Random.default_rng())
+                       task = "simul", draws = nothing, me_draws = nothing, rng = Random.default_rng(),
+                       exo_det_simul = nothing)
     model = context.models[1]
-    model.exogenous_deterministic_nbr > 0 &&
-        error("forecast: models with varexo_det are not supported yet")
+    nxd = model.exogenous_deterministic_nbr
+    if nxd > 0
+        exo_det_simul === nothing &&
+            error("forecast: with varexo_det, only the forecast command after stoch_simul is supported by Dynare.jl")
+        order == 1 || error("forecast: varexo_det at order $order is not supported by Dynare.jl yet")
+        isempty(dr.ghud) &&
+            error("forecast: the decision rule has no derivatives with respect to the varexo_det variables (ghud)")
+    end
     endo = get_endogenous(context.symboltable)
     isempty(var_list) && (var_list = endo[1:model.original_endogenous_nbr])
     ivar = Int[]
@@ -315,8 +338,12 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
     n = model.endogenous_nbr
     nx = model.exogenous_nbr
     Σe = Matrix{Float64}(model.Sigma_e)
-    yf_all = zeros(n, horizon + 1)
-    simult_!(yf_all, Vector{Float64}(y0), dr, zeros(horizon, nx), order, pruning)
+    if nxd > 0
+        yf_all = simult_varexo_det_order1(context, Vector{Float64}(y0), dr, exo_det_simul)[:, 1:(horizon + 1)]
+    else
+        yf_all = zeros(n, horizon + 1)
+        simult_!(yf_all, Vector{Float64}(y0), dr, zeros(horizon, nx), order, pruning)
+    end
     yf = yf_all[ivar, :]
     fact = norminvcdf((1 - conf_sig)/2)
     varobs = context.work.observed_variables
@@ -407,7 +434,92 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
             fr.HPDsup_ME[v] = hi_me[i, 2:end]
         end
     end
+    if nxd > 0
+        ml = model.maximum_lag
+        # (not get_exogenousdeterministic, which reads the global context)
+        for (v, sym) in context.symboltable
+            sym.symboltype == ExogenousDeterministic || continue
+            fr.Exogenous[v] = exo_det_simul[ml .+ (1:horizon), sym.orderintype]
+        end
+    end
     return fr
+end
+
+"""
+    forecast_exo_det_simul(context, periods, horizon) -> X
+
+The path of the deterministic exogenous variables used by the `forecast` command (MATLAB's
+`oo_.exo_det_simul` inside forecasts.run.m; ported from matlab/perfect-foresight-models/make_ex_.m
+and matlab/+forecasts/run.m, Dynare 7.2): rows are the periods `1 - maximum_lag` to the end, columns
+the deterministic exogenous variables (declaration order). `maximum_lag + periods + maximum_lead`
+rows at the steady state (`periods` the forecast option, 0 if not given), then the shocks of the
+`shocks` blocks (rows `period + maximum_lag`; a shock after the last row adds rows of **zeros**, not
+of the steady state, as MATLAB's assignment does), then, if the horizon is longer, rows at the
+steady state up to `maximum_lag + horizon`.
+"""
+function forecast_exo_det_simul(context::Context, periods::Int, horizon::Int)
+    model = context.models[1]
+    nxd = model.exogenous_deterministic_nbr
+    ml = model.maximum_lag
+    xds = context.results.model_results[1].trends.exogenous_det_steady_state
+    xds = isempty(xds) ? zeros(nxd) : Vector{Float64}(xds)
+    X = repeat(transpose(xds), ml + periods + model.maximum_lead, 1)
+    for s in deterministic_shocks(context)
+        (s.exo_det && s.learnt_in == 1) || continue
+        for p in s.periods
+            p isa Integer || error("forecast: deterministic shocks given with dates are not supported with varexo_det")
+            k = p + ml
+            k == 0 && error("make_ex_: The model does not have lags, so you cannot set values for period 0")
+            k > size(X, 1) && (X = vcat(X, zeros(k - size(X, 1), nxd)))
+            if s.type == :level
+                X[k, s.exo_id] = s.value
+            elseif s.type == :multiply_steady_state
+                X[k, s.exo_id] = xds[s.exo_id]*s.value
+            else
+                error("Option relative_to_initval of mshocks block cannot be used with a deterministic exogenous variable")
+            end
+        end
+    end
+    exo_det_length = size(X, 1) - ml
+    if horizon > exo_det_length
+        X = vcat(X, repeat(transpose(xds), horizon - exo_det_length, 1))
+    end
+    return X
+end
+
+"""
+    simult_varexo_det_order1(context, y0, dr, exo_det_simul) -> Y
+
+The mean forecast with deterministic exogenous variables at order 1 and zero stochastic shocks
+(ported from matlab/stochastic_solver/simult_varexo_det.m, Dynare 7.2): `Y[:, 1] = y0`, then for
+`t = 1, ..., size(exo_det_simul, 1) - maximum_lag`,
+`y_t = ys + ghx (y_{t-1} - ys)[states] + Σ_j ghud[j] (x_{t+j-1} - xss)`, `j = 1` to
+`min(L + 1 - t, L)`, `L = dr.exo_det_length`: the deterministic exogenous variables are
+anticipated up to period `L` only. Columns of `Y` are the periods, rows the endogenous variables
+(declaration order).
+"""
+function simult_varexo_det_order1(context::Context, y0::Vector{Float64}, dr::StochSimulDecisionRule,
+                                  exo_det_simul::AbstractMatrix{Float64})
+    model = context.models[1]
+    ml = model.maximum_lag
+    ml == 1 || error("forecast: varexo_det with maximum_lag = $ml is not supported by Dynare.jl yet")
+    xds = context.results.model_results[1].trends.exogenous_det_steady_state
+    xds = isempty(xds) ? zeros(model.exogenous_deterministic_nbr) : Vector{Float64}(xds)
+    T = size(exo_det_simul, 1) - ml
+    L = dr.exo_det_length
+    ov = dr.order_var
+    ys = dr.ys[ov]
+    states = dr.nstatic .+ (1:dr.nspred)
+    Y = zeros(model.endogenous_nbr, T + 1)
+    Y[:, 1] .= y0
+    for i in (ml + 1):(T + ml)
+        y = ys .+ dr.ghx*(Y[ov, i - 1][states] .- ys[states])
+        for j in 1:min(ml + L + 1 - i, L)
+            y .+= dr.ghud[j]*(exo_det_simul[i + j - 1, :] .- xds)
+        end
+        Y[ov, i] .= y
+    end
+    return Y
 end
 
 # the first-order decision rule at the current parameters (after estimation: the solution the

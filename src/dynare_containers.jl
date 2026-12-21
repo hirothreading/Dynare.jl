@@ -732,7 +732,8 @@ mutable struct Trends
         exogenous_terminal_steady_state = Vector{Float64}(undef, 0)
         exogenous_linear_trend = Vector{Float64}(undef, 0)
         exogenous_quadratic_trend = Vector{Float64}(undef, 0)
-        exogenous_det_steady_state = Vector{Float64}(undef, 0)
+        # MATLAB's oo_.exo_det_steady_state = zeros(M_.exo_det_nbr, 1) until initval sets it
+        exogenous_det_steady_state = zeros(nxd)
         exogenous_det_terminal_steady_state = Vector{Float64}(undef, 0)
         exogenous_det_linear_trend = Vector{Float64}(undef, 0)
         exogenous_det_quadratic_trend = Vector{Float64}(undef, 0)
@@ -805,6 +806,10 @@ shocks in declaration order. Products of states and shocks are unfolded Kronecke
 column `(i-1)*nx + j` is state `i` times shock `j`). `g_0` to `g_3` are MATLAB's `oo_.dr.g_0` to
 `oo_.dr.g_3` (`g_2`, `g_3`: folded, lexicographic non-decreasing tuples of `z = [states; shocks]`).
 `ys` is the steady state in declaration order. Arrays of an order above `order` are empty.
+With deterministic exogenous variables (`varexo_det`, order 1): `ghud[k]` (MATLAB's `oo_.dr.ghud{k}`)
+is the derivative with respect to the deterministic exogenous variables (columns, declaration order)
+`k - 1` periods ahead, `k = 1, ..., max(1, exo_det_length)`, and `exo_det_length` MATLAB's
+`oo_.dr.exo_det_length` (the last period of the deterministic shocks).
 """
 Base.@kwdef mutable struct StochSimulDecisionRule
     order::Int = 0
@@ -833,6 +838,8 @@ Base.@kwdef mutable struct StochSimulDecisionRule
     g_1::Matrix{Float64} = zeros(0, 0)
     g_2::Matrix{Float64} = zeros(0, 0)
     g_3::Matrix{Float64} = zeros(0, 0)
+    ghud::Vector{Matrix{Float64}} = Matrix{Float64}[]
+    exo_det_length::Int = 0
 end
 
 Base.show(io::IO, dr::StochSimulDecisionRule) = show_field_value(dr)

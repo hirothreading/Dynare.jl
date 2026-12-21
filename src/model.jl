@@ -47,12 +47,31 @@ end
 function DynamicWs(context::Context; order = 1)
     m = context.models[1]
     tmp_nbr = sum(m.dynamic_tmp_nbr[1:(order + 1)])
+    # the preprocessor's dynamic functions take the deterministic exogenous variables (varexo_det)
+    # after the stochastic ones: the Jacobian has 3n + nx + nxd columns
     return DynamicWs(m.endogenous_nbr,
-                     m.exogenous_nbr,
+                     m.exogenous_nbr + m.exogenous_deterministic_nbr,
                      tmp_nbr,
                      m.dynamic_g1_sparse_colptr,
                      m.dynamic_g1_sparse_rowval,
                      order = order)
+end
+
+"""
+    exogenous_with_det(context, xs) -> x
+
+The exogenous argument of the preprocessor's static and dynamic functions: the stochastic exogenous
+variables `xs` followed by the steady state of the deterministic exogenous variables (`varexo_det`;
+MATLAB's `[oo_.exo_steady_state; oo_.exo_det_steady_state]` of resol.m and stochastic_solvers.m,
+Dynare 7.2; zero when no `initval` sets them); `xs` itself in a model without `varexo_det`.
+"""
+function exogenous_with_det(context::Context, xs::AbstractVector{<:Real})
+    nxd = context.models[1].exogenous_deterministic_nbr
+    nxd == 0 && return xs
+    length(xs) == context.models[1].exogenous_nbr ||
+        error("exogenous_with_det: $(length(xs)) values for $(context.models[1].exogenous_nbr) exogenous variables")
+    xds = context.results.model_results[1].trends.exogenous_det_steady_state
+    return vcat(Vector{Float64}(xs), isempty(xds) ? zeros(nxd) : Vector{Float64}(xds))
 end
 
 struct StaticWs
@@ -126,6 +145,10 @@ function get_dynamic_jacobian!(
     m::Model,
     period::Int,
 )
+    # with varexo_det the preprocessor's functions need their values after the other exogenous
+    # variables (see exogenous_with_det); commands that don't pass them aren't ported for varexo_det
+    m.exogenous_deterministic_nbr > 0 && length(exogenous) != m.exogenous_nbr + m.exogenous_deterministic_nbr &&
+        error("This command doesn't support models with varexo_det in Dynare.jl yet")
     DFunctions.dynamic!(
         ws.temporary_values,
         ws.residuals,
