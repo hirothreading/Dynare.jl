@@ -254,16 +254,22 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
 
 **Alongside**
-- `Pkg.test()` fully green: not yet. The sparse-grid error that stops it since the baseline
-  (BASELINE.md Error A) has two causes, diagnosed 2026-12-21: `NonlinearSolver_solve!` passes
+- `Pkg.test()` fully green since 2026-12-21 on the M4 (Julia 1.12.5, 4 threads: "Testing Dynare
+  tests passed", 46 test sets and the example models). The sparse-grid error that stopped it
+  since the baseline (BASELINE.md Error A) had three layers: `NonlinearSolver_solve!` passed
   views to NonlinearSolve, whose function wrappers (SciMLBase 3, FunctionWrappersWrappers) are
   built for the concrete types of `u0` and `p` and don't accept the plain vectors the solver
-  then uses; and `test/models/global/irbc_irr.mod` unpacks three values from
-  `sparsegridapproximation`, which returns two. With both fixed the four runs pass in a
-  single-threaded process, but under `Pkg.test(julia_args=["--threads=4"])` the first run then
-  ends in a segmentation fault inside Tasmanian's OpenMP runtime (`__kmp_join_barrier` in
-  libomp): the fixes are not committed until that is understood. A `native` statement that
-  fails now reports the cause in its error message (committed).
+  then uses; `test/models/global/irbc_irr.mod` unpacked three values from
+  `sparsegridapproximation`, which returns two; and behind those, with more than one Julia
+  thread, Tasmanian's OpenMP runtime crashed (segmentation fault in libomp) when several Julia
+  tasks called the library at the same time in repeated rounds (reproduced with a script that
+  uses Tasmanian only; no environment setting avoids it). The sparse-grid code now takes a lock
+  around its Tasmanian calls (the nonlinear solves stay parallel) and gives each task its own
+  Jacobian and residual arrays (they were shared). The four runs of `test_sparsegrids.jl` use
+  `stoponerror` (three of them only printed their failure). Not compared with any reference:
+  the sparse-grid results themselves, threaded against single-threaded. Other `.mod` files of
+  `test/models/global` with the three-value unpacking are run by no test; the last run of the
+  test passes `SOLVER="PATHSolver"` to a model that doesn't read it.
 - Tests on Julia 1.10, the compat floor (needs Julia 1.10 installed: ask first).
 
 ## Decision-rule sweep over the DSGE_mod models (2026-12-21)

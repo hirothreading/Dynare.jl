@@ -12,6 +12,13 @@ using NonlinearSolve
 using Roots
 using Tasmanian
 
+# Tasmanian's OpenMP runtime (libomp, shipped with Tasmanian_jll) crashes (segmentation fault,
+# "OMP: Error #13" in libomp) when several Julia threads call evaluateBatch!/differentiate! on a
+# grid at the same time and the calls are repeated: a standalone Tasmanian.jl script
+# reproduces it with --threads=2 or more. All calls made from the threaded solvers are therefore
+# serialised with this lock; the nonlinear solves around them still run in parallel.
+const TASMANIAN_LOCK = ReentrantLock()
+
 export sparsegridapproximation, simulate!
 
 """
@@ -746,7 +753,9 @@ function set_dyn_endogenous_vector!(dyn_endogenous_vector, policy, state, grid, 
         end
     end
     # 3) Determine relevant variables within the expectations operator
-    evaluateBatch!(policyguess, grid, forward_points)
+    lock(TASMANIAN_LOCK) do
+        evaluateBatch!(policyguess, grid, forward_points)
+    end
     for (i, k) in enumerate(system_variables), j in 1:nodesnbr
         dyn_endogenous_vector[j][2*endogenous_nbr + k] = policyguess[i, j]
     end
@@ -779,7 +788,9 @@ function forward_looking_equation_derivatives!(J, grid, dyn_endogenous, weight, 
     for (i, k) in enumerate(dynamic_state_variables)
         tmp_state_variables[i] = dyn_endogenous[k + endogenous_nbr]
     end
-    differentiate!(policy_jacobian, grid, tmp_state_variables)
+    lock(TASMANIAN_LOCK) do
+        differentiate!(policy_jacobian, grid, tmp_state_variables)
+    end
     # future policy Jacobian = policy Jacobian x derivatives of predetermined variables w.r. state
     copy_from_submatrix!(future_policy_jacobian, policy_jacobian, ids.state_in_system, ids.forward_in_system)
     forward_block.update_jacobian!(tempterms, forward_block.jacobian.nzval, dyn_endogenous, exogenous, parameters, steadystate)
@@ -884,11 +895,11 @@ function SG_NLsolve!(X, lb, ub, fx, J, states, parameters, oldgrid, sgws, solver
         chunks = collect(Iterators.partition(1:ns, (ns ÷ Threads.nthreads()) + 1))
         if solver == NonlinearSolver
             tasks = map(enumerate(chunks)) do (i, chunk)
-                Threads.@spawn NonlinearSolver_solve!(X, states, J, oldgrid, method, sgws[i], show_trace, chunk)
+                Threads.@spawn NonlinearSolver_solve!(X, states, sgws[i].J, oldgrid, method, sgws[i], show_trace, chunk)
             end
         elseif solver == NLsolver
             tasks = map(enumerate(chunks)) do (i, chunk)
-                Threads.@spawn NLsolve_solve!(X, lb, ub, fx, J, states, oldgrid, sgws[i], ftol, show_trace, chunk)
+                Threads.@spawn NLsolve_solve!(X, lb, ub, sgws[i].fx, sgws[i].J, states, oldgrid, sgws[i], ftol, show_trace, chunk)
             end
         else
             error("Sparsegrids: unknown solver")
@@ -935,7 +946,9 @@ function NLsolve_solve!(X, lb, ub, fx, J, states, oldgrid, sgws, ftol, show_trac
                 @show ub
                 @show e
                 @show x
-                x .= evaluate(oldgrid, state)
+                lock(TASMANIAN_LOCK) do
+                    x .= evaluate(oldgrid, state)
+                end
                 error()
                 continue
             else
@@ -955,13 +968,14 @@ function NonlinearSolver_solve!(X, states, J, oldgrid, method, sgws, show_trace,
     JA3!(Jx, x, state) = sysOfEqs_derivatives_update!(Jx, x, state, oldgrid, sgws)
     nlf = NonlinearFunction(f3!, jac = JA3!, jac_prototype = J)
     for i in chunk
-        @views begin 
-            state = states[:, i]
-            x = X[:, i]
-        end
+        # Plain Vectors, not views: NonlinearSolve (SciMLBase 3 / FunctionWrappersWrappers)
+        # builds its function wrappers for the concrete type of u0 and p, and then calls
+        # f! with Vector residuals and a Vector u, which no wrapper for SubArray accepts.
+        state = states[:, i]
+        x = X[:, i]
         nlp = NonlinearProblem(nlf, x, state)
         res = NonlinearSolve.solve(nlp, method, show_trace = Val(show_trace))
-        @views x .= res.u
+        @views X[:, i] .= res.u
     end
     nothing
 end
