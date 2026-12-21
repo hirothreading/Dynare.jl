@@ -8,7 +8,7 @@ example). OccBin estimation will build on this path (CLAUDE.md §2, Track B).
 
 | File | What it is |
 |---|---|
-| `fs2000.mod` | `test/models/fs2000/fs2000.mod` with only the `estimation` line changed (no MCMC). Both sides run this same file. |
+| `fs2000.mod` | `test/models/fs2000/fs2000.mod` with only the `estimation` line changed (no MCMC). MATLAB runs this file to make the fixtures; the Julia test runs it without the `estimation` command (since 2026-12-21, agreed with the user): its posterior has no mode, so Dynare.jl's search ended at an arbitrary point that no check used (minus log posterior -1284.69, or -1269.69 with temporary terms; MATLAB's stops at -1300.47). All fixed-point checks are kept. |
 | `fs2000_rho005.mod` | `fs2000.mod` with the prior of `rho` changed to `beta_pdf, 0.129, 0.05`, as in Dynare's own `tests/fs2000/fs2000.mod`. This posterior has a mode; `fs2000.mod`'s doesn't (see below). |
 | `fs2000_data.csv` | Observations `gy_obs`, `gp_obs`. Both sides read this same file. |
 | `make_data.jl` | Builds `fs2000_data.csv` from Dynare's `examples/fsdat_simul.m`. |

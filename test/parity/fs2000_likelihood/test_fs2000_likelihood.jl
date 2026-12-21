@@ -1,6 +1,7 @@
 # Parity tests against MATLAB Dynare 7.2 for fs2000 (see README.md here for fixtures,
 # tolerances and how to regenerate them):
-# - fs2000.mod: log likelihood, log prior and steady state at fixed parameter vectors.
+# - fs2000.mod: log likelihood, log prior and steady state at fixed parameter vectors (run
+#   without its estimation command: its posterior has no mode).
 # - fs2000_rho005.mod (rho ~ beta(0.129, 0.05), which has a posterior mode): the same checks,
 #   plus the posterior mode.
 using Dynare
@@ -9,12 +10,23 @@ using Test
 
 const FS2000_PARITY_DIR = @__DIR__
 
-function fs2000_parity_setup(model, fixturefile)
+function fs2000_parity_setup(model, fixturefile; estimate = true)
     D = Dynare
-    # Dynare.jl resolves datafile= against the current directory, not the .mod file's folder,
-    # so run the model from its own folder (as MATLAB does).
-    context = cd(() -> dynare(joinpath(FS2000_PARITY_DIR, model * ".mod"), "stoponerror"),
-                 FS2000_PARITY_DIR)
+    context = if estimate
+        # Dynare.jl resolves datafile= against the current directory, not the .mod file's folder,
+        # so run the model from its own folder (as MATLAB does).
+        cd(() -> dynare(joinpath(FS2000_PARITY_DIR, model * ".mod"), "stoponerror"), FS2000_PARITY_DIR)
+    else
+        # the same file without its estimation command (run from a temporary folder): the model,
+        # the priors and varobs are all the fixed-point checks need
+        mktempdir() do tmp
+            mod = read(joinpath(FS2000_PARITY_DIR, model * ".mod"), String)
+            stripped = replace(mod, r"estimation\([^;]*\);" => "")
+            @assert stripped != mod
+            write(joinpath(tmp, model * ".mod"), stripped)
+            cd(() -> dynare(joinpath(tmp, model * ".mod"), "stoponerror"), tmp)
+        end
+    end
     fx = CSV.File(joinpath(FS2000_PARITY_DIR, fixturefile); comment = "#", stringtype = String)
     fixture(point, quantity, name = "") =
         only(r.value for r in fx
@@ -64,7 +76,11 @@ end
     # prior_mean: where both optimizers start; calibration: the values in the .mod file;
     # newrat_end: where MATLAB's mode search stopped (rho ≈ 4e-48: no mode, see README.md)
     @testset "fs2000: fixed parameters" begin
-        s = fs2000_parity_setup("fs2000", "fixtures.csv")
+        # without the estimation command: this posterior has no mode (rho runs to 0, where its
+        # prior density is unbounded), so a mode search on it ends at an arbitrary point that
+        # nothing can be compared with (MATLAB's own search stops at rho ≈ 4e-48, newrat_end).
+        # Agreed with the user on 2026-12-21; the mode is tested on fs2000_rho005 below
+        s = fs2000_parity_setup("fs2000", "fixtures.csv"; estimate = false)
         fs2000_fixed_point_tests(s, ("prior_mean", "calibration", "newrat_end"))
     end
 

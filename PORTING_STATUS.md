@@ -960,6 +960,16 @@ Decided by the user on 2026-12-20, after this report:
 pass (as at `3683a69`, plus mode_file 40) and the run stops at the known sparse-grid error, as
 before.
 
+Decided by the user on 2026-12-21:
+
+- **Test models.** No mode search on the original `fs2000.mod` in `test/parity/fs2000_likelihood`
+  (its posterior has no mode; the fixed-point checks stay; done the same day). The `fs2000`
+  case of `test/parity/csminwel` stays (it compares the search with MATLAB's step by step).
+  `fs2000_rho005` stays as the small, fast estimation model of the existing tests. **New tests are
+  built on SW2007 and NKM**, and the user wants the testing to move to those two models soon:
+  when a suite built on fs2000 is next reworked, give it SW2007 (or NKM for OccBin) cases with
+  MATLAB fixtures rather than more fs2000 ones.
+
 Still open:
 - **Saved contexts**: fields were added to `EstimatedParameters`, `EstimationResults`,
   `OccbinSetup` and `OccbinDM`, so contexts serialized before these commits (e.g. used as
