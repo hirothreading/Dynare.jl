@@ -176,18 +176,53 @@ options.
 
 #### perfect\_foresight\_with\_expectation\_errors\_setup, perfect\_foresight\_with\_expectation\_errors\_solver
 
-Simulations where shocks (`shocks(learnt_in = INTEGER)`) and terminal conditions
-(`endval(learnt_in = INTEGER)`) are learnt in later periods: one perfect foresight problem per
-informational period. Only the `periods` option of the setup is supported.
+*Command*: `perfect_foresight_with_expectation_errors_setup (OPTIONS...);`
+
+*Command*: `perfect_foresight_with_expectation_errors_solver (OPTIONS...);`
+
+Simulations where shocks (`shocks(learnt_in = INTEGER|DATE)`, `mshocks(learnt_in = ...)`) and
+terminal conditions (`endval(learnt_in = INTEGER|DATE)`, with `=`, `+=` or `*=`) are learnt in
+later periods: one perfect foresight problem per informational period in which the information
+changes, the terminal steady state being recomputed each time (MATLAB Dynare 7.2's algorithm).
+The expected paths are stored in `context.workspaces[:pfwee]` (`shocks_info[exo, real period,
+informational period]`, `terminal_info[exo, informational period]`, as MATLAB's `oo_.pfwee`).
+
+Options of the setup: `periods`, `first_simulation_period`, `last_simulation_period` (needed
+when periods or `learnt_in` are dates), `datafile = FILENAME` (a CSV file in the format of the
+Dynare manual: exogenous names on the first line, informational periods on the second, one line
+per period and the terminal condition; the first column is ignored), `endval_steady_nocheck`
+(rejected by the pinned 7.0 preprocessor). Options of the solver: those of
+`perfect_foresight_solver`, and `constant_simulation_length` (every problem has `periods`
+periods; not with `last_simulation_period`). Not supported: the `shock_paths` and
+`perfect_foresight_controlled_paths` blocks, and `homotopy_marginal_linearization_fallback` when
+the homotopy share is incomplete after the first informational period.
 
 #### extended\_path
 
-*Command*: `extended_path (periods = INTEGER, solver_periods = INTEGER);`
+*Command*: `extended_path (OPTIONS...);`
 
-Extended path at order 0 (one perfect foresight problem of `solver_periods` periods per
-simulated period, with the period's shocks drawn from their distribution).
-`Dynare.extended_path_simulation!(context; periods, solver_periods, shocks)` replays given
-shocks. Order 1 and higher and the other options raise an error.
+Extended path (Fair and Taylor) and stochastic extended path, as MATLAB Dynare 7.2: in each
+simulated period, a perfect foresight problem of `solver_periods` periods with that period's
+shock (drawn from `N(0, Sigma_e)`), from the previous period's values; the first period of the
+solution is kept. With `order = S > 0`, the expectations over the next `S` periods are
+integrated over the shocks (a tree of future paths), and the stacked problem is solved with
+MATLAB's trust-region solver (`solve_algo = 9`). The result is in
+`context.workspaces[:extended_path]` (`status`, `endo_simul`, `exo_simul`) and in the
+simulations of the context. `Dynare.extended_path_simulation!(context; periods,
+solver_periods, order, shocks, ...)` replays given shocks.
+
+Options: `periods` (mandatory), `solver_periods` (default 200), `order` (default 0),
+`integration = tensor_gaussian_quadrature | stroud | unscented`,
+`number_of_quadrature_nodes = INTEGER` (odd, default 5), `tree = perfect | sparse`, `hybrid`
+(= 2: half of the constant of the second-order decision rule added to the expected values of the
+last period of the tree; `hybrid = 1` has no effect, as in MATLAB; larger values raise an error), `use_first_order_solution` (the first-order
+simulation is the initial guess, and with `tree = perfect` also gives the terminal condition, as
+in MATLAB), `lmmcp` (order 0; needs PATHSolver; ignored at order > 0, as in MATLAB). Initial
+condition: `histval`, otherwise the steady state. When a period fails at order 0, MATLAB's
+`extended_path_homotopy` is used (note that, as in MATLAB, a successful homotopy keeps the
+solution of its last step before the full shock); at order > 0 there is no homotopy. If a period
+fails, the simulation stops (`status = false`) and the later periods are NaN. Purely
+backward-looking models are not supported yet.
 
 #### Remark
     Be careful when employing auxiliary variables in the context of perfect

@@ -1063,89 +1063,247 @@ struct PfweeSetup
     setup::PerfectForesightSetup72
     shocks_info::Array{Float64,3}
     terminal_info::Matrix{Float64}
+    last_simulation_period::Any
 end
 
+const PFWEE_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_period",
+                             "simul.last_simulation_period", "simul.endval_steady_nocheck")
+
+"""
+    pf_simulation_periods(options) -> (periods, first_simulation_period, last_simulation_period)
+
+`get_simulation_periods.m` (Dynare 7.2): the number of periods from `periods` or from the dates
+`first_simulation_period` and `last_simulation_period` (JSON keys `simul.*`); a date not given is
+`nothing`.
+"""
+function pf_simulation_periods(options::AbstractDict)
+    periods = Int(get(options, "periods", 0))
+    first_period = haskey(options, "simul.first_simulation_period") ?
+        parse_dynare_date(options["simul.first_simulation_period"]) : nothing
+    last_period = haskey(options, "simul.last_simulation_period") ?
+        parse_dynare_date(options["simul.last_simulation_period"]) : nothing
+    if periods > 0
+        if !isnothing(first_period) && !isnothing(last_period)
+            periods == date_difference(last_period, first_period) + 1 ||
+                error("Options first_simulation_period, last_simulation_period and periods are inconsistent")
+        elseif !isnothing(first_period)
+            last_period = shift_date(first_period, periods - 1)
+        elseif !isnothing(last_period)
+            first_period = shift_date(last_period, -(periods - 1))
+        end
+    else
+        (isnothing(first_period) || isnothing(last_period)) &&
+            error("Options first_simulation_period and last_simulation_period must be set when periods is not provided")
+        periods = date_difference(last_period, first_period) + 1
+    end
+    return periods, first_period, last_period
+end
+
+"""
+    learnt_in_value(v)
+
+The `learnt_in` option of a `shocks`, `mshocks` or `endval` block in the preprocessor's JSON: an
+integer, or a date (`"dates('2020Q3')"`) returned as an ExtendedDates period.
+"""
+learnt_in_value(v::Integer) = Int(v)
+learnt_in_value(v) = parse_dynare_date(v)
+
+# a period (integer, or date with first_simulation_period) as an index of the simulation periods
+pfwee_index(p::Integer, first_period) = Int(p)
+pfwee_index(p, first_period) = date_difference(p, first_period) + 1
+
+"""
+    read_pfwee_datafile(file, exo_names, periods) -> (shocks_info, terminal_info)
+
+The `datafile` of `perfect_foresight_with_expectation_errors_setup`, as MATLAB reads it
+(`csvread(file, 1, 1)`): the first line names the exogenous variable of every column, the
+second line gives the informational period of the column, then one line per period and a last
+line with the terminal condition; the first column is ignored (labels). Column `i` of
+informational period `p` fills `shocks_info[exo, p:end, p]` and `terminal_info[exo, p]`; the rest
+stays NaN, as in MATLAB. Empty cells are 0 (`csvread`).
+"""
+function read_pfwee_datafile(file::AbstractString, exo_names::Vector{String}, periods::Int)
+    lines = filter(!isempty, strip.(readlines(file)))
+    header = strip.(split(lines[1], ','))[2:end]
+    raw = [begin
+               cells = strip.(split(l, ','))[2:end]
+               [isempty(c) ? 0.0 : parse(Float64, c) for c in cells]
+           end for l in lines[2:end]]
+    size(raw, 1) - 2 == periods ||
+        error("perfect_foresight_with_expectation_errors_setup: the number of rows in $file does not match the periods setting")
+    nx = length(exo_names)
+    shocks_info = fill(NaN, nx, periods, periods)
+    terminal_info = fill(NaN, nx, periods)
+    for i in eachindex(header)
+        length(raw[1]) == length(header) ||
+            error("perfect_foresight_with_expectation_errors_setup: first line malformed in $file")
+        exo_id = findfirst(==(header[i]), exo_names)
+        exo_id === nothing && error("perfect_foresight_with_expectation_errors_setup: unknown exogenous variable $(header[i]) in $file")
+        period_id = Int(raw[1][i])
+        for t in period_id:periods
+            shocks_info[exo_id, t, period_id] = raw[1+t][i]
+        end
+        terminal_info[exo_id, period_id] = raw[end][i]
+    end
+    return shocks_info, terminal_info
+end
+
+"""
+    perfect_foresight_with_expectation_errors_setup!(context, field)
+
+`perfect_foresight_with_expectation_errors_setup` (Dynare 7.2): `oo_.pfwee.shocks_info` and
+`terminal_info` from the `shocks`/`mshocks` blocks (`learnt_in = 1`), the `shocks(learnt_in=...)`
+and `endval(learnt_in=...)` blocks (integer or date periods and `learnt_in`, with
+`first_simulation_period`/`last_simulation_period`), or from the CSV `datafile`; the initial
+guess (`oo_.endo_simul`: the initial steady state or `histval` in the lag column, the steady
+state elsewhere) and `oo_.exo_simul` (the steady state, the initial one in the lag row).
+Options: `periods`, `first_simulation_period`, `last_simulation_period`, `datafile`,
+`endval_steady_nocheck`. Blocks `shock_paths` and `perfect_foresight_controlled_paths` are not
+supported by Dynare.jl.
+"""
 function perfect_foresight_with_expectation_errors_setup!(context::Context, field::Dict{String,Any})
     options = get(field, "options", Dict{String,Any}())
     for k in keys(options)
-        k == "periods" ||
+        k in PFWEE_SETUP_OPTIONS ||
             error("perfect_foresight_with_expectation_errors_setup: option $k is not supported by Dynare.jl")
     end
-    # the initial guess and the starting paths are those of perfect_foresight_setup without the
-    # shocks learnt later
-    setup = perfect_foresight_setup!(context, Dict{String,Any}("options" => Dict{String,Any}("periods" => options["periods"])))
-    delete!(context.workspaces, :perfect_foresight_setup)
+    context.modfileinfo.has_initval_file &&
+        error("perfect_foresight_with_expectation_errors_setup: cannot be used in conjunction with initval_file")
+    periods, first_period, last_period = pf_simulation_periods(options)
     m = context.models[1]
+    n = m.endogenous_nbr
     nx = m.exogenous_nbr
-    periods = setup.periods
-    xss = setup.exo_steady_state
-    initial_xss = setup.initial_exo_steady_state
-    shocks_info = zeros(nx, periods, periods)
-    terminal_info = zeros(nx, periods)
-    terminal_info[:, 1] .= xss
-    shocks_info[:, :, 1] .= xss
+    ml = m.maximum_lag
+    mlead = m.maximum_lead
+    trends = context.results.model_results[1].trends
+    ss, xss = current_steady_state(context)
+    if context.modfileinfo.has_endval
+        initial_ss = isempty(trends.endogenous_steady_state) ? zeros(n) : Vector{Float64}(trends.endogenous_steady_state)
+        initial_xss = isempty(trends.exogenous_steady_state) ? zeros(nx) : Vector{Float64}(trends.exogenous_steady_state)
+    else
+        initial_ss = Float64[]
+        initial_xss = Float64[]
+    end
     shocks = deterministic_shocks(context)
-    for s in shocks
-        s.learnt_in == 1 || continue
-        prds = [p isa Integer ? p : error("perfect_foresight_with_expectation_errors_setup: dates in shocks are not supported by Dynare.jl") for p in s.periods]
-        if s.type == :level
-            shocks_info[s.exo_id, prds, 1] .= s.value
-        elseif s.type == :multiply_steady_state
-            shocks_info[s.exo_id, prds, 1] .= xss[s.exo_id] * s.value
-        else
-            shocks_info[s.exo_id, prds, 1] .= initial_xss[s.exo_id] * s.value
-        end
+    det_shocks = filter(s -> s.learnt_in == 1 && s.learnt_type == :level, shocks)
+    learnt_shocks = filter(s -> !(s.learnt_in == 1 && s.learnt_type == :level), shocks)
+    learnt_endval = get(context.workspaces, :learnt_endval, Tuple{Any,Int,Symbol,Float64}[])
+    datafile = String(get(options, "datafile", ""))
+    if !isempty(datafile) && !isfile(datafile)
+        candidate = joinpath(dirname(context.modfileinfo.modfilepath), datafile)
+        isfile(candidate) && (datafile = candidate)
     end
-    learnt_endval = get(context.workspaces, :learnt_endval, Tuple{Int,Int,Symbol,Float64}[])
-    for p in 1:periods
-        if p > 1
-            terminal_info[:, p] .= terminal_info[:, p-1]
-            shocks_info[:, :, p] .= shocks_info[:, :, p-1]
+    if !isempty(datafile) && isfile(datafile)
+        if !isempty(shocks) || !isempty(initial_ss) || !isempty(learnt_endval)
+            @warn "perfect_foresight_with_expectation_errors_setup: since you passed the datafile option, the contents of shocks and endval blocks will be ignored"
         end
-        for (learnt_in, exo_id, type, value) in learnt_endval
-            learnt_in == p || continue
-            if type == :level
-                terminal_info[exo_id, p] = value
-            elseif type == :add
-                terminal_info[exo_id, p] = terminal_info[exo_id, p-1] + value
-            elseif type == :multiply
-                terminal_info[exo_id, p] = terminal_info[exo_id, p-1] * value
-            else
-                error("endval(learnt_in=...): unsupported type $type")
-            end
-            shocks_info[exo_id, p:end, p] .= terminal_info[exo_id, p]
+        shocks_info, terminal_info = read_pfwee_datafile(datafile, get_exogenous(context.symboltable), periods)
+    else
+        if isempty(learnt_shocks) && isempty(learnt_endval)
+            @warn "perfect_foresight_with_expectation_errors_setup: there is no shocks(learnt_in=...), endval(learnt_in=...), shock_paths(learnt_in=...) or perfect_foresight_controlled_paths(learnt_in=...) block, and you did not pass the datafile option, so there is no point in using this command"
         end
-        for s in shocks
-            (s.learnt_in == p && p > 1) || continue
-            prds = collect(Int, s.periods)
-            if s.learnt_type == :level
-                shocks_info[s.exo_id, prds, p] .= s.value
-            elseif s.learnt_type == :add
-                shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .+ s.value
-            elseif s.learnt_type == :multiply
-                shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .* s.value
-            elseif s.learnt_type == :multiply_steady_state
-                shocks_info[s.exo_id, prds, p] .= terminal_info[s.exo_id, p] * s.value
+        isdate(p) = !(p isa Integer)
+        if (any(s -> any(isdate, s.periods) || isdate(s.learnt_in), shocks) ||
+            any(e -> isdate(e[1]), learnt_endval)) && isnothing(first_period)
+            error("perfect_foresight_with_expectations_error_setup: at least one periods statement, or learnt_in option, or learnt_in() namespace in shock_paths block is specified using a date but neither first_simulation_period nor last_simulation_period option was passed")
+        end
+        shocks_info = fill(NaN, nx, periods, periods)
+        terminal_info = fill(NaN, nx, periods)
+        terminal_info[:, 1] .= xss
+        shocks_info[:, :, 1] .= xss
+        for s in det_shocks
+            prds = [pfwee_index(p, first_period) for p in s.periods]
+            if s.type == :level
+                shocks_info[s.exo_id, prds, 1] .= s.value
+            elseif s.type == :multiply_steady_state
+                shocks_info[s.exo_id, prds, 1] .= xss[s.exo_id] * s.value
             else
-                error("shocks(learnt_in=...): unsupported type $(s.learnt_type)")
+                isempty(initial_xss) &&
+                    error("Option relative_to_initval of mshocks block cannot be used without an endval block")
+                shocks_info[s.exo_id, prds, 1] .= initial_xss[s.exo_id] * s.value
             end
         end
+        for p in 1:periods
+            if p > 1
+                terminal_info[:, p] .= terminal_info[:, p-1]
+                shocks_info[:, :, p] .= shocks_info[:, :, p-1]
+            end
+            for (learnt_in, exo_id, type, value) in learnt_endval
+                pfwee_index(learnt_in, first_period) == p || continue
+                if type == :level
+                    terminal_info[exo_id, p] = value
+                elseif type == :add
+                    terminal_info[exo_id, p] = terminal_info[exo_id, p-1] + value
+                elseif type == :multiply
+                    terminal_info[exo_id, p] = terminal_info[exo_id, p-1] * value
+                else
+                    error("Unknown type in M_.learnt_endval")
+                end
+                shocks_info[exo_id, p:end, p] .= terminal_info[exo_id, p]
+            end
+            for s in learnt_shocks
+                pfwee_index(s.learnt_in, first_period) == p || continue
+                prds = [pfwee_index(q, first_period) for q in s.periods]
+                if s.learnt_type == :level
+                    shocks_info[s.exo_id, prds, p] .= s.value
+                elseif s.learnt_type == :add
+                    shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .+ s.value
+                elseif s.learnt_type == :multiply
+                    shocks_info[s.exo_id, prds, p] .= shocks_info[s.exo_id, prds, p-1] .* s.value
+                elseif s.learnt_type == :multiply_steady_state
+                    shocks_info[s.exo_id, prds, p] .= terminal_info[s.exo_id, p] * s.value
+                else
+                    error("Unknown type in M_.learnt_shocks")
+                end
+            end
+        end
     end
-    pfwee = PfweeSetup(setup, shocks_info, terminal_info)
+    # initial guess and exogenous paths
+    hv = endo_histval(context)
+    if isempty(hv)
+        endo_simul = repeat(ss, 1, ml + periods + mlead)
+        isempty(initial_ss) || (endo_simul[:, 1:ml] .= initial_ss)
+    else
+        isempty(initial_ss) || error("histval and endval cannot be used simultaneously")
+        endo_simul = hcat(hv, repeat(ss, 1, periods + mlead))
+    end
+    exo_simul = repeat(transpose(xss), ml + periods + mlead, 1)
+    isempty(initial_xss) || (exo_simul[1:ml, :] .= transpose(initial_xss))
+    setup = PerfectForesightSetup72(periods, first_period, endo_simul, exo_simul, ss, xss, initial_ss,
+                                    initial_xss, false, get(options, "simul.endval_steady_nocheck", false) == true)
+    # MATLAB tests the option itself (options_.simul.last_simulation_period), not the date
+    # get_simulation_periods derives from first_simulation_period and periods
+    pfwee = PfweeSetup(setup, shocks_info, terminal_info,
+                       haskey(options, "simul.last_simulation_period") ? last_period : nothing)
     context.workspaces[:pfwee] = pfwee
     return pfwee
 end
 
+"""
+    perfect_foresight_with_expectation_errors_solver!(context, field)
+
+`perfect_foresight_with_expectation_errors_solver` (Dynare 7.2): one perfect foresight problem per
+informational period in which the information changes, from the paths found so far, with the
+expected shocks and terminal condition of that period (`endval_steady` is forced: the terminal
+steady state is recomputed); the first period of each solution is kept. Accepts the options of
+`perfect_foresight_solver` and `constant_simulation_length` (every problem has `periods`
+periods: the paths get longer). The homotopy completion share of period 1 is the maximum share of
+the next periods; `homotopy_marginal_linearization_fallback` with an incomplete share after
+period 1 (MATLAB reuses the previous raw simulations) is not supported by Dynare.jl.
+"""
 function perfect_foresight_with_expectation_errors_solver!(context::Context, field::Dict{String,Any})
     options = Dict{String,Any}(get(field, "options", Dict{String,Any}()))
-    haskey(options, "pfwee.constant_simulation_length") &&
-        error("perfect_foresight_with_expectation_errors_solver: option constant_simulation_length is not supported by Dynare.jl")
+    constant_length = get(options, "pfwee.constant_simulation_length", false) == true
+    delete!(options, "pfwee.constant_simulation_length")
     o = pf_solver_options(options)
     haskey(context.workspaces, :pfwee) ||
         error("perfect_foresight_with_expectation_errors_solver: run perfect_foresight_with_expectation_errors_setup first")
     pfwee = context.workspaces[:pfwee]::PfweeSetup
+    constant_length && !isnothing(pfwee.last_simulation_period) &&
+        error("Options constant_simulation_length and last_simulation_period cannot be used together")
     s0 = pfwee.setup
     m = context.models[1]
+    nx = m.exogenous_nbr
     ml = m.maximum_lag
     mlead = m.maximum_lead
     periods = s0.periods
@@ -1155,17 +1313,26 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
     initial_xss = isempty(s0.initial_exo_steady_state) ? copy(s0.exo_steady_state) : copy(s0.initial_exo_steady_state)
     steady_state = copy(s0.steady_state)
     info_period = 1
+    increment = 0
     share1 = 1.0
     res = nothing
     while info_period <= periods
+        o.display && println("perfect_foresight_with_expectations_errors_solver: computing solution for information available at period $info_period")
         xss = pfwee.terminal_info[:, info_period]
-        sim_length = periods - info_period + 1
+        if constant_length && increment > 0
+            endo_simul = hcat(endo_simul, repeat(steady_state, 1, increment))
+            exo_simul = vcat(exo_simul, fill(NaN, increment, nx))
+        end
+        sim_length = constant_length ? periods : periods - info_period + 1
         endo = endo_simul[:, info_period:end]
         exo = exo_simul[info_period:end, :]
-        exo[ml .+ (1:sim_length), :] .= transpose(pfwee.shocks_info[:, info_period:end, info_period])
-        exo[ml+sim_length+1:end, :] .= transpose(xss)
+        exo[ml .+ (1:periods-info_period+1), :] .= transpose(pfwee.shocks_info[:, info_period:end, info_period])
+        exo[ml+periods-info_period+2:end, :] .= transpose(xss)
+        if info_period > 1 && share1 < 1 && o.homotopy_marginal_linearization_fallback > 0
+            error("perfect_foresight_with_expectation_errors_solver: homotopy_marginal_linearization_fallback with an incomplete homotopy share after period 1 is not supported by Dynare.jl")
+        end
         setup = PerfectForesightSetup72(sim_length, nothing, endo, exo, steady_state, xss, initial_ss,
-                                        initial_xss, mlead > 0, false)
+                                        initial_xss, mlead > 0, s0.endval_steady_nocheck)
         res = perfect_foresight_solver_72!(context, setup, o, store = false)
         res.status ||
             error("perfect_foresight_with_expectation_errors_solver: failed to compute solution for information available at period $info_period")
@@ -1173,24 +1340,29 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
             share1 = res.homotopy_completion_share
             o.homotopy_max_completion_share = share1
         elseif res.homotopy_completion_share != share1
-            error("perfect_foresight_solver_with_expectation_errors: could not find a solution for information available at period $info_period with the same homotopy completion share as period 1")
+            error("perfect_foresight_solver_with_expectation_errors: could not find a solution for information available at period $info_period with the same homotopy completion share as period 1; a possible solution is to retry the simulation with homotopy_max_completion_share=$(floor(res.homotopy_completion_share*1000)/1000)")
         end
         endo_simul[:, info_period:end] .= res.endo_simul
         exo_simul[info_period:end, :] .= res.exo_simul
         steady_state = copy(res.steady_state)
         increment = 1
         while info_period + increment <= periods &&
-              pfwee.terminal_info[:, info_period] == pfwee.terminal_info[:, info_period+increment] &&
-              pfwee.shocks_info[:, info_period+increment:end, info_period] == pfwee.shocks_info[:, info_period+increment:end, info_period+increment]
+              isequal_nan_strict(pfwee.terminal_info[:, info_period], pfwee.terminal_info[:, info_period+increment]) &&
+              isequal_nan_strict(pfwee.shocks_info[:, info_period+increment:end, info_period],
+                                 pfwee.shocks_info[:, info_period+increment:end, info_period+increment])
             increment += 1
         end
         info_period += increment
     end
+    nsim = size(endo_simul, 2) - ml - mlead
     results = DeterministicSimulationResults(res.status, res.error, res.iterations, res.homotopy_iterations,
                                              res.homotopy_completion_share, res.homotopy_linearization,
                                              res.homotopy_marginal_linearization, endo_simul, exo_simul,
                                              steady_state)
     context.workspaces[:deterministic_simulation] = results
-    store_simulation!(context, endo_simul, exo_simul, periods, ml)
+    store_simulation!(context, endo_simul, exo_simul, nsim, ml)
     return results
 end
+
+# MATLAB's all(a == b): false as soon as a NaN is compared
+isequal_nan_strict(a, b) = all(a .== b)

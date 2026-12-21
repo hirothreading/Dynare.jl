@@ -1,0 +1,165 @@
+{
+ "_comment": "extended_path options of variants/x*.mod as the MATLAB Dynare 7.2 preprocessor writes them (dynare-preprocessor <case>.mod json=parse onlyjson, /Applications/Dynare/7.2-arm64, 2026-12-21); used where the pinned 7.0 preprocessor rejects an option",
+ "cases": {
+  "x01_extended_path_order0": {
+   "ep.periods": 60,
+   "periods": 10
+  },
+  "x02_extended_path_order1": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "periods": 8
+  },
+  "x03_extended_path_no_convergence": {
+   "ep.periods": 60,
+   "periods": 20
+  },
+  "x04_ep_order0": {
+   "ep.periods": 40,
+   "periods": 10
+  },
+  "x05_ep_order1": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x06_ep_order1_nodes3": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x07_ep_order1_unscented": {
+   "ep.periods": 40,
+   "ep.stochastic.IntegrationAlgorithm": "Unscented",
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x08_ep_order1_stroud": {
+   "ep.periods": 40,
+   "ep.stochastic.IntegrationAlgorithm": "Stroud-Cubature-5",
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x09_ep_order1_sparse": {
+   "ep.periods": 40,
+   "ep.stochastic.algo": 1,
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x10_ep_order2_nodes3": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 2,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x11_ep_order2_nodes3_sparse": {
+   "ep.periods": 40,
+   "ep.stochastic.algo": 1,
+   "ep.stochastic.order": 2,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x12_ep_order1_hybrid": {
+   "ep.periods": 40,
+   "ep.stochastic.hybrid_order": 2,
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x13_ep_order1_first_order_guess": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "ep.use_first_order_solution_as_initial_guess": true,
+   "periods": 10
+  },
+  "x14_ep_order0_first_order_guess": {
+   "ep.periods": 40,
+   "ep.use_first_order_solution_as_initial_guess": true,
+   "periods": 10
+  },
+  "x15_ep_order1_histval": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x16_ep_order1_corr_nodes3": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x17_ep_order1_one_shock_stroud": {
+   "ep.periods": 40,
+   "ep.stochastic.IntegrationAlgorithm": "Stroud-Cubature-5",
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x18_ep_order3_nodes3_sparse": {
+   "ep.periods": 40,
+   "ep.stochastic.algo": 1,
+   "ep.stochastic.order": 3,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x19_ep_order3_one_shock": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 3,
+   "periods": 10
+  },
+  "x20_ep_order2_hybrid_sparse": {
+   "ep.periods": 40,
+   "ep.stochastic.algo": 1,
+   "ep.stochastic.hybrid_order": 2,
+   "ep.stochastic.order": 2,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 10
+  },
+  "x21_ep_lmmcp_order0": {
+   "ep.periods": 40,
+   "lmmcp.status": true,
+   "periods": 10
+  },
+  "x22_ep_lmmcp_order1": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "lmmcp.status": true,
+   "periods": 10
+  },
+  "x23_ep_order0_big_shocks": {
+   "ep.periods": 40,
+   "periods": 20
+  },
+  "x24_ep_order2_nodes5": {
+   "ep.periods": 20,
+   "ep.stochastic.order": 2,
+   "periods": 4
+  },
+  "x26_ep_order1_big_shocks": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 20
+  },
+  "x27_ep_order1_pf_rbc": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "ep.stochastic.quadrature.nodes": 3,
+   "periods": 8
+  },
+  "x28_ep_one_variable_order1": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "periods": 10
+  },
+  "x29_ep_order0_homotopy": {
+   "ep.periods": 40,
+   "periods": 5
+  },
+  "x30_ep_order1_lmmcp": {
+   "ep.periods": 40,
+   "ep.stochastic.order": 1,
+   "lmmcp.status": true,
+   "periods": 10
+  }
+ }
+}

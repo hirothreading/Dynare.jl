@@ -661,10 +661,10 @@ end
 """
 function learnt_endval!(context::Context, field::Dict{String,Any})
     if !haskey(context.workspaces, :learnt_endval)
-        context.workspaces[:learnt_endval] = Tuple{Int,Int,Symbol,Float64}[]
+        context.workspaces[:learnt_endval] = Tuple{Any,Int,Symbol,Float64}[]
     end
-    list = context.workspaces[:learnt_endval]::Vector{Tuple{Int,Int,Symbol,Float64}}
-    learnt_in = Int(field["learnt_in"])
+    list = context.workspaces[:learnt_endval]::Vector{Tuple{Any,Int,Symbol,Float64}}
+    learnt_in = learnt_in_value(field["learnt_in"])
     for v in field["vals"]
         s = context.symboltable[v["name"]::String]
         s.symboltype == Exogenous ||
@@ -690,7 +690,7 @@ struct DeterministicShock
     periods::Vector{Any}
     value::Float64
     type::Symbol
-    learnt_in::Int
+    learnt_in::Any    # an Int (period) or a date (learnt_in_value)
     learnt_type::Symbol
 end
 
@@ -747,7 +747,7 @@ function shocks!(context::Context, field::Dict{String,Any})
     if haskey(field, "learnt_in")
         # shocks(learnt_in=...): only used by perfect_foresight_with_expectation_errors
         store_deterministic_shocks!(context, field["learnt_shocks"], :level,
-                                    learnt_in = Int(field["learnt_in"]),
+                                    learnt_in = learnt_in_value(field["learnt_in"]),
                                     overwrite = get(field, "overwrite", false))
         return nothing
     end

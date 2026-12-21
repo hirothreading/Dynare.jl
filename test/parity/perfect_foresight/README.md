@@ -230,3 +230,148 @@ calls (`tolf=1e-8`, then `lmmcp`); the fixtures keep the state after the last on
   order 2: not covered; only orders 0 and 1 with 5 nodes.
 * `perfect_foresight_with_expectation_errors_*` with a datafile or with dates: not covered.
 * Statuses/iteration counts are recorded; whether Dynare.jl should reproduce them (needs the same bookkeeping) is a decision for the lead.
+
+## Phase 4 cases (added 2026-12-21): stochastic extended path, extended_path options, expectation-errors options
+
+Written by `make_fixtures_p4.m` (`./run_matlab.sh make_fixtures_p4`), MATLAB Dynare **7.2**
+(`/Applications/Dynare/7.2-arm64`), MATLAB R2026a Update 3, Apple M4 (header line of every file).
+The fixtures above (`cases.csv`, `paths.csv`, ...) were **not** regenerated: the new cases go to new
+files, `cases_p4.csv`, `paths_p4.csv`, `exo_p4.csv` (the shocks MATLAB drew, replayed by Dynare.jl),
+`pfwee_terminal_info_p4.csv`, `pfwee_shocks_info_p4.csv` (informational periods 1 to 8), and their
+`.mod` files to `variants/` (plus `variants/pfwee_e05.csv`, the datafile of `e05`, written by the script).
+`ep_options_p4.json` holds the `extended_path` options of every `x` case as the **7.2** preprocessor
+writes them (written by `make_ep_options_p4.sh`, which runs `dynare-preprocessor <case>.mod json=parse
+onlyjson` on copies of `variants/x*.mod` in a temporary folder): the test
+uses them because the pinned 7.0 preprocessor rejects some options (below). 39 cases, about 3 minutes
+of MATLAB. As before, MATLAB exits with status 137 after `make_fixtures_p4 finished: 39 cases`.
+`make_fixtures_p4.m` needs `git add -f` (`test/.gitignore` ignores `*.m`).
+
+New base models: `ep_rbc.mod` (`pf_rbc.mod` with `A` a parameter: in `pf_rbc.mod` MATLAB's extended
+path sets every exogenous variable of the first period to its shock, so `A = 0` in every simulated
+period and `y = h = 0`, a degenerate solution at a singular point; that is why `x01`-`x03` are only
+solver-accurate), `ep_lmmcp.mod` (`pf_lmmcp.mod` with a stochastic shock).
+
+### Cases
+
+| id | model | statement / point |
+|---|---|---|
+| x04 | ep_rbc | order 0, 10 periods, `solver_periods=40`; **MATLAB fails in period 8** (first solve and `extended_path_homotopy`) |
+| x05 | ep_rbc | order 1 (5 nodes per shock: 25 nodes) |
+| x06 | ep_rbc | order 1, `number_of_quadrature_nodes=3` |
+| x07, x08 | ep_rbc | order 1, `integration=unscented`, `integration=stroud` (Stroud-Cubature-5) |
+| x09 | ep_rbc | order 1, `tree=sparse` |
+| x10, x11 | ep_rbc | order 2, 3 nodes, full tree (MATLAB fails in period 11) / `tree=sparse` |
+| x12 | ep_rbc | order 1, `hybrid` (= 2) |
+| x13, x14 | ep_rbc | `use_first_order_solution` at order 1 / 0 |
+| x15 | ep_rbc | order 1 with `histval` |
+| x16 | ep_rbc | order 1, 3 nodes, `corr e, u = 0.5` |
+| x17 | ep_rbc | order 1, one shock, `integration=stroud` (falls back to Gauss-Hermite with 3 nodes) |
+| x18 | ep_rbc | order 3, 3 nodes, `tree=sparse` |
+| x19 | ep_rbc | order 3, one shock, 5 nodes (125 paths; MATLAB fails in period 10) |
+| x20 | ep_rbc | order 2, 3 nodes, `tree=sparse`, `hybrid` |
+| x21 | ep_lmmcp | order 0, `lmmcp` |
+| x22, x28 | ep_lmmcp | order 1 with / without `lmmcp`: **MATLAB errors** ("Dimensions of arrays being concatenated are not consistent") on this one-variable model whatever the option |
+| x23, x26 | ep_rbc | large shocks (stderr 0.1, 0.05), order 0 / order 1 with 3 nodes: MATLAB fails in period 2 |
+| x24 | ep_rbc | order 2, 5 nodes (625 paths), 4 periods, `solver_periods=20` |
+| x25 | ep_rbc | `number_of_quadrature_nodes=4`: the 7.2 preprocessor rejects it (odd integer > 1) |
+| x27 | pf_rbc | order 1, 3 nodes (the degenerate model) |
+| x29 | ep_rbc | order 0, stderr 0.07, 0.04: **period 2 needs `extended_path_homotopy`** (its first loop fails at weight 0.91, the second loop succeeds), period 3 fails (found with an instrumented copy of `extended_path_homotopy.m` in a scratch folder, not part of the fixtures) |
+| x30 | ep_rbc | order 1 with `lmmcp`: same paths as x05 to the last digit (MATLAB ignores `lmmcp` at order > 0) |
+| e04 | pf_rbc | dates: `shocks(learnt_in=2020Q3)` with date periods, `endval(learnt_in=2021Q1)`, setup with `first_simulation_period`/`last_simulation_period` |
+| e05 | pf_rbc | `datafile='pfwee_e05.csv'` (manual's format, 40 informational periods x 3 exogenous) |
+| e06, e13 | pf_rbc | `constant_simulation_length` (e01's blocks / e02's `endval`) |
+| e07 | pf_rbc | setup with `endval_steady_nocheck` |
+| e08 | pf_rbc | `constant_simulation_length` with `last_simulation_period`: error |
+| e09 | pf_rbc | e03 with `tolf=1e-10` (tight) |
+| e10 | pf_rbc | `histval` |
+| e11 | pf_rbc | `mshocks(learnt_in=1)` and `(learnt_in=2)`, `multiply`, `endval` `+=` and `*=`, `mshocks(learnt_in=5)` after the `endval` changes |
+| e12 | pf_rbc | dates in `learnt_in` without `first_simulation_period`: error |
+| e14 | pf_rbc | `endval(learnt_in=3); A = 2` with `maxit=3` (homotopy inside the informational periods) |
+| e15 | pf_rbc | `first_simulation_period` with `periods`, `constant_simulation_length`, `tolf=1e-10` |
+
+### Tolerances
+
+Extended path: `|Julia - MATLAB| <= 1e-9 max(1, |MATLAB|)` on the columns MATLAB computed (Dynare.jl
+runs the same trust-region iterations on the same stacked system), the status and the period of a
+failure exactly; `x21` (MATLAB's LMMCP solver against PATH) in the solver-limited class of this
+file (3e-4 absolute), and `x27` (order 1 on the degenerate pf_rbc model: gap measured 5.7e-7 absolute).
+The old `x01`-`x03` (pf_rbc) are now `@test_broken` (gap 0.37 on `k` for x01 and x03; x02 fails in
+period 3): on that model MATLAB's steps reach `h < 0`, where `h^(1-alpha)` is complex but multiplied
+by `A = 0`, so MATLAB's residuals stay real, while Julia's `^` raises a `DomainError` and the step is
+rejected. The first solve then fails in Julia where it succeeds in MATLAB (x01: periods 3 and 4), and
+the ported `extended_path_homotopy` keeps the solution of a weight < 1, as MATLAB would. Before the
+port of `extended_path_homotopy`, Dynare.jl used the homotopy of `perfect_foresight_solver`, which
+finds the full-weight solution, and matched x01 and x03 at 3e-4 by that coincidence; it would not
+match x29.
+Expectation errors: `oo_.pfwee` exactly (NaN where MATLAB has NaN), paths 3e-4 at the default `tolf`
+and 1e-8 for `e09`, `e15` (`tolf=1e-10`).
+
+### What the 7.0 preprocessor (DynarePreprocessor_jll, pinned) does with these options
+
+Checked on 2026-12-21 by running the jll's `dynare-preprocessor` (7.0.0) on one-option files:
+
+| Option | 7.0 jll | JSON key (7.0 = 7.2 where accepted) |
+|---|---|---|
+| `periods`, `solver_periods`, `order` | accepted | `periods`, `ep.periods`, `ep.stochastic.order` |
+| `hybrid` (no value) | accepted | `ep.stochastic.hybrid_order: 2` |
+| `hybrid = INTEGER` | **syntax error** | (7.2: `ep.stochastic.hybrid_order`) |
+| `lmmcp` | accepted | `lmmcp.status: true` |
+| `use_first_order_solution` | accepted | `ep.use_first_order_solution_as_initial_guess: true` |
+| `integration = ...` | **syntax error** | (7.2: `ep.stochastic.IntegrationAlgorithm`: `Tensor-Gaussian-Quadrature`, `Stroud-Cubature-5`, `Unscented`) |
+| `tree = ...` | **syntax error** | (7.2: `ep.stochastic.algo`: 0 perfect, 1 sparse) |
+| `number_of_quadrature_nodes` | **syntax error** | (7.2: `ep.stochastic.quadrature.nodes`; the 7.2 preprocessor rejects even values, x25) |
+| pfwee setup `first/last_simulation_period`, `datafile` | accepted | `simul.first_simulation_period`, `simul.last_simulation_period`, `datafile` |
+| pfwee setup `endval_steady_nocheck` | **syntax error** | (7.2: `simul.endval_steady_nocheck`) |
+| pfwee solver `constant_simulation_length` | accepted | `pfwee.constant_simulation_length` |
+| `shocks/mshocks/endval(learnt_in = DATE)` | accepted | `"learnt_in": "dates('2020Q3')"`; `mshocks(learnt_in=k)` is a `shocks` statement with type `multiply_steady_state`; `learnt_in=1` blocks are plain `shocks`/`mshocks` |
+
+The cases whose `.mod` the 7.0 preprocessor rejects (x06-x11, x16-x18, x20, x26, x27: one of
+`integration`, `tree`, `number_of_quadrature_nodes`; e07) are `@test_broken` for the command; for the
+`x` cases the test then runs the same `.mod` without the `extended_path` line and calls
+`Dynare.extended_path_simulation!` with the 7.2 options of `ep_options_p4.json`. Where the 7.0
+preprocessor accepts the `.mod`, the test checks that its options equal the 7.2 ones.
+`terminal_steady_state_as_guess_value` (an option of older Dynare versions) is a syntax error in the
+7.2 preprocessor itself; `mshocks(learnt_in=..., relative_to_initval)` too, although the 7.2 manual
+lists `relative_to_initval` among the options of `mshocks(learnt_in=...)`.
+
+### MATLAB code (7.2) and what the fixtures show
+
+* `extended_path_homotopy.m` (order 0, `method = 2`): when its first loop reaches weight 1 it `break`s
+  without storing that solution, and the second loop `continue`s at weight 1 likewise: the path kept
+  for the period is the solution of the **previous weight** (< 1), with the scaled initial condition
+  of the first loop. x29 (period 2 found by the second loop: `k` goes from 11.08 to 21.73) shows the
+  consequence; Dynare.jl ports this behaviour. Only the second loop's success is covered by a fixture
+  (x29); a success of the first loop (scaled initial condition) is not exercised. The complex-number
+  explanation of x01-x03 above was checked on the arithmetic alone: in MATLAB R2026a
+  `0*(-1e-10)^0.64` is real (`isreal` = 1), in Julia `(-1e-10)^0.64` throws a `DomainError`.
+* Order 0 often fails although the model is well behaved (x04 in period 8, x29 in period 3, x23 in
+  period 2): the trust region stops and both homotopy loops fail, even at weight 0 (instrumented run,
+  "loop result 0, weight 0"). Dynare.jl reproduces the failing periods.
+* `lmmcp` is read only at order 0 (`perfect_foresight_solver_core.m`); at order > 0 MATLAB ignores it
+  (x30 = x05).
+* Order >= 1 fails on a model with a single endogenous variable (x22, x28: `find` on the transposed
+  1×3 `lead_lag_incidence` gives row vectors that `ep_problem_0.m` concatenates vertically; diagnosis
+  from the error message and the code, not stepped through).
+* `cubature_with_gaussian_weight.m`, degree 5: `A = 2/(n+2)`, `B = (4-d)/(2(n+2)^2)`, `C = 1/(n+2)^2` use
+  the degree `n = 5` where Stroud's formula has the dimension `d` (weights renormalised afterwards);
+  ported as is.
+* `setup_integration_nodes.m`, tensor rule: the nodes of shock `i` are the Gauss-Hermite nodes times the
+  sum of column `i` of the upper Cholesky factor (`repmat(nodes0, 1, n)*Omega`), not a rotation of the
+  product grid; with correlated shocks (x16) the rule is not that of `N(0, Sigma)`. Ported as is.
+* `ep_problem_1.m` (`tree=sparse`): in the trunk's equations of a period `2 <= i <= order`, the term of
+  child `k` uses node `k` as the shock of period `i` itself. Ported as is (x11, x18, x20).
+* `perfect_foresight_with_expectation_errors_setup.m` with a datafile: informational periods without a
+  column keep NaN in `oo_.pfwee` (the manual asks for `k×p+1` columns).
+
+### Results (2026-12-21, `--project=..`, Julia 1.12, Apple M4)
+
+Phase 4 testset: 243 pass, 13 broken (the 12 `x` cases whose `.mod` the 7.0 preprocessor rejects,
+tested through the stripped `.mod`, and e07). Largest gaps: extended path 1.8e-14 relative (all the
+tight `x` cases, failure periods equal), x27 5.7e-7 absolute, `Sigma_e` 0, `oo_.pfwee` 0, pfwee paths
+2.7e-12 (default `tolf`) and 1.8e-11 (`tolf=1e-10`). x21 (lmmcp, order 0) needs PATHSolver, absent
+from the main environment: only the "PATH needed" error is tested under `--project=..`.
+Timings printed by the test (Julia's first call, compilation included, against MATLAB's run of the
+whole `.mod` including preprocessing; not a benchmark): x10 (order 2, 81 paths) 13.4 s against 24.9 s,
+x19 (order 3, 125 paths) 23 s against 44 s, x24 (order 2, 625 paths) 1.9 s against 4.8 s; but x29
+(order 0, about 1000 perfect foresight solves in the homotopy) 24.5 s against 12.9 s (order 0 solves
+with the dense-Jacobian trust region of `dynare_solve!`).
