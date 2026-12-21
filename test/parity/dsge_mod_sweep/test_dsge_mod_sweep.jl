@@ -30,20 +30,10 @@ let tol = "ill-conditioned: MATLAB 7.2 on arm64 and on x86_64 differ by as much 
         SW_KNOWN[("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K)] =
             "gaps 1.3e-8 (order 1), 1.2 (ghxx), 1.7e6 (ghxxx): near-singular model (cond(f_0 + f_+ g_y) = 7e13, " *
             "|ghx| 6e7, |ghxx| 3e14); MATLAB arm64 vs x86_64 differ by up to 16 (relative) at order 3"
-        SW_KNOWN[("Gali_2015__Gali_2015_chapter_5_commitment_ZLB", K)] =
-            "Dynare.jl steady state fails from initval (residual 17): exogenous values of initval not used (see Solow_growth_rate_changes)"
-    end
-    for K in 1:2
-        SW_KNOWN[("Ramsey_Cass_Koopmans__Ramsey_Cass_Koopmans", K)] =
-            "Dynare.jl steady state NaN: the exogenous A = L = 1 of initval are not used (exogenous steady state 0)"
-        SW_KNOWN[("Solow_model__Solow_nonstationary", K)] =
-            "Dynare.jl steady state NaN: exogenous values of initval not used (exogenous steady state 0)"
     end
     # only run with SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1 (orders 1 and 2 then pass: 3.7e-11, 1.7e-10)
     SW_KNOWN[("Andreasen_2012__Andreasen_2012_rare_disasters", 3)] =
         "gap 5.3e-9 (ghxuu, ghxxx); MATLAB arm64 vs x86_64 differ by 2.1e-8 there"
-    SW_KNOWN[("Solow_model__Solow_growth_rate_changes", 1)] =
-        "steady state differs (gap 0.46): Dynare.jl uses exogenous g = n = 0, MATLAB the initval values g = 0.02, n = 0.01"
 end
 
 # (id, order) => why the case is not even run (it would take too long): reported as broken

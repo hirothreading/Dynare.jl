@@ -63,7 +63,7 @@ function run_simulations(context, draws)
     
     for i = 1:iterations
         @views set_estimated_parameters!(context, draws[i, :])
-        fill!(model_results.trends.exogenous_steady_state, 0.0)
+        # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state in dynare_resolve.m)
         #compute steady state and first order solution
         try
             compute_stoch_simul!(

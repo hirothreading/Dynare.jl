@@ -280,17 +280,17 @@ and shocks, with `stoch_simul` at orders 1, 2 and 3; steady state and decision r
 with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolerance 1e-9).
 
 - 54 models are comparable (14 are not: an external `_steadystate.m`, `discretionary_policy`, no
-  shocks). Of 116 cases, 97 pass and 19 are `@test_broken`; 12 more are not compared because
-  MATLAB failed or stored no rule.
+  shocks). Of 116 cases, 105 pass and 11 are `@test_broken` (97 and 19 before the
+  exogenous-steady-state fix); 12 more are not compared because MATLAB failed or stored no rule.
 - Bugs it found and fixed, in the user's fork of KOrderPerturbations (branch `sweep-fixes`,
   0.1.4-DEV): `make_gsk!` overflowed its work vector at order 2 with many forward-looking
   variables (Andreasen 2012, 82 of them); the third derivatives of the model were a dense
   `n x nc^3` array (11 GB for that model) and can now be sparse; a workspace built for order 3
   sized its second-order arrays for order 3 (74 GB reserved, now 370 MiB).
-- Bugs it found outside the perturbation code (open, assigned): **Dynare.jl ignores the values
-  `initval` gives to exogenous variables when it computes the steady state** (four models:
+- Bugs it found outside the perturbation code: **Dynare.jl ignored the values `initval` gives
+  to exogenous variables** in `stoch_simul`, the estimation and the OccBin filters (four models:
   Solow_growth_rate_changes, Ramsey_Cass_Koopmans, Solow_nonstationary, Gali_2015 chapter 5
-  commitment ZLB); **the `notmpterms` default** makes the generated derivatives of a large model
+  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open) makes the generated derivatives of a large model
   take more than 10 minutes to compile (Andreasen at orders 2 and 3 is skipped by the test for
   that reason; 16 s with `usetmpterms`).
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
@@ -547,6 +547,20 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   fields, so contexts saved earlier that hold MCMC results may not deserialize; every MCMC
   rewrites its chain file at each save (every 1000 draws), a quadratic cost for very long
   chains that has not been measured.
+- **Exogenous steady state: the values of `initval` were reset to zero** (found by the DSGE_mod
+  sweep, fixed 2026-12-21). `compute_stoch_simul!` (an upstream line of 2023), the likelihood,
+  the prior predictive code and the OccBin filters and smoother set the exogenous steady state
+  to 0 before computing the steady state and the derivatives; MATLAB uses
+  `oo_.exo_steady_state`, the values of `initval` (resol.m, stochastic_solvers.m,
+  dynare_resolve.m). The resets are removed. `test/parity/steady_check`, cases z01 to z09
+  (`make_fixtures_exo.m`): steady state, `oo_.exo_steady_state`, residuals and decision rules
+  of a model with non-zero exogenous values, also after a deterministic `shocks` block and
+  after a perfect-foresight run (48 pass, 3 broken). Open, `@test_broken`: **`endval` followed
+  by `stoch_simul`** (z05: MATLAB solves at the terminal steady state, Dynare.jl at the initial
+  one; decision-rule gap 0.34; being fixed); `stoch_simul` without a `steady` command (z03:
+  MATLAB keeps the `initval` values in `oo_.steady_state` and the computed steady state in
+  `oo_.dr.ys`; Dynare.jl has one place and stores the computed one; the rule and `dr.ys`
+  match).
 - **Parameters a `.mod` file never sets are NaN** (2026-12-21), as MATLAB's `M_.params`; Dynare.jl
   left them uninitialised (arbitrary values such as 2.4e-314).
 - **Fork revisions and stale manifests** (2026-12-21). When the revision of a `[sources]` entry

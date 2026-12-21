@@ -220,3 +220,118 @@ record_gap!(key, g) = (SC_GAPS[key] = max(get(SC_GAPS, key, 0.0), g))
         println(@sprintf("steady_check: largest gap %-28s %.2e", k, v))
     end
 end
+
+#
+# Exogenous steady state (make_fixtures_exo.m, README "Exogenous steady state cases"): the values
+# initval/endval give to exogenous variables are MATLAB's oo_.exo_steady_state, used by steady,
+# resid, check and stoch_simul. Tolerances as above: 1e-9 where the steady state comes from the
+# steady_state_model block (exo_rbc.mod), 1e-6 for the numerically solved model at the default tolf
+# (exo_rbc_numeric.mod: steady state, eigenvalues and decision rule); the exogenous steady state
+# exactly; residuals 1e-9 absolute at the block's steady state, below tolf otherwise.
+const SCX_CASES = sc_read("cases_exo.csv")
+const SCX_SS = sc_read("steady_state_exo.csv")
+const SCX_RES = sc_read("residuals_exo.csv")
+const SCX_EIG = sc_read("eigenvalues_exo.csv")
+const SCX_DR = sc_read("dr_exo.csv")
+const SCX_GAPS = Dict{String,Float64}()
+scx_record!(k, g) = (SCX_GAPS[k] = max(get(SCX_GAPS, k, 0.0), g))
+
+@testset "exogenous steady state (MATLAB Dynare 7.2 parity)" begin
+    for row in SCX_CASES
+        case = row.case
+        @testset "$case" begin
+            numeric = occursin("numeric", case)
+            model = numeric ? "exo_rbc_numeric" : "exo_rbc"
+            ctx, err = sc_run(case, model)
+            err === nothing && !(ctx isa Dynare.Context) && (err = "preprocessing failed")
+            if row.run_status == "error"
+                # z09: perfect_foresight_solver and stoch_simul in one file: a preprocessor error
+                @test err !== nothing
+                continue
+            end
+            @test err === nothing
+            err === nothing || (println("$case: ", first(err, 300)); continue)
+            tol = numeric ? 1e-6 : 1e-9
+            ys, xs = Dynare.current_steady_state(ctx)
+            g = 0.0
+            gx = 0.0
+            for r in SCX_SS
+                r.case == case || continue
+                s = ctx.symboltable[r.variable]
+                if r.kind == "exogenous"
+                    gx = max(gx, abs(xs[s.orderintype] - r.value))
+                else
+                    g = max(g, relgap(ys[s.orderintype], r.value))
+                end
+            end
+            scx_record!("exogenous steady state (exact)", gx)
+            @test gx == 0
+            if case == "z03_numeric_no_steady_command"
+                # stoch_simul without a steady command: MATLAB computes the steady state into
+                # oo_.dr.ys (compared below) but leaves oo_.steady_state at the initval values;
+                # Dynare.jl stores the computed steady state (measured gap 0.23)
+                println("$case: oo_.steady_state gap $g (Dynare.jl stores the steady state stoch_simul computes)")
+                @test_broken g <= tol
+                continue_residuals = false
+            else
+                scx_record!("steady state ($tol)", g)
+                @test g <= tol
+                continue_residuals = true
+            end
+            res = Dynare.static_residuals(ctx, ys, xs, ctx.work.params)
+            mres = [r.residual_real for r in SCX_RES if r.case == case]
+            rg = maximum(abs.(res .- mres))
+            continue_residuals && scx_record!("residuals", rg)
+            if !continue_residuals
+                # residuals at MATLAB's oo_.steady_state (the initval point) differ for the same reason
+                @test_broken rg <= 1e-9
+            elseif case == "z07_numeric_resid_at_initval"
+                # residuals at the initval point (not a steady state): exact inputs
+                @test rg <= 1e-12
+            elseif numeric
+                @test maximum(abs, res) <= Dynare.DEFAULT_SOLVE_TOLF
+            else
+                @test rg <= 1e-9
+            end
+            # MATLAB's stoch_simul stores oo_.dr.eigval too: compare the cases with a check command
+            meig = [complex(r.real, r.imag) for r in SCX_EIG if r.case == case]
+            if !isempty(meig) && occursin("check;", row.statements_after_model)
+                chk = Dynare.check_results(ctx)
+                jfin = filter(λ -> isfinite(λ) && abs(λ) < 1e6, chk.eigenvalues)
+                mfin = filter(λ -> isfinite(λ) && abs(λ) < 1e6, meig)
+                @test length(jfin) == length(mfin)
+                if length(jfin) == length(mfin)
+                    eg = maximum(minimum(abs(μ - λ) for μ in jfin) / max(1.0, abs(λ)) for λ in mfin)
+                    scx_record!("eigenvalues ($tol)", eg)
+                    @test eg <= tol
+                end
+            end
+            drows = [r for r in SCX_DR if r.case == case]
+            if !isempty(drows)
+                dr = ctx.results.model_results[1].stoch_simul.dr
+                ov = [Int(r.value) for r in drows if r.field == "order_var"]
+                @test dr.order_var == ov
+                dg = 0.0
+                for r in drows
+                    r.field == "order_var" && continue
+                    X = getfield(dr, Symbol(r.field))
+                    v = X isa AbstractVector ? X[r.row] : X[r.row, r.column]
+                    dg = max(dg, relgap(v, r.value))
+                end
+                if case == "z05_endval_then_stoch_simul"
+                    # after endval, MATLAB's stoch_simul solves at oo_.steady_state/oo_.exo_steady_state,
+                    # the endval (terminal) side (A = 1.3); Dynare.jl's compute_stoch_simul! uses the
+                    # initial side of its trends (A = 1): measured gap 0.34 (report to the lead)
+                    println("$case: decision rule gap $dg (initial instead of endval side)")
+                    @test_broken dg <= tol
+                else
+                    scx_record!("decision rule ($tol)", dg)
+                    @test dg <= tol
+                end
+            end
+        end
+    end
+    for (k, v) in sort(collect(SCX_GAPS))
+        println(@sprintf("steady_check exogenous: largest gap %-32s %.2e", k, v))
+    end
+end

@@ -285,7 +285,7 @@ function loglikelihood(
     estimated_parameters = work.estimated_parameters
     model_parameters = work.params
     set_estimated_parameters!(context, parameters)
-    fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
+    # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state in dynare_resolve.m)
     #compute steady state and first order solution
     compute_steady_state!(context)
     compute_stoch_simul!(

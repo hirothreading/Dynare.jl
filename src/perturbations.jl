@@ -583,8 +583,10 @@ function compute_stoch_simul!(
     model = context.models[1]
     order = options.order
     results = context.results.model_results[1]
-    # don't check the steady state if the model is nonstationary
-    fill!(results.trends.exogenous_steady_state, 0.0)
+    # the steady state and the derivatives are evaluated at the exogenous steady state set by
+    # initval/endval/steady (MATLAB's oo_.exo_steady_state: resol.m, evaluate_steady_state call, and
+    # stochastic_solvers.m, exo_ss), not at zero; don't check the steady state if the model is
+    # nonstationary
     compute_steady_state!(context, nocheck = options.nonstationary)
     endogenous = results.trends.endogenous_steady_state
     endogenous3 = css_ws.endogenous3

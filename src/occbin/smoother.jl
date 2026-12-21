@@ -596,7 +596,7 @@ function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
     options.first_period_occbin_update == 1 ||
         throw(OccbinUnsupportedError("OccBin smoother: first_period_occbin_update other than 1 is not supported yet"))
     results = context.results.model_results[1]
-    fill!(results.trends.exogenous_steady_state, 0.0)
+    # exogenous steady state as set by initval/endval (MATLAB's +occbin/DSGE_smoother.m passes oo_.exo_steady_state)
     # smoother_redux: the restricted state vector of the likelihood (observed and lagged variables)
     m = OccbinPKFModel(context; all_endogenous = !redux)
     count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||

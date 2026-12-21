@@ -60,10 +60,12 @@ Bugs the sweep found and that are fixed:
   fields MATLAB stores.
 
 Found, not fixed here (outside `src/stoch_simul*.jl` and the forks):
-- **Dynare.jl ignores the exogenous values of `initval`** when it computes the steady state (the exogenous
-  steady state stays 0): Solow_growth_rate_changes (steady state off by 0.46: MATLAB uses g = 0.02, n = 0.01 from
-  initval), Ramsey_Cass_Koopmans and Solow_nonstationary (A = L = 1 in initval: NaN residuals in Dynare.jl),
-  Gali_2015 chapter 5 commitment ZLB (r_nat = 1 in initval: residual 17).
+- **Dynare.jl ignored the exogenous values of `initval`** in `stoch_simul` (the exogenous steady state was set
+  to 0): Solow_growth_rate_changes (steady state off by 0.46: MATLAB uses g = 0.02, n = 0.01 from initval),
+  Ramsey_Cass_Koopmans and Solow_nonstationary (A = L = 1 in initval: NaN residuals in Dynare.jl), Gali_2015
+  chapter 5 commitment ZLB (r_nat = 1 in initval: residual 17). **Fixed 2026-12-21** (the zeroing removed from
+  `compute_stoch_simul!`; `test/parity/steady_check`, "Exogenous steady state cases"): the four models pass
+  (gaps 1e-15 to 4e-15); the status rows below are those of the first sweep.
 - **Dynare.jl runs the preprocessor with `notmpterms`**: the generated derivative code of large models is huge
   (Andreasen 2012: 3 MB for the second derivatives) and takes more than 10 minutes to compile; with temporary terms
   (`dynare(..., "usetmpterms")`) the derivatives are evaluated in 1.5 s and orders 1 and 2 of Andreasen match MATLAB

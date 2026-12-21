@@ -238,3 +238,43 @@ body `Nothing`): no eigenvalue computation, no BK/rank result, no printing.
 * MATLAB on x86_64 (the Mac Pro) may differ in the last bits; fixtures are from the arm64 Mac mini.
 * `a06`-`a08`, `a10` land on the zero root from this start; other starts may not: do not use as
   a Julia target.
+
+## Exogenous steady state cases (added 2026-12-21)
+
+`make_fixtures_exo.m` (`./run_matlab.sh make_fixtures_exo`), MATLAB Dynare 7.2 (`7.2-arm64`), MATLAB
+R2026a Update 3, Apple M4. New files only (the fixtures above were not regenerated): `cases_exo.csv`,
+`steady_state_exo.csv` (`oo_.steady_state` and `oo_.exo_steady_state` after the run),
+`residuals_exo.csv` (static residuals at them), `eigenvalues_exo.csv` (`oo_.dr.eigval`), `dr_exo.csv`
+(`oo_.dr.ys`, `ghx`, `ghu`, and at order 2 `ghxx`, `ghxu`, `ghuu`, `ghs2`, with `order_var`), and
+`variants/z*.mod`. `make_fixtures_exo.m` needs `git add -f`. Models: `exo_rbc.mod` (RBC with an
+exogenous technology level `A` and a `steady_state_model` block that depends on it) and
+`exo_rbc_numeric.mod` (the same without the block).
+
+MATLAB (7.2): the `initval` and `endval` blocks set `oo_.exo_steady_state` (the driver writes
+`oo_.exo_steady_state(i) = value`); `steady.m:112` and `resol.m:75` call `evaluate_steady_state` with
+`[oo_.exo_steady_state; oo_.exo_det_steady_state]`, and `stochastic_solvers.m:100` evaluates the
+derivatives there (`exo_ss`); `dynare_resolve.m` (estimation) and the OccBin files pass
+`oo_.exo_steady_state` on. Dynare.jl set the exogenous steady state to 0 in `compute_stoch_simul!`
+(upstream commit c5fcd27, 2023), so a model whose steady state depends on a non-zero exogenous value
+got a wrong or NaN steady state in `stoch_simul`.
+
+| case | model | statements | point |
+|---|---|---|---|
+| z01 | exo_rbc | `initval A = 1.2; steady; check;` stochastic shocks, `stoch_simul(order=1)` | the reference |
+| z02 | exo_rbc_numeric | same, steady state solved numerically | |
+| z03 | exo_rbc_numeric | no `steady` command before `stoch_simul` | MATLAB leaves `oo_.steady_state` at the `initval` values (the computed one is `oo_.dr.ys`) |
+| z04 | exo_rbc | order 2 | `ghs2`, `ghxx` at `A = 1.2` |
+| z05 | exo_rbc | `initval A = 1; steady; endval A = 1.3; steady;` then `stoch_simul` | MATLAB solves at the `endval` values |
+| z06 | exo_rbc | two `initval` blocks (1.2 then 1.5) | the last values |
+| z07 | exo_rbc_numeric | `resid` at the `initval` point, no `steady` | |
+| z08 | exo_rbc | a deterministic `shocks` block on `A` before `stoch_simul` | does not change `oo_.exo_steady_state` (1.2) |
+| z09 | exo_rbc | `perfect_foresight_solver` then `stoch_simul` | preprocessor error in 7.2: one file can't mix the two |
+
+Tolerances as above: 1e-9 for `exo_rbc.mod` (block), 1e-6 for the numerically solved model at the
+default `tolf` (steady state, eigenvalues and decision rule; residuals below `tolf`); the exogenous
+steady state exactly; the residuals of z07 at 1e-12. z03's `oo_.steady_state` (and the residuals at
+it) is `@test_broken`: Dynare.jl stores the steady state that `stoch_simul` computes (gap 0.23); its
+`dr.ys` matches. z05's decision rule is `@test_broken` (gap 0.34): after `endval`, MATLAB's
+`stoch_simul` uses `oo_.steady_state`/`oo_.exo_steady_state`, the `endval` side, while Dynare.jl's
+`compute_stoch_simul!` uses the initial side of its trends; its `oo_.steady_state` and
+`oo_.exo_steady_state` (the `endval` side, `current_steady_state`) match.

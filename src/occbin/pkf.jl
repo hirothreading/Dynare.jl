@@ -517,7 +517,7 @@ them in MATLAB).
 """
 function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
     set_estimated_parameters!(context, collect(θ))
-    fill!(context.results.model_results[1].trends.exogenous_steady_state, 0.0)
+    # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state, dynare_resolve.m)
     m = OccbinPKFModel(context)
     obs_ids = m.rv[1:size(m.Z, 1)]
     # missing observations: NaN in Y, and the observed variables of each period in data_index
