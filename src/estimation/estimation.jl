@@ -67,6 +67,8 @@ Base.@kwdef struct EstimationOptions
     optim::String = ""                # optim = (...) as the preprocessor writes it (JSON optim_opt)
     nodisplay::Bool = false           # no graphs shown (Dynare.jl shows none in estimation)
     smoother_redux::Bool = false      # the smoother on the restricted state vector
+    forecast::Int = 0                 # forecast horizon after the smoother (forecast option)
+    conf_sig::Float64 = 0.9           # probability of the forecast bands (conf_sig option)
 end
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -98,6 +100,8 @@ const ESTIMATION_OPTIONS = Dict(
     "optim_opt" => :optim,
     "nodisplay" => :nodisplay,
     "smoother_redux" => :smoother_redux,
+    "forecast" => :forecast,
+    "forecasts.conf_sig" => :conf_sig,
     # consider_all_endogenous: the smoother covers all endogenous variables in any case
     "endo_vars_for_moment_computations_in_estimation" => nothing,
 )
@@ -192,6 +196,11 @@ function estimation!(context, field::Dict{String, Any})
     # as MATLAB's options_ (used by every likelihood and smoother evaluation that follows)
     context.work.likelihood = LikelihoodOptions(presample = options.presample, lik_init = options.lik_init)
     estimated_parameters = context.work.estimated_parameters
+    # forecast option: after the classical smoother (src/forecast.jl); per posterior draw after an
+    # MCMC in MATLAB (oo_.PointForecast, oo_.MeanForecast), not ported
+    forecast_var_list = String.(get(field, "symbol_list", String[]))
+    options.forecast > 0 && options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file)) &&
+        error("estimation: the forecast option with mh_replic > 0 (forecasts per posterior draw, oo_.PointForecast and oo_.MeanForecast) is not supported yet")
     initial_parameter_values = get_initial_value_or_mean(context = context)
     options.mode_compute in (0, 4, 5) ||
         error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel) and 5 (newrat))")
@@ -223,6 +232,8 @@ function estimation!(context, field::Dict{String, Any})
         # mode file, the estimation command runs the smoother at the initial values if asked, and
         # stops there (no MCMC)
         options.smoother && estimation_smoother!(context, initial_parameter_values, observations, varobs, options)
+        options.smoother && options.forecast > 0 &&
+            estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
         options.mcmc_replic > 0 &&
             @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
         return nothing
@@ -292,6 +303,9 @@ function estimation!(context, field::Dict{String, Any})
         estimation_smoother!(context, θ, observations, varobs, options)
         options.mcmc_replic > 0 && !isempty(options.filter_step_ahead) || (results.estimation.posterior_smoother = nothing)
     end
+    # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
+    options.forecast > 0 && options.mcmc_replic == 0 &&
+        estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
     return nothing
 end
 

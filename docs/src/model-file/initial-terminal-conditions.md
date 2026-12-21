@@ -1020,6 +1020,25 @@ Terminal values and guess values for the simulation are taken
 from file `mydata.csv` starting with the 12th observation in the file.
 There must be at least 212 observations in the file.
 
+*In Dynare.jl* (`histval` and `histval_file`, parity test
+`test/parity/small_commands`): as MATLAB Dynare 7.2, the variables and lags
+that `histval` does not set are 0 in levels (not the steady state), for
+`stoch_simul` simulations, `forecast`, `conditional_forecast` and perfect
+foresight alike; the auxiliary lag variables are computed from the values
+given. `histval_file` reads `.csv` files (an optional first column of
+dates), `.m` files (assignments `name = [values];`, as dseries writes them)
+and `.mat` files (one vector per variable, as dseries saves them, e.g. the
+file of `smoother2histval(outfile = ...)`); without an extension `.m`,
+`.mat`, `.xls`, `.xlsx` are tried, as MATLAB. Every original endogenous and
+exogenous variable must be in the file. `first_obs`, `last_obs` and
+`first_simulation_period` take observation numbers or dates. Not supported
+(an error is raised): spreadsheets (`.xls`, `.xlsx`: no reader among
+Dynare.jl's dependencies; save the data as `.csv`), `series =` (a dseries
+of the MATLAB workspace), and `nobs`/`last_simulation_period`, which MATLAB
+rejects for `histval_file` too. `filename =` works with MATLAB's
+deprecation warning. The values are in `Dynare.endo_histval(context)` and
+`Dynare.exo_histval(context)` (MATLAB's `M_.endo_histval`, `M_.exo_histval`).
+
 *Command*: `smoother2histval (OPTIONS...);`
 
 Takes the smoothed variables and shocks of the last smoother (the

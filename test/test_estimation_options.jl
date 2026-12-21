@@ -50,10 +50,11 @@ using Test
     o = tr(Dict{String, Any}())
     @test (o.mcmc_replic, o.mcmc_chains, o.mode_compute, o.plot_priors, o.nograph) == (20000, 2, 5, true, false)
     # unsupported options, with the manual's names in the message
-    # (presample, optim and smoother_redux were in this list until they were ported, 2026-12-20)
+    # (presample, optim, smoother_redux and conf_sig were in this list until they were ported,
+    # 2026-12-20 and 21)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"), ("diffuse_filter", "diffuse_filter"),
                          ("lyapunov_db", "lyapunov = doubling"), ("mode_check.status", "mode_check"),
-                         ("forecasts.conf_sig", "conf_sig"), ("no_graph.posterior", "posterior_nograph"),
+                         ("no_graph.posterior", "posterior_nograph"),
                          ("graph_format", "graph_format"), ("TeX", "tex"), ("filter_decomposition", "filter_decomposition"),
                          ("mh_recover", "mh_recover"), ("kalman_algo", "kalman_algo"))
         err = try

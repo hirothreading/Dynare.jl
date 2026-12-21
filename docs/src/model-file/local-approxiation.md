@@ -163,6 +163,35 @@ a single stochastic shock `e`, with a standard error of `0.0348`.
 Performs the simulation of a model and displays impulse response
 functions on 60 periods.
 
+#### set\_dynare\_seed
+
+*Command*: `set_dynare_seed (INTEGER)`, `set_dynare_seed ('default')`,
+`set_dynare_seed ('clock')`, `set_dynare_seed ('reset')`,
+`set_dynare_seed ('ALGORITHM', INTEGER)`
+
+Seeds Julia's default random number generator (`Random.default_rng()`),
+from which Dynare.jl's simulations, IRFs and forecasts draw, so that runs
+are reproducible (with several threads, tasks started afterwards derive
+their generators from it; reproducibility of threaded MCMC runs was not
+checked). The forms are
+MATLAB Dynare's: an integer seed; `'default'` (seed 0); `'clock'` (a seed
+from the clock); `'reset'` (the last seed again: the draws restart);
+`('ALGORITHM', INTEGER)` with one of MATLAB's algorithm names
+(`mcg16807`, `mlfg6331_64`, `mrg32k3a`, `mt19937ar`, `shr3cong`,
+`swb2712`; each gives other draws). **The random numbers are not MATLAB's**
+(different generators): results that depend on random draws can only be
+compared with MATLAB statistically. Unlike MATLAB, Dynare.jl does not reset
+the generator at the start of each run.
+
+#### dsample
+
+*Command*: `dsample INTEGER [INTEGER];`
+
+As MATLAB Dynare: sets the sample (periods of the last simulation) used by
+`Dynare.dyn2vec(context, name)` (MATLAB's `dyn2vec`); nothing else uses it.
+An argument larger than the number of simulated periods raises MATLAB's
+error.
+
 ### Julia function
 ```@docs
 localapproximation!

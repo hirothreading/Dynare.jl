@@ -1,3 +1,13 @@
+"""
+    histval!(context, field)
+
+The `histval` block. As MATLAB Dynare 7.2 (the preprocessor builds `M_.histval_dseries`, then
+`M_.endo_histval` and `M_.exo_histval`), the variables and lags the block doesn't set are 0 **in
+levels** (not the steady state); auxiliary lag variables are computed from the values given
+(`x(-2)` sets the auxiliary variable of `x(-1)` at the last lag). The table is
+`context.work.histval` (`orig_maximum_lag` rows, the last one being period 0; endogenous then
+exogenous columns); see [`endo_histval`](@ref).
+"""
 function histval!(context::Context, field::Dict{String,Any})
     symboltable = context.symboltable
     m = context.models[1]
@@ -5,17 +15,60 @@ function histval!(context::Context, field::Dict{String,Any})
 
     for v in field["vals"]
         k = symboltable[v["name"]::String].orderintype::Int64
+        is_exogenous(v["name"], symboltable) && (k += m.endogenous_nbr)
         l = m.orig_maximum_lag + v["lag"]::Int64
         histval[l, k] = dynare_parse_eval(v["value"]::String, context)
     end
+    set_histval_table!(context, histval)
+end
+
+# fills the auxiliary variables of a histval table (rows = periods, endogenous then exogenous
+# columns) and stores it in context.work.histval, with 0 for the endogenous values not given
+# (MATLAB 7.2: NaN -> 0 in M_.endo_histval). Exogenous values not given stay `missing` (older
+# consumers of the table skip missing values and index the endogenous variables only); they are 0 in
+# exo_histval, as MATLAB's M_.exo_histval.
+function set_histval_table!(context::Context, histval::Matrix{Union{Float64, Missing}})
+    symboltable = context.symboltable
     aat = AxisArrayTable(
-        Matrix{Union{Float64,Missing}}(histval),
+        histval,
         Undated(1):Undated(size(histval,1)),
         [Symbol(s) for s in vcat(get_endogenous(symboltable),
             get_exogenous(symboltable))],
     )
     DFunctions.dynamic_auxiliary_variables!(aat, context.work.params)
-    context.work.histval = Matrix(aat)
+    hv = Matrix{Union{Float64, Missing}}(Matrix(aat))
+    n = context.models[1].endogenous_nbr
+    hv[:, 1:n] .= coalesce.(hv[:, 1:n], 0.0)
+    context.work.histval = hv
+end
+
+"""
+    endo_histval(context) -> Matrix{Float64}
+
+MATLAB's `M_.endo_histval` after `histval` or `histval_file`: `endo_nbr x maximum_lag` (the last
+`maximum_lag` periods of the histval table; auxiliary variables included), 0 for values not given.
+Empty without `histval`.
+"""
+function endo_histval(context::Context)
+    m = context.models[1]
+    hv = context.work.histval
+    (isempty(hv) || !context.modfileinfo.has_histval) && return zeros(0, 0)
+    rows = (size(hv, 1) - m.maximum_lag + 1):size(hv, 1)
+    return Matrix{Float64}(coalesce.(permutedims(hv[rows, 1:m.endogenous_nbr]), 0.0))
+end
+
+"""
+    exo_histval(context) -> Matrix{Float64}
+
+MATLAB's `M_.exo_histval` after `histval` or `histval_file`: `exo_nbr x maximum_lag`.
+"""
+function exo_histval(context::Context)
+    m = context.models[1]
+    hv = context.work.histval
+    (isempty(hv) || !context.modfileinfo.has_histval) && return zeros(0, 0)
+    rows = (size(hv, 1) - m.maximum_lag + 1):size(hv, 1)
+    cols = m.endogenous_nbr .+ (1:m.exogenous_nbr)
+    return Matrix{Float64}(coalesce.(permutedims(hv[rows, cols]), 0.0))
 end
 
 function get_date(optionname::String, options)
@@ -134,80 +187,278 @@ function add_auxiliary_variables(
     end
 end
 
+"""
+    histval_file!(context, field)
+
+`histval_file(datafile = FILENAME, ...)` (ported from matlab/histvalf.m and
+matlab/histvalf_initvalf.m, Dynare 7.2): reads the initial values of the lagged variables from a
+file. Every original endogenous variable and every exogenous variable must be in the file
+("HISTVAL_FILE: some variables are missing"); the auxiliary lag variables are computed from them.
+`orig_maximum_lag` consecutive observations are used: from `first_obs` (default the first
+observation), or ending at `last_obs`, or before `first_simulation_period` (observation numbers or
+dates). The result replaces the `histval` table ([`endo_histval`](@ref)).
+
+Files: `.csv` (variables in columns, an optional first column of dates), `.m` (MATLAB assignments
+`name = [values];`, as written by dseries), `.mat` (one vector per variable, as dseries saves them);
+without extension `.m`, `.mat`, `.xls`, `.xlsx` are tried in this order, as MATLAB. `.xls`/`.xlsx`
+raise an error (no spreadsheet reader in Dynare.jl's dependencies); so do `series =` (a MATLAB
+workspace dseries) and the options that MATLAB rejects for histval_file (`nobs`,
+`last_simulation_period`). `filename =` is accepted with MATLAB's deprecation warning.
+"""
 function histval_file!(context::Context, field::Dict{String,Any})
     m = context.models[1]
     options = field["options"]
     symboltable = context.symboltable
-
-    if haskey(options, "datafile")
-        tdf = MyTimeDataFrame(options["datafile"])
-        add_auxiliary_variables(
-            tdf,
-            symboltable,
-            m.endogenous_nbr,
-            m.original_endogenous_nbr,
-        )
-    elseif haskey(options, "series")
-        tdf = options["series"]
-    else
-        error("option datafile or series must be provided")
+    caller = "HISTVAL"
+    haskey(options, "series") &&
+        error("$(caller)_FILE: option SERIES (a dseries of the MATLAB workspace) is not supported by Dynare.jl; use DATAFILE")
+    datafile = ""
+    if haskey(options, "filename")
+        @warn "$(caller)_FILE: option FILENAME is deprecated; please use option DATAFILE"
+        haskey(options, "datafile") &&
+            error("$(caller)_FILE: you can't use option DATAFILE and option FILENAME at the same time")
+        datafile = String(options["filename"])
+    end
+    haskey(options, "datafile") && (datafile = String(options["datafile"]))
+    isempty(datafile) && error("$(caller)_FILE: option DATAFILE must be provided")
+    haskey(options, "nobs") && error("$(caller)_FILE: the NOBS option does not make sense with histval_file")
+    haskey(options, "last_simulation_period") &&
+        error("$(caller)_FILE: the LAST_SIMULATION_PERIOD option does not make sense with histval_file")
+    for k in keys(options)
+        k in ("datafile", "filename", "first_obs", "last_obs", "first_simulation_period") ||
+            error("$(caller)_FILE: option $(k) is not supported")
     end
 
-    # if auxiliary variables are present, we need only one period of observations
-    auxiliary_variables_present = check_predetermined_variables(symboltable, m, names(tdf))
-    required_lags = (auxiliary_variables_present) ? 1 : m.orig_maximum_lag
-    # check options consistency
-    (first_obs, last_obs, first_simulation_period, last_simulation_period, nobs, P) =
-        check_periods_options(options; required_lags)
+    names, data, firstperiod = read_dseries_file(datafile, caller)
+    nobs0 = size(data, 1)
 
-    tdf_periods = getfield(tdf, :periods)
-    if P != UndatedDate && P != typeof(tdf_periods)
-        error("Data frequency is different from frequency used in options")
+    # every original endogenous, exogenous and exogenous deterministic variable is required
+    endo = get_endogenous(symboltable)
+    exo = get_exogenous(symboltable)
+    required = vcat(endo[1:m.original_endogenous_nbr], exo, get_exogenousdeterministic(symboltable))
+    missing_names = [v for v in required if !(v in names)]
+    if !isempty(missing_names)
+        for v in missing_names
+            println("$(caller)_FILE: variable $v is missing")
+        end
+        error("$(caller)_FILE: some variables are missing")
     end
 
-    # DP is type of period interval
-    DP = typeof(P(1) - P(0))
+    # all rows of the series with the auxiliary variables (MATLAB: dynamic_set_auxiliary_series)
+    ncol = m.endogenous_nbr + m.exogenous_nbr
+    table = Matrix{Union{Float64, Missing}}(missing, nobs0, ncol)
+    for (j, v) in enumerate(vcat(endo, exo))
+        c = findfirst(==(v), names)
+        c === nothing && continue
+        for i in 1:nobs0
+            table[i, j] = isnan(data[i, c]) ? missing : data[i, c]
+        end
+    end
+    aat = AxisArrayTable(table, Undated(1):Undated(nobs0), Symbol.(vcat(endo, exo)))
+    DFunctions.dynamic_auxiliary_variables!(aat, context.work.params)
+    table = Matrix{Union{Float64, Missing}}(Matrix(aat))
 
-    start = stop = nothing
-    if isnothing(first_obs)
-        if !isnothing(first_simulation_period)
-            start = first_simulation_period - DP(required_lags)
-            stop = first_simulation_period - DP(1)
-        elseif !isnothing(last_obs)
-            start = last_obs - DP(required_lags + 1)
-            stop = last_obs
+    # the observations used
+    L = m.orig_maximum_lag
+    obsindex(name) = dseries_option_index(options[name], firstperiod, caller, name)
+    first_obs_ispresent = false
+    first_obs = 1
+    if haskey(options, "first_obs")
+        fo = options["first_obs"]
+        first_obs = obsindex("first_obs")
+        if fo isa Number || (fo isa AbstractVector && length(fo) == 1)
+            first_obs < 1 && error("$(caller)_FILE: first_obs must be a positive number")
+            first_obs > nobs0 &&
+                error("$(caller)_FILE: first_obs = $first_obs is larger than the number of observations in the data file ($nobs0)")
+        end
+        if haskey(options, "first_simulation_period")
+            fs = obsindex("first_simulation_period")
+            first_obs == fs - L ||
+                error("$(caller)_FILE: first_obs = $first_obs and first_simulation_period = $fs have values inconsistent with a maximum lag of $L periods")
+        end
+        first_obs_ispresent = true
+    elseif haskey(options, "first_simulation_period")
+        fs = obsindex("first_simulation_period")
+        fs < L && error("$(caller)_FILE: first_simulation_period = $fs must be larger than the maximum lag ($L)")
+        fs > nobs0 &&
+            error("$(caller)_FILE: first_simulations_period = $fs is larger than the number of observations in the data file ($nobs0)")
+        first_obs = fs - L
+        first_obs_ispresent = true
+    end
+    if haskey(options, "last_obs")
+        last_obs = obsindex("last_obs")
+        last_obs > nobs0 &&
+            error("$(caller)_FILE: last_obs = $last_obs is larger than the number of observations in the dataset ($nobs0)")
+        if first_obs_ispresent
+            last_obs == first_obs + L - 1 ||
+                error("$(caller)_FILE: the number of observations given by FIRST_OBS and LAST_OBS differs from the maximum number of lags in the model ($L).")
         else
-            start = P(1)
-            stop = start + DP(required_lags - 1)
+            first_obs = last_obs - L + 1
+            first_obs < 1 &&
+                error("$(caller)_FILE: the number of observations in the file before LAST_OBS is less than the maximum number of lags in the model ($L).")
         end
     else
-        start = first_obs
-        stop = start + required_lags - 1
+        last_obs = first_obs + L - 1
+        last_obs > nobs0 &&
+            error("$(caller)_FILE: the number of observations in the file after FIRST_OBS is less than the maximum number of lags in the model ($L).")
     end
+    first_obs < 1 && error("$(caller)_FILE: first_obs must be a positive number")
+    set_histval_table!(context, table[first_obs:last_obs, :])
+    context.modfileinfo.has_histval = true
+    return context.work.histval
+end
 
-    istart = ExtendedDates.value(start) - ExtendedDates.value(tdf_periods[1]) + 1
-    istop = ExtendedDates.value(stop) - ExtendedDates.value(tdf_periods[1]) + 1
-    data_ = Matrix(getfield(tdf, :data))
-    histval = context.work.histval
-    let colindex, endogenous_names
-        if auxiliary_variables_present
-            colindex = m.i_bkwrd_b
-            endogenous_names = get_endogenous(symboltable)
-        else
-            colindex = view(m.i_bkwrd_b, 1:m.orig_endogenous_nbr)
-            endogenous_names = view(get_endogenous(symboltable), 1:m.orig_endogenous_nbr)
-        end
-        columns =
-            (auxiliary_variables_present) ? m.i_bkwrd_b :
-            view(m.i_bkwrd_b, 1:m.orig_endogenous_nbr)
-        dnames = names(tdf)
-        for (i, vname) in enumerate(endogenous_names)
-            colindex = findfirst(x -> x == vname, dnames)
-            for j = istart:istop
-                histval[j, i] = tdf[j, colindex]
+# observation number of a first_obs/last_obs/first_simulation_period option: an integer, or a date
+# ("dates('2000Q1')" in the preprocessor's JSON) counted from the first date of the file
+function dseries_option_index(value, firstperiod, caller, name)
+    value isa AbstractVector && (value = only(value))
+    value isa Number && return Int(value)
+    s = String(value)
+    mm = match(r"^dates\('([^']*)'\)$", s)
+    d = dseries_date(mm === nothing ? s : mm.captures[1])
+    firstperiod === nothing &&
+        error("$(caller)_FILE: $name is a date ($s) but the data file has no dates")
+    typeof(d) == typeof(firstperiod) ||
+        error("$(caller)_FILE: the frequency of $name ($s) differs from the frequency of the data file")
+    return ExtendedDates.value(d) - ExtendedDates.value(firstperiod) + 1
+end
+
+"""
+    dseries_date(s) -> period
+
+A date written as MATLAB's dates class does: `2000Y` (or `2000`), `2000S1`, `2000Q1`, `2000M1`,
+`2000W1`; other formats through `periodparse`.
+"""
+function dseries_date(s::AbstractString)
+    s = strip(s)
+    m = match(r"^(-?\d+)[Yy]?$", s)
+    m === nothing || return YearSE(parse(Int, m.captures[1]))
+    for (letter, P) in (("S", SemesterSE), ("Q", QuarterSE), ("M", MonthSE), ("W", WeekSE))
+        m = match(Regex("^(-?\\d+)[" * letter * lowercase(letter) * "](\\d+)\$"), s)
+        m === nothing || return P(parse(Int, m.captures[1]), parse(Int, m.captures[2]))
+    end
+    return periodparse(s)
+end
+
+"""
+    read_dseries_file(datafile, caller) -> (names, data, firstperiod)
+
+Reads a data file as MATLAB's dseries constructor does for the `histval_file` and `initval_file`
+commands: variable names, a matrix with one column per variable and the first date (`nothing`
+when the file has no dates). A name without extension is completed with `.m`, `.mat`, `.xls` or
+`.xlsx`, the first that exists (MATLAB's order). `.csv`: an optional first column of dates (a
+non-numeric first column); `.m`: assignments `name = [values];` (dseries' `INIT__ = '...'` gives
+the first date); `.mat`: one vector per variable, or dseries' `DATA__` matrix with `NAMES__`
+(and `INIT__`). Spreadsheets raise an error.
+"""
+function read_dseries_file(datafile::AbstractString, caller::AbstractString)
+    base, ext = splitext(datafile)
+    if isempty(ext)
+        for e in (".m", ".mat", ".xls", ".xlsx")
+            if isfile(base * e)
+                ext = e
+                break
             end
         end
+        isempty(ext) && error("$(caller)_FILE: Can't find datafile: $(base).{m,mat,xls,xlsx}")
     end
+    path = base * ext
+    isfile(path) || error("$(caller)_FILE: Can't find datafile: $path")
+    ext = lowercase(ext)
+    if ext == ".csv"
+        return read_dseries_csv(path)
+    elseif ext == ".m"
+        return read_dseries_m(path)
+    elseif ext == ".mat"
+        return read_dseries_mat(path)
+    elseif ext in (".xls", ".xlsx")
+        error("$(caller)_FILE: $path: spreadsheet files (.xls, .xlsx) are not supported by Dynare.jl " *
+              "(no spreadsheet reader among its dependencies); save the data as .csv")
+    end
+    error("$(caller)_FILE: $path: unknown file type $ext (.csv, .m and .mat are supported)")
+end
+
+function read_dseries_csv(path)
+    table = CSV.File(path; stringtype = String)
+    cols = [String(c) for c in AxisArrayTables.Tables.columnnames(table)]
+    firstperiod = nothing
+    first = 1
+    c1 = AxisArrayTables.Tables.getcolumn(table, 1)
+    if !(eltype(c1) <: Union{Missing, Real}) ||
+       uppercase(cols[1]) in ("DATE", "DATES", "PERIOD", "PERIODS", "TIME", "COLUMN1", "")
+        # first column: dates (dseries numbers the following observations from the first date)
+        firstperiod = dseries_date(string(c1[1]))
+        first = 2
+    end
+    names = cols[first:end]
+    nobs = length(c1)
+    data = Matrix{Float64}(undef, nobs, length(names))
+    for (j, c) in enumerate(first:length(cols))
+        col = AxisArrayTables.Tables.getcolumn(table, c)
+        for i in 1:nobs
+            data[i, j] = ismissing(col[i]) ? NaN : Float64(col[i])
+        end
+    end
+    return names, data, firstperiod
+end
+
+function read_dseries_m(path)
+    names = String[]
+    columns = Vector{Vector{Float64}}()
+    firstperiod = nothing
+    text = read(path, String)
+    # remove comments
+    text = join([first(split(l, '%')) for l in split(text, '\n')], '\n')
+    for mm in eachmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\[[^\]]*\]|'[^']*'|[^;\n]+)\s*;?", text)
+        name = String(mm.captures[1])
+        value = strip(mm.captures[2])
+        if name == "INIT__"
+            firstperiod = dseries_date(strip(value, ['\'', ' ']))
+            continue
+        end
+        endswith(name, "__") && continue
+        startswith(value, "'") && continue
+        v = strip(value, ['[', ']'])
+        nums = Float64[]
+        for t in split(v, r"[\s,;]+"; keepempty = false)
+            x = tryparse(Float64, t)
+            x === nothing && (t == "NaN" ? (x = NaN) : error("$(path): can't read the value $t of $name"))
+            push!(nums, x)
+        end
+        push!(names, name)
+        push!(columns, nums)
+    end
+    return dseries_columns(path, names, columns, firstperiod)
+end
+
+function read_dseries_mat(path)
+    vars = MAT.matread(path)
+    firstperiod = nothing
+    if haskey(vars, "INIT__") && vars["INIT__"] isa AbstractString
+        firstperiod = dseries_date(vars["INIT__"])
+    end
+    if haskey(vars, "DATA__") && haskey(vars, "NAMES__")
+        # dseries' save format of recent versions: one matrix (observations x variables) and the names
+        data = Matrix{Float64}(vars["DATA__"])
+        names = [String(n) for n in vec(vars["NAMES__"])]
+        size(data, 2) == length(names) || error("$(path): DATA__ and NAMES__ don't match")
+        return names, data, firstperiod
+    end
+    names = sort([k for (k, v) in vars if !endswith(k, "__") &&
+                  (v isa Real || (v isa AbstractArray{<:Real} && count(>(1), size(v)) <= 1))])
+    columns = [v isa Real ? [Float64(v)] : Float64.(vec(v)) for v in (vars[n] for n in names)]
+    return dseries_columns(path, names, columns, firstperiod)
+end
+
+function dseries_columns(path, names, columns, firstperiod)
+    nobs = isempty(columns) ? 0 : length(columns[1])
+    all(length(c) == nobs for c in columns) ||
+        error("$(path): the variables don't have the same number of observations")
+    data = Matrix{Float64}(undef, nobs, length(names))
+    for (j, c) in enumerate(columns)
+        data[:, j] .= c
+    end
+    return names, data, firstperiod
 end
 
 function initval_file!(context::Context, field::Dict{String,Any})

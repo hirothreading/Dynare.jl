@@ -356,6 +356,26 @@ from the values in the file. Parameters are matched by name, in any
 order, as in MATLAB Dynare.
 
 
+#### estimated_params_bounds, estimated_params_remove
+
+*Block*: `estimated_params_bounds ;`
+
+Replaces the bounds of parameters already declared in `estimated_params`
+(`NAME, LOWER, UPPER;`, `stderr NAME, LOWER, UPPER;`, `corr NAME1,
+NAME2, LOWER, UPPER;`); as in MATLAB Dynare, bounds given in
+`estimated_params` are overwritten, the estimation uses them intersected
+with the prior's support, and an entry that is not estimated is left
+alone (Dynare.jl prints a warning). The preprocessor pinned by Dynare.jl
+writes invalid JSON for negative bounds of `corr` lines.
+
+*Block*: `estimated_params_remove ;`
+
+Removes parameters (`NAME;`, `stderr NAME;`, `corr NAME1, NAME2;`) from
+the estimated parameters; they keep their calibrated value. Removing a
+parameter that is not estimated raises MATLAB's error
+"estimated_params_remove: parameter NAME is not estimated." Parity test:
+`test/parity/small_commands`.
+
 ### Julia functions
 
 ```@docs

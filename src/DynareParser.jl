@@ -252,9 +252,15 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "check"
             dynare_check!(context, field)
             modfileinfo.has_check = true
+        elseif statementname == "conditional_forecast"
+            conditional_forecast!(context, field)
+        elseif statementname == "conditional_forecast_paths"
+            conditional_forecast_paths!(context, field)
         elseif statementname == "deterministic_trends"
             deterministic_trends!(context, field)
             modfileinfo.has_trends = true
+        elseif statementname == "dsample"
+            dsample!(context, field)
         elseif statementname == "endval" && haskey(field, "learnt_in")
             learnt_endval!(context, field)
         elseif statementname == "endval"
@@ -265,16 +271,25 @@ function parse_statements!(context::Context, statements::Vector{Any})
             @debug "$(now()): end endval"
         elseif statementname == "estimated_params"
             parse_estimated_parameters!(context, field)
+        elseif statementname == "estimated_params_bounds"
+            estimated_params_bounds!(context, field)
         elseif statementname == "estimated_params_init"
             parse_estimated_parameter_init!(context, field)
+        elseif statementname == "estimated_params_remove"
+            estimated_params_remove!(context, field)
         elseif statementname == "estimation"
             estimation!(context, field)
         elseif statementname == "extended_path"
             extended_path!(context, field)
+        elseif statementname == "forecast"
+            forecast!(context, field)
         elseif statementname == "filter_initial_state"
             filter_initial_state!(context, field)
         elseif statementname == "histval"
             histval!(context, field)
+            modfileinfo.has_histval = true
+        elseif statementname == "histval_file"
+            histval_file!(context, field)
             modfileinfo.has_histval = true
         elseif statementname == "homotopy"
             homotopy_setup!(context, field)
@@ -297,10 +312,15 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "load_params_and_steady_state"
             load_params_and_steady_state(context, field)
         elseif statementname == "native"
-            try
-                dynare_parse_eval(field["string"], context)
-            catch
-                error("""Unrecognized statement $(statementname) $(field["string"])""")
+            if startswith(lstrip(field["string"]), "set_dynare_seed")
+                # the preprocessor passes set_dynare_seed(...) through as a native statement
+                set_dynare_seed!(context, field["string"])
+            else
+                try
+                    dynare_parse_eval(field["string"], context)
+                catch
+                    error("""Unrecognized statement $(statementname) $(field["string"])""")
+                end
             end
         elseif statementname == "param_init"
             # implicit parameter initialization in the *.mod file
@@ -319,6 +339,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             perfect_foresight_with_expectation_errors_setup!(context, field)
         elseif statementname == "perfect_foresight_with_expectation_errors_solver"
             perfect_foresight_with_expectation_errors_solver!(context, field)
+        elseif statementname == "plot_conditional_forecast"
+            plot_conditional_forecast!(context, field)
         elseif statementname == "plot_shock_decomposition"
             plot_shock_decomposition!(context, field)
         elseif statementname == "planner_objective"
