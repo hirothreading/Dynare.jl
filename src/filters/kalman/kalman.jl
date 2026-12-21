@@ -1,62 +1,15 @@
 using FastLapackInterface
 
-struct CalibSmootherOptions
-    datafile::String
-    first_obs::Int64
-    last_obs::Int64
-    function CalibSmootherOptions(options::Dict{String,Any})
-        datafile = ""
-        first_obs = Undated(typemin(Int))
-        last_obs = Undated(typemin(Int))
-        for (k, v) in pairs(options)
-            if k == "datafile"
-                datafile = v::String
-            elseif k == "first_obs"
-                first_obs = v::Int64
-            elseif k == "last_obs"
-                last_obs = v::Int64
-            end
-        end
-        new(datafile, first_obs, last_obs)
-    end
-end
-
-function calib_smoother!(context::Context, field::Dict{String,Any})
-    check_no_occbin(context, "calib_smoother")
-    options = CalibSmootherOptions(field["options"])
-    calibsmoother!(context=context, 
-                    datafile = options.datafile,
-                    first_obs = options.first_obs,
-                    last_obs = options.last_obs)
-end
-
 """
-    calibsmoother!(; context::Context=context,
-                     datafile::String = "",
-                         data::AxisArrayTable = AxisArrayTable(Matrix{Float64}(undef, 0, 0), Undated[], Symbol[]),
-                     first_obs::PeriodSinceEpoch = Undated(typemin(Int)),
-                     last_obs::PeriodSinceEpoch = Undated(typemin(Int)),
-                     nobs::Int = 0
-                   )
-Compute the smoothed values of the variables for an estimated model
+    trend_calibsmoother!(context, observations)
 
-#Keyword arguments
-- `periods::Integer`: number of forecasted periods [required]
-- `datafile::String`: file with the observations for the smoother
-- `data::AxisArrayTable`: AxisArrayTable containing observed variables (can't be used at the same time as `datafile`)
-- `first_obs::PeriodSinceEpoch`: first period used by smoother
-                                 (default: first observation in the dataset)  
-- `last_obs::PeriodSinceEpoch`: last period used by smoother
-                                (default: last observation in the dataset)
-- `nobs::Int`: number of observations (default: entire dataset)
+The smoother of [`calibsmoother!`](@ref) for models with deterministic trends or unit roots
+(KalmanFilterTools' Kalman smoother on detrended data, its diffuse smoother with unit roots),
+at the current solution of the model. Results in `context.results.model_results[1].smoother`
+(smoothed variables and shocks, shocks dated as MATLAB Dynare) and `.filter`. Not compared with
+MATLAB.
 """
-function calibsmoother!(; context=context,
-                        datafile = "",
-                        data::AxisArrayTable = AxisArrayTable(Matrix{Float64}(undef, 0, 0), Undated[], Symbol[]),
-                        first_obs::PeriodsSinceEpoch = Undated(typemin(Int)),
-                        last_obs::PeriodsSinceEpoch = Undated(typemin(Int)),
-                        nobs::Int = 0
-                        )
+function trend_calibsmoother!(context::Context, observations::AbstractMatrix)
     symboltable = context.symboltable
     varobs = context.work.observed_variables
     has_trends = context.modfileinfo.has_trends
@@ -67,7 +20,6 @@ function calibsmoother!(; context=context,
     model = context.models[1]
     results = context.results.model_results[1]
     lre_results = results.linearrationalexpectations
-    observations  = get_transposed_data!(context, datafile, data, varobs, first_obs, last_obs, nobs)
     Y = deepcopy(observations)
     detrend_data!(
         Y,
@@ -133,7 +85,9 @@ function calibsmoother!(; context=context,
     for i = 1:nobs
         push!(data_pattern, findall(.!ismissing.(Y[:, i])))
     end
-    if count(lre_results.stationary_variables) == model.endogenous_nbr
+    diffuse = count(lre_results.stationary_variables) != model.endogenous_nbr
+    tR = R
+    if !diffuse
         kws = KalmanSmootherWs{Float64,Int64}(ny, ns, model.exogenous_nbr, nobs)
         kalman_smoother!(
             Y,
@@ -258,11 +212,20 @@ function calibsmoother!(; context=context,
     results.filter = AxisArrayTable(transpose(filter), 
                                     periods1, 
                                     endo_symb)
-    results.smoother = AxisArrayTable(transpose(vcat(smoother, etah)), 
-                                      periods, 
+    # shocks dated as MATLAB Dynare (the shock of period t moves the state from t - 1 to t):
+    # KalmanFilterTools dates them as Durbin and Koopman, e_t = eta_{t-1}, and e_1 = Q R' r_0,
+    # r_0 being left in the workspace's r_1 (transformed by the Schur vectors in the diffuse case)
+    shocks = zeros(np, nobs)
+    shocks[:, 1] .= Q * transpose(diffuse ? tR : R) * kws.r_1
+    for t in 2:nobs
+        shocks[:, t] .= view(etah, :, t - 1)
+    end
+    results.smoother = AxisArrayTable(transpose(vcat(smoother, shocks)),
+                                      periods,
                                       vcat(endo_symb, exo_symb))
     return nothing
 end
+
 
 function make_state_space!(
     A::VecOrMat{Float64},

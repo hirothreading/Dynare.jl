@@ -143,8 +143,9 @@ maxabsdiff(A, B) = size(A) == size(B) ? maximum(abs.(A .- B)) : Inf
             # smoother_max_check_ahead_periods is ignored by MATLAB 7.2's occbin.setup)
             cases = ("occbin_setup(smoother_max_check_ahead_periods=10);" => "is not supported",
                      "occbin_setup;\noccbin_solver(simul_curb_retrench);" => "not supported yet",
-                     "calib_smoother(datafile='nodata.csv');" =>
-                         "calib_smoother with OccBin (occbin_constraints) is not supported yet")
+                     # (calib_smoother with OccBin was this case until it was ported, 2026-12-20)
+                     "calib_smoother(datafile='nodata.csv', loglinear);" =>
+                         "option loglinear is not supported yet")
             for (k, (statements, expected)) in enumerate(cases)
                 modfile = joinpath(dir, "case$k.mod")
                 write(modfile, "@#include \"NKM_common.inc\"\n" * statements * "\n")

@@ -176,6 +176,11 @@ function estimation!(context, field::Dict{String, Any})
     estimation_results = results.estimation
     varobs = context.work.observed_variables
     observations  = get_transposed_data!(context, options.datafile, options.data, varobs, options.first_obs, options.last_obs, options.nobs)
+    # the data file of the estimation, for the commands that run a smoother afterwards on another
+    # sample (shock_decomposition and its variants)
+    isempty(options.datafile) || (context.work.datafile = options.datafile)
+    isempty(context.work.filter_initial_state) ||
+        error("estimation: the filter_initial_state block is not supported yet")
     nobs = size(observations, 2)
     options.presample < nobs ||
         error("estimation: presample = $(options.presample) leaves no observation for the likelihood ($nobs observations)")

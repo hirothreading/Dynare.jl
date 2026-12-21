@@ -176,3 +176,29 @@ function forecast(varnames;
     end
 end
 
+
+## SHOCK DECOMPOSITION
+"""
+    shock_decomposition(varname; context = context, use_shock_groups = "")
+
+The historical shock decomposition of the endogenous variable `varname` computed by the last
+`shock_decomposition` command, as an AxisArrayTable: periods (of its sample) × the contributions
+of the shocks (or of the shock groups of the `shock_groups` block `use_shock_groups`; `true`
+for the block without a name), of the initial values, and the smoothed value (deviation from the
+steady state).
+"""
+function shock_decomposition(varname; context = context, use_shock_groups = "")
+    sd = context.results.model_results[1].estimation.shock_decomposition
+    (sd === nothing || sd.shock_decomposition === nothing) &&
+        error("There is no shock decomposition: run the shock_decomposition command first")
+    rows = isempty(sd.i_var) ? sd.endogenous_names : sd.endogenous_names[sd.i_var]
+    i = findfirst(==(String(varname)), rows)
+    i === nothing && error("There is no shock decomposition of $varname")
+    z = sd.shock_decomposition
+    labels = vcat(sd.exogenous_names, ["Initial values", "Smoothed"])
+    if use_shock_groups != ""
+        z, labels = shock_groups_decomposition(z, shock_groups_of(context, use_shock_groups, "shock_decomposition"),
+                                               sd.exogenous_names)
+    end
+    return AxisArrayTable(Matrix(transpose(z[i, :, :])), [p for p in sd.periods], Symbol.(labels))
+end

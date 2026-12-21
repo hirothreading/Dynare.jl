@@ -271,11 +271,15 @@ function parse_statements!(context::Context, statements::Vector{Any})
             estimation!(context, field)
         elseif statementname == "extended_path"
             extended_path!(context, field)
+        elseif statementname == "filter_initial_state"
+            filter_initial_state!(context, field)
         elseif statementname == "histval"
             histval!(context, field)
             modfileinfo.has_histval = true
         elseif statementname == "homotopy"
             homotopy_setup!(context, field)
+        elseif statementname == "initial_condition_decomposition"
+            initial_condition_decomposition!(context, field)
         elseif statementname == "initval"
             @debug "$(now()): start initval"
             initval!(context, field)
@@ -315,9 +319,13 @@ function parse_statements!(context::Context, statements::Vector{Any})
             perfect_foresight_with_expectation_errors_setup!(context, field)
         elseif statementname == "perfect_foresight_with_expectation_errors_solver"
             perfect_foresight_with_expectation_errors_solver!(context, field)
+        elseif statementname == "plot_shock_decomposition"
+            plot_shock_decomposition!(context, field)
         elseif statementname == "planner_objective"
             planner_objective!(context, field)
             modfileinfo.has_planner_objective = true
+        elseif statementname == "realtime_shock_decomposition"
+            realtime_shock_decomposition!(context, field)
         elseif statementname == "resid"
             resid!(context, field)
         elseif statementname == "ramsey_constraints"
@@ -336,6 +344,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             occbin_write_regimes!(context, field)
         elseif statementname == "occbin_solver"
             occbin_solver!(context, field)
+        elseif statementname == "shock_decomposition"
+            shock_decomposition!(context, field)
+        elseif statementname == "shock_groups"
+            shock_groups!(context, field)
         elseif statementname == "shocks" && get(field, "surprise", false)
             surprise_shocks!(context, field)
         elseif statementname == "shocks"
@@ -345,6 +357,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             simul!(context, field)
             modfileinfo.has_perfect_foresight_setup = true
             modfileinfo.has_perfect_foresight_solver = true
+        elseif statementname == "squeeze_shock_decomposition"
+            squeeze_shock_decomposition!(context, field)
         elseif statementname == "steady"
             @debug "$(now()): start steady"
             steady_!(context, field)

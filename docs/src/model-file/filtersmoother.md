@@ -94,21 +94,70 @@ variables) on a calibrated model.
 
 A datafile must be provided, and the observable variables declared with
 `varobs`. The smoother is based on a first-order approximation of the
-model.
+model. It is the smoother of the `estimation` command (MATLAB Dynare
+7.2's `evaluate_smoother.m`), at the calibrated parameters or at those of
+`parameter_set`; the parameters of the model are not changed. With an
+`occbin_constraints` block, the OccBin smoother runs (the piecewise
+Kalman smoother, or the inversion filter with
+`occbin_setup(smoother_inversion_filter)`), whether or not `occbin_setup`
+was called, as in MATLAB Dynare.
 
-By default, the command computes the smoothed variables and shocks and
-stores the results in `oo_.SmoothedVariables` and `oo_.SmoothedShocks`.
-It also fills `oo_.UpdatedVariables`.
+The results are stored as those of the estimation smoother:
+`context.results.model_results[1].estimation.smoother` (smoothed,
+updated and filtered variables, k-step ahead forecasts, smoothed shocks
+and measurement errors; MATLAB's `oo_.SmoothedVariables`,
+`oo_.UpdatedVariables`, `oo_.FilteredVariables`,
+`oo_.FilteredVariablesKStepAhead`, `oo_.SmoothedShocks`),
+`context.results.model_results[1].smoother` (smoothed variables and
+shocks), `context.results.model_results[1].estimation.calib_smoother`
+(MATLAB's `oo_.Smoother` fields and the options of the run) and, with
+OccBin, `context.results.model_results[1].occbin.smoother`. The smoothed
+shock of period `t` is the shock that moves the state from `t-1` to `t`,
+as in MATLAB Dynare. The variable list only selects variables for
+MATLAB's graphs: all variables are stored, and Dynare.jl draws no
+smoother graphs.
 
 *Options*
 
-- `datafile = FILENAME`: file containing the observation in CSV format.
+- `datafile = FILENAME`: file containing the observations (CSV or MAT).
+- `first_obs = INTEGER`: first observation (a row of the data file).
+- `nobs = INTEGER`: number of observations (the range form `[A:B]` is
+  rejected, as by MATLAB Dynare 7.2).
+- `parameter_set = calibration | prior_mode | prior_mean | posterior_mode | posterior_mean | posterior_median`:
+  default `calibration`.
+- `filtered_vars`, `filter_step_ahead = [INTEGER1:INTEGER2]`: filtered
+  variables and k-step ahead forecasts.
+- `filter_covariance`: `Smoother.Variance` and the variances of the
+  k-step ahead forecasts (`calib_smoother.variance`,
+  `calib_smoother.k_step_ahead_variances`).
+- `filter_decomposition`: the decomposition of the k-step ahead forecasts
+  by shock (`calib_smoother.filter_decomposition`).
+- `smoother_redux`: the smoother on the restricted state vector.
+- `kalman_algo = INTEGER`: 0 to 4. As MATLAB Dynare with a stationary
+  model, 0, 1, 3 and 4 are the multivariate Kalman smoother. 2 (MATLAB's
+  univariate smoother) also runs the multivariate one: the results are
+  the same unless the variance of the forecast errors is singular.
+- `prefilter = 0`. `prefilter = 1` raises MATLAB's error when the observed
+  variables have a non-zero steady state, and is not supported yet
+  otherwise.
 
-- `filtered_vars`: triggers the computation of filtered variables.
+`loglinear`, `diffuse_filter`, `diffuse_kalman_tol`,
+`use_univariate_smoother_if_singularity_is_detected`,
+`heteroskedastic_filter`, `xls_sheet` and `xls_range` are not supported
+yet (error). With OccBin, `filter_covariance`, `filter_decomposition`
+and `filter_initial_state` are not supported yet; with the inversion
+filter, `filtered_vars` and `filter_step_ahead` are disabled, as in
+MATLAB Dynare.
 
-- `first_obs = INTEGER`: first observation
+#### filter\_initial\_state
 
-- `diffuse_filter = INTEGER`: use a diffuse filter for nonstationary models.
+*Block*: `filter_initial_state ;`
+
+The values of the state variables in period 0 from which the Kalman
+filter of `calib_smoother` and of the shock decompositions starts, e.g.
+`k(0) = 7;` (only period 0, `VARIABLE_NAME(0)`). As in MATLAB Dynare,
+only the values of state variables matter. Not supported yet with
+OccBin and `smoother_redux`; the `estimation` command doesn't use it yet.
 
 ### Julia functions
 
@@ -137,3 +186,96 @@ as MATLAB's `int2str` does.
 
 The options keep their values from one call to the next, as in MATLAB
 Dynare.
+
+### Shock decompositions
+
+The commands of MATLAB Dynare 7.2's shock decompositions. They run the
+smoother of `calib_smoother` (at `parameter_set`; by default the
+posterior mean after an MCMC, else the posterior mode) on the data of
+the command (`datafile`, `first_obs`, `nobs`; by default those of the
+estimation) and decompose the smoothed variables, in deviation from the
+steady state, with the first-order decision rule. The smoother's results
+are not stored. The decompositions are stored in
+`context.results.model_results[1].estimation.shock_decomposition`, with
+MATLAB's names: arrays variable × component × period, variables in
+declaration order (auxiliary variables included), components the shocks
+in declaration order, the initial values and the smoothed value.
+
+#### shock\_decomposition
+
+*Command*: `shock_decomposition (OPTIONS...) [VARIABLE_NAME]...;`
+
+`shock_decomposition` (MATLAB's `oo_.shock_decomposition`). Options:
+`parameter_set`, `datafile`, `first_obs`, `nobs`, `init_state` (0: the
+shocks from period 1; 1: from period 2), `use_shock_groups [= NAME]`,
+`nograph`, `prefilter = 0`. Not supported yet (error): `with_epilogue`
+(the preprocessor's JSON output has no epilogue block), `loglinear`,
+`diffuse_filter`, `diffuse_kalman_tol`, `xls_sheet`, `xls_range`. The
+pinned preprocessor (`DynarePreprocessor_jll` 7.0) rejects `kalman_algo`,
+`kalman_tol`, `use_univariate_filters_if_singularity_is_detected` and
+`forecast_type` in this command, and writes invalid JSON for
+`colormap`. The variable list and `use_shock_groups` only select what is
+plotted.
+
+#### shock\_groups
+
+*Block*: `shock_groups ;` or `shock_groups (name = NAME);`
+
+Groups of shocks, `'LABEL' = SHOCK_NAME, ...;`, used by
+`use_shock_groups` (without a name: `default`). The decompositions are
+not changed: the graphs (and [`Dynare.shock_decomposition`](@ref)) sum
+the contributions of each group, and put the shocks of no group with the
+initial values (`Others + Initial Values`).
+
+#### realtime\_shock\_decomposition
+
+*Command*: `realtime_shock_decomposition (OPTIONS...) [VARIABLE_NAME]...;`
+
+For each sample end `j` from `presample + 1` to `nobs`, the smoother on
+the first `j` observations and the decomposition of its smoothed
+variables, extended by `forecast` periods; stored as MATLAB does in
+`realtime_shock_decomposition`, `conditional_shock_decomposition`,
+`realtime_forecast_shock_decomposition` and
+`realtime_conditional_shock_decomposition` (dictionaries keyed by
+`"pool"` and `"time_<j>"`). Options: `nobs` (needed without an
+estimation before), `first_obs`, `datafile`, `parameter_set`,
+`presample` (as MATLAB's code: 1 by default, and at most the presample of
+the estimation minus 1), `forecast`, `save_realtime = [INTEGERS]`,
+`fast_realtime = [INTEGERS]` (MATLAB's approximation: the smoother only
+for the samples ending there), `use_shock_groups`, `nograph`.
+
+#### initial\_condition\_decomposition
+
+*Command*: `initial_condition_decomposition (OPTIONS...) [VARIABLE_NAME]...;`
+
+The decomposition of the smoothed variables into the contributions of
+the smoothed values of each endogenous variable in period 1 and of the
+shocks (`initval_decomposition`), on the sample of the estimation. The
+graphs are always made (`nodisplay`: not shown). Options: `nodisplay`,
+`graph_format`, `fig_name`, `type`, `diff`, `flip`; the other plotting
+options of the manual raise an error.
+
+#### squeeze\_shock\_decomposition
+
+*Command*: `squeeze_shock_decomposition [VARIABLE_NAME]...;`
+
+Keeps only the variables of the list and those plotted by
+`plot_shock_decomposition` in every stored decomposition (`i_var`).
+
+#### plot\_shock\_decomposition
+
+*Command*: `plot_shock_decomposition (OPTIONS...) [VARIABLE_NAME]...;`
+
+Graphs of a stored decomposition, saved in the model's `graphs` folder.
+Options: `realtime = 0 | 1 | 2 | 3` (historical; realtime; one-step
+conditional; forecast), `vintage = INTEGER`, `use_shock_groups [= NAME]`,
+`type = qoq | yoy` (`aoa` is not supported yet), `diff`, `flip`,
+`fig_name`, `graph_format` (`eps` and `fig` are saved as `png`; `none`),
+`nodisplay`, `nograph` (the variables are still recorded for
+`squeeze_shock_decomposition`, as in MATLAB Dynare). The other options
+raise an error. (`use_shock_groups = default` is a syntax error for the
+preprocessor: write `use_shock_groups` alone.)
+
+```@docs
+Dynare.shock_decomposition
+```

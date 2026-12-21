@@ -41,16 +41,18 @@ end
 
 """
     dsge_smoother(context, observations, varobs; filter_step_ahead = Int[],
-                  state_uncertainty = false)
+                  state_uncertainty = false, a_initial = nothing)
 
 The Kalman smoother of a linear model at the current parameters of `context` (the model must
 have been solved at them). The state vector is all endogenous variables, its initial variance
 the unconditional one (`lik_init = 1`, MATLAB's default; models with unit roots raise an
-error). Returns a [`SmootherResults`](@ref).
+error). `a_initial` (`calib_smoother` with a `filter_initial_state` block): the prediction of the
+state for period 1, in deviations from the steady state (DsgeSmoother.m's `T*a_initial`); by
+default 0. Returns a [`SmootherResults`](@ref).
 Ported from matlab/kalman/DsgeSmoother.m and matlab/kalman/store_smoother_results.m (Dynare 7.2).
 """
 function dsge_smoother(context::Context, observations, varobs; filter_step_ahead = Int[],
-                       state_uncertainty::Bool = false)
+                       state_uncertainty::Bool = false, a_initial = nothing)
     # Var(y_t | all data) needs the KalmanFilterTools fork of [sources] (0.1.7-DEV): 0.1.6
     # computes it with N_t instead of N_{t-1} (Durbin and Koopman 4.44)
     model = context.models[1]
@@ -79,6 +81,7 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     c = zeros(ny)
     d = zeros(ns)
     a = zeros(ns, nobs + 1)          # a[:, t]: E(y_t | data up to t - 1)
+    a_initial === nothing || (a[:, 1] .= a_initial)
     att = zeros(ns, nobs)            # E(y_t | data up to t)
     P = zeros(ns, ns, nobs + 1)
     Ptt = zeros(ns, ns, nobs)
@@ -121,8 +124,9 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     kstep = isempty(steps) ? zeros(0, ns, 0) : aK[steps, :, :] .+ reshape(ys, 1, ns, 1)
     filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(ys)
     # smoothed state in period 0 (missing_DiffuseKalmanSmootherH1_Z.m): a_0 + P_0 T' r_0, with
-    # a_0 = 0 and P_0 the initial variance above
+    # a_0 = 0 (or, as MATLAB, the prediction a_initial for period 1) and P_0 the initial variance above
     alphahat0 = P0 * (transpose(T) * kws.r_1)
+    a_initial === nothing || (alphahat0 .+= a_initial)
     return SmootherResults(
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),

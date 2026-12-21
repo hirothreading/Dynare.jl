@@ -768,6 +768,12 @@ mutable struct EstimationResults
     marginal_density::Dict{String,Float64}
     smoother             # SmootherResults of the estimation command's smoother (nothing before it runs)
     posterior_smoother   # PosteriorSmootherResults of the smoother after an MCMC (nothing otherwise)
+    # CalibSmootherInfo of the last calib_smoother command (oo_.Smoother fields and the options
+    # store_smoother_results.m uses; nothing before calib_smoother runs)
+    calib_smoother
+    # ShockDecompositionResults of shock_decomposition, realtime_shock_decomposition,
+    # initial_condition_decomposition (nothing before one of them runs)
+    shock_decomposition
     function EstimationResults()
         posterior_mode = []
         transformed_posterior_mode = []
@@ -778,7 +784,7 @@ mutable struct EstimationResults
         posterior_mcmc_chains_nbr = 0
         new(posterior_mode, transformed_posterior_mode, posterior_mode_std, transformed_posterior_mode_std,
         posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr,
-        nothing, nothing, Dict{String,Float64}(), nothing, nothing)
+        nothing, nothing, Dict{String,Float64}(), nothing, nothing, nothing, nothing)
     end 
 end
 
@@ -1017,6 +1023,11 @@ mutable struct Work
     limits::Dict{Symbol, NamedTuple{(:max,:min), Tuple{Float64, Float64}}}
     occbin::OccbinSetup
     likelihood::LikelihoodOptions
+    # the filter_initial_state block: (variable index in declaration order, expression of its
+    # value in period 0), evaluated when the smoother runs (MATLAB's M_.filter_initial_state)
+    filter_initial_state::Vector{Tuple{Int, String}}
+    # the shock_groups blocks (MATLAB's M_.shock_groups): name => [group label => shocks]
+    shock_groups::Dict{String, Vector{Pair{String, Vector{String}}}}
     function Work(model, varobs)
         analytical_steadystate_variables = Int[]
         data = AxisArrayTable(AxisArrayTables.AxisArray(Matrix(undef, 0, 0)))
@@ -1078,7 +1089,9 @@ mutable struct Work
             estimated_parameters,
             limits,
             OccbinSetup(),
-            LikelihoodOptions()
+            LikelihoodOptions(),
+            Tuple{Int, String}[],
+            Dict{String, Vector{Pair{String, Vector{String}}}}()
         )
     end
 end

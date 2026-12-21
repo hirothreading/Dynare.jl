@@ -430,3 +430,39 @@ function plot(aat::AxisArrayTable; label = false, title = "", filename = "")
     graph_display(pl)
     !isempty(filename) && savefig(filename)
 end
+
+"""
+    plot_shock_decomposition_graph(z, labels, periods, title, filename; formats = ["png"], display = true)
+
+One graph of a historical shock decomposition (as MATLAB's graph_decomp.m, Dynare 7.2): the
+contributions (rows of `z` but the last, component × period) as stacked bars, positive ones above
+zero and negative ones below, and the last row (the smoothed value) as a line. `labels`: the
+names of the rows of `z`. Saved in `filename.<format>` for each format (`eps` and `fig` as `png`,
+nothing for `none`).
+"""
+function plot_shock_decomposition_graph(z::AbstractMatrix, labels, periods, title, filename;
+                                        formats = ["png"], display = true)
+    ncomp, T = size(z, 1) - 1, size(z, 2)
+    x = collect(1:T)
+    pl = Plots.plot(title = title, legend = :outerright, size = (1000, 500), titlefontsize = 10)
+    top = zeros(T)
+    bottom = zeros(T)
+    for k in 1:ncomp
+        v = [isnan(a) ? 0.0 : a for a in z[k, :]]
+        lo = [v[t] >= 0 ? top[t] : bottom[t] for t in 1:T]
+        hi = lo .+ v
+        Plots.bar!(pl, x, hi; fillrange = lo, label = String(labels[k]), linewidth = 0, bar_width = 0.8)
+        for t in 1:T
+            v[t] >= 0 ? (top[t] = hi[t]) : (bottom[t] = hi[t])
+        end
+    end
+    Plots.plot!(pl, x, z[end, :]; color = :black, linewidth = 2, label = String(labels[end]))
+    step = max(1, T ÷ 10)
+    Plots.xticks!(pl, x[1:step:end], string.(periods[1:step:end]))
+    display && graph_display(pl)
+    # MATLAB's graph_format: eps, pdf, fig, none; eps and fig saved as png
+    for ext in unique([f in ("eps", "fig") ? "png" : f for f in formats if f != "none"])
+        Plots.savefig(pl, "$(filename).$(ext)")
+    end
+    return pl
+end

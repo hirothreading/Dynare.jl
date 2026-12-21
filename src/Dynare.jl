@@ -52,6 +52,8 @@ export Report, add_graph!, add_model!, add_page!, add_paragraph!, add_table!
 include("graphics.jl")
 export plot_forecast, plot_recursive_forecast
 include("filters/kalman/kalman.jl")
+include("calib_smoother.jl")
+include("shock_decomposition.jl")
 export smoother
 include("optimal_policy.jl")
 include("perturbations.jl")

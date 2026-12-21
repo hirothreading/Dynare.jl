@@ -256,9 +256,20 @@ end
                           types = Dict(:value => Float64, :name => String, :name2 => String))
             lik(point, quantity) = only(r.value for r in fl if r.setup == "original" && r.point == point && r.quantity == quantity)
 
-            # the whole file stops at its last command, shock_decomposition y, which is not supported yet
-            msg = sw2007_error_message(() -> sw2007_dynare(tmp, "sw2007_original"))
-            @test msg !== nothing && occursin("Unrecognized statement shock_decomposition", msg)
+            # the whole file, with its last command, shock_decomposition y (ported 2026-12-20; this
+            # test expected "Unrecognized statement" before): MATLAB's oo_.shock_decomposition of y
+            let context = sw2007_dynare(tmp, "sw2007_original")
+                sd = context.results.model_results[1].estimation.shock_decomposition
+                fsd = collect(read_sw2007_fixture("fixtures_shock_decomposition.csv"))
+                rows = isempty(sd.i_var) ? sd.endogenous_names : sd.endogenous_names[sd.i_var]
+                nx = length(sd.exogenous_names)
+                component(c) = c == "initial_values" ? nx + 1 : c == "smoothed" ? nx + 2 : findfirst(==(c), sd.exogenous_names)
+                g = maximum(gap(sd.shock_decomposition[findfirst(==(r.variable), rows), component(r.component), r.period], r.value)
+                            for r in fsd)
+                @printf("  %-34s gap %.1e (%d values)\n", "shock_decomposition y", g, length(fsd))
+                @test length(fsd) == 9 * 230
+                @test g <= SW2007_TOL
+            end
 
             # the same file without that command: Laplace approximation, likelihood and smoother
             write(joinpath(tmp, "sw2007_original_est.mod"),

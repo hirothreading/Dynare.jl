@@ -40,10 +40,14 @@ end
             fx = sw2007_options_fixture("fixtures_smoother_original.csv")
             lik(point, quantity) = only(r.value for r in fl if r.setup == "original" && r.point == point && r.quantity == quantity)
 
-            # shock_decomposition is not ported (phase 3): the estimation command runs, then that
-            # statement stops the run with an error
-            msg = sw2007_options_error(() -> run("sw2007_original"))
-            @test msg !== nothing && occursin("Unrecognized statement shock_decomposition", msg)
+            # the whole file runs, with its last command shock_decomposition y (ported 2026-12-20;
+            # this test expected "Unrecognized statement" before); its values are compared with
+            # MATLAB's in test_sw2007.jl
+            let full = run("sw2007_original")
+                sd = full.results.model_results[1].estimation.shock_decomposition
+                @test sd !== nothing && size(sd.shock_decomposition, 2) == length(sd.exogenous_names) + 2
+                @test size(sd.shock_decomposition, 3) == 230
+            end
             write(joinpath(tmp, "sw2007_original_estimation.mod"), replace(original, "shock_decomposition y;" => ""))
             context = run("sw2007_original_estimation")
             results = context.results.model_results[1]

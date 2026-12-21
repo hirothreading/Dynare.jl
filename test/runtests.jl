@@ -38,6 +38,8 @@ include("parity/stoch_simul/test_stoch_simul.jl")
 include("parity/steady_check/test_steady_check.jl")
 include("parity/resid/test_resid.jl")
 include("parity/perfect_foresight/test_perfect_foresight.jl")
+include("parity/calib_smoother/test_calib_smoother.jl")
+include("parity/shock_decomposition/test_shock_decomposition.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()
 # example1.mod sets corr(e, u) = 1, so Sigma_e is singular. MATLAB Dynare 7.2 (stoch_simul.m)
