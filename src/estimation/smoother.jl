@@ -659,21 +659,26 @@ end
 
 Handles `smoother2histval` (preprocessor statement `smoother_2_histval`). Ported from
 matlab/smoother2histval.m (Dynare 7.2): the smoothed variables and shocks of the last smoother
-(`context.results.model_results[1].estimation.smoother`, levels) in period `period` (default: the
+(`context.results.model_results[1].estimation.smoother`, levels; their exponential after a
+`loglinear` estimation, as MATLAB with `oo_.Smoother.loglinear`) in period `period` (default: the
 last observation) become the initial conditions (`histval`) of the simulations that follow
 (`stoch_simul(periods = ...)`, ...). As in MATLAB, every endogenous variable starts at its steady
 state and every shock at zero, then the variables of `invars` (default: all the smoothed
 variables and shocks) are copied to `outvars` (default: `invars`); the code takes every variable,
-not only the state variables and lagged shocks that the manual names. `outfile` (MATLAB: a
-`dseries` saved in a `.mat` file for `histval_file`) raises an error: Dynare.jl's parser has no
-`histval_file` yet.
+not only the state variables and lagged shocks that the manual names.
+
+With `outfile = FILENAME` nothing is set: the values go to the file `FILENAME.mat` (relative to
+the current folder), which `histval_file` reads, in the layout of MATLAB's
+`dseries(data, '1Y', invars)` saved by `dseries.save` (variables `INIT__ = '1Y'`, `FREQ__ = 1`,
+`NAMES__`, `TEX__`, `OPS__`, `TAGS__`, `DATA__`): `orig_maximum_lag` rows (the periods up to
+`period`), one column per variable of `invars`. As in MATLAB the columns are named after `invars`
+(not `outvars`), and a directory in FILENAME is joined to the file name without a separator
+(MATLAB's `[dir fname]`).
 """
 function smoother2histval!(context::Context, field::Dict{String, Any})
     opts = get(field, "options", Dict{String, Any}())
-    haskey(opts, "outfile") &&
-        error("smoother2histval: the outfile option is not supported yet (Dynare.jl has no histval_file to read it)")
     for k in keys(opts)
-        k in ("period", "invars", "outvars") || error("smoother2histval: option $k is not supported yet")
+        k in ("period", "invars", "outvars", "outfile") || error("smoother2histval: option $k is not supported yet")
     end
     s = context.results.model_results[1].estimation.smoother
     ps = context.results.model_results[1].estimation.posterior_smoother
@@ -689,7 +694,6 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
     endo = String.(get_endogenous(symboltable))
     exo = String.(get_exogenous(symboltable))
     n = size(s.smoothed_variables, 1)
-    lags = model.maximum_lag
     n < model.maximum_endo_lag && error("Not enough observations to create initial conditions")
     symbols(v) = v isa AbstractDict ? String.(v["symbol_list"]) : String.(v)
     invars = haskey(opts, "invars") ? symbols(opts["invars"]) : vcat(s.endogenous_names, s.exogenous_names)
@@ -700,6 +704,36 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
     length(invars) == length(outvars) || error("The number of input and output variables is not the same")
     ys = context.results.model_results[1].trends.endogenous_steady_state
     xs = context.results.model_results[1].trends.exogenous_steady_state
+    outfile = haskey(opts, "outfile") ? String(opts["outfile"]) : nothing
+    # the values of an input variable in the `lags` periods up to `period`
+    function smoothed_values(vin, lags)
+        rows = (period - lags + 1):period
+        k = findfirst(==(vin), s.endogenous_names)
+        if k !== nothing
+            # smoother2histval.m: the smoothed variables of a loglinear estimation are logarithms
+            # (oo_.Smoother.loglinear)
+            return context.work.likelihood.loglinear ? exp.(s.smoothed_variables[rows, k]) : s.smoothed_variables[rows, k]
+        end
+        kx = findfirst(==(vin), s.exogenous_names)
+        kx === nothing && error("smoother2histval: unknown input variable")
+        return s.smoothed_shocks[rows, kx]
+    end
+    if outfile !== nothing
+        dir, file = splitdir(outfile)
+        base, ext = splitext(file)
+        (ext == ".mat" || isempty(ext)) || error("smoother2hisvtval: if outfile has an extension, it must be .mat")
+        lags = model.orig_maximum_lag
+        period < lags && error("The period that you indicated is too small to construct initial conditions")
+        data = zeros(lags, length(invars))
+        for (i, (vin, vout)) in enumerate(zip(invars, outvars))
+            j = findfirst(==(vout), endo)
+            j === nothing || (data[:, i] .= ys[j])
+            data[:, i] .= smoothed_values(vin, lags)
+        end
+        write_dseries_mat(dir * base * ".mat", invars, data, "1Y", 1)
+        return nothing
+    end
+    lags = model.maximum_lag
     # rows: lags (the last row is the period before the simulation), columns: endogenous then
     # exogenous variables, as the histval block stores them
     histval = Matrix{Union{Float64, Missing}}(undef, lags, length(endo) + length(exo))
@@ -707,18 +741,8 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
         histval[l, 1:length(endo)] = ys
         histval[l, length(endo)+1:end] = isempty(xs) ? zeros(length(exo)) : xs
     end
-    rows = (period - lags + 1):period
     for (vin, vout) in zip(invars, outvars)
-        k = findfirst(==(vin), s.endogenous_names)
-        values = if k !== nothing
-            # smoother2histval.m: the smoothed variables of a loglinear estimation are logarithms
-            # (oo_.Smoother.loglinear)
-            context.work.likelihood.loglinear ? exp.(s.smoothed_variables[rows, k]) : s.smoothed_variables[rows, k]
-        else
-            kx = findfirst(==(vin), s.exogenous_names)
-            kx === nothing && error("smoother2histval: unknown input variable")
-            s.smoothed_shocks[rows, kx]
-        end
+        values = smoothed_values(vin, lags)
         j = findfirst(==(vout), endo)
         jx = findfirst(==(vout), exo)
         j === nothing && jx === nothing && error("smoother2histval: output variable $vout does not exist.")
@@ -728,4 +752,85 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
     context.work.histval = histval
     context.modfileinfo.has_histval = true
     return nothing
+end
+
+"""
+    write_dseries_mat(path, names, data, init, freq)
+
+Writes `data` (observations × variables) to the MATLAB file `path` as MATLAB's `dseries.save`
+(dseries/src/@dseries/save.m, format `mat`) does: `INIT__` (the first period, e.g. `"1Y"`),
+`FREQ__`, `NAMES__`, `TEX__` (the names with `_` escaped, dseries' default), `OPS__` (empty),
+`TAGS__` (an empty structure) and `DATA__`. As MATLAB, an existing file is first copied to
+`<basename>.old.mat`.
+"""
+function write_dseries_mat(path::AbstractString, names::AbstractVector, data::AbstractMatrix, init::AbstractString, freq::Real)
+    isfile(path) && cp(path, splitext(path)[1] * ".old.mat"; force = true)
+    nv = length(names)
+    cell(v) = reshape(Any[x for x in v], nv, 1)
+    MAT.matwrite(path, Dict{String, Any}(
+        "INIT__" => String(init),
+        "FREQ__" => Float64(freq),
+        "NAMES__" => cell(String.(names)),
+        "TEX__" => cell([replace(String(n), "_" => "\\_") for n in names]),
+        "OPS__" => cell([zeros(0, 0) for _ in 1:nv]),
+        "TAGS__" => Dict{String, Any}(),
+        "DATA__" => Matrix{Float64}(data),
+    ))
+    return path
+end
+
+"""
+    diffuse_estimation_smoother(context, observations; filter_step_ahead = Int[], first_obs = 1)
+        -> (s, trend_coeffs)
+
+The smoother of the estimation command with the diffuse filter (`lik_init = 3`: `diffuse_filter`,
+`kalman_algo` 3 or 4), at the current first-order solution of `context` (MATLAB:
+matlab/kalman/DsgeSmoother.m with `lik_init = 3`, then store_smoother_results.m, Dynare 7.2). The
+smoother is [`diffuse_smoother_results`](@ref) (KalmanFilterTools' diffuse smoother with the
+initial variances of compute_Pinf_Pstar.m, MATLAB's missing_DiffuseKalmanSmootherH1_Z.m; it takes
+univariate steps where `Finf` is singular, as MATLAB then switches to
+missing_DiffuseKalmanSmootherH3_Z.m). Observation trends `g (first_obs + t - 1)` are removed from
+the data and added back, as compute_trend_coefficients.m and store_smoother_results.m.
+
+Returns a [`SmootherResults`](@ref) with smoothed, updated and filtered (one step ahead)
+variables, smoothed shocks and measurement errors, and the k-step ahead forecasts of
+`filter_step_ahead` (MATLAB's `aK`: `T^(k-1)` times the one-step ahead prediction; the steady
+state plus, in periods k + 1 to nobs + k, the trend of the forecast period), and the trend
+coefficients (declaration order). Not available on this path: the smoothed state in period 0
+(`initial_state` is NaN; MATLAB's `Init_State_Vector`), the variances (`filter_covariance`,
+`smoothed_state_uncertainty`) and `filter_decomposition`.
+"""
+function diffuse_estimation_smoother(context::Context, observations; filter_step_ahead = Int[], first_obs::Int = 1)
+    s0, predicted, trend_coeffs = diffuse_smoother_results(context, observations; first_obs = first_obs)
+    model = context.models[1]
+    results = context.results.model_results[1]
+    ns = model.endogenous_nbr
+    nobs = size(observations, 2)
+    ys = Vector{Float64}(results.trends.endogenous_steady_state)
+    steps = collect(Int, filter_step_ahead)
+    kstep = zeros(0, ns, 0)
+    if !isempty(steps)
+        K = maximum(steps)
+        T = zeros(ns, ns)
+        T[:, model.i_bkwrd_b] .= results.linearrationalexpectations.g1_1
+        trend(j, p) = trend_coeffs[j] * (first_obs + p - 1)
+        aK = zeros(K, ns, nobs + K)
+        for t in 1:nobs
+            # a_{t+1|t}, deviations: the prediction less the steady state and the trend of t + 1
+            for j in 1:ns
+                aK[1, j, t + 1] = predicted[t + 1, j] - ys[j] - trend(j, t + 1)
+            end
+            for k in 2:K
+                aK[k, :, t + k] .= T * view(aK, k - 1, :, t + k - 1)
+            end
+        end
+        kstep = zeros(length(steps), ns, nobs + K)
+        for (i, k) in enumerate(steps), j in 1:ns, p in 1:(nobs + K)
+            kstep[i, j, p] = aK[k, j, p] + ys[j] + ((k + 1 <= p <= nobs + k) ? trend(j, p) : 0.0)
+        end
+    end
+    s = SmootherResults(s0.endogenous_names, s0.exogenous_names, s0.observed_names, s0.smoothed_variables,
+                        s0.updated_variables, s0.filtered_variables, steps, kstep, s0.smoothed_shocks,
+                        s0.smoothed_measurement_errors, nothing, s0.initial_state)
+    return s, trend_coeffs
 end

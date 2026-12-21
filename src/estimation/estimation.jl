@@ -311,15 +311,21 @@ function estimation!(context, field::Dict{String, Any})
                   likelihood_options.diffuse_filter)
         error("estimation: presample, lik_init = 2 or 3, diffuse_filter and kalman_algo are not supported yet with OccBin constraints")
     end
-    # the diffuse filter (lik_init = 3) is ported for the likelihood only: its smoother (MATLAB's
-    # diffuse smoother in DsgeSmoother.m) is not, for the estimation command
+    # the diffuse filter (lik_init = 3): the likelihood and the classical smoother (MATLAB's
+    # diffuse smoother in DsgeSmoother.m, diffuse_estimation_smoother) are ported; not what
+    # follows, nor the smoother after an MCMC
     if likelihood_options.lik_init == 3
-        options.smoother && error("estimation: the smoother with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
-        options.forecast > 0 && error("estimation: the forecast option with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
-        (options.filtered_vars || !isempty(options.filter_step_ahead)) &&
-            error("estimation: filtered_vars and filter_step_ahead with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) are not supported yet")
-        options.moments_varendo &&
-            error("estimation: moments_varendo with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet")
+        diffuse = "the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4)"
+        mcmc = options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file))
+        mcmc && (options.smoother || !isempty(options.filter_step_ahead)) &&
+            error("estimation: the smoother after an MCMC (smoother or filter_step_ahead with mh_replic > 0) with $diffuse is not supported yet")
+        options.forecast > 0 && error("estimation: the forecast option with $diffuse is not supported yet")
+        options.moments_varendo && error("estimation: moments_varendo with $diffuse is not supported yet")
+        options.smoother_redux && error("estimation: smoother_redux with $diffuse is not supported yet")
+        (options.filter_covariance || options.filter_decomposition || options.smoothed_state_uncertainty) &&
+            error("estimation: filter_covariance, filter_decomposition and smoothed_state_uncertainty with $diffuse are not supported yet")
+        (options.loglinear || options.prefilter == 1) &&
+            error("estimation: loglinear and prefilter = 1 with $diffuse are not supported yet")
     end
     estimation_check_data_options(context, options)
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
@@ -462,7 +468,11 @@ function estimation_check_data_options(context::Context, options::EstimationOpti
     # starting at 1 whatever first_obs is
     trends = context.modfileinfo.has_trends ||
              (haskey(context.workspaces, :observation_trends) && !isempty(context.workspaces[:observation_trends]))
-    trends && error("estimation: models with deterministic or observation trends are not supported yet")
+    # with the diffuse filter (lik_init = 3) the likelihood and the smoother remove the trend
+    # (compute_trend_coefficients.m)
+    diffuse = options.lik_init == 3 || options.diffuse_filter || options.kalman_algo in (3, 4)
+    trends && !diffuse &&
+        error("estimation: models with deterministic or observation trends are not supported yet (except with the diffuse filter: diffuse_filter, lik_init = 3)")
     if options.loglinear || options.prefilter == 1
         what = options.loglinear ? "loglinear" : "prefilter = 1"
         # these commands of Dynare.jl work in levels and with the steady state as constant
@@ -552,16 +562,22 @@ function estimation_smoother!(context, θ, observations, varobs, options::Estima
     if !isempty(context.work.occbin.constraints)
         return occbin_estimation_smoother!(context, θ, observations, varobs, options)
     end
-    if context.work.likelihood.lik_init == 3
-        # the diffuse smoother is not ported for the estimation command (MATLAB runs it here)
-        unsupported = "the smoother with the diffuse filter (lik_init = 3)"
-        options.smoother && error("estimation: $unsupported is not supported yet")
-        options.display && @info "estimation: $unsupported is not ported yet; no smoother results"
-        set_estimated_parameters!(context, collect(θ))
-        return nothing
-    end
     problem = DSGELogPosteriorDensity(context, observations, varobs)
     isfinite(problem(θ)) || error("estimation: the model can't be solved at the parameters of the smoother")
+    if context.work.likelihood.lik_init == 3
+        # DsgeSmoother.m with lik_init = 3: the diffuse smoother, at the solution just computed
+        first_obs = likelihood_first_period(context)
+        s, trend_coeffs = diffuse_estimation_smoother(context, observations; filter_step_ahead = options.filter_step_ahead,
+                                                      first_obs = first_obs)
+        store_smoother_results!(context, s)
+        ys = Vector{Float64}(results.trends.endogenous_steady_state)
+        kalman_algo = context.work.likelihood.kalman_algo == 4 ? 4 : 3
+        results.estimation.smoother_info =
+            CalibSmootherInfo("estimation", first_obs, size(observations, 2), !isempty(options.filter_step_ahead),
+                              copy(options.filter_step_ahead), kalman_algo, false, false, false, ys, trend_coeffs,
+                              copy(ys), nothing, nothing, nothing)
+        return nothing
+    end
     # with lik_init = 2 the smoother doesn't need the unconditional variance (nor stationarity;
     # the variance isn't computed then, so stationary_variables isn't up to date)
     if context.work.likelihood.lik_init == 1 &&

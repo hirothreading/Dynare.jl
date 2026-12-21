@@ -413,8 +413,9 @@ end
         @test mo_gap(ll, m) <= MO_TOL
         @printf("  %-70s log likelihood %.10f (MATLAB %.10f), gap %.1e\n", opts, ll, m, mo_gap(ll, m))
     end
-    # the diffuse filter with an MCMC (no smoother: the diffuse smoother isn't ported for the
-    # estimation command, which then says so and stores no smoother results); not a parity check
+    # the diffuse filter with an MCMC (no smoother option: as MATLAB's dynare_estimation_1.m, the
+    # classical smoother, here the diffuse one, runs at the posterior mean after the MCMC); not a
+    # parity check
     write(joinpath(tmp, "mo_kalman.mod"), """
           @#include "fs2000_common.inc"
           estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=100, mh_nblocks=1, diffuse_filter, bayesian_irf, irf=4, sub_draws=20);
@@ -424,12 +425,20 @@ end
     est = ctx.results.model_results[1].estimation
     @test ctx.work.likelihood.lik_init == 3
     @test size(est.mh_chains.draws) == (100, npar, 1) && all(isfinite, est.mh_chains.logpost)
-    @test est.smoother === nothing && all(isfinite, ctx.work.estimated_parameters.posterior_mean)
+    @test est.smoother !== nothing && est.smoother_info.kalman_algo == 3 &&
+          all(isfinite, ctx.work.estimated_parameters.posterior_mean)
     @test size(D.posterior_irf_results(ctx).irf.mean) == (4, ctx.models[1].original_endogenous_nbr, 2)
-    # the smoother option with it raises an error before the mode search
+    # the smoother with the diffuse filter runs since 2026-12-21 (parity: ../estimation_options3)
     write(joinpath(tmp, "mo_kalman.mod"), """
           @#include "fs2000_common.inc"
           estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=0, diffuse_filter, smoother);
+          """)
+    ctx = cd(() -> dynare(joinpath(tmp, "mo_kalman.mod"), "stoponerror"), tmp)
+    @test ctx.results.model_results[1].estimation.smoother_info.kalman_algo == 3
+    # after an MCMC it still raises an error, before the mode search
+    write(joinpath(tmp, "mo_kalman.mod"), """
+          @#include "fs2000_common.inc"
+          estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=10, diffuse_filter, smoother);
           """)
     err = try
         cd(() -> dynare(joinpath(tmp, "mo_kalman.mod"), "stoponerror"), tmp)
@@ -437,7 +446,7 @@ end
     catch e
         sprint(showerror, e)
     end
-    @test err !== nothing && occursin("the smoother with the diffuse filter", err)
+    @test err !== nothing && occursin("the smoother after an MCMC", err) && occursin("with the diffuse filter", err)
 end
 
 @testset "the estimation command: options of the .mod files" begin

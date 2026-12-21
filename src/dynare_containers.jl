@@ -1007,6 +1007,11 @@ Base.@kwdef struct LikelihoodOptions
     kalman_tol::Float64 = 1e-10
     diffuse_filter::Bool = false
     diffuse_kalman_tol::Float64 = 1e-6
+    # MATLAB's options_.riccati_tol: the filters switch to the steady-state Kalman filter once
+    # the gain has converged to this tolerance. MATLAB's default is 1e-6; here the default is
+    # off (a negative value: the full filter in every period) until the switch is ported and the
+    # default is decided
+    riccati_tol::Float64 = -1.0
 end
 
 mutable struct Work

@@ -481,8 +481,25 @@ OccBin constraints.
 The initial variance of the state in the Kalman filter and smoother: `1`
 the unconditional variance (default; the model must be stationary), `2`
 ten times the identity matrix (MATLAB's `Harvey_scale_factor`), with a
-zero initial state. `3`, `4` and `5` are not supported yet, nor is `2`
-with OccBin constraints.
+zero initial state, `3` the diffuse filter (also set by `diffuse_filter`
+and by `kalman_algo` 3 or 4). `4` and `5` are not supported yet, nor are
+`2` and `3` with OccBin constraints.
+
+With the diffuse filter the classical smoother at the end of the
+estimation is MATLAB Dynare's diffuse smoother (initial variances of
+`compute_Pinf_Pstar.m`; univariate steps where needed, as MATLAB
+switches to its univariate smoother). It stores the smoothed, updated
+and filtered variables, the k-step ahead forecasts of
+`filter_step_ahead`, the smoothed shocks and measurement errors, and
+in `...estimation.smoother_info` the steady state, the constant and the
+trend coefficients; models with observation trends (or Dynare.jl's
+`deterministic_trends`) and unit roots are estimated only with the
+diffuse filter. Not available on this path: the smoothed initial state
+(`initial_state` is NaN), `filter_covariance`, `filter_decomposition`,
+`smoothed_state_uncertainty`, `smoother_redux`, `loglinear`,
+`prefilter = 1`, the `forecast` and `moments_varendo` options and the
+smoother after an MCMC (all raise an error). Parity test:
+`test/parity/estimation_options3`.
 
 - `prefilter = INTEGER`
 

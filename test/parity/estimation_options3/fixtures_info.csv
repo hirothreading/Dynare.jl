@@ -1,0 +1,197 @@
+# Information on the estimation_options3 fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,kind,name,value
+tm_est,option,seconds,1.36
+tm_est,message,switching_to_univariate,0
+tm_est,option,lik_init,3
+tm_est,option,kalman_algo,0
+tm_est,option,diffuse_filter,1
+tm_est,option,first_obs,2
+tm_est,option,nobs,100
+tm_est,option,filtered_vars,1
+tm_est,option,filter_step_ahead,1 2 3
+tm_est,option,nk,3
+tm_est,parameter,1,stderr eg
+tm_est,parameter,2,rho
+tm_est,parameter,3,phi
+tm_est,size,SmoothedVariables,5 fields; first has 100 values
+tm_est,size,UpdatedVariables,5 fields; first has 100 values
+tm_est,size,FilteredVariables,5 fields; first has 100 values
+tm_est,size,SmoothedShocks,2 fields; first has 100 values
+tm_est,absent,SmoothedMeasurementErrors,
+tm_est,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+tm_est,size,FilteredVariablesKStepAhead,3x5x103x
+tm_est,likelihood_info,initial_values,0
+tm_est,likelihood_info,prior_mean,0
+tm_est_ka4,option,seconds,0.40
+tm_est_ka4,message,switching_to_univariate,0
+tm_est_ka4,option,lik_init,3
+tm_est_ka4,option,kalman_algo,4
+tm_est_ka4,option,diffuse_filter,0
+tm_est_ka4,option,first_obs,2
+tm_est_ka4,option,nobs,100
+tm_est_ka4,option,filtered_vars,1
+tm_est_ka4,option,filter_step_ahead,1 2
+tm_est_ka4,option,nk,2
+tm_est_ka4,parameter,1,stderr eg
+tm_est_ka4,parameter,2,rho
+tm_est_ka4,parameter,3,phi
+tm_est_ka4,size,SmoothedVariables,5 fields; first has 100 values
+tm_est_ka4,size,UpdatedVariables,5 fields; first has 100 values
+tm_est_ka4,size,FilteredVariables,5 fields; first has 100 values
+tm_est_ka4,size,SmoothedShocks,2 fields; first has 100 values
+tm_est_ka4,absent,SmoothedMeasurementErrors,
+tm_est_ka4,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+tm_est_ka4,size,FilteredVariablesKStepAhead,2x5x102x
+tm_est_ka4,likelihood_info,initial_values,0
+tm_est_ka4,likelihood_info,prior_mean,0
+tm_est_2obs,option,seconds,0.37
+tm_est_2obs,message,switching_to_univariate,1
+tm_est_2obs,option,lik_init,3
+tm_est_2obs,option,kalman_algo,0
+tm_est_2obs,option,diffuse_filter,1
+tm_est_2obs,option,first_obs,2
+tm_est_2obs,option,nobs,100
+tm_est_2obs,option,filtered_vars,1
+tm_est_2obs,option,filter_step_ahead,1 2
+tm_est_2obs,option,nk,2
+tm_est_2obs,parameter,1,stderr eg
+tm_est_2obs,parameter,2,rho
+tm_est_2obs,parameter,3,phi
+tm_est_2obs,size,SmoothedVariables,5 fields; first has 100 values
+tm_est_2obs,size,UpdatedVariables,5 fields; first has 100 values
+tm_est_2obs,size,FilteredVariables,5 fields; first has 100 values
+tm_est_2obs,size,SmoothedShocks,2 fields; first has 100 values
+tm_est_2obs,absent,SmoothedMeasurementErrors,
+tm_est_2obs,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+tm_est_2obs,size,FilteredVariablesKStepAhead,2x5x102x
+tm_est_2obs,likelihood_info,initial_values,0
+tm_est_2obs,likelihood_info,prior_mean,0
+fs_diffuse,option,seconds,0.49
+fs_diffuse,message,switching_to_univariate,0
+fs_diffuse,option,lik_init,3
+fs_diffuse,option,kalman_algo,0
+fs_diffuse,option,diffuse_filter,1
+fs_diffuse,option,first_obs,NaN
+fs_diffuse,option,nobs,192
+fs_diffuse,option,filtered_vars,1
+fs_diffuse,option,filter_step_ahead,1 2 3
+fs_diffuse,option,nk,3
+fs_diffuse,parameter,1,stderr e_a
+fs_diffuse,parameter,2,stderr e_m
+fs_diffuse,parameter,3,alp
+fs_diffuse,parameter,4,bet
+fs_diffuse,parameter,5,gam
+fs_diffuse,parameter,6,mst
+fs_diffuse,parameter,7,rho
+fs_diffuse,parameter,8,psi
+fs_diffuse,parameter,9,del
+fs_diffuse,size,SmoothedVariables,15 fields; first has 192 values
+fs_diffuse,size,UpdatedVariables,15 fields; first has 192 values
+fs_diffuse,size,FilteredVariables,15 fields; first has 192 values
+fs_diffuse,size,SmoothedShocks,2 fields; first has 192 values
+fs_diffuse,absent,SmoothedMeasurementErrors,
+fs_diffuse,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_diffuse,size,FilteredVariablesKStepAhead,3x15x195x
+fs_nodiffuse,option,seconds,0.43
+fs_nodiffuse,message,switching_to_univariate,0
+fs_nodiffuse,option,lik_init,1
+fs_nodiffuse,option,kalman_algo,0
+fs_nodiffuse,option,diffuse_filter,0
+fs_nodiffuse,option,first_obs,NaN
+fs_nodiffuse,option,nobs,192
+fs_nodiffuse,option,filtered_vars,1
+fs_nodiffuse,option,filter_step_ahead,1 2 3
+fs_nodiffuse,option,nk,3
+fs_nodiffuse,parameter,1,stderr e_a
+fs_nodiffuse,parameter,2,stderr e_m
+fs_nodiffuse,parameter,3,alp
+fs_nodiffuse,parameter,4,bet
+fs_nodiffuse,parameter,5,gam
+fs_nodiffuse,parameter,6,mst
+fs_nodiffuse,parameter,7,rho
+fs_nodiffuse,parameter,8,psi
+fs_nodiffuse,parameter,9,del
+fs_nodiffuse,size,SmoothedVariables,15 fields; first has 192 values
+fs_nodiffuse,size,UpdatedVariables,15 fields; first has 192 values
+fs_nodiffuse,size,FilteredVariables,15 fields; first has 192 values
+fs_nodiffuse,size,SmoothedShocks,2 fields; first has 192 values
+fs_nodiffuse,absent,SmoothedMeasurementErrors,
+fs_nodiffuse,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_nodiffuse,size,FilteredVariablesKStepAhead,3x15x195x
+fs_s2h,option,seconds,0.56
+fs_s2h,message,switching_to_univariate,0
+fs_s2h,option,lik_init,1
+fs_s2h,option,kalman_algo,0
+fs_s2h,option,diffuse_filter,0
+fs_s2h,option,first_obs,NaN
+fs_s2h,option,nobs,192
+fs_s2h,option,filtered_vars,0
+fs_s2h,option,filter_step_ahead,
+fs_s2h,option,nk,
+fs_s2h,parameter,1,stderr e_a
+fs_s2h,parameter,2,stderr e_m
+fs_s2h,parameter,3,alp
+fs_s2h,parameter,4,bet
+fs_s2h,parameter,5,gam
+fs_s2h,parameter,6,mst
+fs_s2h,parameter,7,rho
+fs_s2h,parameter,8,psi
+fs_s2h,parameter,9,del
+fs_s2h,size,SmoothedVariables,15 fields; first has 192 values
+fs_s2h,size,UpdatedVariables,15 fields; first has 192 values
+fs_s2h,absent,FilteredVariables,
+fs_s2h,size,SmoothedShocks,2 fields; first has 192 values
+fs_s2h,absent,SmoothedMeasurementErrors,
+fs_s2h,field,Smoother,occbin loglinear SteadyState TrendCoeffs Trend Constant Init_State Init_State_Vector
+fs_s2h,file,fs_hv_42,variables DATA__ FREQ__ INIT__ NAMES__ OPS__ TAGS__ TEX__
+fs_s2h,file_INIT__,fs_hv_42,1Y
+fs_s2h,file_FREQ__,fs_hv_42,1
+fs_s2h,file_size,fs_hv_42,1x17
+fs_s2h,file_name,fs_hv_42,1 e
+fs_s2h,file_name,fs_hv_42,2 W
+fs_s2h,file_name,fs_hv_42,3 R
+fs_s2h,file_name,fs_hv_42,4 d
+fs_s2h,file_name,fs_hv_42,5 n
+fs_s2h,file_name,fs_hv_42,6 l
+fs_s2h,file_name,fs_hv_42,7 gy_obs
+fs_s2h,file_name,fs_hv_42,8 gp_obs
+fs_s2h,file_name,fs_hv_42,9 dA
+fs_s2h,file_name,fs_hv_42,10 m
+fs_s2h,file_name,fs_hv_42,11 k
+fs_s2h,file_name,fs_hv_42,12 y
+fs_s2h,file_name,fs_hv_42,13 P
+fs_s2h,file_name,fs_hv_42,14 c
+fs_s2h,file_name,fs_hv_42,15 AUX_ENDO_LEAD_66
+fs_s2h,file_name,fs_hv_42,16 e_a
+fs_s2h,file_name,fs_hv_42,17 e_m
+fs_s2h,file,fs_hv_swap,variables DATA__ FREQ__ INIT__ NAMES__ OPS__ TAGS__ TEX__
+fs_s2h,file_INIT__,fs_hv_swap,1Y
+fs_s2h,file_FREQ__,fs_hv_swap,1
+fs_s2h,file_size,fs_hv_swap,1x3
+fs_s2h,file_name,fs_hv_swap,1 k
+fs_s2h,file_name,fs_hv_swap,2 c
+fs_s2h,file_name,fs_hv_swap,3 e_a
+fs_s2h,file,fs_hv_last,variables DATA__ FREQ__ INIT__ NAMES__ OPS__ TAGS__ TEX__
+fs_s2h,file_INIT__,fs_hv_last,1Y
+fs_s2h,file_FREQ__,fs_hv_last,1
+fs_s2h,file_size,fs_hv_last,1x17
+fs_s2h,file_name,fs_hv_last,1 e
+fs_s2h,file_name,fs_hv_last,2 W
+fs_s2h,file_name,fs_hv_last,3 R
+fs_s2h,file_name,fs_hv_last,4 d
+fs_s2h,file_name,fs_hv_last,5 n
+fs_s2h,file_name,fs_hv_last,6 l
+fs_s2h,file_name,fs_hv_last,7 gy_obs
+fs_s2h,file_name,fs_hv_last,8 gp_obs
+fs_s2h,file_name,fs_hv_last,9 dA
+fs_s2h,file_name,fs_hv_last,10 m
+fs_s2h,file_name,fs_hv_last,11 k
+fs_s2h,file_name,fs_hv_last,12 y
+fs_s2h,file_name,fs_hv_last,13 P
+fs_s2h,file_name,fs_hv_last,14 c
+fs_s2h,file_name,fs_hv_last,15 AUX_ENDO_LEAD_66
+fs_s2h,file_name,fs_hv_last,16 e_a
+fs_s2h,file_name,fs_hv_last,17 e_m
+fs_s2h,size,endo_histval,15x1
+all,option,seconds_total,4.4

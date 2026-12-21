@@ -99,13 +99,12 @@ end
 
         # ------------------------------------------------------------------------------------------
         @testset "options that raise an error" begin
-            # lik_init 4 and 5 stay unsupported. lik_init = 3 (the diffuse filter) is ported for the
-            # likelihood (2026-12-21, ../likelihood_filters) but not for the smoother, which this
-            # file's estimation asks for. prefilter = 1 is ported (2026-12-21,
+            # lik_init 4 and 5 stay unsupported. prefilter = 1 is ported (2026-12-21,
             # ../estimation_options2): on this model, whose observed variables have a non-zero
-            # steady state, it raises MATLAB's own error (fixture sw_pref_error there)
-            for (opt, expected) in ("lik_init=3" => "the smoother with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) is not supported yet",
-                                    "lik_init=4" => "lik_init = 4 is not supported yet",
+            # steady state, it raises MATLAB's own error (fixture sw_pref_error there). lik_init = 3
+            # (the diffuse filter) runs since its smoother was ported (2026-12-21,
+            # ../estimation_options3): see the testset below
+            for (opt, expected) in ("lik_init=4" => "lik_init = 4 is not supported yet",
                                     "lik_init=5" => "lik_init = 5 is not supported yet",
                                     "prefilter=1" => "The option \"prefilter\" is inconsistent with the non-zero mean measurement equations in the model.")
                 name = "sw2007_" * replace(opt, "=" => "_")
@@ -114,6 +113,30 @@ end
                 msg = sw2007_options_error(() -> run(name))
                 @test msg !== nothing && occursin(expected, msg)
             end
+        end
+
+        # ------------------------------------------------------------------------------------------
+        @testset "lik_init = 3: the smoother of the diffuse filter on this stationary model" begin
+            # compute_Pinf_Pstar.m gives Pinf = 0 and Pstar = the unconditional variance: the smoothed
+            # variables are those of lik_init = 1 (presample doesn't change the smoother), MATLAB's
+            # fixtures_smoother_default.csv at the same mode-file point
+            write(joinpath(tmp, "sw2007_lik_init_3.mod"), replace(original, "lik_init=2" => "lik_init=3", "shock_decomposition y;" => ""))
+            context = run("sw2007_lik_init_3")
+            results = context.results.model_results[1]
+            @test results.estimation.smoother_info.kalman_algo == 3
+            s = results.estimation.smoother
+            fd = sw2007_options_fixture("fixtures_smoother_default.csv")
+            idx = Dict(n => i for (i, n) in enumerate(s.endogenous_names))
+            xidx = Dict(n => i for (i, n) in enumerate(s.exogenous_names))
+            g = 0.0
+            for r in fd
+                v = r.field == "SmoothedVariables" ? s.smoothed_variables[r.period, idx[r.name]] :
+                    r.field == "UpdatedVariables" ? s.updated_variables[r.period, idx[r.name]] :
+                    r.field == "SmoothedShocks" ? s.smoothed_shocks[r.period, xidx[r.name]] : continue
+                g = max(g, gap(v, r.value))
+            end
+            @printf("  %-34s gap %.1e\n", "lik_init = 3 smoother vs lik_init = 1", g)
+            @test g <= 1e-9
         end
     end
 end

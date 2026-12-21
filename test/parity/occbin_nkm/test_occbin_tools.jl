@@ -66,14 +66,11 @@ occbin_tools_rows(path) = [l for l in readlines(path) if !startswith(l, "#")]
                 @test g <= 1e-9
                 println("  $model: histval gap $g")
             end
-            # outfile: MATLAB saves a dseries for histval_file, which Dynare.jl can't read yet
-            err = try
-                run("nkm_pkf_smoother_histval_outfile")
-                nothing
-            catch e
-                sprint(showerror, e)
-            end
-            @test err !== nothing && occursin("outfile option is not supported yet", err)
+            # outfile: the file MATLAB writes for histval_file (a dseries saved as .mat). Ported
+            # 2026-12-21: the file is written; its content is compared with MATLAB's own
+            # nkm_histval_42.mat in ../estimation_options3
+            run("nkm_pkf_smoother_histval_outfile")
+            @test isfile(joinpath(dir, "nkm_histval_42.mat"))
 
             # a stoch_simul simulation after smoother2histval(period = 42) starts from it: period 1 is
             # ys + A (histval - ys) + B e_1 (MATLAB's stoch_simul.m, tools_checks.txt), here with

@@ -149,6 +149,28 @@ and `filter_initial_state` are not supported yet; with the inversion
 filter, `filtered_vars` and `filter_step_ahead` are disabled, as in
 MATLAB Dynare.
 
+#### smoother2histval
+
+*Command*: `smoother2histval (OPTIONS...);`
+
+The smoothed values of the last smoother (of `estimation` or
+`calib_smoother`; the posterior mean after an MCMC) in period `period`
+(default: the last observation) as initial conditions, as MATLAB
+Dynare's `smoother2histval.m`: `invars` (default: every smoothed
+variable and shock) are copied to `outvars` (default: `invars`). After
+a `loglinear` estimation the exponential of the smoothed variables is
+taken. Without `outfile` the values become the `histval` of the
+simulations that follow. With `outfile = FILENAME` nothing is set: the
+values of the `orig_maximum_lag` periods up to `period` go to
+`FILENAME.mat` (relative to the current folder), in the format of
+MATLAB's `dseries.save` (`INIT__ = '1Y'`, `FREQ__`, `NAMES__`, `TEX__`,
+`OPS__`, `TAGS__`, `DATA__`), which `histval_file` reads; as in MATLAB
+the columns are named after `invars`, a directory in `FILENAME` is
+joined to the file name without a separator, and an extension other
+than `.mat` raises an error. The default columns are in declaration
+order (MATLAB: decision-rule order). Parity test:
+`test/parity/estimation_options3`.
+
 #### filter\_initial\_state
 
 *Block*: `filter_initial_state ;`
