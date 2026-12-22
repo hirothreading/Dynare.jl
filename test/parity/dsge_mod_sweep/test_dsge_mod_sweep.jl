@@ -59,14 +59,15 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
 # not repeat itself bit for bit (README.md): there the move is measured from the committed fixture value
 # (noise_status ok_fixture_base, decided 2026-12-22), with the same criterion.
 # Moves measured 2026-12-22 on the Mac Pro (run_matlab_noise.sh, fixtures/noise/), and the outcome with
-# Julia 1.13.2 on that machine:
-# - inside MATLAB's measured noise, listed: Caldara et al. (2012) at orders 1 and 2 (ghx gap 9.6e-10 against
-#   a bound of 1.0e-9, ghxx 6.21e-9 against 6.27e-9: just inside), Kiyotaki-Moore (1997) at orders 1 and 2,
-#   Guerrieri-Iacoviello (2015) at order 3 (plain gap 9.7e-11);
-# - outside it, taken out of the list and kept in SW_KNOWN as genuine open items: Caldara at order 3 (no
-#   entry is listable: 10 move is below the plain bound everywhere, and e.g. ghx differs by 3.2e-9 where the
-#   move is 2.5e-12), Garcia-Cicco et al. (2010) at order 3 (ghxxu 5.7e-8; ghx 1.07e-9 where the move is
-#   1.3e-12), Kiyotaki-Moore at order 3 (ghx, ghu, ghxss, ghuss: e.g. ghu 3.4e-9 where the move is 1.8e-12);
+# Julia 1.13.2 on that machine and Julia 1.12.5 on the Apple M4:
+# - inside MATLAB's measured noise on both, listed: Kiyotaki-Moore (1997) at orders 1 and 2,
+#   Guerrieri-Iacoviello (2015) at order 3 (plain gaps 9.7e-11 and 5.9e-10);
+# - outside it, taken out of the list and kept in SW_KNOWN as genuine open items: Caldara et al. (2012)
+#   at every order (orders 1 and 2 are just inside on the Mac Pro, ghx gap 9.6e-10 against a bound of
+#   1.0e-9, and outside on the M4, ghx 9.1e-9; at order 3 no entry is listable: 10 move is below the plain
+#   bound everywhere, and e.g. ghx differs by 3.2e-9 where the move is 2.5e-12), Garcia-Cicco et al. (2010)
+#   at order 3 (ghxxu 5.7e-8; ghx 1.07e-9 where the move is 1.3e-12), Kiyotaki-Moore at order 3 (ghx, ghu,
+#   ghxss, ghuss: e.g. ghu 3.4e-9 where the move is 1.8e-12);
 # - Andreasen (2012) at order 3 is measured but not run (SW_SKIP).
 # Guerrieri and Iacoviello (2015) at order 3: on Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12,
 # 2026-12-21) its ghxxx is just above the tolerance (2.5e-9), where the same machine with Julia 1.13.2
@@ -74,7 +75,6 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
 # platform only (below) as long as its move is not measured. (Jermann (1998) at order 3 was in that list
 # too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
 const SW_ILL_CONDITIONED = Set{Tuple{String, Int}}(vcat(
-    [("Caldara_et_al_2012__Caldara_et_al_2012", K) for K in 1:2],
     [("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K) for K in 1:2],
     [("Andreasen_2012__Andreasen_2012_rare_disasters", 3),
      ("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)]))

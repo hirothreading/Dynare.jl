@@ -88,8 +88,13 @@ by inline MATLAB in the originals) and at every order for Gali_2015 chapter 5 di
 
 ## Measured noise of the ill-conditioned cases (2026-12-22)
 
-The cases of `SW_ILL_CONDITIONED` in `test_dsge_mod_sweep.jl` (Caldara_et_al_2012 and Kiyotaki_Moore_1997 at
-orders 1 to 3, GarciaCicco_et_al_2010, Andreasen_2012 and Guerrieri_Iacoviello_2015_nk at order 3) are compared
+Measured on the Mac Pro on 2026-12-22 (MATLAB R2025b, `fixtures/noise/`). Inside MATLAB's measured noise and
+listed in `SW_ILL_CONDITIONED`: Kiyotaki_Moore_1997 at orders 1 and 2, Guerrieri_Iacoviello_2015_nk at order 3
+(Andreasen_2012 at order 3 is listed but not run). Outside it, not listed and `@test_broken` as before:
+Caldara_et_al_2012 at every order (orders 1 and 2 just inside with Julia 1.13 on the Mac Pro, outside with
+Julia 1.12 on the M4), GarciaCicco_et_al_2010 and Kiyotaki_Moore_1997 at order 3.
+
+The cases of `SW_ILL_CONDITIONED` in `test_dsge_mod_sweep.jl` are compared
 with the measured-noise criterion decided by the user (`../measured_noise.jl`): entry by entry,
 `|Julia - MATLAB| <= 10 move + the plain bound`, where `move` is the largest change of MATLAB's value over 4
 solves (`resol`, the call of `stoch_simul.m`) with every entry of `M_.params` multiplied by `1 + 1e-13 s`,

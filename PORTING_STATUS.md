@@ -330,8 +330,9 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
   al. (2010), Andreasen at order 3 and Kiyotaki-Moore (1997) differ from MATLAB by about as much
   as MATLAB on arm64 differs from MATLAB on x86_64 (measured: 1e-8 for the first three; Kiyotaki
-  and Moore's model has a condition number of 7e13). They stay `@test_broken` with the gaps
-  until their moves are measured on the Mac Pro (measured-noise criterion, see Decisions).
+  and Moore's model has a condition number of 7e13). Their moves were measured on 2026-12-22
+  (measured-noise criterion, see Decisions): only Kiyotaki-Moore at orders 1 and 2 is inside
+  MATLAB's measured noise; the others stay `@test_broken` with the gaps.
 - **MATLAB's order-3 solution does not repeat itself bit for bit** (found 2026-12-22; M4, MATLAB
   R2026a, Dynare 7.2-arm64). The same `resol` call at the same parameters, in one session, gives
   decision rules that differ by up to 8.2e-8 (Caldara et al., `ghxxx`, absolute), 3.7e-9
@@ -340,13 +341,14 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
   thread and `maxNumCompThreads(1)` don't make it repeat. So an order-3 fixture is one draw of a
   non-repeatable computation, and part of the order-3 gaps of the sweep (Caldara 3.0e-8,
   Garcia-Cicco 5.5e-8 in `ghxxu`, Andreasen 5.3e-9) is of the size of MATLAB's own spread.
-- **Caldara et al. (2012) is probably outside MATLAB's measured noise** (trial on the M4 with
-  scratch fixtures written there, not committed). Orders 1 and 2: a gap of 8.5e-9 in one `ghx`
+- **Caldara et al. (2012) is outside MATLAB's measured noise** (confirmed 2026-12-22 with the
+  moves measured on the Mac Pro, see Decisions; first seen in a trial on the M4 with scratch
+  fixtures written there, not committed). Orders 1 and 2: a gap of 8.5e-9 in one `ghx`
   entry whose move is 1.5e-10 (bound 2.7e-9). Order 3: not listable (largest `10 move` over the
   plain bound 0.43). In MATLAB itself, the first-order block of this model differs between the
   order-1 solve and the order-3 solve by 2e-9 relative (1.3e-2 in the sum of `ghx`), on both
-  machines; Julia's `ghx` is 6e-9 from MATLAB's order-3 value. If the Mac Pro measurement agrees,
-  Caldara leaves `SW_ILL_CONDITIONED` and stays `@test_broken` as a genuine open discrepancy.
+  machines; Julia's `ghx` is 6e-9 from MATLAB's order-3 value. Caldara is `@test_broken` at
+  every order as a genuine open discrepancy.
   Kiyotaki-Moore's moves are so large (up to 68 times |MATLAB|) that its bound is nearly empty:
   passing there says little. Guerrieri-Iacoviello passes in the same trial (order 3 on the fixture
   base, plain gap 3.5e-10).
@@ -1439,12 +1441,19 @@ Asked by the user on 2026-12-22, the lead's recommendations, all approved by the
     Not yet run on the Mac Pro: Julia 1.10 there recorded a log posterior of 506.82 against
     MATLAB's 577.87 at 0.74, far outside the bound, so that platform is expected to fail the
     criterion and to need its own mark as a genuine open item.
-  - `dsge_mod_sweep/test_dsge_mod_sweep.jl`: the list `SW_ILL_CONDITIONED` (Caldara et al. 2012
-    and Kiyotaki-Moore 1997 at orders 1 to 3; Garcia-Cicco et al. 2010, Andreasen 2012 and
-    Guerrieri-Iacoviello 2015 at order 3). The sweep fixtures come from the Mac Pro, so the moves
-    must be measured there (`run_matlab_noise.sh`, writing `fixtures/noise/<id>.csv`); **not
-    measured yet**: until then each case keeps its previous mark, and the file gives 107 pass,
-    9 broken as before.
+  - `dsge_mod_sweep/test_dsge_mod_sweep.jl`: the list `SW_ILL_CONDITIONED`. The moves were
+    measured on the Mac Pro, the machine of the sweep fixtures (`run_matlab_noise.sh`,
+    `fixtures/noise/<id>.csv`; orders 1 and 2 reproduce the fixtures bit for bit, order 3 uses
+    the fixture base except for Kiyotaki-Moore, which repeats exactly). Outcome (Julia 1.13 on
+    the Mac Pro, Julia 1.12 on the M4): **inside MATLAB's measured noise**, and listed:
+    Kiyotaki-Moore (1997) at orders 1 and 2 and Guerrieri-Iacoviello (2015) at order 3.
+    **Outside it**, so taken out of the list and `@test_broken` as genuine open discrepancies:
+    Caldara et al. (2012) at every order (orders 1 and 2 are just inside on the Mac Pro, a gap
+    of 9.6e-10 against a bound of 1.0e-9, and outside on the M4, 4.8e-9 against 2.7e-9; at
+    order 3 no entry is listable), Garcia-Cicco et al. (2010) at order 3 (5.7e-8 in `ghxxu`;
+    1.07e-9 in a `ghx` entry whose move is 1.3e-12) and Kiyotaki-Moore at order 3 (e.g. 3.4e-9
+    in a `ghu` entry whose move is 1.8e-12). Andreasen (2012) at order 3 is measured but not
+    run (compile time).
   **Lead's decision, same day: the base of the move at order 3.** MATLAB's order-3 solution does
   not repeat itself bit for bit (see the sweep section), so its base run cannot reproduce the
   fixture. For an order-3 case of the sweep, the base of the move is then the committed fixture
