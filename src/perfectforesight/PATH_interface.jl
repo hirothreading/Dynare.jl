@@ -8,6 +8,7 @@ function mcp_perfectforesight_core!(
     terminalvalues::Vector{Float64},
     dynamic_ws::DynamicWs,
 )
+    ensure_model_functions!(context)
     m = context.models[1]
     results = context.results.model_results[1]
     work = context.work

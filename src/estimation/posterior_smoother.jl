@@ -249,7 +249,7 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
                 end
             end
         catch e
-            e isa OccbinUnsupportedError && rethrow()
+            e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
             failure = sprint(showerror, e)
             s = nothing
         end

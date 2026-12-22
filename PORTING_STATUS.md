@@ -1105,6 +1105,30 @@ Still open:
 
 ## Known bugs found while porting (not yet fixed)
 
+- (Fixed 2026-12-22) **The generated model functions belonged to the last `.mod` file run.**
+  `DFunctions.SparseDynamicG1!`, ..., `steady_state!` are module globals, replaced by every run. A
+  context kept from an earlier `.mod` file and used afterwards (likelihood, mode search, MCMC,
+  smoothers, OccBin filters, `stoch_simul_core!`, perfect foresight, ...) evaluated the other
+  model's functions: wrong numbers when the sizes matched, a `BoundsError` or
+  `DimensionMismatch` otherwise. The parser now records a key in
+  `context.workspaces[:model_functions]` (the model folder and a fingerprint of the generated
+  sources), and `ensure_model_functions!(context)`, called first in every function that takes a
+  context and evaluates the generated functions (38 functions), reloads the context's functions
+  from the files when another model's are loaded (about 12 ns and no allocation when they are
+  already loaded; the agent's measurement). It raises `ModelFunctionsError` when the files are
+  gone, when they changed since the context was made (the `.mod` file was run again after an
+  edit: run it again), or when a reload would happen inside a parallel region; the mode-search
+  and MCMC entry points ensure once before copying the context, and the estimation code rethrows
+  this error instead of turning it into a penalty. Not covered: context-free helpers called
+  directly (`get_dynamic_jacobian!`, `DFunctions.*`, closures kept from another model), two
+  different models evaluated concurrently from user tasks, and contexts without the key (built
+  by hand, or saved before this change). Test: `test/test_model_functions_guard.jl` (SW2007, NKM
+  and an AR(1) model in one session: 54 checks; with the guard switched off, 25 of them fail).
+- (Fixed 2026-12-22) `get_endogenous(symboltable)` and the other generated
+  `get_<symboltype>(symboltable)` functions (`src/symboltable.jl`) read the global
+  `context.symboltable` instead of their argument: a kept context got the last model's variable
+  names (`stoch_simul_core!` on SW2007 after NKM threw a `BoundsError`).
+
 - (Fixed 2026-12-20) `calib_smoother` shock dating: was one period off; now MATLAB's dating.
 
 - The repo's other estimation models can't check the posterior-mode default: `test/models/

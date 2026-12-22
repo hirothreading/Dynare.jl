@@ -15,6 +15,7 @@ BackwardBlock = BackwardBlock_1
 =#
 
 function get_dynamic_incidence_matrix(context)
+    ensure_model_functions!(context)
     #Get Jacobian
     model = context.models[1]
     results = context.results.model_results[1]
@@ -439,6 +440,7 @@ function get_state_variables(predetermined_variables,
 end
 
 function make_block_functions(context)
+    ensure_model_functions!(context)
     model = context.models[1]
     endogenous_nbr = model.endogenous_nbr
     U = get_incidence_bitmatrix_current_forward(context)
@@ -574,6 +576,7 @@ computes equation and variable cross-reference lists
 - variable_xref_list::Vector{Vector{Int}}:: list of equations where a give variable is appearing
 """
 function xref_lists(context)
+    ensure_model_functions!(context)
     trends = context.results.model_results[1].trends
     steadystate = trends.endogenous_steady_state
     endogenous = repeat(steadystate, 3)

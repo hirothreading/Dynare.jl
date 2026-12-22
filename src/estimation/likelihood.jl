@@ -155,10 +155,13 @@ function (problem::DSGELogLikelihood)(θ)
     @debug θ
     lpd = -Inf
     context = problem.context
+    # outside the try: a ModelFunctionsError is not a failure of the model at θ
+    ensure_model_functions!(context)
     try
       lpd = logpriordensity(θ, context.work.estimated_parameters)
       lpd += loglikelihood(θ, context, problem.observations, problem.ssws)
     catch e
+        e isa ModelFunctionsError && rethrow()
         @debug e
         lpd = -Inf
     end
@@ -169,6 +172,8 @@ function (problem::DSGELogPosteriorDensity)(θ)
     @debug θ
     lpd = -Inf
     context = problem.context
+    # outside the try: a ModelFunctionsError is not a failure of the model at θ
+    ensure_model_functions!(context)
     try
         lpd = logpriordensity(θ, context.work.estimated_parameters)
         if isempty(context.work.occbin.constraints)
@@ -181,7 +186,7 @@ function (problem::DSGELogPosteriorDensity)(θ)
             lpd += occbin_pkf_loglikelihood(θ, context, problem.observations)
         end
     catch e
-        e isa OccbinUnsupportedError && rethrow()
+        e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
         @debug e
         lpd = -Inf
     end

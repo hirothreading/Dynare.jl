@@ -4,7 +4,7 @@ for typ in instances(SymbolType)
         function $s(symboltable::SymbolTable)
             subset = [
                 (sym[1], sym[2].orderintype) for
-                sym in context.symboltable if sym[2].symboltype == $typ
+                sym in symboltable if sym[2].symboltype == $typ
             ]
             return [sym[1] for sym in sort(subset, by = sym -> sym[2])]
         end

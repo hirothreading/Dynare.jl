@@ -749,6 +749,7 @@ function extended_path_simulation!(context::Context = context; periods::Int, sol
 end
 
 function extended_path_simulation!(context::Context, o::ExtendedPathOptions; shocks = nothing)
+    ensure_model_functions!(context)
     m = context.models[1]
     n = m.endogenous_nbr
     nx = m.exogenous_nbr

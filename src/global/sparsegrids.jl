@@ -82,6 +82,7 @@ function sparsegridapproximation(; context::Context=context,
                                  drawsnbr = 10000,
                                  typeRefinement = "classic",
                                  )
+    ensure_model_functions!(context)
     endogenous_variables = Dynare.get_endogenous(context.symboltable)
     model = context.models[1]
     endogenous_nbr = model.endogenous_nbr
@@ -255,6 +256,7 @@ function sparsegridapproximation(; context::Context=context,
 end
 
 function simulate!(; context = context, grid::TasmanianSG = grid, periods = 1000, replications=1, sgws = sgws)
+    ensure_model_functions!(context)
     model = context.models[1]
     @unpack endogenous_nbr, exogenous_nbr, Sigma_e = model
     @unpack dynamic_state_variables, preamble_block, system_variables = sgws
@@ -301,6 +303,7 @@ function simulate!(; context = context, grid::TasmanianSG = grid, periods = 1000
 end
 
 function simulation_approximation_error(; context = context, grid::TasmanianSG = grid, drawsnbr = 10000, quantile_probability = 0.999, sgws = sgws)
+    ensure_model_functions!(context)
     @unpack dynamic_state_variables, system_block, system_variables = sgws
     @unpack endogenous_nbr = sgws.sgmodel
 
@@ -893,18 +896,21 @@ function SG_NLsolve!(X, lb, ub, fx, J, states, parameters, oldgrid, sgws, solver
         previousblasnumthreads = BLAS.get_num_threads()
         BLAS.set_num_threads(1)
         chunks = collect(Iterators.partition(1:ns, (ns ÷ Threads.nthreads()) + 1))
-        if solver == NonlinearSolver
-            tasks = map(enumerate(chunks)) do (i, chunk)
-                Threads.@spawn NonlinearSolver_solve!(X, states, sgws[i].J, oldgrid, method, sgws[i], show_trace, chunk)
+        # no reload of the generated functions while the tasks evaluate them
+        with_model_functions_frozen() do
+            if solver == NonlinearSolver
+                tasks = map(enumerate(chunks)) do (i, chunk)
+                    Threads.@spawn NonlinearSolver_solve!(X, states, sgws[i].J, oldgrid, method, sgws[i], show_trace, chunk)
+                end
+            elseif solver == NLsolver
+                tasks = map(enumerate(chunks)) do (i, chunk)
+                    Threads.@spawn NLsolve_solve!(X, lb, ub, sgws[i].fx, sgws[i].J, states, oldgrid, sgws[i], ftol, show_trace, chunk)
+                end
+            else
+                error("Sparsegrids: unknown solver")
             end
-        elseif solver == NLsolver
-            tasks = map(enumerate(chunks)) do (i, chunk)
-                Threads.@spawn NLsolve_solve!(X, lb, ub, sgws[i].fx, sgws[i].J, states, oldgrid, sgws[i], ftol, show_trace, chunk)
-            end
-        else
-            error("Sparsegrids: unknown solver")
+            fetch.(tasks)
         end
-        fetch.(tasks)
         BLAS.set_num_threads(previousblasnumthreads)
     end
     return X

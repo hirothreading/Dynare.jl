@@ -85,6 +85,8 @@ function fd_run!(job, njobs::Integer, workers::FDWorkers)
     next = Threads.Atomic{Int}(1)
     nblas = BLAS.get_num_threads()
     nblas == 1 || BLAS.set_num_threads(1)
+    # no reload of the generated functions while the tasks evaluate them (with_model_functions_frozen)
+    Threads.atomic_add!(DFunctions.parallel_regions, 1)
     try
         tasks = map(1:ntasks) do w
             Threads.@spawn begin
@@ -107,6 +109,7 @@ function fd_run!(job, njobs::Integer, workers::FDWorkers)
         end
         failure === nothing || throw(failure)
     finally
+        Threads.atomic_sub!(DFunctions.parallel_regions, 1)
         nblas == 1 || BLAS.set_num_threads(nblas)
     end
     return logs
@@ -794,7 +797,7 @@ function newrat_objective(context::Context, observations, varobs;
                 lik = copy(ssws.lik)
             end
         catch e
-            e isa OccbinUnsupportedError && rethrow()
+            e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
             # an eigenvalue close to 0/0 (dyn_first_order_solver.m: info 7, penalty 0.1 in
             # dsge_likelihood.m); LinearRationalExpectations tests it before the Blanchard-Kahn conditions
             e isa LinearRationalExpectations.QZZeroEigenvalueException && return Inf, 7, 0.1, Float64[]
@@ -877,6 +880,8 @@ that a point gets the same value in every task.
 function mode_search_workers(context, observations, varobs, f, iperm, ntasks::Integer;
                              start = mode_search_steady_state_start(context))
     ntasks > 1 || return nothing, nothing
+    # the copies share the context's model functions: load them now, outside the parallel regions
+    ensure_model_functions!(context)
     contexts = vcat([context], [deepcopy(context) for _ in 2:ntasks])
     search = FDWorkers(vcat([f], [(g = newrat_objective(c, observations, varobs; steady_state_start = start); x -> g(x[iperm]))
                                   for c in contexts[2:end]]))
@@ -1000,7 +1005,7 @@ function posterior_mode_after_search!(context, mode, observations, varobs; worke
         end
         all(diag(hess) .> 0) ? dynare_inverse_hessian(hess) : inv(hess)
     catch e
-        e isa OccbinUnsupportedError && rethrow()
+        e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
         @warn "The Hessian at the end of the posterior mode search could not be inverted: $e"
         fill(NaN, length(mode), length(mode))
     end

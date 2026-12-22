@@ -167,7 +167,7 @@ function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRan
             lp = try
                 logpost(par)
             catch e
-                e isa OccbinUnsupportedError && rethrow()
+                e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
                 -Inf
             end
         end
@@ -206,12 +206,14 @@ function mh_sample(logposts, ix2, ilogpo2, proposal_chol, lb, ub, replic, rngs; 
     if threaded
         (trace === nothing && allunique(logposts) && allunique(rngs)) ||
             error("mh_sample: threaded chains need their own log posterior and random numbers, and no trace")
-        tasks = [Threads.@spawn(run_chain(b)) for b in 1:nblck]
-        for b in 1:nblck
-            accepted[b] = try
-                fetch(tasks[b])
-            catch e
-                e isa TaskFailedException ? throw(e.task.exception) : rethrow()
+        with_model_functions_frozen() do
+            tasks = [Threads.@spawn(run_chain(b)) for b in 1:nblck]
+            for b in 1:nblck
+                accepted[b] = try
+                    fetch(tasks[b])
+                catch e
+                    e isa TaskFailedException ? throw(e.task.exception) : rethrow()
+                end
             end
         end
     else
@@ -322,7 +324,7 @@ function calibrate_mh_scale_parameter(logpost, invhess, x0, lb, ub, options::MHT
             logpo0 = try
                 logpost(proposal)
             catch e
-                e isa OccbinUnsupportedError && rethrow()
+                e isa Union{OccbinUnsupportedError, ModelFunctionsError} && rethrow()
                 -Inf
             end
         end
@@ -741,6 +743,8 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     end
     logposts = fill(s.logpost, nblck)
     if threaded
+        # the copies share the context's model functions: load them now, outside the parallel chains
+        ensure_model_functions!(context)
         logposts = map(1:nblck) do _
             c = deepcopy(context)
             mh_log_posterior(DSGELogPosteriorDensity(c, observations, varobs), c, s.start, iperm)
@@ -799,12 +803,14 @@ function mh_run_chains(state::MHState, logposts, rngs, lb, ub; threaded::Bool = 
     if threaded
         (trace === nothing && allunique(logposts) && allunique(rngs)) ||
             error("mh_run_chains: threaded chains need their own log posterior and random numbers, and no trace")
-        tasks = [Threads.@spawn(run_chain(b)) for b in 1:nblck]
-        for b in 1:nblck
-            accepted[b] = try
-                fetch(tasks[b])
-            catch e
-                e isa TaskFailedException ? throw(e.task.exception) : rethrow()
+        with_model_functions_frozen() do
+            tasks = [Threads.@spawn(run_chain(b)) for b in 1:nblck]
+            for b in 1:nblck
+                accepted[b] = try
+                    fetch(tasks[b])
+                catch e
+                    e isa TaskFailedException ? throw(e.task.exception) : rethrow()
+                end
             end
         end
     else

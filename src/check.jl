@@ -88,6 +88,7 @@ the columns of the deterministic exogenous variables with `varexo_det`, whose st
 then includes) at the steady state `ys`, `xs`.
 """
 function dynamic_jacobian_dense(context::Context, ys::Vector{Float64}, xs::Vector{Float64})
+    ensure_model_functions!(context)
     m = context.models[1]
     n = m.endogenous_nbr
     nx = m.exogenous_nbr + m.exogenous_deterministic_nbr

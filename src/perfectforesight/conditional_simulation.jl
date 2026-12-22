@@ -38,6 +38,7 @@ function perfectforesight_core_conditional!(
     tolx = 1e-5
 
 )
+    ensure_model_functions!(context)
     m = context.models[1]
     results = context.results.model_results[1]
     work = context.work

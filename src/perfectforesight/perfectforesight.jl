@@ -303,6 +303,7 @@ function mcp_parse(mcps::Vector{Tuple{Int64,Int64,String,String}}, context::Cont
 end
 
 function _perfect_foresight!(context::Context, options::PerfectForesightOptions)
+    ensure_model_functions!(context)
     datafile = options.datafile
     periods = options.periods
     m = context.models[1]
@@ -562,6 +563,7 @@ function perfectforesight_core!(
     tolf = 1e-5,
     tolx = 1e-5
 )
+    ensure_model_functions!(context)
     m = context.models[1]
     results = context.results.model_results[1]
     work = context.work
@@ -991,6 +993,7 @@ function recursive_perfect_foresight!(context::Context, options::PerfectForesigh
 end
 
 function _recursive_perfect_foresight!(context::Context, infoperiod, initial_values, options)
+    ensure_model_functions!(context)
     datafile = options.datafile
     periods = options.periods - infoperiod + 1
     

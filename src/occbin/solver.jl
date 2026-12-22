@@ -75,6 +75,7 @@ Ported from matlab/+occbin/get_deriv.m: the dynamic Jacobian at the steady state
 parameters `params`, split into lag, current, lead and shock blocks, and the residual.
 """
 function occbin_get_deriv(context::Context, ws::DynamicWs, params::Vector{Float64}, ys::Vector{Float64})
+    ensure_model_functions!(context)
     model = context.models[1]
     n = model.endogenous_nbr
     y3 = repeat(ys, 3)

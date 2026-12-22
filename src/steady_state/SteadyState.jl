@@ -568,6 +568,7 @@ end
 
 function static_residual_function(context::Context, exogenous::AbstractVector{Float64},
                                   params::Vector{Float64})
+    ensure_model_functions!(context)
     ws = StaticWs(context)
     T = ws.temporary_values
     xs = Vector{Float64}(exogenous)
@@ -589,6 +590,7 @@ evaluation fails.
 """
 function static_residuals(context::Context, endogenous::AbstractVector{<:Real},
                           exogenous::AbstractVector{<:Real}, params::AbstractVector{<:Real})
+    ensure_model_functions!(context)
     f!, _ = static_residual_function(context, Vector{Float64}(exogenous), Vector{Float64}(params))
     r = zeros(context.models[1].endogenous_nbr)
     safe_residuals!(f!, r, Vector{Float64}(endogenous))
@@ -629,6 +631,7 @@ error (MATLAB's info 19). `ys` and `params` are modified in place.
 function evaluate_steady_state_file!(context::Context, ys::Vector{Float64},
                                      exogenous::Vector{Float64}, params::Vector{Float64};
                                      check_flag = true, tolf = DEFAULT_SOLVE_TOLF)
+    ensure_model_functions!(context)
     params1 = copy(params)
     try
         DFunctions.steady_state!(ys, exogenous, params1)
@@ -697,6 +700,7 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
                                 exogenous::AbstractVector{<:Real}, params::Vector{Float64};
                                 check_flag = true, tolf = DEFAULT_SOLVE_TOLF,
                                 tolx = DEFAULT_SOLVE_TOLX, maxit = 50, solve_algo = 4)
+    ensure_model_functions!(context)
     ys1 = Vector{Float64}(ys)
     xs = Vector{Float64}(exogenous)
     flag = steadystate_flag(context)
@@ -878,6 +882,7 @@ end
 function steady_state_command_value(context::Context, ys::Vector{Float64}, xs::Vector{Float64};
                                     check_flag = true, tolf = DEFAULT_SOLVE_TOLF,
                                     tolx = DEFAULT_SOLVE_TOLX, maxit = 50, solve_algo = 4)
+    ensure_model_functions!(context)
     if context.modfileinfo.has_ramsey_model && !check_steadystate_model(context)
         trends = context.results.model_results[1].trends
         trends.exogenous_steady_state .= xs
@@ -949,6 +954,7 @@ Jacobian times the derivatives of the block, the latter by finite differences).
 """
 function solve_partial_block!(context::Context, ys::Vector{Float64}, xs::Vector{Float64},
                               params::Vector{Float64}; tolf = DEFAULT_SOLVE_TOLF, maxit = 50)
+    ensure_model_functions!(context)
     m = context.models[1]
     n = m.endogenous_nbr
     # parameters set by the block, and the assigned values at the start
@@ -1040,6 +1046,7 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
                                method = nothing, nocheck = false, nonlinear_solve_algo = nothing,
                                show_trace = false, tolf = DEFAULT_SOLVE_TOLF,
                                tolx = DEFAULT_SOLVE_TOLX, solve_algo = 4)
+    ensure_model_functions!(context)
     model = context.models[1]
     modfileinfo = context.modfileinfo
     trends = context.results.model_results[1].trends
@@ -1135,6 +1142,7 @@ function solve_steady_state!(context::Context,
                              show_trace = false,
                              tolf = cbrt(eps()),
                              tolx = cbrt(eps()))
+    ensure_model_functions!(context)
     try
         return solve_steady_state_!(context, x0, exogenous,
                                     maxit = maxit,
@@ -1168,6 +1176,7 @@ function solve_steady_state_!(context::Context,
                               show_trace = false,
                               tolf = cbrt(eps()),
                               tolx = cbrt(eps()))
+    ensure_model_functions!(context)
     ws = StaticWs(context)
     work = context.work
     A = ws.derivatives[1]
@@ -1193,6 +1202,7 @@ end
 Solve numerically for the steady state of a Ramsey problem
 """
 function solve_ramsey_steady_state!(context::Context, x0::AbstractVector{Float64}; tolf = cbrt(eps()))
+    ensure_model_functions!(context)
     ws = StaticWs(context)
     model = context.models[1]
     work = context.work

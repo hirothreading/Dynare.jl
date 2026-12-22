@@ -81,6 +81,7 @@ function run_simulations(context, draws)
                 push!(results.irfs, copy(model_results.irfs))
             end 
         catch e
+            e isa ModelFunctionsError && rethrow()
             if isa(e, DomainError)
                 failure[i] = 1
                 results.domain += 1

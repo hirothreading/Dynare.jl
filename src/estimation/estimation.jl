@@ -882,7 +882,8 @@ function smc_compute!(;context=context,
     function llikelihood(θ)
         try 
             return loglikelihood(θ, context, observations, ssws)
-        catch
+        catch e
+            e isa ModelFunctionsError && rethrow()
             return -Inf
         end 
     end 

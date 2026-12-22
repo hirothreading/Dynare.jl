@@ -44,6 +44,95 @@ struct DynamicWs
     end
 end
 
+"""
+    ModelFunctionsError(msg)
+
+Raised when the generated functions of a context's model can't be loaded (see
+[`ensure_model_functions!`](@ref)). The estimation code, which turns most errors of a likelihood
+evaluation into a penalty or a rejected draw, rethrows it.
+"""
+struct ModelFunctionsError <: Exception
+    msg::String
+end
+Base.showerror(io::IO, e::ModelFunctionsError) = print(io, "ModelFunctionsError: ", e.msg)
+
+"""
+    ensure_model_functions!(context)
+
+Makes sure that the generated functions of `DFunctions` are those of `context`'s model before they
+are evaluated for `context`. They are globals of `DFunctions`, those of the last `.mod` file run (or
+of the last context they were loaded for): a context kept from an earlier `.mod` file would
+otherwise evaluate the other model's functions (wrong numbers if the sizes happen to agree, a
+`BoundsError` or `DimensionMismatch` otherwise).
+
+The parser records which functions are the model's in `context.workspaces[:model_functions]` (a
+`DFunctions.ModelFunctionsKey`: the absolute path of the files the preprocessor wrote and a
+fingerprint of their sources; `deepcopy` keeps it). If the loaded functions have another
+fingerprint, they are loaded again from the files, after checking that the files still have the
+context's fingerprint. Raises a [`ModelFunctionsError`](@ref) if the files are gone or have
+changed (the `.mod` file was run again after an edit, or with other options: the context is stale
+and the model must be run again), or if a reload is needed inside a parallel region (see
+[`with_model_functions_frozen`](@ref)). A context without the key (not made by the parser, or saved
+by an older version) is left as it is. Running the same unchanged `.mod` file twice gives the same
+fingerprint: both contexts use the same functions, with no reload.
+
+Cost when the right functions are loaded: a dictionary lookup and an integer comparison, no
+allocation. Every function that evaluates the generated functions for a context calls it first
+(the steady state, the first- and higher-order solutions, OccBin, `check`, perfect foresight,
+extended path, the global methods, the initialization commands).
+"""
+@inline function ensure_model_functions!(context::Context)
+    key = get(context.workspaces, :model_functions, nothing)
+    key isa DFunctions.ModelFunctionsKey || return nothing
+    key.fingerprint == DFunctions.loaded_fingerprint[] && return nothing
+    reload_model_functions!(key)
+    return nothing
+end
+
+@noinline function reload_model_functions!(key::DFunctions.ModelFunctionsKey)
+    lock(DFunctions.load_lock) do
+        # another task may have loaded them while this one waited
+        key.fingerprint == DFunctions.loaded_fingerprint[] && return nothing
+        DFunctions.parallel_regions[] > 0 &&
+            throw(ModelFunctionsError("the generated functions loaded are not those of the model of $(key.path), " *
+                                      "and they can't be loaded again while several tasks evaluate them: call " *
+                                      "Dynare.ensure_model_functions!(context) before the parallel computation"))
+        dir = joinpath(key.path, "model", "julia")
+        isdir(dir) ||
+            throw(ModelFunctionsError("the generated functions of the model of $(key.path) are not loaded (another " *
+                                      ".mod file was run since), and the files the preprocessor wrote for it are gone " *
+                                      "($dir doesn't exist): run the .mod file again"))
+        sources = DFunctions.read_model_sources(key.path)
+        DFunctions.sources_fingerprint(sources) == key.fingerprint ||
+            throw(ModelFunctionsError("the generated functions of the model of $(key.path) are not loaded (another " *
+                                      ".mod file was run since), and the files in $dir are no longer those this " *
+                                      "context was made with (the .mod file was run again after a change, or files " *
+                                      "were deleted): the context is stale; run the .mod file again and use the new context"))
+        DFunctions.install_model_functions!(sources, key.path, key.fingerprint)
+        return nothing
+    end
+    return nothing
+end
+
+"""
+    with_model_functions_frozen(f)
+
+Runs `f()`, during which several tasks evaluate the generated functions (copies of one context, as
+the parallel finite differences of the mode search and of the Hessian, the parallel MCMC chains and
+the parallel solves of the global methods): no reload of the functions may happen in that time,
+since it would replace them under the other tasks. All copies of a context share its key, so none
+needs a reload when the caller has called [`ensure_model_functions!`](@ref) on the context before;
+a reload attempted inside `f` raises a [`ModelFunctionsError`](@ref) instead.
+"""
+function with_model_functions_frozen(f)
+    Threads.atomic_add!(DFunctions.parallel_regions, 1)
+    try
+        return f()
+    finally
+        Threads.atomic_sub!(DFunctions.parallel_regions, 1)
+    end
+end
+
 function DynamicWs(context::Context; order = 1)
     m = context.models[1]
     tmp_nbr = sum(m.dynamic_tmp_nbr[1:(order + 1)])

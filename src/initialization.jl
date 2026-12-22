@@ -28,6 +28,7 @@ end
 # consumers of the table skip missing values and index the endogenous variables only); they are 0 in
 # exo_histval, as MATLAB's M_.exo_histval.
 function set_histval_table!(context::Context, histval::Matrix{Union{Float64, Missing}})
+    ensure_model_functions!(context)
     symboltable = context.symboltable
     aat = AxisArrayTable(
         histval,
@@ -292,6 +293,7 @@ the columns of the endogenous (auxiliary included) then exogenous variables, `mi
 file has NaN or no value.
 """
 function histvalf_initvalf_table(context::Context, datafile::AbstractString, caller::AbstractString)
+    ensure_model_functions!(context)
     m = context.models[1]
     symboltable = context.symboltable
     names, data, firstperiod = read_dseries_file(datafile, caller)
@@ -607,6 +609,7 @@ function param_init!(context::Context, field::Dict{String,Any})
 end
 
 function initval!(context::Context, field::Dict{String,Any})
+    ensure_model_functions!(context)
     symboltable = context.symboltable
     m = context.models[1]
     work = context.work
@@ -642,6 +645,7 @@ function initval!(context::Context, field::Dict{String,Any})
 end
 
 function endval!(context::Context, field::Dict{String,Any})
+    ensure_model_functions!(context)
     if haskey(field, "learnt_in")
         learnt_endval!(context, field)
         return nothing
@@ -1046,6 +1050,7 @@ function load_params!(context::Context, filename::String)
 end
 
 function load_steadystate!(context::Context, filename::String)
+    ensure_model_functions!(context)
     endogenous = context.results.model_results[1].trends.endogenous_steady_state
     exogenous = context.results.model_results[1].trends.exogenous_steady_state
     exogenous_det = context.results.model_results[1].trends.exogenous_det_steady_state
@@ -1073,6 +1078,7 @@ function load_steadystate!(context::Context, filename::String)
 end
 
 function load_params_and_steady_state(context::Context, field)
+    ensure_model_functions!(context)
     st = context.symboltable
     work = context.work
     wendo = work.initval_endogenous

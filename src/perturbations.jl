@@ -583,6 +583,7 @@ function compute_stoch_simul!(
     options::StochSimulOptions;
     kwargs...
         )
+    ensure_model_functions!(context)
     model = context.models[1]
     order = options.order
     results = context.results.model_results[1]
@@ -658,6 +659,7 @@ function compute_first_order_solution!(
     options::StochSimulOptions;
     variance_decomposition::Bool = true,
 )
+    ensure_model_functions!(context)
 
     results = context.results.model_results[1]
     LRE_results = results.linearrationalexpectations

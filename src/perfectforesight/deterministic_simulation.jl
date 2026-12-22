@@ -707,6 +707,7 @@ forward, static) and `stack_solve_algo`; `lmmcp` uses the PATH solver.
 function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Float64},
                          steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
                          periods::Int, o::PerfectForesightSolverOptions72)
+    ensure_model_functions!(context)
     sm = StackedModel(context)
     m = context.models[1]
     if o.lmmcp
@@ -993,6 +994,7 @@ end
 function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightSetup72,
                                       o::PerfectForesightSolverOptions72;
                                       store::Bool = true)
+    ensure_model_functions!(context)
     m = context.models[1]
     ml = m.maximum_lag
     mlead = m.maximum_lead

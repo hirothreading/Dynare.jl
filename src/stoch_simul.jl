@@ -69,6 +69,7 @@ first-order solution. The second and third derivatives are evaluated here from t
 functions (`SparseDynamicG2!`, `SparseDynamicG3!`).
 """
 function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Float64}, order::Int)
+    ensure_model_functions!(context)
     model = context.models[1]
     results = context.results.model_results[1]
     params = context.work.params
@@ -682,6 +683,7 @@ Keywords, to replay MATLAB's random numbers:
 """
 function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulOptions;
                            exo_simul = nothing, irf_draws = nothing, decision_rule = nothing)
+    ensure_model_functions!(context)
     model = context.models[1]
     results = context.results.model_results[1]
     work = context.work
