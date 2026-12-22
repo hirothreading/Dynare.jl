@@ -1359,6 +1359,32 @@ with unobserved unit roots).
 
 ## Decisions pending (for the user)
 
+**Local patches in the Dynare 7.2 installs (found 2026-12-22; decision pending).** Since
+2026-12-22 the Dynare 7.2 installs of both machines carry three local patches, made outside this
+project (Mac mini 14:18, Mac Pro 16:53), each with the stock file kept beside it as
+`<name>.orig-72`:
+- `matlab/+occbin/solver.m`: returns `error_flag(1)` instead of the vector `error_flag`
+  (stock 7.2 can pass `[19 NaN]` on to `if info` in `kalman_update_engine.m`, which then raises
+  "NaN values cannot be converted to logicals").
+- `matlab/estimation/dsge_likelihood.m`: with the OccBin likelihood, a value with
+  `abs(likelihood) > 1e7` becomes a rejection (`fval = Inf`, `info(1) = 50`). Stock 7.2 returns
+  such values with `info = 0`.
+- `matlab/estimation/posterior_sampler_core.m`: two fixes of `mh_recover` (the draw index when
+  the interrupted run continued an earlier one; chains that had finished before the crash).
+
+What it means here. Every fixture committed up to `90c73bc` comes from stock code: all were
+written before the patch times except `test/parity/estimation_options2/fixtures_mode_check_noise.csv`
+(Mac mini, 15:54), which is fs2000 without OccBin and without an MCMC and so reaches none of the
+patched lines. From now on a fixture script that reaches these lines gives the patched result:
+that is the case of the OccBin PKF scan (`test/parity/occbin_nkm/pkf_branch_scan*.csv`, 14 values
+of the noise file exceed 1e7 in absolute value), of any OccBin estimation whose search meets
+such a value, and of the `mh_recover` cases. Until the user decides, don't rerun those scripts
+on the patched installs; a script that must be rerun there has to run the stock files (the
+`.orig-72` copies) and say so in its header. Lead's recommendation: the parity reference stays
+stock 7.2 (CLAUDE.md, section 4), and the three fixes are treated like the entries of
+pydynare's `DYNARE_BUGS.md`: for each one decide whether Dynare.jl gives MATLAB's result or the
+intended one. Don't edit the installs.
+
 Work of 2026-12-20 (unattended session): local `main` is ahead of `origin/main` by the commits
 below and has not been pushed. `5603ccb` (the newrat commit, pushed) is the point to reset to if
 any of them should be undone.
