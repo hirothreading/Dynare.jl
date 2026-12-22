@@ -46,6 +46,72 @@ if strcmp(getenv('NEWRAT_ONLY_IVF'), '1')
     return
 end
 
+%% NKM with the inversion filter, newrat restarted (NEWRAT_ONLY_IVF_RESTART=1 runs only this; added
+% 2026-12-21, PYDYNARE_TRIAGE.md #21b). newrat's diagonal-Hessian step (newrat.m:221-230, taken when
+% an iteration improves by less than ftol) uses hhg: the outer-product Hessian, which the IVF objective
+% (no per-period contributions) does not give (mr_hessian returns []), or, after an iteration that
+% improved, the inverse of newrat's BFGS matrix. So the step fails (csminit1 with an empty H0) only
+% when the first iteration improves by less than ftol. Restart 1: newrat from the end point x of the
+% recorded run (fixtures_nkm_ivf.csv); restart 2: newrat from the end point of restart 1, where the
+% first iteration does not improve; then the estimation command itself from that point
+% (estimated_params_init, mode_compute=5; the .mod is written here and kept as nkm_ivf_restart.mod).
+% Writes fixtures_nkm_ivf_restart1.csv, fixtures_nkm_ivf_restart2.csv (numbers, traces) and
+% fixtures_nkm_ivf_restart_errors.csv (the errors).
+if strcmp(getenv('NEWRAT_ONLY_IVF_RESTART'), '1')
+    fx = readtable(fullfile(outdir, 'fixtures_nkm_ivf.csv'), 'CommentStyle', '#', 'TextType', 'string');
+    x_end = fx.value(fx.run == "nkm_ivf" & fx.quantity == "x");
+    dynare('nkm_ivf', 'noclearall', 'nograph')
+    names = bayestopt_.name;
+    [dataset_, dataset_info] = makedataset(options_);
+    options_ = select_qz_criterium_value(options_);
+    bounds = estimation_bounds(bayestopt_, estim_params_, M_, options_);
+    args = {dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state};
+    % restart 1 (it improves, then stops: "No further improvement")
+    run_newrat('nkm_ivf_restart1', @occbin.IVF_posterior, x_end, [bounds.lb bounds.ub], bayestopt_.p2, names', options_, args{:});
+    x1 = cell2mat(SUMMARY(strcmp(SUMMARY(:, 1), 'nkm_ivf_restart1') & strcmp(SUMMARY(:, 2), 'x'), 4));
+    % restart 2: the error
+    errs = {};
+    NEWRAT_TRACE = [];
+    try
+        run_newrat('nkm_ivf_restart2', @occbin.IVF_posterior, x1, [bounds.lb bounds.ub], bayestopt_.p2, names', options_, args{:});
+        errs(end+1, :) = {'newrat', 'none', '', ''};
+    catch e
+        errs(end+1, :) = {'newrat', 'error', e.identifier, sprintf('%s (%s:%d)', e.message, e.stack(1).name, e.stack(1).line)};
+        add('nkm_ivf_restart2', 'x0', x1);
+        add('nkm_ivf_restart2', 'fcount_before_error', size(NEWRAT_TRACE, 1));
+        write_trace('nkm_ivf_restart2', names');
+    end
+    % the estimation command from the same point
+    txt = fileread('nkm_ivf.mod');
+    k = strfind(txt, 'estimation(');
+    assert(isscalar(k));
+    init = sprintf('estimated_params_init;\n');
+    for i = 1:numel(names)
+        init = [init sprintf('%s, %.17g;\n', names{i}, x1(i))]; %#ok<AGROW>
+    end
+    txt = [txt(1:k-1) init sprintf('end;\nestimation(datafile=''nkm_data.csv'', nobs=120, first_obs=1, mode_compute=5, mh_replic=0, plot_priors=0, nograph);\n')];
+    fid = fopen('nkm_ivf_restart.mod', 'w'); fwrite(fid, txt); fclose(fid);
+    copyfile('nkm_ivf_restart.mod', fullfile(outdir, 'nkm_ivf_restart.mod'));
+    try
+        dynare('nkm_ivf_restart', 'noclearall', 'nograph');
+        errs(end+1, :) = {'estimation', 'none', '', ''};
+    catch e
+        errs(end+1, :) = {'estimation', 'error', e.identifier, sprintf('%s (%s:%d)', e.message, e.stack(1).name, e.stack(1).line)};
+    end
+    write_fixtures('nkm_ivf_restart1');
+    write_fixtures('nkm_ivf_restart2');
+    fid = fopen(fullfile(outdir, 'fixtures_nkm_ivf_restart_errors.csv'), 'w');
+    fprintf(fid, '# newrat restarted on NKM with the inversion filter: the errors (README.md). Written by make_fixtures.m; do not edit.\n');
+    fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, 'what,status,identifier,message\n');
+    for r = 1:size(errs, 1)
+        fprintf(fid, '%s,%s,"%s","%s"\n', errs{r, 1}, errs{r, 2}, errs{r, 3}, strrep(strrep(errs{r, 4}, newline, ' '), '"', ''''));
+    end
+    fclose(fid);
+    fprintf('make_fixtures: done (IVF restart only)\n');
+    return
+end
+
 %% 1. closed-form objective
 options_ = struct();
 options_.gstep = [1e-2; 1.0];

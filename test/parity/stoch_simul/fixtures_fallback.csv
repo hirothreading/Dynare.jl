@@ -1,0 +1,10 @@
+# The zero-Hessian fallback and what follows it (fallback/*.mod, README.md). Written by make_fallback_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+run,status,hessian_eq_zero,order_after,dr_fields,identifier,message
+linear_o1_forecast,ok,NaN,1,"inv_order_var order_var ys ghx ghu state_var eigval sdim edim gx Gy","",""
+linear_o2_forecast,error,1,2,"inv_order_var order_var ys ghx ghu state_var eigval sdim edim gx Gy","MATLAB:nonExistentField","Unrecognized field name 'ghs2'."
+linear_o3_forecast,error,1,3,"inv_order_var order_var ys g_0 g_1 ghx ghu","","g_2 is not allocated in dr"
+linear_o2_sim,ok,1,2,"inv_order_var order_var ys ghx ghu state_var eigval sdim edim gx Gy","",""
+cubic_backward_o2,error,0,2,"","","2nd and 3rd order approximation not implemented for purely backward models"
+linear_backward_o2,ok,1,2,"inv_order_var order_var ys state_var ghx ghu eigval full_rank edim sdim","",""
+sw2007_o2_forecast,error,1,2,"inv_order_var order_var ys ghx ghu state_var eigval sdim edim gx Gy","MATLAB:nonExistentField","Unrecognized field name 'ghs2'."

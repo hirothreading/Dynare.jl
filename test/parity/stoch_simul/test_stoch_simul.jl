@@ -16,8 +16,11 @@ const SS_TOL = 1e-9
 const SS_FULL_MODELS = ("example1", "example2", "caldara2012")
 # models with decision-rule fixtures only (stage 1; added 2026-12-21, see README.md): fs2000 (variables
 # that are static, purely forward, both, a lead of 2, and a state that only a static equation uses) and
-# Smets and Wouters (2007) (linear: MATLAB goes back to order 1 at order 2)
-const SS_DR_MODELS = ("fs2000", "sw2007")
+# Smets and Wouters (2007) (linear: MATLAB goes back to order 1 at order 2); cubic (a Hessian that
+# is zero at the steady state but not structurally: MATLAB solves at orders 2 and 3) and linear (a
+# linear model written with `model;`: MATLAB goes back to order 1) for the zero-Hessian fallback
+# (PYDYNARE_TRIAGE.md #960)
+const SS_DR_MODELS = ("fs2000", "sw2007", "cubic", "linear")
 
 # status of a case in MATLAB (<model>/cases.csv, written by make_fixtures.m)
 ss_case_status(model, case) = only(r.status for r in CSV.File(joinpath(SS_DIR, model, "cases.csv"); comment = "#",
@@ -260,6 +263,63 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
                     end
                 end
             end
+        end
+    end
+
+    # --------------------------------------------------------------------------------------------
+    @testset "zero-Hessian fallback and what follows it (fallback/, fixtures_fallback.csv)" begin
+        # MATLAB goes back to order 1 when the preprocessor finds the Hessian structurally zero
+        # (M_.hessian_eq_zero), restores options_.order at the end of stoch_simul, and a forecast
+        # then stops in simult_ (stage 1 compares the decision rules of the models cubic and linear)
+        fb = Dict(r.run => r for r in CSV.File(joinpath(SS_DIR, "fixtures_fallback.csv"); comment = "#", stringtype = String))
+        for (run, r) in sort(collect(fb), by = first)
+            @testset "$run" begin
+                tmp = mktempdir()
+                for f in readdir(joinpath(SS_DIR, "fallback"))
+                    cp(joinpath(SS_DIR, "fallback", f), joinpath(tmp, f))
+                end
+                cp(joinpath(SS_DIR, "linear", "common.inc"), joinpath(tmp, "common.inc"))
+                cp(joinpath(SS_DIR, "sw2007", "common.inc"), joinpath(tmp, "sw2007_ss.inc"))
+                context = nothing
+                msg = ss_error_message(() -> (context = cd(() -> dynare(joinpath(tmp, "$run.mod"), "stoponerror"), tmp)))
+                println("  $run: MATLAB ", r.status, ismissing(r.message) ? "" : " ($(r.message))", "; Dynare.jl ",
+                        msg === nothing ? "ok" : "error ($(first(msg, 300)))")
+                @test (msg === nothing) == (r.status == "ok")
+                msg === nothing || continue
+                ss = context.results.model_results[1].stoch_simul
+                # MATLAB's oo_.dr after the run: no second-order field after the fallback
+                @test ss.dr.order == (occursin("ghxx", r.dr_fields) ? 2 : 1)
+                @test ss.options_order == r.order_after
+                if run == "linear_o2_sim"
+                    # the IRFs of the simulation run (at order 1 after the fallback: deterministic)
+                    exo = String.(D.get_exogenous(context.symboltable))
+                    irfs = context.results.model_results[1].irfs
+                    shock_key = Dict(zip(exo, Symbol.(D.get_exogenous_longname(context.symboltable))))
+                    fi = collect(CSV.File(joinpath(SS_DIR, "fixtures_fallback_irf.csv"); comment = "#", stringtype = String))
+                    g = 0.0
+                    for x in fi
+                        e = only(y for y in exo if endswith(x.name, "_" * y))
+                        g = max(g, ss_gap(irfs[shock_key[e]][x.index, Symbol(x.name[1:end-length(e)-1])], x.value))
+                    end
+                    @printf("  %-20s IRFs (%d values) gap %.1e\n", run, length(fi), g)
+                    @test !isempty(fi) && g <= SS_TOL
+                end
+            end
+        end
+        # the messages: a purely backward model at order 2 (MATLAB's message), a forecast after the
+        # fallback (MATLAB stops in simult_ on a missing field; Dynare.jl says why)
+        for (run, what) in (("cubic_backward_o2", fb["cubic_backward_o2"].message),
+                            ("linear_o2_forecast", "stoch_simul solved the model at order 1"),
+                            ("linear_o3_forecast", "stoch_simul solved the model at order 1"),
+                            ("sw2007_o2_forecast", "stoch_simul solved the model at order 1"))
+            tmp = mktempdir()
+            for f in readdir(joinpath(SS_DIR, "fallback"))
+                cp(joinpath(SS_DIR, "fallback", f), joinpath(tmp, f))
+            end
+            cp(joinpath(SS_DIR, "linear", "common.inc"), joinpath(tmp, "common.inc"))
+            cp(joinpath(SS_DIR, "sw2007", "common.inc"), joinpath(tmp, "sw2007_ss.inc"))
+            msg = ss_error_message(() -> cd(() -> dynare(joinpath(tmp, "$run.mod"), "stoponerror"), tmp))
+            @test msg !== nothing && occursin(what, msg)
         end
     end
 

@@ -1,0 +1,14 @@
+# Whether each se_*.mod run worked (README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,status,message
+se_ref,ok,""
+se_cf,ok,""
+se_sd,ok,""
+se_rsd,ok,""
+se_icd,error,"Dynare: preprocessing failed"
+se_cs,ok,""
+se_fc,ok,""
+se_fc_only,ok,""
+se_cf_fc,ok,""
+se_sd_fc,ok,""
+se_cs_fc,ok,""

@@ -370,6 +370,11 @@ function estimation!(context, field::Dict{String, Any})
     end
     set_estimated_parameters!(context, initial_parameter_values)
     options.prefilter == 1 && prefilter_check(context, varobs, options.loglinear)
+    # dynare_estimation_init.m (check_prior_bounds) and initial_estimation_checks.m (called by
+    # dynare_estimation_1.m:164): MATLAB stops when the starting point (initial values or mode
+    # file) is outside the bounds, has an infinite prior density or a failed likelihood, whatever
+    # mode_compute is (PYDYNARE_TRIAGE.md #977)
+    initial_estimation_checks(context, initial_parameter_values, observations, varobs)
     if options.plot_priors && !options.nograph
         plot_priors()
     end 
@@ -540,6 +545,139 @@ function demean_observations!(observations)
         end
     end
     return m
+end
+
+# MATLAB's get_error_message.m (Dynare 7.2) for the codes that newrat_objective gives
+function estimation_error_message(code::Integer)
+    code == 3 && return "Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
+    code == 4 && return "Blanchard & Kahn conditions are not satisfied: indeterminacy."
+    code == 7 && return @sprintf("One of the eigenvalues is close to 0/0 (the absolute value of numerator and denominator is smaller than %5.4f!\n If you believe that the model has a unique solution you can try to reduce the value of qz_zero_threshold.", 1e-6)
+    code == 40 && return "Prior density is Inf"
+    code == 45 && return "Likelihood is not a number (NaN)"
+    code == 47 && return "Prior density is not a number (NaN)"
+    code == 300 && return "IVF: The likelihood is a complex number."
+    code == 301 && return "IVF: The likelihood is Inf."
+    code == 302 && return "IVF: The likelihood is NaN."
+    code == 303 && return "IVF: The residuals are not 0."
+    code == 304 && return "IVF: The solver returned with an error code."
+    code == 305 && return "IVF: The returned shocks are bigger than 1e8."
+    code == 310 && return "OccBin: Simulation terminated with periodic solution (no convergence)."
+    code == 311 && return "OccBin: Simulation did not converge, increase maxit or check_ahead_periods."
+    code == 312 && return "OccBin: Constraint(s) are binding at the end of the sample."
+    code == 313 && return "OccBin: Simulation did not converge -- infinite loop of guess regimes"
+    code == 320 && return "Piecewise linear Kalman filter: There was a problem in obtaining the likelihood."
+    return "error code $code"
+end
+
+# MATLAB's get_the_name.m (Dynare 7.2, TeX = 0): the name of an estimated parameter in the
+# messages of check_prior_bounds.m
+function check_prior_bounds_name(t, name)
+    t in (EstSDShock, EstVarShock) && return "SE_$name"
+    t in (EstSDMeasurement, EstVarMeasurement) && return "SE_EOBS_$name"
+    t == EstCorrShock && return "CC_$(name[1])_$(name[2])"
+    t == EstCorrMeasurement && return "CC_EOBS_$(name[1])_$(name[2])"
+    return String(name)
+end
+
+"""
+    initial_estimation_checks(context, θ, observations, varobs)
+
+The checks of the starting point `θ` (Dynare.jl's order) of the estimation command, as MATLAB
+Dynare 7.2 makes them before the mode search (or the smoother, the MCMC), whatever `mode_compute`
+is (PYDYNARE_TRIAGE.md #977; test/parity/estimation_side_effects):
+
+1. matlab/estimation/check_prior_bounds.m (from dynare_estimation_init.m): a value outside the
+   bounds (those of `estimated_params` intersected with the prior's support) is an error;
+2. initial_estimation_checks.m:196-200: a parameter whose log prior density is infinite at `θ`
+   (MATLAB's message says "Inf"; it is the zero density on the bound of a beta prior, for example)
+   is an error;
+3. initial_estimation_checks.m:228-270: the objective at `θ` (the likelihood and the prior); MATLAB's
+   error for a singular forecast error variance (info 50), for a NaN value, and for any other
+   failure, the message of its error code after "Error in computing likelihood for initial
+   parameter values".
+
+The steady state in `context` (the starting point of the next steady-state computations) is left
+as it was.
+"""
+function initial_estimation_checks(context::Context, θ, observations, varobs)
+    ep = context.work.estimated_parameters
+    # 1. check_prior_bounds.m
+    out = findall((θ .< ep.lower_bound) .| (θ .> ep.upper_bound))
+    if !isempty(out)
+        names = join([check_prior_bounds_name(ep.parametertype[k], ep.name[k]) for k in out], ", ")
+        error("Initial value(s) of $names are outside parameter bounds.\nPotentially, you should set prior_trunc = 0. " *
+              "If you used the mode_file-option, check whether your mode-file is consistent with the priors.")
+    end
+    # 2. initial_estimation_checks.m:196-200 (priordens.m's info: the parameters whose log density is
+    # infinite; MATLAB's densities are -Inf on the bounds of a bounded support, e.g. lpdfgbeta.m)
+    inf_density = findall(k -> isinf(logpdf(ep.prior[k], θ[k])), eachindex(θ))
+    if !isempty(inf_density)
+        println("The prior density evaluated at the initial values is Inf for the following parameters: " *
+                join(matlab_parameter_name.(get_parameter_names(ep)[inf_density]), ", "))
+        error("The initial value of the prior is -Inf")
+    end
+    # 3. initial_estimation_checks.m: the objective at θ, as the mode search evaluates it
+    trends = context.results.model_results[1].trends
+    saved_steady_state = copy(trends.endogenous_steady_state)
+    code = 0
+    exception = nothing
+    try
+        if !isempty(context.work.occbin.constraints)
+            last_error = Ref{Any}(nothing)
+            _, code, _, _ = newrat_objective(context, observations, varobs; last_error = last_error)(θ)
+            exception = last_error[]
+        else
+            ssws = SSWs(context, observations, varobs)
+            try
+                loglik = loglikelihood(θ, context, observations, ssws)
+                code = isnan(loglik) ? 45 : isfinite(loglik) ? 0 : 50
+                if code != 0
+                    # an eigenvalue of modulus 1 that the solver accepted (criterion 1 + 1e-6) and
+                    # MATLAB's estimation counts as unstable (qz_criterium = 1 - 1e-6 with lik_init = 1,
+                    # select_qz_criterium_value.m): MATLAB's Blanchard-Kahn error, not the filter's
+                    bk, _ = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
+                                                   context.models[1].n_fwrd + context.models[1].n_both;
+                                                   qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
+                    bk != 0 && (code = bk)
+                end
+            catch e
+                if e isa LinearRationalExpectations.QZZeroEigenvalueException
+                    code = 7
+                elseif e isa UnstableSystemException || e isa UndeterminateSystemException
+                    code, _ = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
+                                                     context.models[1].n_fwrd + context.models[1].n_both;
+                                                     qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
+                    if code == 0
+                        code = 50
+                        exception = e
+                    end
+                else
+                    code, exception = 50, e
+                end
+            end
+            if code == 0
+                lnprior = logpriordensity(θ, ep)
+                code = isnan(lnprior) ? 47 : isinf(lnprior) ? 40 : 0
+            end
+        end
+    finally
+        trends.endogenous_steady_state = saved_steady_state
+    end
+    code == 0 && return nothing
+    if exception !== nothing
+        # a failure that has no MATLAB code in Dynare.jl (steady state, solver, ...)
+        println("Error in computing likelihood for initial parameter values")
+        error("Error in computing likelihood for initial parameter values: " * sprint(showerror, exception))
+    end
+    if code == 50
+        println("\ninitial_estimation_checks:: The forecast error variance in the multivariate Kalman filter became singular.")
+        println("initial_estimation_checks:: This is often a sign of stochastic singularity, but can also sometimes happen by chance")
+        println("initial_estimation_checks:: for a particular combination of parameters and data realizations.")
+        println("initial_estimation_checks:: If you think the latter is the case, you should try with different initial values for the estimated parameters.")
+        error("initial_estimation_checks:: The forecast error variance in the multivariate Kalman filter became singular.")
+    end
+    println("Error in computing likelihood for initial parameter values")
+    error(estimation_error_message(code))
 end
 
 # dynare_estimation_init.m (and initial_estimation_checks.m): with prefilter = 1 the steady state

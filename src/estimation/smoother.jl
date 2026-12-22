@@ -682,16 +682,25 @@ function smoother2histval!(context::Context, field::Dict{String, Any})
     end
     s = context.results.model_results[1].estimation.smoother
     ps = context.results.model_results[1].estimation.posterior_smoother
-    if s === nothing && ps !== nothing
-        # after an MCMC: the posterior mean (MATLAB's post_metropolis case)
-        s = (endogenous_names = ps.endogenous_names, exogenous_names = ps.exogenous_names,
-             smoothed_variables = ps.smoothed_variables.mean, smoothed_shocks = ps.smoothed_shocks.mean)
-    end
-    s === nothing &&
-        error("Could not find smoothed variables, did you compute them? (either by the \"smoother\" option of the \"estimation\" command, or the \"calib_smoother\" command")
     model = context.models[1]
     symboltable = context.symboltable
     endo = String.(get_endogenous(symboltable))
+    if s === nothing && ps !== nothing
+        # after an MCMC: the posterior mean (MATLAB's post_metropolis case), of the variables that
+        # MATLAB's posterior smoother keeps (prior_posterior_statistics.m:118-120: the var_list of
+        # the estimation command, else the original endogenous variables, without the auxiliary
+        # variables); smoother2histval.m then warns, and the other variables stay at their steady
+        # state (PYDYNARE_TRIAGE.md #266)
+        vars = get(context.workspaces, :posterior_smoother_variables, endo[1:model.original_endogenous_nbr])
+        keep = [k for (k, v) in enumerate(ps.endogenous_names) if v in vars]
+        s = (endogenous_names = ps.endogenous_names[keep], exogenous_names = ps.exogenous_names,
+             smoothed_variables = ps.smoothed_variables.mean[:, keep], smoothed_shocks = ps.smoothed_shocks.mean)
+        length(keep) == model.endogenous_nbr ||
+            @warn "You are using smoother2histval although smoothed values have not been computed for all endogenous " *
+                  "and auxiliary variables. The value of these variables will be set to their steady state."
+    end
+    s === nothing &&
+        error("Could not find smoothed variables, did you compute them? (either by the \"smoother\" option of the \"estimation\" command, or the \"calib_smoother\" command")
     exo = String.(get_exogenous(symboltable))
     n = size(s.smoothed_variables, 1)
     n < model.maximum_endo_lag && error("Not enough observations to create initial conditions")

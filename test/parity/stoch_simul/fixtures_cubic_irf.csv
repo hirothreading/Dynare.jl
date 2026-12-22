@@ -1,0 +1,3 @@
+# cubic: oo_.irfs of the cases c_*. One row per shock and period (period 1 = the period of the shock), one column per variable of var_list. Order 1: deterministic. Order >= 2 (c_o2, c_o2p, c_o3, c_o3p, c_o2_rel, c_o2_shocks, c_o3p_rel): irf=20, replic=20, drop=20, the average of 20 simulated differences; the 20 draws of each shock are in fixtures_cubic_irf_draws.csv. See README.md. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+case,shock,period,y,c

@@ -1,0 +1,35 @@
+# oo_.irfs of fallback/linear_o2_sim.mod (README.md). Written by make_fallback_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+run,name,index,value
+linear_o2_sim,y_e,1,0.10000000000000009
+linear_o2_sim,y_e,2,0.049999999999999822
+linear_o2_sim,y_e,3,0.024999999999999911
+linear_o2_sim,y_e,4,0.012500000000000178
+linear_o2_sim,y_e,5,0.0062500000000000888
+linear_o2_sim,y_e,6,0.0031249999999998224
+linear_o2_sim,y_e,7,0.0015624999999999112
+linear_o2_sim,y_e,8,0.00078125000000017764
+linear_o2_sim,c_e,1,0.033333333333333326
+linear_o2_sim,c_e,2,0.016666666666666718
+linear_o2_sim,c_e,3,0.0083333333333333037
+linear_o2_sim,c_e,4,0.0041666666666666519
+linear_o2_sim,c_e,5,0.0020833333333333259
+linear_o2_sim,c_e,6,0.0010416666666667185
+linear_o2_sim,c_e,7,0.00052083333333330373
+linear_o2_sim,c_e,8,0.00026041666666665186
+linear_o2_sim,y_u,1,0
+linear_o2_sim,y_u,2,0
+linear_o2_sim,y_u,3,0
+linear_o2_sim,y_u,4,0
+linear_o2_sim,y_u,5,0
+linear_o2_sim,y_u,6,0
+linear_o2_sim,y_u,7,0
+linear_o2_sim,y_u,8,0
+linear_o2_sim,c_u,1,0.050000000000000044
+linear_o2_sim,c_u,2,0
+linear_o2_sim,c_u,3,0
+linear_o2_sim,c_u,4,0
+linear_o2_sim,c_u,5,0
+linear_o2_sim,c_u,6,0
+linear_o2_sim,c_u,7,0
+linear_o2_sim,c_u,8,0

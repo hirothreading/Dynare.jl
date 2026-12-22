@@ -243,6 +243,65 @@ end
         end
     end
 
+    @testset "NKM with the OccBin IVF, newrat restarted: the diagonal-Hessian step without a Hessian" begin
+        # PYDYNARE_TRIAGE.md #21b (README.md). Without per-period contributions newrat has a Hessian
+        # for its diagonal-Hessian step (taken when an iteration improves by less than ftol) only after
+        # an iteration that improved (the inverse of its BFGS matrix). MATLAB's restart 1 (from the end
+        # of the recorded run) improves, then takes that step and stops normally; its restart 2 (from
+        # the end of restart 1) does not improve in its first iteration and stops in csminit1 (an empty
+        # H0) after 244 evaluations. Replays: Julia's newrat gets MATLAB's values.
+        fr(run) = CSV.File(joinpath(NEWRAT_DIR, "fixtures_$run.csv"); comment = "#", stringtype = String,
+                           types = Dict(:value => Float64))
+        fx(run, q) = [r.value for r in sort([r for r in fr(run) if r.quantity == q], by = r -> r.index)]
+        function replay_run(run, nx, x0, bounds)
+            points, values, info1 = newrat_trace(run, nx)
+            info4 = [Float64(r.info4) for r in CSV.File(joinpath(NEWRAT_DIR, "trace_$run.csv"); comment = "#")]
+            requested = Vector{Vector{Float64}}()
+            replay = function (x)
+                push!(requested, copy(x))
+                k = length(requested)
+                k <= length(points) || return NaN, 0, 0.0, Float64[]
+                return values[k], info1[k], info4[k], Float64[]
+            end
+            res = nothing
+            msg = nothing
+            try
+                res = D.newrat(replay, x0, bounds, D.NewratOptions())
+            catch e
+                msg = sprint(showerror, e)
+            end
+            n = min(length(requested), length(points))
+            gap = n == 0 ? Inf : maximum(maximum(abs.(requested[k] .- points[k]) ./ max.(1, abs.(points[k]))) for k in 1:n)
+            return res, msg, requested, points, gap
+        end
+        bounds = hcat(fx("nkm_ivf_restart1", "lb"), fx("nkm_ivf_restart1", "ub"))
+        # restart 1: MATLAB's run ends normally (exit flag 1) after taking the diagonal-Hessian step
+        x0 = fx("nkm_ivf_restart1", "x0")
+        res, msg, requested, points, gap = replay_run("nkm_ivf_restart1", length(x0), x0, bounds)
+        n1 = length(requested)
+        @test msg === nothing
+        @test length(requested) == length(points)
+        @test gap <= 1e-10
+        if res !== nothing
+            @test maximum(abs.(res.x .- fx("nkm_ivf_restart1", "x")) ./ max.(1, abs.(fx("nkm_ivf_restart1", "x")))) <= 1e-10
+            @test res.fval == only(fx("nkm_ivf_restart1", "fval"))
+            @test res.iterations == only(fx("nkm_ivf_restart1", "iterations"))
+            @test res.fcount == only(fx("nkm_ivf_restart1", "fcount"))
+            @test res.exitflag == only(fx("nkm_ivf_restart1", "exitflag"))
+        end
+        # restart 2: MATLAB stops (fixtures_nkm_ivf_restart_errors.csv); Dynare.jl stops at the same
+        # evaluation with a clear message (it failed with a MethodError on diag(nothing))
+        x0 = fx("nkm_ivf_restart2", "x0")
+        res, msg, requested, points, gap = replay_run("nkm_ivf_restart2", length(x0), x0, bounds)
+        errs = CSV.File(joinpath(NEWRAT_DIR, "fixtures_nkm_ivf_restart_errors.csv"); comment = "#", stringtype = String)
+        @test all(r.status == "error" && occursin("csminit1:80", r.message) for r in errs)
+        @test msg !== nothing && occursin("diagonal-Hessian step", msg) && occursin("MATLAB Dynare 7.2 stops here too", msg)
+        @test length(requested) == length(points) == Int(only(fx("nkm_ivf_restart2", "fcount_before_error")))
+        @test gap <= 1e-10
+        @info @sprintf("newrat restarted on NKM with the IVF (replay): restart 1 %d evaluations; restart 2 stops after %d evaluations (MATLAB %d), points within %.1e",
+                       n1, length(requested), length(points), gap)
+    end
+
     @testset "NKM with the OccBin PKF" begin
         src = joinpath(NEWRAT_DIR, "..", "occbin_nkm")
         mktempdir() do dir

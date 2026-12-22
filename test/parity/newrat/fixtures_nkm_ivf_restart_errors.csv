@@ -1,0 +1,5 @@
+# newrat restarted on NKM with the inversion filter: the errors (README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+what,status,identifier,message
+newrat,error,"MATLAB:innerdim","Incorrect dimensions for matrix multiplication. Check that the number of columns in the first matrix matches the number of rows in the second matrix. To operate on each element of the matrix individually, use TIMES (.*) for elementwise multiplication. (csminit1:80)"
+estimation,error,"MATLAB:innerdim","Incorrect dimensions for matrix multiplication. Check that the number of columns in the first matrix matches the number of rows in the second matrix. To operate on each element of the matrix individually, use TIMES (.*) for elementwise multiplication. (csminit1:80)"

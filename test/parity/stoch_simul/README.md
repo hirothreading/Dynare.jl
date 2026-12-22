@@ -40,6 +40,42 @@ are empty or partial because the other cases don't exist, and `checks_sw2007.txt
 FAILs of the order-1 fallback); nothing reads them yet. Regenerate with `./run_matlab.sh fs2000` and
 `./run_matlab.sh sw2007` (about 30 s each).
 
+**Added 2026-12-21 (zero-Hessian fallback, `PYDYNARE_TRIAGE.md` #960; same machine and versions; the other
+fixtures were not regenerated):**
+
+| model | what | why |
+|---|---|---|
+| `cubic/` | `y = rho*y(-1) + a*y(-1)^3 + e`, `c = 0.3*y + b*c(+1)` (written for this folder), steady state 0 | the second derivatives are zero at the steady state but not structurally (`6*y(-1)`): `M_.hessian_eq_zero` is false and MATLAB solves at orders 2 and 3 (`ghxxx` = 6 for `y`). Dynare.jl tested the Hessian's values at the steady state and went back to order 1 |
+| `linear/` | two linear equations written with `model;` (not `model(linear)`), non-zero steady state | structurally zero Hessian: `M_.hessian_eq_zero` is true and MATLAB solves at order 1 at orders 2 and 3 (with `k_order_solver` at order 3: `g_0`, `g_1` as well) |
+
+Same four cases as fs2000 and sw2007 (stage 1 only). `M_.hessian_eq_zero` is `isempty(M_.nonzero_hessian_eqs)`,
+written by the preprocessor (the equations with a symbolically nonzero second derivative; the field is not
+written when no command needs order 2). Dynare.jl reads the same information from the sparsity pattern of
+the second derivatives in the JSON (`dynamic_g2_sparse_indices`, empty for `linear` and `sw2007`, not for
+`cubic`). Regenerate with `./run_matlab.sh cubic` and `./run_matlab.sh linear`.
+
+`fallback/` (run by `./run_fallback_matlab.sh`, script `make_fallback_fixtures.m`, about 30 s; `linear/common.inc`
+is the `common.inc` of these runs, `sw2007/common.inc` their `sw2007_ss.inc`; regenerated 2026-12-22 with the
+row `sw2007_o2_forecast` added, the other rows unchanged): what follows the fallback. `fixtures_fallback.csv`: per run the status,
+`M_.hessian_eq_zero`, `options_.order` after the run, the fields of `oo_.dr`, the error identifier and message;
+`fixtures_fallback_irf.csv`: `oo_.irfs` of `linear_o2_sim`.
+
+| run | what | MATLAB |
+|---|---|---|
+| `linear_o1_forecast` | `stoch_simul(order=1)`, `forecast(periods=5)` | works |
+| `linear_o2_forecast` | `stoch_simul(order=2)` (fallback), `forecast(periods=5)` | stoch_simul works at order 1, restores `options_.order = 2` (`stoch_simul.m:446`); `forecast` (`+forecasts/stochastic_classical.m:58`, `simult_` at `options_.order`) stops: "Unrecognized field name 'ghs2'." |
+| `linear_o3_forecast` | the same at order 3 | "g_2 is not allocated in dr" |
+| `linear_o2_sim` | `stoch_simul(order=2, periods=200, drop=50, irf=8)` | works: the simulation and the IRFs run inside stoch_simul, at order 1 (deterministic IRFs, in the fixture) |
+| `cubic_backward_o2` | `cubic` without `c` (purely backward) at order 2 | "2nd and 3rd order approximation not implemented for purely backward models" (`stochastic_solvers.m:232-237`): the Hessian is not structurally zero, and MATLAB solves purely backward models at order 1 only |
+| `linear_backward_o2` | a purely backward linear model at order 2 | works: the fallback comes first |
+| `sw2007_o2_forecast` | Smets and Wouters (2007) (`model(linear)`, `sw2007/common.inc` copied as `sw2007_ss.inc`) at order 2, then `forecast(periods=5)` | as `linear_o2_forecast`: "Unrecognized field name 'ghs2'." |
+
+Dynare.jl now follows: the fallback is decided by the sparsity pattern, a purely backward model with a
+non-zero Hessian at order 2 or 3 stops with MATLAB's message, and `forecast` after the fallback stops with
+its own message (MATLAB's is an accident of `simult_`: the forecast would need the decision rule of the
+order of the command). `results.stoch_simul.options_order` keeps the order of the command (MATLAB's
+`options_.order` after `stoch_simul`).
+
 Each model folder has `common.inc` (the model; `@#include`d by every case) and one `<case>.mod` per case:
 `@#include "common.inc"` plus one `stoch_simul(...)` line (`cases.csv` lists the options and the run status).
 No inline MATLAB (`verbatim`), no `check`, `steady` or plotting. Dynare.jl can run every `.mod`

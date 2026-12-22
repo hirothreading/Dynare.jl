@@ -72,6 +72,30 @@ SW2007 (36 estimated: 7 shocks + 29 parameters; the block has start values and b
 Recorded per run: all rows of `estim_params_.{var_exo, param_vals}` (empty fields listed in the info file), the counts `[nvx nvn np ncx ncn]`, `bayestopt_.{lb, ub, p1..p7, pshape, jscale}` (all in the estimation's parameter order: shocks first, then parameters), the names, the starting point (`set_prior`'s xparam1), `log_prior` (`priordens`), minus log posterior kernel (`dsge_likelihood`, bounds as in `eval_point.m`), prior bounds used. `estimation(mode_compute=0, mh_replic=0, nograph, consider_all_endogenous)` without a mode file: no `oo_.posterior.optimization` in 7.2 (the fixture evaluates the point itself).
 Surprises: (a) `estimated_params_bounds` changes bounds of rows already declared with bounds in the SW block (SW's own bounds are overwritten); (b) removing a parameter changes the parameter order in `bayestopt_` (rows are deleted, indices of the others are unchanged: see `param_vals(:,1)`); (c) removed parameters keep their calibrated value from the `.mod`; for SW three parameters have no value before the steady state (`ccs, cinvs, crdpi`: warning `Dynare:ParameterCalibration:NaNValues`, harmless as they are set in the steady-state file).
 
+## 7. `smoother2histval` after an MCMC on a model with an auxiliary variable (added 2026-12-21)
+
+`PYDYNARE_TRIAGE.md` #266. `s2h_common.inc` (written for this folder): `w` with a lag of 2 (one auxiliary
+variable, `AUX_ENDO_LAG_0_1` = `w(-1)`), `z`, both observed, two shocks, no measurement error; the steady state
+(`w = m = 2`, `z = c = 1`) does not depend on the estimated parameters (`rho1`, `rho2`, two standard
+deviations). `make_s2h_fixtures.m` (`./run_matlab.sh make_s2h_fixtures`, about 1 minute; MATLAB R2026a,
+Dynare 7.2 arm64, Apple M4, 2026-12-21) simulates 120 periods (`s2h_simulate.mod`, `set_dynare_seed(7)`) into
+`s2h_data.csv`, then runs `s2h_mcmc.mod` (`mode_compute=4`, `mh_replic=300`, `smoother`,
+`consider_all_endogenous`, then `smoother2histval;`) and `s2h_mode.mod` (the same without MCMC: the classical
+smoother at the mode). `fixtures_s2h.csv`: `M_.endo_histval`, `oo_.steady_state`, the last value of each
+smoothed variable, whether smoother2histval warned.
+
+MATLAB: after the MCMC, `oo_.SmoothedVariables.Mean` has `w` and `z` only (`prior_posterior_statistics.m:118-120`:
+`options_.varlist`, set to the original endogenous variables by `consider_all_endogenous`; without that option
+and without a variable list MATLAB asks interactively), so `smoother2histval` warns and leaves the auxiliary
+variable at its steady state (2); after the classical smoother it copies the auxiliary variable's smoothed
+value (1.857). Dynare.jl copied the posterior smoother's value of the auxiliary variable; it now keeps the
+variables of MATLAB's posterior smoother (the estimation's variable list, else the original endogenous
+variables) and warns as MATLAB. The comparison does not depend on the draws nor on the mode: `w` and `z` are
+observed without error, so their smoothed values and the auxiliary variable's (`w` in the period before) are
+the data in every draw and at every parameter point, and the steady state is fixed; every entry of
+`M_.endo_histval` is compared at 1e-9 (Dynare.jl before the change: the auxiliary variable at 1.857 after the
+MCMC, MATLAB 2).
+
 ## Not covered / unverified
 
 `resid` with complementarity conditions, `loglinear` histval, Ramsey histval, `series=` for `histval_file`, `estimated_params_bounds` for `corr`/`skew`, Octave/old-interface branches of `set_dynare_seed`, the `shocks`-style `stderr` bounds when the parameter has a prior bound narrower than the given one (intersection is the code's rule: see `prior_bounds_lb_ub_used`).

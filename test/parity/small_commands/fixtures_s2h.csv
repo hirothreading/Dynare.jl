@@ -1,0 +1,24 @@
+# smoother2histval after an MCMC (s2h_mcmc) and after the classical smoother (s2h_mode) (README.md). Written by make_s2h_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,quantity,name,value
+s2h_mcmc,warning,,1
+s2h_mcmc,maximum_lag,,1
+s2h_mcmc,endo_histval,w,1.937090095912267
+s2h_mcmc,steady_state,w,2
+s2h_mcmc,endo_histval,z,0.87946314621576238
+s2h_mcmc,steady_state,z,1
+s2h_mcmc,endo_histval,AUX_ENDO_LAG_0_1,2
+s2h_mcmc,steady_state,AUX_ENDO_LAG_0_1,2
+s2h_mcmc,smoothed_last,w,1.937090095912267
+s2h_mcmc,smoothed_last,z,0.87946314621576238
+s2h_mode,warning,,0
+s2h_mode,maximum_lag,,1
+s2h_mode,endo_histval,w,1.9370900959122648
+s2h_mode,steady_state,w,2
+s2h_mode,endo_histval,z,0.87946314621576216
+s2h_mode,steady_state,z,1
+s2h_mode,endo_histval,AUX_ENDO_LAG_0_1,1.8566222104385857
+s2h_mode,steady_state,AUX_ENDO_LAG_0_1,2
+s2h_mode,smoothed_last,w,1.9370900959122648
+s2h_mode,smoothed_last,z,0.87946314621576216
+s2h_mode,smoothed_last,AUX_ENDO_LAG_0_1,1.8566222104385857

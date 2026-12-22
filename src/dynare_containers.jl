@@ -882,11 +882,15 @@ after dropping `drop` periods), `exo_simul` (the shocks of the simulation, perio
 MATLAB's `oo_.exo_simul`) and `endo_simul` (the simulated endogenous variables, all of them,
 declaration order, variables x periods, without the initial value, as MATLAB's `oo_.endo_simul`),
 `spectral_density_freqs` and `spectral_density` (option `spectral_density`: MATLAB's
-`oo_.SpectralDensity.freqs` and `.density`, variables of `var_list` x frequencies).
+`oo_.SpectralDensity.freqs` and `.density`, variables of `var_list` x frequencies), and
+`options_order`, the order of the command (MATLAB's `options_.order` after `stoch_simul`, which
+stoch_simul.m restores at its end): it differs from `order` after the zero-Hessian fallback to
+order 1, and the `forecast` command then stops as MATLAB does.
 IRFs are in `results.irfs`, simulations also in `results.simulations`.
 """
 Base.@kwdef mutable struct StochSimulResults
     order::Int = 0
+    options_order::Int = 0
     pruning::Bool = false
     dr::StochSimulDecisionRule = StochSimulDecisionRule()
     theoretical_moments::StochSimulMoments = StochSimulMoments()

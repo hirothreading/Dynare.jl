@@ -384,6 +384,10 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
         error_flag && error("Estimation::mcmc: I cannot compute the posterior statistics!")
         draws = posterior_statistics_draws(chains, options.mcmc_drop, B; max_nruns = max_nruns)
         options.display && println("Posterior smoother: $(size(draws, 1)) draws")
+        # the variables of MATLAB's posterior smoothed variables (prior_posterior_statistics.m:118-120:
+        # options_.varlist, else the original endogenous variables, no auxiliary variables), which
+        # smoother2histval uses
+        context.workspaces[:posterior_smoother_variables] = copy(variables)
         results.estimation.posterior_smoother =
             posterior_smoother(context, draws, observations, varobs; filter_step_ahead = options.filter_step_ahead,
                                state_uncertainty = options.smoothed_state_uncertainty, conf_sig = options.mcmc_conf_sig,

@@ -1,0 +1,12 @@
+# The estimation command from an infeasible starting point (README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+run,status,initial_check_message,start_fval,start_info,identifier,message
+start_bk_mc4,error,1,Inf,3,"","Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
+start_bk_mc5,error,1,Inf,3,"","Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
+start_priorinf_mc4,error,0,Inf,40,"","The initial value of the prior is -Inf"
+start_priorinf_mc5,error,0,Inf,40,"","The initial value of the prior is -Inf"
+start_bounds_mc4,error,0,NaN,NaN,"","Initial value(s) of crpi are outside parameter bounds. Potentially, you should set prior_trunc = 0. If you used the mode_file-option, check whether your mode-file is consistent with the priors."
+start_bounds_mc5,error,0,NaN,NaN,"","Initial value(s) of crpi are outside parameter bounds. Potentially, you should set prior_trunc = 0. If you used the mode_file-option, check whether your mode-file is consistent with the priors."
+start_indet_mc4,error,1,Inf,4,"","Blanchard & Kahn conditions are not satisfied: indeterminacy."
+start_indet_mc5,error,1,Inf,4,"","Blanchard & Kahn conditions are not satisfied: indeterminacy."
+start_nkm_indet_mc5,error,1,Inf,4,"","Blanchard & Kahn conditions are not satisfied: indeterminacy."

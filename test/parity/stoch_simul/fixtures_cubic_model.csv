@@ -1,0 +1,28 @@
+# cubic: names and orderings, parameters (after the steady state computation: a steady_state_model block may change parameters), standard errors, covariance matrix of the shocks, the steady state oo_.dr.ys and the first-order eigenvalues. Columns: quantity, name, name2, index, value. See README.md. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+quantity,name,name2,index,value
+endo_is_auxiliary,y,,1,0
+endo_is_auxiliary,c,,2,0
+exo,e,,1,1
+count,endo_nbr,,0,2
+count,orig_endo_nbr,,0,2
+count,exo_nbr,,0,1
+count,nstatic,,0,0
+count,npred,,0,1
+count,nboth,,0,0
+count,nfwrd,,0,1
+count,nspred,,0,1
+count,nsfwrd,,0,1
+count,ndynamic,,0,2
+count,maximum_lag,,0,1
+count,maximum_lead,,0,1
+order_var,y,,1,1
+order_var,c,,2,2
+state_var,y,,1,1
+param,rho,,0,0.5
+param,a,,0,1
+param,b,,0,0.20000000000000001
+stderr,e,,0,0.10000000000000001
+Sigma_e,e,e,0,0.010000000000000002
+steady_state,y,,0,0
+steady_state,c,,0,0

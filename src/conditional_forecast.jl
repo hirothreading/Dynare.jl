@@ -100,8 +100,35 @@ without constraints (the controlled shocks set to 0). First-order decision rule.
 parameters, starting at the last smoothed state of the estimation's data; `mle_mode` raises an
 error), `controlled_varexo`, `periods` (40), `replic` (5000), `conf_sig` (0.8: MATLAB's code; the
 bands are order statistics of the replications). Results: [`conditional_forecast_results`](@ref).
+
+As in MATLAB (`set_parameters_locally` in run.m, which returns the forecasts only), the
+parameters of `parameter_set` are used by this command only: afterwards the parameters, the shock
+and measurement-error covariances, the steady state and the first-order solution in `context` are
+those of before the command (PYDYNARE_TRIAGE.md #82; test/parity/estimation_side_effects).
 """
 function conditional_forecast!(context::Context, field::Dict{String,Any}; draws = nothing, rng = Random.default_rng())
+    work = context.work
+    model = context.models[1]
+    saved_params = copy(work.params)
+    saved_Sigma_e = copy(model.Sigma_e)
+    saved_Sigma_m = copy(work.Sigma_m)
+    parameters_changed = Ref(false)
+    try
+        return conditional_forecast_at!(context, field, parameters_changed; draws = draws, rng = rng)
+    finally
+        if parameters_changed[]
+            work.params .= saved_params
+            model.Sigma_e .= saved_Sigma_e
+            work.Sigma_m .= saved_Sigma_m
+            smoother_solve!(context)
+        end
+    end
+end
+
+# conditional_forecast! at the parameters of `parameter_set`, which it sets in `context`
+# (`parameters_changed[] = true` then)
+function conditional_forecast_at!(context::Context, field::Dict{String,Any}, parameters_changed::Ref{Bool};
+                                  draws = nothing, rng = Random.default_rng())
     options = get(field, "options", Dict{String,Any}())
     # +conditional_forecasts/run.m: MATLAB's error with prefilter; with loglinear MATLAB works in
     # logs (not ported)
@@ -171,6 +198,7 @@ function conditional_forecast!(context::Context, field::Dict{String,Any}; draws 
             end
         end
         problem = DSGELogPosteriorDensity(context, observations, varobs)
+        parameters_changed[] = true
         isfinite(problem(θ)) || error("conditional_forecast: the model can't be solved at the parameters of $parameter_set")
         s = dsge_smoother(context, observations, varobs)
         dr = current_first_order_dr(context)

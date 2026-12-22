@@ -310,6 +310,47 @@ end
     end
 
     # ------------------------------------------------------------------------------------------
+    @testset "smoother2histval after an MCMC, model with an auxiliary variable (s2h_*)" begin
+        # PYDYNARE_TRIAGE.md #266 (README.md, fixtures_s2h.csv from make_s2h_fixtures.m). After an
+        # MCMC, MATLAB's posterior smoothed variables are the original endogenous variables only
+        # (prior_posterior_statistics.m:118-120), so smoother2histval warns and leaves the auxiliary
+        # variable (w(-2)) at its steady state; after the classical smoother it copies its smoothed
+        # value. w and z are observed without measurement error, so their smoothed values (and the
+        # auxiliary variable's, w in the period before) are the data, the same in every draw and at
+        # every mode, and the steady state does not depend on the estimated parameters: every entry
+        # compared below is independent of the MCMC draws and of the mode search.
+        fx = CSV.File(joinpath(SC_DIR, "fixtures_s2h.csv"); comment = "#", stringtype = String)
+        val(run, q, name) = only(r.value for r in fx if r.run == run && r.quantity == q && coalesce(r.name, "") == name)
+        for run in ("s2h_mcmc", "s2h_mode")
+            @testset "$run" begin
+                ctx = nothing
+                err = nothing
+                logs = Test.collect_test_logs(; min_level = Base.CoreLogging.Warn) do
+                    ctx, err = sc_run(run)
+                end[1]
+                @test err === nothing
+                err === nothing || (println(run, ": ", first(err, 400)); continue)
+                warned = any(l -> occursin("smoothed values have not been computed for all endogenous", string(l.message)), logs)
+                @test warned == (val(run, "warning", "") == 1)
+                endo = String.(Dynare.get_endogenous(ctx.symboltable))
+                eh = Dynare.endo_histval(ctx)
+                @test size(eh, 2) == Int(val(run, "maximum_lag", ""))
+                ys = ctx.results.model_results[1].trends.endogenous_steady_state
+                g = 0.0
+                for (i, v) in enumerate(endo)
+                    @test ys[i] == val(run, "steady_state", v)
+                    g = max(g, sc_gap(eh[i, end], val(run, "endo_histval", v)))
+                end
+                # the auxiliary variable: at its steady state after the MCMC, at its smoothed value
+                # (w in the period before, observed) after the classical smoother
+                k = findfirst(startswith("AUX"), endo)
+                @test (eh[k, end] == ys[k]) == (run == "s2h_mcmc")
+                @test sc_report(run, "endo_histval", g) <= SC_TOL
+            end
+        end
+    end
+
+    # ------------------------------------------------------------------------------------------
     @testset "estimated_params_bounds, estimated_params_remove" begin
         for (case, datafile, nobs) in (("ep_fs_base", "fs2000_data.csv", 192), ("ep_fs_bounds", "fs2000_data.csv", 192),
                                        ("ep_fs_remove", "fs2000_data.csv", 192), ("ep_fs_both", "fs2000_data.csv", 192),

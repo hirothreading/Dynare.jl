@@ -1,0 +1,25 @@
+# cubic: what the columns of the decision rule arrays are. Columns: field, column (c<column>), kind-index pairs of the tuple (S = state variable number, in the decision-rule order of the states, X = shock number, Z = element of z = [states; shocks]), label (names joined by *). Rows are always the endogenous variables in decision-rule order (fixtures_cubic_model.csv, quantity order_var). ghs2, g_0: one column. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+field,column,tuple,label
+ghx,1,S1,y
+ghu,1,X1,e
+ghxx,1,S1 S1,y*y
+ghxu,1,S1 X1,y*e
+ghuu,1,X1 X1,e*e
+ghs2,1,,
+ghxxx,1,S1 S1 S1,y*y*y
+ghxxu,1,S1 S1 X1,y*y*e
+ghxuu,1,S1 X1 X1,y*e*e
+ghuuu,1,X1 X1 X1,e*e*e
+ghxss,1,S1,y
+ghuss,1,X1,e
+g_0,1,,
+g_1,1,Z1,y
+g_1,2,Z2,e
+g_2,1,Z1 Z1,y*y
+g_2,2,Z1 Z2,y*e
+g_2,3,Z2 Z2,e*e
+g_3,1,Z1 Z1 Z1,y*y*y
+g_3,2,Z1 Z1 Z2,y*y*e
+g_3,3,Z1 Z2 Z2,y*e*e
+g_3,4,Z2 Z2 Z2,e*e*e

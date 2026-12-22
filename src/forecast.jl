@@ -243,6 +243,15 @@ function forecast!(context::Context, field::Dict{String,Any})
     conf_sig = Float64(get(options, "forecasts.conf_sig", 0.9))
     ss = context.results.model_results[1].stoch_simul
     if ss.dr.order > 0
+        # after the zero-Hessian fallback of stoch_simul (decision rule of order 1), MATLAB's
+        # options_.order is the order of the command again (stoch_simul.m restores it) and
+        # stochastic_classical.m simulates at that order with the first-order rule: simult_ stops
+        # ("Unrecognized field name 'ghs2'" at order 2, "g_2 is not allocated in dr" at order 3;
+        # test/parity/stoch_simul/fixtures_fallback.csv)
+        ss.options_order > ss.order &&
+            error("forecast: stoch_simul solved the model at order $(ss.order) (the Hessian of the model is zero) " *
+                  "but its order option is $(ss.options_order): MATLAB Dynare 7.2 stops here too (simult_ needs the " *
+                  "decision rule of order $(ss.options_order)). Run stoch_simul with order = 1 before forecast.")
         dr, order, pruning = ss.dr, ss.order, ss.pruning
     elseif !isempty(context.results.model_results[1].linearrationalexpectations.g1)
         # after an estimation without stoch_simul: MATLAB uses the estimation's oo_.dr (order 1)

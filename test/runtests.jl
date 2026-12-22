@@ -52,6 +52,7 @@ include("parity/shock_decomposition/test_shock_decomposition.jl")
 include("parity/small_commands/test_small_commands.jl")
 include("parity/forecast/test_forecast.jl")
 include("parity/conditional_forecast/test_conditional_forecast.jl")
+include("parity/estimation_side_effects/test_estimation_side_effects.jl")
 include("parity/trend_models/test_trend_models.jl")
 context = @dynare "models/example1/example1.mod" "stoponerror"
 irfs = irf()

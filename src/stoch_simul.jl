@@ -141,6 +141,18 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
 end
 
 """
+    hessian_eq_zero(model) -> Bool
+
+MATLAB's `M_.hessian_eq_zero` (Dynare 7.2): whether the second derivatives of the dynamic model
+are structurally zero, as the preprocessor decides it (`M_.nonzero_hessian_eqs` empty): the
+sparsity pattern of the second derivatives in the preprocessor's JSON
+(`dynamic_g2_sparse_indices`) is empty. Only meaningful when the preprocessor wrote the second
+derivatives (a command of order 2 or more in the `.mod` file; [`korder_model_derivatives`](@ref)
+checks it).
+"""
+hessian_eq_zero(model) = isempty(model.dynamic_g2_sparse_indices)
+
+"""
     korder_solution(context, jacobian, order) -> G
 
 Solves for the derivatives of the decision rule up to `order` with KOrderPerturbations, given the
@@ -157,8 +169,19 @@ function korder_solution(context::Context, jacobian::AbstractMatrix{Float64}, or
     N = model.n_states + model.exogenous_nbr + 1
     G = Vector{Matrix{Float64}}(undef, 0)
     push!(G, copy(results.linearrationalexpectations.g1))
-    # a zero Hessian (MATLAB: M_.hessian_eq_zero): stoch_simul goes back to order 1
-    all(iszero, F[2]) && return G
+    # a structurally zero Hessian (MATLAB: M_.hessian_eq_zero, decided by the preprocessor: no
+    # equation has a symbolically nonzero second derivative, `M_.nonzero_hessian_eqs` is empty;
+    # here: the sparsity pattern of the second derivatives is empty): stoch_simul goes back to
+    # order 1 (stoch_simul.m:57-60, stochastic_solvers.m:52-55). A Hessian that is zero only at the
+    # steady state is not: MATLAB then solves at order 2 or 3 (PYDYNARE_TRIAGE.md #960)
+    hessian_eq_zero(model) && return G
+    # stochastic_solvers.m:232-237 (Dynare 7.2)
+    if model.maximum_endo_lead == 0
+        println("\nSTOCHASTIC_SOLVER: Dynare does not solve purely backward models at higher order.")
+        println("STOCHASTIC_SOLVER: To circumvent this restriction, you can add a forward-looking dummy equation of the form:")
+        println("STOCHASTIC_SOLVER: junk=0.9*junk(+1);")
+        error("2nd and 3rd order approximation not implemented for purely backward models")
+    end
     for i in 2:order
         push!(G, zeros(model.endogenous_nbr, N^i))
     end
@@ -704,6 +727,7 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         korder_check_order(options.order)
         compute_stoch_simul!(context, ws, css_ws, work.params, options; variance_decomposition = true)
         order = options.order
+        options_order = options.order
         if order > 1 && length(results.solution_derivatives) < 2
             # MATLAB: options_.order = 1 when M_.hessian_eq_zero
             @warn "stoch_simul: using order = 1 because Hessian is equal to zero"
@@ -719,7 +743,7 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         compute_stoch_simul!(context, ws, css_ws, work.params, stoch_simul_options(options; order = 1);
                              variance_decomposition = true)
         dr = decision_rule
-        order = dr.order
+        order = options_order = dr.order
         options.order == order || error("stoch_simul: the decision rule is of order $order, the options ask for order $(options.order)")
     end
     # the derivatives with respect to the deterministic exogenous variables (MATLAB computes them
@@ -731,6 +755,7 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     options.loglinear && loglinear_decision_rule!(dr, model)
     ss = results.stoch_simul
     ss.order = order
+    ss.options_order = options_order
     ss.pruning = options.pruning
     ss.dr = dr
     ss.spectral_density_freqs = Float64[]

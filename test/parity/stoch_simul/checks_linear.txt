@@ -1,0 +1,13 @@
+# Internal consistency checks of make_fixtures.m for linear (PASS/FAIL: must hold; INFO: recorded, see README.md). Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+INFO cases that failed: 
+FAIL simult_ o2: Unrecognized field name "ghs2".
+FAIL simult_ o2_y0: Unrecognized field name "ghs2".
+FAIL simult_ o3: g_2 is not allocated in dr
+FAIL simult_ o3_y0: g_2 is not allocated in dr
+PASS order-1 dr of a_o2 = a_o1: max abs diff 0
+PASS order-1 dr of a_o3 = a_o1: max abs diff 1.11e-16
+PASS order-1 dr of d_o2_kord = a_o1: max abs diff 1.11e-16
+INFO dr of d_o2_kord (k_order_solver, order 2) vs a_o2 (default solver): max abs diff over the fields both have (ghx, ghu, ghxx, ghxu, ghuu, ghs2) 1.11e-16
+INFO dr of a_o3 vs a_o2 (second-order terms): max abs diff over ghx, ghu, ghxx, ghxu, ghuu, ghs2: 1.11e-16 (ghs2 may differ at order 3: the third-order solution includes the variance terms)
+PASS order 1, zero shocks stays at the steady state: max abs deviation 0
+FAIL section 6: Unrecognized field name "ghs2". (simult_ line 81)

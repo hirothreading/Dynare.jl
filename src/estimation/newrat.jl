@@ -655,6 +655,17 @@ function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, 
         fval = fvala
         if (fval0[icount] - fval) < ftol && flagit == 0
             newrat_verbose(verbose, "Try diagonal Hessian")
+            # hhg: the outer-product Hessian, or after an iteration that improved the inverse of the
+            # BFGS matrix; without per-period contributions (the OccBin inversion filter) the first
+            # iteration has neither: MATLAB's newrat.m:223 then calls csminit1 with an empty H0
+            # and stops there (test/parity/newrat, fixtures_nkm_ivf_restart_errors.csv)
+            hhg === nothing &&
+                error("newrat: the first iteration improved the objective by less than tolerance_f = $ftol, and the " *
+                      "diagonal-Hessian step that follows needs a Hessian, which this objective doesn't give (no " *
+                      "per-period likelihood contributions, as with the OccBin inversion filter). MATLAB Dynare 7.2 " *
+                      "stops here too (csminit1 with an empty H0: \"Incorrect dimensions for matrix multiplication\"). " *
+                      "The starting point is probably close to a mode already: start from another point, or use " *
+                      "another mode_compute.")
             ihh = Diagonal(1 ./ diag(hhg))
             fval2, x0, fc, _ = csminit1(f, x0, penalty, fval, gg, false, ihh, verbose)
             fcount += fc
@@ -756,10 +767,12 @@ Every evaluation computes the steady state from the same starting point, `steady
 dsge_likelihood starts from `oo_.steady_state`, which the mode search doesn't change: the value at
 a point then doesn't depend on the points evaluated before (where the steady state is computed
 numerically, a start at the previous point's steady state changed its last bits), which the
-parallel finite differences ([`FDWorkers`](@ref)) need.
+parallel finite differences ([`FDWorkers`](@ref)) need. With `last_error` (a `Ref{Any}`), an
+exception that the objective turns into code 50 is stored there.
 """
 function newrat_objective(context::Context, observations, varobs;
-                          steady_state_start = mode_search_steady_state_start(context))
+                          steady_state_start = mode_search_steady_state_start(context),
+                          last_error::Union{Nothing, Ref{Any}} = nothing)
     ep = context.work.estimated_parameters
     lb = ep.lower_bound
     ub = ep.upper_bound
@@ -809,6 +822,8 @@ function newrat_objective(context::Context, observations, varobs;
                                                  qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                 code != 0 && return Inf, code, isfinite(p) ? p : 0.1, Float64[]
             end
+            # (`last_error`: the exception behind this code, for initial_estimation_checks)
+            last_error === nothing || (last_error[] = e)
             return Inf, 50, 0.1, Float64[]
         end
         # NaN: MATLAB's info 45 (a negative forecast error variance in the univariate filter, or a

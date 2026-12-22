@@ -1,0 +1,7 @@
+# linear: the cases (one .mod file each: common.inc + stoch_simul(options)), the kind (a theoretical moments, b simulation, c IRF, d option) and whether the run worked (see README.md). Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+case,kind,order,pruning,status,seconds,options
+a_o1,a,1,0,ok,0.8,"order=1, periods=0, irf=0, nograph, nomoments"
+a_o2,a,2,0,ok,0.3,"order=2, periods=0, irf=0, nograph, nomoments"
+a_o3,a,3,0,ok,0.5,"order=3, periods=0, irf=0, nograph, nomoments"
+d_o2_kord,d,2,0,ok,0.3,"order=2, k_order_solver, periods=0, irf=0, nograph, nomoments"

@@ -128,3 +128,26 @@ Conclusion: the optimizer is the same, but on these objectives newrat amplifies 
 the last bits of the objective, so the two sides cannot be expected to stop at the same point.
 Parity of the estimation is established through the objective itself (equal at any point, within
 1e-6) and through the closed-form replay of the optimizer.
+
+## newrat restarted on NKM with the IVF: the diagonal-Hessian step without a Hessian (added 2026-12-21)
+
+`PYDYNARE_TRIAGE.md` #21b. When an iteration improves by less than `ftol`, newrat tries a step with the
+diagonal of `hhg` (`newrat.m:221-230`). With per-period contributions `hhg` is the outer-product Hessian;
+without them (the IVF objective) `mr_hessian` returns `[]` (`mr_hessian.m:312-316`), and `hhg` becomes the
+inverse of newrat's BFGS matrix after each iteration that improved (`newrat.m:311-313`). So the step fails
+only when the **first** iteration improves by less than `ftol`: `ihh = diag(1./diag([]))` is empty and
+`csminit1.m:80` (`dx = -H0*g`) stops. The recorded IVF run from the prior mean (= the estimation command's
+start: `estimated_params` has no initial values) reaches the step in its last iteration (13), with a BFGS
+`hhg`, and ends normally (exit flag 1): the estimation command works there.
+
+`NEWRAT_ONLY_IVF_RESTART=1 ./run_matlab.sh` (about 4 minutes, 2026-12-21, same machine and versions):
+restart 1, newrat from the end point `x` of `fixtures_nkm_ivf.csv`, improves in its first iteration and stops
+after 2 iterations (539 evaluations, exit flag 1, `fixtures_nkm_ivf_restart1.csv`, `trace_nkm_ivf_restart1.csv`);
+restart 2, newrat from the end point of restart 1, improves by 3.6e-6 < `ftol` = 1e-5 in its first iteration
+and stops in `csminit1` after 244 evaluations ("Incorrect dimensions for matrix multiplication", `MATLAB:innerdim`,
+`fixtures_nkm_ivf_restart_errors.csv`, `fixtures_nkm_ivf_restart2.csv`, `trace_nkm_ivf_restart2.csv`). The
+estimation command from that point (`nkm_ivf_restart.mod`, written by the script: `estimated_params_init` at
+restart 1's end point, `mode_compute=5`) stops with the same error. Dynare.jl failed there with a `MethodError`
+(`diag(nothing)`); it now stops with a message that says why and that MATLAB stops too. The test replays
+both restarts (MATLAB's values at MATLAB's points).
+

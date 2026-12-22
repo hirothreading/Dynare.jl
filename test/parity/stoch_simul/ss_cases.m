@@ -7,12 +7,13 @@ function cases = ss_cases(model)
 % MODEL is only used to pick the name of the first shock (irf_shocks) and nothing else: the case list is
 % the same for the three models.
 shock1 = 'e';
-if ~ismember(model, {'example1', 'example2', 'caldara2012', 'rbc_loglinear', 'fs2000', 'sw2007'})
+if ~ismember(model, {'example1', 'example2', 'caldara2012', 'rbc_loglinear', 'fs2000', 'sw2007', 'cubic', 'linear'})
     error('unknown model %s', model);
 end
 cases = struct('name', {}, 'kind', {}, 'order', {}, 'pruning', {}, 'opts', {}, 'record_draws', {}, 'keep_log', {});
-if ismember(model, {'fs2000', 'sw2007'})
+if ismember(model, {'fs2000', 'sw2007', 'cubic', 'linear'})
     % added 2026-12-21: decision rules only (stage 1 of the Julia test), orders 1, 2, 3 and k_order_solver at 2
+    % (cubic, linear: the zero-Hessian fallback of stoch_simul, M_.hessian_eq_zero)
     common = 'periods=0, irf=0, nograph, nomoments';
     cases(end+1) = mk('a_o1', 'a', 1, false, ['order=1, ' common], false, false);
     cases(end+1) = mk('a_o2', 'a', 2, false, ['order=2, ' common], false, false);

@@ -1,0 +1,17 @@
+# Internal consistency checks of make_fixtures.m for cubic (PASS/FAIL: must hold; INFO: recorded, see README.md). Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-21
+INFO cases that failed: 
+PASS order-1 dr of a_o2 = a_o1: max abs diff 0
+PASS order-1 dr of a_o3 = a_o1: max abs diff 1.11e-16
+PASS order-1 dr of d_o2_kord = a_o1: max abs diff 1.11e-16
+INFO dr of d_o2_kord (k_order_solver, order 2) vs a_o2 (default solver): max abs diff over the fields both have (ghx, ghu, ghxx, ghxu, ghuu, ghs2) 1.11e-16
+INFO dr of a_o3 vs a_o2 (second-order terms): max abs diff over ghx, ghu, ghxx, ghxu, ghuu, ghs2: 1.11e-16 (ghs2 may differ at order 3: the third-order solution includes the variance terms)
+PASS layout of g_i vs gh*** (a_o3): max abs diff of the polynomials built from g_0..g_3 (folded, multiplicities as in the manual) and from ghx, ghu, ghxx, ..., ghs2, ghxss, ghuss (unfolded, simult_ formulas): 1.73e-18
+INFO g_1 vs [ghx ghu] (a_o3): max abs diff 0.000228
+INFO g_1 vs [ghx+ghxss/2 ghu+ghuss/2] (a_o3): max abs diff 0
+INFO g_0 vs ghs2/2 (a_o3): max abs diff 0
+PASS layout of g_i vs gh*** (d_o2_kord): max abs diff of the polynomials built from g_0..g_2 (folded, multiplicities as in the manual) and from ghx, ghu, ghxx, ..., ghs2, ghxss, ghuss (unfolded, simult_ formulas): 0
+INFO g_1 vs [ghx ghu] (d_o2_kord): max abs diff 0
+INFO g_0 vs ghs2/2 (d_o2_kord): max abs diff 0
+PASS order 1, zero shocks stays at the steady state: max abs deviation 0
+INFO no pruning, a_o2: zero shocks, 1000 periods from the steady state: last change 0; max abs diff to the pruned closed form 0
+INFO no pruning, a_o3: zero shocks, 1000 periods from the steady state: last change 0; max abs diff to the pruned closed form 0

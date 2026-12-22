@@ -571,6 +571,20 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   exogenous variables too (pydynare's `DYNARE_BUGS.md` #80; case `det_xshock`). The rows of
   `PYDYNARE_TRIAGE.md` for #80, #368, #959 and #340 were written before this port: #80 is now
   reached and reproduced; #368 and #959 are errors at order 2 and above.
+- **After `calib_smoother(parameter_set = ...)`, MATLAB's `forecast` mixes two parameter sets**
+  (2026-12-22, `test/parity/estimation_side_effects`, case `se_cs_fc`, `@test_broken`): MATLAB
+  leaves `oo_.dr` at the parameters of `parameter_set` while `M_.params` and `Sigma_e` are the
+  estimation's, and a following `forecast` uses that rule (Mean differs by up to 0.19). Dynare.jl
+  solves again at the context's parameters. Not replicated.
+- **Unit root exactly on the criterion in the mode-search objective** (2026-12-22): with
+  `lik_init = 1` MATLAB's estimation counts an eigenvalue of modulus 1 as unstable
+  (`qz_criterium = 1 - 1e-6`) and returns code 3 with penalty `info(2)`; Dynare.jl's likelihood
+  solves with `1 + 1e-6` and returns code 45 (NaN likelihood) with penalty 0.1. Only the check of
+  the starting point reclassifies such a point (SW2007 with `calfa = 1`).
+- **`forecast` after `stoch_simul(order >= 2)` on a model whose Hessian is structurally zero**
+  (SW2007 included): MATLAB falls back to order 1 in `stoch_simul`, restores `options_.order`,
+  and `forecast` then fails in `simult_` ("Unrecognized field name 'ghs2'."). Dynare.jl also
+  stops, with a message that says why (it ran at order 1 before 2026-12-22).
 - **Priors and covariances of shocks: where Dynare.jl and MATLAB differ after the port of
   2026-12-21** (`test/parity/priors_shocks`, fixtures from MATLAB 7.2 on the M4; SW2007 variants
   and NKM). (1) A Weibull prior with a tiny coefficient of variation: MATLAB's `fzero` returns a
@@ -1002,17 +1016,30 @@ brackets; update as they are done):
    `set_estimated_parameters!` as `set_all_parameters.m` does, MATLAB's zeroing replicated;
    `test/parity/priors_shocks`, SW2007 variants and NKM with the PKF]
 3. #960 `stoch_simul` drops to order 1 when the Hessian is zero at the steady state; MATLAB only
-   when it is structurally zero. [open]
+   when it is structurally zero. [done 2026-12-22: the fallback follows MATLAB's
+   `M_.hessian_eq_zero` (no second-derivative entries in the preprocessor's output); MATLAB's
+   error for purely backward models at order 2 and above; `forecast` after the fallback stops,
+   as MATLAB does; `test/parity/stoch_simul` (cubic, linear, fallback/)]
 4. #863 `estimated_params_bounds` with expression bounds: invalid JSON from the preprocessor. [open]
 5. #418 `corr` of measurement errors with an unobserved variable: needs a clear error. [done
    2026-12-21: MATLAB's "has to be declared as observable" message]
 6. #230 lmmcp: `error` counts residuals at the bounds; `success` ignores the solver's status.
    [done 2026-12-21: masked error and PATH's status; l01 tested]
-7. #977 a failed start of csminwel/newrat is reported as the posterior mode. [open]
+7. #977 a failed start of csminwel/newrat is reported as the posterior mode. [done 2026-12-22;
+   the triage's reading of MATLAB was wrong: MATLAB stops before any optimizer, for every
+   `mode_compute`, in `check_prior_bounds.m` or `initial_estimation_checks.m`; Dynare.jl now
+   makes the same three checks with MATLAB's messages; `test/parity/estimation_side_effects`,
+   SW2007 and NKM]
 8. #21b newrat with the inversion filter: the diagonal-Hessian fallback has no Hessian (both
-   sides fail there). [open]
-9. #82 `conditional_forecast(parameter_set=...)` leaves its parameters in the context. [open]
-10. #266 `smoother2histval` after an MCMC on a model with auxiliary variables. [open]
+   sides fail there). [done 2026-12-22: MATLAB fails only when the first iteration improves by
+   less than `ftol` (reproduced from a restart point: `MATLAB:innerdim` after 244 evaluations);
+   Dynare.jl stops at the same evaluation with a clear error; replays in `test/parity/newrat`]
+9. #82 `conditional_forecast(parameter_set=...)` leaves its parameters in the context. [done
+   2026-12-22: confirmed (IRFs of a following `stoch_simul` off by up to 1.0); parameters,
+   covariances and the first-order solution are restored; the other `parameter_set` commands
+   already matched, except `calib_smoother` then `forecast` (Known discrepancies)]
+10. #266 `smoother2histval` after an MCMC on a model with auxiliary variables. [done 2026-12-22:
+    MATLAB's variable list (no auxiliary variables) and warning; `test/parity/small_commands` s2h_*]
 11. #965/#967 `lin_solve.m`'s defaults missing in `sim1!` (may explain t_s04 and t_g01). [done
     2026-12-21: confirmed as the cause; both cases are now tested]
 12. #180/#976 cycle reduction: default tolerance 1e-8 against MATLAB's 1e-7, no residual check.
