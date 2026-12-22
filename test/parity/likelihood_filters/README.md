@@ -130,15 +130,16 @@ arm64, Apple M4 Mac mini, 2026-12-22; same code, formats and probe as `make_fixt
 - `fs_lf_scaled.mod`: fs2000 with `gy_obs` multiplied by 1e7 in its measurement equation, its steady state and the
   data. The forecast error variance then has `rcond(F)` = 1.2e-15 at the prior mean (rescaled: 0.09): MATLAB's `kalman_filter.m` finds `rcond(F) <
   kalman_tol`, checks `F` rescaled by its diagonal (well conditioned) and inverts it rescaled, testing the gain as
-  usual; KalmanFilterTools' `kalman_likelihood` (after the same MATLAB test, which passes) takes its own per-period
-  univariate step whenever the squared ratio of the smallest to the largest diagonal element of the Cholesky factor
-  is below 1e-12: it computes no gain in that period and restarts the switch test. Variants `ka0` and `ka2` with
+  usual; KalmanFilterTools' `kalman_likelihood` (after the same MATLAB test, which passes) took, until 0.1.12-DEV, its
+  own per-period univariate step whenever the squared ratio of the smallest to the largest diagonal element of the
+  Cholesky factor was below 1e-12: it computed no gain in that period and restarted the switch test. Variants `ka0` and `ka2` with
   `_rf`, `_r6`, `_r4` at the five fs2000 points. (A first run of the script, the same day, had `ka0` at the mode and
   the prior mean only; it was rerun with every case on 2026-12-22, project rule: no case is dropped because it fails.
   The rows of the first run came out bit for bit the same.)
 
-Results (Dynare.jl with KalmanFilterTools da29db9, 2026-12-22, `riccati_tol = 1e-6` the default): 294 checks pass,
-86 are `@test_broken` (each check that misses 1e-9; the measured gaps are in `test_likelihood_filters.jl`).
+Results (Dynare.jl with KalmanFilterTools 0.1.12-DEV, 2026-12-22, `riccati_tol = 1e-6` the default): 302 checks pass,
+78 are `@test_broken` (each check that misses 1e-9; the measured gaps are in `test_likelihood_filters.jl`; with
+KalmanFilterTools da29db9: 294 and 86).
 
 - `lik_init = 2`: at the mode and the prior mean of fs2000 and at both SW2007 points every log likelihood,
   contribution and switch period is MATLAB's (largest gaps 7.6e-12 on fs2000, 9.1e-12 on SW2007; MATLAB switches in
@@ -153,12 +154,11 @@ Results (Dynare.jl with KalmanFilterTools da29db9, 2026-12-22, `riccati_tol = 1e
   (values about -3.7e5), while the switch period of the univariate rerun (period 3) is MATLAB's (36 value checks
   `@test_broken`); `ka2` at the mode and the prior mean, contributions 1.4e-9 and 6.9e-9 (6 checks `@test_broken`; log
   likelihoods within 2e-11, no switch in MATLAB either).
-- `fs_lf_scaled`, the switch: with the full filter Dynare.jl's per-period univariate step gives MATLAB's log
-  likelihood and contributions with `ka0` at the mode and the prior mean, and where MATLAB doesn't switch (mode, 1e-6)
-  everything agrees: largest gap 5.6e-10 (a margin of less than 2 against the tolerance; measured on the M4 only).
-  Where MATLAB's multivariate filter switches (prior mean in period 172 with 1e-6; mode in 170 and prior mean in 120
-  with 1e-4) Dynare.jl never switches: KalmanFilterTools' univariate step computes no gain, so its switch test never
-  sees two gains in a row (the squared ratio of the diagonal of the Cholesky factor of F, KalmanFilterTools' `rcond`,
-  is 1.3e-14 in the first period at the prior mean, below its threshold 1e-12; Dynare.jl reports no switch in any of
-  these evaluations). Gaps then: log likelihood 4.6e-10 (passes), 1.2e-9, 5.6e-7; contributions 1.1e-8, 8.6e-8,
-  4.3e-6. These 3 switch checks and 5 value checks are `@test_broken`. A fix belongs to the KalmanFilterTools fork.
+- `fs_lf_scaled`, the switch (`ka0` at the mode and the prior mean): with KalmanFilterTools da29db9 Dynare.jl never
+  switched where MATLAB's multivariate filter does (prior mean in period 172 with 1e-6; mode in 170 and prior mean in
+  120 with 1e-4): `kalman_likelihood` took a per-period univariate step where the squared ratio of the diagonal of the
+  Cholesky factor of F was below 1e-12 (1.3e-14 in the first period at the prior mean), computed no gain there and
+  restarted the switch test (gaps then: log likelihood 4.6e-10, 1.2e-9, 5.6e-7; contributions 1.1e-8, 8.6e-8, 4.3e-6).
+  KalmanFilterTools 0.1.12-DEV makes MATLAB's multivariate step in every period that passes MATLAB's test of F
+  (MATLAB's `kalman_filter.m` inverts F rescaled by its diagonal there; the Cholesky factor gives the same step up to
+  rounding): the switch periods are MATLAB's and every check of these six evaluations passes (log likelihood within 2.0e-11, contributions within 5.6e-10).

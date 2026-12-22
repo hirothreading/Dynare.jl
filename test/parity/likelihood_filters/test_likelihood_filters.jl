@@ -243,13 +243,11 @@ const LF_RINFO2 = lf_read_info(joinpath(LF_DIR, "fixtures_riccati2_info.csv"))
 #   3.4e-9 to 1.5e-8, contributions 3.9e-7 to 2.0e-6; the switch period (univariate rerun) is MATLAB's;
 # - fs_lf_scaled, kalman_algo = 2 at the mode and the prior mean, every riccati_tol: contributions
 #   1.4e-9 and 6.9e-9 (log likelihoods within 2e-11, no switch in MATLAB either).
-# The switch (KalmanFilterTools' per-period univariate step where rcond of the Cholesky factor of F is
-# below 1e-12: no gain computed, the switch test restarted; MATLAB's kalman_filter.m inverts F rescaled
-# and tests the gain), fs_lf_scaled with kalman_algo = 0 where MATLAB's multivariate filter switches:
-const LF_RICCATI2_SWITCH_GAPS = Dict(
-    "ka0_r6/prior_mean" => (:contributions, :switch),          # MATLAB m172; loglik 4.6e-10, contributions 1.1e-8
-    "ka0_r4/mode" => (:loglik, :contributions, :switch),      # MATLAB m170; loglik 1.2e-9, contributions 8.6e-8
-    "ka0_r4/prior_mean" => (:loglik, :contributions, :switch)) # MATLAB m120; loglik 5.6e-7, contributions 4.3e-6
+# The switch on fs_lf_scaled (kalman_algo = 0, where MATLAB's multivariate filter switches: prior
+# mean in period 172 with 1e-6, mode in 170 and prior mean in 120 with 1e-4) needs KalmanFilterTools
+# 0.1.12-DEV: before it, kalman_likelihood took a per-period univariate step where rcond of the
+# Cholesky factor of F was below 1e-12 (no gain computed, the switch test restarted), and never
+# switched there (gaps up to 5.6e-7 in the log likelihood and 4.3e-6 in the contributions).
 
 function lf_riccati2_known_gap(run, variant, point, sw)
     if run == "fs_lf"
@@ -257,7 +255,6 @@ function lf_riccati2_known_gap(run, variant, point, sw)
     elseif run == "fs_lf_scaled"
         startswith(point, "mode_gam") && return (:loglik, :contributions)
         startswith(variant, "ka2_") && return (:contributions,)
-        return get(LF_RICCATI2_SWITCH_GAPS, "$variant/$point", ())
     end
     return ()
 end

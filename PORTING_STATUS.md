@@ -656,7 +656,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   filters, the smoothers, the OccBin PKF and IVF and `kalman_filter_fast.m` never switch, nor
   does the heteroskedastic filter (not ported); Dynare.jl's smoothers and OccBin filters don't
   read the option either. Ported in the KalmanFilterTools fork (branch `riccati-steady-state`,
-  `da29db9`, 0.1.11-DEV: keywords `riccati_tol`, `steady_state_start`); the default of
+  `da29db9`, 0.1.11-DEV: keywords `riccati_tol`, `steady_state_start`; pinned at `208d8b6`,
+  0.1.12-DEV, since the fix below); the default of
   `LikelihoodOptions.riccati_tol` is 1e-6.
   **How to turn it off:** in a `.mod` file, MATLAB's own line `options_.riccati_tol = -1;` before
   `estimation` (the preprocessor passes it as a native statement; Dynare.jl recognises it, with
@@ -678,18 +679,22 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `make_fixtures_riccati2.m`: `lik_init = 2` with the switch on fs2000 and SW2007 (multivariate
   and univariate, tolerances -1, 1e-6, 1e-4, SW2007 also 1e-3 and 1e-2) and `fs_lf_scaled.mod`
   (fs2000 with `gy_obs` times 1e7). At the regular points values and switch periods are MATLAB's
-  (largest gaps 7.6e-12 on fs2000, 9.1e-12 on SW2007). That test set has 294 checks passing and
-  86 `@test_broken`, each with its measured gap, of two kinds:
-  - **KalmanFilterTools' per-period univariate step blocks the switch.** In `kalman_likelihood`,
-    a period whose forecast error variance has a reciprocal condition number below 1e-12 (KFT's
-    own measure) is processed by a univariate step: no gain is computed and the switch test
-    restarts. MATLAB's `kalman_filter.m` instead inverts F rescaled by its diagonal and tests the
-    gain as usual. With F badly scaled in every period (`fs_lf_scaled`: `rcond(F)` 1.2e-15,
-    rescaled 0.09) Dynare.jl never switches where MATLAB does (periods 172, 170, 120): log
-    likelihood gaps up to 5.6e-7, contributions up to 4.3e-6. Reached only by observables whose
-    forecast error variances differ by about 12 orders of magnitude. The fix belongs to the
-    KalmanFilterTools fork (in progress).
-  - **Not caused by the switch** (the same gaps with `riccati_tol = -1`; cause not established):
+  (largest gaps 7.6e-12 on fs2000, 9.1e-12 on SW2007). That test set has 302 checks passing and
+  78 `@test_broken`, each with its measured gap.
+  - (Fixed 2026-12-22, KalmanFilterTools fork `208d8b6`, 0.1.12-DEV) **KalmanFilterTools'
+    per-period univariate step blocked the switch.** In `kalman_likelihood`, a period whose
+    forecast error variance had a reciprocal condition number below 1e-12 (KFT's own measure)
+    was processed by a univariate step: no gain was computed and the switch test restarted.
+    MATLAB's `kalman_filter.m` instead inverts F rescaled by its diagonal and tests the gain as
+    usual. With F badly scaled in every period (`fs_lf_scaled`: `rcond(F)` 1.2e-15, rescaled
+    0.09) Dynare.jl never switched where MATLAB does (periods 172, 170, 120): log likelihood gaps
+    up to 5.6e-7. Now, with `kalman_tol`, every period that passes MATLAB's test gets the
+    multivariate step from the Cholesky factor (the same step up to rounding); the univariate
+    step stays only for a failed factorization, and without `kalman_tol` nothing changes. On
+    `fs_lf_scaled` the multivariate filter agrees with MATLAB within 2.0e-11 (log likelihood) and
+    5.7e-10 (contributions), with MATLAB's switch periods; the 8 checks are real tests.
+  - **The remaining `@test_broken`, not caused by the switch** (the same gaps with
+    `riccati_tol = -1`; cause not established):
     `fs_lf` with `lik_init = 2` at the singular fs2000 `gam` points (log likelihood -7e10 to
     -4e12; 1.3e-5 to 7.2e-5 relative, contributions 1.7e-4 to 4.4e-4; the switch periods agree,
     and at `lik_init = 1` these points agree within 7.2e-10); `fs_lf_scaled` at the `gam` points
@@ -1438,9 +1443,10 @@ Asked by the user on 2026-12-22, the lead's recommendations, all approved by the
   - `estimation_options2/test_estimation_options2.jl`: `mode_check` of fs2000 at `alp = 0.68` and
     `0.74` (`make_noise.m`, `fixtures_mode_check_noise.csv`). M4, Julia 1.12: gaps 2.1e-7 and
     1.2e-3 against bounds 9.9e-4 and 0.86; the file gives 832 pass, 5 broken (818 and 6 before).
-    Not yet run on the Mac Pro: Julia 1.10 there recorded a log posterior of 506.82 against
-    MATLAB's 577.87 at 0.74, far outside the bound, so that platform is expected to fail the
-    criterion and to need its own mark as a genuine open item.
+    Mac Pro, Julia 1.13: gaps 2.6e-5 and 4.1e-3, inside. **Mac Pro, Julia 1.10: `alp = 0.74` is
+    outside MATLAB's measured noise** (log posterior 506.82 against 577.87, a gap of 71 against
+    the bound of 0.86): `@test_broken` on that platform only, a genuine open discrepancy (the
+    QZ of that Julia's LAPACK returns another root near 0.99); 0.68 is inside there (2.3e-5).
   - `dsge_mod_sweep/test_dsge_mod_sweep.jl`: the list `SW_ILL_CONDITIONED`. The moves were
     measured on the Mac Pro, the machine of the sweep fixtures (`run_matlab_noise.sh`,
     `fixtures/noise/<id>.csv`; orders 1 and 2 reproduce the fixtures bit for bit, order 3 uses

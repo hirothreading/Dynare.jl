@@ -214,6 +214,14 @@ const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 9),
 # in MATLAB's complex arithmetic there.)
 const EO2_MODE_CHECK_ILL_CONDITIONED = [("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17)]
 const EO2_NOISE = eo2_read_values(joinpath(EO2_DIR, "fixtures_mode_check_noise.csv"))
+# Listed points that are outside MATLAB's measured noise on a platform: a genuine open discrepancy
+# there, @test_broken with the gap printed by the criterion. alp = 0.74 with Julia 1.10 on x86_64
+# (2013 Mac Pro, Julia 1.10.12, measured 2026-12-22): log posterior 506.82 against MATLAB's 577.87, a
+# gap of 71 against a bound of 0.86. Julia 1.13 on the same machine (gap 4.1e-3) and Julia 1.12 on
+# the Apple M4 (1.2e-3) are inside the bound: the QZ of that Julia's LAPACK returns another root
+# near 0.99 (PORTING_STATUS.md, "First-order solver").
+const EO2_MODE_CHECK_OUT_OF_NOISE = Tuple{String, String, Int}[]
+VERSION < v"1.11" && Sys.ARCH == :x86_64 && push!(EO2_MODE_CHECK_OUT_OF_NOISE, ("fs_mc_inf", "alp", 17))
 
 # mode_check against the fixture rows of `run`
 function eo2_check_mode_check(mc, fx, info, run)
@@ -263,7 +271,11 @@ function eo2_check_mode_check(mc, fx, info, run)
                 c = measured_noise_check(@sprintf("%s %s point %d (%s = %.6g) %s", run, pn, t, pn, mc.grid[k][t], what),
                                          julia[t], matlab[t], move[t])
                 @test c.listable
-                @test c.ok
+                if (r, p, t) in EO2_MODE_CHECK_OUT_OF_NOISE
+                    @test_broken c.ok
+                else
+                    @test c.ok
+                end
             end
         end
         same_nan = isnan.(jl) == isnan.(ml)
