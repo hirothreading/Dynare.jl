@@ -177,18 +177,23 @@ end
 # The MATLAB side was checked by a diagnostic run of dsge_likelihood at these points (README
 # finding 8, 2026-12-21):
 # - mst < 0 (fs2000's grid of mst, a normal prior, runs from -10 to 2 mst + 10): MATLAB evaluates
-#   the model (log posterior -2.2e6 to -2e10, info 0, a real steady state with m = mst < 0); the
-#   log of the negative m of the model's equations raises a DomainError in Dynare.jl (NaN).
-#   Presumably MATLAB's complex logarithms cancel in its residuals (not checked further).
+#   the model in complex arithmetic. Dynare.jl does too since 2026-12-22 (the fallback of
+#   src/dynare_functions.jl; it raised a DomainError before, NaN at every mst < 0), and the points
+#   where MATLAB returns a log posterior (mst = -1.92, -0.089, -0.007) are tested. Left: mst =
+#   -1.19 (point 9 of fs_mc and fs_mc_inf). There the steady state has k, n < 0 and the Jacobian's
+#   imaginary parts are pure rounding (exactly 0 in exact arithmetic); stochastic_solvers.m rejects
+#   the Jacobian when one reaches 1e-15 (info 6): MATLAB's largest is 1.33e-15 (NaN), Dynare.jl's
+#   is smaller (a finite log posterior). MATLAB's complex power of a negative number differs from
+#   Julia's (and from the C library's) in the last bits (test/parity/complex_fallback/experiments/exp_fs9.m),
+#   so which side of 1e-15 a point falls on is a matter of rounding.
 # - (gam = 8 to 10 of fs_mc were in this list until 2026-12-21: MATLAB's multivariate filter finds
 #   a singular forecast error variance there and dsge_likelihood.m reruns the univariate filter;
 #   ported since, ../likelihood_filters, and the three points are tested.)
 # - (alp = 0.68 and 0.74 of fs_mc_inf were in this list until 2026-12-22: they are checked with the
 #   measured-noise criterion since, EO2_MODE_CHECK_ILL_CONDITIONED below.) alp = 0.81 (MATLAB's
 #   info 7, an eigenvalue close to 0/0, NaN on both sides) is tested.
-const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10),
-                                   ("fs_mc_opts", "mst", 6), ("fs_mc_opts", "mst", 8),
-                                   ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11)]
+const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 9),
+                                   ("fs_mc_inf", "mst", 9)]
 
 # Grid points of mode_check listed as ill conditioned (run, MATLAB's parameter name, point): checked
 # with the measured-noise criterion (../measured_noise.jl: |Julia - MATLAB| <= 10 move + 1e-9
@@ -205,7 +210,8 @@ const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10),
 # (README finding 8c; PORTING_STATUS.md). Measured moves (M4, MATLAB R2026a, 2026-12-22), log
 # posterior and log likelihood kernel alike: 9.9e-5 at 0.68 (bound 9.9e-4) and 8.6e-2 at 0.74
 # (bound 0.86). (Two grid points of mst are listable too, fs_mc_opts 8 and fs_mc_inf 11, move 35 at
-# log posteriors of -2e10: they are in EO2_MODE_CHECK_EXCEPTIONS for another reason.)
+# log posteriors of -2e10: not listed, they meet the plain tolerance since the model is evaluated
+# in MATLAB's complex arithmetic there.)
 const EO2_MODE_CHECK_ILL_CONDITIONED = [("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17)]
 const EO2_NOISE = eo2_read_values(joinpath(EO2_DIR, "fixtures_mode_check_noise.csv"))
 

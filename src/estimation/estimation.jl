@@ -551,6 +551,7 @@ end
 function estimation_error_message(code::Integer)
     code == 3 && return "Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
     code == 4 && return "Blanchard & Kahn conditions are not satisfied: indeterminacy."
+    code == 6 && return "The Jacobian matrix evaluated at the steady state contains elements that are not real or are infinite."
     code == 7 && return @sprintf("One of the eigenvalues is close to 0/0 (the absolute value of numerator and denominator is smaller than %5.4f!\n If you believe that the model has a unique solution you can try to reduce the value of qz_zero_threshold.", 1e-6)
     code == 40 && return "Prior density is Inf"
     code == 45 && return "Likelihood is not a number (NaN)"
@@ -643,6 +644,8 @@ function initial_estimation_checks(context::Context, θ, observations, varobs)
             catch e
                 if e isa LinearRationalExpectations.QZZeroEigenvalueException
                     code = 7
+                elseif e isa ComplexJacobianError
+                    code = 6
                 elseif e isa UnstableSystemException || e isa UndeterminateSystemException
                     code, _ = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
                                                      context.models[1].n_fwrd + context.models[1].n_both;

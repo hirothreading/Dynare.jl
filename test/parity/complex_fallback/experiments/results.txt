@@ -1,0 +1,202 @@
+# Output of the MATLAB experiments (MATLAB R2026a, Dynare 7.2, Apple M4, 2026-12-22); lines extracted from the logs
+## run_all.m
+=== semantics
+0*h^(1-alpha), h<0: value -0+0i, isreal 1
+h^(1-alpha): -0.27322808472030047+0.58063923597519906i, isreal 0
+z=[1+2i,3]: isreal(z(2)) 1
+z(2)*1: isreal 1
+-z(2): -3+0i (imag sign 1), isreal 1
+(-z(2))^0.5: 0+1.73205i
+(-3)^0.5: 0+1.73205i
+complex(3,0): isreal 0; c*2 isreal 1; c+0 isreal 1
+array assigned 0*complex: isreal 1
+array assigned complex: isreal 0
+log(-2)-log(-2): isreal 1
+0.3*log(-2)+0.7*log(-2)-log(-2): 0+0i isreal 1
+sqrt(-4): 0+2i
+Inf*h^0.5: 0+Infi
+abs(h^0.5): 0.70710678118654757
+max(abs([3;4i])): 4
+erf(complex): error MATLAB:erf:notFullReal
+sparse: isreal(S(:,2)) 1
+sparse built from 0*complex: isreal 1
+sparse with one complex: isreal 0; S3(1:2,1:2) isreal 1
+=== mex
+MEX A=0: isreal(res) 1, NaN residuals at zeros(1,0), isreal(J) 1, NaN in J: 0 entries (rows zeros(1,0))
+   residuals: [-0.928697 0 1.08068 0 0 0 0 0 2.22045e-16 0 0 0]
+M-code A=0: isreal(r) 1, r = [-0.928697 0 1.08068 0 0 0]; isreal(T) 0; isreal(g1) 0, imag(g1) nonzero at 1 entries
+MEX A=1: isreal(res) 1, NaN residuals at 3, isreal(J) 1, NaN in J: 2 entries (rows 3)
+   residuals: [-0.928697 0 NaN 0 0 0 0 0 2.22045e-16 0 0 0]
+M-code A=1: isreal(r) 0, r = [-0.928697 0 1.31257-0.492777i 0 0 0]; isreal(T) 0; isreal(g1) 0, imag(g1) nonzero at 4 entries
+=== newton
+  eval 0: isreal(x) 1 max|imag x| 0, isreal(r) 1, max|r| 5.23, isreal(j) 1
+  eval 1: isreal(x) 1 max|imag x| 0, isreal(r) 0, max|r| 8.18, isreal(j) 0
+  eval 2: isreal(x) 0 max|imag x| 25, isreal(r) 0, max|r| 6.73, isreal(j) 0
+  eval 3: isreal(x) 0 max|imag x| 15.6, isreal(r) 0, max|r| 1.82, isreal(j) 0
+  eval 4: isreal(x) 0 max|imag x| 7.68, isreal(r) 0, max|r| 0.516, isreal(j) 0
+  eval 5: isreal(x) 0 max|imag x| 2, isreal(r) 0, max|r| 0.183, isreal(j) 0
+  eval 6: isreal(x) 0 max|imag x| 3.41, isreal(r) 0, max|r| 0.214, isreal(j) 0
+  eval 7: isreal(x) 0 max|imag x| 0.138, isreal(r) 0, max|r| 0.0606, isreal(j) 0
+  eval 8: isreal(x) 0 max|imag x| 0.0367, isreal(r) 0, max|r| 0.00813, isreal(j) 0
+  eval 9: isreal(x) 0 max|imag x| 0.000792, isreal(r) 0, max|r| 9.15e-05, isreal(j) 0
+  eval 10: isreal(x) 0 max|imag x| 1.76e-07, isreal(r) 0, max|r| 1.21e-08, isreal(j) 0
+newton_solve: errorflag 0, errorcode 1, isreal(x) 0, sum(imag(x).^2) 3.17533e-14
+x = [-7.88156e-09+1.71973e-08i -5.86071e-09+1.27879e-08i -8.08342e-08+1.76377e-07i 0 -2.12782e-09+4.64282e-09i 0 -5.86071e-09+1.27879e-08i]
+evaluate_steady_state solve_algo 6: info 0, isreal(ys) 1, ys = [-7.8815637976980364e-09 -5.8607081592832767e-09 -8.0834225539517732e-08 0 -2.1278182119922884e-09 0 -5.8607081592832767e-09]
+evaluate_steady_state solve_algo 7: info 0, isreal(ys) 1, ys = [-7.8815637972236979e-09 -5.860708158930911e-09 -8.083422553886721e-08 -6.3058430894616768e-45 -2.1278182118906444e-09 -2.0417356530982686e-45 -5.8607081589173585e-09]
+evaluate_steady_state solve_algo 8: info 0, isreal(ys) 1, ys = [-7.8815637976844839e-09 -5.8607081592426192e-09 -8.0834225534747242e-08 -2.4084817355582793e-46 -2.1278182121074849e-09 -1.313717310304516e-46 -5.8607081592155141e-09]
+=== fs
+fs_mc 1 mst=-10: fval Inf info 6 (3.52886e-28) ss_info 0; static isreal 0 maximag 1.39e-17; g1 isreal 0 maximag 1.87e-14
+fs_mc 2 mst=-8.89881: fval Inf info 6 (2.00961e-28) ss_info 0; static isreal 0 maximag 4.41e-16; g1 isreal 0 maximag 1.41e-14
+fs_mc 3 mst=-7.79762: fval Inf info 6 (4.14081e-28) ss_info 0; static isreal 0 maximag 1.01e-15; g1 isreal 0 maximag 2.03e-14
+fs_mc 4 mst=-6.69643: fval Inf info 6 (5.16199e-29) ss_info 0; static isreal 0 maximag 2.98e-16; g1 isreal 0 maximag 7.15e-15
+fs_mc 5 mst=-5.59524: fval Inf info 6 (3.3951e-29) ss_info 0; static isreal 0 maximag 8.33e-17; g1 isreal 0 maximag 5.79e-15
+fs_mc 6 mst=-4.49405: fval Inf info 6 (3.30649e-29) ss_info 0; static isreal 0 maximag 2.3e-16; g1 isreal 0 maximag 5.51e-15
+fs_mc 7 mst=-3.39286: fval Inf info 6 (2.62203e-30) ss_info 0; static isreal 0 maximag 1.58e-16; g1 isreal 0 maximag 1.26e-15
+fs_mc 8 mst=-2.29167: fval Inf info 6 (3.15024e-30) ss_info 0; static isreal 0 maximag 2.22e-16; g1 isreal 0 maximag 1.11e-15
+fs_mc 9 mst=-1.19048: fval Inf info 6 (3.78117e-30) ss_info 0; static isreal 0 maximag 2.22e-16; g1 isreal 0 maximag 1.33e-15
+fs_mc 10 mst=-0.0892948: fval 1.46143e+08 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_opts 1 mst=-9.26587: fval Inf info 6 (2.87772e-28) ss_info 0; static isreal 0 maximag 2.78e-17; g1 isreal 0 maximag 1.69e-14
+fs_mc_opts 2 mst=-7.79762: fval Inf info 6 (2.65995e-28) ss_info 0; static isreal 0 maximag 5.07e-16; g1 isreal 0 maximag 1.62e-14
+fs_mc_opts 3 mst=-6.32937: fval Inf info 6 (1.0373e-28) ss_info 0; static isreal 0 maximag 3.17e-16; g1 isreal 0 maximag 1.01e-14
+fs_mc_opts 4 mst=-4.86112: fval Inf info 6 (1.30596e-29) ss_info 0; static isreal 0 maximag 4.21e-16; g1 isreal 0 maximag 3.37e-15
+fs_mc_opts 5 mst=-3.39286: fval Inf info 6 (2.62203e-30) ss_info 0; static isreal 0 maximag 1.58e-16; g1 isreal 0 maximag 1.26e-15
+fs_mc_opts 6 mst=-1.92461: fval 2.19833e+06 info 0 (0) ss_info 0; static isreal 0 maximag 2.22e-16; g1 isreal 0 maximag 7.81e-16
+fs_mc_opts 7 mst=-0.456358: fval Inf info 6 (7.32918e-28) ss_info 0; static isreal 0 maximag 7.11e-15; g1 isreal 0 maximag 2.68e-14
+fs_mc_opts 8 mst=-0.007: fval 2.02933e+10 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_opts 9 mst=0.128853: fval 4.48095e+07 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_opts 10 mst=0.264705: fval 7.58225e+06 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_opts 11 mst=0.400558: fval 2.21266e+06 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 1 mst=-10: fval Inf info 6 (3.52886e-28) ss_info 0; static isreal 0 maximag 1.39e-17; g1 isreal 0 maximag 1.87e-14
+fs_mc_inf 2 mst=-8.89881: fval Inf info 6 (2.00961e-28) ss_info 0; static isreal 0 maximag 4.41e-16; g1 isreal 0 maximag 1.41e-14
+fs_mc_inf 3 mst=-7.79762: fval Inf info 6 (4.14081e-28) ss_info 0; static isreal 0 maximag 1.01e-15; g1 isreal 0 maximag 2.03e-14
+fs_mc_inf 4 mst=-6.69643: fval Inf info 6 (5.16199e-29) ss_info 0; static isreal 0 maximag 2.98e-16; g1 isreal 0 maximag 7.15e-15
+fs_mc_inf 5 mst=-5.59524: fval Inf info 6 (3.3951e-29) ss_info 0; static isreal 0 maximag 8.33e-17; g1 isreal 0 maximag 5.79e-15
+fs_mc_inf 6 mst=-4.49405: fval Inf info 6 (3.30649e-29) ss_info 0; static isreal 0 maximag 2.3e-16; g1 isreal 0 maximag 5.51e-15
+fs_mc_inf 7 mst=-3.39286: fval Inf info 6 (2.62203e-30) ss_info 0; static isreal 0 maximag 1.58e-16; g1 isreal 0 maximag 1.26e-15
+fs_mc_inf 8 mst=-2.29167: fval Inf info 6 (3.15024e-30) ss_info 0; static isreal 0 maximag 2.22e-16; g1 isreal 0 maximag 1.11e-15
+fs_mc_inf 9 mst=-1.19048: fval Inf info 6 (3.78117e-30) ss_info 0; static isreal 0 maximag 2.22e-16; g1 isreal 0 maximag 1.33e-15
+fs_mc_inf 10 mst=-0.0892948: fval 1.46143e+08 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 11 mst=-0.007: fval 2.02933e+10 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 12 mst=0.0948895: fval 8.91793e+07 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 13 mst=0.196779: fval 1.63475e+07 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 14 mst=0.298668: fval 5.42398e+06 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+fs_mc_inf 15 mst=0.400558: fval 2.21266e+06 info 0 (0) ss_info 0; static isreal 1 maximag 0; g1 isreal 1 maximag 0
+## exp_check.m
+dynare_solve: starting value results in complex values. Randomize initial guess...
+There are 4 eigenvalue(s) larger than 1 in modulus for 4 forward-looking variable(s).
+The order and rank conditions are verified.
+oo_.steady_state = [-7.8815637976980364e-09 -5.8607081592832767e-09 -8.0834225539517732e-08 0 -2.1278182119922884e-09 0 -5.8607081592832767e-09]
+EIGENVALUES:
+         Modulus             Real        Imaginary
+           0.925            0.925                0
+          0.9599           0.9599                0
+           0.975            0.975                0
+           1.073            1.073                0
+           2.083           -2.083                0
+       4.608e+15        4.608e+15                0
+       5.258e+15        5.258e+15                0
+
+## exp_fs9.m
+mst = -1.19048424791332
+params = [0.35520659588597764 0.9935203948152056 0.0028268384470990643 -1.19048424791332 0.34368314688999657 0.65537530304133973 0.0071472207115199906]
+ys(1) = -1.19048424791332 +0i
+ys(2) = 0.4965169866113251 +0i
+ys(3) = -2.3976707343654979 +0i
+ys(4) = 1 +0i
+ys(5) = -1.448333678830428 +0i
+ys(6) = -1.1982484246181475 +0i
+ys(7) = -65.829502316599957 +0i
+ys(8) = 3.0061031575873796 +0i
+ys(9) = -0.56314295634739076 +0i
+ys(10) = 0.81561890967405959 +0i
+ys(11) = 0.0028308377224492975 +0i
+ys(12) = -2.187123693380884 +0i
+ys(13) = -3.0526671665513399 +2.2204460492503131e-16i
+ys(14) = 1.0028308377224493 +0i
+ys(15) = 0.35033764339336232 +3.0190051308089279e-19i
+g1(6,7) = -0.0064655774228300602 -8.9830308167192214e-19i
+g1(7,7) = -0.0045324893944515407 -3.7517653813187254e-19i
+g1(8,7) = -1.0065218642904656 -8.6736173798840355e-19i
+g1(12,7) = -0.016471756195096797 -8.6736173798840355e-19i
+g1(15,7) = -5.6156949816094844e-05 -4.7171955168889498e-21i
+g1(15,16) = -0.29428162867961832 -2.5359471459623573e-19i
+g1(7,17) = 3.3835471388147722 -1.229325599352018e-16i
+g1(15,17) = -0.70559044874653531 -6.0803662557716547e-19i
+g1(15,19) = 0.34664085933535049 +3.0442464009888902e-19i
+g1(6,20) = 0.82732897959382456 +5.2926475040318069e-17i
+g1(6,24) = 0.75580407982904541 +2.2996558890801207e-16i
+g1(7,24) = -0.9617856132514836 -3.8418077504703748e-16i
+g1(8,24) = -3.4952752791486925 -1.3322676295501878e-15i
+g1(12,24) = -3.4952752791486925 -1.3322676295501878e-15i
+g1(15,24) = 0.0065645570389259002 +3.0600107896640616e-18i
+g1(15,32) = 0.7055904487465352 +6.0803662557716547e-19i
+g1(15,33) = -0.14611582748707699 -1.2591408351188198e-19i
+g1(7,46) = -0.29837152109201243 +2.1681137217700878e-17i
+g1(8,46) = -66.25883339701771 +7.8792551995727868e-17i
+g1(12,46) = -1.0843275126035941 +7.8792551995727868e-17i
+T(4) = 1.944158917015439 +3.9750503082398785i
+T(5) = 0.53876413634767517 -1.101563523184155i
+T(6) = -0.30340122851677848 +0.62033773905037248i
+T(9) = -0.029533246471547273 -0.060384024918224345i
+T(10) = 1.0065218642904656 +8.6736173798840355e-19i
+T(11) = 0.49651698661132521 +4.278693307388329e-19i
+mst = -1.9246105605872101
+params = [0.35520659588597764 0.9935203948152056 0.0028268384470990643 -1.9246105605872101 0.34368314688999657 0.65537530304133973 0.0071472207115199906]
+ys(1) = -1.9246105605872101 +0i
+ys(2) = 1.5764474282408045 +0i
+ys(3) = -1.2208529926906153 +0i
+ys(4) = 1 +0i
+ys(5) = -2.8444270490539387 +0i
+ys(6) = -1.9371626094753565 +0i
+ys(7) = -33.519258403019577 +0i
+ys(8) = 3.7402294702612702 +0i
+ys(9) = -0.28674277652694102 +0i
+ys(10) = 0.81561890967405981 +0i
+ys(11) = 0.0028308377224492975 +0i
+ys(12) = -2.9191776800145419 +0i
+ys(13) = -1.5543659905240623 +2.2204460492503131e-16i
+ys(14) = 1.0028308377224493 +0i
+ys(15) = 0.42559230143244736 +0i
+g1(7,7) = -0.0055060957021877896 +5.7419213669905046e-19i
+g1(8,7) = -1.0065218642904656 +8.6736173798840355e-19i
+g1(12,7) = -0.016471756195096793 +8.6736173798840355e-19i
+g1(7,16) = 0.26996923196314632 -3.8187774193161557e-17i
+g1(6,17) = 1.2288152302275519 -1.0056802637937246e-16i
+g1(7,17) = 0.65918548955318823 -4.7035796541644805e-17i
+g1(6,20) = 0.6810378948265382 -5.4888406327475879e-17i
+g1(6,24) = 2.3996870802591563 +7.8063033818667883e-16i
+g1(7,24) = -1.1683830166338094 -2.2048978049243538e-16i
+g1(8,24) = -3.4952752791486912 -6.6613381477509392e-16i
+g1(12,24) = -3.4952752791486912 -6.6613381477509392e-16i
+g1(15,24) = 0.015661687549982584 +4.6832196447789813e-18i
+g1(7,25) = -0.6370446156986822 +9.0111438842006991e-17i
+g1(7,32) = -0.32959274477659406 +4.6621658407914737e-17i
+g1(7,33) = 0.4255923014324472 -6.0201018417050099e-17i
+g1(6,46) = -0.68809293618933876 +5.6314527079335443e-17i
+g1(7,46) = -0.18456024463338802 +2.6338377448618845e-17i
+g1(8,46) = -33.737866457441122 +7.8792551995727868e-17i
+g1(12,46) = -0.55212105225498798 +7.8792551995727868e-17i
+T(4) = 1.5297181250303948 +3.127679764860452i
+T(5) = 0.68472948232056952 -1.4000059953626196i
+T(6) = -0.196341232930455 +0.40144160626464115i
+T(7) = -1.5697487669733208 +2.2204460492503131e-16i
+T(9) = -0.045636991923800746 -0.093309933270441806i
+pow -0.5 0.33000000000000002 = 0.404961017971676 +0.68475168558279864i
+pow -0.5 0.64000000000000001 = -0.27322808472030047 +0.58063923597519906i
+pow -0.5 -0.67000000000000004 = -0.80992203594335199 -1.3695033711655971i
+pow -0.5 1.3300000000000001 = -0.20248050898583797 -0.34237584279139927i
+log -0.5 = -0.69314718055994529 +3.1415926535897931i
+sqrt -0.5 = 0 +0.70710678118654757i
+pow -1.7 0.33000000000000002 = 0.60645874400022481 +1.0254657331477426i
+pow -1.7 0.64000000000000001 = -0.5979596027708971 +1.2707288390662677i
+pow -1.7 -0.67000000000000004 = -0.35674043764719116 -0.60321513714573094i
+pow -1.7 1.3300000000000001 = -1.0309798648003823 -1.7432917463511628i
+log -1.7 = 0.53062825106217038 +3.1415926535897931i
+sqrt -1.7 = 0 +1.3038404810405297i
+pow -0.0033 0.33000000000000002 = 0.077243637711839411 +0.13061185836763309i
+pow -0.0033 0.64000000000000001 = -0.010990905063242486 +0.023356862180291482i
+pow -0.0033 -0.67000000000000004 = -23.407162942981667 -39.579351020494911i
+pow -0.0033 1.3300000000000001 = -0.00025490400444906993 -0.00043101913261318903i
+log -0.0033 = -5.7138328105097029 +3.1415926535897931i
+sqrt -0.0033 = 0 +0.057445626465380289i

@@ -45,7 +45,7 @@ function static_residuals_at_steady_state(context::Context)
     return static_residuals(context, ys, xs, params)
 end
 
-function display_static_residuals(context::Context, z::AbstractVector{<:Real})
+function display_static_residuals(context::Context, z::AbstractVector{<:Number})
     m = context.models[1]
     non_zero = get(context.workspaces, :steady_non_zero, false)::Bool ||
         (haskey(context.workspaces, :steady_options) && (context.workspaces[:steady_options]::SteadyOptions).non_zero)
@@ -57,10 +57,16 @@ function display_static_residuals(context::Context, z::AbstractVector{<:Real})
     println("Residuals of the static equations:")
     printed = 0
     for i in 1:n
-        r = abs(z[i]) < tol ? 0.0 : z[i]
+        r = abs(z[i]) < tol ? zero(z[i]) : z[i]
         non_zero && r == 0 && continue
-        println("Equation number ", lpad(string(i), width_number), ": ", rpad(labels[i], width_label),
-                " : ", @sprintf("%14.6f", r))
+        if z isa AbstractVector{<:Complex}
+            # complex residuals (the model evaluated in MATLAB's complex arithmetic)
+            println("Equation number ", lpad(string(i), width_number), ": ", rpad(labels[i], width_label),
+                    ": real: ", @sprintf("%14.6f", real(r)), ", imaginary: ", @sprintf("%g", imag(r)))
+        else
+            println("Equation number ", lpad(string(i), width_number), ": ", rpad(labels[i], width_label),
+                    " : ", @sprintf("%14.6f", r))
+        end
         printed += 1
     end
     if non_zero && printed == 0

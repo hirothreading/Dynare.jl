@@ -483,13 +483,21 @@ function block_solve!(f!, j!, x::Vector{Float64}, fjac::Matrix{Float64}, solver:
 end
 
 """
-    plain_newton_solve!(f!, j!, x; tolf, maxit)
+    plain_newton_solve!(f!, j!, x; tolf, maxit, complex_model = nothing)
 
 `newton_solve.m` (solve_algo 6, 7, 8; Dynare 7.2): Newton's method without line search; fails
 if the start gives non-finite residuals, stops when `max(abs(f)) < tolf`. (MATLAB's 7 and 8
 solve the Newton step with GMRES/BiCGStab; Dynare.jl solves it directly.)
+
+With a `complex_model` ([`StaticComplexModel`](@ref)), the iteration goes on in complex
+arithmetic when the model's values are complex, as MATLAB's: `newton_solve.m` tests the residuals
+for complex values but its test is never reached (lines 71-95 of newton_solve.m test `idNan`
+twice), so a complex residual gives a complex step and complex iterates. Returns
+`(x, errorflag, errorcode)`, where `x` is a `Vector{ComplexF64}` when the last iterate is complex
+(its real part is not written into the argument then; see `evaluate_steady_state!`).
 """
-function plain_newton_solve!(f!, j!, x::Vector{Float64}; tolf, maxit)
+function plain_newton_solve!(f!, j!, x::Vector{Float64}; tolf, maxit, complex_model = nothing)
+    complex_model === nothing || return complex_newton_solve!(f!, j!, x, complex_model; tolf = tolf, maxit = maxit)
     n = length(x)
     fvec = zeros(n)
     fjac = zeros(n, n)
@@ -506,6 +514,55 @@ function plain_newton_solve!(f!, j!, x::Vector{Float64}; tolf, maxit)
     return (x, true, 2)
 end
 
+# MATLAB stores an array whose imaginary parts are all zero as a real array
+narrow_array(v::AbstractArray{<:Real}) = v
+narrow_array(v::AbstractArray{<:Complex}) = all(z -> iszero(imag(z)), v) ? real.(v) : v
+
+# newton_solve.m's update_fvec_fjac in MATLAB's arithmetic: the real evaluation (with the
+# real-or-NaN fallback of f! and j!) when the iterate is real and no value is complex, the
+# evaluation in complex arithmetic otherwise
+function newton_values(f!, j!, cm, x::AbstractVector)
+    n = length(x)
+    if x isa AbstractVector{<:Real}
+        fvec = zeros(n)
+        fjac = zeros(n, n)
+        safe_residuals!(f!, fvec, x)
+        safe_jacobian!(j!, fjac, x)
+        (any(isnan, fvec) || any(isnan, fjac)) || return fvec, fjac
+    end
+    fc = try
+        complex_residuals(cm, x)
+    catch e
+        DFunctions.fallback_failure(e) || rethrow()
+        fill(complex(NaN), n)
+    end
+    jc = try
+        complex_jacobian(cm, x)
+    catch e
+        DFunctions.fallback_failure(e) || rethrow()
+        fill(complex(NaN), n, n)
+    end
+    return narrow_array(fc), narrow_array(jc)
+end
+
+function complex_newton_solve!(f!, j!, x0::Vector{Float64}, cm; tolf, maxit)
+    x = x0
+    fvec, fjac = newton_values(f!, j!, cm, x)
+    (any(isinf, fvec) || any(isnan, fvec)) && return (x, true, 0)
+    maximum(abs, fvec; init = 0.0) < tolf && return (x, false, -1)
+    for it in 1:maxit
+        p = lu(fjac; check = false) \ fvec
+        x = narrow_array(x .- p)
+        fvec, fjac = newton_values(f!, j!, cm, x)
+        if maximum(abs, fvec; init = 0.0) < tolf
+            x isa Vector{Float64} && copyto!(x0, x)
+            return (x, false, 1)
+        end
+    end
+    x isa Vector{Float64} && copyto!(x0, x)
+    return (x, true, 2)
+end
+
 """
     dynare_solve!(f!, j!, x; solve_algo, maxit, tolf, tolx, randomize_initial_guess = true)
 
@@ -513,11 +570,13 @@ Port of the dispatch of `matlab/optimization/dynare_solve.m` (Dynare 7.2): retur
 when the start already solves the system (`max(abs(f)) < tolf`); when the start gives
 non-finite residuals or Jacobian, tries random starts (`rand*10`, `randn*10`, `-rand*10`) as
 MATLAB's `solve_randomize_initial_guess` does (Julia's generator with a fixed seed: the draws
-differ from MATLAB's). Returns `(x, errorflag)`.
+differ from MATLAB's). Returns `(x, errorflag)`. With `complex_model` (a
+[`StaticComplexModel`](@ref)), Newton's method of solve_algo 6, 7, 8 continues in complex
+arithmetic as MATLAB's, and `x` is a `Vector{ComplexF64}` when its last iterate is complex.
 """
 function dynare_solve!(f!, j!, x::Vector{Float64}; solve_algo = 4, maxit = 50,
                        tolf = DEFAULT_SOLVE_TOLF, tolx = DEFAULT_SOLVE_TOLX,
-                       randomize_initial_guess = true)
+                       randomize_initial_guess = true, complex_model = nothing)
     n = length(x)
     fvec = zeros(n)
     fjac = zeros(n, n)
@@ -550,7 +609,7 @@ function dynare_solve!(f!, j!, x::Vector{Float64}; solve_algo = 4, maxit = 50,
     elseif solve_algo in (1, 12)
         x, errorflag, _ = newton_solve!(f!, j!, x, tolf = tolf, tolx = tolx, maxit = maxit, linesearch = true)
     elseif solve_algo in (6, 7, 8)
-        x, errorflag, _ = plain_newton_solve!(f!, j!, x, tolf = tolf, maxit = maxit)
+        x, errorflag, _ = plain_newton_solve!(f!, j!, x, tolf = tolf, maxit = maxit, complex_model = complex_model)
     else
         check_solve_algo(solve_algo, "DYNARE_SOLVE")
     end
@@ -566,16 +625,42 @@ end
 # Static model
 #
 
+"""
+    static_residual_function(context, exogenous, params) -> (f!, j!)
+
+The residuals `f!(r, y)` and the Jacobian `j!(J, y)` of the static model, as the solvers of
+`dynare_solve.m` evaluate MATLAB's `static_resid`/`static_g1`. When the real evaluation raises a
+`DomainError` (`log` or a power of a negative number, ...), the model is evaluated in MATLAB's
+complex arithmetic (`DFunctions.static_resid_real_or_nan!`): a value whose imaginary part is zero
+is used, a complex one becomes `NaN`. For `trust_region.m` (solve_algo 0, 4, 9, 13, 14), the only
+solvers that test the values, a complex residual or Jacobian and a `NaN` are the same failure
+(trust_region.m lines 113, 167, 277). Newton's method of solve_algo 6, 7, 8 continues in complex
+arithmetic: see [`StaticComplexModel`](@ref).
+"""
 function static_residual_function(context::Context, exogenous::AbstractVector{Float64},
                                   params::Vector{Float64})
     ensure_model_functions!(context)
     ws = StaticWs(context)
     T = ws.temporary_values
     xs = Vector{Float64}(exogenous)
-    f!(r, y) = (DFunctions.static!(T, r, y, xs, params); r)
+    function f!(r, y)
+        try
+            DFunctions.static!(T, r, y, xs, params)
+        catch e
+            e isa DomainError || rethrow()
+            DFunctions.static_resid_real_or_nan!(T, r, y, xs, params)
+        end
+        return r
+    end
     function j!(J, y)
         A = ws.derivatives[1]
-        DFunctions.static_derivatives!(T, A, Vector{Float64}(y), xs, params)
+        yv = Vector{Float64}(y)
+        try
+            DFunctions.static_derivatives!(T, A, yv, xs, params)
+        catch e
+            e isa DomainError || rethrow()
+            DFunctions.static_derivatives_real_or_nan!(T, nonzeros(A), yv, xs, params)
+        end
         J .= A
         return J
     end
@@ -583,19 +668,78 @@ function static_residual_function(context::Context, exogenous::AbstractVector{Fl
 end
 
 """
+    StaticComplexModel(context, exogenous, params)
+
+The static model in MATLAB's complex arithmetic (`DFunctions.complex_static_resid!`,
+`DFunctions.complex_static_derivatives!`), for the solvers that continue with complex values
+(Newton's method of `newton_solve.m`, solve_algo 6, 7, 8): `residuals(cm, y)` and
+`jacobian(cm, y)` return complex arrays (`y` real or complex).
+"""
+struct StaticComplexModel
+    tlen::Int
+    xs::Vector{Float64}
+    params::Vector{Float64}
+    pattern::SparseMatrixCSC{Float64,Int}
+end
+
+function StaticComplexModel(context::Context, exogenous::AbstractVector{<:Real}, params::AbstractVector{<:Real})
+    ws = StaticWs(context)
+    return StaticComplexModel(length(ws.temporary_values), Vector{Float64}(exogenous), Vector{Float64}(params),
+                              copy(ws.derivatives[1]))
+end
+
+function complex_residuals(cm::StaticComplexModel, y::AbstractVector)
+    r = zeros(ComplexF64, size(cm.pattern, 1))
+    DFunctions.complex_static_resid!(zeros(ComplexF64, cm.tlen), r, y, cm.xs, cm.params)
+    return r
+end
+
+function complex_jacobian(cm::StaticComplexModel, y::AbstractVector)
+    P = cm.pattern
+    nz = zeros(ComplexF64, nnz(P))
+    DFunctions.complex_static_derivatives!(zeros(ComplexF64, cm.tlen), nz, y, cm.xs, cm.params)
+    return Matrix(SparseMatrixCSC(size(P, 1), size(P, 2), copy(P.colptr), copy(rowvals(P)), nz))
+end
+
+"""
     static_residuals(context, endogenous, exogenous, params)
 
-Residuals of the static model (all equations, auxiliary ones included); `NaN` where the
-evaluation fails.
+Residuals of the static model (all equations, auxiliary ones included), as MATLAB's
+`evaluate_static_model.m` computes them: when the real evaluation raises a `DomainError`, the
+model is evaluated in MATLAB's complex arithmetic, and the result is a `Vector{ComplexF64}` if an
+imaginary part is not zero (MATLAB returns complex residuals there), real otherwise. `NaN` where
+the evaluation fails.
 """
 function static_residuals(context::Context, endogenous::AbstractVector{<:Real},
                           exogenous::AbstractVector{<:Real}, params::AbstractVector{<:Real})
     ensure_model_functions!(context)
-    f!, _ = static_residual_function(context, Vector{Float64}(exogenous), Vector{Float64}(params))
+    ws = StaticWs(context)
+    y = Vector{Float64}(endogenous)
+    xs = Vector{Float64}(exogenous)
+    p = Vector{Float64}(params)
     r = zeros(context.models[1].endogenous_nbr)
-    safe_residuals!(f!, r, Vector{Float64}(endogenous))
+    try
+        DFunctions.static!(ws.temporary_values, r, y, xs, p)
+    catch e
+        e isa InterruptException && rethrow()
+        if e isa DomainError
+            rc = try
+                complex_residuals(StaticComplexModel(context, xs, p), y)
+            catch e2
+                DFunctions.fallback_failure(e2) || rethrow()
+                nothing
+            end
+            rc === nothing && return fill!(r, NaN)
+            return all(z -> iszero(imag(z)), rc) ? real.(rc) : rc
+        end
+        fill!(r, NaN)
+    end
     return r
 end
+
+# the residuals stored in a DynareSteadyStateError: NaN for a complex residual
+steady_error_residuals(r::AbstractVector{<:Real}) = Vector{Float64}(r)
+steady_error_residuals(r::AbstractVector) = DFunctions.real_or_nan!(zeros(length(r)), r)
 
 """
     steadystate_flag(context)
@@ -626,20 +770,49 @@ Port of `matlab/evaluate_steady_state_file.m` for a `steady_state_model` block (
 the block overwrites the variables and the parameters it assigns (computed in order, with the
 current parameters); every other variable keeps its value in `ys` (the start value); the
 auxiliary variables are completed; with `check_flag`, `max(abs(residuals)) > tolf` raises an
-error (MATLAB's info 19). `ys` and `params` are modified in place.
+error (MATLAB's info 19). `ys` and `params` are modified in place. When the block's real
+evaluation raises a `DomainError` (the log or a non-integer power of a negative number), it is
+evaluated in MATLAB's complex arithmetic, as MATLAB does: complex parameters are MATLAB's error 23,
+the residual check is made at the complex steady state, and the steady state is its real part when
+the imaginary parts have a sum of squares below 1e-7 (evaluate_steady_state.m, lines 473-481;
+otherwise error 21).
 """
 function evaluate_steady_state_file!(context::Context, ys::Vector{Float64},
                                      exogenous::Vector{Float64}, params::Vector{Float64};
                                      check_flag = true, tolf = DEFAULT_SOLVE_TOLF)
     ensure_model_functions!(context)
     params1 = copy(params)
+    # the block in MATLAB's complex arithmetic, when its real evaluation raises a DomainError (from
+    # the start values: the real evaluation may have overwritten some of them)
+    ys0 = copy(ys)
+    ysc = nothing
     try
         DFunctions.steady_state!(ys, exogenous, params1)
     catch e
         e isa InterruptException && rethrow()
-        throw(DynareSteadyStateError("The steadystate file did not compute the steady state " *
-                                     "(the steady_state_model block raised $(typeof(e)))", 19,
-                                     Float64[], String[]))
+        if e isa DomainError
+            ysc = complex.(ys0)
+            pc = complex.(params)
+            try
+                DFunctions.complex_steady_state!(ysc, exogenous, pc)
+            catch e2
+                DFunctions.fallback_failure(e2) || rethrow()
+                ysc = nothing
+            end
+            if ysc !== nothing
+                # evaluate_steady_state_file.m, line 78: complex parameters set by the block, info 23
+                any(z -> !iszero(imag(z)), pc) &&
+                    throw(DynareSteadyStateError("Some updated params contain imaginary parts", 23, Float64[], String[]))
+                params1 .= real.(pc)
+            end
+        end
+        ysc === nothing &&
+            throw(DynareSteadyStateError("The steadystate file did not compute the steady state " *
+                                         "(the steady_state_model block raised $(typeof(e)))", 19,
+                                         Float64[], String[]))
+    end
+    if ysc !== nothing
+        return complex_steady_state_file!(context, ys, ysc, exogenous, params, params1; check_flag = check_flag, tolf = tolf)
     end
     newnan = findall(i -> !isnan(params[i]) && isnan(params1[i]), eachindex(params))
     if !isempty(newnan)
@@ -653,13 +826,53 @@ function evaluate_steady_state_file!(context::Context, ys::Vector{Float64},
     if check_flag
         r = static_residuals(context, ys, exogenous, params)
         if !all(isfinite, r)
-            throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, r,
+            throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, steady_error_residuals(r),
                                          equation_labels(context)))
         elseif maximum(abs, r; init = 0.0) > tolf
-            throw(DynareSteadyStateError("The steadystate file did not compute the steady state", 19, r,
+            throw(DynareSteadyStateError("The steadystate file did not compute the steady state", 19, steady_error_residuals(r),
                                          equation_labels(context)))
         end
     end
+    return ys
+end
+
+# evaluate_steady_state_file.m and evaluate_steady_state.m (Dynare 7.2) when the steady_state_model
+# block is complex in MATLAB's arithmetic (`ysc`): auxiliary variables, the residual check at the
+# complex steady state (max(abs(residuals)) > tolf: info 19; NaN: info 22), then lines 473-481 of
+# evaluate_steady_state.m: the real part if the imaginary parts have a sum of squares below 1e-7,
+# info 21 otherwise
+function complex_steady_state_file!(context::Context, ys::Vector{Float64}, ysc::Vector{ComplexF64},
+                                    exogenous::Vector{Float64}, params::Vector{Float64},
+                                    params1::Vector{Float64}; check_flag = true, tolf = DEFAULT_SOLVE_TOLF)
+    newnan = findall(i -> !isnan(params[i]) && isnan(params1[i]), eachindex(params))
+    if !isempty(newnan)
+        throw(DynareSteadyStateError("The steady_state_model block sets parameter(s) to NaN: " *
+                                     join(get_parameter(context.symboltable)[newnan], ", "),
+                                     24, Float64[], String[]))
+    end
+    copyto!(params, params1)
+    context.modfileinfo.has_auxiliary_variables &&
+        DFunctions.complex_static_auxiliary_variables!(ysc, exogenous, params)
+    if check_flag
+        r = try
+            narrow_array(complex_residuals(StaticComplexModel(context, exogenous, params), ysc))
+        catch e
+            DFunctions.fallback_failure(e) || rethrow()
+            fill(NaN, length(ysc))
+        end
+        if !all(isfinite, r)
+            throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, steady_error_residuals(r),
+                                         equation_labels(context)))
+        elseif maximum(abs, r; init = 0.0) > tolf
+            throw(DynareSteadyStateError("The steadystate file did not compute the steady state", 19, steady_error_residuals(r),
+                                         equation_labels(context)))
+        end
+    end
+    imag_ssr = sum(z -> imag(z)^2, ysc)
+    ys .= real.(ysc)
+    imag_ssr < 1e-7 ||
+        throw(DynareSteadyStateError(@sprintf("The steady state is complex (the sum of square residuals of imaginary parts of the steady state is %5.4f)", imag_ssr),
+                                     21, Float64[], String[]))
     return ys
 end
 
@@ -716,14 +929,28 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
         external_steadystate_file_error(context)
     end
     f!, j! = static_residual_function(context, xs, params)
-    ys1, errorflag = dynare_solve!(f!, j!, ys1, solve_algo = solve_algo, maxit = maxit, tolf = tolf, tolx = tolx)
+    # Newton's method of newton_solve.m (solve_algo 6, 7, 8) continues in MATLAB's complex arithmetic
+    cm = solve_algo in (6, 7, 8) ? StaticComplexModel(context, xs, params) : nothing
+    ys1, errorflag = dynare_solve!(f!, j!, ys1, solve_algo = solve_algo, maxit = maxit, tolf = tolf, tolx = tolx,
+                                   complex_model = cm)
+    imag_ssr = 0.0
+    if ys1 isa AbstractVector{<:Complex}
+        # evaluate_steady_state.m (lines 473-481): a complex steady state whose imaginary parts
+        # have a sum of squares below 1e-7 is replaced by its real part, otherwise info 21
+        # (tested after the solver's failure, info 20)
+        imag_ssr = sum(abs2, imag.(ys1))
+        ys1 = real.(ys1)
+    end
     r = static_residuals(context, ys1, xs, params)
     if errorflag
         ssr = sum(abs2, r)
         throw(DynareSteadyStateError(@sprintf("Impossible to find the steady state (the sum of squared residuals of the static equations is %5.4f). Either the model doesn't have a steady state, there are an infinity of steady states, or the guess values are too far from the solution", ssr),
-                                     20, r, equation_labels(context)))
+                                     20, steady_error_residuals(r), equation_labels(context)))
+    elseif imag_ssr >= 1e-7
+        throw(DynareSteadyStateError(@sprintf("The steady state is complex (the sum of square residuals of imaginary parts of the steady state is %5.4f)", imag_ssr),
+                                     21, steady_error_residuals(r), equation_labels(context)))
     elseif !all(isfinite, ys1)
-        throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, r, equation_labels(context)))
+        throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, steady_error_residuals(r), equation_labels(context)))
     end
     return ys1
 end
@@ -1014,7 +1241,7 @@ function solve_partial_block!(context::Context, ys::Vector{Float64}, xs::Vector{
     end
     if !(all(isfinite, r) && maximum(abs, r; init = 0.0) < tolf)
         throw(DynareSteadyStateError(@sprintf("Impossible to find the steady state of the variables that the (partial) steady_state_model block doesn't assign (the sum of squared residuals of the static equations is %5.4f)", sum(abs2, r)),
-                                     20, r, equation_labels(context)))
+                                     20, steady_error_residuals(r), equation_labels(context)))
     end
     return compose(x)
 end
@@ -1155,7 +1382,7 @@ function solve_steady_state!(context::Context,
     catch e
         e isa DynareNonlinearSolverFailed || rethrow()
         r = static_residuals(context, x0, exogenous, context.work.params)
-        throw(DynareSteadyStateError("Impossible to find the steady state with NonlinearSolve", 20, r,
+        throw(DynareSteadyStateError("Impossible to find the steady state with NonlinearSolve", 20, steady_error_residuals(r),
                                      equation_labels(context)))
     end
 end

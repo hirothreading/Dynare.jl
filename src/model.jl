@@ -238,16 +238,60 @@ function get_dynamic_jacobian!(
     # variables (see exogenous_with_det); commands that don't pass them aren't ported for varexo_det
     m.exogenous_deterministic_nbr > 0 && length(exogenous) != m.exogenous_nbr + m.exogenous_deterministic_nbr &&
         error("This command doesn't support models with varexo_det in Dynare.jl yet")
-    DFunctions.dynamic!(
-        ws.temporary_values,
-        ws.residuals,
-        ws.derivatives[1],
-        endogenous,
-        exogenous,
-        params,
-        steadystate,
-    )
+    try
+        DFunctions.dynamic!(
+            ws.temporary_values,
+            ws.residuals,
+            ws.derivatives[1],
+            endogenous,
+            exogenous,
+            params,
+            steadystate,
+        )
+    catch e
+        e isa DomainError || rethrow()
+        g1 = ws.derivatives[1]
+        matlab_complex_jacobian!(ws.temporary_values, ws.residuals, nonzeros(g1), endogenous, exogenous,
+                                 params, steadystate)
+    end
     return ws.derivatives[1]
+end
+
+"""
+    ComplexJacobianError(info2)
+
+MATLAB's error 6 (`stochastic_solvers.m`, Dynare 7.2): the Jacobian of the dynamic model evaluated
+in MATLAB's complex arithmetic has an imaginary part of modulus `1e-15` or more; `info2` is MATLAB's
+`info(2)`, the sum of the squares of the imaginary parts.
+"""
+struct ComplexJacobianError <: Exception
+    info2::Float64
+end
+Base.showerror(io::IO, e::ComplexJacobianError) =
+    print(io, "The Jacobian matrix evaluated at the steady state contains elements that are not real or are infinite.")
+
+"""
+    matlab_complex_jacobian!(T, residuals, nzval, y, x, params, steadystate)
+
+The fallback of the first-order Jacobian when its real evaluation raises a `DomainError` (the log or
+a non-integer power of a negative number): the dynamic model evaluated in MATLAB's complex
+arithmetic, then the test of matlab/stochastic_solver/stochastic_solvers.m (Dynare 7.2, lines
+171-183): if every imaginary part of the Jacobian is below `1e-15` in modulus, its real part is
+used; otherwise a [`ComplexJacobianError`](@ref) (MATLAB's error 6). The residuals get their real
+parts (`NaN` where complex).
+"""
+function matlab_complex_jacobian!(T, residuals, nzval, y, x, params, steadystate)
+    Tc = zeros(ComplexF64, length(T))
+    rc = zeros(ComplexF64, length(residuals))
+    zc = zeros(ComplexF64, length(nzval))
+    DFunctions.complex_dynamic_resid!(Tc, rc, y, x, params, steadystate)
+    DFunctions.complex_dynamic_derivatives!(Tc, zc, y, x, params, steadystate)
+    DFunctions.real_or_nan!(residuals, rc)
+    if maximum(z -> abs(imag(z)), zc; init = 0.0) >= 1e-15
+        throw(ComplexJacobianError(sum(z -> imag(z)^2, zc)))
+    end
+    nzval .= real.(zc)
+    return nzval
 end
 
 """

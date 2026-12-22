@@ -75,7 +75,10 @@ const SC_UNSUPPORTED = Dict(
 const SC_DELIBERATE = Dict("b03_example3ss_partial" => "b01_example3ss_analytical",
                            "p03_gali2_nu_start03" => "p04_gali2_nu_start0")
 # MATLAB lands on the trivial root y = c = k = h = 0 from this start (README surprise 4): only
-# convergence is tested
+# convergence is tested. MATLAB's Newton (newton_solve.m) goes there through complex iterates (the
+# powers of negative k and h); Dynare.jl follows it in MATLAB's complex arithmetic since 2026-12-22
+# (src/dynare_functions.jl, `StaticComplexModel`); the residuals there are complex (imaginary part
+# 4e-25), as MATLAB's.
 const SC_TRIVIAL_ROOT = ("a06_solve_algo6", "a07_solve_algo7", "a08_solve_algo8")
 
 const SC_GAPS = Dict{String,Float64}()
@@ -123,12 +126,6 @@ record_gap!(key, g) = (SC_GAPS[key] = max(get(SC_GAPS, key, 0.0), g))
                     # (the fixture's messages have ';' where MATLAB printed ',')
                     @test occursin(strip(key), replace(err, "," => ";"))
                 end
-                continue
-            end
-            if case in ("a06_solve_algo6", "a07_solve_algo7", "a08_solve_algo8")
-                # MATLAB's Newton iterates pass through complex numbers (log of a negative
-                # number) and end on the trivial root; in real arithmetic they give NaN
-                @test_broken err === nothing
                 continue
             end
             @test err === nothing

@@ -814,6 +814,9 @@ function newrat_objective(context::Context, observations, varobs;
             # an eigenvalue close to 0/0 (dyn_first_order_solver.m: info 7, penalty 0.1 in
             # dsge_likelihood.m); LinearRationalExpectations tests it before the Blanchard-Kahn conditions
             e isa LinearRationalExpectations.QZZeroEigenvalueException && return Inf, 7, 0.1, Float64[]
+            # a complex Jacobian (the model evaluated in MATLAB's complex arithmetic):
+            # stochastic_solvers.m's info 6, penalty info(2) (dsge_likelihood.m)
+            e isa ComplexJacobianError && return Inf, 6, isfinite(e.info2) ? e.info2 : 0.1, Float64[]
             if e isa UnstableSystemException || e isa UndeterminateSystemException
                 # Blanchard-Kahn failure: MATLAB's code (3 or 4) and penalty info(2)
                 # qz_criterium: 1 - 1e-6 with lik_init = 1, 1 + 1e-6 otherwise (select_qz_criterium_value.m)

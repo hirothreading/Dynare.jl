@@ -96,7 +96,14 @@ function dynamic_jacobian_dense(context::Context, ys::Vector{Float64}, xs::Vecto
     rowval = m.dynamic_g1_sparse_rowval
     T = zeros(sum(m.dynamic_tmp_nbr[1:2]))
     nzval = zeros(length(rowval))
-    DFunctions.dynamic_derivatives!(T, nzval, repeat(ys, 3), xs, context.work.params, ys)
+    y3 = repeat(ys, 3)
+    try
+        DFunctions.dynamic_derivatives!(T, nzval, y3, xs, context.work.params, ys)
+    catch e
+        e isa DomainError || rethrow()
+        # MATLAB's complex arithmetic and the test of stochastic_solvers.m (error 6)
+        matlab_complex_jacobian!(T, zeros(n), nzval, y3, xs, context.work.params, ys)
+    end
     g1 = zeros(n, 3n + nx)
     for c in 1:3n+nx, k in colptr[c]:colptr[c+1]-1
         g1[rowval[k], c] = nzval[k]

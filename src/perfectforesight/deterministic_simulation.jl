@@ -430,6 +430,11 @@ end
     stacked_residuals!(res, sm, endo, exo, steadystate, periods)
 
 Residuals of the stacked system for periods `1:periods` (MATLAB's `perfect_foresight_problem`).
+`NaN` where the evaluation fails. Where a real evaluation raises a `DomainError` (the log or a
+non-integer power of a negative number), the period is evaluated in MATLAB's complex arithmetic
+and, as the MEX file `perfect_foresight_problem` does (`cmplxToReal`, DynamicModelCaller.cc), a
+value with a zero imaginary part is kept and a complex value becomes `NaN` (also for the Jacobian,
+`stacked_jacobian`).
 """
 function stacked_residuals!(res::AbstractVector{Float64}, sm::StackedModel, endo::AbstractMatrix{Float64},
                             exo::AbstractMatrix{Float64}, steadystate::Vector{Float64}, periods::Int)
@@ -441,7 +446,13 @@ function stacked_residuals!(res::AbstractVector{Float64}, sm::StackedModel, endo
             DFunctions.dynamic!(sm.T, sm.r, sm.y3, view(exo, col, :), sm.params, steadystate)
         catch e
             e isa InterruptException && rethrow()
-            fill!(sm.r, NaN)
+            if e isa DomainError
+                # MATLAB's model functions compute in complex arithmetic and the MEX file keeps
+                # the real values and turns the complex ones into NaN
+                DFunctions.dynamic_resid_real_or_nan!(sm.T, sm.r, sm.y3, view(exo, col, :), sm.params, steadystate)
+            else
+                fill!(sm.r, NaN)
+            end
         end
         @views res[(t-1)*n+1:t*n] .= sm.r
     end
@@ -472,7 +483,12 @@ function stacked_jacobian(sm::StackedModel, endo::AbstractMatrix{Float64}, exo::
             DFunctions.dynamic_derivatives!(sm.T, sm.nzval, sm.y3, view(exo, col, :), sm.params, steadystate)
         catch e
             e isa InterruptException && rethrow()
-            fill!(sm.nzval, NaN)
+            if e isa DomainError
+                DFunctions.dynamic_derivatives_real_or_nan!(sm.T, sm.nzval, sm.y3, view(exo, col, :), sm.params,
+                                                            steadystate)
+            else
+                fill!(sm.nzval, NaN)
+            end
         end
         for c in 1:3n
             offset = (c - 1) ÷ n - 1

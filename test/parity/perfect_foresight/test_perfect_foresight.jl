@@ -152,20 +152,19 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 pf_record!(stochastic ? "extended path order 1, x02 (3e-4)" : "extended path (3e-4)", gap)
                 # x01-x03 (pf_rbc.mod, A = 0 in every simulated period, README surprise 10 and "Phase 4
                 # cases"): MATLAB's Newton/trust-region steps reach h < 0, where h^(1-alpha) is complex
-                # but multiplied by A = 0, so MATLAB's residuals stay real; Julia's ^ raises a
-                # DomainError there and the step is rejected. The first solve then fails in Julia
-                # where it succeeds in MATLAB (x01: periods 3 and 4), and the ported
-                # extended_path_homotopy keeps the solution of a weight < 1 (MATLAB's behaviour), so
-                # the paths differ (measured 0.37 on k, x01 and x03); x02 (order 1, no homotopy)
-                # fails in period 3 where MATLAB succeeds. Not an algorithm difference: the same code
-                # matches MATLAB to 1e-14 on ep_rbc.mod (phase 4 cases, x29 with a homotopy).
-                gap <= 3e-4 || println("$case: path gap $gap (degenerate model, see the comment)")
-                @test_broken gap <= 3e-4
+                # but multiplied by A = 0, so MATLAB's residuals stay real (the MEX file
+                # perfect_foresight_problem keeps a value whose imaginary part is zero and turns a
+                # complex one into NaN; ep_problem_1.m's complex values make trust_region.m reject the
+                # step as NaN would). Dynare.jl evaluates the model in MATLAB's complex arithmetic when
+                # a real evaluation raises a DomainError (since 2026-12-22): the paths match MATLAB's
+                # to rounding (they were `@test_broken` with a gap of 0.37 before).
+                gap <= 3e-4 || println("$case: path gap $gap")
+                @test gap <= 3e-4
                 if row.det_sim_status == 1
-                    stochastic ? (@test_broken ep.status) : (@test ep.status)
+                    @test ep.status
                 else
                     # MATLAB fails in period 12 (README surprise 10)
-                    ep.status ? (@test_broken !ep.status) : (@test !ep.status)
+                    @test !ep.status
                 end
                 continue
             end

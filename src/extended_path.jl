@@ -269,7 +269,37 @@ function ep_fill_y3!(p::EPProblem, y::AbstractVector{Float64}, b::EPBlock, k::In
     return y3
 end
 
-function ep_residuals!(r::AbstractVector{Float64}, p::EPProblem, y::AbstractVector{Float64})
+# the residuals of one term; with `fallback`, a term whose real evaluation raises a DomainError is
+# evaluated in MATLAB's complex arithmetic, a complex value becoming NaN (see ep_safe_residuals!)
+function ep_term_residuals!(sm, y3, x, steadystate, fallback::Bool)
+    if fallback
+        try
+            DFunctions.dynamic!(sm.T, sm.r, y3, x, sm.params, steadystate)
+        catch e
+            e isa DomainError || rethrow()
+            DFunctions.dynamic_resid_real_or_nan!(sm.T, sm.r, y3, x, sm.params, steadystate)
+        end
+    else
+        DFunctions.dynamic!(sm.T, sm.r, y3, x, sm.params, steadystate)
+    end
+    return sm.r
+end
+
+function ep_term_derivatives!(sm, y3, x, steadystate, fallback::Bool)
+    if fallback
+        try
+            DFunctions.dynamic_derivatives!(sm.T, sm.nzval, y3, x, sm.params, steadystate)
+        catch e
+            e isa DomainError || rethrow()
+            DFunctions.dynamic_derivatives_real_or_nan!(sm.T, sm.nzval, y3, x, sm.params, steadystate)
+        end
+    else
+        DFunctions.dynamic_derivatives!(sm.T, sm.nzval, y3, x, sm.params, steadystate)
+    end
+    return sm.nzval
+end
+
+function ep_residuals!(r::AbstractVector{Float64}, p::EPProblem, y::AbstractVector{Float64}; fallback::Bool = false)
     sm = p.sm
     n = sm.n
     fill!(r, 0.0)
@@ -277,14 +307,14 @@ function ep_residuals!(r::AbstractVector{Float64}, p::EPProblem, y::AbstractVect
         rows = (ib-1)*n+1:ib*n
         for k in eachindex(b.lead)
             ep_fill_y3!(p, y, b, k)
-            DFunctions.dynamic!(sm.T, sm.r, p.y3, view(p.exo, b.exo[k], :), sm.params, p.steadystate)
+            ep_term_residuals!(sm, p.y3, view(p.exo, b.exo[k], :), p.steadystate, fallback)
             @views r[rows] .+= b.weight[k] .* sm.r
         end
     end
     return r
 end
 
-function ep_jacobian(p::EPProblem, y::AbstractVector{Float64})
+function ep_jacobian(p::EPProblem, y::AbstractVector{Float64}; fallback::Bool = false)
     sm = p.sm
     n = sm.n
     colptr = sm.colptr
@@ -300,8 +330,7 @@ function ep_jacobian(p::EPProblem, y::AbstractVector{Float64})
     for (ib, b) in enumerate(p.blocks)
         for k in eachindex(b.lead)
             ep_fill_y3!(p, y, b, k)
-            DFunctions.dynamic_derivatives!(sm.T, sm.nzval, p.y3, view(p.exo, b.exo[k], :), sm.params,
-                                            p.steadystate)
+            ep_term_derivatives!(sm, p.y3, view(p.exo, b.exo[k], :), p.steadystate, fallback)
             w = b.weight[k]
             for c in 1:3n
                 ref = c <= n ? b.lag : c <= 2n ? b.cur : b.lead[k]
@@ -416,11 +445,24 @@ function ep_dogleg(r::SparseMatrixCSC{Float64,Int}, b::Vector{Float64}, d::Vecto
     end
 end
 
+# MATLAB's ep_problem_0.m/ep_problem_1.m evaluate the model functions in MATLAB's arithmetic, where
+# the log or a non-integer power of a negative number is complex; trust_region.m then treats a
+# complex residual or Jacobian as it treats NaN (lines 113, 167, 277), and a value whose imaginary
+# part is zero (`0*h^(1-alpha)`) as real. When a real evaluation raises a DomainError, the system
+# is evaluated again term by term with that fallback (a complex value becomes NaN).
 function ep_safe_residuals!(r, p::EPProblem, x)
     try
         ep_residuals!(r, p, x)
     catch e
         e isa InterruptException && rethrow()
+        if e isa DomainError
+            try
+                ep_residuals!(r, p, x; fallback = true)
+                return all(isfinite, r)
+            catch e2
+                e2 isa InterruptException && rethrow()
+            end
+        end
         fill!(r, NaN)
         return false
     end
@@ -432,6 +474,13 @@ function ep_safe_jacobian(p::EPProblem, x)
         return ep_jacobian(p, x)
     catch e
         e isa InterruptException && rethrow()
+        if e isa DomainError
+            try
+                return ep_jacobian(p, x; fallback = true)
+            catch e2
+                e2 isa InterruptException && rethrow()
+            end
+        end
         return nothing
     end
 end
