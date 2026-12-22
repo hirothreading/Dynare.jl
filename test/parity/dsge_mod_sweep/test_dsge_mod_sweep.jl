@@ -25,12 +25,15 @@ let tol = "ill-conditioned: MATLAB 7.2 on arm64 and on x86_64 differ by as much 
     for K in 1:3
         SW_KNOWN[("Caldara_et_al_2012__Caldara_et_al_2012", K)] =
             "gaps 9.1e-9 (order 1) to 3.0e-8 (order 3); $tol: 7.1e-9 in ghx, 1.1e-8 in ghxx"
-        SW_KNOWN[("GarciaCicco_et_al_2010__GarciaCicco_et_al_2010", K)] =
-            "gaps 1.3e-9 (order 1) to 1.7e-8 (order 2); $tol: 9.9e-9 in ghx, 1.1e-8 in ghxx"
         SW_KNOWN[("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K)] =
             "gaps 1.3e-8 (order 1), 1.2 (ghxx), 1.7e6 (ghxxx): near-singular model (cond(f_0 + f_+ g_y) = 7e13, " *
             "|ghx| 6e7, |ghxx| 3e14); MATLAB arm64 vs x86_64 differ by up to 16 (relative) at order 3"
     end
+    # orders 1 and 2 pass since LinearRationalExpectations 0.5.10-DEV builds the QZ pencil in MATLAB's
+    # layout (4.6e-11 and 7.1e-10; they were 1.3e-9 and 1.7e-8); order 3 got worse, 1.6e-8 -> 5.5e-8
+    SW_KNOWN[("GarciaCicco_et_al_2010__GarciaCicco_et_al_2010", 3)] =
+        "gap 5.5e-8 in ghxxu (1.6e-8 with LinearRationalExpectations' old pencil layout); MATLAB arm64 vs " *
+        "x86_64 differ by 9.9e-9 in ghx and 1.1e-8 in ghxx (README; not reported for ghxxu)"
     # only run with SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1 (orders 1 and 2 then pass: 3.7e-11, 1.7e-10)
     SW_KNOWN[("Andreasen_2012__Andreasen_2012_rare_disasters", 3)] =
         "gap 5.3e-9 (ghxuu, ghxxx); MATLAB arm64 vs x86_64 differ by 2.1e-8 there"
@@ -44,15 +47,14 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 2) => "order-2 derivatives: > 10 min of compilation (notmpterms)",
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 3) => "order-3 derivatives: > 10 min of compilation (notmpterms)")
 
-# Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): two third-order rules are just
-# above the tolerance (2.5e-9 and 1.1e-9), where the same machine with Julia 1.13.2 gives 9.7e-11
-# and 4.4e-10 and the Apple M4 with Julia 1.12.5 gives 5.9e-10 and 6.4e-10. Rounding that differs
-# between Julia versions is the suspected cause, not verified. Not measured on arm64 with 1.10.
+# Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): one third-order rule is just
+# above the tolerance (2.5e-9), where the same machine with Julia 1.13.2 gives 9.7e-11 and the
+# Apple M4 with Julia 1.12.5 gives 5.9e-10. Rounding that differs between Julia versions is the
+# suspected cause, not verified. Not measured on arm64 with 1.10. (Jermann (1998) at order 3 was
+# in this list too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
 if VERSION < v"1.11" && Sys.ARCH == :x86_64
     SW_KNOWN[("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)] =
         "Julia 1.10 on x86_64: ghxxx gap 2.5e-9 (9.7e-11 with Julia 1.13 on the same machine)"
-    SW_KNOWN[("Jermann_1998__Jermann_1998", 3)] =
-        "Julia 1.10 on x86_64: ghxxu gap 1.1e-9 (4.4e-10 with Julia 1.13 on the same machine)"
 end
 
 # extra arguments of dynare(), for diagnosis: SWEEP_ARGS=usetmpterms (temporary terms in the generated

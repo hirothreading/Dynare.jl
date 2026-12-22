@@ -73,8 +73,10 @@ Found, not fixed here (outside `src/stoch_simul*.jl` and the forks):
 
 Known differences at the tolerance's scale (ill-conditioned models; MATLAB on arm64 and on x86_64 differ by as much,
 measured by running `make_fixtures.m` on the M4 too): Caldara_et_al_2012 (extreme calibration; Julia 9.1e-9 to
-3.0e-8, MATLAB arm64 vs x86_64 7.1e-9 in ghx, 1.1e-8 in ghxx), GarciaCicco_et_al_2010 (1.3e-9 to 1.7e-8; MATLAB
-9.9e-9, 1.1e-8), Andreasen_2012 order 3 (5.3e-9; MATLAB 2.1e-8), Kiyotaki_Moore_1997 (near-singular:
+3.0e-8, MATLAB arm64 vs x86_64 7.1e-9 in ghx, 1.1e-8 in ghxx), GarciaCicco_et_al_2010 at order 3 (MATLAB
+arm64 vs x86_64 9.9e-9 in ghx, 1.1e-8 in ghxx; Julia 5.5e-8 in ghxxu since LinearRationalExpectations 0.5.10-DEV builds
+the QZ pencil in MATLAB's layout, 1.6e-8 before: a worsening; the MATLAB platforms' difference in ghxxu is not
+reported; orders 1 and 2, 1.3e-9 and 1.7e-8 before, pass with the new layout: 4.6e-11 and 7.1e-10), Andreasen_2012 order 3 (5.3e-9; MATLAB 2.1e-8), Kiyotaki_Moore_1997 (near-singular:
 cond(f_0 + f_+ g_y) = 7e13, |ghx| 6e7, |ghxx| 3e14; gaps 1.3e-8 at order 1, 1.2 in ghxx; MATLAB arm64 vs x86_64
 differ by up to 16 relative at order 3, and MATLAB's own ghxx at order 2 and order 3 differ by 2e-6).
 
@@ -144,7 +146,7 @@ Gaps are the largest relative gap of the case (pass) or what differs (known); "M
 | Gali_2015__Gali_2015_chapter_7 | o1 pass 3.3e-14 |
 | Gali_2015__Gali_2015_chapter_8 | o1 pass 6.2e-15 |
 | Gali_Monacelli_2005__Gali_Monacelli_2005 | o1 pass 3.3e-15 |
-| GarciaCicco_et_al_2010__GarciaCicco_et_al_2010 | o1 known 1.3e-09 (ghx 1.3e-09); o2 known 1.7e-08 (ghx 1.3e-09; ghxx 1.7e-08; ghxu 6.6e-09); o3 known 1.6e-08 (ghx 1.4e-09; ghxx 4.8e-09; ghxu 3.2e-09; ghuu 2.3e-09; ghxxx 4.5e-09; ) |
+| GarciaCicco_et_al_2010__GarciaCicco_et_al_2010 | o1 pass 4.6e-11; o2 pass 7.1e-10; o3 known 5.5e-08 (ghx 1.2e-09; ghxx 1.3e-08; ghxu 5.2e-09; ghuu 2.0e-09; ghxxx 3.9e-09; ghxxu 5.5e-08; ghxuu 9.0e-09; ghuuu 1.5e-08; ghxss 1.5e-09; ghuss 1.2e-09) (LinearRationalExpectations 0.5.10-DEV) |
 | Ghironi_Melitz_2005__Ghironi_Melitz_2005 | not comparable: external Ghironi_Melitz_2005_steadystate.m (MATLAB code; Dynare.jl doesn't run it) |
 | Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk | o1 pass 1.8e-12; o2 pass 1.7e-11; o3 pass 5.9e-10 |
 | Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_rbc | o1 pass 4.2e-13; o2 pass 3.1e-12; o3 pass 6.8e-12 |

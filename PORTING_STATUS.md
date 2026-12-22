@@ -541,29 +541,45 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `loglik_default`, `small_commands` `ep_fs_remove` and `ep_fs_both`, now `@test_broken` for
   this reason, and others) would become exact tests. Not exercised: KalmanFilterTools' own
   per-period univariate fallback with the switch on; `lik_init = 2` with the switch on.
-- **First-order solver: an eigenvalue close to 0/0 (MATLAB's info 7), tested on
-  LinearRationalExpectations' pencil** (2026-12-21). LinearRationalExpectations 0.5.9-DEV (fork,
-  branch `qz-zero-check`, pinned) makes the test of MATLAB's `mjdgges`: a real pair with
-  `|alpha| <= 1e-6` and `|beta| <= 1e-6` raises `QZZeroEigenvalueException`, before the
-  Blanchard-Kahn conditions; complex pairs are not tested. The rule was established by experiment
-  with Dynare 7.2's `mjdgges` on hand-built pencils (its source is not installed): the bound is
-  absolute and inclusive. The estimation's objective returns code 7 with penalty 0.1
-  (`dsge_likelihood.m`), `check` and `stoch_simul` raise the error. `qz_zero_threshold` is not
-  wired (the option still raises an error). **Remaining discrepancy:** LinearRationalExpectations
-  puts the current value of a variable with a lag and a lead in D, MATLAB
-  (`dyn_first_order_solver.m`) in E. The two pencils are equivalent in exact arithmetic, but their
-  (alpha, beta) pairs differ, so near a singular pencil the test can fire on another pair or not
-  at all. In fs2000, `alp = 0.81` agrees (NaN on both sides, on different pairs; also at eleven
-  points within 5e-13 relative of it, arm64 only). A `check` at `alp = 0.8066` raises the error
-  in Dynare.jl while MATLAB prints its eigenvalues (before this change Dynare.jl already disagreed
-  there: 8 explosive eigenvalues against MATLAB's 7). At `alp = 0.68` and `0.74`
-  (`test/parity/estimation_options2`, two `@test_broken` grid points) the ill-conditioned root
-  near 0.99 depends on the layout (0.9945297 in MATLAB against 0.9945863 at 0.74; Dynare.jl's
-  pencil rewritten in MATLAB's layout gives MATLAB's root; that this explains the whole gap of
-  4.3e-3 in the log posterior is inferred). The gap at 0.68 (5e-9) is within both sides' noise
-  (a change of `alp` by 1e-13 relative moves the log posterior by 4e-7 in MATLAB, 4e-8 in
-  Dynare.jl). Possible fix, not started: build LinearRationalExpectations' pencil in MATLAB's
-  layout, with the sweeps as regression tests. The other measurements are the agent's, not rerun.
+- **First-order solver: MATLAB's pencil layout and its 0/0 test (info 7)** (2026-12-21/22).
+  LinearRationalExpectations 0.5.9-DEV (fork, branch `qz-zero-check`) makes the test of MATLAB's
+  `mjdgges`: a real pair with `|alpha| <= 1e-6` and `|beta| <= 1e-6` raises
+  `QZZeroEigenvalueException`, before the Blanchard-Kahn conditions; complex pairs are not tested
+  (rule established by experiment with Dynare 7.2's `mjdgges` on hand-built pencils; its source
+  is not installed). The estimation's objective returns code 7 with penalty 0.1
+  (`dsge_likelihood.m`); `check` and `stoch_simul` raise the error. `qz_zero_threshold` is not
+  wired (the option still raises an error). 0.5.10-DEV (branch `matlab-pencil`, pinned) builds
+  the QZ pencil as `dyn_first_order_solver.m` does: state block purely backward then both,
+  forward block both then purely forward, the current value of a variable with a lag and a lead
+  in E (it was in D). D and E then equal MATLAB's to rounding: the package tests them against a
+  pencil written by MATLAB's solver (1e-14) and `ghx`, `ghu` against MATLAB's (1e-12).
+  Effects: Garcia-Cicco et al. (2010) passes at orders 1 and 2 of the DSGE_mod sweep on the M4 and
+  on x86_64 (4.6e-11 and 7.1e-10 on the M4, from 1.3e-9 and 1.7e-8) and gets worse at order 3
+  (1.6e-8 -> 5.5e-8, `@test_broken`, inside the band in which MATLAB on arm64 and on x86_64
+  differ for this model); Jermann (1998) at order 3 passes on Julia 1.10/x86_64; `check` on fs2000
+  at `alp = 0.8066` gives MATLAB's verdict (it raised the 0/0 error with the old layout);
+  Caldara, Kiyotaki-Moore and Andreasen at order 3 are unchanged; NKM's OccBin mode search is
+  unchanged to the last digit; 59 of 114 sweep gaps move at rounding level. Ordinary models are
+  as stable as before (spread of the first-order solution when every parameter moves by 1e-13
+  relative: SW2007 1.9e-12 and NKM 2.6e-12 in both layouts, Garcia-Cicco 8.3e-12 old and
+  2.4e-11 new; the agent's measurement).
+  **Two fs2000 `mode_check` grid points stay `@test_broken` because their solution is not
+  determined at the tolerance** (`test/parity/estimation_options2`, `alp` = 0.68 and 0.74, where
+  the steady state explodes: k = 2.2e4 and 5e5). Under rounding-level perturbations of the pencil
+  of the size any backward-stable QZ allows, the root near 0.99 moves by 7.8e-7 at 0.68 and by
+  8.7e-3 at 0.74, in either layout (the agent's measurement, 500 draws). At 0.74 the exact root
+  (256-bit arithmetic) is 0.9945862 to 0.9945864: MATLAB (LAPACK 3.9.1 of its own) returns
+  0.9945297, the old layout returned the exact root (by luck of the scaling, in OpenBLAS), and
+  MATLAB's layout returns MATLAB's value on most inputs and 0.99446 or 0.99570 on others,
+  depending on the last bits and on the LAPACK. Log posterior at that point (MATLAB 577.8745):
+  577.8733 on the M4, 577.8786 on the Mac Pro with Julia 1.13, 506.82 with Julia 1.10. The static
+  QR, the Jacobian and the solution step after the QZ were ruled out by feeding MATLAB's pencils
+  to Julia's solver and Julia's to MATLAB's; the difference is in LAPACK's QZ. At 0.68 the gap
+  is 2.4e-10 on the M4 and about 3e-8 on x86_64, inside the point's noise (3e-7). A column
+  scaling of the pencil would make Dynare.jl accurate and quiet there, but not equal to MATLAB:
+  not done. **Remaining discrepancy:** in a numerically singular pencil (fs2000 at `alp = 0.81`)
+  the pairs below the rounding level differ from MATLAB's; the 0/0 test fires on both sides, on
+  different pairs.
 - **`varexo_det`: two MATLAB quirks kept** (2026-12-21, covered by fixtures in
   `test/parity/forecast`). A deterministic shock dated after the last row of `oo_.exo_det_simul`
   grows that matrix with zeros, not with the steady state (`make_ex_.m`; cases `det2_short`,

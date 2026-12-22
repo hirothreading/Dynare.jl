@@ -92,16 +92,21 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
    to 0/0). LinearRationalExpectations makes the same test since 0.5.9-DEV (`QZZeroEigenvalueException`, error code 7
    in the estimation's objective), and the point is tested: NaN on both sides. The pencil is numerically singular there
    (entries up to 9e5, `k` = 8.8e7 in the steady state): MATLAB's own pencil, Julia's, and Julia's Jacobian in MATLAB's
-   layout each have a 0/0 pair, though not the same one. At 0.68 and 0.74 (relative gaps about 5e-9 and 4.3e-3) neither
+   layout each have a 0/0 pair, though not the same one. At 0.68 and 0.74 neither
    side has a 0/0 pair; the near-unit eigenvalue is ill-conditioned (alpha and beta about 3e-4 at 0.74 in MATLAB) and
-   depends on how the pencil is laid out: MATLAB (`dyn_first_order_solver.m`) puts the current value of the variable
-   with a lag and a lead (`P`) in `E`, LinearRationalExpectations in `D`. At 0.74 MATLAB's root is 0.9945297, Julia's
-   0.9945863; Julia's pencil rewritten in MATLAB's layout gives 0.9945297 (Julia's LAPACK), and MATLAB's `mjdgges` on
-   Julia's pencil gives Julia's root: the layout, not LAPACK, moves the root (verified). That this accounts for the
-   whole gap of the log posterior is inferred, not verified; neither value is more correct than the other. When `alp`
-   moves by 1e-13 relative, the log posterior moves by up to 4e-7 (MATLAB) and 4e-8 (Julia) relative at 0.68, so a
-   tolerance of 1e-9 can't be met there; at 0.74 by 8e-5 on both sides, 50 times less than the gap (systematic). These
-   two points stay `@test_broken`. All other points (and every SW2007 point) agree within 1e-10.
+   depends on how the pencil is laid out. Until LinearRationalExpectations 0.5.9-DEV, the current value of the variable
+   with a lag and a lead (`P`) was in `D`, where MATLAB (`dyn_first_order_solver.m`) puts it in `E`: the root at 0.74 was
+   0.9945863 against MATLAB's 0.9945297, and the relative gaps 5e-9 (0.68) and 4.3e-3 (0.74). Since 0.5.10-DEV the
+   pencil is built in MATLAB's layout (same D and E, rows and columns, checked against MATLAB on a small model in the
+   package's tests): the pairs are MATLAB's to rounding, the root at 0.74 is 0.99452974, and the gaps are 2.4e-10 (0.68,
+   now tested) and 2.1e-6 (0.74). Both are within the noise of the points: when `alp` moves by k 1e-13 relative
+   (k = -5..5), the log posterior moves by up to 4e-7 (MATLAB) and 3e-7 (Julia) relative at 0.68, and Julia's value
+   differs from MATLAB's at the same k by up to 2e-7, so the agreement to 2.4e-10 at k = 0 is not robust; at 0.74 by up
+   to 8e-5 in MATLAB and 1.3e-1 in Julia (some neighbours give 506.8 or 580.7 against MATLAB's 577.87 to 577.92; with
+   the old layout Julia's spread was 7.5e-5). At 0.74 the pencil's rows from the QR decomposition of the static columns
+   (rows 3 to 5) differ from MATLAB's by up to 8e-4 relative (equal to rounding at 0.68 and 0.81; cause not
+   investigated). 0.74 stays `@test_broken`. At 0.81 the 0/0 test fires on both sides but on different pairs (the pencil is numerically singular;
+   the pairs below 1e-6 depend on the LAPACK's rounding). All other points (and every SW2007 point) agree within 1e-10.
 
 ## Not covered
 
