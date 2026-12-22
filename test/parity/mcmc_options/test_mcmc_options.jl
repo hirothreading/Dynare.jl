@@ -388,6 +388,47 @@ end
     @test D.deserialize(D.mh_history_file(st)).sessions == [900, 600]
     # mh_replic = 0 with load_mh_file: the draws as they are
     @test sample(o(0); load = true) == full
+    # The two cases of the local patch of posterior_sampler_core.m in the Dynare 7.2 install
+    # (PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"; ../local_fixes/README.md).
+    # (i) the interrupted run was itself a load_mh_file continuation: 300 draws, then 1200 more,
+    # interrupted in chain 2 after draw 1100 of the continuation (its file saved after draw 1000)
+    sample(o(300))
+    @test_throws ErrorException sample(o(1200); load = true, interrupt = (b, i) -> b == 2 && i == 1100)
+    @test !D.deserialize(D.mh_history_file(st)).completed
+    @test size(D.deserialize(D.mh_chain_file(st, 2)).draws, 1) == 1300
+    @test sample(o(1200); recover = true) == full
+    @test D.deserialize(D.mh_history_file(st)).sessions == [300, 1200]
+    # ... and interrupted in chain 2 before the continuation saved it (the chain restarts from the
+    # end of the first session)
+    sample(o(900))
+    @test_throws ErrorException sample(o(600); load = true, interrupt = (b, i) -> b == 2 && i == 300)
+    @test size(D.deserialize(D.mh_chain_file(st, 2)).draws, 1) == 900
+    @test sample(o(600); recover = true) == full
+    # (ii) chains that completed the interrupted run after the first incomplete chain (as on a
+    # parallel run): 3 chains, the crash state built from a complete run, with the history file as
+    # it was at the start of the run and the file of chain `b` as it was after draw `i` (none: no
+    # save yet), the other chains complete
+    o3(replic) = D.MHOptions(replic = replic, nblck = 3)
+    full3 = sample(o3(1500))
+    for (b, i) in ((2, 1100), (1, 700), (1, 1100))
+        saved = Dict{Symbol, Any}()
+        keep = (c, j) -> begin
+            c == 1 && j == 1 && (saved[:history] = read(D.mh_history_file(st)))
+            c == b && j == i && isfile(D.mh_chain_file(st, b)) && (saved[:chain] = read(D.mh_chain_file(st, b)))
+            false
+        end
+        @test sample(o3(1500); interrupt = keep) == full3
+        write(D.mh_history_file(st), saved[:history])
+        if haskey(saved, :chain)
+            write(D.mh_chain_file(st, b), saved[:chain])
+        else
+            rm(D.mh_chain_file(st, b))
+        end
+        @test !D.deserialize(D.mh_history_file(st)).completed
+        @test count(c -> isfile(D.mh_chain_file(st, c)) && size(D.deserialize(D.mh_chain_file(st, c)).draws, 1) == 1500, 1:3) == 2
+        @test sample(o3(1500); recover = true) == full3
+        @test D.deserialize(D.mh_history_file(st)).completed
+    end
 end
 
 @testset "Kalman filter options through the estimation command" begin

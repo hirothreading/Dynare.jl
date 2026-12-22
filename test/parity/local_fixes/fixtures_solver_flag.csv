@@ -1,0 +1,10 @@
+# occbin.solver(M_ with gbar = NaN) on nkm_pkf.mod: out.error_flag with the stock solver.m (stock) and with the local patch of +occbin/solver.m (patched), and whether `if out.error_flag` raises an error (1) or not (0)
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+side,quantity,value
+stock,error_flag_length,2
+stock,error_flag_1,24
+stock,error_flag_2,NaN
+stock,if_error_flag_raises,1
+patched,error_flag_length,1
+patched,error_flag_1,24
+patched,if_error_flag_raises,0

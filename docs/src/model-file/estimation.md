@@ -515,6 +515,18 @@ either): a `.mod` file sets it before the command with MATLAB's line
 every period), Julia code with `Dynare.set_riccati_tol!(context, -1)`.
 Parity test: `test/parity/likelihood_filters`.
 
+With OccBin constraints and the piecewise Kalman filter, a log
+likelihood above `1e7` in absolute value is rejected (MATLAB's error
+code 50 with penalty `0.1`: the optimizers' penalty, `NaN` in
+`mode_check`, a rejected draw in the MCMC), as the local patch of
+`dsge_likelihood.m` in the Dynare 7.2 installs of this project does;
+stock Dynare 7.2 returns such values as valid likelihoods. A `.mod` file
+restores stock 7.2's behaviour with the line
+`options_.occbin.likelihood.trap = false;` (a Dynare.jl setting, not a
+MATLAB option), Julia code with
+`Dynare.set_occbin_likelihood_trap!(context, false)`. The inversion
+filter is not concerned. Parity test: `test/parity/local_fixes`.
+
 - `prefilter = INTEGER`
 
 `1`: each observed variable is demeaned before the estimation (its

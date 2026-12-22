@@ -1,0 +1,27 @@
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+stock: use_stock_dynare72 says "stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)"
+stock: mode_file_point: fval -1663.9453595812431, info(1) 0, info(4) 0, exit_flag 1
+stock: sigz_x0.001: fval 61875188.587186359, info(1) 0, info(4) 0, exit_flag 1
+stock: sigs_x0.001: fval 67314984.093844399, info(1) 0, info(4) 0, exit_flag 1
+stock: sigi_x0.001: fval 114030453.74258111, info(1) 0, info(4) 0, exit_flag 1
+stock: occbin.solver with gbar = NaN: out.error_flag = [24  NaN]; `if out.error_flag`: error "NaN values cannot be converted to logicals."
+stock: in memory: /private/var/folders/1y/x4f5jc9s4bl47fp_zc7t1pcc0000gn/T/tmp.WqWL2v2kCQ/+occbin/solver.m
+stock: in memory: /private/var/folders/1y/x4f5jc9s4bl47fp_zc7t1pcc0000gn/T/tmp.WqWL2v2kCQ/dsge_likelihood.m
+stock: in memory: /private/var/folders/1y/x4f5jc9s4bl47fp_zc7t1pcc0000gn/T/tmp.WqWL2v2kCQ/posterior_sampler_core.m
+patched: use_stock_dynare72 says "with the local patches of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m"
+patched: mode_file_point: fval -1663.9453595812431, info(1) 0, info(4) 0, exit_flag 1
+patched: sigz_x0.001: fval Inf, info(1) 50, info(4) 0.1, exit_flag 0
+patched: sigs_x0.001: fval Inf, info(1) 50, info(4) 0.1, exit_flag 0
+patched: sigi_x0.001: fval Inf, info(1) 50, info(4) 0.1, exit_flag 0
+patched: occbin.solver with gbar = NaN: out.error_flag = [24]; `if out.error_flag`: no error
+patched: in memory: /Applications/Dynare/7.2-arm64/matlab/+occbin/solver.m
+patched: in memory: /Applications/Dynare/7.2-arm64/matlab/estimation/dsge_likelihood.m
+patched: in memory: /Applications/Dynare/7.2-arm64/matlab/estimation/posterior_sampler_core.m
+stock_again: use_stock_dynare72 says "stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)"
+stock_again: mode_file_point: fval -1663.9453595812431, info(1) 0, info(4) 0, exit_flag 1
+stock_again: sigz_x0.001: fval 61875188.587186359, info(1) 0, info(4) 0, exit_flag 1
+stock_again: sigs_x0.001: fval 67314984.093844399, info(1) 0, info(4) 0, exit_flag 1
+stock_again: sigi_x0.001: fval 114030453.74258111, info(1) 0, info(4) 0, exit_flag 1
+stock_again: occbin.solver with gbar = NaN: out.error_flag = [24  NaN]; `if out.error_flag`: error "NaN values cannot be converted to logicals."
+stock_again: in memory: /private/var/folders/1y/x4f5jc9s4bl47fp_zc7t1pcc0000gn/T/tmp.WqWL2v2kCQ/+occbin/solver.m
+stock_again: in memory: /private/var/folders/1y/x4f5jc9s4bl47fp_zc7t1pcc0000gn/T/tmp.WqWL2v2kCQ/dsge_likelihood.m

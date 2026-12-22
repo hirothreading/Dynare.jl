@@ -760,7 +760,8 @@ with the squared distance as penalty; Blanchard-Kahn failures give MATLAB's code
 penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); a generalized eigenvalue close to 0/0
 (LinearRationalExpectations' `QZZeroEigenvalueException`) gives MATLAB's code 7; other failures give
 `info4 = 0.1` (MATLAB uses other values for some). With OccBin constraints the likelihood is the
-PKF's.
+PKF's; a PKF log likelihood above 1e7 in absolute value gives code 50 and penalty 0.1 (the fix of
+the local patch of dsge_likelihood.m, on by default; [`set_occbin_likelihood_trap!`](@ref)).
 
 Every evaluation computes the steady state from the same starting point, `steady_state_start`
 (by default the steady state in `context` when the objective is built), as MATLAB's
@@ -799,8 +800,11 @@ function newrat_objective(context::Context, observations, varobs;
                 isnan(lnprior) && return Inf, 47, 1000.0, Float64[]
                 return -loglik - lnprior, 0, 0.0, Float64[]
             elseif occbin
-                loglik, trace = occbin_pkf_loglikelihood(x, context, observations; trace = true)
+                loglik, trace = occbin_pkf_loglikelihood(x, context, observations; trace = true, likelihood_trap = false)
                 trace === nothing && return Inf, 320, 0.1, Float64[]
+                # the local patch of dsge_likelihood.m (on by default): |log likelihood| > 1e7
+                # is a rejection with info(1) = 50, info(4) = 0.1 (occbin_likelihood_trapped)
+                occbin_likelihood_trapped(context, loglik) && return Inf, 50, 0.1, Float64[]
                 lik = trace.lik
             else
                 loglik = loglikelihood(x, context, observations, ssws)

@@ -1,0 +1,3 @@
+# Stock Dynare 7.2 dsge_likelihood (PKF) of nkm_pkf.mod at uniform draws in a box; rows: finite |fval| > 1e7 with info 0, or an error. Run with stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+# Written by scan_stock.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+draw,varphip,phipi,phiy,h,rhos,rhoi,sigz,sigs,sigi,fval,info1,info2,info4,exit_flag,error

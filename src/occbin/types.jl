@@ -86,9 +86,13 @@ mutable struct OccbinSetup
     # options of occbin_write_regimes (options_.occbin.write_regimes: type, filename, periods),
     # which persist from one call to the next as in MATLAB
     write_regimes::Dict{String, Any}
+    # Dynare.jl only (not a MATLAB option): the PKF likelihood rejects a log likelihood above
+    # OCCBIN_LIKELIHOOD_TRAP_THRESHOLD in absolute value, as the local patch of
+    # dsge_likelihood.m does; false: stock Dynare 7.2 (see set_occbin_likelihood_trap!)
+    likelihood_trap::Bool
 end
 OccbinSetup() = OccbinSetup(OccbinConstraint[], nothing, OccbinSimulOptions(), OccbinSurpriseShock[], false,
-                            OccbinSmootherOptions(), Dict{String, Any}())
+                            OccbinSmootherOptions(), Dict{String, Any}(), true)
 
 """
 Options of the root-finder that matches the observed variables in the inversion filter

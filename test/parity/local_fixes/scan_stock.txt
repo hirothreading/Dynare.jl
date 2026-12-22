@@ -1,0 +1,6 @@
+scan_stock.m: 177 draws in 484 s (stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)); Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64
+finite |fval| > 1e7 with info 0: 0; errors: 0
+count by info(1) (-1: an error):
+  0: 129
+  4: 24
+  320: 24

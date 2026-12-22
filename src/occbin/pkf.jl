@@ -507,15 +507,72 @@ function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
 end
 
 """
-    occbin_pkf_loglikelihood(θ, context, observations; trace = false)
+    OCCBIN_LIKELIHOOD_TRAP_THRESHOLD
+
+The bound of the local patch of matlab/estimation/dsge_likelihood.m in the Dynare 7.2 installs
+(PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"): with the OccBin likelihood, a
+value with `abs(likelihood) > 1e7` is rejected (`fval = Inf`, `info(1) = 50`, `info(4) = 0.1`).
+"""
+const OCCBIN_LIKELIHOOD_TRAP_THRESHOLD = 1e7
+
+"""
+    occbin_likelihood_trapped(context, loglik) -> Bool
+
+Whether the PKF log likelihood `loglik` is rejected by the fix of the local patch of
+matlab/estimation/dsge_likelihood.m (Dynare 7.2 with the user's patch; not in stock 7.2): true
+when the fix is on (`context.work.occbin.likelihood_trap`, the default; see
+[`set_occbin_likelihood_trap!`](@ref)) and `abs(loglik) > 1e7`. Under the piecewise Kalman filter,
+failed regime searches can give finite but astronomically large values (up to 1e24 in size) that
+stock Dynare 7.2 returns as valid likelihoods (`info = 0`). The inversion filter is not concerned:
+MATLAB's objective is then occbin.IVF_posterior, not dsge_likelihood.
+"""
+occbin_likelihood_trapped(context::Context, loglik::Real) =
+    context.work.occbin.likelihood_trap && abs(loglik) > OCCBIN_LIKELIHOOD_TRAP_THRESHOLD
+
+"""
+    set_occbin_likelihood_trap!(context, value::Bool)
+    set_occbin_likelihood_trap!(context, statement::AbstractString)
+
+Switches the rejection of implausible OccBin PKF likelihoods (`abs(log likelihood) > 1e7`,
+[`occbin_likelihood_trapped`](@ref)) on (`true`, the default: the fix of the local patch of
+matlab/estimation/dsge_likelihood.m in the Dynare 7.2 installs) or off (`false`: stock Dynare 7.2,
+which returns such values with `info = 0`). A Dynare.jl setting, not a MATLAB option; it is kept
+in `context.work.occbin.likelihood_trap` and persists through `occbin_setup` and `estimation`. The
+second form is the line `options_.occbin.likelihood.trap = <value>;` of a `.mod` file (`true`,
+`false`, `1` or `0`; the preprocessor passes it as a native statement; MATLAB Dynare stores the
+field and ignores it).
+"""
+function set_occbin_likelihood_trap!(context::Context, value::Bool)
+    context.work.occbin.likelihood_trap = value
+    return context
+end
+
+function set_occbin_likelihood_trap!(context::Context, statement::AbstractString)
+    m = match(r"^\s*options_\.occbin\.likelihood\.trap\s*=\s*(.+?)\s*;?\s*$"s, statement)
+    m === nothing &&
+        error("options_.occbin.likelihood.trap: expected `options_.occbin.likelihood.trap = <true|false|1|0>;`, got `$(strip(statement))`")
+    v = strip(m.captures[1])
+    value = v in ("true", "1") ? true : v in ("false", "0") ? false :
+            error("options_.occbin.likelihood.trap: the value must be true, false, 1 or 0, got `$v`")
+    return set_occbin_likelihood_trap!(context, value)
+end
+
+"""
+    occbin_pkf_loglikelihood(θ, context, observations; trace = false,
+                             likelihood_trap = context.work.occbin.likelihood_trap)
 
 Log likelihood of the OccBin model with the piecewise Kalman filter at the estimated parameters
 `θ`, for `observations` (observed variables × periods, in levels). Returns `-Inf` where MATLAB
-Dynare's `dsge_likelihood` returns an infinite objective (error 320). With `trace = true`,
-returns also the per-period quantities (as `test/parity/occbin_nkm/make_pkf_trace.m` records
-them in MATLAB).
+Dynare's `dsge_likelihood` returns an infinite objective (error 320), and, with
+`likelihood_trap` (by default the setting of [`set_occbin_likelihood_trap!`](@ref), on), where
+the local patch of dsge_likelihood.m rejects the value (`abs` above 1e7, error 50,
+[`occbin_likelihood_trapped`](@ref)); with `likelihood_trap = false`, stock Dynare 7.2's value.
+With `trace = true`, returns also the per-period quantities (as
+`test/parity/occbin_nkm/make_pkf_trace.m` records them in MATLAB; `nothing` for a rejected
+point).
 """
-function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
+function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false,
+                                  likelihood_trap::Bool = context.work.occbin.likelihood_trap)
     set_estimated_parameters!(context, collect(θ))
     # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state, dynare_resolve.m)
     m = OccbinPKFModel(context)
@@ -575,6 +632,8 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     end
     lik .= 0.5 .* lik
     loglik = -sum(lik)
+    # the local patch of dsge_likelihood.m (see occbin_likelihood_trapped)
+    likelihood_trap && abs(loglik) > OCCBIN_LIKELIHOOD_TRAP_THRESHOLD && return trace ? (-Inf, nothing) : -Inf
     if trace
         return loglik, (lik = lik, regimes = regimes_, a0 = a0, a1 = a1, P1 = P1, rv = m.rv)
     end

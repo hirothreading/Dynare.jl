@@ -330,6 +330,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # trace_plot, mh_autocorrelation_function, generate_trace_plots and their options
                 # (src/estimation/posterior_graphs.jl)
                 graph_native_statement!(context, field["string"])
+            elseif startswith(lstrip(field["string"]), "options_.occbin.likelihood.trap")
+                # Dynare.jl's switch of the rejection of implausible OccBin PKF likelihoods
+                # (set_occbin_likelihood_trap!), passed through as a native statement
+                set_occbin_likelihood_trap!(context, field["string"])
             else
                 try
                     dynare_parse_eval(field["string"], context)
