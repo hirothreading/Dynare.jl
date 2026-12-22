@@ -301,7 +301,7 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
 - Bugs it found outside the perturbation code: **Dynare.jl ignored the values `initval` gives
   to exogenous variables** in `stoch_simul`, the estimation and the OccBin filters (four models:
   Solow_growth_rate_changes, Ramsey_Cass_Koopmans, Solow_nonstationary, Gali_2015 chapter 5
-  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (open, for the user to decide; branch `tmpterms-default`,
+  commitment ZLB), fixed 2026-12-21 (Known discrepancies); **the `notmpterms` default** (decided 2026-12-22: it stays, see Decisions; branch `tmpterms-default`,
   commit `e76053c`, not merged). Measured 2026-12-21 on the M4, first `dynare()` call of a fresh
   process: Andreasen (2012) at order 2 takes 1141 s without temporary terms and 4.4 s with them,
   at order 3 more than 1200 s against 16 s; fs2000 and SW2007 take the same either way; the
@@ -517,6 +517,39 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   multivariate diffuse periods; `H` added twice with a correlated measurement error after the
   univariate diffuse filter): Dynare.jl stores the diffuse contributions in the first column
   in the first case and follows MATLAB's arithmetic in the second.
+- **Preprocessor 7.2: facts** (2026-12-22). (a) `DynarePreprocessor_jll` 7.0.0 is built from the
+  tag `julia-7.0.0` of the preprocessor repository (`e4ba461`, 2025-07-03): master of July 2025
+  plus six commits that exist only on that tag, eight months before Dynare 7.0 was released.
+  No `julia-7.1` or `julia-7.2` tag exists and no later jll is registered. (b) The binary of
+  the installed Dynare 7.2 (`<DYNARE_REF>/preprocessor/dynare-preprocessor`) accepts
+  `language=julia json=compute` and writes the same generated Julia model functions for
+  `example1.mod`, byte for byte. Differences on that model: no `model_info.NNZDerivatives`, no
+  `DynamicParamsDerivs.jl`, `StaticParamsDerivs.jl` and their JSON files, and a `skewness` list
+  in `shocks`. Dynare.jl stores `NNZDerivatives` and never reads it, and never loads the
+  parameter-derivative files; with that one key made optional (trial in a scratch copy, not
+  committed), `example1`, `example1pf` and `Smets_Wouters_2007_45.mod` run with the 7.2 binary.
+  (c) JLLWrappers has no preference to override the path of an executable product; the ways
+  to use another binary are an artifact override for the whole depot or a setting read by
+  `src/DynarePreprocessor.jl`. (d) pydynare does not build the preprocessor: it is a Python
+  port of it, and uses Homebrew's 7.2 binary as test oracle only. Its script for 6.5 gives the
+  build recipe (meson, ninja, boost, bison >= 3.2, flex, a C++20 compiler with `std::jthread`).
+  Its JSON readers list the cases where the 7.2 preprocessor itself writes invalid JSON (bare
+  `Inf`, unquoted expression bounds in `estimated_params_bounds`, numbers as typed such as
+  `.02`, and others; `DYNARE_BUGS.md` #100, #104, #231, #250, #303, #304, #409, #450, #620,
+  #621, #625, #626, #863, #940): a 7.2 build does not remove those, Dynare.jl needs a tolerant
+  reader for them.
+- **MATLAB R2026a ends some batch runs with a segmentation violation** (Mac mini, macOS 27.3;
+  diagnosed 2026-12-22). It happens after the script has finished, when the interpreter thread
+  exits (`_pthread_tsd_cleanup`), and only in runs that loaded one of Dynare's MEX files with
+  a statically linked GNU OpenMP runtime (`perfect_foresight_problem`,
+  `perfect_foresight_block_problem`, `sparse_hessian_times_B_kronecker_C`,
+  `local_state_space_iteration_2`, `qmc_sequence`): perfect foresight and orders 2 and 3.
+  Reproduced with `example1pf.mod` (three runs out of three); `example1.mod` at order 1, a call
+  of `mjdgges` alone and MATLAB alone exit cleanly. The runtime registers a per-thread clean-up
+  function; MATLAB unloads the MEX file before the thread ends, and the clean-up then jumps
+  into unloaded code. `OMP_NUM_THREADS=1` and `clear mex` do not avoid it. Results and
+  fixtures are written before it happens; the exit status is 137 and a
+  `matlab_crash_dump.*` file is left in the home folder.
 - **Steady-state Kalman filter (`riccati_tol`): ported, off by default** (2026-12-21; the default
   is a decision for the user). MATLAB's filters test the change of the gain in every period
   (`max(abs(K(:)-oldK)) > riccati_tol`, default 1e-6; only after the last missing observation;
@@ -1132,6 +1165,29 @@ Decided by the user on 2026-12-21:
   built on SW2007 and NKM**, and the user wants the testing to move to those two models soon:
   when a suite built on fs2000 is next reworked, give it SW2007 (or NKM for OccBin) cases with
   MATLAB fixtures rather than more fs2000 ones.
+
+Decided by the user on 2026-12-22:
+
+- **Temporary terms stay off by default** (`notmpterms`; `usetmpterms` for large models). The
+  proposal stays on branch `tmpterms-default` (`e76053c`), not merged.
+- **Branches.** A branch that has been merged into `main` is deleted, on the Mac mini, the Mac
+  Pro and the fork; superseded candidates too. Done for `occbin-smoother`, `lre-matlab-pencil`
+  and `lre-matlab-pencil-2`.
+- **Preprocessor: towards 7.2** (the user's direction; the route is being settled, see
+  "Preprocessor 7.2: facts" under Known discrepancies).
+
+Asked by the user on 2026-12-22, the lead's recommendations (not yet confirmed):
+- Ill-conditioned test points: replace the platform-specific `@test_broken` marks by a
+  criterion fixed in advance, as pydynare does: the gap must be within 10 times the movement
+  of MATLAB's own result when the parameters move by 1e-13 (measured by the fixture script and
+  stored with the fixtures), with the usual 1e-9 as floor; only for points listed as ill
+  conditioned.
+- fs2000: no wholesale rebuild. Of the 18 parity suites whose files name fs2000, 15 also name
+  SW2007 or NKM (a count by file search, not a review of each case); `mcmc_options` and
+  `mode_file` have fs2000 only and get SW2007 cases first (`fs2000_likelihood` has its SW2007
+  counterpart in `sw2007`). fs2000 stays as the small fast model.
+- Extended path: keep MATLAB's homotopy; restore x01 to x03 with the complex-arithmetic
+  fallback. Seed: start each run from seed 0, as MATLAB. `riccati_tol`: MATLAB's default 1e-6.
 
 Still open:
 - **Saved contexts**: fields were added to `EstimatedParameters`, `EstimationResults`,
