@@ -1,0 +1,32 @@
+# MCMC options of MATLAB Dynare 7.2's estimation command, Smets and Wouters (2007), case sw_load_2 (see README.md); MATLAB run 2.6 s. Arrays in sw_load_2.f64.
+# Written by make_fixtures_sw2007.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+names,stderr ea,stderr eb,stderr eg,stderr eqs,stderr em,stderr epinf,stderr ew,crhoa,crhob,crhog,crhoqs,crhoms,crhopinf,crhow,cmap,cmaw,csadjcost,csigma,chabb,cprobw,csigl,cprobp,cindw,cindp,czcap,cfc,crpi,crr,cry,crdy,constepinf,constebeta,constelab,ctrend,cgy,calfa
+npar,36
+nblck,2
+replic,100
+session_replic,40
+mh_drop,0.5
+mh_conf_sig,0.90000000000000002
+mh_init_scale_factor,2
+MaxNumberOfBytes,100000000
+harmonic_mean_tolerance,0.01
+riccati_tol,9.9999999999999995e-07
+mh_jscale,0.29999999999999999
+log_marginal_density_mhm,NaN
+sub_draws,100
+posterior_max_subsample_draws,1200
+tune_status,0
+acceptance_ratio,0.29999999999999999,0.22500000000000001
+last_logpost,-1541.905973522267,-1540.4491711301841
+varlist,
+chain_first_row,61
+array,start,0,36,1
+array,lb,36,36,1
+array,ub,72,36,1
+array,last_parameters,108,2,36
+array,proposal_chol,180,36,36
+array,posterior_statistics,1476,36,14
+array,chain_1,1980,40,37
+array,chain_2,3460,40,37
+array,normals,4940,80,36
+array,iterations,7820,80,2

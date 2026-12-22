@@ -1,0 +1,41 @@
+# MCMC options of MATLAB Dynare 7.2's estimation command, Smets and Wouters (2007), case sw_tune_a (see README.md); MATLAB run 8.6 s. Arrays in sw_tune_a.f64.
+# Written by make_fixtures_sw2007.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+names,stderr ea,stderr eb,stderr eg,stderr eqs,stderr em,stderr epinf,stderr ew,crhoa,crhob,crhog,crhoqs,crhoms,crhopinf,crhow,cmap,cmaw,csadjcost,csigma,chabb,cprobw,csigl,cprobp,cindw,cindp,czcap,cfc,crpi,crr,cry,crdy,constepinf,constebeta,constelab,ctrend,cgy,calfa
+npar,36
+nblck,1
+replic,20
+session_replic,20
+mh_drop,0.5
+mh_conf_sig,0.90000000000000002
+mh_init_scale_factor,2
+MaxNumberOfBytes,100000000
+harmonic_mean_tolerance,0.01
+riccati_tol,9.9999999999999995e-07
+mh_jscale,0.47279432542297639
+log_marginal_density_mhm,Inf
+sub_draws,10
+posterior_max_subsample_draws,1200
+tune_status,1
+tune_target,0.29999999999999999
+tune_maxiter,200
+tune_rho,0.69999999999999996
+tune_stepsize,20
+tune_c1,0.34999999999999998
+tune_c2,0.34999999999999998
+tune_c3,4
+tune_guess,0.29999999999999999
+acceptance_ratio,0
+last_logpost,-1527.6583164552148
+varlist,
+chain_first_row,1
+array,start,0,36,1
+array,lb,36,36,1
+array,ub,72,36,1
+array,invhess,108,36,36
+array,last_parameters,1404,1,36
+array,posterior_statistics,1440,36,14
+array,tune_steps,1944,8,5
+array,chain_1,1984,20,37
+array,normals,2724,180,36
+array,iterations,9204,20,2
+array,tune,9244,160,2

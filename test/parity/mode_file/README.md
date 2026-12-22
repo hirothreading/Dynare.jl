@@ -60,3 +60,39 @@ Also checked: MATLAB's default `mh_replic` (20000), `mh_nblck` (2) and `mh_jscal
 ## Results (2026-12-20, M4 Mac mini, Julia 1.12, `--check-bounds=yes`)
 
 40 tests pass. For all four MATLAB files: covariance gap 1.9e-16, Laplace gap 1.4e-12.
+
+## Smets and Wouters (2007)
+
+Test: `test_mode_file_sw2007.jl` (about 8 s when run first, 2.4 s after the other estimation tests). The cases above on the general
+functionality model, `../sw2007/sw2007_common.inc` with the default set-up of
+`../sw2007/sw2007_default.mod` (`lik_init = 1`, no presample, the 230 observations of
+`../sw2007/usmodel_data.csv`), 36 estimated parameters.
+
+**Fixtures.** `make_fixtures_sw2007.m` (through `run_matlab_sw2007.sh`, about 3.5 minutes, most of it
+the mode search) runs MATLAB's newrat (`mode_compute = 5`) from the initial values of
+`estimated_params` and copies its `_mode.mat` here as `sw_newrat_mode.mat` (85 iterations, 17,213
+evaluations, minus the log posterior kernel 1527.6583164552148: the mode of `../sw2007` and
+`../newrat_sw2007`). From it, `sw_reversed_mode.mat`, `sw_old_names_mode.mat`, `sw_extra_mode.mat`
+(as the fs2000 variants) and `sw_partial_mode.mat` (8 parameters: 4 shocks' standard deviations,
+`crhog`, `cmap`, `cprobw`, `crdy`, and the extra one). Then `estimation(mode_compute = 0,
+mode_file = ...)` on the first four: the mode, `oo_.posterior.optimization.Variance`, the Laplace
+approximation and the log posterior kernel at the mode (`../sw2007/eval_point.m`), in
+`sw_fixtures.csv` (rows `case,quantity,values...`; the variance row-major; a case whose variance
+equals an earlier case's bit for bit gets `variance_equals`: here all four, since MATLAB restricts
+`hh` before inverting it); and the starting point of a newrat search from the partial file. **MATLAB's
+default options** (`riccati_tol = 1e-6`, unlike the fs2000 fixtures); `sw_newrat_mode.mat` is also
+the starting point of the SW2007 MCMC cases of `../mcmc_options`.
+
+**Checks and tolerances**: those of the fs2000 cases (table above), plus the log posterior kernel at
+the loaded mode, abs 1e-6 (the Laplace approximation's tolerance), computed with `riccati_tol = 1e-6`
+set explicitly in the test (MATLAB's default), and the Laplace approximation recomputed from it.
+Dynare.jl's saved context as mode file: the context saved by the run of the `as_saved` case
+(`mode_compute = 0`; no Dynare.jl mode search, which on this model takes minutes and ends at a
+path-dependent point, see `../newrat_sw2007`), read back by a second run.
+
+**Results** (MATLAB R2026a Update 3, Dynare 7.2 arm64, Apple M4 Mac mini, 2026-12-22; Julia 1.12,
+`--check-bounds=yes`): 35 of 35 pass. All four MATLAB files: mode exact, covariance gap 4.0e-15,
+Laplace approximation and log posterior kernel within 3.9e-12 of MATLAB's. The kernel at the mode is
+the same with `riccati_tol = -1` and `1e-6` (difference 0: the filter does not reach the
+steady-state switch here), so the Laplace approximation of the `.mod` run (Dynare.jl's default
+`riccati_tol`) matches either way.
