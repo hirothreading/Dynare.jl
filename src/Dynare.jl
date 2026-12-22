@@ -40,6 +40,7 @@ include("initialization.jl")
 include("deterministic_trends.jl")
 include("DynareParser.jl")
 export parser
+include("preprocessor_json.jl")
 include("DynarePreprocessor.jl")
 export dynare_preprocess
 include("dynare_nonlinear_solvers.jl")
@@ -124,9 +125,17 @@ function dynare(modfile_arg::String, args...)
     end
     if preprocessing
         modfilename = modname * ".mod"
+        # a DYNARE_PREPROCESSOR that is not an executable file: an error, before anything runs
+        preprocessor_path()
+        LAST_PREPROCESSOR_ERROR[] = nothing
         try
             dynare_preprocess(modfilename, arglist)
-        catch
+        catch e
+            # as before, no exception: the preprocessor's own message (with the line and the
+            # columns) and the binary that ran are printed and logged, and kept for
+            # last_preprocessor_error()
+            e isa DynarePreprocessorError && (LAST_PREPROCESSOR_ERROR[] = e)
+            @error sprint(showerror, e)
             return []
         end
     end
@@ -160,7 +169,12 @@ using PrecompileTools
     redirect_stdout(devnull) do
     redirect_stderr(devnull) do
         modelpath = dirname(@__DIR__) * "/test/models/example1/example1"
-        dynare(modelpath)
+        # always the binary of DynarePreprocessor_jll: the binary is chosen at every call from
+        # DYNARE_PREPROCESSOR (nothing about it is stored in the precompiled image), and a
+        # variable set when the package is precompiled must neither change nor break the workload
+        withenv(PREPROCESSOR_ENV => nothing) do
+            dynare(modelpath)
+        end
     end
     end
 end

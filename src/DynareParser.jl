@@ -8,9 +8,8 @@ using StatsFuns
 using AxisArrayTables
 
 @noinline function parseJSON(modfilename::String)
-    modelstring::String =
-        open(f -> read(f, String), modfilename * "/model/json/modfile.json")
-    modeljson = JSON.parse(modelstring, dicttype=Dict{String, Any})
+    # strict parse, then the repairs of the preprocessor's invalid JSON (src/preprocessor_json.jl)
+    modeljson = read_preprocessor_json(modfilename * "/model/json/modfile.json")
     return modeljson
 end
 
@@ -536,7 +535,8 @@ get_model_info(field::Dict{String,Any}) = ModelInfo(
         field["orig_maximum_lag_with_diffs_expanded"]::Int,
     ),
     field["orig_maximum_lead"]::Int,
-    field["NNZDerivatives"]::Vector{Any},
+    # not written by the preprocessor of Dynare 7.2 (DYNARE_PREPROCESSOR); stored, never read
+    get(field, "NNZDerivatives", Any[])::Vector{Any},
 )
 
 function verbatim(field::Dict{String,Any})

@@ -799,6 +799,16 @@ function shocks!(context::Context, field::Dict{String,Any})
                                     overwrite = get(field, "overwrite", false))
         return nothing
     end
+    # skew (Dynare 7.0 and later; the preprocessor of DynarePreprocessor_jll rejects it, the 7.2
+    # one writes a `skewness` list): MATLAB keeps the nonzero entries in M_.Skew_e and then draws
+    # skew-normal shocks (simult.m, stoch_simul.m, csn_update_specification.m). Not ported.
+    for s in get(field, "skewness", Any[])
+        v = s["skewness"]
+        value = v isa Number ? Float64(v) : Float64(dynare_parse_eval(string(v), context))
+        value == 0 ||
+            error("shocks: skew is not supported by Dynare.jl (skew $(s["name"]) = $value; MATLAB Dynare 7.2 " *
+                  "draws skew-normal shocks from M_.Skew_e)")
+    end
     observed_variables = context.work.observed_variables
     Sigma = context.models[1].Sigma_e
     Sigma_m = context.work.Sigma_m

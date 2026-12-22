@@ -339,7 +339,9 @@ end
         end
 
         @testset "mode_check" begin
-            for run in ("fs_mc", "fs_mc_opts", "fs_mc_loglin", "sw_mc")
+            # fs_mc_inf: mode_check_neighbourhood_size = Inf in the .mod file (the preprocessor
+            # writes a bare Inf, repaired by Dynare.jl's JSON reader: src/preprocessor_json.jl)
+            for run in ("fs_mc", "fs_mc_opts", "fs_mc_loglin", "sw_mc", "fs_mc_inf")
                 context = eo2_dynare(tmp, run)
                 mc = context.results.model_results[1].estimation.mode_check
                 @test mc isa D.ModeCheckResults

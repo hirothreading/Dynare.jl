@@ -10,6 +10,7 @@ using LinearAlgebra
 import Dynare.Random
 using Dynare.Printf: @printf   # Printf is not a test dependency
 using Test
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
 
 const SS_DIR = @__DIR__
 const SS_TOL = 1e-9
@@ -398,7 +399,12 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
                     @test msg !== nothing && occursin("logarithmic_reduction is not supported yet", msg)
                     # dr = aim (d_o1_aim.mod): the pinned preprocessor (jll 7.0) rejects it with a
                     # syntax error, which dynare() prints without raising (Known discrepancies);
-                    # the option aim_solver raises an error (testset "options")
+                    # the option aim_solver raises an error (testset "options"). The 7.2
+                    # preprocessor (DYNARE_PREPROCESSOR) accepts it: Dynare.jl's error
+                    if PP_STOCK_72
+                        msg = ss_error_message(() -> ss_run(model, "d_o1_aim"))
+                        @test msg !== nothing && occursin("dr = aim is not available in Dynare.jl", msg)
+                    end
                 end
                 @testset "variables after the command (symbol_list): the same numbers for a subset" begin
                     context = ss_run(model, "a_o1")

@@ -7,6 +7,7 @@ using Dynare
 using LinearAlgebra
 using Dynare.Printf: @printf
 using Test
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
 
 const EO3_DIR = @__DIR__
 const EO3_PARITY = joinpath(EO3_DIR, "..")
@@ -194,8 +195,15 @@ end
             @test occursin("smoother, consider_all_endogenous", text)
             write(joinpath(tmp, "fs_nofreq.mod"), replace(text, "smoother, consider_all_endogenous" =>
                                                           "smoother, frequentist_smoother=false, consider_all_endogenous"))
-            # (a preprocessor error is printed and dynare returns no context)
-            @test_broken eo3_dynare(tmp, "fs_nofreq") isa D.Context
+            if PP_STOCK_72
+                # the 7.2 preprocessor (DYNARE_PREPROCESSOR): the option from the .mod file
+                ctx = eo3_dynare(tmp, "fs_nofreq")
+                @test ctx isa D.Context
+                @test ctx isa D.Context && ctx.results.model_results[1].estimation.smoother === nothing
+            else
+                # (a preprocessor error is printed and dynare returns no context)
+                @test_broken eo3_dynare(tmp, "fs_nofreq") isa D.Context
+            end
             write(joinpath(tmp, "fs_nofreq.mod"), text)
             ctx = eo3_dynare(tmp, "fs_nofreq")
             @test ctx.results.model_results[1].estimation.smoother !== nothing

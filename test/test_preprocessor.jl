@@ -1,0 +1,252 @@
+# The choice of the Dynare preprocessor binary (environment variable DYNARE_PREPROCESSOR), the
+# messages of a failed preprocessing, and the repairs of the invalid JSON that the preprocessor
+# writes in some cases (src/DynarePreprocessor.jl, src/preprocessor_json.jl). The values the
+# repairs give are those that MATLAB Dynare 7.2 uses: they were read in the driver.m that the 7.2
+# preprocessor writes (MATLAB output) for the .mod texts of this file (generated 2026-12-22 by
+# writing each text to a file and running <dynare>/preprocessor/dynare-preprocessor on it), and
+# are quoted beside each check. Each repair testset also checks that the repair was needed (the
+# preprocessor's raw JSON is repaired by that repair). Runs with either binary (with
+# DYNARE_PREPROCESSOR set, it is assumed to be Dynare 7.2's).
+using Dynare
+using Test
+include(joinpath(@__DIR__, "parity", "preprocessor_binary.jl"))   # PP_STOCK_72
+
+const PPT_MODEL = """
+var y c k a h b;
+varexo e u;
+parameters beta rho alpha delta theta psi tau;
+alpha = 0.36; rho = 0.95; tau = 0.025; beta = 0.99; delta = 0.025; psi = 0; theta = 2.95;
+model;
+c*theta*h^(1+psi)=(1-alpha)*y;
+k = beta*(((exp(b)*c)/(exp(b(+1))*c(+1)))*(exp(b(+1))*alpha*y(+1)+(1-delta)*k));
+y = exp(a)*(k(-1)^alpha)*(h^(1-alpha));
+k = exp(b)*(y-c)+(1-delta)*k(-1);
+a = rho*a(-1)+tau*b(-1) + e;
+b = tau*a(-1)+rho*b(-1) + u;
+end;
+initval;
+y = 1.08068253095672; c = 0.80359242014163; h = 0.29175631001732; k = 11.08360443260358; a = 0; b = 0; e = 0; u = 0;
+end;
+"""
+
+# writes name.mod in tmp, runs the preprocessor only, returns the statements of its JSON as
+# Dynare.jl reads them
+function ppt_statements(tmp, name, text)
+    write(joinpath(tmp, name * ".mod"), text)
+    redirect_stdout(devnull) do
+        Dynare.dynare_preprocess(joinpath(tmp, name * ".mod"), Any[])
+    end
+    return Dynare.read_preprocessor_json(joinpath(tmp, name, "model", "json", "modfile.json"))["statements"]
+end
+ppt_statement(statements, name) = only(s for s in statements if s["statementName"] == name)
+
+# the repairs that the raw JSON of model `name` needed (src/preprocessor_json.jl)
+ppt_repairs(tmp, name) =
+    unique(Dynare.repair_preprocessor_json(read(joinpath(tmp, name, "model", "json", "modfile.json"), String))[2])
+
+function ppt_dynare(tmp, name, text)
+    write(joinpath(tmp, name * ".mod"), text)
+    return redirect_stdout(devnull) do
+        cd(() -> dynare(joinpath(tmp, name * ".mod"), "stoponerror"), tmp)
+    end
+end
+
+@testset "Dynare preprocessor: binary, messages, JSON repairs" begin
+    @testset "the binary" begin
+        withenv("DYNARE_PREPROCESSOR" => nothing) do
+            @test !Dynare.external_preprocessor()
+            @test Dynare.preprocessor_path() == Dynare.DynarePreprocessor_jll.dynare_preprocessor_path
+        end
+        mktempdir() do tmp
+            missing_file = joinpath(tmp, "no-such-preprocessor")
+            withenv("DYNARE_PREPROCESSOR" => missing_file) do
+                @test Dynare.external_preprocessor()
+                e = try Dynare.preprocessor_path(); nothing catch err; err end
+                @test e isa ErrorException && occursin("no such file", e.msg) && occursin(missing_file, e.msg)
+                # dynare() raises it before anything runs
+                write(joinpath(tmp, "m.mod"), PPT_MODEL)
+                @test_throws ErrorException cd(() -> dynare(joinpath(tmp, "m.mod")), tmp)
+            end
+            notexec = joinpath(tmp, "not-executable")
+            write(notexec, "")
+            chmod(notexec, 0o644)
+            withenv("DYNARE_PREPROCESSOR" => notexec) do
+                e = try Dynare.preprocessor_path(); nothing catch err; err end
+                @test e isa ErrorException && occursin("not executable", e.msg)
+            end
+            if Sys.isunix()
+                # an external binary that fails: its message reaches the user, with the binary
+                fake = joinpath(tmp, "fake-preprocessor")
+                write(fake, "#!/bin/sh\necho 'Starting preprocessing of the model file ...'\n" *
+                            "echo 'ERROR: m.mod: line 3, cols 7-9: syntax error, unexpected IDENTIFIER'\nexit 1\n")
+                chmod(fake, 0o755)
+                withenv("DYNARE_PREPROCESSOR" => fake) do
+                    ctx = redirect_stdout(devnull) do
+                        redirect_stderr(devnull) do
+                            cd(() -> dynare(joinpath(tmp, "m.mod")), tmp)
+                        end
+                    end
+                    @test ctx == []
+                    msg = pp_last_error_message()
+                    @test occursin("ERROR: m.mod: line 3, cols 7-9: syntax error", msg)
+                    @test occursin(fake, msg) && occursin("DYNARE_PREPROCESSOR", msg)
+                    @test Dynare.last_preprocessor_error().status == 1
+                end
+                # a relative path is taken from the current folder (the preprocessor runs in the
+                # folder of the .mod file)
+                mkdir(joinpath(tmp, "sub"))
+                write(joinpath(tmp, "sub", "m.mod"), PPT_MODEL)
+                cd(tmp) do
+                    withenv("DYNARE_PREPROCESSOR" => "fake-preprocessor") do
+                        @test Dynare.preprocessor_path() == abspath("fake-preprocessor")
+                        ctx = redirect_stdout(devnull) do
+                            redirect_stderr(() -> dynare(joinpath("sub", "m.mod")), devnull)
+                        end
+                        @test ctx == [] && occursin("ERROR: m.mod: line 3", pp_last_error_message())
+                    end
+                end
+            end
+        end
+    end
+
+    mktempdir() do tmp
+        @testset "a preprocessor error: the message with its line and columns" begin
+            ctx = redirect_stderr(devnull) do
+                ppt_dynare(tmp, "syntax_err", PPT_MODEL * "stoch_simul(order=1, no_such_option);\n")
+            end
+            @test ctx == []
+            msg = pp_last_error_message()
+            @test occursin(r"syntax_err.mod: line \d+, cols? \d+", msg) && occursin("syntax error", msg)
+            @test occursin("binary: ", msg)
+            # a run that succeeds clears it
+            @test ppt_dynare(tmp, "ok", PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n") isa Dynare.Context
+            @test Dynare.last_preprocessor_error() === nothing
+        end
+
+        @testset "json_inf (DYNARE_BUGS.md #231): a bare Inf" begin
+            # driver.m: options_.mode_check.neighbourhood_size = Inf; / = -Inf; options_.dsge_var = Inf;
+            st = ppt_statements(tmp, "j_inf", PPT_MODEL * "varobs y;\nestimated_params; alpha, normal_pdf, .3, .05; end;\n" *
+                                "estimation(datafile=d, mode_check, mode_check_neighbourhood_size=Inf, dsge_var=inf, mh_replic=0);\n" *
+                                "estimation(datafile=d, mode_check, mode_check_neighbourhood_size=-Inf, mh_replic=0);\n")
+            @test ppt_repairs(tmp, "j_inf") == ["json_inf (#231)"]
+            est = [s for s in st if s["statementName"] == "estimation"]
+            @test est[1]["options"]["mode_check.neighbourhood_size"] === Inf
+            @test est[1]["options"]["dsge_var"] === Inf
+            @test est[2]["options"]["mode_check.neighbourhood_size"] === -Inf
+        end
+
+        @testset "json_number (#620): numbers as typed" begin
+            # driver.m: options_.mh_jscale = .3; options_.mode_check.neighbourhood_size = 1.;
+            st = ppt_statements(tmp, "j_num", PPT_MODEL * "varobs y;\nestimated_params; alpha, normal_pdf, .3, .05; end;\n" *
+                                "estimation(datafile=d, mh_jscale=.3, mode_check, mode_check_neighbourhood_size=1., mh_replic=0);\n")
+            @test ppt_repairs(tmp, "j_num") == ["json_number (#620)"]
+            o = ppt_statement(st, "estimation")["options"]
+            @test o["mh_jscale"] == 0.3
+            @test o["mode_check.neighbourhood_size"] == 1.0
+            # (a leading zero, as JSON forbids it)
+            @test Dynare.parse_preprocessor_json("""{"a": 010, "b": [01, -.5e1]}""") == Dict{String, Any}("a" => 10, "b" => Any[1, -5.0])
+        end
+
+        @testset "json_bound_expression (#863): an estimated_params_bounds bound that is an expression" begin
+            # driver.m: estim_params_.corrx(tmp1,4) = (-0.5); estim_params_.corrx(tmp1,5) = 0.5;
+            text = PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n" *
+                   "estimated_params; alpha, .3, normal_pdf, .3, .05; corr e, u, 0.1, normal_pdf, 0, 0.2; end;\n" *
+                   "estimated_params_bounds; corr e, u, -0.5, 0.5; end;\n"
+            b = only(ppt_statement(ppt_statements(tmp, "j_bound", text), "estimated_params_bounds")["params"])
+            @test ppt_repairs(tmp, "j_bound") == ["json_bound_expression (#863)"]
+            @test b["lower_bound"] == "(-0.5)" && b["upper_bound"] == 0.5
+            ctx = ppt_dynare(tmp, "j_bound2", text)
+            @test ctx isa Dynare.Context
+            if ctx isa Dynare.Context
+                ep = ctx.work.estimated_parameters
+                k = findfirst(!=("alpha"), ep.name)
+                @test ep.lower_bound[k] == -0.5 && ep.upper_bound[k] == 0.5
+            end
+        end
+
+        @testset "json_bare_name (#304): an option value written unquoted" begin
+            # driver.m: options_.plot_shock_decomp.colormap = jet;
+            st = ppt_statements(tmp, "j_name", PPT_MODEL * "varobs y;\nshock_decomposition(colormap=jet) y;\n")
+            @test ppt_repairs(tmp, "j_name") == ["json_bare_name (#304)"]
+            @test ppt_statement(st, "shock_decomposition")["options"]["plot_shock_decomp.colormap"] == "jet"
+        end
+
+        @testset "json_backslash (#303): a backslash in an equation tag" begin
+            # MATLAB keeps the tag's text as typed: M_.equations_tags = { 1 , 'name' , '$\Delta \beta c$' ; ...}
+            text = replace(PPT_MODEL, "c*theta*h^(1+psi)" => "[name='\$\\Delta \\beta c\$'] c*theta*h^(1+psi)") *
+                   "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\nstoch_simul(order=1, irf=0);\n"
+            ctx = ppt_dynare(tmp, "j_tag", text)
+            @test ctx isa Dynare.Context
+            @test ppt_repairs(tmp, "j_tag") == ["json_backslash (#303)"]
+            j = Dynare.read_preprocessor_json(joinpath(tmp, "j_tag", "model", "json", "modfile.json"))
+            @test j["model"][1]["tags"]["name"] == "\$\\Delta \\beta c\$"
+        end
+
+        @testset "what can't be repaired: the first error, with the file" begin
+            e = try Dynare.parse_preprocessor_json("""{"a": {{"b": 1}}}""", file = "x.json"); nothing catch err; err end
+            @test e isa ErrorException && occursin("x.json", e.msg) && occursin("invalid JSON", e.msg)
+            # valid JSON is read as before, even when it holds the words the repairs look for
+            s = """{"name": "Inf", "rhs": "a*.5 + Inf", "x": 1.5e-3}"""
+            @test Dynare.parse_preprocessor_json(s) == Dict{String, Any}("name" => "Inf", "rhs" => "a*.5 + Inf", "x" => 1.5e-3)
+        end
+
+        @testset "skew in a shocks block" begin
+            text = PPT_MODEL * "shocks; var e; stderr 0.01; skew e = 0.2; var u; stderr 0.01; end;\n"
+            if PP_STOCK_72
+                # the 7.2 preprocessor writes the skewness list: Dynare.jl's error
+                e = try ppt_dynare(tmp, "j_skew", text); nothing catch err; err end
+                @test e !== nothing && occursin("skew is not supported by Dynare.jl", sprint(showerror, e))
+            else
+                # DynarePreprocessor_jll rejects skew (a syntax error)
+                @test redirect_stderr(() -> ppt_dynare(tmp, "j_skew", text), devnull) == []
+                @test occursin("syntax error", pp_last_error_message())
+            end
+            # the handler, whatever the binary: an error for a nonzero skewness, nothing for 0
+            ctx = ppt_dynare(tmp, "j_noskew", PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n")
+            field(v) = Dict{String, Any}("statementName" => "shocks", "overwrite" => false, "variance" => Any[],
+                                         "stderr" => Any[], "covariance" => Any[], "correlation" => Any[],
+                                         "skewness" => Any[Dict{String, Any}("name" => "e", "name2" => "e", "name3" => "e", "skewness" => v)])
+            e = try Dynare.shocks!(ctx, field("0.2")); nothing catch err; err end
+            @test e !== nothing && occursin("skew is not supported by Dynare.jl", sprint(showerror, e))
+            @test (Dynare.shocks!(ctx, field("0")); true)
+        end
+
+        @testset "skew in estimated_params, estimated_params_init, estimated_params_bounds" begin
+            # the 7.2 preprocessor writes a skew line as {"var": <shock>, "type": "skewness"}, which
+            # must not be read as a standard deviation
+            ctx = ppt_dynare(tmp, "j_noskew2", PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n")
+            skew = Dict{String, Any}("var" => "e", "type" => "skewness", "init_val" => "0.1", "lower_bound" => "(-0.5)",
+                                     "upper_bound" => 0.5, "prior_distribution" => 3, "mean" => "0", "std" => "0.2",
+                                     "p3" => "NaN", "p4" => "NaN", "jscale" => "NaN")
+            for (f, block) in ((Dynare.parse_estimated_parameters!, "estimated_params"),
+                               (Dynare.parse_estimated_parameter_init!, "estimated_params_init"),
+                               (Dynare.estimated_params_bounds!, "estimated_params_bounds"),
+                               (Dynare.estimated_params_remove!, "estimated_params_remove"))
+                e = try f(ctx, Dict{String, Any}("statementName" => block, "params" => Any[skew])); nothing catch err; err end
+                @test e !== nothing && occursin("$block: skew e is not supported by Dynare.jl", sprint(showerror, e))
+            end
+            text = PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n" *
+                   "estimated_params; alpha, .3, normal_pdf, .3, .05; end;\nestimated_params_bounds; skew e, -0.5, 0.5; end;\n"
+            if PP_STOCK_72
+                # (the #863 trigger: the bound (-0.5) is repaired, then the error)
+                e = try ppt_dynare(tmp, "j_skew_bounds", text); nothing catch err; err end
+                @test e !== nothing && occursin("estimated_params_bounds: skew e is not supported by Dynare.jl", sprint(showerror, e))
+            else
+                @test redirect_stderr(() -> ppt_dynare(tmp, "j_skew_bounds", text), devnull) == []
+            end
+        end
+
+        @testset "Julia-only syntax of DynarePreprocessor_jll" begin
+            # initval after endval (commit e4ba4611): the 7.2 preprocessor's error
+            text = PPT_MODEL * "endval; y = 1.08068253095672; c = 0.80359242014163; h = 0.29175631001732; k = 11.08360443260358; end;\n" *
+                   "initval; a = 0; end;\n"
+            ctx = redirect_stderr(() -> ppt_dynare(tmp, "j_order", text), devnull)
+            if PP_STOCK_72
+                @test ctx == []
+                @test occursin("an 'initval' block cannot appear after an 'endval' block", pp_last_error_message())
+            else
+                @test ctx isa Dynare.Context
+            end
+        end
+    end
+end

@@ -12,6 +12,7 @@ include("test_scenario.jl")
 include("test_deterministic_trends.jl")
 include("test_detrend_data.jl")
 include("test_model_functions_guard.jl")
+include("test_preprocessor.jl")
 include("parity/fs2000_likelihood/test_fs2000_likelihood.jl")
 include("parity/likelihood_filters/test_likelihood_filters.jl")
 include("parity/occbin_solver/test_occbin_solver.jl")
@@ -103,8 +104,15 @@ sim_a = Dynare.simulation("a")
 trends = context.results.model_results[1].trends
 @test Dynare.simulation(1, lastperiod=101)[101, :] ≈ transpose(vcat(trends.endogenous_steady_state, trends.exogenous_steady_state))
 
+include("parity/preprocessor_binary.jl")   # PP_STOCK_72
 context = @dynare "models/example1pf/example1pf_endval" "stoponerror"
-@test Dynare.simulation(1)[300, 1:6] ≈ transpose(context.results.model_results[1].trends.endogenous_terminal_steady_state)
+if PP_STOCK_72
+    # initval after endval: syntax of DynarePreprocessor_jll only (commit e4ba4611 of its tag
+    # julia-7.0.0); the Dynare 7.2 preprocessor (DYNARE_PREPROCESSOR) rejects it
+    @test_broken context isa Dynare.Context
+else
+    @test Dynare.simulation(1)[300, 1:6] ≈ transpose(context.results.model_results[1].trends.endogenous_terminal_steady_state)
+end
 context = @dynare "models/initialization/neoclassical1" "stoponerror"
 context = @dynare "models/initialization/neoclassical5" "stoponerror"
 using PATHSolver

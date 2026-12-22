@@ -387,6 +387,7 @@ function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
     parameters = context.work.estimated_parameters
     symboltable = context.symboltable
     for p in fields["params"]
+        check_estimated_skew(p, "estimated_params")
         if "param" in keys(p)
             push!(parameters.name, p["param"])
             push!(parameters.index, symboltable[p["param"]].orderintype)
@@ -496,6 +497,7 @@ function parse_estimated_parameter_init!(context::Context, fields::Dict{String,A
     parameters = context.work.estimated_parameters
     np = length(parameters)
     for p in fields["params"]
+        check_estimated_skew(p, "estimated_params_init")
         if "param" in keys(p)
             k = Base.findfirst(p["param"], parameters.name)
         elseif "var" in keys(p)

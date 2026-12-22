@@ -53,7 +53,7 @@ const KORDER_SPARSE_F3 = isdefined(KOrderPerturbations, :f3_mul_kron3!)
 function read_dynamic_g3_sparse_indices(context::Context)
     file = joinpath(context.modfileinfo.modfilepath, "model", "json", "modfile.json")
     isfile(file) || error("stoch_simul(order = 3): $file, written by the preprocessor, is missing")
-    j = JSON.parsefile(file)
+    j = read_preprocessor_json(file)
     haskey(j, "dynamic_g3_sparse_indices") ||
         error("stoch_simul(order = 3): the preprocessor did not write the third-order derivatives")
     return [Vector{Int}(v) for v in j["dynamic_g3_sparse_indices"]]

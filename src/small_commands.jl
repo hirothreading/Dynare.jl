@@ -172,6 +172,16 @@ end
 # estimated_params_bounds, estimated_params_remove
 #############################################################################################
 
+# `skew` lines of estimated_params, estimated_params_init, estimated_params_bounds and
+# estimated_params_remove (Dynare 7.0 and later): the 7.2 preprocessor writes them as
+# {"var": <shock>, "type": "skewness", ...}, which would otherwise read as a standard deviation;
+# the pinned preprocessor rejects them. Skewed shocks are not ported.
+function check_estimated_skew(p::AbstractDict, block::AbstractString)
+    get(p, "type", "") == "skewness" &&
+        error("$block: skew $(get(p, "var", "")) is not supported by Dynare.jl (skewed shocks are not ported)")
+    return nothing
+end
+
 # the position of the estimated_params entry `p` (a JSON dictionary with "param", "var" or
 # "var1"/"var2") in the estimated parameters, and its name for messages
 function estimated_param_position(ep::EstimatedParameters, p::Dict{String,Any})
@@ -205,6 +215,7 @@ that is not estimated is left alone (with a warning in Dynare.jl).
 function estimated_params_bounds!(context::Context, field::Dict{String,Any})
     ep = context.work.estimated_parameters
     for p in field["params"]
+        check_estimated_skew(p, "estimated_params_bounds")
         k, what, _ = estimated_param_position(ep, p)
         if k === nothing
             @warn "estimated_params_bounds: the $what is not estimated: bounds ignored (as MATLAB Dynare)"
@@ -232,6 +243,7 @@ calibrated value.
 function estimated_params_remove!(context::Context, field::Dict{String,Any})
     ep = context.work.estimated_parameters
     for p in field["params"]
+        check_estimated_skew(p, "estimated_params_remove")
         k, what, _ = estimated_param_position(ep, p)
         k === nothing && error("estimated_params_remove: $what is not estimated.")
         n = length(ep.name)
