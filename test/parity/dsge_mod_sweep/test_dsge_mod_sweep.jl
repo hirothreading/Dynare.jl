@@ -7,6 +7,10 @@
 # Tolerance: |Julia - MATLAB| <= 1e-9 max(1, |MATLAB|) per entry; sums within 1e-9 (number of
 # entries + sum of |MATLAB|), the bound that the entrywise tolerance implies.
 # Cases that can't pass yet are listed in SW_KNOWN with the reason (README.md: status of every model).
+# Cases listed in SW_ILL_CONDITIONED are compared with the measured-noise criterion (../measured_noise.jl):
+# |Julia - MATLAB| <= 10 move + the plain bound above, entry by entry, where move is how far MATLAB's own
+# value moves when the parameters are nudged by 1e-13 relative (make_noise.m, run_matlab_noise.sh,
+# fixtures/noise/<id>.csv, made on the machine of fixtures/<id>.csv).
 # Run from test/: include("parity/dsge_mod_sweep/test_dsge_mod_sweep.jl"); SWEEP_ONLY=id1,id2 restricts it.
 
 using Dynare
@@ -14,6 +18,7 @@ using Test
 using Dynare.Printf: @printf, @sprintf
 
 const SW_DIR = @__DIR__
+include(joinpath(SW_DIR, "..", "measured_noise.jl"))
 const SW_TOL = 1e-9
 const SW_FIELDS = ("ghx", "ghu", "ghxx", "ghxu", "ghuu", "ghs2", "ghxxx", "ghxxu", "ghxuu", "ghuuu", "ghxss", "ghuss")
 
@@ -47,14 +52,29 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 2) => "order-2 derivatives: > 10 min of compilation (notmpterms)",
     ("Andreasen_2012__Andreasen_2012_rare_disasters", 3) => "order-3 derivatives: > 10 min of compilation (notmpterms)")
 
-# Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): one third-order rule is just
-# above the tolerance (2.5e-9), where the same machine with Julia 1.13.2 gives 9.7e-11 and the
-# Apple M4 with Julia 1.12.5 gives 5.9e-10. Rounding that differs between Julia versions is the
-# suspected cause, not verified. Not measured on arm64 with 1.10. (Jermann (1998) at order 3 was
-# in this list too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
+# Cases listed as ill conditioned: compared with the measured-noise criterion when their noise fixture
+# fixtures/noise/<id>.csv exists and measured the case (a case of SW_KNOWN must then pass it; one that fails
+# it stays a genuine open item: take it out of this list, keep it in SW_KNOWN with the gap and the move);
+# otherwise as before (SW_KNOWN: @test_broken; else the plain tolerance). Measured moves: not yet (the
+# fixtures come from the Mac Pro: run_matlab_noise.sh must run there). At order 3 MATLAB's solution does not
+# repeat itself bit for bit (README.md): there the move is measured from the committed fixture value
+# (noise_status ok_fixture_base, decided 2026-12-22), with the same criterion.
+# Guerrieri and Iacoviello (2015) at order 3: on Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12,
+# 2026-12-21) its ghxxx is just above the tolerance (2.5e-9), where the same machine with Julia 1.13.2
+# gives 9.7e-11 and the Apple M4 with Julia 1.12.5 gives 5.9e-10: listed here, and in SW_KNOWN for that
+# platform only (below) as long as its move is not measured. (Jermann (1998) at order 3 was in that list
+# too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
+const SW_ILL_CONDITIONED = Set{Tuple{String, Int}}(vcat(
+    [("Caldara_et_al_2012__Caldara_et_al_2012", K) for K in 1:3],
+    [("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K) for K in 1:3],
+    [("GarciaCicco_et_al_2010__GarciaCicco_et_al_2010", 3),
+     ("Andreasen_2012__Andreasen_2012_rare_disasters", 3),
+     ("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)]))
+# the fallback mark of Guerrieri and Iacoviello (2015) at order 3 while its move is not measured (a listed
+# case with a measured move doesn't consult SW_KNOWN)
 if VERSION < v"1.11" && Sys.ARCH == :x86_64
     SW_KNOWN[("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)] =
-        "Julia 1.10 on x86_64: ghxxx gap 2.5e-9 (9.7e-11 with Julia 1.13 on the same machine)"
+        "Julia 1.10 on x86_64: ghxxx gap 2.5e-9 (9.7e-11 with Julia 1.13 on the same machine); move not measured"
 end
 
 # extra arguments of dynare(), for diagnosis: SWEEP_ARGS=usetmpterms (temporary terms in the generated
@@ -158,6 +178,64 @@ function sw_compare(dr, ctx, c)
     return isempty(what), gmax, join(what, "; ")
 end
 
+# noise fixture of one model (make_noise.m): case => Dict("noise_status" => text, "<field>.<kind>" => values)
+function sw_noise(id)
+    file = joinpath(SW_DIR, "fixtures", "noise", "$id.csv")
+    isfile(file) || return nothing
+    nz = Dict{String, Dict{String, Any}}()
+    for l in eachline(file)
+        (startswith(l, "#") || startswith(l, "case,field")) && continue
+        f = split(l, ',')
+        c = get!(nz, String(f[1]), Dict{String, Any}())
+        if f[2] == "noise_status"
+            c["noise_status"] = join(f[3:end], ',')
+        else
+            c["$(f[2]).$(f[3])"] = sw_num.(f[4:end])
+        end
+    end
+    return nz
+end
+
+# compares one listed case with the measured-noise criterion; entry by entry, the plain bound of
+# sw_compare plus 10 move. Prints one audit line per compared quantity. Returns (ok, listable, what)
+function sw_compare_noise(dr, ctx, c, nz, label)
+    what = String[]
+    morder = haskey(c, "ghxxx.dims") ? 3 : haskey(c, "ghxx.dims") ? 2 : 1
+    dr.order != morder && push!(what, "order $(dr.order) vs $(morder)")
+    String.(Dynare.get_endogenous(ctx.symboltable)) == c["endo_names"] || push!(what, "endogenous variables differ")
+    dr.order_var == Int.(c["order_var"]) || push!(what, "order_var differs")
+    dr.state_var == Int.(c["state_var"]) || push!(what, "state_var differs")
+    isempty(what) || return false, false, join(what, "; ")
+    ok = true
+    listable = false
+    r = measured_noise_check("$label ys", dr.ys, c["ys"], get(nz, "ys.move", Float64[]))
+    ok &= r.ok; listable |= r.listable
+    r.ok || push!(what, "ys")
+    for f in SW_FIELDS
+        haskey(c, "$f.dims") || continue
+        A = getfield(dr, Symbol(f))
+        dims = Int.(c["$f.dims"])
+        sz = A isa AbstractVector ? (length(A), 1) : size(A)
+        if isempty(A) || prod(sz) != prod(dims) || sz[1] != dims[1]
+            push!(what, "$f size $(sz) vs $(Tuple(dims))")
+            ok = false
+            continue
+        end
+        v = vec(A)
+        s = Int(only(c["$f.stride"]))
+        r = measured_noise_check("$label $f", v[1:s:end], c["$f.values"], get(nz, "$f.values_move", Float64[]))
+        sm = c["$f.summary"]   # sum, sum of |.|, max |.|: the plain bounds of sw_compare
+        plain_sum = SW_TOL * (length(v) + sm[2])
+        rs = measured_noise_check("$label $f summary", [sum(v), sum(abs, v), maximum(abs, v)], sm,
+                                  get(nz, "$f.summary_move", Float64[]);
+                                  plain = [plain_sum, plain_sum, SW_TOL * max(1.0, abs(sm[3]))])
+        ok &= r.ok && rs.ok
+        listable |= r.listable || rs.listable
+        (r.ok && rs.ok) || push!(what, f)
+    end
+    return ok, listable, join(what, "; ")
+end
+
 const SW_RESULTS = Vector{NTuple{4, String}}()   # id, case, outcome, detail
 
 @testset "DSGE_mod decision-rule sweep (MATLAB Dynare 7.2)" begin
@@ -166,6 +244,13 @@ const SW_RESULTS = Vector{NTuple{4, String}}()   # id, case, outcome, detail
         if fx === nothing
             push!(SW_RESULTS, (id, "-", "no fixture", ""))
             continue
+        end
+        nz = sw_noise(id)
+        if nz !== nothing
+            # MATLAB's results differ in the last bits between platforms: the noise must come from the
+            # machine of the fixture (make_noise.m checks its base solve against the fixture bit for bit)
+            @test measured_noise_machine(joinpath(SW_DIR, "fixtures", "noise", "$id.csv")) ==
+                  measured_noise_machine(joinpath(SW_DIR, "fixtures", "$id.csv"))
         end
         @testset "$id" begin
             for case in sort(collect(keys(fx)))
@@ -190,6 +275,33 @@ const SW_RESULTS = Vector{NTuple{4, String}}()   # id, case, outcome, detail
                 end
                 dr, ctx, err = sw_run(id, K)
                 ok, g, what = err === nothing ? sw_compare(dr, ctx, c) : (false, Inf, "Dynare.jl error: " * err)
+                if (id, K) in SW_ILL_CONDITIONED
+                    cn = nz === nothing ? nothing : get(nz, case, nothing)
+                    if cn === nothing
+                        println("  $id $case: listed as ill conditioned, but its move is not measured ",
+                                "(fixtures/noise/$id.csv, run_matlab_noise.sh): plain comparison")
+                    elseif !(get(cn, "noise_status", "") in ("ok", "ok_fixture_base"))
+                        println("  $id $case: listed as ill conditioned, but MATLAB's noise run failed: ",
+                                get(cn, "noise_status", "no status"), "; plain comparison")
+                    else
+                        # the measured-noise criterion replaces the plain comparison (and SW_KNOWN).
+                        # ok_fixture_base (order 3): MATLAB's solution does not repeat itself bit for bit, so
+                        # the move was measured from the committed fixture value (same criterion); the
+                        # largest |re-solve - fixture| of 4 unperturbed re-solves is printed, not used
+                        fixture_base = cn["noise_status"] == "ok_fixture_base"
+                        okn, listable, whatn = err === nothing ? sw_compare_noise(dr, ctx, c, cn, "$id $case" * (fixture_base ? " (base = fixture)" : "")) :
+                                                                 (false, false, "Dynare.jl error: " * err)
+                        outcome = okn ? "noise" : "FAIL"
+                        largest_repeat = maximum((maximum(v; init = 0.0) for (k, v) in cn if endswith(k, "repeat")); init = 0.0)
+                        @printf("  %-60s %-3s %-5s gap %.1e (plain) %s%s%s\n", id, case, outcome, g, what,
+                                fixture_base ? @sprintf("; base = fixture, MATLAB does not repeat itself (largest repeat %.1e)", largest_repeat) : "",
+                                okn ? "" : "; out of the measured noise: " * whatn)
+                        push!(SW_RESULTS, (id, case, outcome, okn ? @sprintf("%.1e within the measured noise", g) : whatn))
+                        @test listable    # 10 move exceeds the plain bound somewhere: the case may be listed
+                        @test okn
+                        continue
+                    end
+                end
                 outcome = ok ? "pass" : haskey(SW_KNOWN, (id, K)) ? "known" : "FAIL"
                 @printf("  %-60s %-3s %-5s gap %.1e %s\n", id, case, outcome, g, what)
                 push!(SW_RESULTS, (id, case, outcome, ok ? @sprintf("%.1e", g) : what))

@@ -37,6 +37,7 @@ don't use it.
 | `make_fixtures.m` | Writes `fixtures.csv`. |
 | `check_zlb.m` | Checks that the ZLB binds in these evaluations. Output: `check_zlb.txt`. |
 | `scan_pkf_branches.m` | 200 draws from the prior (fixed seed): objective, which OccBin filter branches ran, and MATLAB's own sensitivity at each draw: `pkf_branch_scan.csv` (see below). |
+| `make_pkf_noise.m` | The measured noise of MATLAB's objective at those draws (`../measured_noise.jl`): 4 evaluations with every parameter nudged by 1e-13 relative (fixed seed), `pkf_branch_scan_noise.csv` (about 6 minutes). |
 | `nkm_pkf_mode.mod`, `make_mode_fixtures.m`, `evaluate_points.m` | Estimation with the PKF: MATLAB's mode search end point (`fixtures_mode.csv`) and its objective at given points (`points_to_evaluate.csv` → `fixtures_points.csv`). |
 | `test_occbin_estimation.jl` | The Julia parity test of estimation with the PKF. |
 | `test_occbin_pkf.jl` | The Julia parity test of the PKF likelihood. |
@@ -140,11 +141,20 @@ to 0.05); log priors abs 1e-10. The state ordering is MATLAB's, so no reordering
   times MATLAB's own sensitivity. At draws 7 and 37 the forecast-error variances are
   ill-conditioned (condition number about 4e5, against 290 at the mode-file point), the regimes
   agree in every period, and the differences grow about a thousandfold when the ZLB starts to
-  bind (period 40). The test checks the draws where MATLAB's sensitivity exceeds 1e-6 (7, 37 and
-  47) together in one `@test_broken`, which stays broken while any of them is out of tolerance
-  (a per-draw `@test_broken` would fail as an unexpected pass at draw 47). The scan tolerance is the
-  total-objective one, set before the fixture-point comparison; it was applied to the draws
-  after the two fixture points had been compared.
+  bind (period 40). The scan tolerance is the total-objective one, set before the fixture-point
+  comparison; it was applied to the draws after the two fixture points had been compared.
+- Since 2026-12-22 the draws 7, 37 and 47 (where MATLAB's sensitivity above exceeds 1e-6) are
+  listed as ill conditioned and checked one by one with the measured-noise criterion decided by
+  the user (`../measured_noise.jl`): `|Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|)`, with
+  `move` the largest change of MATLAB's objective over 4 evaluations with every parameter
+  (`M_.params` and the estimated vector) multiplied by `1 + 1e-13 s`, `s = ±1` from a fixed seed
+  (`make_pkf_noise.m`, `pkf_branch_scan_noise.csv`; the base evaluation reproduces
+  `pkf_branch_scan.csv` bit for bit). Moves 1.0e-4, 2.1e-5, 2.1e-6; bounds 1.0e-3, 2.1e-4,
+  2.2e-5; gaps on the M4 (Julia 1.12) 8.9e-5, 8.6e-6, 8.3e-7: all three pass, and
+  `test_occbin_pkf.jl` has 54 passing checks and none broken. Until then they were checked
+  together in one `@test_broken` against abs 1e-6. The moves are mostly the objective's own
+  response to the nudge: at 21 other finite draws 10 move exceeds 1e-6 too (those agree within
+  1e-6 and are not listed).
 - The draws are traced period by period (`TRACE_DRAWS=7,37`, points `draw_7`, `draw_37` in
   `pkf_trace.csv`).
 
@@ -653,6 +663,7 @@ test/parity/occbin_nkm/run_matlab.sh make_fixtures
 test/parity/occbin_nkm/run_matlab.sh check_zlb
 TRACE_DRAWS=7,37 test/parity/occbin_nkm/run_matlab.sh make_pkf_trace
 test/parity/occbin_nkm/run_matlab.sh scan_pkf_branches
+test/parity/occbin_nkm/run_matlab.sh make_pkf_noise         # needs pkf_branch_scan.csv (about 6 minutes)
 test/parity/occbin_nkm/run_matlab.sh make_mode_fixtures
 test/parity/occbin_nkm/run_matlab.sh evaluate_points
 test/parity/occbin_nkm/run_matlab.sh make_smoother_fixtures

@@ -86,6 +86,45 @@ at orders 2 and 3 ("not implemented for purely backward models"); no rule stored
 Born_Pfeifer_2018 welfare, Ramsey_Cass_Koopmans and Solow_nonstationary (`M_.params contains NaN`, parameters set
 by inline MATLAB in the originals) and at every order for Gali_2015 chapter 5 discretion ZLB and Stock_SIR_2020.
 
+## Measured noise of the ill-conditioned cases (2026-12-22)
+
+The cases of `SW_ILL_CONDITIONED` in `test_dsge_mod_sweep.jl` (Caldara_et_al_2012 and Kiyotaki_Moore_1997 at
+orders 1 to 3, GarciaCicco_et_al_2010, Andreasen_2012 and Guerrieri_Iacoviello_2015_nk at order 3) are compared
+with the measured-noise criterion decided by the user (`../measured_noise.jl`): entry by entry,
+`|Julia - MATLAB| <= 10 move + the plain bound`, where `move` is the largest change of MATLAB's value over 4
+solves (`resol`, the call of `stoch_simul.m`) with every entry of `M_.params` multiplied by `1 + 1e-13 s`,
+`s = ±1` from a fixed seed. `make_noise.m` measures it for one model and `run_matlab_noise.sh` runs it for the
+listed models, writing `fixtures/noise/<id>.csv`; it must run on the machine of the fixtures (the Mac Pro:
+`./run_matlab_noise.sh` with its defaults), because the base solve has to reproduce `fixtures/<id>.csv` bit for
+bit. A case whose base does not reproduce is not measured (its row `noise_status` says why) and keeps its
+present mark; so does a case without a noise file. **Order 3 (decided 2026-12-22):** MATLAB's order-3 solution
+does not repeat itself bit for bit (below), so when an order-3 base does not reproduce but every lower-order case of
+the same model reproduced the fixture bit for bit in the same session (the same platform), the base of the move is
+the committed fixture value: `move` = max over the 4 perturbed runs of `|value - fixture value|`, and MATLAB's
+run-to-run spread counts as part of its noise (`noise_status` `ok_fixture_base`; the test applies the same
+criterion and says "base = fixture" in its audit lines). For the audit only, the rows `values_repeat`,
+`summary_repeat` and `ys,repeat` give the largest `|value - fixture value|` over 4 unperturbed re-solves (the
+test prints the largest, it doesn't use them). Orders 1 and 2 never use the fixture as base.
+
+Found while writing the script (M4, MATLAB R2026a, Dynare 7.2-arm64): **MATLAB's order-3 solution does not repeat
+itself bit for bit.** The same `resol` call at the same parameters, in the same session, gives decision rules that
+differ by up to 8.2e-8 (Caldara, absolute, in ghxxx), 3.7e-9 (GarciaCicco), 3.2e-9 (Andreasen) and 1.5e-11
+(Guerrieri-Iacoviello); Kiyotaki-Moore repeats exactly; orders 1 and 2 repeat exactly for all five models. One
+`k_order_perturbation` thread (`options_.threads.k_order_perturbation = 1`, default 2.5 on the M4) and
+`maxNumCompThreads(1)` don't make it repeat (Caldara, second and third solve against the first: 4.0e-7 and
+3.2e-7 with one solver thread, 3.9e-7 and 2.6e-8 with `maxNumCompThreads(1)` as well). So a committed
+order-3 fixture is one draw of a non-repeatable computation and the noise script cannot reproduce its base:
+hence the fixture base above. Tried on the M4 with fixtures
+written there by `make_fixtures.m` (scratch, not committed) for Caldara and Guerrieri-Iacoviello: in a fresh session
+orders 1 and 2 reproduce the fixture bit for bit and are measured; order 3 reproduces neither the fixture (Caldara up
+to 3.7e-8 in ghxxx, Guerrieri-Iacoviello 1.7e-13 already in ghxx) nor its own first solve; with the fixture base it
+is measured (`ok_fixture_base`) in both models.
+
+A dry run on the M4 (`DRYRUN=1`, moves measured against arm64 MATLAB, not fixtures) gives, as ratio of the largest
+`10 move` to the plain bound: Caldara order 1 2.9 and order 2 7.5 (listable), order 3 0.49 (not listable);
+Kiyotaki-Moore up to 1e10 at order 2 and 1e16 at order 3; GarciaCicco order 3 120, Andreasen order 3 210,
+Guerrieri-Iacoviello order 3 240 (in ghxxx, the field of its Julia 1.10 gap).
+
 ## Time and memory of orders 2 and 3 (Apple M4, after compilation, median of 5)
 
 `k_order_solution!` alone, with F (the model's derivatives) and the first-order solution given; Andreasen with

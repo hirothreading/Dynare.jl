@@ -322,14 +322,34 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
   methods need `notmpterms` (the branch raises a clear error). (d) One check of
   `test_occbin_pkf.jl` on three ill-conditioned draws passes or fails by rounding, and the branch
   replaces its criterion (a bound of 4 times MATLAB's own sensitivity, chosen after seeing the
-  data: for the user to accept or not). The lead's recommendation: keep `notmpterms` as the
+  data: for the user to accept or not; superseded on 2026-12-22 by the measured-noise criterion,
+  which checks the three draws one by one). The lead's recommendation: keep `notmpterms` as the
   default for now (`usetmpterms` is there for large models), and bring the guard of (a) into
   the main branch on its own. Andreasen at orders 2 and 3 is skipped by the sweep test because
   of the compile time (it runs on the branch: order 2 within 1.7e-10).
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
   al. (2010), Andreasen at order 3 and Kiyotaki-Moore (1997) differ from MATLAB by about as much
   as MATLAB on arm64 differs from MATLAB on x86_64 (measured: 1e-8 for the first three; Kiyotaki
-  and Moore's model has a condition number of 7e13). They stay `@test_broken` with the gaps.
+  and Moore's model has a condition number of 7e13). They stay `@test_broken` with the gaps
+  until their moves are measured on the Mac Pro (measured-noise criterion, see Decisions).
+- **MATLAB's order-3 solution does not repeat itself bit for bit** (found 2026-12-22; M4, MATLAB
+  R2026a, Dynare 7.2-arm64). The same `resol` call at the same parameters, in one session, gives
+  decision rules that differ by up to 8.2e-8 (Caldara et al., `ghxxx`, absolute), 3.7e-9
+  (Garcia-Cicco et al.), 3.2e-9 (Andreasen) and 1.5e-11 (Guerrieri-Iacoviello). Kiyotaki-Moore
+  repeats exactly, and orders 1 and 2 repeat exactly for all five. One `k_order_perturbation`
+  thread and `maxNumCompThreads(1)` don't make it repeat. So an order-3 fixture is one draw of a
+  non-repeatable computation, and part of the order-3 gaps of the sweep (Caldara 3.0e-8,
+  Garcia-Cicco 5.5e-8 in `ghxxu`, Andreasen 5.3e-9) is of the size of MATLAB's own spread.
+- **Caldara et al. (2012) is probably outside MATLAB's measured noise** (trial on the M4 with
+  scratch fixtures written there, not committed). Orders 1 and 2: a gap of 8.5e-9 in one `ghx`
+  entry whose move is 1.5e-10 (bound 2.7e-9). Order 3: not listable (largest `10 move` over the
+  plain bound 0.43). In MATLAB itself, the first-order block of this model differs between the
+  order-1 solve and the order-3 solve by 2e-9 relative (1.3e-2 in the sum of `ghx`), on both
+  machines; Julia's `ghx` is 6e-9 from MATLAB's order-3 value. If the Mac Pro measurement agrees,
+  Caldara leaves `SW_ILL_CONDITIONED` and stays `@test_broken` as a genuine open discrepancy.
+  Kiyotaki-Moore's moves are so large (up to 68 times |MATLAB|) that its bound is nearly empty:
+  passing there says little. Guerrieri-Iacoviello passes in the same trial (order 3 on the fixture
+  base, plain gap 3.5e-10).
 - Time of the solver after compilation (M4): Andreasen (134 variables) 7.6 ms at order 2 and
   24 ms at order 3; the smaller models under 3 ms. The time of a first run is compilation of
   the generated derivatives.
@@ -596,8 +616,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   as stable as before (spread of the first-order solution when every parameter moves by 1e-13
   relative: SW2007 1.9e-12 and NKM 2.6e-12 in both layouts, Garcia-Cicco 8.3e-12 old and
   2.4e-11 new; the agent's measurement).
-  **Two fs2000 `mode_check` grid points stay `@test_broken` because their solution is not
-  determined at the tolerance** (`test/parity/estimation_options2`, `alp` = 0.68 and 0.74, where
+  **Two fs2000 `mode_check` grid points are not determined at the tolerance** (checked with the
+  measured-noise criterion since 2026-12-22, see Decisions; `@test_broken` before) (`test/parity/estimation_options2`, `alp` = 0.68 and 0.74, where
   the steady state explodes: k = 2.2e4 and 5e5). Under rounding-level perturbations of the pencil
   of the size any backward-stable QZ allows, the root near 0.99 moves by 7.8e-7 at 0.68 and by
   8.7e-3 at 0.74, in either layout (the agent's measurement, 500 draws). At 0.74 the exact root
@@ -1185,6 +1205,43 @@ Asked by the user on 2026-12-22, the lead's recommendations, all approved by the
   of MATLAB's own result when the parameters move by 1e-13 (measured by the fixture script and
   stored with the fixtures), with the usual 1e-9 as floor; only for points listed as ill
   conditioned.
+  **In place since 2026-12-22** (`test/parity/measured_noise.jl`): a listed point passes when
+  `|Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|)`, where `move` is the largest change of
+  MATLAB's own result over 4 runs with every parameter `p` replaced by `p (1 + 1e-13 s)`
+  (`s = ±1` from the recorded seed 20261222; a zero parameter gets `1e-13 s`). The folder's MATLAB
+  script measures it on the machine of the fixtures, and its base run must reproduce the committed
+  fixture bit for bit. The factor 10, the 4 runs and the 1e-13 are fixed. A point may be listed
+  only if `10 move` exceeds the plain bound (the tests check it), and the tests check that the
+  noise file and the fixture come from the same kind of machine. Points not listed keep the plain
+  rule. It replaces platform conditions and blanket `@test_broken` marks in three suites:
+  - `occbin_nkm/test_occbin_pkf.jl`: prior draws 7, 37 and 47 of the PKF scan, now checked one by
+    one (`make_pkf_noise.m`, `pkf_branch_scan_noise.csv`). M4, Julia 1.12: gaps 8.9e-5, 8.6e-6 and
+    8.3e-7 against bounds 1.0e-3, 2.1e-4 and 2.2e-5; the file gives 54 pass, 0 broken (44 and 1
+    before).
+  - `estimation_options2/test_estimation_options2.jl`: `mode_check` of fs2000 at `alp = 0.68` and
+    `0.74` (`make_noise.m`, `fixtures_mode_check_noise.csv`). M4, Julia 1.12: gaps 2.1e-7 and
+    1.2e-3 against bounds 9.9e-4 and 0.86; the file gives 832 pass, 5 broken (818 and 6 before).
+    Not yet run on the Mac Pro: Julia 1.10 there recorded a log posterior of 506.82 against
+    MATLAB's 577.87 at 0.74, far outside the bound, so that platform is expected to fail the
+    criterion and to need its own mark as a genuine open item.
+  - `dsge_mod_sweep/test_dsge_mod_sweep.jl`: the list `SW_ILL_CONDITIONED` (Caldara et al. 2012
+    and Kiyotaki-Moore 1997 at orders 1 to 3; Garcia-Cicco et al. 2010, Andreasen 2012 and
+    Guerrieri-Iacoviello 2015 at order 3). The sweep fixtures come from the Mac Pro, so the moves
+    must be measured there (`run_matlab_noise.sh`, writing `fixtures/noise/<id>.csv`); **not
+    measured yet**: until then each case keeps its previous mark, and the file gives 107 pass,
+    9 broken as before.
+  **Lead's decision, same day: the base of the move at order 3.** MATLAB's order-3 solution does
+  not repeat itself bit for bit (see the sweep section), so its base run cannot reproduce the
+  fixture. For an order-3 case of the sweep, the base of the move is then the committed fixture
+  value, and MATLAB's run-to-run spread counts as part of its noise, but only if every lower-order
+  case of the same model reproduced its fixture bit for bit in the same session (status
+  `ok_fixture_base`; the unperturbed re-solves are stored as audit rows). Formula and constants
+  are unchanged. Orders 1 and 2 never use it.
+  Outside the criterion, unchanged: the end points of searches (`csminwel/test_csminwel.jl`,
+  `newrat/test_newrat.jl`, `occbin_nkm/test_occbin_estimation.jl`), which have no principled check
+  yet; and the kurtosis of Caldara et al. in `stoch_simul/test_stoch_simul.jl` (broken on x86_64),
+  where the criterion applies but only two of the twelve variables are listable: to check on the
+  Mac Pro which variable carries the 1.5e-9 gap before changing the test.
 - fs2000: no wholesale rebuild. Of the 18 parity suites whose files name fs2000, 15 also name
   SW2007 or NKM (a count by file search, not a review of each case); `mcmc_options` and
   `mode_file` have fs2000 only and get SW2007 cases first (`fs2000_likelihood` has its SW2007

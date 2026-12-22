@@ -6,6 +6,17 @@ using CSV
 using Test
 
 const OCCBIN_NKM_DIR = @__DIR__
+include(joinpath(OCCBIN_NKM_DIR, "..", "measured_noise.jl"))
+
+# Prior draws of pkf_branch_scan.csv listed as ill conditioned (the measured-noise criterion,
+# ../measured_noise.jl): MATLAB's own objective moves there by more than the plain tolerance allows
+# when the parameters are nudged by 1e-13 relative (move measured by make_pkf_noise.m,
+# pkf_branch_scan_noise.csv). The forecast-error variances are ill conditioned at these draws and
+# the binding regime amplifies rounding (README.md). Measured moves (M4, MATLAB R2026a, 2026-12-22):
+# draw 7 1.0e-4 (objective -805.6), draw 37 2.1e-5 (-1274.1), draw 47 2.1e-6 (-1135.6); bounds
+# 10 move + 1e-9 max(1, |MATLAB|): 1.0e-3, 2.1e-4, 2.2e-5. (At 21 other finite draws 10 move also
+# exceeds 1e-6, the scan's plain tolerance; they agree within it and are not listed.)
+const PKF_ILL_CONDITIONED_DRAWS = [7, 37, 47]
 
 @testset "OccBin PKF likelihood parity (MATLAB Dynare 7.2)" begin
     D = Dynare
@@ -84,17 +95,17 @@ const OCCBIN_NKM_DIR = @__DIR__
         # 200 prior draws evaluated by MATLAB (scan_pkf_branches.m), 44 of which need the
         # brute-force regime guesses and 14 of which end with an infinite objective. The objectives
         # must agree within abs 1e-6 (the tolerance of the totals), and be infinite on both sides
-        # together. Draws where MATLAB's own objective is not determined to 1e-6 (it moves by more
-        # when solving the initial Lyapunov equation by doubling, or when the first parameter
-        # changes by 1e-12 relative; recorded in the scan) are checked together by one
-        # @test_broken: the forecast-error variances are ill-conditioned there and the binding
-        # regime amplifies rounding (see README.md). A single aggregate check stays broken while
-        # any of them is out of tolerance, so a draw that happens to agree doesn't flip it.
+        # together. The draws of PKF_ILL_CONDITIONED_DRAWS are checked one by one with the
+        # measured-noise criterion instead (|Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|),
+        # ../measured_noise.jl); each line printed for them is the audit trail.
         @testset "prior draws (pkf_branch_scan.csv)" begin
             scan = CSV.File(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan.csv"); comment = "#")
-            sensitivity(r) = max(abs(r.sensitivity_doubling), abs(r.sensitivity_parameter))
+            noise = Dict(r.draw => r for r in CSV.File(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan_noise.csv"); comment = "#",
+                                                         stringtype = String))
+            # the noise must come from the machine of the scan (MATLAB differs in the last bits between platforms)
+            @test measured_noise_machine(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan_noise.csv")) ==
+                  measured_noise_machine(joinpath(OCCBIN_NKM_DIR, "pkf_branch_scan.csv")) !== nothing
             worst = 0.0
-            ill_conditioned = Float64[]
             infinite_together = true
             for r in scan
                 θ = [Float64(getproperty(r, Symbol(n))) for n in names]
@@ -103,16 +114,18 @@ const OCCBIN_NKM_DIR = @__DIR__
                     infinite_together &= isinf(r.objective) && isinf(objective)
                     continue
                 end
-                difference = abs(objective - r.objective)
-                if sensitivity(r) > 1e-6
-                    push!(ill_conditioned, difference)
+                if r.draw in PKF_ILL_CONDITIONED_DRAWS
+                    n = noise[r.draw]
+                    @test n.objective == r.objective    # the noise was measured at this draw's objective
+                    c = measured_noise_check("draw $(r.draw): objective", objective, r.objective, n.move)
+                    @test c.listable
+                    @test c.ok
                 else
-                    worst = max(worst, difference)
+                    worst = max(worst, abs(objective - r.objective))
                 end
             end
             @test infinite_together
             @test worst <= 1e-6
-            @test_broken all(ill_conditioned .<= 1e-6)
         end
 
         @testset "linear likelihood (OccBin off) at the same points" begin

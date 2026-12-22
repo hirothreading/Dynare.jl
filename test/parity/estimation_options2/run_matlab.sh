@@ -2,6 +2,7 @@
 # Runs make_fixtures.m of this folder with MATLAB Dynare 7.2, on copies in a temporary folder and in batch mode with
 # output redirected (CLAUDE.md §6). Override paths with DYNARE_REF / MATLAB; ONLY=run1,run2 limits the runs.
 # Usage: run_matlab.sh [make_fixtures]   (about 2 minutes; one MATLAB session at a time)
+#        run_matlab.sh make_noise        (fixtures_mode_check_noise.csv, from the committed fixtures; about 1 minute)
 set -u
 SCRIPT=${1:-make_fixtures}
 HERE=$(cd "$(dirname "$0")" && pwd)

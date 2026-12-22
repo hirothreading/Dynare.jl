@@ -8,6 +8,7 @@
 #        run_matlab.sh make_pkf_trace (writes pkf_trace.csv and pkf_coverage.txt; TRACE_DRAWS=7,37
 #                                      also traces those draws of pkf_branch_scan.csv)
 #        run_matlab.sh scan_pkf_branches (writes pkf_branch_scan.csv)
+#        run_matlab.sh make_pkf_noise (writes pkf_branch_scan_noise.csv from pkf_branch_scan.csv)
 #        run_matlab.sh make_mode_fixtures (writes fixtures_mode.csv; one mode search, about 12 minutes)
 #        run_matlab.sh evaluate_points (writes fixtures_points.csv from points_to_evaluate.csv)
 #        run_matlab.sh make_smoother_fixtures (writes fixtures_smoother_{pkf,ivf,regimes,pkf_trace}.csv and
@@ -20,7 +21,7 @@
 #        run_matlab.sh time_matlab   (writes ../../../benchmark/occbin_nkm/matlab_timings.csv;
 #                                     MATLAB_THREADS=<n> sets maxNumCompThreads)
 set -u
-SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|make_pkf_trace|scan_pkf_branches|make_mode_fixtures|evaluate_points|make_smoother_fixtures|scan_smoother_branches|make_smoother_branch_fixtures|make_tools_fixtures|make_mcmc_fixtures|make_smoother_option_fixtures|time_matlab}
+SCRIPT=${1:?usage: run_matlab.sh make_inputs|make_fixtures|check_zlb|make_pkf_trace|scan_pkf_branches|make_pkf_noise|make_mode_fixtures|evaluate_points|make_smoother_fixtures|scan_smoother_branches|make_smoother_branch_fixtures|make_tools_fixtures|make_mcmc_fixtures|make_smoother_option_fixtures|time_matlab}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}

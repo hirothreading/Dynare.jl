@@ -5,12 +5,13 @@
 # filter that Dynare.jl runs).
 using Dynare
 using LinearAlgebra
-using Dynare.Printf: @printf
+using Dynare.Printf: @printf, @sprintf
 using Test
 
 const EO2_DIR = @__DIR__
 const EO2_PARITY = joinpath(EO2_DIR, "..")
 const EO2_TOL = 1e-9     # |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|)
+include(joinpath(EO2_PARITY, "measured_noise.jl"))
 
 # fixtures_values.csv: ragged rows run,object,name,v1,...
 function eo2_read_values(path)
@@ -172,23 +173,31 @@ end
 # - (gam = 8 to 10 of fs_mc were in this list until 2026-12-21: MATLAB's multivariate filter finds
 #   a singular forecast error variance there and dsge_likelihood.m reruns the univariate filter;
 #   ported since, ../likelihood_filters, and the three points are tested.)
-# - alp = 0.68 and 0.74, with mode_check_neighbourhood_size = Inf (the steady state explodes as alp
-#   grows: k = 2.2e4 and 5e5): the first-order solution is not determined at the tolerance there.
-#   Under perturbations of the QZ pencil of the size a backward-stable QZ allows, the root near
-#   0.99 moves by 7.8e-7 (0.68) and 8.7e-3 (0.74). At 0.74 the exact root is 0.9945862-0.9945864;
-#   MATLAB returns 0.9945297 and Dynare.jl, which builds MATLAB's pencil since
-#   LinearRationalExpectations 0.5.10-DEV, MATLAB's value or another one depending on the last
-#   bits and on the LAPACK (log posterior, MATLAB 577.8745: 577.8733 on the M4 with Julia 1.12,
-#   577.8786 on x86_64 with Julia 1.13, 506.82 with Julia 1.10). At 0.68 the gap is 2.4e-10 on the
-#   M4 and about 3e-8 on x86_64, inside the point's own noise of 3e-7 (README finding 8c;
-#   PORTING_STATUS.md). 0.74 is @test_broken everywhere; 0.68 where it was measured to fail
-#   (x86_64): on the M4 it is inside the tolerance, by luck. alp = 0.81 (MATLAB's info 7, an
-#   eigenvalue close to 0/0, NaN on both sides) is tested.
+# - (alp = 0.68 and 0.74 of fs_mc_inf were in this list until 2026-12-22: they are checked with the
+#   measured-noise criterion since, EO2_MODE_CHECK_ILL_CONDITIONED below.) alp = 0.81 (MATLAB's
+#   info 7, an eigenvalue close to 0/0, NaN on both sides) is tested.
 const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 10),
                                    ("fs_mc_opts", "mst", 6), ("fs_mc_opts", "mst", 8),
-                                   ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11),
-                                   ("fs_mc_inf", "alp", 17)]
-Sys.ARCH == :x86_64 && push!(EO2_MODE_CHECK_EXCEPTIONS, ("fs_mc_inf", "alp", 16))
+                                   ("fs_mc_inf", "mst", 10), ("fs_mc_inf", "mst", 11)]
+
+# Grid points of mode_check listed as ill conditioned (run, MATLAB's parameter name, point): checked
+# with the measured-noise criterion (../measured_noise.jl: |Julia - MATLAB| <= 10 move + 1e-9
+# max(1, |MATLAB|), move = how far MATLAB's own value moves when the parameters are nudged by 1e-13
+# relative; make_noise.m, fixtures_mode_check_noise.csv), log posterior and log likelihood kernel.
+# alp = 0.68 and 0.74 with mode_check_neighbourhood_size = Inf (the steady state explodes as alp
+# grows: k = 2.2e4 and 5e5): the first-order solution is not determined at the tolerance there.
+# Under perturbations of the QZ pencil of the size a backward-stable QZ allows, the root near 0.99
+# moves by 7.8e-7 (0.68) and 8.7e-3 (0.74). At 0.74 the exact root is 0.9945862-0.9945864; MATLAB
+# returns 0.9945297 and Dynare.jl, which builds MATLAB's pencil since LinearRationalExpectations
+# 0.5.10-DEV, MATLAB's value or another one depending on the last bits and on the LAPACK (log
+# posterior, MATLAB 577.8745: 577.8733 on the M4 with Julia 1.12, 577.8786 on x86_64 with Julia
+# 1.13, 506.82 with Julia 1.10). At 0.68 the gap is 2.4e-10 on the M4 and about 3e-8 on x86_64
+# (README finding 8c; PORTING_STATUS.md). Measured moves (M4, MATLAB R2026a, 2026-12-22), log
+# posterior and log likelihood kernel alike: 9.9e-5 at 0.68 (bound 9.9e-4) and 8.6e-2 at 0.74
+# (bound 0.86). (Two grid points of mst are listable too, fs_mc_opts 8 and fs_mc_inf 11, move 35 at
+# log posteriors of -2e10: they are in EO2_MODE_CHECK_EXCEPTIONS for another reason.)
+const EO2_MODE_CHECK_ILL_CONDITIONED = [("fs_mc_inf", "alp", 16), ("fs_mc_inf", "alp", 17)]
+const EO2_NOISE = eo2_read_values(joinpath(EO2_DIR, "fixtures_mode_check_noise.csv"))
 
 # mode_check against the fixture rows of `run`
 function eo2_check_mode_check(mc, fx, info, run)
@@ -203,7 +212,7 @@ function eo2_check_mode_check(mc, fx, info, run)
         @test length(mc.grid[k]) == npoints
         gaps[1] = max(gaps[1], eo2_gap(mc.grid[k], fx[(run, "mode_check.grid", string(i))]))
         keep = trues(length(mc.grid[k]))
-        for (r, p, t) in EO2_MODE_CHECK_EXCEPTIONS
+        for (r, p, t) in Iterators.flatten((EO2_MODE_CHECK_EXCEPTIONS, EO2_MODE_CHECK_ILL_CONDITIONED))
             r == run && p == pn && t <= length(keep) && (keep[t] = false)
         end
         lp = fx[(run, "mode_check.logpost", string(i))]
@@ -224,6 +233,21 @@ function eo2_check_mode_check(mc, fx, info, run)
                         run, pn, t, pn, mc.grid[k][t], jl[t], ml[t], g)
                 @test_broken g <= EO2_TOL
                 jl[t] = ml[t]
+            end
+        end
+        for (r, p, t) in EO2_MODE_CHECK_ILL_CONDITIONED
+            (r == run && p == pn) || continue
+            # the noise must come from the machine of the fixtures (MATLAB differs in the last bits between platforms)
+            @test measured_noise_machine(joinpath(EO2_DIR, "fixtures_mode_check_noise.csv")) ==
+                  measured_noise_machine(joinpath(EO2_DIR, "fixtures_values.csv")) !== nothing
+            for (what, julia) in (("logpost", mc.log_posterior[k]), ("loglik_kernel", mc.log_likelihood_kernel[k]))
+                matlab = fx[(run, "mode_check.$what", string(i))]
+                move = EO2_NOISE[(run, "mode_check.$what.move", string(i))]
+                @test EO2_NOISE[(run, "mode_check.noise_status", string(i))][t] == 0    # measured
+                c = measured_noise_check(@sprintf("%s %s point %d (%s = %.6g) %s", run, pn, t, pn, mc.grid[k][t], what),
+                                         julia[t], matlab[t], move[t])
+                @test c.listable
+                @test c.ok
             end
         end
         same_nan = isnan.(jl) == isnan.(ml)

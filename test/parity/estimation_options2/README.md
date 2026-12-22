@@ -38,6 +38,7 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
 | `fs2000_gross_data.csv`, `fs2000_log_data.csv` | Written by `make_fixtures.m`: `1 +` the values of `../fs2000_likelihood/fs2000_data.csv`, and their `log`. |
 | `<run>.mod` | The cases below. |
 | `make_fixtures.m`, `run_matlab.sh`, `../_common/fx.m`, `../sw2007/eval_point.m` | Script, runner, helpers. |
+| `make_noise.m`, `fixtures_mode_check_noise.csv` | The measured noise of the `mode_check` grid values (`./run_matlab.sh make_noise`, about 1 minute; needs `fixtures_values.csv`, `fs2000_gross_data.csv`, `fs2000_log_data.csv`). |
 | `fixtures_values.csv` | Ragged rows without header `run,object,name,values` (`%.17g`). |
 | `fixtures_info.csv` | `run,kind,name,value`: options as MATLAB's code sees them, sizes, parameter names (MATLAB's order), mode_check grid sizes, errors. |
 
@@ -105,7 +106,14 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
    to 8e-5 in MATLAB and 1.3e-1 in Julia (some neighbours give 506.8 or 580.7 against MATLAB's 577.87 to 577.92; with
    the old layout Julia's spread was 7.5e-5). At 0.74 the pencil's rows from the QR decomposition of the static columns
    (rows 3 to 5) differ from MATLAB's by up to 8e-4 relative (equal to rounding at 0.68 and 0.81; cause not
-   investigated). 0.74 stays `@test_broken`. At 0.81 the 0/0 test fires on both sides but on different pairs (the pencil is numerically singular;
+   investigated). Since 2026-12-22 both points are listed as ill conditioned and checked with the measured-noise
+   criterion decided by the user (`../measured_noise.jl`; log posterior and log likelihood kernel):
+   `|Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|)`, with `move` the largest change of MATLAB's value over 4
+   evaluations of `dsge_likelihood` with every parameter (`M_.params` and the grid point's vector) multiplied by
+   `1 + 1e-13 s`, `s = ±1` from a fixed seed (`make_noise.m`, `fixtures_mode_check_noise.csv`, every grid point of
+   the five `mode_check` runs; the base evaluation reproduces `fixtures_values.csv` bit for bit). Moves 9.9e-5 at
+   0.68 and 8.6e-2 at 0.74 (bounds 9.9e-4 and 0.86; on the M4 with Julia 1.12 the gaps are 2.1e-7 and 1.2e-3). Until then 0.74 was
+   `@test_broken` and 0.68 `@test_broken` on x86_64 only. At 0.81 the 0/0 test fires on both sides but on different pairs (the pencil is numerically singular;
    the pairs below 1e-6 depend on the LAPACK's rounding). All other points (and every SW2007 point) agree within 1e-10.
 
 ## Not covered
