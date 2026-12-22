@@ -107,6 +107,40 @@ function measured_noise_check(label, julia, matlab, move; plain = measured_noise
 end
 
 """
+    measured_noise_nan_check(label, julia, flips, lo, hi; io = stdout)
+
+A point where MATLAB's own result is NaN in its base run and not NaN in `flips > 0` of its
+$(MEASURED_NOISE_RUNS) perturbed runs (the same perturbation as for the moves): whether MATLAB returns
+a value there is not determined at the tolerance (extension of the criterion by the lead, 2026-12-22,
+for a threshold that MATLAB applies to a rounding-size quantity). `lo` and `hi` are the smallest and
+the largest of MATLAB's perturbed values that are not NaN. Dynare.jl may return NaN (MATLAB's base
+result) or a value `julia` with
+
+    lo - bound <= julia <= hi + bound,   bound = $(MEASURED_NOISE_FACTOR) (hi - lo) + 1e-9 max(1, |lo|, |hi|)
+
+Prints one audit line and returns `(ok, listable, gap, bound)`: `listable` is `flips > 0` with
+finite `lo` and `hi` (a point may be listed only then), `gap` the distance of `julia` from
+`[lo, hi]` (0 inside it, NaN for a NaN `julia`).
+"""
+function measured_noise_nan_check(label, julia::Real, flips::Real, lo::Real, hi::Real; io = stdout)
+    listable = flips > 0 && isfinite(lo) && isfinite(hi)
+    if !listable
+        @printf(io, "  %-48s NOT LISTABLE (MATLAB's NaN did not move in its perturbed runs, or no values recorded)\n", label)
+        return (ok = false, listable = false, gap = NaN, bound = NaN)
+    end
+    bound = MEASURED_NOISE_FACTOR * (hi - lo) + 1e-9 * max(1.0, abs(lo), abs(hi))
+    if isnan(julia)
+        @printf(io, "  %-48s MATLAB NaN, and %.10g to %.10g in %d of %d perturbed runs; Julia NaN, as MATLAB's base run\n",
+                label, lo, hi, flips, MEASURED_NOISE_RUNS)
+        return (ok = true, listable = true, gap = NaN, bound = bound)
+    end
+    gap = max(lo - julia, julia - hi, 0.0)
+    @printf(io, "  %-48s MATLAB NaN, and %.10g to %.10g in %d of %d perturbed runs; Julia %.10g, gap %.2e, bound %.2e (%.1e relative)\n",
+            label, lo, hi, flips, MEASURED_NOISE_RUNS, julia, gap, bound, bound / max(1.0, abs(lo), abs(hi)))
+    return (ok = gap <= bound, listable = true, gap = gap, bound = bound)
+end
+
+"""
     measured_noise_machine(file)
 
 The computer MATLAB reported in a fixture file's header (`#` lines: `MACA64`, `MACI64`, `GLNXA64`,

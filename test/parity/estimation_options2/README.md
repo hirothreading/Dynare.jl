@@ -39,7 +39,7 @@ cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) exc
 | `fs2000_gross_data.csv`, `fs2000_log_data.csv` | Written by `make_fixtures.m`: `1 +` the values of `../fs2000_likelihood/fs2000_data.csv`, and their `log`. |
 | `<run>.mod` | The cases below. |
 | `make_fixtures.m`, `run_matlab.sh`, `../_common/fx.m`, `../sw2007/eval_point.m` | Script, runner, helpers. |
-| `make_noise.m`, `fixtures_mode_check_noise.csv` | The measured noise of the `mode_check` grid values (`./run_matlab.sh make_noise`, about 1 minute; needs `fixtures_values.csv`, `fs2000_gross_data.csv`, `fs2000_log_data.csv`). |
+| `make_noise.m`, `fixtures_mode_check_noise.csv` | The measured noise of the `mode_check` grid values (`./run_matlab.sh make_noise`, about 1.5 minutes; needs `fixtures_values.csv`, `fs2000_gross_data.csv`, `fs2000_log_data.csv`). Besides the moves and `noise_status`, the row `mode_check.nan_flips` counts, for each grid point, how many of the 4 perturbed runs change the NaN status of MATLAB's log posterior (base NaN and perturbed not NaN, or the reverse): a nonzero count means MATLAB's NaN or non-NaN at that point is not determined by the parameters to 1e-13 relative. Where MATLAB's base value is NaN, `mode_check.nan_flip_min` / `nan_flip_max` (log posterior) and `nan_flip_kernel_min` / `nan_flip_kernel_max` (log likelihood kernel) give the range of the perturbed runs' values that are not NaN (NaN if none), against which a finite Julia value there can be compared. |
 | `fixtures_values.csv` | Ragged rows without header `run,object,name,values` (`%.17g`). |
 | `fixtures_info.csv` | `run,kind,name,value`: options as MATLAB's code sees them, sizes, parameter names (MATLAB's order), mode_check grid sizes, errors. |
 

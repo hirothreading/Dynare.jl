@@ -179,21 +179,29 @@ end
 # - mst < 0 (fs2000's grid of mst, a normal prior, runs from -10 to 2 mst + 10): MATLAB evaluates
 #   the model in complex arithmetic. Dynare.jl does too since 2026-12-22 (the fallback of
 #   src/dynare_functions.jl; it raised a DomainError before, NaN at every mst < 0), and the points
-#   where MATLAB returns a log posterior (mst = -1.92, -0.089, -0.007) are tested. Left: mst =
-#   -1.19 (point 9 of fs_mc and fs_mc_inf). There the steady state has k, n < 0 and the Jacobian's
-#   imaginary parts are pure rounding (exactly 0 in exact arithmetic); stochastic_solvers.m rejects
-#   the Jacobian when one reaches 1e-15 (info 6): MATLAB's largest is 1.33e-15 (NaN), Dynare.jl's
-#   is smaller (a finite log posterior). MATLAB's complex power of a negative number differs from
-#   Julia's (and from the C library's) in the last bits (test/parity/complex_fallback/experiments/exp_fs9.m),
-#   so which side of 1e-15 a point falls on is a matter of rounding.
+#   where MATLAB returns a log posterior (mst = -1.92, -0.089, -0.007) are tested. mst = -1.19
+#   (point 9 of fs_mc and fs_mc_inf) is in EO2_MODE_CHECK_NAN_UNDETERMINED below.
 # - (gam = 8 to 10 of fs_mc were in this list until 2026-12-21: MATLAB's multivariate filter finds
 #   a singular forecast error variance there and dsge_likelihood.m reruns the univariate filter;
 #   ported since, ../likelihood_filters, and the three points are tested.)
 # - (alp = 0.68 and 0.74 of fs_mc_inf were in this list until 2026-12-22: they are checked with the
 #   measured-noise criterion since, EO2_MODE_CHECK_ILL_CONDITIONED below.) alp = 0.81 (MATLAB's
 #   info 7, an eigenvalue close to 0/0, NaN on both sides) is tested.
-const EO2_MODE_CHECK_EXCEPTIONS = [("fs_mc", "mst", 9),
-                                   ("fs_mc_inf", "mst", 9)]
+const EO2_MODE_CHECK_EXCEPTIONS = Tuple{String, String, Int}[]
+
+# Grid points where MATLAB's own NaN is not determined (run, MATLAB's parameter name, point): checked
+# with measured_noise_nan_check (../measured_noise.jl). mst = -1.19: the steady state has k, n < 0 and
+# the imaginary parts of the Jacobian (evaluated in complex arithmetic) are pure rounding, exactly 0 in
+# exact arithmetic; stochastic_solvers.m rejects the Jacobian when one reaches 1e-15 (info 6, NaN).
+# MATLAB's largest is 1.33e-15 in its base run (NaN), Dynare.jl's 8.9e-16 (a finite log posterior):
+# MATLAB's complex power of a negative number differs from Julia's and from the C library's in the
+# last bits (../complex_fallback/experiments/exp_fs9.m). With every parameter moved by 1e-13
+# relative, MATLAB itself returns a value in all 4 runs (make_noise.m, rows nan_flips, nan_flip_min,
+# nan_flip_max: about -2927192.12, spread 1.6e-6), and Dynare.jl's value is compared
+# with those. Before the complex-arithmetic fallback both sides gave NaN here (Julia's from a
+# DomainError). MATLAB's NaN also moves at mst points 1 to 8; Dynare.jl returns NaN there, as
+# MATLAB's base run, so they need no listing.
+const EO2_MODE_CHECK_NAN_UNDETERMINED = [("fs_mc", "mst", 9), ("fs_mc_inf", "mst", 9)]
 
 # Grid points of mode_check listed as ill conditioned (run, MATLAB's parameter name, point): checked
 # with the measured-noise criterion (../measured_noise.jl: |Julia - MATLAB| <= 10 move + 1e-9
@@ -236,7 +244,8 @@ function eo2_check_mode_check(mc, fx, info, run)
         @test length(mc.grid[k]) == npoints
         gaps[1] = max(gaps[1], eo2_gap(mc.grid[k], fx[(run, "mode_check.grid", string(i))]))
         keep = trues(length(mc.grid[k]))
-        for (r, p, t) in Iterators.flatten((EO2_MODE_CHECK_EXCEPTIONS, EO2_MODE_CHECK_ILL_CONDITIONED))
+        for (r, p, t) in Iterators.flatten((EO2_MODE_CHECK_EXCEPTIONS, EO2_MODE_CHECK_ILL_CONDITIONED,
+                                            EO2_MODE_CHECK_NAN_UNDETERMINED))
             r == run && p == pn && t <= length(keep) && (keep[t] = false)
         end
         lp = fx[(run, "mode_check.logpost", string(i))]
@@ -258,6 +267,23 @@ function eo2_check_mode_check(mc, fx, info, run)
                 @test_broken g <= EO2_TOL
                 jl[t] = ml[t]
             end
+        end
+        for (r, p, t) in EO2_MODE_CHECK_NAN_UNDETERMINED
+            (r == run && p == pn && length(jl) == length(ml)) || continue
+            @test measured_noise_machine(joinpath(EO2_DIR, "fixtures_mode_check_noise.csv")) ==
+                  measured_noise_machine(joinpath(EO2_DIR, "fixtures_values.csv")) !== nothing
+            @test isnan(ml[t]) && EO2_NOISE[(run, "mode_check.noise_status", string(i))][t] == 1    # MATLAB's base run: NaN
+            flips = EO2_NOISE[(run, "mode_check.nan_flips", string(i))][t]
+            for (what, julia, rows) in (("logpost", mc.log_posterior[k], ("nan_flip_min", "nan_flip_max")),
+                                        ("loglik_kernel", mc.log_likelihood_kernel[k], ("nan_flip_kernel_min", "nan_flip_kernel_max")))
+                lo = EO2_NOISE[(run, "mode_check." * rows[1], string(i))][t]
+                hi = EO2_NOISE[(run, "mode_check." * rows[2], string(i))][t]
+                c = measured_noise_nan_check(@sprintf("%s %s point %d (%s = %.6g) %s", run, pn, t, pn, mc.grid[k][t], what),
+                                             julia[t], flips, lo, hi)
+                @test c.listable
+                @test c.ok
+            end
+            jl[t] = ml[t]    # not part of the NaN pattern compared below
         end
         for (r, p, t) in EO2_MODE_CHECK_ILL_CONDITIONED
             (r == run && p == pn) || continue

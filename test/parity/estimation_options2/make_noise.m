@@ -18,6 +18,15 @@
 %   run,mode_check.noise_status,<i>,c1,...         0 measured; 1 MATLAB's base value is NaN (the model
 %                                                  is not solved there), not measured; 2 a perturbed
 %                                                  run is not finite, move NaN
+%   run,mode_check.nan_flips,<i>,c1,...            number of the 4 perturbed runs whose log posterior is NaN
+%                                                  while the base's is not, or is not NaN while the base's
+%                                                  is (where the base is NaN, the 4 perturbed runs are
+%                                                  evaluated for this count only; the other rows are as above)
+%   run,mode_check.nan_flip_min,<i>,v1,...         where the base log posterior is NaN (status 1): the smallest
+%   run,mode_check.nan_flip_max,<i>,v1,...         and the largest of the perturbed runs' log posteriors that
+%                                                  are not NaN (NaN if all 4 are NaN); NaN at every other point
+%   run,mode_check.nan_flip_kernel_min,<i>,v1,...  the same for the log likelihood kernel (over the perturbed
+%   run,mode_check.nan_flip_kernel_max,<i>,v1,...  runs whose log posterior is not NaN)
 % Uses MATLAB Dynare 7.2 routines only; no value is typed in here. Run it through
 % run_matlab.sh make_noise (about 2 minutes).
 addpath(pwd);
@@ -38,6 +47,7 @@ perturb = @(v, s) (v ~= 0) .* v .* (1 + REL * s) + (v == 0) .* (REL * s);
 fv = fopen(fullfile(outdir, 'fixtures_mode_check_noise.csv'), 'w');
 fprintf(fv, '# Measured noise of the mode_check grid values (criterion of ../measured_noise.jl): ragged rows without header: run,object,name,values. %d runs, parameters times (1 + %g s), signs for each run of this file from a new RandStream(''mt19937ar'', ''Seed'', %d): 2 * (rand(n, %d) > 0.5) - 1, rows M_.params then the estimated vector (bayestopt_.name order); the signs are printed below.\n', ...
         NRUNS, REL, SEED, NRUNS);
+fprintf(fv, '# Rows: mode_check.logpost.move and mode_check.loglik_kernel.move (NaN where not measured); mode_check.noise_status (0 measured, 1 base NaN, 2 a perturbed run not finite); mode_check.nan_flips: number of the %d perturbed runs whose log posterior is NaN where the base''s is not, or not NaN where the base''s is NaN; mode_check.nan_flip_min, nan_flip_max (log posterior) and nan_flip_kernel_min, nan_flip_kernel_max (log likelihood kernel): where the base is NaN, the smallest and largest value over the perturbed runs whose log posterior is not NaN (NaN if none, and at every other point).\n', NRUNS);
 fprintf(fv, '# Written by make_noise.m; do not edit. Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
 t_total = tic;
 for r = 1:numel(RUNS)
@@ -85,7 +95,8 @@ for r = 1:numel(RUNS)
         lp_fix = committed(sprintf('%s|mode_check.logpost|%d', name, i));
         lk_fix = committed(sprintf('%s|mode_check.loglik_kernel|%d', name, i));
         n = numel(grid);
-        mv_lp = NaN(n, 1); mv_lk = NaN(n, 1); status = zeros(n, 1);
+        mv_lp = NaN(n, 1); mv_lk = NaN(n, 1); status = zeros(n, 1); flips = zeros(n, 1);
+        fl_lp = NaN(n, 2); fl_lk = NaN(n, 2);   % [min max] over the perturbed runs at base-NaN points
         for j = 1:n
             xx = mode;
             xx(i) = grid(j);
@@ -94,12 +105,26 @@ for r = 1:numel(RUNS)
                    '%s parameter %d point %d: base %.17g / %.17g, committed %.17g / %.17g', name, i, j, lp, lk, lp_fix(j), lk_fix(j));
             if isnan(lp)
                 status(j) = 1;
+                % nan_flips only: how many of the perturbed runs give a log posterior that is not NaN,
+                % and the range of their values
+                v_lp = NaN(NRUNS, 1); v_lk = NaN(NRUNS, 1);
+                for q = 1:NRUNS
+                    sx = S(np+1:end, q);
+                    [v_lp(q), v_lk(q)] = point(objective, lnprior, perturb(xx, sx), perturb(mode, sx), Mps{q});
+                    flips(j) = flips(j) + ~isnan(v_lp(q));
+                end
+                ok = ~isnan(v_lp);
+                if any(ok)
+                    fl_lp(j, :) = [min(v_lp(ok)) max(v_lp(ok))];
+                    fl_lk(j, :) = [min(v_lk(ok)) max(v_lk(ok))];
+                end
                 continue
             end
             d_lp = NaN(NRUNS, 1); d_lk = NaN(NRUNS, 1);
             for q = 1:NRUNS
                 sx = S(np+1:end, q);
                 [lpp, lkp] = point(objective, lnprior, perturb(xx, sx), perturb(mode, sx), Mps{q});
+                flips(j) = flips(j) + isnan(lpp);
                 d_lp(q) = lpp - lp;
                 d_lk(q) = lkp - lk;
             end
@@ -113,6 +138,11 @@ for r = 1:numel(RUNS)
         fx('row', fv, sprintf('%s,mode_check.logpost.move,%d', name, i), mv_lp);
         fx('row', fv, sprintf('%s,mode_check.loglik_kernel.move,%d', name, i), mv_lk);
         fx('row', fv, sprintf('%s,mode_check.noise_status,%d', name, i), status);
+        fx('row', fv, sprintf('%s,mode_check.nan_flips,%d', name, i), flips);
+        fx('row', fv, sprintf('%s,mode_check.nan_flip_min,%d', name, i), fl_lp(:, 1));
+        fx('row', fv, sprintf('%s,mode_check.nan_flip_max,%d', name, i), fl_lp(:, 2));
+        fx('row', fv, sprintf('%s,mode_check.nan_flip_kernel_min,%d', name, i), fl_lk(:, 1));
+        fx('row', fv, sprintf('%s,mode_check.nan_flip_kernel_max,%d', name, i), fl_lk(:, 2));
     end
     fprintf('make_noise: %s done\n', name);
 end
