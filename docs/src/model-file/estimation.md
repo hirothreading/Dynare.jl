@@ -501,6 +501,19 @@ diffuse filter. Not available on this path: the smoothed initial state
 smoother after an MCMC (all raise an error). Parity test:
 `test/parity/estimation_options3`.
 
+As in MATLAB Dynare, the Kalman filters of the likelihood switch to the
+steady-state Kalman filter once the Kalman gain has converged: from the
+first period in which no element of the gain moves by more than
+MATLAB's `options_.riccati_tol` (default `1e-6`), the last gain and
+forecast error variance are kept (after the last missing observation
+only). The diffuse filter during the diffuse periods, the smoothers and
+the OccBin filters never switch (with `lik_init = 3` the filter that
+follows the diffuse periods does). `riccati_tol` is not an option of `estimation` (in MATLAB
+either): a `.mod` file sets it before the command with MATLAB's line
+`options_.riccati_tol = -1;` (a negative value runs the full filter in
+every period), Julia code with `Dynare.set_riccati_tol!(context, -1)`.
+Parity test: `test/parity/likelihood_filters`.
+
 - `prefilter = INTEGER`
 
 `1`: each observed variable is demeaned before the estimation (its

@@ -49,8 +49,8 @@ Julia: the test runs each file and evaluates at the same points.
   `p1 + 0.5*p2.*sin(1:np)`): `param`, the log prior density of each parameter (`lpdf`) and in total
   (`logprior`), `M_.Sigma_e` and `M_.H` after `set_all_parameters` (all entries; `H` only when it is a
   matrix), the `info` code of `dsge_likelihood` and, where it is 0, `loglik` and `logpost` with
-  `riccati_tol = -1` (the full Kalman filter in every period, as Dynare.jl; for `ps_nkm` the OccBin
-  piecewise Kalman filter).
+  `riccati_tol = -1` (the full Kalman filter in every period; Dynare.jl's default is MATLAB's 1e-6
+  since 2026-12-22, and the test sets -1 explicitly; for `ps_nkm` the OccBin piecewise Kalman filter).
 - `weibull_specification(mu, sigma^2, lb)` at 19 cases (`point` = `mu;sigma;lb`): `shape` and `scale`, or
   the `error` message.
 

@@ -6,7 +6,8 @@ sizes and error messages exactly.
 
 Every case is an `estimation` command (`mode_compute=0`, `mh_replic=0`, `smoother, consider_all_endogenous`) run by
 `make_fixtures.m` on a copy `<run>_x.mod` that sets `options_.riccati_tol = -1` in a `verbatim` block (the full Kalman
-filter, as Dynare.jl). Dynare.jl runs `<run>.mod` unchanged.
+filter; Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22). Dynare.jl runs `<run>.mod` with the line
+`options_.riccati_tol = -1;` inserted before its estimation command (the test sets -1 explicitly).
 
 ## MATLAB routines (Dynare 7.2, `matlab/`)
 

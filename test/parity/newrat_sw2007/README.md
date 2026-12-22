@@ -14,7 +14,8 @@ test what holds.
 ## Set-up
 
 `../sw2007/sw2007_default.mod` (lik_init = 1, no presample), MATLAB's full Kalman filter in every
-period (`riccati_tol = -1`, as Dynare.jl), newrat called as `dynare_minimize_objective.m` calls it
+period (`riccati_tol = -1`; Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22, and the test sets
+-1 explicitly), newrat called as `dynare_minimize_objective.m` calls it
 for `mode_compute = 5`, from the initial values of `estimated_params` (`set_prior`'s `xparam1`),
 within the bounds estimation uses. Every evaluation newrat makes through
 `penalty_objective_function` is recorded by a copy of that file with one added line, in the

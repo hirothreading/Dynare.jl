@@ -1,0 +1,291 @@
+# Information on the likelihood_filters riccati_tol fixtures (lik_init = 2, badly scaled F): run,kind,name,value.
+# Written by make_fixtures_riccati2.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+run,kind,name,value
+fs_lf,parameter,1,stderr e_a
+fs_lf,parameter,2,stderr e_m
+fs_lf,parameter,3,alp
+fs_lf,parameter,4,bet
+fs_lf,parameter,5,gam
+fs_lf,parameter,6,mst
+fs_lf,parameter,7,rho
+fs_lf,parameter,8,psi
+fs_lf,parameter,9,del
+fs_lf,option,first_obs,NaN
+fs_lf,option,nobs,192
+fs_lf,info,li2_ka0_rf/mode,0 0
+fs_lf,switch,li2_ka0_rf/mode,none
+fs_lf,size,li2_ka0_rf/mode,192
+fs_lf,info,li2_ka0_rf/prior_mean,0 0
+fs_lf,switch,li2_ka0_rf/prior_mean,none
+fs_lf,size,li2_ka0_rf/prior_mean,192
+fs_lf,info,li2_ka0_rf/mode_gam19,0 0
+fs_lf,switch,li2_ka0_rf/mode_gam19,none
+fs_lf,size,li2_ka0_rf/mode_gam19,384
+fs_lf,info,li2_ka0_rf/mode_gam20,0 0
+fs_lf,switch,li2_ka0_rf/mode_gam20,none
+fs_lf,size,li2_ka0_rf/mode_gam20,384
+fs_lf,info,li2_ka0_rf/mode_gam21,0 0
+fs_lf,switch,li2_ka0_rf/mode_gam21,none
+fs_lf,size,li2_ka0_rf/mode_gam21,384
+fs_lf,info,li2_ka0_r6/mode,0 0
+fs_lf,switch,li2_ka0_r6/mode,none
+fs_lf,size,li2_ka0_r6/mode,192
+fs_lf,info,li2_ka0_r6/prior_mean,0 0
+fs_lf,switch,li2_ka0_r6/prior_mean,m177
+fs_lf,size,li2_ka0_r6/prior_mean,192
+fs_lf,info,li2_ka0_r6/mode_gam19,0 0
+fs_lf,switch,li2_ka0_r6/mode_gam19,u10
+fs_lf,size,li2_ka0_r6/mode_gam19,384
+fs_lf,info,li2_ka0_r6/mode_gam20,0 0
+fs_lf,switch,li2_ka0_r6/mode_gam20,u10
+fs_lf,size,li2_ka0_r6/mode_gam20,384
+fs_lf,info,li2_ka0_r6/mode_gam21,0 0
+fs_lf,switch,li2_ka0_r6/mode_gam21,u9
+fs_lf,size,li2_ka0_r6/mode_gam21,384
+fs_lf,info,li2_ka0_r4/mode,0 0
+fs_lf,switch,li2_ka0_r4/mode,m177
+fs_lf,size,li2_ka0_r4/mode,192
+fs_lf,info,li2_ka0_r4/prior_mean,0 0
+fs_lf,switch,li2_ka0_r4/prior_mean,m125
+fs_lf,size,li2_ka0_r4/prior_mean,192
+fs_lf,info,li2_ka0_r4/mode_gam19,0 0
+fs_lf,switch,li2_ka0_r4/mode_gam19,u8
+fs_lf,size,li2_ka0_r4/mode_gam19,384
+fs_lf,info,li2_ka0_r4/mode_gam20,0 0
+fs_lf,switch,li2_ka0_r4/mode_gam20,u7
+fs_lf,size,li2_ka0_r4/mode_gam20,384
+fs_lf,info,li2_ka0_r4/mode_gam21,0 0
+fs_lf,switch,li2_ka0_r4/mode_gam21,u7
+fs_lf,size,li2_ka0_r4/mode_gam21,384
+fs_lf,info,li2_ka2_rf/mode,0 0
+fs_lf,switch,li2_ka2_rf/mode,none
+fs_lf,size,li2_ka2_rf/mode,384
+fs_lf,info,li2_ka2_rf/prior_mean,0 0
+fs_lf,switch,li2_ka2_rf/prior_mean,none
+fs_lf,size,li2_ka2_rf/prior_mean,384
+fs_lf,info,li2_ka2_rf/mode_gam19,0 0
+fs_lf,switch,li2_ka2_rf/mode_gam19,none
+fs_lf,size,li2_ka2_rf/mode_gam19,384
+fs_lf,info,li2_ka2_rf/mode_gam20,0 0
+fs_lf,switch,li2_ka2_rf/mode_gam20,none
+fs_lf,size,li2_ka2_rf/mode_gam20,384
+fs_lf,info,li2_ka2_rf/mode_gam21,0 0
+fs_lf,switch,li2_ka2_rf/mode_gam21,none
+fs_lf,size,li2_ka2_rf/mode_gam21,384
+fs_lf,info,li2_ka2_r6/mode,0 0
+fs_lf,switch,li2_ka2_r6/mode,none
+fs_lf,size,li2_ka2_r6/mode,384
+fs_lf,info,li2_ka2_r6/prior_mean,0 0
+fs_lf,switch,li2_ka2_r6/prior_mean,u168
+fs_lf,size,li2_ka2_r6/prior_mean,384
+fs_lf,info,li2_ka2_r6/mode_gam19,0 0
+fs_lf,switch,li2_ka2_r6/mode_gam19,u10
+fs_lf,size,li2_ka2_r6/mode_gam19,384
+fs_lf,info,li2_ka2_r6/mode_gam20,0 0
+fs_lf,switch,li2_ka2_r6/mode_gam20,u10
+fs_lf,size,li2_ka2_r6/mode_gam20,384
+fs_lf,info,li2_ka2_r6/mode_gam21,0 0
+fs_lf,switch,li2_ka2_r6/mode_gam21,u9
+fs_lf,size,li2_ka2_r6/mode_gam21,384
+fs_lf,info,li2_ka2_r4/mode,0 0
+fs_lf,switch,li2_ka2_r4/mode,u172
+fs_lf,size,li2_ka2_r4/mode,384
+fs_lf,info,li2_ka2_r4/prior_mean,0 0
+fs_lf,switch,li2_ka2_r4/prior_mean,u116
+fs_lf,size,li2_ka2_r4/prior_mean,384
+fs_lf,info,li2_ka2_r4/mode_gam19,0 0
+fs_lf,switch,li2_ka2_r4/mode_gam19,u8
+fs_lf,size,li2_ka2_r4/mode_gam19,384
+fs_lf,info,li2_ka2_r4/mode_gam20,0 0
+fs_lf,switch,li2_ka2_r4/mode_gam20,u7
+fs_lf,size,li2_ka2_r4/mode_gam20,384
+fs_lf,info,li2_ka2_r4/mode_gam21,0 0
+fs_lf,switch,li2_ka2_r4/mode_gam21,u7
+fs_lf,size,li2_ka2_r4/mode_gam21,384
+sw_lf,parameter,1,stderr ea
+sw_lf,parameter,2,stderr eb
+sw_lf,parameter,3,stderr eg
+sw_lf,parameter,4,stderr eqs
+sw_lf,parameter,5,stderr em
+sw_lf,parameter,6,stderr epinf
+sw_lf,parameter,7,stderr ew
+sw_lf,parameter,8,crhoa
+sw_lf,parameter,9,crhob
+sw_lf,parameter,10,crhog
+sw_lf,parameter,11,crhoqs
+sw_lf,parameter,12,crhoms
+sw_lf,parameter,13,crhopinf
+sw_lf,parameter,14,crhow
+sw_lf,parameter,15,cmap
+sw_lf,parameter,16,cmaw
+sw_lf,parameter,17,csadjcost
+sw_lf,parameter,18,csigma
+sw_lf,parameter,19,chabb
+sw_lf,parameter,20,cprobw
+sw_lf,parameter,21,csigl
+sw_lf,parameter,22,cprobp
+sw_lf,parameter,23,cindw
+sw_lf,parameter,24,cindp
+sw_lf,parameter,25,czcap
+sw_lf,parameter,26,cfc
+sw_lf,parameter,27,crpi
+sw_lf,parameter,28,crr
+sw_lf,parameter,29,cry
+sw_lf,parameter,30,crdy
+sw_lf,parameter,31,constepinf
+sw_lf,parameter,32,constebeta
+sw_lf,parameter,33,constelab
+sw_lf,parameter,34,ctrend
+sw_lf,parameter,35,cgy
+sw_lf,parameter,36,calfa
+sw_lf,option,first_obs,1
+sw_lf,option,nobs,230
+sw_lf,info,li2_ka0_r6/mode,0 0
+sw_lf,switch,li2_ka0_r6/mode,none
+sw_lf,size,li2_ka0_r6/mode,230
+sw_lf,info,li2_ka0_r6/prior_mean,0 0
+sw_lf,switch,li2_ka0_r6/prior_mean,none
+sw_lf,size,li2_ka0_r6/prior_mean,230
+sw_lf,info,li2_ka0_r4/mode,0 0
+sw_lf,switch,li2_ka0_r4/mode,none
+sw_lf,size,li2_ka0_r4/mode,230
+sw_lf,info,li2_ka0_r4/prior_mean,0 0
+sw_lf,switch,li2_ka0_r4/prior_mean,none
+sw_lf,size,li2_ka0_r4/prior_mean,230
+sw_lf,info,li2_ka0_r3/mode,0 0
+sw_lf,switch,li2_ka0_r3/mode,m145
+sw_lf,size,li2_ka0_r3/mode,230
+sw_lf,info,li2_ka0_r3/prior_mean,0 0
+sw_lf,switch,li2_ka0_r3/prior_mean,m121
+sw_lf,size,li2_ka0_r3/prior_mean,230
+sw_lf,info,li2_ka0_r2/mode,0 0
+sw_lf,switch,li2_ka0_r2/mode,m43
+sw_lf,size,li2_ka0_r2/mode,230
+sw_lf,info,li2_ka0_r2/prior_mean,0 0
+sw_lf,switch,li2_ka0_r2/prior_mean,m60
+sw_lf,size,li2_ka0_r2/prior_mean,230
+sw_lf,info,li2_ka2_r6/mode,0 0
+sw_lf,switch,li2_ka2_r6/mode,none
+sw_lf,size,li2_ka2_r6/mode,1610
+sw_lf,info,li2_ka2_r6/prior_mean,0 0
+sw_lf,switch,li2_ka2_r6/prior_mean,none
+sw_lf,size,li2_ka2_r6/prior_mean,1610
+sw_lf,info,li2_ka2_r4/mode,0 0
+sw_lf,switch,li2_ka2_r4/mode,none
+sw_lf,size,li2_ka2_r4/mode,1610
+sw_lf,info,li2_ka2_r4/prior_mean,0 0
+sw_lf,switch,li2_ka2_r4/prior_mean,none
+sw_lf,size,li2_ka2_r4/prior_mean,1610
+sw_lf,info,li2_ka2_r3/mode,0 0
+sw_lf,switch,li2_ka2_r3/mode,u155
+sw_lf,size,li2_ka2_r3/mode,1610
+sw_lf,info,li2_ka2_r3/prior_mean,0 0
+sw_lf,switch,li2_ka2_r3/prior_mean,u120
+sw_lf,size,li2_ka2_r3/prior_mean,1610
+sw_lf,info,li2_ka2_r2/mode,0 0
+sw_lf,switch,li2_ka2_r2/mode,u45
+sw_lf,size,li2_ka2_r2/mode,1610
+sw_lf,info,li2_ka2_r2/prior_mean,0 0
+sw_lf,switch,li2_ka2_r2/prior_mean,u57
+sw_lf,size,li2_ka2_r2/prior_mean,1610
+fs_lf_scaled,parameter,1,stderr e_a
+fs_lf_scaled,parameter,2,stderr e_m
+fs_lf_scaled,parameter,3,alp
+fs_lf_scaled,parameter,4,bet
+fs_lf_scaled,parameter,5,gam
+fs_lf_scaled,parameter,6,mst
+fs_lf_scaled,parameter,7,rho
+fs_lf_scaled,parameter,8,psi
+fs_lf_scaled,parameter,9,del
+fs_lf_scaled,option,first_obs,NaN
+fs_lf_scaled,option,nobs,192
+fs_lf_scaled,info,ka0_rf/mode,0 0
+fs_lf_scaled,switch,ka0_rf/mode,none
+fs_lf_scaled,size,ka0_rf/mode,192
+fs_lf_scaled,info,ka0_rf/prior_mean,0 0
+fs_lf_scaled,switch,ka0_rf/prior_mean,none
+fs_lf_scaled,size,ka0_rf/prior_mean,192
+fs_lf_scaled,info,ka0_rf/mode_gam19,0 0
+fs_lf_scaled,switch,ka0_rf/mode_gam19,none
+fs_lf_scaled,size,ka0_rf/mode_gam19,384
+fs_lf_scaled,info,ka0_rf/mode_gam20,0 0
+fs_lf_scaled,switch,ka0_rf/mode_gam20,none
+fs_lf_scaled,size,ka0_rf/mode_gam20,384
+fs_lf_scaled,info,ka0_rf/mode_gam21,0 0
+fs_lf_scaled,switch,ka0_rf/mode_gam21,none
+fs_lf_scaled,size,ka0_rf/mode_gam21,384
+fs_lf_scaled,info,ka0_r6/mode,0 0
+fs_lf_scaled,switch,ka0_r6/mode,none
+fs_lf_scaled,size,ka0_r6/mode,192
+fs_lf_scaled,info,ka0_r6/prior_mean,0 0
+fs_lf_scaled,switch,ka0_r6/prior_mean,m172
+fs_lf_scaled,size,ka0_r6/prior_mean,192
+fs_lf_scaled,info,ka0_r6/mode_gam19,0 0
+fs_lf_scaled,switch,ka0_r6/mode_gam19,u3
+fs_lf_scaled,size,ka0_r6/mode_gam19,384
+fs_lf_scaled,info,ka0_r6/mode_gam20,0 0
+fs_lf_scaled,switch,ka0_r6/mode_gam20,u3
+fs_lf_scaled,size,ka0_r6/mode_gam20,384
+fs_lf_scaled,info,ka0_r6/mode_gam21,0 0
+fs_lf_scaled,switch,ka0_r6/mode_gam21,u3
+fs_lf_scaled,size,ka0_r6/mode_gam21,384
+fs_lf_scaled,info,ka0_r4/mode,0 0
+fs_lf_scaled,switch,ka0_r4/mode,m170
+fs_lf_scaled,size,ka0_r4/mode,192
+fs_lf_scaled,info,ka0_r4/prior_mean,0 0
+fs_lf_scaled,switch,ka0_r4/prior_mean,m120
+fs_lf_scaled,size,ka0_r4/prior_mean,192
+fs_lf_scaled,info,ka0_r4/mode_gam19,0 0
+fs_lf_scaled,switch,ka0_r4/mode_gam19,u3
+fs_lf_scaled,size,ka0_r4/mode_gam19,384
+fs_lf_scaled,info,ka0_r4/mode_gam20,0 0
+fs_lf_scaled,switch,ka0_r4/mode_gam20,u3
+fs_lf_scaled,size,ka0_r4/mode_gam20,384
+fs_lf_scaled,info,ka0_r4/mode_gam21,0 0
+fs_lf_scaled,switch,ka0_r4/mode_gam21,u3
+fs_lf_scaled,size,ka0_r4/mode_gam21,384
+fs_lf_scaled,info,ka2_rf/mode,0 0
+fs_lf_scaled,switch,ka2_rf/mode,none
+fs_lf_scaled,size,ka2_rf/mode,384
+fs_lf_scaled,info,ka2_rf/prior_mean,0 0
+fs_lf_scaled,switch,ka2_rf/prior_mean,none
+fs_lf_scaled,size,ka2_rf/prior_mean,384
+fs_lf_scaled,info,ka2_rf/mode_gam19,0 0
+fs_lf_scaled,switch,ka2_rf/mode_gam19,none
+fs_lf_scaled,size,ka2_rf/mode_gam19,384
+fs_lf_scaled,info,ka2_rf/mode_gam20,0 0
+fs_lf_scaled,switch,ka2_rf/mode_gam20,none
+fs_lf_scaled,size,ka2_rf/mode_gam20,384
+fs_lf_scaled,info,ka2_rf/mode_gam21,0 0
+fs_lf_scaled,switch,ka2_rf/mode_gam21,none
+fs_lf_scaled,size,ka2_rf/mode_gam21,384
+fs_lf_scaled,info,ka2_r6/mode,0 0
+fs_lf_scaled,switch,ka2_r6/mode,none
+fs_lf_scaled,size,ka2_r6/mode,384
+fs_lf_scaled,info,ka2_r6/prior_mean,0 0
+fs_lf_scaled,switch,ka2_r6/prior_mean,none
+fs_lf_scaled,size,ka2_r6/prior_mean,384
+fs_lf_scaled,info,ka2_r6/mode_gam19,0 0
+fs_lf_scaled,switch,ka2_r6/mode_gam19,u3
+fs_lf_scaled,size,ka2_r6/mode_gam19,384
+fs_lf_scaled,info,ka2_r6/mode_gam20,0 0
+fs_lf_scaled,switch,ka2_r6/mode_gam20,u3
+fs_lf_scaled,size,ka2_r6/mode_gam20,384
+fs_lf_scaled,info,ka2_r6/mode_gam21,0 0
+fs_lf_scaled,switch,ka2_r6/mode_gam21,u3
+fs_lf_scaled,size,ka2_r6/mode_gam21,384
+fs_lf_scaled,info,ka2_r4/mode,0 0
+fs_lf_scaled,switch,ka2_r4/mode,none
+fs_lf_scaled,size,ka2_r4/mode,384
+fs_lf_scaled,info,ka2_r4/prior_mean,0 0
+fs_lf_scaled,switch,ka2_r4/prior_mean,none
+fs_lf_scaled,size,ka2_r4/prior_mean,384
+fs_lf_scaled,info,ka2_r4/mode_gam19,0 0
+fs_lf_scaled,switch,ka2_r4/mode_gam19,u3
+fs_lf_scaled,size,ka2_r4/mode_gam19,384
+fs_lf_scaled,info,ka2_r4/mode_gam20,0 0
+fs_lf_scaled,switch,ka2_r4/mode_gam20,u3
+fs_lf_scaled,size,ka2_r4/mode_gam20,384
+fs_lf_scaled,info,ka2_r4/mode_gam21,0 0
+fs_lf_scaled,switch,ka2_r4/mode_gam21,u3
+fs_lf_scaled,size,ka2_r4/mode_gam21,384

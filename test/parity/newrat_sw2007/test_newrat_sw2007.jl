@@ -50,6 +50,9 @@ nrsw_hessian_gap(H, Hm) = (s = sqrt.(abs.(diag(Hm))); maximum(abs.(H .- Hm) ./ (
         # this test runs its own searches: the model without its estimation command
         write(modfile, replace(read(modfile, String), r"estimation\([^;]*\);" => ""))
         context = cd(() -> dynare(modfile, "stoponerror"), tmp)
+        # make_fixtures.m sets options_.riccati_tol = -1 (the full Kalman filter in every period)
+        # before all its searches and evaluations: the same here
+        D.set_riccati_tol!(context, -1)
         varobs = context.work.observed_variables
         observations = D.get_transposed_data!(context, joinpath(tmp, "usmodel_data.csv"), D.EstimationOptions().data, varobs,
                                               D.Undated(typemin(Int)), D.Undated(typemin(Int)), 230)

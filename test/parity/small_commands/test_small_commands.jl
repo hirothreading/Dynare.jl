@@ -161,18 +161,11 @@ function sc_ep_check(ctx, case, datafile, nobs)
     @test sc_report(case, "log prior", sc_gap(lp, only(sc_fx(case, "point", "log_prior")))) <= SC_TOL
     g = sc_report(case, "minus log posterior kernel",
                   sc_gap(-(lp + ll), only(sc_fx(case, "point", "minus_log_posterior_kernel"))))
-    if case in ("ep_fs_remove", "ep_fs_both")
-        # gaps 6.3e-8 and 1.1e-9 (2026-12-21): the ep_fs fixtures were made with MATLAB's default
-        # riccati_tol = 1e-6, with which MATLAB's Kalman filter switches to its steady state on fs2000;
-        # Dynare.jl runs the full filter in every period (MATLAB with riccati_tol = -1). The size
-        # matches: in ../fs2000_likelihood/fixtures.csv the default and full log likelihoods at the
-        # prior mean (the ep_fs_base point) differ by 1.0e-6, i.e. 9.8e-10 relative, which is
-        # exactly the gap of ep_fs_base and ep_fs_bounds (they pass by that margin only). Needs
-        # fixtures with riccati_tol = -1 to be a real test for all four fs2000 cases.
-        @test_broken g <= SC_TOL
-    else
-        @test g <= SC_TOL
-    end
+    # the ep_fs fixtures were made with MATLAB's default riccati_tol = 1e-6 (make_fixtures.m sets no
+    # riccati_tol), with which MATLAB's Kalman filter switches to its steady state on fs2000;
+    # Dynare.jl's default is the same since 2026-12-22 (the ep_fs_remove and ep_fs_both gaps were
+    # 6.3e-8 and 1.1e-9 with the full filter)
+    @test g <= SC_TOL
 
 end
 

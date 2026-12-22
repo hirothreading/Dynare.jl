@@ -200,7 +200,10 @@ maxdiff(a, b) = maximum(abs.(a .- b))
         mktempdir() do tmp
             src = joinpath(CSMINWEL_DIR, "..", "fs2000_likelihood")
             cp(joinpath(src, "fs2000_data.csv"), joinpath(tmp, "fs2000_data.csv"))
-            text = read(joinpath(src, "fs2000_rho005.mod"), String)
+            # make_fixtures.m runs csminwel with options_.riccati_tol = -1 (the full Kalman filter in
+            # every period): the same line before the estimation command here, so that the command's
+            # search and the direct runs below use the full filter too
+            text = replace(read(joinpath(src, "fs2000_rho005.mod"), String), "estimation(" => "options_.riccati_tol = -1;\nestimation(")
             write(joinpath(tmp, "fs2000_csminwel.mod"), replace(text, "mh_replic=0," => "mh_replic=0, mode_compute=4,"))
             write(joinpath(tmp, "fs2000_csminwel_maxiter.mod"),
                   replace(text, "mh_replic=0," => "mh_replic=0, mode_compute=4, optim=('MaxIter',2),"))
@@ -234,6 +237,8 @@ maxdiff(a, b) = maximum(abs.(a .- b))
                 cp(joinpath(src, f), joinpath(tmp, f))
             end
             context = cd(() -> dynare(joinpath(tmp, "sw2007_default.mod"), "stoponerror"), tmp)   # mode_compute = 0
+            # make_fixtures.m runs csminwel with options_.riccati_tol = -1: the same here
+            D.set_riccati_tol!(context, -1)
             varobs = context.work.observed_variables
             observations = D.get_transposed_data!(context, joinpath(tmp, "usmodel_data.csv"), D.EstimationOptions().data,
                                                   varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 230)

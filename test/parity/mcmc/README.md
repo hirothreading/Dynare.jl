@@ -43,7 +43,7 @@ originals. MATLAB's parallel sampler is switched off, so that the copies see eve
 
 | Case | Model | Settings | Recorded |
 |---|---|---|---|
-| `fs2000_replay` | `../fs2000_likelihood/fs2000_rho005.mod` | newrat mode, `riccati_tol = -1` (MATLAB's full Kalman filter in every period, as Dynare.jl's), 2 chains of 2000 draws, other options MATLAB's defaults | everything |
+| `fs2000_replay` | `../fs2000_likelihood/fs2000_rho005.mod` | newrat mode, `riccati_tol = -1` (MATLAB's full Kalman filter in every period; Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22, and the test sets -1 explicitly for the replays), 2 chains of 2000 draws, other options MATLAB's defaults | everything |
 | `fs2000_one_chain` | the same | as `fs2000_replay`, one chain (`mh_nblocks = 1`: it starts at the mode, with no initial draw) of 1000 draws; added 2026-12-20 | everything |
 | `fs2000_default` | the same | MATLAB's defaults (`riccati_tol = 1e-6`), 2 chains of 20000 draws | results, and the batch-means standard error of each posterior mean (50 batches per chain) |
 | `nkm_replay` | `nkm_pkf_mcmc.mod`: the NKM model with the OccBin piecewise Kalman filter | starts at MATLAB's newrat end point (a mode file written from `../occbin_nkm/fixtures_mode.csv`; the Hessian there is not positive definite, so `mcmc_jumping_covariance = prior_variance`), `mh_jscale = 0.05`, 2 chains of 500 draws | everything |

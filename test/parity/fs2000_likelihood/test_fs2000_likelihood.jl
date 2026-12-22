@@ -6,6 +6,7 @@
 #   plus the posterior mode.
 using Dynare
 using CSV
+using Dynare.Printf: @printf   # Printf is not a test dependency
 using Test
 
 const FS2000_PARITY_DIR = @__DIR__
@@ -60,8 +61,26 @@ function fs2000_fixed_point_tests(s, points)
                 @test D.logpdf(ep.prior[k], θ[k]) ≈ fixture(point, "logprior", n) atol = 1e-10
             end
             @test D.logpriordensity(θ, ep) ≈ fixture(point, "logprior_total") atol = 1e-10
-            # MATLAB run with riccati_tol = -1: full Kalman filter in every period, as in Dynare.jl
-            @test D.loglikelihood(θ, context, observations, ssws) ≈ fixture(point, "loglik_full") atol = 1e-6
+            # loglik_default: MATLAB's default riccati_tol = 1e-6 (make_fixtures.m: evaluate_likelihood
+            # with options_), Dynare.jl's default, with which both filters switch to the steady-state
+            # filter (at the prior mean)
+            @test context.work.likelihood.riccati_tol == 1e-6
+            ll_default = D.loglikelihood(θ, context, observations, ssws)
+            @test ll_default ≈ fixture(point, "loglik_default") atol = 1e-6
+            # loglik_full: MATLAB run with riccati_tol = -1 (make_fixtures.m: options_full.riccati_tol =
+            # -1), the full Kalman filter in every period; set the same way here
+            default_options = context.work.likelihood
+            D.set_riccati_tol!(context, -1)
+            ll_full = D.loglikelihood(θ, context, observations, ssws)
+            context.work.likelihood = default_options
+            @test ll_full ≈ fixture(point, "loglik_full") atol = 1e-6
+            # the change the switch makes (1.0e-6 at the prior mean), which the tolerance above can't
+            # resolve: Julia's against MATLAB's
+            shift_matlab = fixture(point, "loglik_default") - fixture(point, "loglik_full")
+            @printf("  %-12s loglik gaps: default %.1e, full %.1e; switch shift Julia %.3e, MATLAB %.3e\n", point,
+                    abs(ll_default - fixture(point, "loglik_default")), abs(ll_full - fixture(point, "loglik_full")),
+                    ll_default - ll_full, shift_matlab)
+            @test abs((ll_default - ll_full) - shift_matlab) <= 1e-9
             # loglikelihood sets the parameters and computes the steady state
             steady_state = context.results.model_results[1].trends.endogenous_steady_state
             for r in fx

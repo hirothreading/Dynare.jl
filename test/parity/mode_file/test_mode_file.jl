@@ -25,11 +25,13 @@ function mode_file_case(case)
             laplace = only(mode_file_fixture(case, "laplace")).value)
 end
 
-# a copy of fs2000_rho005.mod in `tmp`, named `name`, with this estimation statement
+# a copy of fs2000_rho005.mod in `tmp`, named `name`, with this estimation statement, preceded by
+# MATLAB's `options_.riccati_tol = -1;` (the full Kalman filter in every period), as make_fixtures.m's
+# run_estimation writes its copies (there in a verbatim block)
 function write_fs2000_mod(tmp, name, estimation_line)
     lines = split(read(joinpath(MODE_FILE_FS2000, "fs2000_rho005.mod"), String), '\n')
     k = only(findall(l -> startswith(strip(l), "estimation("), lines))
-    lines[k] = estimation_line
+    lines[k] = "options_.riccati_tol = -1;\n" * estimation_line
     write(joinpath(tmp, name * ".mod"), join(lines, '\n'))
     return joinpath(tmp, name * ".mod")
 end
@@ -61,6 +63,8 @@ end
             modfile = write_fs2000_mod(tmp, "fs2000_$case",
                                        MODE_FILE_ESTIMATION * ", mh_replic=0, mode_compute=0, mode_file=$file);")
             context = cd(() -> dynare(modfile, "stoponerror"), tmp)
+            # the .mod file's `options_.riccati_tol = -1;` reached the estimation command
+            @test context.work.likelihood.riccati_tol == -1.0
             ep = context.work.estimated_parameters
             est = context.results.model_results[1].estimation
             perm = D.matlab_parameter_order(ep)

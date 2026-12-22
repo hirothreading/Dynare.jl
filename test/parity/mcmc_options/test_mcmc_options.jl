@@ -88,6 +88,12 @@ function mo_check_statistics(fx, chains, options; label = "")
     return stats
 end
 
+# MATLAB's `options_.riccati_tol = -1;` (the full Kalman filter in every period) before the estimation
+# command: make_fixtures.m runs every case so (run_case's verbatim block), and the log likelihoods of
+# ../likelihood_filters used below were made so too
+mo_full_filter(text) = (count("estimation(", text) == 1 || error("one estimation command expected");
+                        replace(text, "estimation(" => "options_.riccati_tol = -1;\nestimation("))
+
 # the setting of every case: fs2000_rho005 at the mode of ../mode_file (no MCMC: mh_replic = 0)
 function mo_setup(tmp)
     for (dir, file) in (("forecast", "fs2000_common.inc"), ("fs2000_likelihood", "fs2000_data.csv"),
@@ -95,12 +101,12 @@ function mo_setup(tmp)
         cp(joinpath(MO_DIR, "..", dir, file), joinpath(tmp, file); force = true)
     end
     for f in readdir(MO_DIR)
-        endswith(f, ".mod") && cp(joinpath(MO_DIR, f), joinpath(tmp, f); force = true)
+        endswith(f, ".mod") && write(joinpath(tmp, f), mo_full_filter(read(joinpath(MO_DIR, f), String)))
     end
-    write(joinpath(tmp, "mo_base.mod"), """
+    write(joinpath(tmp, "mo_base.mod"), mo_full_filter("""
           @#include "fs2000_common.inc"
           estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=0);
-          """)
+          """))
     context = cd(() -> dynare(joinpath(tmp, "mo_base.mod"), "stoponerror"), tmp)
     varobs = context.work.observed_variables
     observations = Dynare.get_transposed_data!(context, joinpath(tmp, "fs2000_data.csv"), Dynare.EstimationOptions().data,
@@ -399,10 +405,10 @@ end
     for (opts, key, algo, uni, li) in (("kalman_algo=2", "ka2/mode", 2, true, 1),
                                        ("kalman_algo=1, use_univariate_filters_if_singularity_is_detected=0", "ka1/mode", 1, false, 1),
                                        ("diffuse_filter", "li3_ka0/mode", 0, true, 3))
-        write(joinpath(tmp, "mo_kalman.mod"), """
+        write(joinpath(tmp, "mo_kalman.mod"), mo_full_filter("""
               @#include "fs2000_common.inc"
               estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=0, $opts);
-              """)
+              """))
         ctx = cd(() -> dynare(joinpath(tmp, "mo_kalman.mod"), "stoponerror"), tmp)
         lo = ctx.work.likelihood
         @test (lo.kalman_algo, lo.use_univariate_filters_if_singularity_is_detected, lo.lik_init) == (algo, uni, li)

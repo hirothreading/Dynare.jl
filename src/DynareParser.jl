@@ -318,6 +318,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             if startswith(lstrip(field["string"]), "set_dynare_seed")
                 # the preprocessor passes set_dynare_seed(...) through as a native statement
                 set_dynare_seed!(context, field["string"])
+            elseif startswith(lstrip(field["string"]), "options_.riccati_tol")
+                # MATLAB's `options_.riccati_tol = <value>;` (the switch to the steady-state
+                # Kalman filter), passed through as a native statement
+                set_riccati_tol!(context, field["string"])
             else
                 try
                     dynare_parse_eval(field["string"], context)

@@ -65,6 +65,9 @@ function ps_variant_tests(variant)
     observations = D.get_transposed_data!(context, datafile, D.EstimationOptions().data, varobs,
                                           D.Undated(typemin(Int)), D.Undated(typemin(Int)), occbin ? 120 : 230)
     ssws = D.SSWs(context, observations, varobs)
+    # make_fixtures.m evaluates dsge_likelihood with options_full.riccati_tol = -1 (the full Kalman
+    # filter in every period): the same here (the OccBin filter never switches)
+    D.set_riccati_tol!(context, -1)
     likelihood(θ) = occbin ? D.occbin_pkf_loglikelihood(θ, context, observations) :
                              D.loglikelihood(θ, context, observations, ssws)
 

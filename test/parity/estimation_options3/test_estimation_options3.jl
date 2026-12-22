@@ -1,7 +1,8 @@
 # Parity test: the smoother of the estimation command with the diffuse filter (lik_init = 3) and
 # smoother2histval(outfile = ...) against MATLAB Dynare 7.2. Fixtures, cases and how to regenerate
-# them: README.md here (make_fixtures.m, run_matlab.sh). Each fixture .mod runs unchanged through
-# dynare() in a temporary folder (MATLAB ran a copy with riccati_tol = -1).
+# them: README.md here (make_fixtures.m, run_matlab.sh). Each fixture .mod runs through dynare() in a
+# temporary folder, with `options_.riccati_tol = -1;` before its estimation command, as the copy
+# MATLAB ran.
 using Dynare
 using LinearAlgebra
 using Dynare.Printf: @printf
@@ -31,9 +32,19 @@ function eo3_read_info(path)
     return rows
 end
 
+function eo3_full_filter(modfile)
+    text = read(modfile, String)
+    count("estimation(", text) == 1 || error("one estimation command expected in $modfile")
+    write(modfile, replace(text, "estimation(" => "options_.riccati_tol = -1;\nestimation("))
+end
+
+# the inputs in `tmp`; each .mod gets MATLAB's `options_.riccati_tol = -1;` before its estimation
+# command (the full Kalman filter in every period), as make_fixtures.m writes the copies MATLAB ran
+# (there in a verbatim block)
 function eo3_inputs(tmp)
     for f in readdir(EO3_DIR)
         any(endswith(f, e) for e in (".mod", ".inc", ".csv", ".mat")) && cp(joinpath(EO3_DIR, f), joinpath(tmp, f))
+        endswith(f, ".mod") && eo3_full_filter(joinpath(tmp, f))
     end
     cp(joinpath(EO3_PARITY, "fs2000_likelihood", "fs2000_data.csv"), joinpath(tmp, "fs2000_data.csv"))
     cp(joinpath(EO3_PARITY, "mode_file", "fs2000_rho005_mode.mat"), joinpath(tmp, "fs2000_rho005_mode.mat"))

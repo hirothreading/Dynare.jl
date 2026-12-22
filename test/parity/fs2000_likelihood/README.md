@@ -62,8 +62,8 @@ Evaluated at three parameter vectors, matched by name:
 | Prior mean of each parameter | abs 1e-12 | Closed form; checks the prior parameterization. |
 | Log prior density, per parameter and total | abs 1e-10 | Closed form. |
 | Steady state, all endogenous variables | rel 1e-10 | Closed-form `steady_state_model`. |
-| Log likelihood, MATLAB with `riccati_tol = 0` (full filter every period, as in Dynare.jl) | abs 1e-6 (about 1e-9 relative) | Same algorithm; only floating-point and Lyapunov-solver differences. |
-| Log likelihood, MATLAB default `riccati_tol = 1e-6` | recorded, not tested | MATLAB's steady-state switch is an approximation Dynare.jl doesn't make. The size of the gap is reported. |
+| Log likelihood, MATLAB with `riccati_tol = -1` (`loglik_full`: full filter every period; the test sets the same) | abs 1e-6 (about 1e-9 relative) | Same algorithm; only floating-point and Lyapunov-solver differences. |
+| Log likelihood, MATLAB default `riccati_tol = 1e-6` (`loglik_default`; Dynare.jl's default since 2026-12-22) | abs 1e-6, and the change the switch makes (`loglik_default - loglik_full`) within abs 1e-9 | Until 2026-12-22 recorded, not tested (Dynare.jl had no switch). The tolerance above can't resolve the switch (1.0e-6 at the prior mean), hence the second check. |
 | Posterior mode, each parameter (fs2000_rho005) | 0.01 posterior sd (from MATLAB's inverse Hessian at the mode) | Optimizers and their stopping rules differ; 0.01 sd is negligible statistically. |
 | Log posterior kernel at Dynare.jl's mode vs MATLAB's (fs2000_rho005) | abs 1e-3 | A 0.01 sd shift in 9 parameters changes it by about 0.5·9·0.01² ≈ 5e-4. |
 
@@ -124,3 +124,10 @@ test/parity/fs2000_likelihood/run_matlab.sh fs2000_rho005    # writes fixtures_f
 Both need MATLAB R2026a and Dynare 7.2 (CLAUDE.md §6). Regenerating `fixtures.csv` on
 2026-12-19 reproduced every value bit for bit. Fixtures recorded with: MATLAB Dynare 7.2 (`/Applications/Dynare/7.2-arm64`), MATLAB R2026a,
 Apple M4. The fixture file header records the date.
+
+## Results with the switch as the default (2026-12-22, Apple M4, Julia 1.12)
+
+201 checks pass. Log likelihood against `loglik_default` within 2.8e-12 (fs2000) and 1.4e-12
+(fs2000_rho005), against `loglik_full` within 3.1e-12; the change the switch makes equals MATLAB's
+to the digits printed (1.004e-06 at the prior mean, -6.164e-08 at the calibration, 0 at
+`newrat_end` and at the mode).

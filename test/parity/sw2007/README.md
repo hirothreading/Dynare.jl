@@ -73,7 +73,8 @@ the file is, the script, Dynare and MATLAB versions, `computer`, date.
 Setups `default` and `original`; points `mode_file` (`xparam1` of `usmodel_mode.mat`),
 `initial_values` (the initial values in `estimated_params`, from `set_prior`) and `prior_mean`.
 Quantities: `logprior`, `loglik`, `logpost` (= `-` the value of `dsge_likelihood`), `loglik_full`,
-`logpost_full` (with `riccati_tol=-1`, the full Kalman filter in every period, as Dynare.jl),
+`logpost_full` (with `riccati_tol=-1`, the full Kalman filter in every period; Dynare.jl's default is
+MATLAB's 1e-6 since 2026-12-22, and the test computes both, setting -1 explicitly for the `_full` ones),
 `info`, `info_full` (the `info(1)` of `dsge_likelihood`; 0 everywhere, so no penalty rows). The
 parameter names are in MATLAB's order (`stderr ea` ... `calfa`). The objective is `dsge_likelihood`
 with the bounds of `dynare_estimation_init` (prior bounds intersected with the bounds of

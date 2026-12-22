@@ -129,13 +129,20 @@ end
     iperm = invperm(perm)
 
     @testset "fs2000_rho005: replay" begin
+        # make_fixtures.m runs both replay cases with options_.riccati_tol = -1 (the full Kalman
+        # filter in every period): the same here; the default (MATLAB's 1e-6) is restored after
+        default_options = context.work.likelihood
+        D.set_riccati_tol!(context, -1)
         names = check_replay("fs2000_replay", x -> problem(x[iperm]), perm, ep)
         @test names == [startswith(n, "Std(") ? "stderr " * n[5:end-1] : n for n in D.get_parameter_names(ep)[perm]]
         # one chain (mh_nblocks = 1): it starts at the mode, without an initial draw
         check_replay("fs2000_one_chain", x -> problem(x[iperm]), perm, ep)
+        context.work.likelihood = default_options
     end
 
     @testset "fs2000_rho005: statistical, MATLAB's defaults" begin
+        # MATLAB's defaults, riccati_tol = 1e-6 included (make_fixtures.m sets nothing for this case)
+        @test context.work.likelihood.riccati_tol == 1e-6
         fx = mcmc_fixture("fs2000_default")
         results = context.results.model_results[1].estimation
         options = D.MHOptions(replic = Int(fx_scalar(fx, "replic")))   # otherwise Dynare.jl's defaults

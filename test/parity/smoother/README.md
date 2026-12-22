@@ -42,7 +42,8 @@ the state variables and the observed ones; the results are the same quantities).
 `make_fixtures.m` (through `run_matlab.sh`, under a minute): fs2000_rho005 at MATLAB's mode
 (`../mode_file/fs2000_rho005_mode.mat`, `mode_compute = 0`) with `smoother`,
 `consider_all_endogenous`, `filter_step_ahead = [1:3]`, `smoothed_state_uncertainty` and
-`riccati_tol = -1` (the full Kalman filter in every period, as Dynare.jl): `fixtures_fs2000.csv`.
+`riccati_tol = -1` (the full Kalman filter in every period; Dynare.jl's default is MATLAB's 1e-6 since
+2026-12-22, and the test adds `options_.riccati_tol = -1;` to its copies too): `fixtures_fs2000.csv`.
 
 ## Criteria and tolerances (set before the comparison through the estimation command)
 

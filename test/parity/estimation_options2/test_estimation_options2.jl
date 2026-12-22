@@ -1,8 +1,8 @@
 # Parity test: the estimation options prefilter, loglinear, logdata, filtered_vars, filter_covariance,
 # filter_decomposition and mode_check against MATLAB Dynare 7.2. Fixtures, cases and how to
-# regenerate them: README.md here (make_fixtures.m, run_matlab.sh). Each fixture .mod runs unchanged
-# through dynare() in a temporary folder (MATLAB ran a copy with riccati_tol = -1, the full Kalman
-# filter that Dynare.jl runs).
+# regenerate them: README.md here (make_fixtures.m, run_matlab.sh). Each fixture .mod runs through
+# dynare() in a temporary folder, with `options_.riccati_tol = -1;` before its estimation command
+# (the full Kalman filter in every period), as the copy MATLAB ran.
 using Dynare
 using LinearAlgebra
 using Dynare.Printf: @printf, @sprintf
@@ -35,9 +35,19 @@ function eo2_read_info(path)
     return rows
 end
 
+function eo2_full_filter(modfile)
+    text = read(modfile, String)
+    count("estimation(", text) == 1 || error("one estimation command expected in $modfile")
+    write(modfile, replace(text, "estimation(" => "options_.riccati_tol = -1;\nestimation("))
+end
+
+# the inputs in `tmp`; each .mod gets MATLAB's `options_.riccati_tol = -1;` before its estimation
+# command (the full Kalman filter in every period), as make_fixtures.m writes the copies MATLAB ran
+# (there in a verbatim block)
 function eo2_inputs(tmp)
     for f in readdir(EO2_DIR)
         (endswith(f, ".mod") || endswith(f, ".inc") || endswith(f, ".csv")) && cp(joinpath(EO2_DIR, f), joinpath(tmp, f))
+        endswith(f, ".mod") && eo2_full_filter(joinpath(tmp, f))
     end
     for f in (joinpath("sw2007", "sw2007_common.inc"), joinpath("sw2007", "usmodel_data.csv"),
               joinpath("sw2007", "usmodel_mode.mat"), joinpath("fs2000_likelihood", "fs2000_data.csv"),

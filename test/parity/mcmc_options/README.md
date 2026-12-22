@@ -26,10 +26,11 @@ MATLAB files ported (Dynare 7.2, `matlab/`):
 
 Model: fs2000 (`../forecast/fs2000_common.inc` = `../fs2000_likelihood/fs2000_rho005.mod` without its
 estimation command; data `../fs2000_likelihood/fs2000_data.csv`), at the mode and inverse Hessian of
-`../mode_file/fs2000_rho005_mode.mat` (`mode_compute = 0`). The `.mod` files of this folder run
-unchanged in Dynare.jl; `make_fixtures.m` adds, in MATLAB only, `options_.riccati_tol = -1` (MATLAB's
-full Kalman filter in every period, as Dynare.jl's), MATLAB's serial sampler and, for the tuning
-cases, `options_.mh_tune_jscale` fields the `.mod` file can't set.
+`../mode_file/fs2000_rho005_mode.mat` (`mode_compute = 0`). `make_fixtures.m` adds
+`options_.riccati_tol = -1` (MATLAB's full Kalman filter in every period; Dynare.jl's default is
+MATLAB's 1e-6 since 2026-12-22, and the test adds the same line before the estimation command of
+each fs2000 `.mod` it runs), and, in MATLAB only, MATLAB's serial sampler and, for the tuning cases,
+`options_.mh_tune_jscale` fields the `.mod` file can't set.
 
 ## Randomness: every case is a replay
 

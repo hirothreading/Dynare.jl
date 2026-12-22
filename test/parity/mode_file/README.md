@@ -40,7 +40,8 @@ its inverse differ) and `fs2000_partial_mode.mat` (four parameters and the extra
 `estimation(mode_compute = 0, mode_file = ...)` on the first four and records the mode,
 `oo_.posterior.optimization.Variance` and the Laplace approximation (`fixtures.csv`), and records
 the starting point of a mode search from the partial file (`dynare_estimation_init.m`). All runs
-use `riccati_tol = -1` (the full Kalman filter in every period, as Dynare.jl).
+use `riccati_tol = -1` (the full Kalman filter in every period; Dynare.jl's default is MATLAB's
+1e-6 since 2026-12-22, and the test adds `options_.riccati_tol = -1;` to its copies too).
 
 ## Criteria and tolerances (set before the first comparison)
 

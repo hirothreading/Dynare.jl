@@ -67,13 +67,24 @@ end
             @testset "log likelihood at $p" for p in ("mode_file", "initial_values", "prior_mean")
                 θ = point(p)
                 logprior = D.logpriordensity(θ, ep)
+                # loglik: MATLAB's default riccati_tol (make_fixtures.m: dsge_likelihood with options_),
+                # Dynare.jl's default; loglik_full: options_full.riccati_tol = -1, set the same way here
+                # (equal on SW2007: no switch within 230 periods at 1e-6)
+                default_options = context.work.likelihood
+                D.set_riccati_tol!(context, -1)
+                loglik_full = D.loglikelihood(θ, context, observations, ssws)
+                context.work.likelihood = default_options
                 loglik = D.loglikelihood(θ, context, observations, ssws)
-                gaps = (prior = gap(logprior, lik(p, "logprior")), loglik = gap(loglik, lik(p, "loglik_full")),
-                        logpost = gap(logprior + loglik, lik(p, "logpost_full")))
-                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e\n", p, gaps.prior, gaps.loglik, gaps.logpost)
+                gaps = (prior = gap(logprior, lik(p, "logprior")), loglik = gap(loglik, lik(p, "loglik")),
+                        logpost = gap(logprior + loglik, lik(p, "logpost")), loglik_full = gap(loglik_full, lik(p, "loglik_full")),
+                        logpost_full = gap(logprior + loglik_full, lik(p, "logpost_full")))
+                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e (full filter %.1e, %.1e)\n", p, gaps.prior,
+                        gaps.loglik, gaps.logpost, gaps.loglik_full, gaps.logpost_full)
                 @test gaps.prior <= 1e-9
                 @test gaps.loglik <= 1e-9
                 @test gaps.logpost <= 1e-9
+                @test gaps.loglik_full <= 1e-9
+                @test gaps.logpost_full <= 1e-9
             end
 
             @testset "smoother at the mode file" begin

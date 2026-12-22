@@ -23,6 +23,19 @@ const SW2007_TOL = 1e-9
 read_sw2007_fixture(file) = CSV.File(joinpath(SW2007_DIR, file); comment = "#", stringtype = String,
                                      types = Dict(:value => Float64))
 
+# the log likelihood at θ with Dynare.jl's default riccati_tol (MATLAB's default 1e-6: make_fixtures.m's
+# `loglik`, dsge_likelihood with options_) and with riccati_tol = -1 (its `loglik_full`,
+# options_full.riccati_tol = -1, the full Kalman filter in every period), in that order; the last
+# evaluation is the default one. On SW2007 the two are equal (no switch within 230 periods at 1e-6).
+function sw2007_loglik_default_full(θ, context, observations, ssws)
+    D = Dynare
+    default_options = context.work.likelihood
+    D.set_riccati_tol!(context, -1)
+    full = D.loglikelihood(θ, context, observations, ssws)
+    context.work.likelihood = default_options
+    return D.loglikelihood(θ, context, observations, ssws), full
+end
+
 # Runs a .mod file from `tmp` once as `dynare(modfile, "stoponerror")`.
 sw2007_dynare(tmp, modname) = cd(() -> dynare(joinpath(tmp, modname * ".mod"), "stoponerror"), tmp)
 
@@ -105,16 +118,18 @@ end
             @testset "log likelihood, log prior, log posterior, steady state at $p" for p in ("mode_file", "initial_values", "prior_mean")
                 θ = point(p)
                 logprior = D.logpriordensity(θ, ep)
-                loglik = D.loglikelihood(θ, context, observations, ssws)
-                # Dynare.jl runs the full Kalman filter in every period: MATLAB's loglik_full
-                # (riccati_tol = -1; identical to loglik at these points)
+                loglik, loglik_full = sw2007_loglik_default_full(θ, context, observations, ssws)
                 gaps = (prior = gap(logprior, lik(p, "logprior")),
-                        loglik = gap(loglik, lik(p, "loglik_full")),
-                        logpost = gap(logprior + loglik, lik(p, "logpost_full")))
-                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e\n", p, gaps.prior, gaps.loglik, gaps.logpost)
+                        loglik = gap(loglik, lik(p, "loglik")), logpost = gap(logprior + loglik, lik(p, "logpost")),
+                        loglik_full = gap(loglik_full, lik(p, "loglik_full")),
+                        logpost_full = gap(logprior + loglik_full, lik(p, "logpost_full")))
+                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e (full filter %.1e, %.1e)\n", p, gaps.prior,
+                        gaps.loglik, gaps.logpost, gaps.loglik_full, gaps.logpost_full)
                 @test gaps.prior <= SW2007_TOL
                 @test gaps.loglik <= SW2007_TOL
                 @test gaps.logpost <= SW2007_TOL
+                @test gaps.loglik_full <= SW2007_TOL
+                @test gaps.logpost_full <= SW2007_TOL
                 # loglikelihood has just set the parameters and computed the steady state
                 steady_state = results.trends.endogenous_steady_state
                 sgap = maximum(gap(steady_state[findfirst(==(r.name), endogenous)], r.value) for r in fs if r.point == p)
@@ -123,7 +138,10 @@ end
             end
 
             @testset "smoother at the mode file" begin
-                # the fixtures were made with riccati_tol = -1 (the full Kalman filter, as Dynare.jl)
+                # the fixtures were made with riccati_tol = -1 (make_fixtures.m, a verbatim block in a
+                # copy of the .mod); this run has the default: the smoothers never switch to the
+                # steady-state filter (DsgeSmoother.m and its Kalman smoothers take no riccati_tol,
+                # nor does Dynare.jl's smoother), so the option doesn't enter
                 s = results.estimation.smoother
                 @test s isa D.SmootherResults
                 @test s.filter_step_ahead == [1, 2, 3, 4]
@@ -291,14 +309,18 @@ end
             @testset "log likelihood, log prior, log posterior at $p" for p in ("mode_file", "initial_values", "prior_mean")
                 θ = point(p)
                 logprior = D.logpriordensity(θ, ep)
-                loglik = D.loglikelihood(θ, context, observations, ssws)
+                loglik, loglik_full = sw2007_loglik_default_full(θ, context, observations, ssws)
                 gaps = (prior = gap(logprior, lik(p, "logprior")),
-                        loglik = gap(loglik, lik(p, "loglik_full")),
-                        logpost = gap(logprior + loglik, lik(p, "logpost_full")))
-                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e\n", p, gaps.prior, gaps.loglik, gaps.logpost)
+                        loglik = gap(loglik, lik(p, "loglik")), logpost = gap(logprior + loglik, lik(p, "logpost")),
+                        loglik_full = gap(loglik_full, lik(p, "loglik_full")),
+                        logpost_full = gap(logprior + loglik_full, lik(p, "logpost_full")))
+                @printf("  %-34s gaps prior %.1e, loglik %.1e, posterior %.1e (full filter %.1e, %.1e)\n", p, gaps.prior,
+                        gaps.loglik, gaps.logpost, gaps.loglik_full, gaps.logpost_full)
                 @test gaps.prior <= SW2007_TOL
                 @test gaps.loglik <= SW2007_TOL
                 @test gaps.logpost <= SW2007_TOL
+                @test gaps.loglik_full <= SW2007_TOL
+                @test gaps.logpost_full <= SW2007_TOL
             end
 
             @testset "smoother at the mode file" begin

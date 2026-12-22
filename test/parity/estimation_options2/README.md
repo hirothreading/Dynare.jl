@@ -5,8 +5,9 @@ MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), Apple M4 Mac mini,
 `|Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|)`; grid sizes, `NaN` positions, error messages exactly.
 
 Every case is an `estimation` command run by `make_fixtures.m` on a copy `<run>_x.mod` of `<run>.mod` that sets
-`options_.riccati_tol = -1` in a `verbatim` block (the full Kalman filter in every period, as Dynare.jl; MATLAB's default
-switches to the steady-state filter). Dynare.jl runs `<run>.mod` unchanged. All fs2000 cases use
+`options_.riccati_tol = -1` in a `verbatim` block (the full Kalman filter in every period; MATLAB's default switches to the
+steady-state filter, and so does Dynare.jl's since 2026-12-22). Dynare.jl runs `<run>.mod` with the line
+`options_.riccati_tol = -1;` inserted before its estimation command (the test sets -1 explicitly). All fs2000 cases use
 `nobs=192, mode_compute=0, mode_file=fs2000_rho005_mode` (`../mode_file/`), `smoother, consider_all_endogenous`; SW2007
 cases `first_obs=1, mode_compute=0`, `mode_file=usmodel_mode` (`../sw2007/`) except `sw_pref`.
 

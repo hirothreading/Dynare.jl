@@ -27,7 +27,8 @@ points occur.
    blocks (`csminit1`, `mr_hessian`, `mr_gstep`) and a full newrat run, without any filter. The
    full run's per-period vectors are recorded too (`trace_toy_dlik.csv`), for a replay test.
 2. `fs2000_rho005` (linear Kalman filter) with `riccati_tol = -1` (MATLAB's full filter in every
-   period, as in Dynare.jl): a full newrat run from the prior mean. Also the run with MATLAB's
+   period; Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22, and the test sets -1 explicitly
+   for this run): a full newrat run from the prior mean. Also the run with MATLAB's
    default `riccati_tol`, which is what `estimation` does in MATLAB.
 3. NKM with the OccBin PKF: a full newrat run from the prior mean.
 4. NKM with the inversion filter (`NEWRAT_ONLY_IVF=1`, added 2026-12-20): newrat from the prior

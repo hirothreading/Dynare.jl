@@ -23,7 +23,7 @@ isn't positive definite). Not ported: the other Hessians of `dynare_estimation_1
 | Case | Point | Objective |
 |---|---|---|
 | `fs2000_estimation` | MATLAB's mode (its `estimation` command, newrat) | MATLAB's default (`riccati_tol = 1e-6`): the Hessian, variance and Laplace approximation the estimation command reports |
-| `fs2000_full_filter` | the same | `riccati_tol = -1`: the full Kalman filter in every period, as Dynare.jl |
+| `fs2000_full_filter` | the same | `riccati_tol = -1`: the full Kalman filter in every period (Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22; the test sets -1 explicitly for this case) |
 | `nkm_newrat_end` | MATLAB's newrat end point for NKM with the OccBin PKF (`../occbin_nkm/fixtures_mode.csv`) | the PKF |
 | `nkm_julia_newrat_end` | Dynare.jl's newrat end point (`../occbin_nkm/points_to_evaluate.csv`) | the PKF |
 

@@ -152,9 +152,15 @@ end
         bounds = hcat(fixture("fs2000_full_filter", "lb"), fixture("fs2000_full_filter", "ub"))
         @test D.mean.(ep.prior)[perm] ≈ x0 atol = 1e-12
         @test hcat(ep.lower_bound, ep.upper_bound)[perm, :] == bounds
+        # MATLAB's run_newrat('fs2000_full_filter', ...) follows options_.riccati_tol = -1 in
+        # make_fixtures.m (the full Kalman filter in every period): the same here, for this search only
+        default_options = context.work.likelihood
+        @test default_options.riccati_tol == 1e-6   # the estimation command's, MATLAB's default
+        D.set_riccati_tol!(context, -1)
         traced = TracedObjective(f)
         res = D.newrat(traced, x0, bounds)
-        # against MATLAB's run with the full filter (riccati_tol = -1, as Dynare.jl's filter).
+        context.work.likelihood = default_options
+        # against MATLAB's run with the full filter (riccati_tol = -1).
         # Broken, as measured (README.md): the objectives differ by about 1e-11; with steps down to
         # 3.6e-8, newrat's finite differences turn that into a different first step (evaluation
         # 30, right after the first Hessian), and its stopping rule (improvement below 1e-5) then

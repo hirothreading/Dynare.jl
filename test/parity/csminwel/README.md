@@ -21,8 +21,10 @@ numbers (Mersenne Twister MT19937 with seed 0, `rng(0, 'twister')`, `MatlabTwist
 - `newrat_toy_maxiter2`, `newrat_toy_tolfun`: newrat on the same objective with `maxiter = 2` and
   `tolerance.f = 1e-1`, with the per-period vectors (`trace_*_dlik.csv`) for the replay.
 - `fs2000`: csminwel1 on `fs2000_rho005` (`dsge_likelihood`, `riccati_tol = -1`, the full Kalman
-  filter as Dynare.jl) from the prior mean.
-- `sw2007`: csminwel1 on Smets and Wouters (2007), default set-up (`riccati_tol = -1`), from the
+  filter in every period; Dynare.jl's default is MATLAB's 1e-6 since 2026-12-22, and the test sets -1
+  explicitly) from the prior mean.
+- `sw2007`: csminwel1 on Smets and Wouters (2007), default set-up (`riccati_tol = -1`, set by the test
+  too), from the
   initial values of `estimated_params`. It ends where MATLAB's estimation command does
   (`../sw2007/fixtures_mode.csv`, mode_compute 4): 19 iterations, 841 evaluations, "normal step",
   minus log posterior 1547.4922221654149.

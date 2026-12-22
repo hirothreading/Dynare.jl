@@ -9,10 +9,13 @@ using Test
 const SMOOTHER_DIR = @__DIR__
 const SMOOTHER_FS2000 = joinpath(SMOOTHER_DIR, "..", "fs2000_likelihood")
 
-# a copy of fs2000_rho005.mod in `tmp` with these estimation options added
+# a copy of fs2000_rho005.mod in `tmp` with these estimation options added, and MATLAB's
+# `options_.riccati_tol = -1;` before the estimation command (the full Kalman filter in every period),
+# as make_fixtures.m writes its copies (there in a verbatim block)
 function smoother_fs2000_mod(tmp, name, options)
     text = read(joinpath(SMOOTHER_FS2000, "fs2000_rho005.mod"), String)
     replic = occursin("mh_replic", options) ? "" : "mh_replic=0, "
+    text = replace(text, "estimation(" => "options_.riccati_tol = -1;\nestimation(")
     write(joinpath(tmp, name * ".mod"), replace(text, "mh_replic=0," => replic * options * ","))
     return joinpath(tmp, name * ".mod")
 end

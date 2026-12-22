@@ -45,11 +45,14 @@ matlab_names(D, ep, perm) = [startswith(n, "Std(") ? "stderr " * n[5:end-1] : n 
         full = hessian_fixture("fs2000_full_filter")
         default = hessian_fixture("fs2000_estimation")
         @test matlab_names(D, ep, perm) == full.names
-        # at MATLAB's mode
+        # at MATLAB's mode. fs2000_full_filter: make_fixtures.m sets options_.riccati_tol = -1 (the
+        # full Kalman filter in every period) for this case, so the same here
+        default_options = context.work.likelihood
+        @test default_options.riccati_tol == 1e-6     # MATLAB's default, that of the estimation command
+        D.set_riccati_tol!(context, -1)
         @test abs(objective(full.x) - full.fval) <= 1e-6
         H = D.dynare_hessian(objective, full.x)
         gap_full = hessian_gap(H, full.hh)
-        gap_default = hessian_gap(H, default.hh)
         @test gap_full <= 1e-6
         invhess = D.dynare_inverse_hessian(H)
         std_gap = maximum(abs.(sqrt.(diag(invhess)) ./ sqrt.(diag(full.invhess)) .- 1))
@@ -57,6 +60,13 @@ matlab_names(D, ep, perm) = [startswith(n, "Std(") ? "stderr " * n[5:end-1] : n 
         laplace = D.laplace_approximation(invhess, objective(full.x))
         @test abs(laplace - full.laplace) <= 1e-4
         @test abs(laplace - default.laplace) <= 1e-4
+        # fs2000_estimation: MATLAB's default riccati_tol (its estimation command), Dynare.jl's default
+        context.work.likelihood = default_options
+        @test default.x == full.x
+        @test abs(objective(default.x) - default.fval) <= 1e-6
+        H_default = D.dynare_hessian(objective, default.x)
+        gap_default = hessian_gap(H_default, default.hh)
+        @test gap_default <= 1e-6
         # the estimation command, at Dynare.jl's own mode (within 0.01 posterior sd of MATLAB's,
         # ../newrat): posterior standard deviations and the Laplace approximation
         results = context.results.model_results[1].estimation

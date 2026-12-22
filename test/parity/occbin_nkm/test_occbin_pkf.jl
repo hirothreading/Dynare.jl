@@ -129,12 +129,17 @@ const PKF_ILL_CONDITIONED_DRAWS = [7, 37, 47]
         end
 
         @testset "linear likelihood (OccBin off) at the same points" begin
+            # make_pkf_trace.m: OccBin off and opt_lin.riccati_tol = -1 (the full Kalman filter in
+            # every period); the same here, for this check only
+            default_options = context.work.likelihood
+            D.set_riccati_tol!(context, -1)
             ssws = D.SSWs(context, observations, varobs)
             for point in ("prior_mean", "mode_file_point")
                 θ = [fixture(point, "param", n) for n in names]
                 objective = only(r.value for r in tr if coalesce(r.point, "") == point && r.quantity == "objective_linear")
                 @test -(D.loglikelihood(θ, context, observations, ssws) + D.logpriordensity(θ, ep)) ≈ objective atol = 1e-6
             end
+            context.work.likelihood = default_options
         end
     end
 end

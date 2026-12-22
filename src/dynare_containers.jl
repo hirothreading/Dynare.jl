@@ -1003,7 +1003,12 @@ Dynare 7.2's `options_.presample`, `options_.lik_init`, `options_.Harvey_scale_f
 - `presample`: the first `presample` observations go through the Kalman filter but are left out
   of the likelihood;
 - `lik_init`: the initial variance of the state, 1 the unconditional variance (default), 2
-  `harvey_scale_factor` times the identity ("old diffuse" start).
+  `harvey_scale_factor` times the identity ("old diffuse" start);
+- `riccati_tol`: MATLAB's `options_.riccati_tol` (default 1e-6, as MATLAB): the tolerance of the
+  switch to the steady-state Kalman filter; negative: no switch. Not an option of the
+  `estimation` command (nor in MATLAB): the value in `context.work.likelihood` is kept, and a
+  `.mod` file sets it with MATLAB's line `options_.riccati_tol = <value>;`
+  (`set_riccati_tol!`).
 """
 Base.@kwdef struct LikelihoodOptions
     presample::Int = 0
@@ -1018,11 +1023,14 @@ Base.@kwdef struct LikelihoodOptions
     kalman_tol::Float64 = 1e-10
     diffuse_filter::Bool = false
     diffuse_kalman_tol::Float64 = 1e-6
-    # MATLAB's options_.riccati_tol: the filters switch to the steady-state Kalman filter once
-    # the gain has converged to this tolerance. MATLAB's default is 1e-6; here the default is
-    # off (a negative value: the full filter in every period) until the switch is ported and the
-    # default is decided
-    riccati_tol::Float64 = -1.0
+    # MATLAB's options_.riccati_tol (default_option_values.m): the multivariate and univariate
+    # filters of the likelihood switch to the steady-state Kalman filter once the gain has
+    # converged to this tolerance (kalman_filter.m, missing_observations_kalman_filter.m,
+    # univariate_kalman_filter.m, also after the diffuse periods); the diffuse filters during the
+    # diffuse periods, the smoothers and the OccBin filters never switch. A negative value: the
+    # full filter in every period. Set in a .mod file with MATLAB's line
+    # `options_.riccati_tol = <value>;` before the estimation command
+    riccati_tol::Float64 = 1e-6
 end
 
 identity_matrix(n) = [i == j ? 1.0 : 0.0 for i = 1:n, j = 1:n]

@@ -455,6 +455,35 @@ function likelihood_first_period(context::Context)
 end
 
 """
+    set_riccati_tol!(context, value::Real)
+    set_riccati_tol!(context, statement::AbstractString)
+
+Sets MATLAB's `options_.riccati_tol` (`context.work.likelihood.riccati_tol`; default 1e-6, MATLAB's,
+matlab/default_option_values.m, Dynare 7.2): the tolerance of the switch of the likelihood's
+Kalman filters to the steady-state filter (kalman_filter.m, univariate_kalman_filter.m); a
+negative value runs the full filter in every period. The `estimation` command keeps the value set
+before it, as MATLAB does. The second form is MATLAB's line `options_.riccati_tol = <value>;` of a
+`.mod` file (which the preprocessor passes as a native statement); the value is evaluated as the
+other native statements are (a number, or an expression of numbers and parameters).
+"""
+function set_riccati_tol!(context::Context, value::Real)
+    o = context.work.likelihood
+    names = fieldnames(LikelihoodOptions)
+    nt = NamedTuple{names}(Tuple(name == :riccati_tol ? Float64(value) : getfield(o, name) for name in names))
+    context.work.likelihood = LikelihoodOptions(; nt...)
+    return context
+end
+
+function set_riccati_tol!(context::Context, statement::AbstractString)
+    m = match(r"^\s*options_\.riccati_tol\s*=\s*(.+?)\s*;?\s*$"s, statement)
+    m === nothing && error("options_.riccati_tol: expected `options_.riccati_tol = <value>;`, got `$(strip(statement))`")
+    value = dynare_parse_eval(String(m.captures[1]), context)
+    value isa Real ||
+        error("options_.riccati_tol: the value must be a number, got `$(m.captures[1])`")
+    return set_riccati_tol!(context, value)
+end
+
+"""
     check_likelihood_options(options::LikelihoodOptions) -> LikelihoodOptions
 
 Validates the Kalman filter options of the likelihood and returns them as the estimation uses
