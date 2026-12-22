@@ -326,6 +326,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # MATLAB's `options_.riccati_tol = <value>;` (the switch to the steady-state
                 # Kalman filter), passed through as a native statement
                 set_riccati_tol!(context, field["string"])
+            elseif is_graph_native_statement(field["string"])
+                # trace_plot, mh_autocorrelation_function, generate_trace_plots and their options
+                # (src/estimation/posterior_graphs.jl)
+                graph_native_statement!(context, field["string"])
             else
                 try
                     dynare_parse_eval(field["string"], context)

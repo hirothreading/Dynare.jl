@@ -90,7 +90,7 @@ using Test
     # graph_format until the MCMC convergence diagnostics were ported, 2026-12-22)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"),
                          ("lyapunov_db", "lyapunov = doubling"),
-                         ("no_graph.posterior", "posterior_nograph"), ("TeX", "tex"),
+                         ("TeX", "tex"),
                          ("load_results_after_load_mh", "load_results_after_load_mh"),
                          ("mh_posterior_mode_estimation", "mh_posterior_mode_estimation"))
         err = try
@@ -101,6 +101,20 @@ using Test
         end
         @test err isa ErrorException && err.msg == "estimation: option $name is not supported yet"
     end
+    # the graph options (2026-12-22, test/parity/posterior_graphs; posterior_nograph and graph_format
+    # were in the list above until then)
+    o = tr(Dict{String, Any}("no_graph.posterior" => true, "graph_format" => Dict{String, Any}("symbol_list" => Any["eps", "pdf"]),
+                             "estimation.moments_posterior_density.indicator" => false))
+    @test (o.posterior_nograph, o.graph_format, o.posterior_kernel_density) == (true, ["eps", "pdf"], false)
+    o = tr(Dict{String, Any}())
+    @test (o.posterior_nograph, o.graph_format, o.posterior_kernel_density) == (false, ["eps"], true)
+    err = try
+        D.translate_estimation_options(Dict{String, Any}("graph_format" => Dict{String, Any}("symbol_list" => Any["png"])))
+        nothing
+    catch e
+        e
+    end
+    @test err isa ErrorException && occursin("graph_format = png", err.msg)
     # ported 2026-12-21 (test/parity/mcmc_options): mh_tune_jscale, mh_tune_guess, load_mh_file,
     # mh_recover, sub_draws, posterior_max_subsample_draws, bayesian_irf, irf, relative_irf,
     # irf_shocks, irf_plot_threshold, moments_varendo, ar, conditional_variance_decomposition,

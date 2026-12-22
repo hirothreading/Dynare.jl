@@ -332,7 +332,8 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
                                storage = MHStorage(context), load = load, recover = recover, display = options.display)
     options.display && display_mh_results(context, mh_options)
     output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
-    options.display && !options.nograph && plot_prior_posterior(chain; context = context)
+    # oo_.posterior_density and, unless nograph, PlotPosteriorDistributions (posterior_graphs.jl)
+    posterior_distributions!(context, options)
 
     # the posterior analyses, at sub_draws draws (set_number_of_subdraws.m)
     chains = results.estimation.mh_chains

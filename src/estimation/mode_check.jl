@@ -172,9 +172,10 @@ end
 
 The plots of `mode_check` (MATLAB's `<model>_CheckPlots<k>` figures): for each parameter the log
 posterior kernel and the log likelihood kernel on its grid, a vertical line at the mode and red
-dots at the bottom where the model can't be evaluated. Saved in `<model>/graphs/CheckPlots_<k>.png`.
+dots at the bottom where the model can't be evaluated. Saved in `<model>/graphs/CheckPlots_<k>` in
+each format of `formats` (the option `graph_format`: eps and fig are saved as PNG, none saves nothing).
 """
-function plot_mode_check(mc::ModeCheckResults; context::Context = context)
+function plot_mode_check(mc::ModeCheckResults; context::Context = context, formats = ["eps"])
     path = joinpath(context.modfileinfo.modfilepath, "graphs")
     mkpath(path)
     npar = length(mc.names)
@@ -197,10 +198,7 @@ function plot_mode_check(mc::ModeCheckResults; context::Context = context)
             sp[j] = p
         end
         pl = Plots.plot(sp..., layout = (nr, nc), size = (900, 900), plot_title = "Mode check plots")
-        file = joinpath(path, "CheckPlots_$(plt).png")
-        Plots.savefig(pl, file)
-        graph_display(pl)
-        push!(files, file)
+        append!(files, save_estimation_graph(pl, joinpath(path, "CheckPlots_$(plt)"), formats))
     end
     return files
 end

@@ -186,59 +186,7 @@ function get_index_name(s::Symbol, symboltable::SymbolTable)
 end 
 =#
 
-"""
-    plot_priors(; context::Context = context, n_points::Int = 100)
-
-plots prior density
-
-# Keyword arguments
- - `context::Context = context`: context in which to take the date to be ploted
- - `n_points::Int = 100`: number of points used for a curve
-"""
-function plot_priors(; context::Context = context, n_points = 100)
-    ep = context.work.estimated_parameters
-    @assert length(ep.prior) > 0 "There is no defined prior"
-
-    path = "$(context.modfileinfo.modfilepath)/graphs/"
-    mkpath(path)
-    filename = "$(path)/Priors"
-    nprior = length(ep.prior)
-    (nbplt, nr, nc, lr, lc, nstar) = pltorg(nprior)
-    ivars = collect(1:nr*nc)
-    names = get_parameter_names(ep)
-    for p = 1:nbplt
-        filename1 = "$(filename)_$(p).png"
-        p == nbplt && (ivars = ivars[1:nstar])
-        plot_panel_priors(
-            ep.prior,
-            names,
-            ivars,
-            nr,
-            nc,
-            filename1
-        )
-        ivars .+= nr * nc
-    end
-end
-
-function plot_panel_priors(
-    prior,
-    ylabels,
-    ivars,
-    nr,
-    nc,
-    filename;
-    kwargs...
-    )
-    sp = [Plots.plot(showaxis = false, ticks = false, grid = false) for i = 1:nr*nc]
-    for (i, j) in enumerate(ivars)
-        sp[i] = Plots.plot(prior[j], title = ylabels[j], labels = "Prior", kwargs...)
-    end
-    
-    pl = Plots.plot(sp..., layout = (nr, nc), size = (900, 900), plot_title = "Prior distributions")
-    graph_display(pl)
-    savefig(filename)
-end
+# plot_priors: src/estimation/posterior_graphs.jl
 
 """
     plot_prior_posterior(chains; context::Context=context)

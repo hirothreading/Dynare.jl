@@ -57,8 +57,11 @@ Base.@kwdef struct EstimationOptions
     mode_compute::Int = 5      # as MATLAB Dynare: 5 = newrat, 0 = no mode search
     mode_file::String = ""     # a MATLAB _mode.mat file or a Dynare.jl saved context (.jls)
     nobs::Int = 0
-    nograph::Bool = false      # no graphs (prior and posterior densities, MCMC traces)
+    nograph::Bool = false      # no graphs (prior and posterior densities, smoother; posterior_graphs.jl)
     plot_priors::Bool = true
+    graph_format::Vector{String} = ["eps"]  # eps, pdf, fig, none (eps and fig saved as PNG)
+    posterior_nograph::Bool = false   # no graphs of bayesian_irf and the posterior smoother (Dynare.jl draws none)
+    posterior_kernel_density::Bool = true  # no_posterior_kernel_density: false (Dynare.jl computes no such density)
     smoother::Bool = false
     filter_step_ahead::Vector{Int} = Int[]
     smoothed_state_uncertainty::Bool = false
@@ -112,7 +115,6 @@ Base.@kwdef struct EstimationOptions
     raftery_lewis_diagnostics::Bool = false
     raftery_lewis_qrs::Vector{Float64} = [0.025, 0.005, 0.95]
     brooks_gelman_plotrows::Int = 3
-    graph_format::Vector{String} = ["eps"]   # the convergence diagnostics figures only
 end
 
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
@@ -146,6 +148,10 @@ const ESTIMATION_OPTIONS = Dict(
     "prefilter" => :prefilter,
     "optim_opt" => :optim,
     "nodisplay" => :nodisplay,
+    # the graphs (src/estimation/posterior_graphs.jl)
+    "graph_format" => :graph_format,
+    "no_graph.posterior" => :posterior_nograph,
+    "estimation.moments_posterior_density.indicator" => :posterior_kernel_density,
     "smoother_redux" => :smoother_redux,
     "forecast" => :forecast,
     "forecasts.conf_sig" => :conf_sig,
@@ -191,7 +197,6 @@ const ESTIMATION_OPTIONS = Dict(
     "convergence.rafterylewis.indicator" => :raftery_lewis_diagnostics,
     "convergence.rafterylewis.qrs" => :raftery_lewis_qrs,
     "convergence.brooksgelman.plotrows" => :brooks_gelman_plotrows,
-    "graph_format" => :graph_format,
 )
 
 # the option names of the manual for the preprocessor's JSON names that differ
@@ -222,6 +227,7 @@ const ESTIMATION_OPTION_NAMES = Dict(
     "convergence.rafterylewis.indicator" => "raftery_lewis_diagnostics",
     "convergence.rafterylewis.qrs" => "raftery_lewis_qrs",
     "convergence.brooksgelman.plotrows" => "brooks_gelman_plotrows",
+    "estimation.moments_posterior_density.indicator" => "no_posterior_kernel_density",
 )
 
 """
@@ -251,6 +257,14 @@ function translate_estimation_options(options)
             v isa Integer || error("estimation: mode_compute = $v (a user-defined optimizer) is not supported yet")
         elseif k == "plot_priors"
             v = v != 0
+        elseif k == "graph_format"
+            v = String.(v isa AbstractDict ? v["symbol_list"] : v isa AbstractVector ? v : [v])
+            for f in v
+                f in ("eps", "pdf", "fig", "none") ||
+                    error("estimation: graph_format = $f: the formats are eps, pdf, fig and none")
+            end
+        elseif k in ("no_graph.posterior", "estimation.moments_posterior_density.indicator")
+            v = v != false && v != 0
         elseif k == "filter_step_ahead"
             v = collect(Int, v isa AbstractVector ? v : [v])
         elseif k == "lik_init"
@@ -300,10 +314,6 @@ function translate_estimation_options(options)
             v = collect(Float64, v isa AbstractVector ? v : [v])
         elseif k == "convergence.brooksgelman.plotrows"
             (v isa Integer && v > 0) || error("estimation: brooks_gelman_plotrows must be a positive integer")
-        elseif k == "graph_format"
-            v = v isa AbstractDict ? String.(v["symbol_list"]) : v isa AbstractVector ? String.(v) : [String(v)]
-            all(in(("eps", "pdf", "fig", "none")), v) ||
-                error("estimation: graph_format must be eps, pdf, fig or none")
         elseif k == "endo_vars_for_moment_computations_in_estimation"
             v == "all_endogenous_variables" ||
                 error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
@@ -410,9 +420,10 @@ function estimation!(context, field::Dict{String, Any})
     # file) is outside the bounds, has an infinite prior density or a failed likelihood, whatever
     # mode_compute is (PYDYNARE_TRIAGE.md #977)
     initial_estimation_checks(context, initial_parameter_values, observations, varobs)
-    if options.plot_priors && !options.nograph
-        plot_priors()
-    end 
+    # the graphs (posterior_graphs.jl): the options trace_plot and mh_autocorrelation_function use
+    # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
+    estimation_graph_setup!(context, options)
+    options.plot_priors && !options.nograph && plot_priors(context = context, formats = options.graph_format)
     if options.mode_compute == 0 && isempty(options.mode_file)
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
@@ -467,7 +478,7 @@ function estimation!(context, field::Dict{String, Any})
                                                     symmetric_plots = options.mode_check_symmetric_plots,
                                                     number_of_points = options.mode_check_number_of_points,
                                                     display = options.display)
-        options.nograph || plot_mode_check(results.estimation.mode_check; context = context)
+        options.nograph || plot_mode_check(results.estimation.mode_check; context = context, formats = options.graph_format)
     end
 
     # the MCMC (mh_replic > 0, or the draws of a previous run with load_mh_file) and the posterior
@@ -490,8 +501,12 @@ function estimation!(context, field::Dict{String, Any})
         set_estimated_parameters!(context, θ)
         mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
     else
+        s0 = results.estimation.smoother
         estimation_smoother!(context, θ, observations, varobs, options; observed_constant = data_mean)
         mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
+        # save_display_classical_smoother_results.m: the smoother's graphs (if it ran)
+        results.estimation.smoother !== s0 &&
+            plot_classical_smoother_results!(context, observations, data_mean, options)
     end
     # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
     options.forecast > 0 && !mcmc &&
