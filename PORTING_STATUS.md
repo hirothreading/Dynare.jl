@@ -1173,6 +1173,9 @@ Decided by the user on 2026-12-22:
 - **Branches.** A branch that has been merged into `main` is deleted, on the Mac mini, the Mac
   Pro and the fork; superseded candidates too. Done for `occbin-smoother`, `lre-matlab-pencil`
   and `lre-matlab-pencil-2`.
+- **Clones of the sibling-package forks** live in `sibling-packages/` inside this checkout (ignored
+  by git; moved from the GitHub folder on 2026-12-22 at the user's request). The pins in
+  `[sources]` still name the forks by URL and commit.
 - **Preprocessor: towards 7.2** (the user's direction; the route is being settled, see
   "Preprocessor 7.2: facts" under Known discrepancies).
 

@@ -34,3 +34,6 @@ Manifest.toml
 !test/parity/**/*.csv
 !test/parity/**/*.json
 !test/parity/**/*.mat
+
+# local clones of the sibling-package forks pinned in [sources] (not part of this repository)
+/sibling-packages/
