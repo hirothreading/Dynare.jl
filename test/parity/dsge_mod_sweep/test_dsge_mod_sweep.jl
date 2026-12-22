@@ -69,21 +69,15 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
 #   at order 3 (ghxxu 5.7e-8; ghx 1.07e-9 where the move is 1.3e-12), Kiyotaki-Moore at order 3 (ghx, ghu,
 #   ghxss, ghuss: e.g. ghu 3.4e-9 where the move is 1.8e-12);
 # - Andreasen (2012) at order 3 is measured but not run (SW_SKIP).
-# Guerrieri and Iacoviello (2015) at order 3: on Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12,
-# 2026-12-21) its ghxxx is just above the tolerance (2.5e-9), where the same machine with Julia 1.13.2
-# gives 9.7e-11 and the Apple M4 with Julia 1.12.5 gives 5.9e-10: listed here, and in SW_KNOWN for that
-# platform only (below) as long as its move is not measured. (Jermann (1998) at order 3 was in that list
-# too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
+# Guerrieri and Iacoviello (2015) at order 3: on Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12) its
+# ghxxx is just above the plain tolerance (2.5e-9), where the same machine with Julia 1.13.2 gives 9.7e-11
+# and the Apple M4 with Julia 1.12.5 gives 5.9e-10: inside MATLAB's measured noise on all three (it was
+# @test_broken on Julia 1.10 on x86_64 until the move was measured). (Jermann (1998) at order 3 was
+# @test_broken there too, 1.1e-9, until LinearRationalExpectations 0.5.10-DEV: 2.7e-10 since.)
 const SW_ILL_CONDITIONED = Set{Tuple{String, Int}}(vcat(
     [("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K) for K in 1:2],
     [("Andreasen_2012__Andreasen_2012_rare_disasters", 3),
      ("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)]))
-# the fallback mark of Guerrieri and Iacoviello (2015) at order 3 while its move is not measured (a listed
-# case with a measured move doesn't consult SW_KNOWN)
-if VERSION < v"1.11" && Sys.ARCH == :x86_64
-    SW_KNOWN[("Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk", 3)] =
-        "Julia 1.10 on x86_64: ghxxx gap 2.5e-9 (9.7e-11 with Julia 1.13 on the same machine); move not measured"
-end
 
 # extra arguments of dynare(), for diagnosis: SWEEP_ARGS=usetmpterms (temporary terms in the generated
 # derivatives: much smaller code to compile for large models)
