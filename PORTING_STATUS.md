@@ -1359,7 +1359,7 @@ with unobserved unit roots).
 
 ## Decisions pending (for the user)
 
-**Local patches in the Dynare 7.2 installs (found 2026-12-22; decision pending).** Since
+**Local patches in the Dynare 7.2 installs (found 2026-12-22; decided by the user the same day).** Since
 2026-12-22 the Dynare 7.2 installs of both machines carry three local patches, made outside this
 project (Mac mini 14:18, Mac Pro 16:53), each with the stock file kept beside it as
 `<name>.orig-72`:
@@ -1378,12 +1378,13 @@ written before the patch times except `test/parity/estimation_options2/fixtures_
 patched lines. From now on a fixture script that reaches these lines gives the patched result:
 that is the case of the OccBin PKF scan (`test/parity/occbin_nkm/pkf_branch_scan*.csv`, 14 values
 of the noise file exceed 1e7 in absolute value), of any OccBin estimation whose search meets
-such a value, and of the `mh_recover` cases. Until the user decides, don't rerun those scripts
-on the patched installs; a script that must be rerun there has to run the stock files (the
-`.orig-72` copies) and say so in its header. Lead's recommendation: the parity reference stays
-stock 7.2 (CLAUDE.md, section 4), and the three fixes are treated like the entries of
-pydynare's `DYNARE_BUGS.md`: for each one decide whether Dynare.jl gives MATLAB's result or the
-intended one. Don't edit the installs.
+such a value, and of the `mh_recover` cases. Don't edit the installs.
+
+**The user's decision (2026-12-22): "Initially, we can make stock 7.2 the target. But we should
+implement the fixes."** So the parity reference stays stock Dynare 7.2 (CLAUDE.md, section 4): a
+fixture script that reaches one of the patched lines must run the stock files (the `.orig-72`
+copies) and say so in its header. And Dynare.jl implements the three fixes, each tested against
+MATLAB with the patch (the installs as they are now), in the same way as a parity test.
 
 Work of 2026-12-20 (unattended session): local `main` is ahead of `origin/main` by the commits
 below and has not been pushed. `5603ccb` (the newrat commit, pushed) is the point to reset to if
