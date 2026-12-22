@@ -229,6 +229,11 @@ function parser(modfilename::String, commandlineoptions::CommandLineOptions)
     # which generated functions are this model's (see ensure_model_functions!)
     context.workspaces[:model_functions] = DFunctions.ModelFunctionsKey(DFunctions.loaded_path[],
                                                                         DFunctions.loaded_fingerprint[])
+    # every run starts from the default seed, before the statements of the .mod file, as MATLAB's
+    # global_initialization.m (Dynare 7.2, line 143: set_dynare_seed_local_options([], false,
+    # 'default')), so two runs of the same .mod file give the same draws. Functions called later on
+    # the context don't reseed; set_dynare_seed('clock') in the .mod file gives other draws.
+    set_dynare_seed_args!(context, "default")
     if haskey(modeljson, "statements")
         if commandlineoptions.stoponerror
             parse_statements!(context, modeljson["statements"])

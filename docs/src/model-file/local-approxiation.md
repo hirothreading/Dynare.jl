@@ -177,17 +177,25 @@ functions on 60 periods.
 
 Seeds Julia's default random number generator (`Random.default_rng()`),
 from which Dynare.jl's simulations, IRFs and forecasts draw, so that runs
-are reproducible (with several threads, tasks started afterwards derive
-their generators from it; reproducibility of threaded MCMC runs was not
-checked). The forms are
+are reproducible (with several threads, each MCMC chain gets its own
+stream from it, so the proposals and acceptance draws of the chains are
+the same serially and in parallel). The forms are
 MATLAB Dynare's: an integer seed; `'default'` (seed 0); `'clock'` (a seed
 from the clock); `'reset'` (the last seed again: the draws restart);
 `('ALGORITHM', INTEGER)` with one of MATLAB's algorithm names
 (`mcg16807`, `mlfg6331_64`, `mrg32k3a`, `mt19937ar`, `shr3cong`,
 `swb2712`; each gives other draws). **The random numbers are not MATLAB's**
 (different generators): results that depend on random draws can only be
-compared with MATLAB statistically. Unlike MATLAB, Dynare.jl does not reset
-the generator at the start of each run.
+compared with MATLAB statistically. As in MATLAB Dynare, each run
+(`dynare`, `@dynare`) starts from the same seed, `set_dynare_seed('default')`,
+before the statements of the `.mod` file: two runs of the same file give
+the same draws, whatever was drawn before. To get other draws at each run,
+put `set_dynare_seed('clock')` (or another seed) in the `.mod` file.
+Functions called afterwards on a context (not through `dynare`) do not
+reseed: they draw from the generator as it is.
+One exception, as in MATLAB Dynare: every `extended_path` command (and
+`extended_path_simulation!`) resets the generator to seed 0 before it
+draws its shocks, whatever `set_dynare_seed` set before.
 
 #### dsample
 

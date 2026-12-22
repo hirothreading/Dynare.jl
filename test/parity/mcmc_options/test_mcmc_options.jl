@@ -502,4 +502,50 @@ end
         case == "mo_post" && @test D.posterior_moments_results(ctx) isa D.PosteriorTheoreticalMomentsResults
     end
 end
+
+@testset "every run starts from seed 0: two identical runs give identical MCMC results" begin
+    # Not a parity check: MATLAB's draws can't be reproduced (other generators). As MATLAB's
+    # global_initialization.m, each run seeds the default generator with 0 before the statements
+    # of the .mod file, so two runs of the same file give the same chains and the same posterior
+    # analyses after them (random subsample of the parameter draws for bayesian_irf, shocks of the
+    # point forecasts), whatever was drawn before the run. With several Julia threads the chains of
+    # a run go in parallel; the serial and parallel samplers on the default generator are compared
+    # below. Compared run to run only: Julia's generators differ across Julia versions.
+    for (nblck, extra) in ((1, ""), (2, ", bayesian_irf, irf=4, smoother, forecast=3, sub_draws=15"))
+        write(joinpath(tmp, "mo_rerun.mod"), """
+              @#include "fs2000_common.inc"
+              estimation(datafile='fs2000_data.csv', nobs=192, plot_priors=0, nograph, nodiagnostic, mode_compute=0, mode_file=fs2000_rho005_mode, mh_replic=40, mh_nblocks=$nblck, mh_drop=0.25$extra) gy_obs gp_obs;
+              """)
+        runs = map(1:2) do k
+            D.Random.seed!(100 + k); randn(10)     # another state before each run
+            ctx = cd(() -> dynare(joinpath(tmp, "mo_rerun.mod"), "stoponerror"), tmp)
+            est = ctx.results.model_results[1].estimation
+            (draws = copy(est.mh_chains.draws), logpost = copy(est.mh_chains.logpost),
+             mean = copy(ctx.work.estimated_parameters.posterior_mean),
+             irf = nblck > 1 ? D.posterior_irf_results(ctx).irf.mean : nothing,
+             fpoint = nblck > 1 ? est.posterior_smoother.point_forecast.mean : nothing,
+             streams = ctx.workspaces[:dynare_random_streams])
+        end
+        @test size(runs[1].draws) == (40, npar, nblck)
+        @test runs[1].streams == D.DynareRandomStreams("mt19937ar", 0)
+        @test runs[1].draws == runs[2].draws
+        @test runs[1].logpost == runs[2].logpost
+        @test runs[1].mean == runs[2].mean
+        @test runs[1].irf == runs[2].irf
+        @test runs[1].fpoint == runs[2].fpoint
+        println("  $nblck chain(s), Julia threads $(Threads.nthreads()): two runs, identical draws and results: ",
+                runs[1].draws == runs[2].draws && runs[1].irf == runs[2].irf && runs[1].fpoint == runs[2].fpoint)
+    end
+    # the sampler on the default generator (as in a run) gives the same draws serially and in
+    # parallel, from the state set at the start of a run
+    results = context.results.model_results[1].estimation
+    mode, invhess = results.posterior_mode, results.posterior_mode_covariance
+    sample(threaded) = (D.set_dynare_seed_args!(context, "default");
+                        D.posterior_sampler!(context, observations, varobs, mode, invhess;
+                                             options = D.MHOptions(replic = 30, nblck = 2), threaded = threaded, display = false);
+                        copy(results.mh_chains.draws))
+    serial = sample(false)
+    @test sample(false) == serial
+    Threads.nthreads() > 1 && @test sample(true) == serial
+end
 end

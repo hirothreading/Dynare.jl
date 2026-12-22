@@ -790,6 +790,12 @@ function extended_path_simulation!(context::Context, o::ExtendedPathOptions; sho
     if o.lmmcp && o.order > 0
         @warn "extended_path: option lmmcp is ignored when order > 0 (as in MATLAB Dynare 7.2)"
     end
+    # extended_path_initialization.m (Dynare 7.2, lines 97-100): the global random stream is reset
+    # to the default seed at every extended_path command (ep.set_dynare_seed_to_default = 1, which
+    # no option of the command changes; the recorded streams of set_dynare_seed are kept, as MATLAB
+    # discards the function's return value). So the shocks are those of seed 0, whatever
+    # set_dynare_seed or earlier draws did, and later draws of the run continue from them.
+    Random.seed!(0)
     # extended_path_shocks.m
     if shocks === nothing
         shocks = zeros(periods, nx)

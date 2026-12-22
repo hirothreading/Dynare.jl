@@ -213,12 +213,13 @@ end
         @test draws["seed_5"] != draws["seed_12345"]
         @test allunique([draws["seed_$a"] for a in ("mcg16807", "mlfg6331_64", "mrg32k3a", "mt19937ar", "shr3cong", "swb2712")])
         @test draws["seed_mt19937ar"] != draws["seed_default"]
-        # MATLAB resets its stream (seed 0) at the start of every run, so seed_none = seed_default;
-        # Dynare.jl does not seed at the start of a run (dynare() would have to call
-        # set_dynare_seed('default'); proposed to the lead, not done here)
+        # MATLAB resets its stream (seed 0) at the start of every run (global_initialization.m), so
+        # seed_none = seed_default; so does Dynare.jl (parser), whatever was drawn before the run
+        Random.seed!(99); randn(7)
         ctx, err = sc_run("seed_none")
         @test err === nothing
-        @test_broken randn(5) == draws["seed_default"]
+        @test randn(5) == draws["seed_default"]
+        err === nothing && @test ctx.workspaces[:dynare_random_streams] == Dynare.DynareRandomStreams("mt19937ar", 0)
         # a bad algorithm: MATLAB's error (its message is blank)
         ctx, err = sc_run("seed_err_algo")
         @test err !== nothing && occursin("set_dynare_seed", err)
@@ -233,6 +234,58 @@ end
             @test size(s1.endo_simul, 2) == length(sc_fx(case, "endo_simul", "x"))
             @test s1.exo_simul == s2.exo_simul
             @test s1.endo_simul == s2.endo_simul
+        end
+        # without set_dynare_seed: two runs of the same file give the same simulation, whatever was
+        # drawn before and between them (reproducibility in Dynare.jl, not a parity check: MATLAB's
+        # draws can't be reproduced), and the draws are those of set_dynare_seed('default')
+        write(joinpath(SC_TMP, "seed_rerun_sim.mod"), """
+              @#include "small2_common.inc"
+              stoch_simul(order=1, periods=12, drop=0, irf=0, nograph);
+              """)
+        write(joinpath(SC_TMP, "seed_rerun_sim_default.mod"), """
+              @#include "small2_common.inc"
+              set_dynare_seed('default');
+              stoch_simul(order=1, periods=12, drop=0, irf=0, nograph);
+              """)
+        Random.seed!(1); randn(3)
+        ctx1, err1 = sc_run("seed_rerun_sim")
+        ctx5, err5 = sc_run("seed_5_sim")
+        randn(11)
+        ctx2, err2 = sc_run("seed_rerun_sim")
+        ctxd, errd = sc_run("seed_rerun_sim_default")
+        @test err1 === nothing && err2 === nothing && err5 === nothing && errd === nothing
+        if err1 === nothing && err2 === nothing && err5 === nothing && errd === nothing
+            s1, s2, s5, sd = (c.results.model_results[1].stoch_simul for c in (ctx1, ctx2, ctx5, ctxd))
+            @test size(s1.exo_simul, 1) == 12
+            @test s1.exo_simul == s2.exo_simul && s1.endo_simul == s2.endo_simul
+            @test s1.exo_simul == sd.exo_simul && s1.endo_simul == sd.endo_simul
+            @test s1.exo_simul != s5.exo_simul
+        end
+        # extended_path: MATLAB resets the stream to seed 0 at every extended_path command
+        # (ep/extended_path_initialization.m, Dynare 7.2, lines 97-100), whatever set_dynare_seed
+        # says, so its shocks are always those of seed 0; so does Dynare.jl (the values of the
+        # draws are Julia's, not MATLAB's: compared run to run, not with a fixture)
+        for (name, seedline) in (("seed_ep_none", ""), ("seed_ep_5", "set_dynare_seed(5);\n"))
+            write(joinpath(SC_TMP, name * ".mod"), """
+                  @#include "small2_common.inc"
+                  $(seedline)extended_path(periods=6, solver_periods=20);
+                  """)
+        end
+        Random.seed!(3); randn(4)
+        ctxa, erra = sc_run("seed_ep_none")
+        ctxb, errb = sc_run("seed_ep_5")
+        @test erra === nothing && errb === nothing
+        if erra === nothing && errb === nothing
+            ea, eb = (c.workspaces[:extended_path] for c in (ctxa, ctxb))
+            @test ea.status && eb.status
+            @test any(!=(0), ea.exo_simul)
+            @test ea.exo_simul == eb.exo_simul && ea.endo_simul == eb.endo_simul
+            # the recorded streams are those of set_dynare_seed(5): MATLAB discards the return value
+            @test ctxb.workspaces[:dynare_random_streams] == Dynare.DynareRandomStreams("mt19937ar", 5)
+            # called again on the context: the same shocks again
+            Random.seed!(8)
+            res = Dynare.extended_path_simulation!(ctxa; periods = 6, solver_periods = 20)
+            @test res.exo_simul == ea.exo_simul
         end
     end
 

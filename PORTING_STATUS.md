@@ -145,7 +145,7 @@ file).
 | `dynatype` | command | missing |  | |  |
 | `dynasave` | command | missing |  | |  |
 | `verbatim` | block | partial |  | |  |
-| `set_dynare_seed` | command | partial |  | `test/parity/small_commands/test_small_commands.jl` (`seed_*`: the forms are accepted and give reproducible, distinct draws) | From matlab/set_dynare_seed.m (`src/small_commands.jl`); the pinned preprocessor passes it as a native statement. Seeds Julia's default generator; MATLAB's random streams can't be reproduced. **Unlike MATLAB, a run does not start from seed 0** (`seed_none` is `@test_broken`; Decisions pending). |
+| `set_dynare_seed` | command | ported |  | `test/parity/small_commands/test_small_commands.jl` (`seed_*`: the forms are accepted and give reproducible, distinct draws; two runs give the same simulation), `test/parity/mcmc_options/test_mcmc_options.jl` ("every run starts from seed 0") | From matlab/set_dynare_seed.m (`src/small_commands.jl`); the pinned preprocessor passes it as a native statement. Seeds Julia's default generator; MATLAB's random streams can't be reproduced, so the draws are never MATLAB's. As MATLAB (global_initialization.m line 143), every run starts with `set_dynare_seed('default')` before the statements of the `.mod` file (in `parser`, since 2026-12-22): `seed_none` equals `seed_default`, and two runs of the same file give the same simulations and MCMC results. Functions called afterwards on a context don't reseed. Opt-out as in MATLAB: `set_dynare_seed('clock')`. As MATLAB (ep/extended_path_initialization.m), every `extended_path` command resets the generator to seed 0. Differences in what the seed controls: Known discrepancies, "Random number streams". |
 | `save_params_and_steady_state` | command | partial |  | |  |
 | `load_params_and_steady_state` | command | partial |  | |  |
 | `compilation_setup` | command | missing |  | |  |
@@ -624,6 +624,29 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     (3.4e-9 to 1.5e-8, contributions 3.9e-7 to 2.0e-6) and with `kalman_algo = 2` at the mode and
     the prior mean (contributions 1.4e-9 and 6.9e-9).
   Timings in `benchmark/RESULTS.md`: no gain at MATLAB's tolerance at the modes.
+- **Random number streams: what the seed controls** (2026-12-22). Every run starts from seed 0
+  and every `extended_path` command resets to seed 0, as MATLAB. Differences that remain:
+  - *MCMC chain seeds.* MATLAB (posterior_sampler_initialization.m, lines 181-182 and 321-329)
+    reseeds with the current seed before the initial values of several chains, then gives chain
+    `j` the seed `seed + j`, so its MCMC draws don't depend on what was drawn earlier in the run.
+    Dynare.jl draws the initial values from the generator as it is and seeds each chain with
+    `Xoshiro(rand(rng, UInt64))` (`src/estimation/mcmc.jl`), so its chains depend on earlier
+    draws of the run. They are still the same from run to run, and the same serially and in
+    parallel (tested). Not changed: the draws can't equal MATLAB's in either case.
+  - *csminwel* (`mode_compute = 4`) has its own generator, `MatlabTwister(0)`, created afresh at
+    each call so that its "cliff" perturbation draws MATLAB's numbers at seed 0. MATLAB draws
+    them from its global stream, wherever `set_dynare_seed` and earlier draws left it.
+    `set_dynare_seed` does not affect Dynare.jl's csminwel.
+  - *Random restarts of the steady-state and extended-path solvers* (when the residuals or the
+    Jacobian are not finite at the start) draw from `MersenneTwister(1)` created at each call,
+    not from the default generator as MATLAB's dynare_solve.m does.
+  - *IVF solver restarts in threaded chains.* The inversion filter's solver draws its random
+    search step from the generator of the task that evaluates the likelihood: in a threaded MCMC
+    chain the chain's task, serially the main stream. A chain whose solver reaches that branch
+    may draw differently serially and in parallel (the same from run to run for a given thread
+    count). No test reaches it.
+  - `Random.seed!` just before a `dynare(...)` call has no effect any more (the run reseeds):
+    use `set_dynare_seed(n)` in the `.mod` file.
 - **First-order solver: MATLAB's pencil layout and its 0/0 test (info 7)** (2026-12-21/22).
   LinearRationalExpectations 0.5.9-DEV (fork, branch `qz-zero-check`) makes the test of MATLAB's
   `mjdgges`: a real pair with `|alpha| <= 1e-6` and `|beta| <= 1e-6` raises
@@ -1277,7 +1300,8 @@ Asked by the user on 2026-12-22, the lead's recommendations, all approved by the
   `mode_file` have fs2000 only and get SW2007 cases first (`fs2000_likelihood` has its SW2007
   counterpart in `sw2007`). fs2000 stays as the small fast model.
 - Extended path: keep MATLAB's homotopy; restore x01 to x03 with the complex-arithmetic
-  fallback. Seed: start each run from seed 0, as MATLAB. `riccati_tol`: MATLAB's default 1e-6
+  fallback. Seed: start each run from seed 0, as MATLAB (in place since 2026-12-22: the
+  `set_dynare_seed` row). `riccati_tol`: MATLAB's default 1e-6
   (in place since 2026-12-22, see "Steady-state Kalman filter" under Known discrepancies).
 
 Still open:
@@ -1288,10 +1312,6 @@ Still open:
   points only; code 3 follows the same formula but no MATLAB point exercises it.
 - **Preprocessor**: the pinned `DynarePreprocessor_jll` predates Dynare 7.0 (it rejects `skew`)
   and no 7.2 build is registered: build one, accept the gap, or wait (see the completion plan).
-- **Seed at the start of a run**: MATLAB resets its random stream to seed 0 at the start of every
-  `dynare` run, so two runs give the same draws; Dynare.jl leaves Julia's generator as it is.
-  Following MATLAB would make every run reproducible and change the draws existing users get
-  (`test/parity/small_commands`, case `seed_none`, `@test_broken`).
 
 ## Known bugs found while porting (not yet fixed)
 

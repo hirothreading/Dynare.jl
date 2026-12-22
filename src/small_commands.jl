@@ -88,7 +88,11 @@ const DYNARE_SEED_ALGORITHMS = ("mcg16807", "mlfg6331_64", "mrg32k3a", "mt19937a
 (ported from matlab/set_dynare_seed.m and set_dynare_seed_local_options.m, Dynare 7.2, MATLAB's
 stream interface). Dynare.jl seeds Julia's default random number generator (`Random.default_rng()`,
 from which the simulations, IRFs and forecasts draw), so runs are reproducible; the random
-numbers are not MATLAB's (different generators). The settings are recorded in
+numbers are not MATLAB's (different generators). As in MATLAB (global_initialization.m), every
+run (`dynare`, `@dynare`) first calls `set_dynare_seed('default')`, before the statements of the
+`.mod` file: two runs of the same file give the same draws, and `set_dynare_seed('clock')` in the
+file gives other draws at each run. Functions called afterwards on a context don't reseed. The
+settings are recorded in
 `context.workspaces[:dynare_random_streams]` ([`DynareRandomStreams`](@ref)):
 - `INTEGER`: algorithm `mt19937ar`, that seed;
 - `'default'`: `mt19937ar`, seed 0;

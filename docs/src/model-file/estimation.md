@@ -338,9 +338,10 @@ code: for the smoother and forecasts, when it equals the kept draws of
 one chain, the first `sub_draws` kept draws (chain 1, then chain 2...),
 otherwise draws taken at random with replacement; for `bayesian_irf` and
 `moments_varendo` always at random. `sub_draws = 0` skips the analyses.
-The random draws use Julia's global random number generator (seed it with
-`Random.seed!` before `dynare` to reproduce a run), so with several chains
-the posterior statistics of the smoother and forecasts vary from run to run.
+The random draws use Julia's global random number generator, which each
+run starts from seed 0 as MATLAB Dynare does (see `set_dynare_seed`): two
+runs of the same `.mod` file give the same draws; `set_dynare_seed('clock')`
+in the file gives other draws at each run.
 
 - `bayesian_irf`, `irf = INTEGER`, `relative_irf`, `irf_shocks = (VARIABLE_NAME...)`, `irf_plot_threshold = DOUBLE`
 
