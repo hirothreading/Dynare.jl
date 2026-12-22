@@ -1,0 +1,33 @@
+# MCMC convergence diagnostics of MATLAB Dynare 7.2, Smets and Wouters (2007), sw_diag_invalid (see README.md); MATLAB 27.8 s. Arrays in sw_diag_invalid.f64.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+names,SE_ea,SE_eb,SE_eg,SE_eqs,SE_em,SE_epinf,SE_ew,crhoa,crhob,crhog,crhoqs,crhoms,crhopinf,crhow,cmap,cmaw,csadjcost,csigma,chabb,cprobw,csigl,cprobp,cindw,cindp,czcap,cfc,crpi,crr,cry,crdy,constepinf,constebeta,constelab,ctrend,cgy,calfa
+graph_files,
+which,quantile,/Applications/MATLAB_R2026a.app/toolbox/matlab/datafun/quantile.m
+which,chi2cdf,/Applications/MATLAB_R2026a.app/toolbox/stats/stats/chi2cdf.m
+which,norminv,/Applications/MATLAB_R2026a.app/toolbox/stats/stats/norminv.m
+npar,36
+nblck,2
+replic,2100
+nfiles,1
+MaxNumberOfBytes,100000000
+MAX_nruns,328948
+mh_drop,0.29999999999999999
+taper_steps,4,8,15
+geweke_interval,0.59999999999999998,0.20000000000000001
+raftery_lewis,1
+raftery_lewis_qrs,0.0050000000000000001,0.025000000000000001,0.94999999999999996
+first_line,631
+first_mh_file,1
+has_geweke,1
+has_raftery_lewis,1
+has_brooks_gelman,1
+raftery_lewis_N_min_1,3746
+raftery_lewis_N_min_2,3746
+array,ifac,0,2,36
+array,geweke_1,72,36,22
+array,geweke_2,864,36,22
+array,raftery_lewis_1,1656,36,6
+array,raftery_lewis_2,1872,36,6
+array,xx,2088,101,1
+array,udiag,2189,101,216
+array,mdiag,24005,101,6

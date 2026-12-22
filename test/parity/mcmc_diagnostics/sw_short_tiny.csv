@@ -1,0 +1,24 @@
+# MCMC convergence diagnostics of MATLAB Dynare 7.2, Smets and Wouters (2007), sw_short_tiny (see README.md); MATLAB 0.0 s. Arrays in sw_short_tiny.f64.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22
+names,SE_ea,SE_eb,SE_eg,SE_eqs,SE_em,SE_epinf,SE_ew,crhoa,crhob,crhog,crhoqs,crhoms,crhopinf,crhow,cmap,cmaw,csadjcost,csigma,chabb,cprobw,csigl,cprobp,cindw,cindp,czcap,cfc,crpi,crr,cry,crdy,constepinf,constebeta,constelab,ctrend,cgy,calfa
+graph_files,
+which,quantile,/Applications/MATLAB_R2026a.app/toolbox/matlab/datafun/quantile.m
+which,chi2cdf,/Applications/MATLAB_R2026a.app/toolbox/stats/stats/chi2cdf.m
+which,norminv,/Applications/MATLAB_R2026a.app/toolbox/stats/stats/norminv.m
+npar,36
+nblck,2
+replic,300
+nfiles,1
+MaxNumberOfBytes,100000000
+MAX_nruns,328948
+mh_drop,0.98999999999999999
+taper_steps,4,8,15
+geweke_interval,0.20000000000000001,0.5
+raftery_lewis,0
+raftery_lewis_qrs,0.025000000000000001,0.0050000000000000001,0.94999999999999996
+first_line,298
+first_mh_file,1
+has_geweke,0
+has_raftery_lewis,0
+has_brooks_gelman,0
+array,ifac,0,2,36

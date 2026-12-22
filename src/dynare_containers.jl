@@ -780,6 +780,9 @@ mutable struct EstimationResults
     smoother_info
     # ModeCheckResults of estimation(mode_check) (src/estimation/mode_check.jl; nothing otherwise)
     mode_check
+    # MCMCDiagnosticsResults of the MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl;
+    # nothing otherwise)
+    convergence
     function EstimationResults()
         posterior_mode = []
         transformed_posterior_mode = []
@@ -790,7 +793,7 @@ mutable struct EstimationResults
         posterior_mcmc_chains_nbr = 0
         new(posterior_mode, transformed_posterior_mode, posterior_mode_std, transformed_posterior_mode_std,
         posterior_mode_covariance, transformed_posterior_mode_covariance, posterior_mcmc_chains_nbr,
-        nothing, nothing, Dict{String,Float64}(), nothing, nothing, nothing, nothing, nothing, nothing)
+        nothing, nothing, Dict{String,Float64}(), nothing, nothing, nothing, nothing, nothing, nothing, nothing)
     end 
 end
 

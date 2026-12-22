@@ -105,6 +105,14 @@ Base.@kwdef struct EstimationOptions
     use_univariate_filters_if_singularity_is_detected::Bool = true
     kalman_tol::Float64 = 1e-10
     diffuse_kalman_tol::Float64 = 1e-6
+    # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
+    nodiagnostic::Bool = false
+    taper_steps::Vector{Int} = [4, 8, 15]
+    geweke_interval::Vector{Float64} = [0.2, 0.5]
+    raftery_lewis_diagnostics::Bool = false
+    raftery_lewis_qrs::Vector{Float64} = [0.025, 0.005, 0.95]
+    brooks_gelman_plotrows::Int = 3
+    graph_format::Vector{String} = ["eps"]   # the convergence diagnostics figures only
 end
 
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
@@ -112,15 +120,14 @@ end
 include("posterior_analysis.jl")
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
-# the EstimationOptions field (nothing: accepted, no field). `nodiagnostic` changes nothing:
-# Dynare.jl computes no MCMC convergence diagnostics.
+# the EstimationOptions field (nothing: accepted, no field).
 const ESTIMATION_OPTIONS = Dict(
     "datafile" => :datafile,
     "first_obs" => :first_obs,
     "nobs" => :nobs,
     "plot_priors" => :plot_priors,
     "nograph" => :nograph,
-    "nodiagnostic" => nothing,
+    "nodiagnostic" => :nodiagnostic,
     "order" => nothing,                  # 1 only, checked below
     "mode_compute" => :mode_compute,
     "mode_file" => :mode_file,
@@ -178,6 +185,13 @@ const ESTIMATION_OPTIONS = Dict(
     "use_univariate_filters_if_singularity_is_detected" => :use_univariate_filters_if_singularity_is_detected,
     "kalman_tol" => :kalman_tol,
     "diffuse_kalman_tol" => :diffuse_kalman_tol,
+    # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
+    "convergence.geweke.taper_steps" => :taper_steps,
+    "convergence.geweke.geweke_interval" => :geweke_interval,
+    "convergence.rafterylewis.indicator" => :raftery_lewis_diagnostics,
+    "convergence.rafterylewis.qrs" => :raftery_lewis_qrs,
+    "convergence.brooksgelman.plotrows" => :brooks_gelman_plotrows,
+    "graph_format" => :graph_format,
 )
 
 # the option names of the manual for the preprocessor's JSON names that differ
@@ -203,6 +217,11 @@ const ESTIMATION_OPTION_NAMES = Dict(
     "mh_tune_jscale.target" => "mh_tune_jscale",
     "mh_tune_jscale.guess" => "mh_tune_guess",
     "impulse_responses.plot_threshold" => "irf_plot_threshold",
+    "convergence.geweke.taper_steps" => "taper_steps",
+    "convergence.geweke.geweke_interval" => "geweke_interval",
+    "convergence.rafterylewis.indicator" => "raftery_lewis_diagnostics",
+    "convergence.rafterylewis.qrs" => "raftery_lewis_qrs",
+    "convergence.brooksgelman.plotrows" => "brooks_gelman_plotrows",
 )
 
 """
@@ -269,6 +288,22 @@ function translate_estimation_options(options)
             v = String.(v isa AbstractDict ? v["symbol_list"] : v)
         elseif k == "conditional_variance_decomposition"
             v = collect(Int, v isa AbstractVector ? v : [v])
+        elseif k in ("nodiagnostic", "convergence.rafterylewis.indicator")
+            v = v != false && v != 0
+        elseif k == "convergence.geweke.taper_steps"
+            v = v isa AbstractVector ? v : [v]
+            all(t -> t isa Real && isinteger(t) && 1 <= t <= 100, v) ||
+                error("estimation: taper_steps must be integers from 1 to 100")
+            v = collect(Int, v)
+        elseif k in ("convergence.geweke.geweke_interval", "convergence.rafterylewis.qrs")
+            # invalid values: MATLAB's message and its defaults when the diagnostics run
+            v = collect(Float64, v isa AbstractVector ? v : [v])
+        elseif k == "convergence.brooksgelman.plotrows"
+            (v isa Integer && v > 0) || error("estimation: brooks_gelman_plotrows must be a positive integer")
+        elseif k == "graph_format"
+            v = v isa AbstractDict ? String.(v["symbol_list"]) : v isa AbstractVector ? String.(v) : [String(v)]
+            all(in(("eps", "pdf", "fig", "none")), v) ||
+                error("estimation: graph_format must be eps, pdf, fig or none")
         elseif k == "endo_vars_for_moment_computations_in_estimation"
             v == "all_endogenous_variables" ||
                 error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
@@ -439,6 +474,9 @@ function estimation!(context, field::Dict{String, Any})
     # analyses (dynare_estimation_1.m)
     mcmc = options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover
     mcmc && estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
+    # MCMC convergence diagnostics (dynare_estimation_1.m: before the posterior statistics, here after)
+    results.estimation.convergence = nothing
+    mcmc && !options.nodiagnostic && estimation_mcmc_diagnostics!(context, options)
     # as MATLAB (dynare_estimation_1.m; frequentist_smoother, true by default): the classical
     # smoother at the mode, or at the posterior mean after an MCMC; not after an MCMC with the
     # smoother option (the posterior smoother then ran: "Bayesian smoother requested before:

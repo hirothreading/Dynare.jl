@@ -61,6 +61,24 @@ using Test
         e
     end
     @test err isa ErrorException && err.msg == "estimation: option consider_only_observed is not supported yet"
+    # MCMC convergence diagnostics (2026-12-22, test/parity/mcmc_diagnostics): nodiagnostic,
+    # taper_steps, geweke_interval, raftery_lewis_diagnostics, raftery_lewis_qrs,
+    # brooks_gelman_plotrows, graph_format (the JSON names of the pinned preprocessor)
+    o = tr(Dict{String, Any}("nodiagnostic" => true, "convergence.geweke.taper_steps" => Any[5, 10],
+                             "convergence.geweke.geweke_interval" => Any[0.1, 0.6],
+                             "convergence.rafterylewis.indicator" => true,
+                             "convergence.rafterylewis.qrs" => Any[0.05, 0.01, 0.9],
+                             "convergence.brooksgelman.plotrows" => 4,
+                             "graph_format" => Dict{String, Any}("symbol_list" => Any["pdf", "eps"])))
+    @test (o.nodiagnostic, o.taper_steps, o.geweke_interval, o.raftery_lewis_diagnostics, o.raftery_lewis_qrs) ==
+          (true, [5, 10], [0.1, 0.6], true, [0.05, 0.01, 0.9])
+    @test (o.brooks_gelman_plotrows, o.graph_format) == (4, ["pdf", "eps"])
+    @test tr(Dict{String, Any}("convergence.geweke.taper_steps" => 4)).taper_steps == [4]
+    o = tr(Dict{String, Any}())
+    @test (o.nodiagnostic, o.taper_steps, o.geweke_interval, o.raftery_lewis_diagnostics, o.raftery_lewis_qrs,
+           o.brooks_gelman_plotrows, o.graph_format) == (false, [4, 8, 15], [0.2, 0.5], false, [0.025, 0.005, 0.95], 3, ["eps"])
+    @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("convergence.geweke.taper_steps" => Any[4, 101]))
+    @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("graph_format" => Dict{String, Any}("symbol_list" => Any["png"])))
     # defaults: MATLAB's
     o = tr(Dict{String, Any}())
     @test (o.mcmc_replic, o.mcmc_chains, o.mode_compute, o.plot_priors, o.nograph) == (20000, 2, 5, true, false)
@@ -68,11 +86,11 @@ using Test
     # (presample, optim, smoother_redux and conf_sig were in this list until they were ported,
     # 2026-12-20 and 21; mode_check and filter_decomposition until 2026-12-21)
     # (mh_recover was in this list until it was ported, 2026-12-21: test/parity/mcmc_options;
-    # diffuse_filter and kalman_algo until the Kalman filter options were ported, 2026-12-21)
+    # diffuse_filter and kalman_algo until the Kalman filter options were ported, 2026-12-21;
+    # graph_format until the MCMC convergence diagnostics were ported, 2026-12-22)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"),
                          ("lyapunov_db", "lyapunov = doubling"),
-                         ("no_graph.posterior", "posterior_nograph"),
-                         ("graph_format", "graph_format"), ("TeX", "tex"),
+                         ("no_graph.posterior", "posterior_nograph"), ("TeX", "tex"),
                          ("load_results_after_load_mh", "load_results_after_load_mh"),
                          ("mh_posterior_mode_estimation", "mh_posterior_mode_estimation"))
         err = try
