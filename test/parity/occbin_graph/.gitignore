@@ -1,0 +1,11 @@
+# test/.gitignore ignores *.m (generated MATLAB files); this script is hand-written
+!*.m
+# preprocessor and Dynare.jl output when the models run here
+rbc_occbin/
+rbc_occbin_all/
+rbc_occbin_noconstant/
+nkm_graph_all/
+nkm_graph_noconstant/
+nkm_graph_dup/
+nkm_graph_epsg/
+nkm_graph_unknown/

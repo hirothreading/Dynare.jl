@@ -1,0 +1,7 @@
+# rbc_occbin.mod run with nograph. Written by make_fixtures.m; do not edit.
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-22. OccBin solver error_flag 0 (the patched failure branch of +occbin/solver.m is not reached).
+what,k,text,value
+nograph,0,,1
+nodisplay,0,,0
+open_figures,0,,1
+file,1,"rbc_occbin_occbin_1.eps",NaN

@@ -73,7 +73,7 @@ file).
 | `occbin_constraints` | block | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Constraint strings compiled into a Julia `occbin_difference` (`src/occbin/constraints.jl`). `error_bind`/`error_relax` raise an error. With constraints declared, estimation (`estimation`, `mode_compute!`, `rwmh_compute!`, the MCMC) uses the OccBin piecewise Kalman filter (one constraint), and `calib_smoother` raises an error (MATLAB switches to OccBin filters). |
 | `occbin_setup` | command | ported | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Options ported: `simul_periods`, `simul_check_ahead_periods`, `likelihood_piecewise_kalman_filter` (the default; used by estimation), `likelihood_inversion_filter` (the IVF likelihood, `test/parity/occbin_ivf`; one constraint; missing observations, but not a period without any, as MATLAB; no measurement errors); all others (`simul_maxit`, `simul_debug`, `simul_curb_retrench`, `simul_periodic_solution`, `smoother_*`, `likelihood_*`, `filter_*`, …) raise an error naming the option as the manual does. Smoother options (2026-12-20): `smoother_periods`, `smoother_maxit`, `smoother_check_ahead_periods`, `smoother_curb_retrench`, `smoother_periodic_solution`, `smoother_debug`, `smoother_inversion_filter`, the seven that MATLAB's `+occbin/setup.m` copies; in 24 cases (8 option settings at 3 parameter points) Dynare.jl's flags and regimes equal MATLAB's and results agree within 3.4e-10, from a scratch MATLAB run that is not a committed fixture yet (the committed test checks only that each option changes the outcome). As in MATLAB, options keep their values from one `occbin_setup` to the next (before 2026-12-20 a bare `occbin_setup` reset the likelihood's filter to the PKF). MATLAB 7.2 fixtures and timing baseline for OccBin estimation (PKF, IVF): `test/parity/occbin_nkm`, `benchmark/RESULTS.md`. |
 | `occbin_solver` | command | partial | B | `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one) | Same options as `occbin_setup`. Results in `context.results.model_results[1].occbin.simul`. Untested branch: with two constraints, the first binding alone in the last binding period (see the test's README); it stays `partial` until a MATLAB case covers it. |
-| `occbin_graph` | command | missing | B | | Track B (OccBin). MATLAB: matlab/+occbin/. |
+| `occbin_graph` | command | ported | B | `test/parity/occbin_graph` (rbc_occbin as installed, `occbin_graph;` and `(noconstant)` on rbc_occbin (two constraints) and on NKM (one constraint, 24 variables, three figures), a repeated name, a shock that is zero in most periods; 670 checks) | Ported 2026-12-22 from matlab/+occbin/graph.m, pltorg.m, varlist_indices.m, dyn_figure.m, dyn_saveas.m (`src/occbin/graph.jl`). Draws the piecewise-linear and linear paths of the last `occbin_solver` (shocks: their surprise-shock sequence, padded with zeros) with MATLAB's panel order (endogenous variables in list order, then shocks), titles, axis limits, legend, subplot grids of `pltorg.m` and figure names, and saves `<model>/graphs/<model>_occbin_<k>.png` (MATLAB: `.eps`). Option `noconstant` (deviations from the steady state; it holds for that command only, as graph.m works on a copy of `options_`). Empty list: every endogenous variable except auxiliaries. Compared with MATLAB's figure handles (`XData`/`YData`, `XLim`/`YLim`, subplot positions, titles, legends, file names): every drawn value within 2.0e-14 relative, structure exact. Results in `results.model_results[1].occbin.graphs` (one `OccbinGraphResults` per command; MATLAB stores nothing). As MATLAB, `nograph` does not stop the figures (pydynare DYNARE_BUGS.md OccBin #71, checked in MATLAB: `fixtures_nograph.csv`); the Julia function `Dynare.occbin_graph!(context; var_list, noconstant, nograph, nodisplay, graph_format)` has a `nograph` keyword that computes the figures without writing files, and takes `graph_format` (eps and fig saved as PNG, pdf, none) and `nodisplay`. The `.mod` command saves PNG and follows an earlier estimation's `nodisplay` (Dynare.jl keeps no global `options_.graph_format`, so a `graph_format` set by an earlier command is not seen; MATLAB's would be). `TeX` (the LaTeX loader file of graph.m) is not written. Not used by graph.m, so not ported: `+occbin/plot_regimes.m` and `make_chart.m` (called by no 7.2 code), `plot_irfs.m` (`occbin.irf` only); the smoother's regimes are not drawn by `occbin_graph`. Where MATLAB fails or differs, see Known discrepancies "occbin_graph". |
 | `occbin_write_regimes` | command | ported | B | `test/parity/occbin_nkm/test_occbin_tools.jl` (six files equal MATLAB's line for line) | Ported from matlab/+occbin/write_regimes_to_xls.m. **Writes CSV, not XLS** (no Excel writer among the dependencies; decision pending with the user), to `<model>/output/<filename>.csv`, with MATLAB's columns and cell strings (`int2str`). Options `simul`, `smoother`, `filename`, `periods` (as the code, not the manual: a list of time labels, row k is the k-th history element; `periods=10` gives one row). Two-constraint column names are written but untested (no fixture). |
 | `varobs` | command | preprocessor |  | | Used by estimation; check how it is read. |
 | `observation_trends` | block | partial |  | `test/parity/trend_models` (`calib1_matlab.mod`, `calib1_matlab_2obs.mod`, unchanged from MATLAB) | Handler `observation_trends!` (2026-12-21, `src/filters/kalman/kalman.jl`): coefficients (a parameter or a number, evaluated when the block is read; MATLAB evaluates them when the smoother runs) for observed variables only, used by `calib_smoother`; the shock decompositions raise an error with trends. In `estimation` the trend index starts at 1 whatever `first_obs` (MATLAB: `first_obs + t - 1`), not compared with MATLAB. |
@@ -171,7 +171,7 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    after an MCMC, `smoother2histval` and `occbin_write_regimes`). **Phase 1 target met
    2026-12-20:** Dynare 7.2's `NKM.mod` runs with only its inline MATLAB lines removed and its
    estimations match MATLAB's fixtures (`test/parity/occbin_nkm/test_nkm_full.jl`, which lists
-   the removed lines). Left: `occbin_graph` (plots).
+   the removed lines). `occbin_graph` done 2026-12-22 (`test/parity/occbin_graph`).
 3. (M) The estimation options most used (done 2026-12-20: `mode_compute = 4`, `optim`, `presample`,
    `lik_init` 1 and 2, `prefilter = 0`, `nodisplay`, `.mat` data; done 2026-12-21: `mode_check`,
    `filter_covariance`, `filter_decomposition`, `filtered_vars`, `prefilter = 1`,
@@ -1304,6 +1304,38 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   (R-8, used without the Statistics Toolbox); Dynare.jl reproduces MATLAB's (`which` recorded in the
   fixtures). A MATLAB without it would give other Raftery and Lewis values where the quantile falls
   on a draw.
+
+**occbin_graph (2026-12-22, `test/parity/occbin_graph`).** Inputs where Dynare.jl differs from MATLAB 7.2, each checked in MATLAB (Mac mini, R2026a):
+- Several shocks in the list (`occbin_graph y epss epsg;`): MATLAB fails with "Index in position 2
+  is invalid. Array indices must be positive integers or logical values." (graph.m line 66,
+  `exo_index = NaN(number_of_plots_to_draw_exo)` is an n × n matrix, so `shocks_sequence(:,
+  exo_index)` meets NaN indices whenever n ≥ 2; not in pydynare's DYNARE_BUGS.md). Dynare.jl draws
+  every shock, each panel equal to the panel MATLAB draws when the shock is alone (tested against
+  the single-shock fixtures). Intended result.
+- A list with shocks only (`occbin_graph epss;`): MATLAB draws the panel, then fails on its legend
+  ("Unrecognized function or variable 'h2'": the linear line `h2` is only drawn for endogenous
+  variables; with several figures it would pick up the previous figure's `h2`). Dynare.jl's legend
+  names the piecewise path only. Intended result.
+- A name that is neither an endogenous nor an exogenous variable (`occbin_graph y foo;`, or a
+  parameter): both preprocessors accept it, and MATLAB drops it silently (varlist_indices.m with
+  `nocheck`; it draws `y` alone, `fixtures_nkm_graph_unknown.csv`). Dynare.jl drops it too and
+  draws the same figure, with a warning naming the symbols (lead's choice: the agent's first
+  version raised an error, which stopped a `.mod` file that MATLAB runs). A name given twice is
+  kept once with a warning, as MATLAB.
+- A shock without surprise shocks (not in `exo_pos`): both raise "<shock> was not part of the
+  shocks for OccBin.", but MATLAB's message takes the name from `var_list{i_var_exo(ii)}`, the
+  list entry at the shock's index in `M_.exo_names` (pydynare DYNARE_BUGS.md OccBin #69): another
+  name, or an index error, unless the positions happen to coincide (they do in the test's
+  `occbin_graph y epsi;`, where MATLAB's message is right). Dynare.jl always names the shock.
+Also as MATLAB (not a discrepancy): `nograph` does not stop occbin_graph's figures (#71); the
+linear page of a shock panel holds zeros, not NaN (graph.m's second `end+1` comes after the first
+assignment has grown the array), so a shock panel's axis limits include zero.
+Sweep: `Guerrieri_Iacoviello_2015_rbc.mod` now runs to the end (two `occbin_graph` commands; not
+compared with MATLAB); `Guerrieri_Iacoviello_2015_nk.mod` still stops, now at inline MATLAB code
+before its first `occbin_graph` (it cuts `oo_.occbin.simul.piecewise` to periods 6 to 15). pydynare's
+OccBin entries #69 and #71 were checked in MATLAB 7.2 (above). Not covered by a fixture: the axis
+limits of a shock that is nonzero in every period. `TeX` output is not written, and a
+`graph_format` or `nodisplay` set by an earlier command is not seen by the `.mod` command.
 
 ## Options: pinned build, 7.2 binary, Dynare.jl (2026-12-22)
 

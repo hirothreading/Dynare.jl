@@ -159,8 +159,52 @@ mutable struct OccbinSmootherResults
     initial_state_uncertainty::Union{Nothing, Matrix{Float64}}
 end
 
+"""
+One panel of an `occbin_graph` figure (matlab/+occbin/graph.m, Dynare 7.2): the variable `name`
+(`kind` `:endogenous` or `:exogenous`, `index` its position in the declaration order), the
+piecewise-linear path (for a shock, its surprise-shock sequence padded with zeros) and the linear
+path (`nothing` for a shock: MATLAB draws none), plotted against periods `1:length(piecewise)`
+with a dashed zero line, on the axis limits `xlims`, `ylims` that MATLAB sets.
+"""
+struct OccbinGraphPanel
+    name::String
+    kind::Symbol
+    index::Int
+    piecewise::Vector{Float64}
+    linear::Union{Nothing, Vector{Float64}}
+    xlims::Tuple{Float64, Float64}
+    ylims::Tuple{Float64, Float64}
+end
+
+"""
+One `occbin_graph` figure: its name, the subplot grid `nrows` × `ncols` of pltorg.m (MATLAB's
+`subplot(nr, nc, k)`, `lr`, `lc` on the last figure), the panels in subplot order, the legend of
+the first panel, and the file name without extension (`<model>/graphs/<model>_occbin_<k>`).
+"""
+struct OccbinGraphFigure
+    name::String
+    nrows::Int
+    ncols::Int
+    panels::Vector{OccbinGraphPanel}
+    legend::Vector{String}
+    filename::String
+end
+
+"""
+What one `occbin_graph` command drew: `steady_state` is false with `noconstant` (endogenous
+paths in deviations from the steady state), the figures, and the files written (none with the
+`nograph` keyword of `Dynare.occbin_graph!`).
+"""
+struct OccbinGraphResults
+    steady_state::Bool
+    figures::Vector{OccbinGraphFigure}
+    files::Vector{String}
+end
+
 mutable struct OccbinResults
     simul::Union{Nothing, OccbinSimulResults}
     smoother::Union{Nothing, OccbinSmootherResults}
+    # one entry per occbin_graph command, in order (MATLAB stores nothing)
+    graphs::Vector{OccbinGraphResults}
 end
-OccbinResults() = OccbinResults(nothing, nothing)
+OccbinResults() = OccbinResults(nothing, nothing, OccbinGraphResults[])

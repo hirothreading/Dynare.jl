@@ -78,6 +78,7 @@ include("occbin/occbin.jl")
 include("occbin/pkf.jl")
 include("occbin/ivf.jl")
 include("occbin/smoother.jl")
+include("occbin/graph.jl")
 include("estimation/estimation.jl")
 include("estimation/mcmc_diagnostics.jl")
 export covariance, mode_compute!, output_MCMCChains, plot_MCMCChains, plot_priors 
