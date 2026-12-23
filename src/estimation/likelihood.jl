@@ -554,7 +554,8 @@ missing_observations_kalman_filter.m and univariate_kalman_filter.m, made only a
 period with a missing observation; the diffuse filters never switch); the first period of the
 steady-state filter goes to `ssws.steady_state_start[]` (`nobs + 1`: none). Returns the log
 likelihood (`NaN` for MATLAB's info 45: a negative forecast error variance, or a diffuse filter
-that never ends; `-Inf` for info 50) and stores MATLAB's per-period contributions in `ssws.lik`.
+that never ends; `-Inf` for info 50), throws a [`ComplexLikelihoodError`](@ref) for info 46 (a
+forecast error variance with a negative determinant) and stores MATLAB's per-period contributions in `ssws.lik`.
 """
 function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Integer)
     Y = ssws.Y
@@ -625,18 +626,24 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
         # after the univariate diffuse filter with a correlated measurement error, the state vector
         # holds the measurement errors (and, as in MATLAB, H is still added to F)
         ws = same ? klws : KalmanLikelihoodWs(ny, size(T, 1), size(R, 2), nobs)
+        # a forecast error variance with a negative determinant after the presample: MATLAB's likelihood
+        # is complex (info 46)
+        complex_likelihood = Ref(false)
         ll = if missing_observations
             kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, pattern();
                               kalman_tol = kalman_tol, riccati_tol = riccati_tol,
-                              steady_state_start = ssws.steady_state_start)
+                              steady_state_start = ssws.steady_state_start, complex_likelihood = complex_likelihood)
         else
             kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws; kalman_tol = kalman_tol,
-                              riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start)
+                              riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start,
+                              complex_likelihood = complex_likelihood)
         end
         if ll == -Inf
             options.use_univariate_filters_if_singularity_is_detected || return -Inf
             kalman_algo = kalman_algo == 1 ? 2 : 4
         else
+            # dsge_likelihood.m tests NaN (45) before the imaginary part (46)
+            complex_likelihood[] && !isnan(ll) && throw(ComplexLikelihoodError())
             # minus the log density of each period: KalmanFilterTools' lik holds log det F + v'iFv
             # (with the constant ndata*log(2π) when there are missing observations)
             dv = dlik_univariate ? vec(sum(dlik; dims = 2)) : dlik

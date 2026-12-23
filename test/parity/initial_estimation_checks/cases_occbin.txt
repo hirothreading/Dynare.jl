@@ -1,0 +1,48 @@
+# Part c (README.md): the shocks block of each case, added to ../occbin_nkm/NKM_common.inc (which has the
+# estimated parameters); read by make_fixtures.m and by the Julia test. '=== name | what it is', then the lines.
+=== nkm_ok | control
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+end;
+=== nkm_negvar1 | one negative variance (growth shock)
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = 1;
+end;
+=== nkm_negvar2 | two negative variances
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = -1;
+end;
+=== nkm_negvar2s | two smaller negative variances
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = -0.2;
+end;
+=== nkm_negvar3 | three negative variances
+shocks;
+var epsg = -1;
+var epsi = -1;
+var epss = -1;
+end;
+=== nkm_cov | a covariance that implies a correlation of 2
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var epsg, epsi = 2;
+end;
+=== nkm_corr3 | correlations 0.9, 0.9, -0.9
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+corr epsg, epsi = 0.9;
+corr epsg, epss = 0.9;
+corr epsi, epss = -0.9;
+end;

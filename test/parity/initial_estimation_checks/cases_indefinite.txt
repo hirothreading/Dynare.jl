@@ -1,0 +1,201 @@
+# Part b (README.md): the shocks block of each case, added to ../covariance_checks/cc_model.inc; read by
+# make_fixtures.m and by the Julia test. '=== name | what it is', then the lines.
+=== ok | positive definite (control)
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar1 | one negative variance of a shock
+shocks;
+var e = -1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar2 | two negative variances of shocks
+shocks;
+var e = -1;
+var u = -1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar2b | two small negative variances of shocks
+shocks;
+var e; stderr 0.1;
+var u = -0.004;
+var v = -0.003;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar3 | three negative variances of shocks
+shocks;
+var e = -1;
+var u = -1;
+var v = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== cov | a covariance of e and u that implies a correlation of 2
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var e, u = 0.02;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== corr3 | correlations 0.9, 0.9, -0.9: pairwise consistent, not positive definite
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+corr e, u = 0.9;
+corr e, v = 0.9;
+corr u, v = -0.9;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== ow | e and u with zero variances and a covariance
+shocks;
+var v; stderr 0.1;
+var e, u = 0.001;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me1 | one negative variance of a measurement error
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -1;
+var c; stderr 0.05;
+var k; stderr 0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me2 | two negative variances of measurement errors
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -1;
+var c = -1;
+var k; stderr 0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me2k | two negative variances of measurement errors, no other measurement error
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -0.5;
+var k = -2;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me3 | three negative variances of measurement errors
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -1;
+var c = -1;
+var k = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me1_small | a small negative variance of a measurement error
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -0.0005;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me1_later | a larger one
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -0.004;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me12 | a negative variance of a measurement error and one of a shock
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v = -1;
+var y = -1;
+var c; stderr 0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== scaled | the covariance of u and v implies a correlation of 2, and y has a measurement error of variance 1e12: F is badly scaled and indefinite
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var u, v = 0.02;
+var y = 1e12;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== scaled_ok | the same with consistent shocks: F is badly scaled and positive definite
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = 1e12;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== singular | perfectly correlated e and u: F is singular
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+corr e, u = 1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== singular_neg | u without variance, e with a negative one: F is singular in the limit and indefinite
+shocks;
+var e = -1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== singular_neg2 | only e, with a negative variance
+shocks;
+var e = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;

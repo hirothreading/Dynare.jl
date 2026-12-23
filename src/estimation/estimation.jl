@@ -101,6 +101,8 @@ Base.@kwdef struct EstimationOptions
     ar::Int = 5
     conditional_variance_decomposition::Vector{Int} = Int[]
     contemporaneous_correlation::Bool = false
+    # stochastic singularity in the first period: a message, not an error (initial_estimation_checks.jl)
+    no_init_estimation_check_first_obs::Bool = false
     nodecomposition::Bool = false
     # Kalman filter options (MATLAB's defaults; src/estimation/likelihood.jl)
     kalman_algo::Int = 0
@@ -120,6 +122,7 @@ end
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
 # EstimationOptions, which it uses)
 include("posterior_analysis.jl")
+include("initial_estimation_checks.jl")
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
 # the EstimationOptions field (nothing: accepted, no field).
@@ -185,6 +188,7 @@ const ESTIMATION_OPTIONS = Dict(
     "conditional_variance_decomposition" => :conditional_variance_decomposition,
     "contemporaneous_correlation" => :contemporaneous_correlation,
     "nodecomposition" => :nodecomposition,
+    "no_init_estimation_check_first_obs" => :no_init_estimation_check_first_obs,
     # Kalman filter options (2026-12-21, src/estimation/likelihood.jl)
     "kalman_algo" => :kalman_algo,
     "diffuse_filter" => :diffuse_filter,
@@ -288,7 +292,8 @@ function translate_estimation_options(options)
         elseif k == "presample"
             (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
         elseif k in ("mh_tune_jscale.status", "load_mh_file", "mh_recover", "bayesian_irf", "relative_irf",
-                     "moments_varendo", "contemporaneous_correlation", "nodecomposition")
+                     "moments_varendo", "contemporaneous_correlation", "nodecomposition",
+                     "no_init_estimation_check_first_obs")
             v = v != false && v != 0
         elseif k == "mh_tune_jscale.target"
             (v isa Real && 0 < v < 1) || error("estimation: mh_tune_jscale must be in (0, 1)")
@@ -325,6 +330,7 @@ function translate_estimation_options(options)
 end
 
 function estimation!(context, field::Dict{String, Any})
+    occbin_fast_kalman_filter_check(context, field["options"])
     opt = translate_estimation_options(field["options"])
     # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
     # implies filtered_vars)
@@ -361,14 +367,18 @@ function estimation!(context, field::Dict{String, Any})
                           # not an option of the estimation command (nor of MATLAB's): the value set
                           # in context.work.likelihood before the command is kept
                           riccati_tol = context.work.likelihood.riccati_tol))
-    if occbin && (options.presample != 0 || likelihood_options.lik_init != 1 || likelihood_options.kalman_algo != 0 ||
-                  likelihood_options.diffuse_filter)
+    # (kalman_algo 2 and 4 with the piecewise Kalman filter: MATLAB's error, in initial_estimation_checks)
+    occbin_univariate = occbin && !context.work.occbin.inversion_filter && options.kalman_algo in (2, 4) &&
+                        options.presample == 0 && options.lik_init == 1 && !options.diffuse_filter
+    if occbin && !occbin_univariate &&
+       (options.presample != 0 || likelihood_options.lik_init != 1 || likelihood_options.kalman_algo != 0 ||
+        likelihood_options.diffuse_filter)
         error("estimation: presample, lik_init = 2 or 3, diffuse_filter and kalman_algo are not supported yet with OccBin constraints")
     end
     # the diffuse filter (lik_init = 3): the likelihood and the classical smoother (MATLAB's
     # diffuse smoother in DsgeSmoother.m, diffuse_estimation_smoother) are ported; not what
     # follows, nor the smoother after an MCMC
-    if likelihood_options.lik_init == 3
+    if likelihood_options.lik_init == 3 && !occbin
         diffuse = "the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4)"
         mcmc = options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file))
         mcmc && (options.smoother || !isempty(options.filter_step_ahead)) &&
@@ -422,7 +432,10 @@ function estimation!(context, field::Dict{String, Any})
     # dynare_estimation_1.m:164): MATLAB stops when the starting point (initial values or mode
     # file) is outside the bounds, has an infinite prior density or a failed likelihood, whatever
     # mode_compute is (PYDYNARE_TRIAGE.md #977)
-    initial_estimation_checks(context, initial_parameter_values, observations, varobs)
+    initial_estimation_checks(context, initial_parameter_values, observations, varobs; options = options)
+    # MATLAB says so at the end of initial_estimation_checks.m
+    !isempty(options.conditional_variance_decomposition) && !options.moments_varendo &&
+        println("The conditional_variance_decomposition-option will be ignored. You need to set moments_varendo")
     # the graphs (posterior_graphs.jl): the options trace_plot and mh_autocorrelation_function use
     # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
     estimation_graph_setup!(context, options)
@@ -529,9 +542,6 @@ function estimation_check_data_options(context::Context, options::EstimationOpti
     # an MCMC runs (or a previous one is loaded): not with mode_compute = 0 and no mode_file
     mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
            !(options.mode_compute == 0 && isempty(options.mode_file))
-    # initial_estimation_checks.m
-    occbin && options.prefilter == 1 &&
-        error("initial_estimation_checks:: OccBin is incompatible with the prefilter option due to the sample mean generally not corresponding to the steady state with an occasionally binding constraint.")
     occbin && options.loglinear && error("estimation: loglinear is not supported yet with OccBin constraints")
     options.logdata && !options.loglinear &&
         @info "estimation: logdata has no effect without loglinear (as in MATLAB Dynare)"
@@ -613,6 +623,7 @@ function estimation_error_message(code::Integer)
     code == 43 && return "Covariance matrix of structural shocks is not positive definite"
     code == 44 && return "The covariance matrix of the measurement errors is not positive definite."
     code == 45 && return "Likelihood is not a number (NaN)"
+    code == 46 && return "Likelihood is a complex number"
     code == 47 && return "Prior density is not a number (NaN)"
     code == 71 && return "Calibrated covariance of the structural errors implies correlation larger than +-1."
     code == 72 && return "Calibrated covariance of the measurement errors implies correlation larger than +-1."
@@ -641,26 +652,28 @@ function check_prior_bounds_name(t, name)
 end
 
 """
-    initial_estimation_checks(context, θ, observations, varobs)
+    initial_estimation_checks(context, θ, observations, varobs; options = nothing)
 
 The checks of the starting point `θ` (Dynare.jl's order) of the estimation command, as MATLAB
 Dynare 7.2 makes them before the mode search (or the smoother, the MCMC), whatever `mode_compute`
 is (PYDYNARE_TRIAGE.md #977; test/parity/estimation_side_effects):
 
 1. matlab/estimation/check_prior_bounds.m (from dynare_estimation_init.m): a value outside the
-   bounds (those of `estimated_params` intersected with the prior's support) is an error;
+   bounds (those of `estimated_params` intersected with the prior's support) is an error; then, with
+   the `options` of the command, [`initial_estimation_option_checks`](@ref);
 2. initial_estimation_checks.m:196-200: a parameter whose log prior density is infinite at `θ`
    (MATLAB's message says "Inf"; it is the zero density on the bound of a beta prior, for example)
    is an error;
 3. initial_estimation_checks.m:228-270: the objective at `θ` (the likelihood and the prior); MATLAB's
    error for a singular forecast error variance (info 50), for a NaN value, and for any other
    failure, the message of its error code after "Error in computing likelihood for initial
-   parameter values".
+   parameter values". As MATLAB, this evaluation never switches to the univariate filter.
 
 The steady state in `context` (the starting point of the next steady-state computations) is left
 as it was.
 """
-function initial_estimation_checks(context::Context, θ, observations, varobs)
+function initial_estimation_checks(context::Context, θ, observations, varobs;
+                                   options::Union{Nothing, EstimationOptions} = nothing)
     ep = context.work.estimated_parameters
     # 1. check_prior_bounds.m
     out = findall((θ .< ep.lower_bound) .| (θ .> ep.upper_bound))
@@ -669,6 +682,7 @@ function initial_estimation_checks(context::Context, θ, observations, varobs)
         error("Initial value(s) of $names are outside parameter bounds.\nPotentially, you should set prior_trunc = 0. " *
               "If you used the mode_file-option, check whether your mode-file is consistent with the priors.")
     end
+    options === nothing || initial_estimation_option_checks(context, observations, options)
     # 2. initial_estimation_checks.m:196-200 (priordens.m's info: the parameters whose log density is
     # infinite; MATLAB's densities are -Inf on the bounds of a bounded support, e.g. lpdfgbeta.m)
     inf_density = findall(k -> isinf(logpdf(ep.prior[k], θ[k])), eachindex(θ))
@@ -690,7 +704,7 @@ function initial_estimation_checks(context::Context, θ, observations, varobs)
         else
             ssws = SSWs(context, observations, varobs)
             try
-                loglik = loglikelihood(θ, context, observations, ssws)
+                loglik = without_univariate_switch(() -> loglikelihood(θ, context, observations, ssws), context)
                 code = isnan(loglik) ? 45 : isfinite(loglik) ? 0 : 50
                 if code != 0
                     # an eigenvalue of modulus 1 that the solver accepted (criterion 1 + 1e-6) and
@@ -704,6 +718,8 @@ function initial_estimation_checks(context::Context, θ, observations, varobs)
             catch e
                 if e isa CovarianceMatrixError
                     code = e.code
+                elseif e isa ComplexLikelihoodError
+                    code = 46
                 elseif e isa LinearRationalExpectations.QZZeroEigenvalueException
                     code = 7
                 elseif e isa ComplexJacobianError

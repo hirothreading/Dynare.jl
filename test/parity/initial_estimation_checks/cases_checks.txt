@@ -1,0 +1,497 @@
+# Part a (README.md): one .mod file per case, read by make_fixtures.m and by the Julia test.
+# '=== name | what it is', then the lines of the file.
+=== few_shocks | 2 declared shocks, 3 observed variables
+@#include "iec_two_shocks.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== few_shocks_me | 2 shocks and one calibrated measurement error, 3 observed variables: passes
+@#include "iec_two_shocks.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+shocks;
+var y; stderr 0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== few_shocks_me_est | 2 shocks and one estimated measurement error: passes
+@#include "iec_two_shocks.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+stderr y, 0.05, INV_GAMMA_PDF, 0.05, 0.05;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== few_first | 2 shocks, 3 variables observed in the first period only
+@#include "iec_two_shocks.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='iec_data_first.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== few_first_ignored | the same with no_init_estimation_check_first_obs
+@#include "iec_two_shocks.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='iec_data_first.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, no_init_estimation_check_first_obs);
+=== zero_var | 3 shocks, one with a zero variance, 3 observed variables
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v = 0;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_undeclared | 3 shocks, one absent from the shocks block
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_estimated | the same, its standard deviation estimated: passes
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+stderr v, 0.1, INV_GAMMA_PDF, 0.1, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_me | a zero variance and one measurement error: passes
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+shocks;
+var y; stderr 0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_first | a zero variance, 3 variables observed in the first period only
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='iec_data_first.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_first_ignored | the same with no_init_estimation_check_first_obs
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='iec_data_first.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, no_init_estimation_check_first_obs);
+=== first_ignored_ok | enough shocks with no_init_estimation_check_first_obs: no message
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='iec_data_first.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, no_init_estimation_check_first_obs);
+=== singular | perfectly correlated e and u (enough shocks): F is singular
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+shocks;
+corr e, u = 1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== nblocks0 | mh_nblocks = 0 with mh_replic > 0
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=10, nograph, plot_priors=0, mh_nblocks=0);
+=== nblocks0_nomh | mh_nblocks = 0 with mh_replic = 0: passes
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, mh_nblocks=0);
+=== drop1 | mh_drop = 1 (checked with mh_replic = 0 too)
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, mh_drop=1);
+=== drop15 | mh_drop = 1.5, mh_replic > 0
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=10, nograph, plot_priors=0, mh_drop=1.5);
+=== drop1_nblocks0 | both: mh_nblocks first
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=10, nograph, plot_priors=0, mh_drop=1, mh_nblocks=0);
+=== drop1_zero_var | mh_drop = 1 and a zero variance: the shocks first
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, mh_drop=1);
+=== drop1_prior | mh_drop = 1 and a zero prior density at the initial value: mh_drop first
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0, 0, 1, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, mh_drop=1);
+=== zero_var_prior | a zero variance and a zero prior density: the shocks first
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0, 0, 1, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_bounds | a zero variance and an initial value out of bounds: the bounds first (dynare_estimation_init.m)
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.995, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== zero_var_complex | a zero variance and a negative one: the count takes any non-zero variance, then the zero variance error
+@#include "cc_model.inc"
+shocks;
+var e = -1;
+var u; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== cvd | conditional_variance_decomposition without moments_varendo: a message
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, conditional_variance_decomposition=[1 2]);
+=== warn_stderr | priors that allow negative standard deviations (shock and measurement error): warnings
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+stderr e, 0.1, -0.5, 0.5, UNIFORM_PDF, , , -0.5, 0.5;
+stderr y, 0.05, -0.5, 0.5, UNIFORM_PDF, , , -0.5, 0.5;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== warn_corr | priors that allow correlations above 1 (shocks and measurement errors): warnings
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+stderr y, 0.05, INV_GAMMA_PDF, 0.05, 0.05;
+stderr c, 0.05, INV_GAMMA_PDF, 0.05, 0.05;
+corr e, u, 0.1, -0.99, 0.99, NORMAL_PDF, 0, 0.3;
+corr y, c, 0.1, -0.99, 0.99, NORMAL_PDF, 0, 0.3;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== warn_corr_none | a correlation prior inside [-1, 1]: no warning
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+corr e, u, 0.1, UNIFORM_PDF, , , -1, 1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== occ_pkf_prefilter | OccBin (pkf) with prefilter=1
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, prefilter=1);
+=== occ_pkf_ka2 | OccBin (pkf) with kalman_algo=2
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, kalman_algo=2);
+=== occ_pkf_ka4 | OccBin (pkf) with kalman_algo=4
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, kalman_algo=4);
+=== occ_pkf_fast | OccBin (pkf) with fast_kalman_filter
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, fast_kalman_filter);
+=== occ_pkf_birf | OccBin (pkf) with bayesian_irf
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, bayesian_irf, consider_all_endogenous);
+=== occ_pkf_varendo | OccBin (pkf) with moments_varendo
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, moments_varendo, consider_all_endogenous);
+=== occ_ivf_prefilter | OccBin (ivf) with prefilter=1
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, prefilter=1);
+=== occ_ivf_ka2 | OccBin (ivf) with kalman_algo=2
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, kalman_algo=2);
+=== occ_ivf_ka4 | OccBin (ivf) with kalman_algo=4
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, kalman_algo=4);
+=== occ_ivf_fast | OccBin (ivf) with fast_kalman_filter
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, fast_kalman_filter);
+=== occ_ivf_birf | OccBin (ivf) with bayesian_irf
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, bayesian_irf, consider_all_endogenous);
+=== occ_ivf_varendo | OccBin (ivf) with moments_varendo
+@#include "iec_occbin.inc"
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, moments_varendo, consider_all_endogenous);
+=== nkm_pkf_prefilter | OccBin (pkf) with prefilter=1
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, prefilter=1);
+=== nkm_pkf_ka2 | OccBin (pkf) with kalman_algo=2
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, kalman_algo=2);
+=== nkm_pkf_ka4 | OccBin (pkf) with kalman_algo=4
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, kalman_algo=4);
+=== nkm_pkf_fast | OccBin (pkf) with fast_kalman_filter
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, fast_kalman_filter);
+=== nkm_pkf_birf | OccBin (pkf) with bayesian_irf
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, bayesian_irf, consider_all_endogenous);
+=== nkm_pkf_varendo | OccBin (pkf) with moments_varendo
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, moments_varendo, consider_all_endogenous);
+=== nkm_ivf_prefilter | OccBin (ivf) with prefilter=1
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, prefilter=1);
+=== nkm_ivf_ka2 | OccBin (ivf) with kalman_algo=2
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, kalman_algo=2);
+=== nkm_ivf_ka4 | OccBin (ivf) with kalman_algo=4
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, kalman_algo=4);
+=== nkm_ivf_fast | OccBin (ivf) with fast_kalman_filter
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, fast_kalman_filter);
+=== nkm_ivf_birf | OccBin (ivf) with bayesian_irf
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, bayesian_irf, consider_all_endogenous);
+=== nkm_ivf_varendo | OccBin (ivf) with moments_varendo
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, moments_varendo, consider_all_endogenous);
+=== nkm_pkf_two | OccBin (pkf): several incompatible options, the first check stops
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20, consider_all_endogenous, moments_varendo, bayesian_irf, fast_kalman_filter);
+=== nkm_pkf_zero_var | NKM (pkf) with a zero variance
+@#include "NKM_common.inc"
+shocks;
+var epsg = 0;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter, smoother_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20);
+=== nkm_ivf_zero_var | NKM (ivf) with a zero variance: the IVF message, then the error
+@#include "NKM_common.inc"
+shocks;
+var epsg = 0;
+end;
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20);
+=== nkm_ivf_missing | NKM (ivf) with missing observations of one variable: the IVF messages
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='iec_nkm_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=20);
+=== nkm_ivf_missing2 | NKM (ivf) with missing observations of two variables: MATLAB pairs the names wrongly (README.md)
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='iec_nkm_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, nobs=40);
+=== nan_param | a parameter without a value that the model doesn't use: a warning
+var y;
+varexo e;
+parameters rho unused;
+rho = 0.6;
+model;
+y = rho*y(-1) + e;
+end;
+steady_state_model;
+y = 0;
+end;
+shocks;
+var e; stderr 0.1;
+end;
+varobs y;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== ss_changes | the steady_state_model block changes an estimated parameter: a warning
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+steady_state_model;
+rho = 0.5;
+y = 0;
+c = 0;
+k = 0;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);

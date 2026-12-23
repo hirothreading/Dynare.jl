@@ -39,17 +39,7 @@ pt_value(variant, point, quantity) = only(r.value for r in pt_rows(variant, poin
 # where Dynare.jl's run doesn't end as MATLAB's, for reasons outside these checks (README.md, "Known
 # differences"): (case, command) => (whether both stop, reason). The run is tested with @test_broken
 # (and, where both stop, that both stop with @test).
-const CC_COMPLEX = "MATLAB's Kalman filter returns a complex likelihood (info 46, \"Likelihood is a complex number\") " *
-                   "where Sigma_e or H is indefinite and no check applies; Dynare.jl's filter takes the log of a " *
-                   "negative determinant (a DomainError, info 50)"
 const CC_KNOWN = Dict{Tuple{String,String},Tuple{Bool,String}}(
-    ("cc_negvar", "estimation") => (true, CC_COMPLEX),
-    ("cc_cov", "estimation") => (true, CC_COMPLEX),
-    ("cc_me_negvar", "estimation") => (true, CC_COMPLEX),
-    ("cc_indef", "estimation") => (true, CC_COMPLEX),
-    ("cc_ow", "estimation") =>
-        (true, "MATLAB's initial_estimation_checks.m stops first: too many shocks calibrated with a zero variance " *
-               "(not ported; Dynare.jl then fails in its Kalman filter)"),
     ("cc_negvar", "calib_smoother") =>
         (true, "MATLAB's smoother stops with \"F is singular\"; Dynare.jl's with a DomainError in its filter"),
     ("cc_me_negvar", "calib_smoother") =>
@@ -146,18 +136,11 @@ end
         mf = cc_value(case, "objective", "fval")
         @printf("  %-15s objective: MATLAB info %d, info(4) %.6g, fval %.10g; Julia info %d, info(4) %.6g, fval %.10g\n",
                 case, m1, m4, mf, info1, info4, fval)
-        if m1 == 46
-            # MATLAB: "Likelihood is a complex number" (the Kalman filter with an indefinite Sigma_e or a
-            # negative variance, which no check rejects); Dynare.jl's filter has no complex likelihood
-            # (CC_COMPLEX; README.md, "Known differences"); both reject the point with penalty 0.1
-            @test_broken info1 == m1
-            @test fval == Inf
-            @test cc_gap(info4, m4) <= CC_TOL
-        else
-            @test info1 == m1
-            @test cc_gap(info4, m4) <= CC_TOL
-            @test isfinite(mf) ? cc_gap(fval, mf) <= CC_TOL : fval == mf
-        end
+        # (46: a complex likelihood, the Kalman filter with an indefinite Sigma_e or a negative variance that
+        # no check rejects; more such cases in ../initial_estimation_checks)
+        @test info1 == m1
+        @test cc_gap(info4, m4) <= CC_TOL
+        @test isfinite(mf) ? cc_gap(fval, mf) <= CC_TOL : fval == mf
     end
 
     @testset "part a: a variable that never appears in the current period" begin

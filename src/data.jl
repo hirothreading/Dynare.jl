@@ -134,7 +134,9 @@ function get_transposed_data!(context::Context,
     for i = 1:n
         c = findfirst(x -> x == Symbol(variables[i]), column_labels(context.work.data))
         for j = 1:m
-            transposeddatamatrix[i, j] = context.work.data[j, c]
+            # NaN in the data is a missing observation, as in MATLAB
+            x = context.work.data[j, c]
+            transposeddatamatrix[i, j] = x isa AbstractFloat && isnan(x) ? missing : x
         end
     end
     return transposeddatamatrix

@@ -249,8 +249,13 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     end
     COVMAT1 = Sigma_e[err_index, err_index]
     likei = zeros(sample_length)
+    # log(det(Sigma_e)) is complex where the determinant is negative (an indefinite Sigma_e): MATLAB's
+    # like is then complex (info 300)
+    is_complex = false
     if all(length(o) == nobs_vars for o in observed)
-        log_det_COV = log(det(COVMAT1))
+        d = det(COVMAT1)
+        is_complex = d < 0
+        log_det_COV = log(abs(d))
         for t in 1:sample_length
             Gmat1 = Emat[varobs_id, :, t]
             e = filtered_errs[:, t]
@@ -264,12 +269,15 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
             Gmat1 = Emat[varobs_id[inan], inan, t]
             C = COVMAT1[inan, inan]
             e = filtered_errs[inan, t]
-            likei[t] = log(det(C)) + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / C, e) + length(inan) * log(2π)
+            d = det(C)
+            is_complex |= d < 0
+            likei[t] = log(abs(d)) + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / C, e) + length(inan) * log(2π)
         end
     end
     like = 0.5 * sum(likei)
     isinf(like) && return fail(301)
     isnan(like) && return fail(302)
+    is_complex && return fail(300)
     trace && return -like, (error_code = 0, penalty = 0.0, shocks = filtered_errs, regimes = regime_history,
                             states = stateval)
     return -like

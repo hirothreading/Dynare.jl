@@ -97,15 +97,10 @@ crosses them is treated alike.
 ## Known differences (tested with `@test_broken`)
 
 None is in the checks ported here; they are where MATLAB's run goes past the checks (`CC_KNOWN` in the
-test, which also tests that both stop where they do):
+test, which also tests that both stop where they do). The complex likelihood (info 46) of `cc_negvar`,
+`cc_cov`, `cc_me_negvar`, `cc_indef` and `cc_ow`, and the zero-variance check of `cc_ow`, are ported since
+2026-12-23 (`../initial_estimation_checks`):
 
-- `estimation` and the objective of `cc_negvar`, `cc_cov`, `cc_me_negvar`, `cc_indef`, `cc_ow`
-  (objective): no check applies (no estimated correlation), and MATLAB's Kalman filter returns a
-  complex likelihood (info 46, "Likelihood is a complex number", penalty 0.1); Dynare.jl's filter
-  takes the log of a negative determinant: a `DomainError`, info 50, penalty 0.1. Both reject the
-  point; the code and the message differ.
-- `estimation` of `cc_ow`: MATLAB's `initial_estimation_checks.m` stops first ("too many shocks have
-  been calibrated with a zero variance", lines 149-151), a check Dynare.jl lacks.
 - `calib_smoother`: MATLAB stops with "F is singular in stationary period" (`cc_negvar`,
   `cc_me_negvar`, `cc_me_cov`) or runs (`cc_cov`, `cc_ow`, `cc_indef`); Dynare.jl's filter stops with a
   `DomainError` (or "singular F with non-diagonal H matrix not yet supported", `cc_me_cov`).

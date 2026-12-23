@@ -818,6 +818,8 @@ function newrat_objective(context::Context, observations, varobs;
             # Sigma_e or H not positive definite (check_bounds_and_definiteness_estimation.m: info 43,
             # 44, 71, 72 with their penalty)
             e isa CovarianceMatrixError && return Inf, e.code, e.penalty, Float64[]
+            # a complex likelihood (dsge_likelihood.m: info 46, penalty 0.1)
+            e isa ComplexLikelihoodError && return Inf, 46, 0.1, Float64[]
             # an eigenvalue close to 0/0 (dyn_first_order_solver.m: info 7, penalty 0.1 in
             # dsge_likelihood.m); LinearRationalExpectations tests it before the Blanchard-Kahn conditions
             e isa LinearRationalExpectations.QZZeroEigenvalueException && return Inf, 7, 0.1, Float64[]

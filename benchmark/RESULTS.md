@@ -346,3 +346,25 @@ change is on the path of this objective. MATLAB was not timed again: against the
 2026-12-19 on this machine (1 thread: PKF 61.8 and 60.0 ms, IVF 94.0 and 94.3 ms) the ratios
 MATLAB / Julia of the "after" medians are 4.5 and 4.0 (PKF), 3.4 and 3.4 (IVF), with the MATLAB side
 measured on another day and under another load.
+
+### After the complex-likelihood change of the OccBin filters (2026-12-23)
+
+The next change lets the piecewise Kalman filter carry a complex period density where a forecast
+error variance has a negative determinant (MATLAB's `log(det(F))`; the field is a `Float64` or a
+`ComplexF64`), and the inversion filter test the sign of a determinant. Same protocol and machine
+(load 2.9 to 3.5): `main` at `cd239e0` against the tree with the change, three interleaved rounds
+(`complex_julia_timings_before_run<k>.csv`, `complex_julia_timings_after_run<k>.csv`,
+`complex_run_log.txt`). The objective values are identical to the last digit.
+
+| Filter | Point | Before: medians of the 3 rounds | After: medians of the 3 rounds | Median before → after |
+|---|---|---|---|---|
+| PKF | prior mean | 13.45, 13.47, 13.43 ms | 13.41, 13.38, 13.35 ms | 13.45 → 13.38 ms (−0.5 %) |
+| PKF | mode-file point | 14.48, 14.67, 14.57 ms | 14.83, 14.69, 14.78 ms | 14.57 → 14.78 ms (+1.5 %) |
+| IVF | prior mean | 26.98, 27.08, 27.15 ms | 27.18, 27.11, 27.03 ms | 27.08 → 27.11 ms (+0.1 %) |
+| IVF | mode-file point | 27.47, 27.95, 27.70 ms | 27.72, 27.68, 27.81 ms | 27.70 → 27.72 ms (+0.1 %) |
+
+No slowdown that this protocol can measure. The linear filter (KalmanFilterTools fork `bd594a3`)
+takes its new branch only in a period whose Cholesky decomposition fails; the agent that wrote it
+reports the same bits and the same allocations as before on 488 evaluations with positive
+definite matrices (Smets and Wouters (2007) and a small model, with and without missing
+observations, both `riccati_tol` settings); the lead reran the tests, not that comparison.

@@ -48,6 +48,14 @@ struct OccbinPKFModel
     options::OccbinLikelihoodOptions
 end
 
+# minus twice the log density of a period, less a constant: complex where det(F) < 0 (an indefinite
+# forecast error variance), as MATLAB's log(det(F)) (kalman_update_algo_1.m); the likelihood is then
+# complex (dsge_likelihood.m, info 46) unless the filter fails later
+const PKFLik = Union{Float64, ComplexF64}
+
+# MATLAB's min of a vector (value and position): by absolute value if an element is complex
+occbin_matlab_min(x::AbstractVector) = any(e -> e isa Complex, x) ? ((i = argmin(abs.(x))); (x[i], i)) : findmin(x)
+
 """
     occbin_kalman_update0!(a, a1, P, P1, data_index, Z, v, Y, H, Q, TT, RR, CC, iF, L)
 
@@ -81,7 +89,8 @@ function occbin_kalman_update0!(a, a1, P, P1, data_index, Z, v, Y, H, Q, TT, RR,
         F = ZZ * P[:, :, t] * ZZ' + H[di, di]
         any(isnan, F) && return alphahat, etahat, lik, 325
         rank(F) < size(F, 1) && return alphahat, etahat, lik, 326
-        log_dF = log(det(F))
+        dF = det(F)
+        log_dF = dF < 0 ? log(complex(dF)) : log(dF)
         iF[t] = inv(F)
         lik = log_dF + transpose(v[di, t]) * iF[t] * v[di, t] + length(di) * log(2π)
         PZI = P[:, :, t] * ZZ' * iF[t]
@@ -119,7 +128,7 @@ struct OccbinPKFUpdate
     C::Matrix{Float64}
     regimes::Vector{OccbinRegime}
     error_flag::Int
-    lik::Float64
+    lik::PKFLik
 end
 
 function occbin_pkf_failed(m::OccbinPKFModel, error_flag, a, a1, P, P1, v)
@@ -216,8 +225,14 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
         F = ZZ * P1[:, :, 1] * ZZ' + m.H[di, di]
         any(isnan, F) && return occbin_pkf_failed(m, 325, a, a1, P, P1, v)
         rank(F) < size(F, 1) && return occbin_pkf_failed(m, 326, a, a1, P, P1, v)
-        sig = sqrt.(diag(F))
+        sig = sqrt.(abs.(diag(F)))
         iF[1] = inv(F ./ (sig * sig')) ./ (sig * sig')
+        if any(<(0), diag(F))
+            # MATLAB's sig = sqrt(diag(F)) is imaginary for a negative variance and sig' its conjugate:
+            # inv(F./(sig*sig'))./(sig*sig') then has the sign of the elements that pair a negative
+            # with a positive variance changed
+            iF[1] .*= sign.(diag(F)) * transpose(sign.(diag(F)))
+        end
         PZI = P1[:, :, 1] * ZZ' * iF[1]
         L[1] = I - PZI * ZZ
     end
@@ -272,7 +287,7 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     regimes_ = out.regime_history
     myregime = any(any(r) for reg in regimes_ for r in reg.regime)
     regime_hist = [regimes0[1]]
-    lik_hist = [lik]
+    lik_hist = PKFLik[lik]
     niter = 1
     is_periodic = false
     if myregime || regimes_[1] != regimes0[1]
@@ -307,7 +322,7 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
             if is_periodic
                 # options_.occbin.filter.periodic_solution (true by default): project
                 # conditional on the regime of the cycle with the smallest lik (the most likely)
-                _, im = findmin(lik_hist[k0:end])
+                _, im = occbin_matlab_min(lik_hist[k0:end])
                 opts.init_regime = [regime_hist[k0+im-1]]
                 opts.periods = max(opts.periods, maximum(maximum(s) for reg in regimes0 for s in reg.regimestart))
                 opts.maxit = 1
@@ -358,7 +373,7 @@ likelihood.
 function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime})
     base = occbin_base_regime(1)
     res = update(nothing, false)
-    likvec = Float64[]
+    likvec = PKFLik[]
     regvec = OccbinRegime[]
     if res.error_flag == 0
         push!(likvec, res.lik)
@@ -372,7 +387,7 @@ function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime}
             res = update(regimes_[1:2], false)
         end
         if res.error_flag == 0
-            likvec = [res.lik]
+            likvec = PKFLik[res.lik]
             regvec = [res.regimes[1]]
         end
         info1 = res.error_flag
@@ -383,7 +398,7 @@ function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime}
             push!(likvec, res1.lik)
             push!(regvec, res1.regimes[1])
         end
-        if info1 == 0 && res1.lik < res.lik
+        if info1 == 0 && real(res1.lik) < real(res.lik)
             res = res1
         end
     end
@@ -421,13 +436,13 @@ function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime}
                 push!(likvec, use.lik)
             end
         end
-        if info2 == 0 && use.lik < lik
+        if info2 == 0 && real(use.lik) < real(lik)
             res = use
             lik = use.lik
         end
     end
     if length(likvec) > 1
-        lmin = minimum(likvec)
+        lmin, _ = occbin_matlab_min(likvec)
         lik = -2 * log(sum(exp.(-(likvec .- lmin) ./ 2))) + lmin
     end
     error_flag = res.error_flag
@@ -563,7 +578,8 @@ end
 
 Log likelihood of the OccBin model with the piecewise Kalman filter at the estimated parameters
 `θ`, for `observations` (observed variables × periods, in levels). Returns `-Inf` where MATLAB
-Dynare's `dsge_likelihood` returns an infinite objective (error 320), and, with
+Dynare's `dsge_likelihood` returns an infinite objective (error 320; a complex likelihood, error 46, is
+thrown as a [`ComplexLikelihoodError`](@ref)), and, with
 `likelihood_trap` (by default the setting of [`set_occbin_likelihood_trap!`](@ref), on), where
 the local patch of dsge_likelihood.m rejects the value (`abs` above 1e7, error 50,
 [`occbin_likelihood_trapped`](@ref)); with `likelihood_trap = false`, stock Dynare 7.2's value.
@@ -601,6 +617,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     P1 = zeros(mm, mm, last)
     vv = zeros(pp, last)
     lik = zeros(last)
+    lik_imag = 0.0
     data_index = [findall(!ismissing, view(observations, :, t)) for t in 1:last]
     for t in 1:last
         a1[:, t] = a
@@ -619,7 +636,8 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
                                               RR[:, :, t-1:t], CC[:, t-1:t], regimes_[t:t+1])
         end
         (res.error_flag != 0 || isinf(res.lik)) && return trace ? (-Inf, nothing) : -Inf
-        lik[t] = res.lik
+        lik[t] = real(res.lik)
+        lik_imag += imag(res.lik)
         regimes_[t:t+2] = res.regimes
         a0[:, t] = res.a[:, 1]
         a1[:, t] = res.a1[:, 2]
@@ -634,6 +652,8 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     end
     lik .= 0.5 .* lik
     loglik = -sum(lik)
+    # dsge_likelihood.m: a complex likelihood (info 46), tested after NaN (45)
+    lik_imag != 0 && !isnan(loglik) && throw(ComplexLikelihoodError())
     # the local patch of dsge_likelihood.m (see occbin_likelihood_trapped)
     likelihood_trap && abs(loglik) > OCCBIN_LIKELIHOOD_TRAP_THRESHOLD && return trace ? (-Inf, nothing) : -Inf
     if trace
