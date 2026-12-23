@@ -14,6 +14,7 @@ stock_status = use_stock_dynare72();
 fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 dynare_root = fileparts(which('dynare'));
+local_root = pwd;   % use_stock_dynare72 puts the stock copy of +occbin/solver.m under the current folder
 t = readtable('nkm_mode_file_point.csv', 'TextType', 'string');
 global PKF_TRACE
 
@@ -55,7 +56,7 @@ for p = 1:2
     for k = 1:numel(info.FunctionTable)
         ft = info.FunctionTable(k);
         [~, base] = fileparts(ft.FileName);
-        if ~any(strcmp(base, routines)) || ~startsWith(ft.FileName, dynare_root)
+        if ~any(strcmp(base, routines)) || ~(startsWith(ft.FileName, dynare_root) || startsWith(ft.FileName, local_root))
             continue
         end
         lines = ft.ExecutedLines;

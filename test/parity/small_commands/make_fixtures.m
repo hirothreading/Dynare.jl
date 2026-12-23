@@ -51,7 +51,7 @@ end
 runs = {};
 d = dir('*.mod');
 names = sort(cellfun(@(s) s(1:end-4), {d.name}, 'UniformOutput', false));
-names = names(~strcmp(names, 'nkm_pkf_smoother_histval_outfile'));
+names = names(~strcmp(names, 'nkm_pkf_smoother_histval_outfile') & ~startsWith(names, 's2h_'));   % s2h_*.mod: make_s2h_fixtures.m
 if ~isempty(getenv('ONLY')), names = intersect(names, strsplit(getenv('ONLY'), ','), 'stable'); end
 SEED = struct();
 KEEP = struct();
