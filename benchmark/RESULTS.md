@@ -307,3 +307,42 @@ With MATLAB's default tolerance neither model switches at its mode, so the switc
 there (the rows then show the cost of the test of the gain, 1 to 2% on SW2007, inside the spread
 between rounds); it saves 6% on fs2000 at the prior mean. The gains come with looser tolerances,
 which change the likelihood. The switch periods are MATLAB's in every fixture.
+
+## Cost of the covariance-matrix checks in the estimation objective (2026-12-23)
+
+Since `d1c8d23` every evaluation of the likelihood (linear filter, OccBin PKF and IVF) makes MATLAB's
+definiteness checks of `Sigma_e` and `H` after the parameters are set
+(`check_definiteness_estimation!`, `src/check_model.jl`). Two measurements on the Apple M4 Mac mini,
+Julia 1.12.5, 1 Julia thread, 1 BLAS thread, no other job of ours running (1-minute load average 2.4
+to 4.0 during the runs); files in `benchmark/occbin_nkm/check_cost/` (`run_log.txt` is the log of
+the whole run).
+
+**The check alone** (`time_check.jl`: median over 7 rounds of 200000 calls):
+
+| Model | Time per call | Allocated per call |
+|---|---|---|
+| NKM, PKF (no estimated correlation: the check has nothing to test) | 58 ns | 208 bytes |
+| Smets and Wouters (2007) with three estimated correlations (Cholesky of `Sigma_e`) | 645 ns | 3072 bytes |
+
+That is 0.0004 % of an NKM objective evaluation (13.6 ms) and, for the second line, about 0.05 % of
+the Smets and Wouters likelihood evaluation recorded above (1.365 ms).
+
+**The NKM objective before and after** (`benchmark/occbin_nkm/time_julia.jl`, protocol of the first
+section: 5 warm-up calls, then 50 timed calls): `main` before the batch (`7125522`) and after it
+(`cd239e0`), three rounds, the two versions interleaved (`julia_timings_before_run<k>.csv`,
+`julia_timings_after_run<k>.csv`). The objective values are identical to the last digit.
+
+| Filter | Point | Before: medians of the 3 rounds | After: medians of the 3 rounds | Median before → after |
+|---|---|---|---|---|
+| PKF | prior mean | 13.72, 13.35, 13.57 ms | 13.69, 13.74, 13.87 ms | 13.57 → 13.74 ms (+1.2 %) |
+| PKF | mode-file point | 14.93, 14.71, 14.82 ms | 15.10, 14.86, 15.26 ms | 14.82 → 15.10 ms (+1.9 %) |
+| IVF | prior mean | 27.19, 27.31, 27.20 ms | 27.38, 27.29, 27.91 ms | 27.20 → 27.38 ms (+0.7 %) |
+| IVF | mode-file point | 27.99, 27.95, 28.07 ms | 28.15, 28.05, 28.64 ms | 27.99 → 28.15 ms (+0.6 %) |
+
+The differences (0.6 to 1.9 %) are of the size of the spread between rounds of one version (up to
+2.7 %), and the check itself accounts for 0.0004 %: no slowdown that this protocol can measure. The
+batch also changed the pinned LinearRationalExpectations and KOrderPerturbations forks; neither
+change is on the path of this objective. MATLAB was not timed again: against the MATLAB medians of
+2026-12-19 on this machine (1 thread: PKF 61.8 and 60.0 ms, IVF 94.0 and 94.3 ms) the ratios
+MATLAB / Julia of the "after" medians are 4.5 and 4.0 (PKF), 3.4 and 3.4 (IVF), with the MATLAB side
+measured on another day and under another load.

@@ -1,0 +1,36 @@
+start Wed Dec 23 22:36:53 GMT 2026 load: 2.36 2.22 1.84
+== round 1 before load before: 2.36 2.22 1.84
+pkf prior_mean: objective -1615.0006469001, median 0.013715 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014931 s
+ivf prior_mean: objective -1610.3668706595, median 0.027192 s
+ivf mode_file_point: objective -1660.9588540382, median 0.027989 s
+== round 1 after load before: 3.63 2.67 2.06
+pkf prior_mean: objective -1615.0006469001, median 0.013692 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015099 s
+ivf prior_mean: objective -1610.3668706595, median 0.027384 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028148 s
+== round 2 before load before: 3.98 3.09 2.30
+pkf prior_mean: objective -1615.0006469001, median 0.013353 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014707 s
+ivf prior_mean: objective -1610.3668706595, median 0.027308 s
+ivf mode_file_point: objective -1660.9588540382, median 0.027949 s
+== round 2 after load before: 3.46 3.02 2.29
+pkf prior_mean: objective -1615.0006469001, median 0.013741 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014859 s
+ivf prior_mean: objective -1610.3668706595, median 0.027288 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028046 s
+== round 3 before load before: 3.56 3.06 2.32
+pkf prior_mean: objective -1615.0006469001, median 0.013573 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014823 s
+ivf prior_mean: objective -1610.3668706595, median 0.027205 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028075 s
+== round 3 after load before: 3.34 3.04 2.32
+pkf prior_mean: objective -1615.0006469001, median 0.013874 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015256 s
+ivf prior_mean: objective -1610.3668706595, median 0.027908 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028642 s
+== check cost
+NKM, PKF (no estimated correlation): result (0, 0.0), median 57.5 ns per call (min 53.1, max 124.4), 208 bytes allocated per call
+SW2007, three estimated correlations: result (0, 0.0), median 644.6 ns per call (min 637.0, max 708.6), 3072 bytes allocated per call
+Julia 1.12.5, arm64-apple-darwin24.0.0, Julia threads 1, BLAS threads 1
+end Wed Dec 23 22:41:58 GMT 2026 load: 3.75 3.16 2.39
