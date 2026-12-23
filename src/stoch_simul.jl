@@ -1006,14 +1006,58 @@ end
 # disp_th_moments.m, compute_variance_decomposition.m, conditional_variance_decomposition.m)
 #############################################################################################
 
-# solves X = A X A' + B (LinearRationalExpectations' extended_lyapd!)
-function lyapunov_symmetric(A::AbstractMatrix{Float64}, B::AbstractMatrix{Float64})
+# MATLAB's options_.schur_vec_tol (default_option_values.m; not an option of stoch_simul)
+const SCHUR_VEC_TOL = 1e-11
+
+"""
+    lyapunov_symmetric_unit_roots(A, B; qz_criterium = 1 + 1e-6) -> (X, u)
+
+MATLAB Dynare 7.2's `[x, u] = lyapunov_symm(A, B, ..., qz_criterium, lyapunov_complex_threshold, [])`
+(matlab/matrix_solver/lyapunov_symm.m, Bartels-Stewart): `X = A X A' + B` solved on the stationary part
+of `A` (the eigenvalues of modulus above `2 - qz_criterium` are unit roots and are dropped) and `u`,
+the Schur vectors of the unit roots (`n x 0` when there are none; MATLAB's scalar case `B/(1 - A^2)`
+has no unit-root test). Through LinearRationalExpectations' `lyapunov_symm!`.
+"""
+function lyapunov_symmetric_unit_roots(A::AbstractMatrix{Float64}, B::AbstractMatrix{Float64};
+                                       qz_criterium::Float64 = 1 + 1e-6)
     n = size(A, 1)
-    n == 0 && return zeros(0, 0)
+    n == 0 && return zeros(0, 0), zeros(0, 0)
     X = zeros(n, n)
-    LRE.extended_lyapd!(X, Matrix(A), Matrix(B), LRE.LyapdWs(n))
-    return (X + X') / 2
+    ws = LRE.LyapdWs(n)
+    k = LRE.lyapunov_symm!(X, Matrix(A), Matrix(B), ws; unit_root_threshold = 2 - qz_criterium,
+                           complex_threshold = 1e-15)   # options_.lyapunov_complex_threshold
+    return (X + X') / 2, Matrix(LRE.unit_root_schur_vectors(ws, k))
 end
+
+"""
+    matlab_mldivide(M, b)
+
+`M \\ b`, and for an exactly singular `M` what MATLAB's backslash returns instead of an error: a
+triangular solve (MATLAB tests for a triangular `M` first) or an LU solve without the singularity check,
+which give `Inf` or `NaN` (MATLAB also warns "Matrix is singular to working precision"). Reached by the
+order-2 mean of th_autocovariances.m for a model with a unit root, `(I - ghx(states, :)) \\ Ex`.
+"""
+function matlab_mldivide(M::AbstractMatrix{Float64}, b::AbstractVector{Float64})
+    try
+        return M \ b
+    catch e
+        e isa LinearAlgebra.SingularException || rethrow()
+        @warn "Matrix is singular to working precision."
+        x = Vector{Float64}(copy(b))
+        F = Matrix{Float64}(M)
+        if istriu(F)
+            return LinearAlgebra.BLAS.trsv!('U', 'N', 'N', F, x)
+        elseif istril(F)
+            return LinearAlgebra.BLAS.trsv!('L', 'N', 'N', F, x)
+        end
+        L = lu!(F; check = false)
+        return LinearAlgebra.LAPACK.getrs!('N', L.factors, L.ipiv, x)
+    end
+end
+
+# solves X = A X A' + B on the stationary part of A (MATLAB's lyapunov_symm, first output)
+lyapunov_symmetric(A::AbstractMatrix{Float64}, B::AbstractMatrix{Float64}; qz_criterium::Float64 = 1 + 1e-6) =
+    first(lyapunov_symmetric_unit_roots(A, B; qz_criterium = qz_criterium))
 
 function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar::Vector{Int},
                              var_names::Vector{String}, options::StochSimulOptions)
@@ -1030,10 +1074,20 @@ function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar:
     srows = dr.nstatic .+ (1:ns)
     A = dr.ghx[srows, :]
     ghu_s = dr.ghu[srows, :]
-    Vs = lyapunov_symmetric(A, ghu_s*Σ*ghu_s')
+    qz_criterium = options.LRE_options.generalized_schur.criterium
     filtered = options.hp_filter > 0 || options.bandpass_filter
     # filtered moments: every variable is treated as stationary (th_autocovariances.m)
-    stationary = filtered ? fill(true, nvar) : [L.stationary_variables[i] for i in ivar]
+    stationary = fill(true, nvar)
+    Vs = zeros(ns, ns)
+    if !filtered
+        # th_autocovariances.m: a variable is nonstationary when it loads on a Schur vector of a unit
+        # root of the states' transition matrix (abs(ghx*u) >= options_.schur_vec_tol)
+        Vs, U1 = lyapunov_symmetric_unit_roots(A, ghu_s*Σ*ghu_s'; qz_criterium = qz_criterium)
+        if size(U1, 2) > 0
+            x = abs.(dr.ghx*U1)
+            stationary = [all(x[dr.inv_order_var[i], :] .< SCHUR_VEC_TOL) for i in ivar]
+        end
+    end
     sidx = findall(stationary)
     isv = dr.inv_order_var[ivar[sidx]]
     aa = dr.ghx[isv, :]
@@ -1054,7 +1108,7 @@ function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar:
         gamma = fill(NaN, nvar)
         if ns > 0
             Ex = (dr.ghs2[srows] + dr.ghxx[srows, :]*vec(Vs) + dr.ghuu[srows, :]*vec(Σ))/2
-            Ex = (I - dr.ghx[srows, :]) \ Ex
+            Ex = matlab_mldivide(I - dr.ghx[srows, :], Ex)
             gamma[sidx] .= dr.ghx[isv, :]*Ex + (dr.ghs2[isv] + dr.ghxx[isv, :]*vec(Vs) + dr.ghuu[isv, :]*vec(Σ))/2
         else
             gamma[sidx] .= (dr.ghs2[isv] + dr.ghuu[isv, :]*vec(Σ))/2
@@ -1064,13 +1118,14 @@ function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar:
     end
     mom.mean = m
     mom.var = v
-    isempty(sidx) && return mom
-    # variance decomposition
-    if filtered
+    # variance decomposition (disp_th_moments.m: only when a requested variable is stationary)
+    if filtered || isempty(sidx)
         # computed by filtered_theoretical_moments!
     elseif !options.nodecomposition && nx > 0
         if nx == 1
-            vd = ones(nvar, 1)
+            # compute_variance_decomposition.m: ones(size(ghu, 1), 1), one row per endogenous
+            # variable whatever the variable list, and 1 for the nonstationary variables too
+            vd = ones(size(dr.ghu, 1), 1)
         else
             vd = fill(NaN, nvar, nx)
             cs = lower_cholesky_covariance(Σ)
@@ -1078,7 +1133,7 @@ function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar:
             b2 = dr.ghu[isv, :]*cs
             total = zeros(length(sidx))
             for i in 1:nx
-                Vi = lyapunov_symmetric(A, b1[:, i]*b1[:, i]')
+                Vi = lyapunov_symmetric(A, b1[:, i]*b1[:, i]'; qz_criterium = qz_criterium)
                 vx2 = diag(aa*Vi*aa' + b2[:, i]*b2[:, i]')
                 vd[sidx, i] .= vx2
                 total .+= vx2
@@ -1096,6 +1151,7 @@ function theoretical_moments(context::Context, dr::StochSimulDecisionRule, ivar:
     sd = sqrt.(diag(v))
     i1 = findall(x -> abs(x) > 1e-12, diag(v))
     isempty(i1) && return mom
+    isempty(sidx) && return mom
     # correlation
     if !options.nocorr && options.contemporaneous_correlation
         corr = fill(NaN, nvar, nvar)

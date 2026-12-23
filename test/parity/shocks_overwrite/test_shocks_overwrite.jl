@@ -96,11 +96,13 @@ function so_check_moments(ctx, case; broken = false)
     tm = ctx.results.model_results[1].stoch_simul.theoretical_moments
     en = tm.var_list
     if broken
-        # so_mccandless (a model with unit roots, m and p): Dynare.jl's theoretical variance is NaN for
-        # every variable (MATLAB: for m and p only), and its conditional variance decomposition of g at
-        # step 1 is 0/0 = NaN where MATLAB's is 1 (g doesn't respond to eps_lambda on impact: MATLAB's
-        # 1 comes from rounding residue). Not related to overwrite: kept as found
-        @test_broken so_report(case, "theoretical variance", so_matrix_gap(case, "", "var", tm.var, en)) <= SO_TOL
+        # so_mccandless (a model with unit roots, m and p): the theoretical variance is NaN for m and p
+        # only, as MATLAB's (test/parity/unit_root_moments). The conditional variance decomposition of g
+        # is 0/0 = NaN in Dynare.jl where MATLAB's is 1: after overwrite only eps_lambda has a variance and
+        # g doesn't respond to it; MATLAB's 1 is rounding residue over rounding residue (its
+        # ghu(g, eps_lambda) is -1.8e-17, ../unit_root_moments/fixtures.csv, run ur_mcc), Dynare.jl's
+        # entry is an exact 0. Not related to overwrite: kept as found
+        @test so_report(case, "theoretical variance", so_matrix_gap(case, "", "var", tm.var, en)) <= SO_TOL
         C = tm.conditional_variance_decomposition
         exo = Dynare.get_exogenous(ctx.symboltable)
         g = maximum(so_gap(C[findfirst(==(r.name), en), parse(Int, split(r.name2, ':')[2]), findfirst(==(split(r.name2, ':')[1]), exo)], r.value)
