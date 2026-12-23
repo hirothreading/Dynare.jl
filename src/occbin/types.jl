@@ -70,6 +70,7 @@ Base.@kwdef mutable struct OccbinSmootherOptions
     debug::Bool = false
     inversion_filter::Bool = false       # smoother_inversion_filter
     kalman_tol::Float64 = 1e-10          # options_.kalman_tol
+    plot::Bool = true                    # options_.occbin.smoother.plot (src/occbin/smoother_plots.jl)
 end
 
 "What the `occbin_constraints`, `shocks(surprise)` and `occbin_setup` statements declared."
@@ -152,6 +153,9 @@ updated and filtered variables and shocks are in the estimation's `SmootherResul
 - `linear_smoother`: the `SmootherResults` of the linear smoother (`oo_.occbin.linear_smoother`).
 - `initial_state_uncertainty`: Var(y_0 | all data) (`oo_.Smoother.Init_State_uncertainty`), or
   `nothing` without `smoothed_state_uncertainty`.
+- `stored`: MATLAB's condition for storing `oo_.occbin.smoother.etahat` and the other results and for
+  the smoother's plots (DSGE_smoother.m line 577: the regimes no longer change, or cycle, or
+  `smoother_debug` with more than one iteration, and `error_flag == 0`); false for the inversion filter.
 """
 mutable struct OccbinSmootherResults
     regime_history::Vector{OccbinRegime}
@@ -161,7 +165,12 @@ mutable struct OccbinSmootherResults
     warning_flag::Int
     linear_smoother::Any
     initial_state_uncertainty::Union{Nothing, Matrix{Float64}}
+    stored::Bool
 end
+OccbinSmootherResults(regime_history, realtime_regime_history, regime_history_iter, error_flag, warning_flag,
+                      linear_smoother, initial_state_uncertainty) =
+    OccbinSmootherResults(regime_history, realtime_regime_history, regime_history_iter, error_flag, warning_flag,
+                          linear_smoother, initial_state_uncertainty, false)
 
 """
 One panel of an `occbin_graph` figure (matlab/+occbin/graph.m, Dynare 7.2): the variable `name`

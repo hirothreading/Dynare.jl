@@ -882,9 +882,11 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         final_regime_history = regime_history0[end-1]
     end
 
+    # DSGE_smoother.m line 577: when MATLAB stores oo_.occbin.smoother.etahat, ... and draws the plots
+    stored = (!is_changed || is_periodic || (options.debug && iter > 1)) && error_flag == 0
     occbin = OccbinSmootherResults(final_regime_history, realtime_regime_history, regime_history0, error_flag,
                                    warning_flag, linear,
-                                   state_uncertainty && !isempty(V0) ? Matrix(V0) : nothing)
+                                   state_uncertainty && !isempty(V0) ? Matrix(V0) : nothing, stored)
     error_flag != 0 && return nothing, occbin
     # store_smoother_results.m: levels, declaration order (every array is over all endogenous
     # variables here: the state of the full smoother, or reconstructed with smoother_redux)

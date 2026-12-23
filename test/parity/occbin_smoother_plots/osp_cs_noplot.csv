@@ -1,0 +1,14 @@
+# Figures saved by MATLAB Dynare 7.2, case osp_cs_noplot (test/parity/occbin_smoother_plots, README.md); MATLAB run 1.8 s. Arrays in osp_cs_noplot.f64.
+# Written by osp_run_cases.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+status,stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+flag,nograph,1
+flag,nodisplay,0
+flag,graph_format,eps
+flag,occbin.smoother.plot,0
+flag,occbin.smoother.status,1
+flag,error_flag,0
+flag,warning_flag,0
+flag,iterations,2
+openfigs,0
+array,occbin_etahat,0,3,120
+array,linear_etahat,360,3,120

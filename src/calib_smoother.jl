@@ -563,6 +563,13 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
         work.Sigma_m .= saved_Sigma_m
         (θ !== nothing || inversion_filter) && smoother_solve!(context)
     end
+    # +occbin/DSGE_smoother.m: the OccBin smoother's plots, whatever nograph (also in the shock
+    # decompositions, which call evaluate_smoother.m), with MATLAB's options_ as earlier commands left them
+    if occbin && !inversion_filter
+        p = persistent_graph_options(context)
+        occbin_smoother_plots!(context, command, occbin_results, s, nobs; nodisplay = p.nodisplay,
+                               graph_format = p.graph_format)
+    end
     ys = copy(dr.ys)
     n = model.endogenous_nbr
     info = CalibSmootherInfo(String(parameter_set), first_obs, nobs, filtered_vars, steps, opts.kalman_algo,

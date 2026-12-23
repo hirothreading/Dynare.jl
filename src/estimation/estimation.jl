@@ -869,6 +869,10 @@ function occbin_estimation_smoother!(context, θ, observations, varobs, options:
         return nothing
     end
     store_smoother_results!(context, s)
+    # +occbin/DSGE_smoother.m: the OccBin smoother's plots, whatever nograph
+    smoother_options.inversion_filter ||
+        occbin_smoother_plots!(context, "estimation", occbin, s, size(observations, 2); nodisplay = options.nodisplay,
+                               graph_format = options.graph_format)
     return nothing
 end
 

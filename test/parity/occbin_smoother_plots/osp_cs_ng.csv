@@ -1,0 +1,47 @@
+# Figures saved by MATLAB Dynare 7.2, case osp_cs_ng (test/parity/occbin_smoother_plots, README.md); MATLAB run 3.3 s. Arrays in osp_cs_ng.f64.
+# Written by osp_run_cases.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+status,stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+flag,nograph,1
+flag,nodisplay,0
+flag,graph_format,eps
+flag,occbin.smoother.plot,1
+flag,occbin.smoother.status,1
+flag,error_flag,0
+flag,warning_flag,0
+flag,iterations,2
+openfigs,1
+openfig,1,OccBin smoothed shocks
+fig,1,graphs,osp_cs_ng_smoothedshocks_occbin1,OccBin smoothed shocks,on
+formats,1,eps
+nodisplay,1,0
+annot,1,1,Linear,0,0,1,0.10000000000000001,0,0.34999999999999998,0.050000000000000003
+annot,1,2,Piecewise,1,0,0,0.55000000000000004,0,0.34999999999999998,0.050000000000000003
+axes,1,1,3,3,1,epsg
+labels,1,1,,
+lim,1,1,0,120,-3,3,0,1
+obj,1,1,1,line,-,none,0.066000000000000003,0.443,0.745,2,120,1
+obj,1,1,2,line,--,none,1,0,0,2,120,1
+obj,1,1,3,line,--,none,0,0,0,0.5,2,0
+axes,1,2,3,3,2,epsi
+labels,1,2,,
+lim,1,2,0,120,-4,8,0,1
+obj,1,2,1,line,-,none,0.066000000000000003,0.443,0.745,2,120,1
+obj,1,2,2,line,--,none,1,0,0,2,120,1
+obj,1,2,3,line,--,none,0,0,0,0.5,2,0
+axes,1,3,3,3,3,epss
+labels,1,3,,
+lim,1,3,0,120,-4,8,0,1
+obj,1,3,1,line,-,none,0.066000000000000003,0.443,0.745,2,120,1
+obj,1,3,2,line,--,none,1,0,0,2,120,1
+obj,1,3,3,line,--,none,0,0,0,0.5,2,0
+array,occbin_etahat,0,3,120
+array,linear_etahat,360,3,120
+array,xy_1_1_1,720,120,1
+array,xy_1_1_2,840,120,1
+array,xy_1_1_3,960,2,2
+array,xy_1_2_1,964,120,1
+array,xy_1_2_2,1084,120,1
+array,xy_1_2_3,1204,2,2
+array,xy_1_3_1,1208,120,1
+array,xy_1_3_2,1328,120,1
+array,xy_1_3_3,1448,2,2

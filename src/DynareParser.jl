@@ -330,6 +330,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # trace_plot, mh_autocorrelation_function, generate_trace_plots and their options
                 # (src/estimation/posterior_graphs.jl)
                 graph_native_statement!(context, field["string"])
+            elseif startswith(lstrip(field["string"]), "options_.occbin.smoother.plot")
+                # MATLAB's switch of the OccBin smoother's plots (src/occbin/smoother_plots.jl)
+                set_occbin_smoother_plot!(context, field["string"])
             elseif startswith(lstrip(field["string"]), "options_.occbin.likelihood.trap")
                 # Dynare.jl's switch of the rejection of implausible OccBin PKF likelihoods
                 # (set_occbin_likelihood_trap!), passed through as a native statement
