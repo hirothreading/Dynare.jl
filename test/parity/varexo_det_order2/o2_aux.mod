@@ -1,0 +1,38 @@
+// varexo_det at order 2 in a model with auxiliary variables: a lag of order 2 (z(-2)) and a lead of
+// order 2 (c(+2)).
+var y c k a i z;
+varexo e;
+varexo_det g;
+parameters alpha beta delta rho sigma;
+alpha = 0.36;
+beta = 0.99;
+delta = 0.025;
+rho = 0.9;
+sigma = 2;
+model;
+exp(c)^(-sigma) = beta*exp(c(+1))^(-sigma)*(alpha*exp(a(+1))*exp(k)^(alpha-1) + 1 - delta);
+exp(y) = exp(a)*exp(k(-1))^alpha;
+exp(k) = exp(i) + (1-delta)*exp(k(-1));
+exp(y) = exp(c) + exp(i) + g*exp(y)^0.5;
+a = rho*a(-1) + e;
+z = 0.5*z(-1) + 0.2*z(-2) + 0.1*c(+2) + 0.05*g*exp(y);
+end;
+initval;
+g = 0.3;
+k = 3.6;
+c = 0.8;
+y = 1.3;
+i = -0.05;
+a = 0;
+z = 0.5;
+end;
+steady;
+shocks;
+var e; stderr 0.01;
+var g;
+periods 1 3;
+values 0.4 0.35;
+end;
+stoch_simul(order=2, irf=0, nograph);
+set_dynare_seed(11);
+forecast(periods=5, nograph);

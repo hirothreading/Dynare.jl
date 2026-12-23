@@ -208,11 +208,16 @@ end
         else
             println("det2_check: ", first(err, 400))
         end
-        # what is not ported raises an error (CLAUDE.md section 8)
+        # order 2 on this linear model: stoch_simul falls back to order 1 and forecast stops, as in
+        # MATLAB (fixtures of ../varexo_det_order2, case small_det_o2; the order-2 varexo_det terms
+        # are tested there); order 3: MATLAB's k_order_pert error (case small_det_o3 there)
         src = read(joinpath(FC_DIR, "small_det.mod"), String)
         write(joinpath(FC_TMP, "small_det_o2.mod"), replace(src, "order=1" => "order=2"))
         ctx, err = fc_run("small_det_o2")
-        @test err !== nothing && occursin("varexo_det", err)
+        @test err !== nothing && occursin("MATLAB Dynare 7.2 stops here too", err)
+        write(joinpath(FC_TMP, "small_det_o3.mod"), replace(src, "order=1" => "order=3"))
+        ctx, err = fc_run("small_det_o3")
+        @test err !== nothing && occursin("k_order_pert was unable to compute the solution", err)
     end
 
     @testset "forecast command, order 2 (simulated bands)" begin

@@ -58,6 +58,7 @@ include("shock_decomposition.jl")
 export smoother
 include("optimal_policy.jl")
 include("perturbations.jl")
+include("varexo_det_order2.jl")
 export localapproximation!
 # traits used for PathSolver extension
 abstract type NonLinearSolver end

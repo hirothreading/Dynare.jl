@@ -223,10 +223,14 @@ its manual). `Mean` is the path with zero shocks; the bands are analytic at orde
 (default 5), `conf_sig` (default 0.9), `nograph`, `nodisplay`, `graph_format`; a variable list.
 Results: [`forecast_results`](@ref) (MATLAB's `oo_.forecast`), and the `Mean` path with its
 initial point (row 1) in `context.results.model_results[1].forecast` (accessor `forecast`).
-With deterministic exogenous variables (`varexo_det`, order 1): their path is built from the
-`shocks` blocks as MATLAB's make_ex_.m does (see [`forecast_exo_det_simul`](@ref)) and the mean
-forecast adds their effect through `ghud` (matlab/stochastic_solver/simult_varexo_det.m); the
-bands are those of the stochastic shocks; `Exogenous` holds the path.
+With deterministic exogenous variables (`varexo_det`, orders 1 and 2): their path is built from the
+`shocks` blocks as MATLAB's make_ex_.m does (see [`forecast_exo_det_simul`](@ref)) and the
+forecast adds their effect through `ghud` (order 1) and `ghud`, `ghxud`, `ghuud`, `ghudud` (order 2;
+matlab/stochastic_solver/simult_varexo_det.m); the bands are those of the stochastic shocks
+(simulated at order 2, over the whole deterministic path); `Exogenous` holds the path. Order 2 with
+`pruning` and order 3 are MATLAB's errors. At order 2 MATLAB's `Mean` with a variable list is that
+of the first declared variables (pydynare's DYNARE_BUGS.md #368): Dynare.jl stores each variable's
+own path (Known discrepancies of PORTING_STATUS.md).
 """
 function forecast!(context::Context, field::Dict{String,Any})
     options = get(field, "options", Dict{String,Any}())
@@ -263,9 +267,9 @@ function forecast!(context::Context, field::Dict{String,Any})
          endo_histval(context)[:, end] : copy(dr.ys)
     model = context.models[1]
     if model.exogenous_deterministic_nbr > 0
-        # forecasts.run.m: varexo_det at order > 2, or order 2 with pruning, is an error; order 2
-        # (ghxud, ghuud, ghudud) is not ported
-        order == 1 || error("forecast: varexo_det at order $order is not supported by Dynare.jl yet")
+        # forecasts.run.m (Dynare 7.2)
+        order > 2 && error("forecasts.run: forecasting with varexo_det does not support order>2.")
+        order == 2 && pruning && error("forecasts.run: forecasting with varexo_det does not support pruning.")
         exo_det_simul = forecast_exo_det_simul(context, Int(get(options, "periods", 0)), horizon)
     else
         exo_det_simul = nothing
@@ -336,9 +340,12 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
     if nxd > 0
         exo_det_simul === nothing &&
             error("forecast: with varexo_det, only the forecast command after stoch_simul is supported by Dynare.jl")
-        order == 1 || error("forecast: varexo_det at order $order is not supported by Dynare.jl yet")
+        order > 2 && error("forecasts.run: forecasting with varexo_det does not support order>2.")
+        order == 2 && pruning && error("forecasts.run: forecasting with varexo_det does not support pruning.")
         isempty(dr.ghud) &&
             error("forecast: the decision rule has no derivatives with respect to the varexo_det variables (ghud)")
+        order == 2 && isempty(dr.ghxud) &&
+            error("forecast: the decision rule has no second-order derivatives with respect to the varexo_det variables (ghxud)")
     end
     endo = get_endogenous(context.symboltable)
     isempty(var_list) && (var_list = endo[1:model.original_endogenous_nbr])
@@ -352,8 +359,14 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
     n = model.endogenous_nbr
     nx = model.exogenous_nbr
     Σe = Matrix{Float64}(model.Sigma_e)
-    if nxd > 0
+    # simult_varexo_det.m simulates over the rows of the deterministic path (maximum_lag + periods +
+    # maximum_lead rows at least, see forecast_exo_det_simul), which can be longer than the horizon
+    Tsim = nxd > 0 ? size(exo_det_simul, 1) - model.maximum_lag : horizon
+    if nxd > 0 && order == 1
         yf_all = simult_varexo_det_order1(context, Vector{Float64}(y0), dr, exo_det_simul)[:, 1:(horizon + 1)]
+    elseif nxd > 0
+        yf_all = simult_varexo_det_order2(context, Vector{Float64}(y0), dr, zeros(Tsim, nx),
+                                          exo_det_simul)[:, 1:(horizon + 1)]
     else
         yf_all = zeros(n, horizon + 1)
         simult_!(yf_all, Vector{Float64}(y0), dr, zeros(horizon, nx), order, pruning)
@@ -403,13 +416,18 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
         R = FORECAST_REPLIC
         draws === nothing || length(draws) == R ||
             error("forecast: $(length(draws)) replications of draws given, $R needed")
-        sims = zeros(n, horizon + 1, R)
-        exo = zeros(horizon, nx)
-        Y = zeros(n, horizon + 1)
+        # with varexo_det: simult_varexo_det.m, the draws are nxs x Tsim
+        sims = zeros(n, Tsim + 1, R)
+        exo = zeros(Tsim, nx)
+        Y = zeros(n, Tsim + 1)
         for b in 1:R
-            z = draws === nothing ? randn(rng, nxs, horizon) : draws[b]
+            z = draws === nothing ? randn(rng, nxs, Tsim) : draws[b]
             exo[:, i_exo] .= transpose(z) * U
-            simult_!(Y, Vector{Float64}(y0), dr, exo, order, pruning)
+            if nxd > 0
+                Y = simult_varexo_det_order2(context, Vector{Float64}(y0), dr, exo, exo_det_simul)
+            else
+                simult_!(Y, Vector{Float64}(y0), dr, exo, order, pruning)
+            end
             sims[:, :, b] .= Y
         end
         p1 = (1 - conf_sig)/2
@@ -420,6 +438,8 @@ function forecast_core(context::Context, dr::StochSimulDecisionRule, y0::Abstrac
             hi[i, t] = matlab_quantile(v, p2)
         end
         if has_me && !isempty(loc_H)
+            # simult_varexo_det.m's measurement-error bands at order 2 have no parity test
+            nxd > 0 && error("forecast: measurement-error bands with varexo_det at order 2 are not supported by Dynare.jl yet")
             i_obs = [i for i in 1:length(varobs) if H[i, i] != 0]
             Uh = cholesky(Symmetric(H[i_obs, i_obs])).U
             varobs_id = [findfirst(==(v), endo) for v in varobs]

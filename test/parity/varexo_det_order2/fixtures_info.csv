@@ -1,0 +1,152 @@
+# Information on the varexo_det order-2 fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+run,kind,name,value
+o2_det1,names,endo,y c k a i
+o2_det1,names,exo_det,g
+o2_det1,option,order,2
+o2_det1,option,pruning,0
+o2_det1,option,periods,6
+o2_det1,option,conf_sig,0.90000000000000002
+o2_det1,option,maximum_lag,1
+o2_det1,option,maximum_lead,1
+o2_det1,option,numel_ghud,4
+o2_det1,option,numel_ghxud,4
+o2_det1,option,numel_ghuud,4
+o2_det1,option,size_ghudud,4 4
+o2_det1,field,Mean,y c k a i
+o2_det1,field,HPDinf,y c k a i
+o2_det1,field,HPDsup,y c k a i
+o2_det1,field,Exogenous,g
+o2_det1,option,horizon,6
+o2_det1,option,sim_horizon,7
+o2_det1,option,nxs,1
+o2_det1,option,forecast_replic,1000
+o2_det1_list,names,endo,y c k a i
+o2_det1_list,names,exo_det,g
+o2_det1_list,option,order,2
+o2_det1_list,option,pruning,0
+o2_det1_list,option,periods,6
+o2_det1_list,option,conf_sig,0.90000000000000002
+o2_det1_list,option,maximum_lag,1
+o2_det1_list,option,maximum_lead,1
+o2_det1_list,option,numel_ghud,4
+o2_det1_list,option,numel_ghxud,4
+o2_det1_list,option,numel_ghuud,4
+o2_det1_list,option,size_ghudud,4 4
+o2_det1_list,field,Mean,k c y
+o2_det1_list,field,HPDinf,k c y
+o2_det1_list,field,HPDsup,k c y
+o2_det1_list,field,Exogenous,g
+o2_det1_list,option,horizon,6
+o2_det1_list,option,sim_horizon,7
+o2_det1_list,option,nxs,1
+o2_det1_list,option,forecast_replic,1000
+o2_det1_short,names,endo,y c k a i
+o2_det1_short,names,exo_det,g
+o2_det1_short,option,order,2
+o2_det1_short,option,pruning,0
+o2_det1_short,option,periods,2
+o2_det1_short,option,conf_sig,0.80000000000000004
+o2_det1_short,option,maximum_lag,1
+o2_det1_short,option,maximum_lead,1
+o2_det1_short,option,numel_ghud,4
+o2_det1_short,option,numel_ghxud,4
+o2_det1_short,option,numel_ghuud,4
+o2_det1_short,option,size_ghudud,4 4
+o2_det1_short,field,Mean,y c k a i
+o2_det1_short,field,HPDinf,y c k a i
+o2_det1_short,field,HPDsup,y c k a i
+o2_det1_short,field,Exogenous,g
+o2_det1_short,option,horizon,2
+o2_det1_short,option,sim_horizon,4
+o2_det1_short,option,nxs,1
+o2_det1_short,option,forecast_replic,1000
+o2_det1_pruning,error,forecast,forecasts.run: forecasting with varexo_det does not support pruning.
+o2_det1_pruning,names,endo,y c k a i
+o2_det1_pruning,names,exo_det,g
+o2_det1_pruning,option,order,2
+o2_det1_pruning,option,pruning,1
+o2_det1_pruning,option,periods,6
+o2_det1_pruning,option,conf_sig,0.90000000000000002
+o2_det1_pruning,option,maximum_lag,1
+o2_det1_pruning,option,maximum_lead,1
+o2_det1_pruning,option,numel_ghud,4
+o2_det1_pruning,option,numel_ghxud,4
+o2_det1_pruning,option,numel_ghuud,4
+o2_det1_pruning,option,size_ghudud,4 4
+o2_det2,names,endo,y c k a i
+o2_det2,names,exo_det,g tau
+o2_det2,option,order,2
+o2_det2,option,pruning,0
+o2_det2,option,periods,8
+o2_det2,option,conf_sig,0.90000000000000002
+o2_det2,option,maximum_lag,1
+o2_det2,option,maximum_lead,1
+o2_det2,option,numel_ghud,7
+o2_det2,option,numel_ghxud,7
+o2_det2,option,numel_ghuud,7
+o2_det2,option,size_ghudud,7 7
+o2_det2,field,Mean,y c k a i
+o2_det2,field,HPDinf,y c k a i
+o2_det2,field,HPDsup,y c k a i
+o2_det2,field,Exogenous,g tau
+o2_det2,option,horizon,8
+o2_det2,option,sim_horizon,9
+o2_det2,option,nxs,1
+o2_det2,option,forecast_replic,1000
+o2_aux,names,endo,y c k a i z AUX_ENDO_LEAD_70 AUX_ENDO_LAG_5_1
+o2_aux,names,exo_det,g
+o2_aux,option,order,2
+o2_aux,option,pruning,0
+o2_aux,option,periods,5
+o2_aux,option,conf_sig,0.90000000000000002
+o2_aux,option,maximum_lag,1
+o2_aux,option,maximum_lead,1
+o2_aux,option,numel_ghud,3
+o2_aux,option,numel_ghxud,3
+o2_aux,option,numel_ghuud,3
+o2_aux,option,size_ghudud,3 3
+o2_aux,field,Mean,y c k a i z
+o2_aux,field,HPDinf,y c k a i z
+o2_aux,field,HPDsup,y c k a i z
+o2_aux,field,Exogenous,g
+o2_aux,option,horizon,5
+o2_aux,option,sim_horizon,6
+o2_aux,option,nxs,1
+o2_aux,option,forecast_replic,1000
+o2_det1_o3,error,stoch_simul,k_order_pert was unable to compute the solution
+o2_det1_korder,error,stoch_simul,k_order_pert was unable to compute the solution
+small_det_o2,error,forecast,Unrecognized field name "ghs2".
+small_det_o2,warning,lastwarn,stoch_simul: using order = 1 because Hessian is equal to zero
+small_det_o2,names,endo,y c
+small_det_o2,names,exo_det,tau
+small_det_o2,option,order,2
+small_det_o2,option,pruning,0
+small_det_o2,option,periods,6
+small_det_o2,option,conf_sig,0.90000000000000002
+small_det_o2,option,maximum_lag,1
+small_det_o2,option,maximum_lead,1
+small_det_o2,option,numel_ghud,3
+small_det_o3,error,stoch_simul,k_order_pert was unable to compute the solution
+small_det_o3,warning,lastwarn,stoch_simul: using order = 1 because Hessian is equal to zero
+o2_det1_o1_korder,error,stoch_simul,k_order_pert was unable to compute the solution
+o2_noshock,names,endo,y c k a i
+o2_noshock,names,exo_det,g
+o2_noshock,option,order,2
+o2_noshock,option,pruning,0
+o2_noshock,option,periods,3
+o2_noshock,option,conf_sig,0.90000000000000002
+o2_noshock,option,maximum_lag,1
+o2_noshock,option,maximum_lead,1
+o2_noshock,option,numel_ghud,1
+o2_noshock,option,numel_ghxud,1
+o2_noshock,option,numel_ghuud,1
+o2_noshock,option,size_ghudud,1 1
+o2_noshock,field,Mean,y c k a i
+o2_noshock,field,HPDinf,y c k a i
+o2_noshock,field,HPDsup,y c k a i
+o2_noshock,field,Exogenous,g
+o2_noshock,option,horizon,3
+o2_noshock,option,sim_horizon,4
+o2_noshock,option,nxs,1
+o2_noshock,option,forecast_replic,1000

@@ -114,9 +114,10 @@ Quirks of MATLAB's code, ported as they are:
    deviation -0.1 (`det2_short` `y` in period 1: 0.11506, `det2`: 0.11423). Rows after that are padded with the steady state only up to the horizon.
 2. `exo_det_length` is the last period of **every** deterministic shock of the `shocks` blocks (the test `if M_.det_shocks(i).exo_id` is never false), including
    shocks on stochastic varexo (`det_xshock`; pydynare's DYNARE_BUGS.md #80). Without any deterministic shock `ghud` still has one element (the empty cell grows on assignment).
-3. At order 2 MATLAB also computes `ghxud`, `ghuud`, `ghudud` (stoch_simul) and the forecast simulates at order 2 (not ported; Dynare.jl raises an error;
-   MATLAB's order-2 forecast with a variable list mislabels the means, DYNARE_BUGS.md #368); with k_order_solver (order 3) MATLAB fails on varexo_det
-   models (#959). On a linear model `stoch_simul(order=2)` falls back to order 1 in MATLAB (zero Hessian); Dynare.jl raises its error before solving.
+3. At order 2 MATLAB also computes `ghxud`, `ghuud`, `ghudud` (stoch_simul) and the forecast simulates at order 2 (ported 2026-12-23: `../varexo_det_order2`;
+   MATLAB's order-2 forecast with a variable list mislabels the means, DYNARE_BUGS.md #368, not reproduced); with k_order_solver (order 3) MATLAB fails on varexo_det
+   models (#959; Dynare.jl gives the same error). On a linear model `stoch_simul(order=2)` falls back to order 1 in MATLAB (zero Hessian) and `forecast`
+   then stops; Dynare.jl does the same (case `small_det_o2` of `../varexo_det_order2`).
 
 ## Not covered / unverified
 

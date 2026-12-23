@@ -76,11 +76,17 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
     n = model.endogenous_nbr
     k = korder_columns(model)
     nc = length(k)
-    pos = zeros(Int, 3*n + model.exogenous_nbr)
+    # with varexo_det the derivatives have the columns of the deterministic exogenous variables
+    # last and are evaluated at their steady state (stochastic_solvers.m); they don't enter the
+    # solution of KOrderPerturbations (dyn_second_order_solver.m: zero rows in zx and zu), so the
+    # entries with these columns are left out below (pos = 0)
+    nxd = model.exogenous_deterministic_nbr
+    pos = zeros(Int, 3*n + model.exogenous_nbr + nxd)
     pos[k] .= 1:nc
     steadystate = results.trends.endogenous_steady_state
     endogenous3 = repeat(steadystate, 3)
-    exogenous = results.trends.exogenous_steady_state
+    exogenous = exogenous_with_det(context, results.trends.exogenous_steady_state)
+    is_det(i) = i > 3*n + model.exogenous_nbr
     F = Vector{AbstractMatrix{Float64}}(undef, order)
     F[1] = Matrix(jacobian)[:, k]
     T = zeros(sum(model.dynamic_tmp_nbr[1:min(order + 1, length(model.dynamic_tmp_nbr))]))
@@ -97,6 +103,7 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
         for (v, (eq, i1, i2)) in zip(values2, indices2)
             p1 = pos[i1]
             p2 = pos[i2]
+            (is_det(i1) || is_det(i2)) && continue
             (p1 == 0 || p2 == 0) && (iszero(v) ? continue :
                 error("stoch_simul: a second derivative with respect to a variable absent from the first-order structure"))
             F2[eq, (p1 - 1)*nc + p2] = v
@@ -120,6 +127,7 @@ function korder_model_derivatives(context::Context, jacobian::AbstractMatrix{Flo
         entries = Dict{Tuple{Int, Int}, Float64}()
         for (v, (eq, i1, i2, i3)) in zip(values3, indices3)
             p = (pos[i1], pos[i2], pos[i3])
+            (is_det(i1) || is_det(i2) || is_det(i3)) && continue
             any(iszero, p) && (iszero(v) ? continue :
                 error("stoch_simul: a third derivative with respect to a variable absent from the first-order structure"))
             for (a, b, c) in ((p[1], p[2], p[3]), (p[1], p[3], p[2]), (p[2], p[1], p[3]),
@@ -713,11 +721,14 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     check_stoch_simul_options(options)
     model.exogenous_nbr == 0 &&
         error("stoch_simul: does not support having no varexo in the model. As a workaround you could define a dummy exogenous variable.")
-    # MATLAB computes the second-order terms of the deterministic exogenous variables (ghxud, ghuud,
-    # ghudud: stochastic_solvers.m) at order 2, and none at order 3 (k_order_solver): not ported
     if model.exogenous_deterministic_nbr > 0
-        options.order > 1 &&
-            error("stoch_simul: order = $(options.order) with varexo_det is not supported by Dynare.jl yet (order = 1 is)")
+        # order 3, and order 2 with k_order_solver: MATLAB Dynare 7.2's k_order_perturbation MEX fails
+        # on models with varexo_det ("Index exceeds the number of array elements", then print_info's
+        # error 9; test/parity/varexo_det_order2, pydynare's DYNARE_BUGS.md #959)
+        (options.order >= 3 || options.k_order_solver) &&
+            error("k_order_pert was unable to compute the solution (MATLAB Dynare 7.2's k_order_perturbation " *
+                  "fails on models with varexo_det at order $(options.order)" *
+                  (options.k_order_solver && options.order < 3 ? " with k_order_solver" : "") * ")")
         # stochastic_solvers.m (Dynare 7.2)
         model.maximum_endo_lag == 0 && error("var_exo_det not implemented for purely forward models")
         model.maximum_endo_lead == 0 && error("var_exo_det not implemented for purely backwards models")
@@ -751,6 +762,8 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     if model.exogenous_deterministic_nbr > 0
         options.loglinear && error("stoch_simul: loglinear with varexo_det is not supported by Dynare.jl yet")
         set_ghud!(dr, ws.derivatives[1], context)
+        # order 2: ghxud, ghuud, ghudud (none after the zero-Hessian fallback to order 1, as MATLAB)
+        order == 2 && set_ghud_order2!(dr, ws.derivatives[1], context)
     end
     options.loglinear && loglinear_decision_rule!(dr, model)
     ss = results.stoch_simul

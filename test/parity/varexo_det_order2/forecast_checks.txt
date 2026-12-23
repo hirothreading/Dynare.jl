@@ -1,0 +1,8 @@
+# Replay checks of the simulated bands of the varexo_det order-2 forecasts.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+o2_det1: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
+o2_det1_list: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
+o2_det1_short: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
+o2_det2: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
+o2_aux: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
+o2_noshock: replay of HPDinf/HPDsup with simult_varexo_det after set_dynare_seed(11): max |difference| = 0
