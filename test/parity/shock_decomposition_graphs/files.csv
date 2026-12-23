@@ -1,0 +1,26 @@
+# Files written by MATLAB Dynare 7.2 in each run (test/parity/shock_decomposition_graphs, README.md); stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+# Written by osp_run_cases.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+case,folder,file
+sdg_sw_sd,graphs,sdg_sw_sd_shock_decomposition_c_prior_mean.eps
+sdg_sw_sd,graphs,sdg_sw_sd_shock_decomposition_y_prior_mean.eps
+sdg_sw_sd,Output,sdg_sw_sd_results.mat
+sdg_sw_sd_calib,Output,sdg_sw_sd_calib_results.mat
+sdg_sw_sd_est,graphs,sdg_sw_sd_est_HistoricalAndSmoothedVariables1.eps
+sdg_sw_sd_est,graphs,sdg_sw_sd_est_SmoothedShocks1.eps
+sdg_sw_sd_est,graphs,sdg_sw_sd_est_shock_decomposition_c_posterior_mode.eps
+sdg_sw_sd_est,graphs,sdg_sw_sd_est_shock_decomposition_y_posterior_mode.eps
+sdg_sw_sd_est,Output,sdg_sw_sd_est_results.mat
+sdg_sw_rt,Output,sdg_sw_rt_results.mat
+sdg_sw_icd,graphs,sdg_sw_icd_HistoricalAndSmoothedVariables1.eps
+sdg_sw_icd,graphs,sdg_sw_icd_SmoothedShocks1.eps
+sdg_sw_icd,graphs,sdg_sw_icd_initval_decomposition_c_SCREEN_posterior_mode.eps
+sdg_sw_icd,graphs,sdg_sw_icd_initval_decomposition_y_SCREEN_posterior_mode.eps
+sdg_sw_icd,Output,sdg_sw_icd_results.mat
+sdg_nkm_sd,graphs,sdg_nkm_sd_smoothedshocks_occbin1.eps
+sdg_nkm_sd,Output,sdg_nkm_sd_results.mat
+sdg_nkm_rt,graphs,sdg_nkm_rt_smoothedshocks_occbin1.eps
+sdg_nkm_rt,Output,sdg_nkm_rt_results.mat
+sdg_nkm_icd,graphs,sdg_nkm_icd_initval_decomposition_pi_SCREEN_posterior_mode.eps
+sdg_nkm_icd,graphs,sdg_nkm_icd_initval_decomposition_y_SCREEN_posterior_mode.eps
+sdg_nkm_icd,graphs,sdg_nkm_icd_smoothedshocks_occbin1.eps
+sdg_nkm_icd,Output,sdg_nkm_icd_results.mat
