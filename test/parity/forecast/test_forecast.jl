@@ -135,7 +135,7 @@ end
             if case == "fs_fc_list"
                 # the graphs (every fixture has nograph): smoke test
                 D.plot_forecast_bands(ctx, fr; nodisplay = true)
-                @test isfile(joinpath(FC_TMP, "fs_fc_list", "graphs", "forecast_1.png"))
+                @test isfile(joinpath(FC_TMP, "fs_fc_list", "graphs", "forcst_1.png"))   # MATLAB's forcst1 (before 2026-12-22: forecast_1.png)
             end
         end
     end

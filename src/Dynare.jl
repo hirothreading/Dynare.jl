@@ -86,6 +86,7 @@ export covariance, mode_compute!, output_MCMCChains, plot_MCMCChains, plot_prior
 export plot_prior_posterior, prior!, rwmh_compute!, sms_compute!
 export calibsmoother!
 include("forecast.jl") 
+include("estimation/posterior_graphs2.jl")
 include("conditional_forecast.jl")
 include("small_commands.jl")
 export forecasting!, recursive_forecasting!

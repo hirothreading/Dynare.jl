@@ -60,7 +60,7 @@ Base.@kwdef struct EstimationOptions
     nograph::Bool = false      # no graphs (prior and posterior densities, smoother; posterior_graphs.jl)
     plot_priors::Bool = true
     graph_format::Vector{String} = ["eps"]  # eps, pdf, fig, none (eps and fig saved as PNG)
-    posterior_nograph::Bool = false   # no graphs of bayesian_irf and the posterior smoother (Dynare.jl draws none)
+    posterior_nograph::Bool = false   # no graphs of bayesian_irf and the posterior smoother (posterior_graphs2.jl)
     posterior_kernel_density::Bool = true  # no_posterior_kernel_density: false (Dynare.jl computes no such density)
     smoother::Bool = false
     filter_step_ahead::Vector{Int} = Int[]
@@ -96,7 +96,7 @@ Base.@kwdef struct EstimationOptions
     irf::Int = 40
     relative_irf::Bool = false
     irf_shocks::Vector{String} = String[]
-    irf_plot_threshold::Float64 = 1e-10   # graphs only (Dynare.jl draws no posterior IRF graphs)
+    irf_plot_threshold::Float64 = 1e-10   # the posterior IRF graphs (posterior_graphs2.jl)
     moments_varendo::Bool = false
     ar::Int = 5
     conditional_variance_decomposition::Vector{Int} = Int[]
@@ -329,6 +329,9 @@ function estimation!(context, field::Dict{String, Any})
     # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
     # implies filtered_vars)
     get(opt, "filtered_vars", false) && isempty(get(opt, "filter_step_ahead", Int[])) && (opt["filter_step_ahead"] = [1])
+    # MATLAB's options_.nograph and nodisplay persist from the commands before (posterior_graphs2.jl)
+    persistent_graph_options(context).nograph && (opt["nograph"] = true)
+    persistent_graph_options(context).nodisplay && (opt["nodisplay"] = true)
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     symboltable = context.symboltable

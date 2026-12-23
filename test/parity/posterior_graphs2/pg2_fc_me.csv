@@ -1,0 +1,50 @@
+# Graphs drawn by MATLAB Dynare 7.2, case pg2_fc_me (test/parity/posterior_graphs2/README.md); MATLAB run 2.5 s. Arrays in pg2_fc_me.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+nograph,0
+nodisplay,0
+fig,1,graphs,forcst1,Forecasts (I)
+formats,1,eps,pdf
+nodisplay,1,0
+axes,1,1,3,4,1,gy_obs
+lim,1,1,1,5,-0.014999999999999999,0.020000000000000004,0,1
+obj,1,1,1,line,-,0,0,1,0.5,NaN,5,1
+obj,1,1,2,line,-,0,0,1,0.5,NaN,5,1
+obj,1,1,3,line,-,0,0,1,0.5,NaN,5,1
+axes,1,2,3,4,2,c
+lim,1,2,1,5,0.435,0.46000000000000002,0,1
+obj,1,2,1,line,-,0,0,1,0.5,NaN,5,1
+obj,1,2,2,line,-,0,0,1,0.5,NaN,5,1
+obj,1,2,3,line,-,0,0,1,0.5,NaN,5,1
+axes,1,3,3,4,3,gp_obs
+lim,1,3,1,5,-0.01,0.025000000000000001,0,1
+obj,1,3,1,line,-,0,0,1,0.5,NaN,5,1
+obj,1,3,2,line,-,0,0,1,0.5,NaN,5,1
+obj,1,3,3,line,-,0,0,1,0.5,NaN,5,1
+fig,2,graphs,forcst_ME1,Forecasts including ME (I)
+formats,2,eps,pdf
+nodisplay,2,0
+axes,2,1,3,4,1,gy_obs
+lim,2,1,1,5,-0.014999999999999999,0.020000000000000004,0,1
+obj,2,1,1,line,-,0,0,1,0.5,NaN,5,1
+obj,2,1,2,line,-,0,0,1,0.5,NaN,5,1
+obj,2,1,3,line,-,0,0,1,0.5,NaN,5,1
+axes,2,2,3,4,2,gp_obs
+lim,2,2,1,5,-0.01,0.025000000000000001,0,1
+obj,2,2,1,line,-,0,0,1,0.5,NaN,5,1
+obj,2,2,2,line,-,0,0,1,0.5,NaN,5,1
+obj,2,2,3,line,-,0,0,1,0.5,NaN,5,1
+array,xy_1_1_1,0,5,1
+array,xy_1_1_2,5,5,1
+array,xy_1_1_3,10,5,1
+array,xy_1_2_1,15,5,1
+array,xy_1_2_2,20,5,1
+array,xy_1_2_3,25,5,1
+array,xy_1_3_1,30,5,1
+array,xy_1_3_2,35,5,1
+array,xy_1_3_3,40,5,1
+array,xy_2_1_1,45,5,1
+array,xy_2_1_2,50,5,1
+array,xy_2_1_3,55,5,1
+array,xy_2_2_1,60,5,1
+array,xy_2_2_2,65,5,1
+array,xy_2_2_3,70,5,1

@@ -273,9 +273,14 @@ function forecast!(context::Context, field::Dict{String,Any})
     fr = forecast_core(context, dr, y0, horizon, var_list, conf_sig, order, pruning; task = "simul",
                        exo_det_simul = exo_det_simul)
     store_forecast!(context, fr)
-    if !get(options, "nograph", false)
-        formats = haskey(options, "graph_format") ? String.(options["graph_format"]["symbol_list"]) : ["png"]
-        plot_forecast_bands(context, fr; nodisplay = get(options, "nodisplay", false), formats = formats)
+    # +forecasts/run.m: the graphs unless options_.nograph, which an earlier command may have set (as
+    # nodisplay and graph_format: MATLAB's options_ keeps them)
+    record_graph_options!(context, options)
+    g = persistent_graph_options(context)
+    if g.nograph
+        context.workspaces[:forecast_graphs] = GraphFigure[]
+    else
+        plot_forecast_bands(context, fr; nodisplay = g.nodisplay, formats = g.graph_format)
     end
     return fr
 end
@@ -568,38 +573,29 @@ function estimation_forecast!(context::Context, horizon::Int, conf_sig::Float64,
     dr = current_first_order_dr(context)
     fr = forecast_core(context, dr, y0, horizon, var_list, conf_sig, 1, false; task = "smoother")
     store_forecast!(context, fr)
+    # +forecasts/run.m: the graphs unless nograph, in the estimation command's graph_format
+    g = get(context.workspaces, :estimation_graph_options, (nograph = false, nodisplay = false, graph_format = ["eps"]))
+    if g.nograph
+        context.workspaces[:forecast_graphs] = GraphFigure[]
+    else
+        plot_forecast_bands(context, fr; nodisplay = g.nodisplay, formats = g.graph_format)
+    end
     return fr
 end
 
 """
-    plot_forecast_bands(context, fr; nodisplay = false, formats = ["png"])
+    plot_forecast_bands(context, fr; nodisplay = false, formats = ["eps"]) -> Vector{GraphFigure}
 
-The graphs of matlab/+forecasts/graph.m: per variable the mean forecast and the bands, saved in
-`<model>/graphs/<model>_forecast_<k>.<format>` (as `graphs/` of the other Dynare.jl plots).
+The graphs of the forecasts `fr` (ported from matlab/+forecasts/graph.m, Dynare 7.2; see
+[`forecast_figures`](@ref)): twelve panels a figure on a 3 × 4 grid, the mean forecast and the bounds of the
+band of each variable, saved in `<model>/graphs/forcst_<k>` (with measurement errors also `forcst_ME_<k>`) for
+each of MATLAB's `graph_format` values `formats` (eps and fig saved as PNG, none: no file); not displayed with
+`nodisplay`. Returns the figures, also stored in `context.workspaces` ([`forecast_graph_results`](@ref)).
+Before 2026-12-22: Dynare.jl's own layout, files `forecast_<k>`.
 """
-function plot_forecast_bands(context::Context, fr::ForecastResults; nodisplay = false, formats = ["png"])
-    vars = fr.variables
-    isempty(vars) && return nothing
-    path = joinpath(context.modfileinfo.modfilepath, "graphs")
-    mkpath(path)
-    exts = unique([f == "eps" ? "png" : f for f in formats])
-    (nbplt, nr, nc, lr, lc, nstar) = pltorg(length(vars))
-    x = 1:fr.horizon
-    for g in 1:nbplt
-        idx = ((g - 1)*nstar + 1):min(g*nstar, length(vars))
-        sp = [Plots.plot(showaxis = false, ticks = false, grid = false) for i = 1:nr*nc]
-        for (j, i) in enumerate(idx)
-            v = vars[i]
-            p = Plots.plot(x, fr.Mean[v], title = v, labels = false, color = :black)
-            Plots.plot!(p, x, fr.HPDinf[v], labels = false, color = :blue, linestyle = :dash)
-            Plots.plot!(p, x, fr.HPDsup[v], labels = false, color = :blue, linestyle = :dash)
-            sp[j] = p
-        end
-        pl = Plots.plot(sp..., layout = (nr, nc), size = (900, 900), plot_title = "Forecasts")
-        nodisplay || graph_display(pl)
-        for ext in exts
-            savefig(pl, joinpath(path, "forecast_$(g).$(ext)"))
-        end
-    end
-    return nothing
+function plot_forecast_bands(context::Context, fr::ForecastResults; nodisplay = false, formats = ["eps"])
+    figs = forecast_figures(fr)
+    draw_graph_figures!(figs, context, formats; display = !nodisplay && GRAPH_DISPLAY[])
+    context.workspaces[:forecast_graphs] = figs
+    return figs
 end

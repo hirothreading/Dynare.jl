@@ -514,6 +514,8 @@ See `stoch_simul_core!` for the keywords.
 """
 function stoch_simul!(context::Context, field::AbstractDict{String}; kwargs...)
     options = StochSimulOptions(field["options"]; symbol_list = get(field, "symbol_list", String[]))
+    # MATLAB's options_.nograph, nodisplay, graph_format persist for later commands (posterior_graphs2.jl)
+    record_graph_options!(context, field["options"])
     ws = StochSimulWs(context, options.order)
     stoch_simul_core!(context, ws.dynamicws, options; kwargs...)
 end

@@ -606,8 +606,9 @@ period t moves the state from t - 1 to t), `results.smoother` (smoothed variable
 `results.occbin.smoother`. Options: `datafile`, `first_obs`, `nobs`, `parameter_set` (default
 `calibration`), `filtered_vars`, `filter_step_ahead`, `filter_covariance`,
 `filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`; the other
-options of the manual raise an error. The variable list only selects what MATLAB plots: all
-variables are stored (Dynare.jl draws no smoother graphs).
+options of the manual raise an error. The variable list is checked, and all variables are stored. The
+graphs of MATLAB's plot_classical_smoother_results.m (smoothed shocks, observed variables and their smoothed
+values; [`plot_calib_smoother_results!`](@ref)), unless an earlier command set `nograph`.
 """
 function calib_smoother!(context::Context, field::Dict{String, Any})
     opts = SmootherCommandOptions()
@@ -641,8 +642,12 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
         trend_calibsmoother!(context, data.Y; first_obs = data.first_obs)
         return nothing
     end
-    evaluate_smoother!(context, data.Y, varobs, opts; command = "calib_smoother", parameter_set = parameter_set,
-                       first_obs = data.first_obs, store = true)
+    s, _, _ = evaluate_smoother!(context, data.Y, varobs, opts; command = "calib_smoother", parameter_set = parameter_set,
+                                 first_obs = data.first_obs, store = true)
+    # evaluate_smoother.m: plot_classical_smoother_results.m, unless the OccBin smoother failed
+    # (posterior_graphs2.jl)
+    delete!(context.workspaces, :smoother_graphs)
+    plot_calib_smoother_results!(context, data.Y; smoother = s !== nothing)
     return nothing
 end
 

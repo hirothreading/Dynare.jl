@@ -103,9 +103,15 @@ function estimation_graph_setup!(context::Context, options)
     context.workspaces[:mh_drop] = options.mcmc_drop
     context.workspaces[:trace_plots] = TracePlotResults[]
     context.workspaces[:mh_autocorrelations] = MHAutocorrelationResults[]
-    for key in (:posterior_densities, :smoother_graphs, :prior_densities)
+    for key in (:posterior_densities, :smoother_graphs, :prior_densities, :posterior_irf_graphs,
+                :posterior_smoother_graphs)
         delete!(context.workspaces, key)
     end
+    # the graph options of the forecast option (posterior_graphs2.jl), and MATLAB's options_.nograph,
+    # nodisplay and graph_format for the commands after this one
+    context.workspaces[:estimation_graph_options] = (nograph = options.nograph, nodisplay = options.nodisplay,
+                                                     graph_format = copy(options.graph_format))
+    record_graph_options!(context, options)
     return nothing
 end
 

@@ -365,6 +365,8 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
                 posterior_irf(context, draws, observations, varobs; variables = variables, irf = options.irf,
                               irf_shocks = options.irf_shocks, relative_irf = options.relative_irf,
                               conf_sig = options.mcmc_conf_sig, display = options.display)
+            # PosteriorIRF.m's graphs (posterior_graphs2.jl)
+            plot_posterior_irf!(context, context.workspaces[:posterior_irf], options)
         end
     end
     if options.moments_varendo
@@ -393,6 +395,8 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
             posterior_smoother(context, draws, observations, varobs; filter_step_ahead = options.filter_step_ahead,
                                state_uncertainty = options.smoothed_state_uncertainty, conf_sig = options.mcmc_conf_sig,
                                forecast = options.forecast, display = options.display)
+        # pm3.m's graphs (posterior_graphs2.jl)
+        plot_posterior_smoother!(context, results.estimation.posterior_smoother, variables, options)
         results.estimation.smoother = nothing
     end
     return nothing

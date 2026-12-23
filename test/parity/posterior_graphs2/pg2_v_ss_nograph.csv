@@ -1,0 +1,21 @@
+# Graphs drawn by MATLAB Dynare 7.2, case pg2_v_ss_nograph (test/parity/posterior_graphs2/README.md); MATLAB run 3.2 s. Arrays in pg2_v_ss_nograph.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+nograph,1
+nodisplay,0
+names,stderr ea,stderr eb,stderr eg,stderr eqs,stderr em,stderr epinf,stderr ew,crhoa,crhob,crhog,crhoqs,crhoms,crhopinf,crhow,cmap,cmaw,csadjcost,csigma,chabb,cprobw,csigl,cprobp,cindw,cindp,czcap,cfc,crpi,crr,cry,crdy,constepinf,constebeta,constelab,ctrend,cgy,calfa
+varlist,dy,robs,pinfobs,y,c,pinf,r,yf,w,lab
+mh_nblck,2
+mh_drop,0.5
+mh_conf_sig,0.90000000000000002
+sub_draws,10
+MaxNumberOfBytes,100000000
+irf,6
+relative_irf,0
+irf_plot_threshold,1e-10
+no_graph_posterior,0
+forecast,4
+riccati_tol,9.9999999999999995e-07
+array,subsample,0,20,4
+array,subdraws,80,20,37
+array,ppsdraws,820,10,36
+array,fcnormals,1180,10,28

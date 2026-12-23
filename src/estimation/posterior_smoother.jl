@@ -61,6 +61,10 @@ variables (in the order of `endogenous_names`, `exogenous_names`, `observed_name
   from the last smoothed values of each draw without shocks, and with shocks drawn for each draw;
   `point_forecast_me` (`oo_.PointForecastME`, with measurement errors): observed variables, the
   point forecast plus measurement errors drawn for each draw.
+- `constant`, `trend` (MATLAB: `oo_.Constant`, `oo_.Trend`, prior_posterior_statistics_core.m's smoothed
+  constant and trend): periods × variables; the constant is the steady state of each draw, the trend zero for
+  the observed variables and `NaN` for the others (Dynare.jl's estimation has no trend and no `prefilter`
+  after an MCMC).
 """
 struct PosteriorSmootherResults
     endogenous_names::Vector{String}
@@ -84,6 +88,8 @@ struct PosteriorSmootherResults
     mean_forecast::Union{Nothing, PosteriorMoments}
     point_forecast::Union{Nothing, PosteriorMoments}
     point_forecast_me::Union{Nothing, PosteriorMoments}
+    constant::Union{Nothing, PosteriorMoments}
+    trend::Union{Nothing, PosteriorMoments}
 end
 
 # duration and start of each period's regime (pm3.m, one constraint)
@@ -212,6 +218,7 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
     regimes = Vector{Vector{OccbinRegime}}(undef, B)
     rt_regimes = Vector{Vector{OccbinRegime}}(undef, B)
     ok = falses(B)
+    ys_draws = fill(NaN, n, B)
     # every draw starts its steady-state computation from the steady state at this point, as
     # MATLAB's prior_posterior_statistics_core.m (its oo_.steady_state is not changed in the loop
     # over the draws); see mh_log_posterior
@@ -258,6 +265,7 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
             continue
         end
         ok[b] = true
+        ys_draws[:, b] = results.trends.endogenous_steady_state
         smoothed[:, :, b] = s.smoothed_variables
         updated[:, :, b] = s.updated_variables
         shocks[:, :, b] = s.smoothed_shocks
@@ -322,7 +330,35 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
          regimes = occbin ? regimes[good] : Vector{OccbinRegime}[], mean_forecast = fmean[:, :, good],
          point_forecast = fpoint[:, :, good]),
         horizon > 0 ? pm(fmean) : nothing, horizon > 0 ? pm(fpoint) : nothing, has_me ? pm(fpoint_me) : nothing,
+        posterior_constant_trend(ys_draws[:, good], T, obs_ids, conf_sig)...,
     )
+end
+
+"""
+    posterior_constant_trend(ys_draws, T, obs_ids, conf_sig) -> (constant, trend)
+
+The smoothed constant and trend of prior_posterior_statistics_core.m (Dynare 7.2) after an MCMC, as pm3.m
+summarises them (`oo_.Constant`, `oo_.Trend`): the constant of each draw is its steady state (`ys_draws`:
+variables × draws) in every one of the `T` periods; the trend is zero for the observed variables (`obs_ids`,
+no observation trend and no `prefilter` here) and `NaN` for the others, as MATLAB's `stock_smoothed_trend`.
+Arrays periods × variables.
+"""
+function posterior_constant_trend(ys_draws::AbstractMatrix, T::Integer, obs_ids, conf_sig)
+    n, B = size(ys_draws)
+    c = posterior_moments_array(ys_draws, conf_sig)
+    rep(a) = repeat(reshape(a, 1, n), T, 1)
+    constant = PosteriorMoments(rep(c.mean), rep(c.median), rep(c.var), rep(c.hpd_inf), rep(c.hpd_sup),
+                                repeat(reshape(c.deciles, 9, 1, n), 1, T, 1))
+    z = posterior_moments_array(zeros(1, B), conf_sig)
+    tr = [fill(NaN, T, n) for _ in 1:5]
+    dec = fill(NaN, 9, T, n)
+    for j in obs_ids
+        for (a, v) in zip(tr, (z.mean[1], z.median[1], z.var[1], z.hpd_inf[1], z.hpd_sup[1]))
+            a[:, j] .= v
+        end
+        dec[:, :, j] .= z.deciles[:, 1]
+    end
+    return constant, PosteriorMoments(tr..., dec)
 end
 
 """

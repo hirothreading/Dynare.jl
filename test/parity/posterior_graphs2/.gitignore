@@ -1,0 +1,4 @@
+# test/.gitignore ignores *.m (generated MATLAB files); these scripts are hand-written
+!*.m
+# model output when the .mod files run here
+pg2_*/
