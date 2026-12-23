@@ -9,6 +9,9 @@
 
 n_draws = 200;
 outfile = fullfile(getenv('OUT_DIR'), 'pkf_branch_scan.csv');
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally
+% patched files of the install, PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs").
+stock_status = use_stock_dynare72();
 dynare('nkm_pkf', 'noclearall', 'nograph')
 [dataset_, dataset_info] = makedataset(options_);
 options_ = select_qz_criterium_value(options_);
@@ -31,6 +34,7 @@ prior_draw(bayestopt_, options_.prior_trunc);
 fid = fopen(outfile, 'w');
 fprintf(fid, '# PKF branch scan of nkm_pkf.mod over %d prior draws. Written by scan_pkf_branches.m; do not edit.\n', n_draws);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'draw,%s,objective,%s,sensitivity_doubling,sensitivity_parameter\n', strjoin(bayestopt_.name', ','), strjoin(branches(:, 1)', ','));
 options_db = options_;
 options_db.lyapunov_db = true;

@@ -1400,11 +1400,26 @@ in the `.mod` file (a native statement; MATLAB would store and ignore the field)
 objective is then `occbin.IVF_posterior`, which has no such test; the hard-coded `dsge_likelihood`
 calls that remain with the IVF, in `draw_init_state_from_smoother.m` and `identification`, are not
 ported), and the linear likelihood. Parity (`test/parity/local_fixes`): at the three points, MATLAB
-with the patch `(Inf, 50, 0.1)`, equal in Dynare.jl. With the switch off Dynare.jl gives, as stock
-MATLAB, code 0 and a finite value above 1e7, but not stock MATLAB's value within 1e-9 relative
-(open, `@test_broken`): 8e-3 relative at `sigz_x0.001`, 9.4e-9 at `sigs_x0.001`, 7.0e-6 at
-`sigi_x0.001` (objectives 6e7 to 1.1e8; not investigated: regime history or conditioning at tiny
-shock variances). At the mode-file point both agree.
+with the patch `(Inf, 50, 0.1)`, equal in Dynare.jl. With the switch off Dynare.jl gives, as stock MATLAB, code 0 and a finite value above 1e7. At
+the three points the value differs from stock MATLAB's by more than 1e-9 relative (8e-3 at
+`sigz_x0.001`, 9.4e-9 at `sigs_x0.001`, 7.0e-6 at `sigi_x0.001`): settled on 2026-12-23 as
+ill-conditioned points where stock MATLAB's own value moves, compared with the measured-noise
+criterion (`|Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|)`, `test/parity/measured_noise.jl`),
+which they pass. Evidence (`test/parity/local_fixes`, README): stock MATLAB's per-period trace
+(`trace_stock_points.m`, `stock_trace.csv`) has the same regimes as Dynare.jl in all 120 periods at
+the three points; the filtered state `a0` leaves rounding first (1e-11 to 1e-10 at period 2) and
+the per-period likelihood follows (first period outside 1e-9 relative: 4 at `sigz` and `sigs`, 2
+at `sigi`; `P1` stays within 2e-13 except at `sigz`, 6.9e-9); with one shock standard deviation 1000 times
+smaller, cond(F_t) reaches 4.8e8 (`sigz`), 3.8e5 (`sigs`), 2.3e7 (`sigi`), against at most 290 at
+the mode-file point. Stock MATLAB's own move under the 1e-13 perturbations of the protocol
+(`make_trap_noise.m`, `trap_noise.csv`, M4, stock files): 1.08e6, 0.90 and 737 (bounds 1.08e7, 9.1,
+7.4e3; at `sigz_x0.001` the bound is 0.17 of the value, so the check asserts little there);
+Dynare.jl's own objective moves by 1.2e6, 0.59 and 825 under the same perturbations
+(`diagnose_stock_points.jl`, not a test), so there is no offset hidden by the scatter. At `sigz_x0.001` even the regime history moves
+under these perturbations (Dynare.jl: 12, 0, 3, 3 of 120 periods change), so the regimes are
+compared with `stock_trace.csv` period by period only at the mode-file point, `sigs_x0.001` and
+`sigi_x0.001`. At the mode-file point both agree within 1e-9 relative (MATLAB's move there 7.6e-9,
+not listed).
 
 **OccBin solver error code inside the PKF (local patch of `+occbin/solver.m`; 2026-12-22).** Stock
 Dynare 7.2's `occbin.solver` returns resol's info vector (`[19 NaN]`, `[24 NaN]`, `[22 NaN]`...),
@@ -1561,9 +1576,9 @@ MATLAB with the patch (the installs as they are now), in the same way as a parit
 Done 2026-12-22: `test/parity/_common/use_stock_dynare72.m` runs the stock files on a patched
 install (copies of the `.orig-72` files in the temporary run folder, which precedes the path;
 checked with `which` and by behaviour, `test/parity/local_fixes/stock_switch_check.txt`); a fixture
-script that reaches a patched line calls it first. The existing scripts that can reach them
-(`occbin_nkm/scan_pkf_branches.m`, `make_pkf_noise.m`, the OccBin smoother and MCMC scripts) don't
-call it yet: add the call before rerunning one. The three fixes are in Dynare.jl (Known
+script that reaches a patched line calls it first. `occbin_nkm/scan_pkf_branches.m` and `make_pkf_noise.m` call it since 2026-12-23 (rerun of
+`scan_pkf_branches.m` with the stock files: its 200 data lines equal the committed fixture bit for
+bit); the OccBin smoother and MCMC scripts don't call it yet: add the call before rerunning one. The three fixes are in Dynare.jl (Known
 discrepancies, "Local patches": the likelihood bound is on by default, with a switch for stock
 7.2's behaviour, the lead's choice; the other two needed no code change, only tests).
 

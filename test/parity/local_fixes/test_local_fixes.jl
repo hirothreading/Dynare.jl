@@ -11,12 +11,25 @@ using Test
 const LOCAL_FIXES_DIR = @__DIR__
 const LOCAL_FIXES_NKM = joinpath(LOCAL_FIXES_DIR, "..", "occbin_nkm")
 
-# Points where Dynare.jl's stock value (the switch off) is not within the tolerance of MATLAB's
-# stock value (2026-12-22): |Julia - MATLAB| = 4.9e5 (8e-3 relative) at sigz_x0.001, 0.63 (9.4e-9)
-# at sigs_x0.001, 795 (7.0e-6) at sigi_x0.001. These points have tiny shock standard deviations
-# (objective 6e7 to 1e8); not investigated yet (regime history or conditioning; MATLAB's own
-# movement there not measured). The fix's result (the rejection) agrees exactly at the three.
-const STOCK_VALUE_BROKEN = ["sigz_x0.001", "sigs_x0.001", "sigi_x0.001"]
+include(joinpath(LOCAL_FIXES_DIR, "..", "measured_noise.jl"))
+
+# Points listed as ill conditioned (the measured-noise criterion, ../measured_noise.jl): stock MATLAB's
+# own objective moves there by more than the plain tolerance allows when the parameters are nudged
+# by 1e-13 relative (move measured by make_trap_noise.m with the stock files, trap_noise.csv). One
+# shock standard deviation is 1000 times smaller than at the mode-file point: the forecast-error
+# variance is ill conditioned (cond(F_t) up to 4.8e8 at sigz_x0.001, 3.8e5 at sigs_x0.001, 2.3e7 at
+# sigi_x0.001, against at most 290 at the mode-file point; stock_trace.csv), and the
+# filtered states, then the likelihood contributions (up to 9e6 a period), amplify rounding from
+# one period to the next. The regimes are those of MATLAB in every period (stock_trace.csv), and
+# Dynare.jl's own objective moves as much under the same perturbations (README.md). Measured moves
+# (M4, MATLAB R2026a, stock files, 2026-12-23): sigz_x0.001 1.08e6 (objective 6.19e7), sigs_x0.001
+# 0.90 (6.73e7), sigi_x0.001 737 (1.14e8); bounds 10 move + 1e-9 max(1, |MATLAB|): 1.08e7 (0.17
+# relative: the check asserts little there), 9.1, 7.4e3.
+const STOCK_ILL_CONDITIONED = ["sigz_x0.001", "sigs_x0.001", "sigi_x0.001"]
+# Points where the regime of every period is compared with stock_trace.csv. Not sigz_x0.001: there the
+# regime history itself moves under the perturbations of the noise measurement (Dynare.jl: 12, 0, 3
+# and 3 of the 120 periods change in its 4 perturbed runs; README.md).
+const STOCK_REGIMES_COMPARED = ["mode_file_point", "sigs_x0.001", "sigi_x0.001"]
 
 @testset "Local patches of Dynare 7.2: fixes in Dynare.jl" begin
     D = Dynare
@@ -24,6 +37,14 @@ const STOCK_VALUE_BROKEN = ["sigz_x0.001", "sigs_x0.001", "sigi_x0.001"]
     value(point, quantity, name = "") =
         only(r.value for r in fx if r.point == point && r.quantity == quantity && coalesce(r.name, "") == name)
     points = unique([r.point for r in fx])
+    noise = Dict(r.point => r for r in CSV.File(joinpath(LOCAL_FIXES_DIR, "trap_noise.csv"); comment = "#", stringtype = String))
+    tr = CSV.File(joinpath(LOCAL_FIXES_DIR, "stock_trace.csv"); comment = "#", stringtype = String,
+                  types = Dict(:value => Float64))
+    # the noise and the trace must come from the machine of the fixtures (MATLAB differs in the last bits between platforms)
+    @test measured_noise_machine(joinpath(LOCAL_FIXES_DIR, "trap_noise.csv")) ==
+          measured_noise_machine(joinpath(LOCAL_FIXES_DIR, "fixtures_trap.csv")) ==
+          measured_noise_machine(joinpath(LOCAL_FIXES_DIR, "stock_trace.csv")) !== nothing
+    @test sort(collect(keys(noise))) == sort(points)
     mktempdir() do dir
         for file in ("NKM_common.inc", "nkm_data.csv", "nkm_pkf.mod")
             cp(joinpath(LOCAL_FIXES_NKM, file), joinpath(dir, file))
@@ -74,10 +95,28 @@ const STOCK_VALUE_BROKEN = ["sigz_x0.001", "sigs_x0.001", "sigi_x0.001"]
             # the keyword overrides the setting
             loglik = D.occbin_pkf_loglikelihood(θ, context, observations; likelihood_trap = false)
             @test -(loglik + D.logpriordensity(θ, ep)) == fv
-            if point in STOCK_VALUE_BROKEN
-                @test_broken abs(fv - stock) <= 1e-9 * max(1, abs(stock))
+            if point in STOCK_ILL_CONDITIONED
+                n = noise[point]
+                @test n.objective == stock        # the noise was measured at this point's objective
+                @test n.status == "ok"
+                c = measured_noise_check("$point: stock objective", fv, stock, n.move)
+                @test c.listable
+                @test c.ok
             else
                 @test abs(fv - stock) <= 1e-9 * max(1, abs(stock))
+            end
+            if point in STOCK_REGIMES_COMPARED
+                _, trace = D.occbin_pkf_loglikelihood(θ, context, observations; likelihood_trap = false, trace = true)
+                rows = [r for r in tr if coalesce(r.point, "") == point]
+                @test length(trace.lik) == maximum(coalesce(r.period, 0) for r in rows if r.quantity == "lik")
+                regimes_ok = true
+                for t in eachindex(trace.lik)
+                    regime = sort([r for r in rows if coalesce(r.period, 0) == t && r.quantity == "regime_1"], by = r -> r.col)
+                    start = sort([r for r in rows if coalesce(r.period, 0) == t && r.quantity == "regimestart_1"], by = r -> r.col)
+                    regimes_ok &= trace.regimes[t].regime[1] == [r.value == 1 for r in regime] &&
+                                  trace.regimes[t].regimestart[1] == [Int(r.value) for r in start]
+                end
+                @test regimes_ok
             end
         end
         @test count(p -> isinf(value(p, "patched_fval")), points) == 3

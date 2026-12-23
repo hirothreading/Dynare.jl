@@ -16,6 +16,9 @@ SEED = 20261222;   % fixed in advance (2026-12-22), recorded in the output heade
 RUNS = 4;
 REL = 1e-13;
 outfile = fullfile(getenv('OUT_DIR'), 'pkf_branch_scan_noise.csv');
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally
+% patched files of the install, PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs").
+stock_status = use_stock_dynare72();
 dynare('nkm_pkf', 'noclearall', 'nograph')
 [dataset_, dataset_info] = makedataset(options_);
 options_ = select_qz_criterium_value(options_);
@@ -46,6 +49,7 @@ for r = 1:RUNS
     fprintf(fid, '# signs of run %d: %s\n', r, strjoin(arrayfun(@(v) sprintf('%d', v), S(:, r)', 'UniformOutput', false), ' '));
 end
 fprintf(fid, '# Written by make_pkf_noise.m; do not edit. Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'draw,objective,move,status,delta1,delta2,delta3,delta4\n');
 t0 = tic;
 for d = 2:numel(lines)

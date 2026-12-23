@@ -26,7 +26,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
 TMP=$(mktemp -d)
-cp "$HERE/NKM_common.inc" "$HERE/nkm_pkf.mod" "$HERE/nkm_pkf_mode.mod" "$HERE/nkm_ivf.mod" "$HERE/nkm_pkf_smoother.mod" "$HERE/nkm_pkf_smoother_redux.mod" "$HERE/nkm_ivf_smoother.mod" "$HERE"/nkm_pkf_smoother_write_regimes.mod "$HERE"/nkm_pkf_smoother_histval*.mod "$HERE/nkm_pf_histval_file.mod" "$HERE/nkm_solver_write_regimes.mod" "$HERE"/nkm_pkf_smoother_mcmc*.mod "$HERE"/nkm_pkf_smoother_opt_*.mod "$HERE/nkm_ivf_smoother_mcmc.mod" "$HERE/smoother_lib.m" "$HERE/smoother_fixture_set.m" "$HERE/smoother_instrument.m" "$HERE/smoother_uninstrument.m" "$HERE/$SCRIPT.m" "$TMP/"
+cp "$HERE/NKM_common.inc" "$HERE/nkm_pkf.mod" "$HERE/nkm_pkf_mode.mod" "$HERE/nkm_ivf.mod" "$HERE/nkm_pkf_smoother.mod" "$HERE/nkm_pkf_smoother_redux.mod" "$HERE/nkm_ivf_smoother.mod" "$HERE"/nkm_pkf_smoother_write_regimes.mod "$HERE"/nkm_pkf_smoother_histval*.mod "$HERE/nkm_pf_histval_file.mod" "$HERE/nkm_solver_write_regimes.mod" "$HERE"/nkm_pkf_smoother_mcmc*.mod "$HERE"/nkm_pkf_smoother_opt_*.mod "$HERE/nkm_ivf_smoother_mcmc.mod" "$HERE/smoother_lib.m" "$HERE/smoother_fixture_set.m" "$HERE/smoother_instrument.m" "$HERE/smoother_uninstrument.m" "$HERE/$SCRIPT.m" "$HERE/../_common/use_stock_dynare72.m" "$TMP/"
 if [ "$SCRIPT" = make_inputs ]; then
     cp "${SOURCE_DIR:?set SOURCE_DIR}/dataobsfile.mat" "$SOURCE_DIR/NKM_mh_mode_saved.mat" "$TMP/"
 else

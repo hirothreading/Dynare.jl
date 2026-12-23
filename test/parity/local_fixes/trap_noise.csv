@@ -1,0 +1,12 @@
+# Measured noise of the PKF objective of nkm_pkf.mod at the points of fixtures_trap.csv (criterion of ../measured_noise.jl), stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder): 4 runs, parameters times (1 + 1e-13 s), signs from RandStream('mt19937ar', 'Seed', 20261222), 2 * (rand(35, 4) > 0.5) - 1, rows M_.params (beta chi thetap thetaw nbar eta delta alpha gbar pibar inombar inomlb sbar varphip varphiw h rhos rhoi sigz sigs sigi phipi phiy nu sigups occbin_zlb_bind) then x (varphip phipi phiy h rhos rhoi sigz sigs sigi).
+# signs of run 1: 1 1 1 1 -1 1 -1 -1 1 -1 1 -1 -1 -1 -1 1 -1 -1 -1 1 -1 1 -1 -1 -1 1 1 1 -1 1 -1 -1 -1 1 -1
+# signs of run 2: 1 1 -1 1 1 -1 -1 1 -1 1 1 1 1 -1 1 -1 1 -1 -1 1 -1 -1 1 1 1 1 -1 -1 -1 -1 1 1 1 1 -1
+# signs of run 3: 1 1 1 1 -1 1 -1 1 1 -1 1 1 -1 -1 -1 1 -1 -1 1 -1 -1 -1 -1 -1 1 1 -1 -1 1 -1 1 -1 1 -1 -1
+# signs of run 4: -1 1 -1 1 1 -1 -1 -1 1 1 -1 -1 -1 -1 1 -1 -1 -1 1 -1 1 1 -1 -1 -1 -1 1 1 -1 -1 1 1 -1 -1 1
+# Written by make_trap_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+point,objective,move,status,delta1,delta2,delta3,delta4,info1,info2,info3,info4
+mode_file_point,-1663.9453595812431,7.5790467235492542e-09,ok,-3.9080987335182726e-09,7.5790467235492542e-09,-4.4508396968012676e-09,-2.9508555599022657e-09,0,0,0,0
+sigz_x0.001,61875188.587186359,1079898.2237083465,ok,682208.86768265069,362149.72225686163,-478404.60511504114,-1079898.2237083465,0,0,0,0
+sigs_x0.001,67314984.093844399,0.90132512152194977,ok,-0.012277960777282715,0.25553464889526367,-0.90132512152194977,0.01827336847782135,0,0,0,0
+sigi_x0.001,114030453.74258111,736.65268768370152,ok,-736.65268768370152,-69.75666518509388,-87.925458148121834,-308.48507712781429,0,0,0,0
+# seconds 2.9
