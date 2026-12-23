@@ -1,0 +1,44 @@
+# Stability radius of the first-order solver (test/parity/qz_criterium/README.md): written by make_fixtures.m
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+run,quantity,name,name2,value
+qz_low,rho,,,1.00000025
+qz_low,qz_criterium,,,
+qz_low,solved,,,1
+qz_low,eigval_re,1,,1.00000025
+qz_low,eigval_im,1,,0
+qz_low,eigval_re,2,,2
+qz_low,eigval_im,2,,0
+qz_low,ghx,y,y,1.00000025
+qz_low,ghu,y,e,1
+qz_low,ghx,c,y,2.0000010000002502
+qz_low,ghu,c,e,2.0000005000001249
+qz_in,rho,,,1.0000007500000001
+qz_in,qz_criterium,,,
+qz_in,solved,,,1
+qz_in,eigval_re,1,,1.0000007500000001
+qz_in,eigval_im,1,,0
+qz_in,eigval_re,2,,2
+qz_in,eigval_im,2,,0
+qz_in,ghx,y,y,1.0000007500000001
+qz_in,ghu,y,e,1
+qz_in,ghx,c,y,2.0000030000022506
+qz_in,ghu,c,e,2.0000015000011251
+qz_out,rho,,,1.0000020000000001
+qz_out,qz_criterium,,,
+qz_out,solved,,,0
+qz_out,error,,,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+qz_opt_in,rho,,,1.0006999999999999
+qz_opt_in,qz_criterium,,,1.0009999999999999
+qz_opt_in,solved,,,1
+qz_opt_in,eigval_re,1,,1.0006999999999999
+qz_opt_in,eigval_im,1,,0
+qz_opt_in,eigval_re,2,,2
+qz_opt_in,eigval_im,2,,0
+qz_opt_in,ghx,y,y,1.0006999999999999
+qz_opt_in,ghu,y,e,1
+qz_opt_in,ghx,c,y,2.0028019613729606
+qz_opt_in,ghu,c,e,2.0014009806864803
+qz_opt_out,rho,,,1.0012000000000001
+qz_opt_out,qz_criterium,,,1.0009999999999999
+qz_opt_out,solved,,,0
+qz_opt_out,error,,,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.

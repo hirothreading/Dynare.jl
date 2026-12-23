@@ -351,6 +351,15 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
   Kiyotaki-Moore's moves are so large (up to 68 times |MATLAB|) that its bound is nearly empty:
   passing there says little. Guerrieri-Iacoviello passes in the same trial (order 3 on the fixture
   base, plain gap 3.5e-10).
+- **Stability radius of the first-order solver: fixed** (2026-12-23, `test/parity/qz_criterium`, found by the sweep
+  diagnosis). MATLAB's `mjdgges` counts an eigenvalue as stable when its modulus is below `qz_criterium` (default
+  1 + 1e-6); LinearRationalExpectations passed `qz_criterium` to FastLapackInterface's `id` selection, which compares
+  the squared modulus, so Dynare.jl's radius was sqrt(1 + 1e-6) = 1 + 5e-7 and a root in between was stable for MATLAB
+  and explosive for Dynare.jl (`qz_in`: `rho = 1 + 7.5e-7`; with `qz_criterium = 1.001`, `rho = 1.0007`). Fixed in the
+  LinearRationalExpectations fork (`d29f3cc`, pinned in `[sources]`): `solve!` passes the square. The `check` command
+  already counted with the modulus. Not reviewed for the same slip: the `ed` selection with `1 - 1e-6` in
+  `extended_lyapunov.jl` of that package (the Lyapunov solver's unit-root test, MATLAB's `lyapunov_symm` uses its own
+  `qz_criterium` there).
 - **The DSGE_mod sweep's ill-conditioned cases, diagnosed** (2026-12-23, M4; `test/parity/dsge_mod_sweep/diagnose/`, README there and in the sweep README). **Order 3 was an algorithm difference, fixed:**
   MATLAB's order-3 decision rule (and any with `k_order_solver`) is built on the first order of the
   `k_order_perturbation` MEX (Dynare++ `FirstOrder::solve`: the static variables stay in the QZ pencil),
