@@ -68,6 +68,7 @@ struct DefaultNLS <: NonLinearSolver end
 
 include("perfectforesight/perfectforesight.jl")
 include("check.jl")
+include("check_model.jl")
 include("resid.jl")
 include("extended_path.jl")
 export perfect_foresight!, scenario!

@@ -574,6 +574,8 @@ point).
 function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false,
                                   likelihood_trap::Bool = context.work.occbin.likelihood_trap)
     set_estimated_parameters!(context, collect(θ))
+    # MATLAB's check_bounds_and_definiteness_estimation.m (dsge_likelihood.m): Sigma_e and H
+    check_definiteness_estimation!(context)
     # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state, dynare_resolve.m)
     m = OccbinPKFModel(context)
     obs_ids = m.rv[1:size(m.Z, 1)]

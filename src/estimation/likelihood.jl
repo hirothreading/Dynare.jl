@@ -363,6 +363,8 @@ function loglikelihood(
     estimated_parameters = work.estimated_parameters
     model_parameters = work.params
     set_estimated_parameters!(context, parameters)
+    # MATLAB's check_bounds_and_definiteness_estimation.m (dsge_likelihood.m): Sigma_e and H
+    check_definiteness_estimation!(context)
     # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state in dynare_resolve.m)
     #compute steady state and first order solution
     compute_steady_state!(context)

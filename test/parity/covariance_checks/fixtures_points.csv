@@ -1,0 +1,624 @@
+# Covariance checks, the objective of the estimation (test/parity/covariance_checks/README.md): written by make_fixtures.m
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-23
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+variant,point,quantity,name,value
+sw_corr,prior_mean,param,"stderr ea",0.10000000000000001
+sw_corr,prior_mean,param,"stderr eb",0.10000000000000001
+sw_corr,prior_mean,param,"stderr eg",0.10000000000000001
+sw_corr,prior_mean,param,"stderr eqs",0.10000000000000001
+sw_corr,prior_mean,param,"stderr em",0.10000000000000001
+sw_corr,prior_mean,param,"stderr epinf",0.10000000000000001
+sw_corr,prior_mean,param,"stderr ew",0.10000000000000001
+sw_corr,prior_mean,param,"corr ea, eb",0
+sw_corr,prior_mean,param,"corr ea, eg",0
+sw_corr,prior_mean,param,"corr eb, eg",0
+sw_corr,prior_mean,param,"crhoa",0.5
+sw_corr,prior_mean,param,"csigma",1.5
+sw_corr,prior_mean,param,"crpi",1.5
+sw_corr,prior_mean,info1,"",0
+sw_corr,prior_mean,info4,"",0
+sw_corr,prior_mean,fval,"",40365.279364006441
+sw_corr,prior_mean,logprior,"",12.676535275777987
+sw_corr,initial,param,"stderr ea",0.46179999999999999
+sw_corr,initial,param,"stderr eb",0.18185129999999999
+sw_corr,initial,param,"stderr eg",0.60899999999999999
+sw_corr,initial,param,"stderr eqs",0.46017000000000002
+sw_corr,initial,param,"stderr em",0.2397
+sw_corr,initial,param,"stderr epinf",0.14549999999999999
+sw_corr,initial,param,"stderr ew",0.2089
+sw_corr,initial,param,"corr ea, eb",0.10000000000000001
+sw_corr,initial,param,"corr ea, eg",0.10000000000000001
+sw_corr,initial,param,"corr eb, eg",0.10000000000000001
+sw_corr,initial,param,"crhoa",0.96760000000000002
+sw_corr,initial,param,"csigma",1.2312000000000001
+sw_corr,initial,param,"crpi",1.7985
+sw_corr,initial,info1,"",0
+sw_corr,initial,info4,"",0
+sw_corr,initial,fval,"",3467.3078866034566
+sw_corr,initial,logprior,"",-12.367800354666942
+sw_corr,mild,param,"stderr ea",0.46179999999999999
+sw_corr,mild,param,"stderr eb",0.18185129999999999
+sw_corr,mild,param,"stderr eg",0.60899999999999999
+sw_corr,mild,param,"stderr eqs",0.46017000000000002
+sw_corr,mild,param,"stderr em",0.2397
+sw_corr,mild,param,"stderr epinf",0.14549999999999999
+sw_corr,mild,param,"stderr ew",0.2089
+sw_corr,mild,param,"corr ea, eb",0.5
+sw_corr,mild,param,"corr ea, eg",0.5
+sw_corr,mild,param,"corr eb, eg",0.29999999999999999
+sw_corr,mild,param,"crhoa",0.96760000000000002
+sw_corr,mild,param,"csigma",1.2312000000000001
+sw_corr,mild,param,"crpi",1.7985
+sw_corr,mild,info1,"",0
+sw_corr,mild,info4,"",0
+sw_corr,mild,fval,"",3585.7006034008118
+sw_corr,mild,logprior,"",-15.478911465778053
+sw_corr,indefinite,param,"stderr ea",0.46179999999999999
+sw_corr,indefinite,param,"stderr eb",0.18185129999999999
+sw_corr,indefinite,param,"stderr eg",0.60899999999999999
+sw_corr,indefinite,param,"stderr eqs",0.46017000000000002
+sw_corr,indefinite,param,"stderr em",0.2397
+sw_corr,indefinite,param,"stderr epinf",0.14549999999999999
+sw_corr,indefinite,param,"stderr ew",0.2089
+sw_corr,indefinite,param,"corr ea, eb",0.90000000000000002
+sw_corr,indefinite,param,"corr ea, eg",0.90000000000000002
+sw_corr,indefinite,param,"corr eb, eg",-0.90000000000000002
+sw_corr,indefinite,param,"crhoa",0.96760000000000002
+sw_corr,indefinite,param,"csigma",1.2312000000000001
+sw_corr,indefinite,param,"crpi",1.7985
+sw_corr,indefinite,info1,"",43
+sw_corr,indefinite,info4,"",0.090921070021351816
+sw_corr,indefinite,fval,"",Inf
+sw_corr,indefinite,logprior,"",-25.701133688000276
+sw_corr,outside,param,"stderr ea",0.46179999999999999
+sw_corr,outside,param,"stderr eb",0.18185129999999999
+sw_corr,outside,param,"stderr eg",0.60899999999999999
+sw_corr,outside,param,"stderr eqs",0.46017000000000002
+sw_corr,outside,param,"stderr em",0.2397
+sw_corr,outside,param,"stderr epinf",0.14549999999999999
+sw_corr,outside,param,"stderr ew",0.2089
+sw_corr,outside,param,"corr ea, eb",0.995
+sw_corr,outside,param,"corr ea, eg",0.90000000000000002
+sw_corr,outside,param,"corr eb, eg",-0.90000000000000002
+sw_corr,outside,param,"crhoa",0.96760000000000002
+sw_corr,outside,param,"csigma",1.2312000000000001
+sw_corr,outside,param,"crpi",1.7985
+sw_corr,outside,info1,"",42
+sw_corr,outside,info4,"",2.5000000000000045e-05
+sw_corr,outside,fval,"",Inf
+sw_corr,outside,logprior,"",-26.701272576889163
+sw_me,prior_mean,param,"stderr ea",0.10000000000000001
+sw_me,prior_mean,param,"stderr eb",0.10000000000000001
+sw_me,prior_mean,param,"stderr eg",0.10000000000000001
+sw_me,prior_mean,param,"stderr eqs",0.10000000000000001
+sw_me,prior_mean,param,"stderr em",0.10000000000000001
+sw_me,prior_mean,param,"stderr epinf",0.10000000000000001
+sw_me,prior_mean,param,"stderr ew",0.10000000000000001
+sw_me,prior_mean,param,"stderr dy",0.10000000000000001
+sw_me,prior_mean,param,"stderr dc",0.10000000000000001
+sw_me,prior_mean,param,"stderr dinve",0.10000000000000001
+sw_me,prior_mean,param,"corr dy, dc",0
+sw_me,prior_mean,param,"corr dy, dinve",0
+sw_me,prior_mean,param,"corr dc, dinve",0
+sw_me,prior_mean,param,"crhoa",0.5
+sw_me,prior_mean,param,"csigma",1.5
+sw_me,prior_mean,param,"crpi",1.5
+sw_me,prior_mean,info1,"",0
+sw_me,prior_mean,info4,"",0
+sw_me,prior_mean,fval,"",14537.394842432223
+sw_me,prior_mean,logprior,"",17.277766292281498
+sw_me,initial,param,"stderr ea",0.46179999999999999
+sw_me,initial,param,"stderr eb",0.18185129999999999
+sw_me,initial,param,"stderr eg",0.60899999999999999
+sw_me,initial,param,"stderr eqs",0.46017000000000002
+sw_me,initial,param,"stderr em",0.2397
+sw_me,initial,param,"stderr epinf",0.14549999999999999
+sw_me,initial,param,"stderr ew",0.2089
+sw_me,initial,param,"stderr dy",0.10000000000000001
+sw_me,initial,param,"stderr dc",0.10000000000000001
+sw_me,initial,param,"stderr dinve",0.10000000000000001
+sw_me,initial,param,"corr dy, dc",0.10000000000000001
+sw_me,initial,param,"corr dy, dinve",0.10000000000000001
+sw_me,initial,param,"corr dc, dinve",0.10000000000000001
+sw_me,initial,param,"crhoa",0.96760000000000002
+sw_me,initial,param,"csigma",1.2312000000000001
+sw_me,initial,param,"crpi",1.7985
+sw_me,initial,info1,"",0
+sw_me,initial,info4,"",0
+sw_me,initial,fval,"",2646.3957210130029
+sw_me,initial,logprior,"",-7.7665693381634302
+sw_me,mild,param,"stderr ea",0.46179999999999999
+sw_me,mild,param,"stderr eb",0.18185129999999999
+sw_me,mild,param,"stderr eg",0.60899999999999999
+sw_me,mild,param,"stderr eqs",0.46017000000000002
+sw_me,mild,param,"stderr em",0.2397
+sw_me,mild,param,"stderr epinf",0.14549999999999999
+sw_me,mild,param,"stderr ew",0.2089
+sw_me,mild,param,"stderr dy",0.10000000000000001
+sw_me,mild,param,"stderr dc",0.10000000000000001
+sw_me,mild,param,"stderr dinve",0.10000000000000001
+sw_me,mild,param,"corr dy, dc",0.5
+sw_me,mild,param,"corr dy, dinve",0.5
+sw_me,mild,param,"corr dc, dinve",0.29999999999999999
+sw_me,mild,param,"crhoa",0.96760000000000002
+sw_me,mild,param,"csigma",1.2312000000000001
+sw_me,mild,param,"crpi",1.7985
+sw_me,mild,info1,"",0
+sw_me,mild,info4,"",0
+sw_me,mild,fval,"",2728.2517299430351
+sw_me,mild,logprior,"",-10.877680449274541
+sw_me,indefinite,param,"stderr ea",0.46179999999999999
+sw_me,indefinite,param,"stderr eb",0.18185129999999999
+sw_me,indefinite,param,"stderr eg",0.60899999999999999
+sw_me,indefinite,param,"stderr eqs",0.46017000000000002
+sw_me,indefinite,param,"stderr em",0.2397
+sw_me,indefinite,param,"stderr epinf",0.14549999999999999
+sw_me,indefinite,param,"stderr ew",0.2089
+sw_me,indefinite,param,"stderr dy",0.10000000000000001
+sw_me,indefinite,param,"stderr dc",0.10000000000000001
+sw_me,indefinite,param,"stderr dinve",0.10000000000000001
+sw_me,indefinite,param,"corr dy, dc",0.90000000000000002
+sw_me,indefinite,param,"corr dy, dinve",0.90000000000000002
+sw_me,indefinite,param,"corr dc, dinve",-0.90000000000000002
+sw_me,indefinite,param,"crhoa",0.96760000000000002
+sw_me,indefinite,param,"csigma",1.2312000000000001
+sw_me,indefinite,param,"crpi",1.7985
+sw_me,indefinite,info1,"",44
+sw_me,indefinite,info4,"",0.0080000000000000002
+sw_me,indefinite,fval,"",Inf
+sw_me,indefinite,logprior,"",-21.099902671496764
+sw_me,outside,param,"stderr ea",0.46179999999999999
+sw_me,outside,param,"stderr eb",0.18185129999999999
+sw_me,outside,param,"stderr eg",0.60899999999999999
+sw_me,outside,param,"stderr eqs",0.46017000000000002
+sw_me,outside,param,"stderr em",0.2397
+sw_me,outside,param,"stderr epinf",0.14549999999999999
+sw_me,outside,param,"stderr ew",0.2089
+sw_me,outside,param,"stderr dy",0.10000000000000001
+sw_me,outside,param,"stderr dc",0.10000000000000001
+sw_me,outside,param,"stderr dinve",0.10000000000000001
+sw_me,outside,param,"corr dy, dc",0.995
+sw_me,outside,param,"corr dy, dinve",0.90000000000000002
+sw_me,outside,param,"corr dc, dinve",-0.90000000000000002
+sw_me,outside,param,"crhoa",0.96760000000000002
+sw_me,outside,param,"csigma",1.2312000000000001
+sw_me,outside,param,"crpi",1.7985
+sw_me,outside,info1,"",42
+sw_me,outside,info4,"",2.5000000000000045e-05
+sw_me,outside,fval,"",Inf
+sw_me,outside,logprior,"",-22.100041560385652
+sw_both,prior_mean,param,"stderr ea",0.10000000000000001
+sw_both,prior_mean,param,"stderr eb",0.10000000000000001
+sw_both,prior_mean,param,"stderr eg",0.10000000000000001
+sw_both,prior_mean,param,"stderr eqs",0.10000000000000001
+sw_both,prior_mean,param,"stderr em",0.10000000000000001
+sw_both,prior_mean,param,"stderr epinf",0.10000000000000001
+sw_both,prior_mean,param,"stderr ew",0.10000000000000001
+sw_both,prior_mean,param,"stderr dy",0.10000000000000001
+sw_both,prior_mean,param,"stderr dc",0.10000000000000001
+sw_both,prior_mean,param,"stderr dinve",0.10000000000000001
+sw_both,prior_mean,param,"corr ea, eb",0
+sw_both,prior_mean,param,"corr ea, eg",0
+sw_both,prior_mean,param,"corr eb, eg",0
+sw_both,prior_mean,param,"corr dy, dc",0
+sw_both,prior_mean,param,"corr dy, dinve",0
+sw_both,prior_mean,param,"corr dc, dinve",0
+sw_both,prior_mean,param,"crhoa",0.5
+sw_both,prior_mean,param,"csigma",1.5
+sw_both,prior_mean,param,"crpi",1.5
+sw_both,prior_mean,info1,"",0
+sw_both,prior_mean,info4,"",0
+sw_both,prior_mean,fval,"",14536.539739618858
+sw_both,prior_mean,logprior,"",18.132869105645288
+sw_both,initial,param,"stderr ea",0.46179999999999999
+sw_both,initial,param,"stderr eb",0.18185129999999999
+sw_both,initial,param,"stderr eg",0.60899999999999999
+sw_both,initial,param,"stderr eqs",0.46017000000000002
+sw_both,initial,param,"stderr em",0.2397
+sw_both,initial,param,"stderr epinf",0.14549999999999999
+sw_both,initial,param,"stderr ew",0.2089
+sw_both,initial,param,"stderr dy",0.10000000000000001
+sw_both,initial,param,"stderr dc",0.10000000000000001
+sw_both,initial,param,"stderr dinve",0.10000000000000001
+sw_both,initial,param,"corr ea, eb",0.10000000000000001
+sw_both,initial,param,"corr ea, eg",0.10000000000000001
+sw_both,initial,param,"corr eb, eg",0.10000000000000001
+sw_both,initial,param,"corr dy, dc",0.10000000000000001
+sw_both,initial,param,"corr dy, dinve",0.10000000000000001
+sw_both,initial,param,"corr dc, dinve",0.10000000000000001
+sw_both,initial,param,"crhoa",0.96760000000000002
+sw_both,initial,param,"csigma",1.2312000000000001
+sw_both,initial,param,"crpi",1.7985
+sw_both,initial,info1,"",0
+sw_both,initial,info4,"",0
+sw_both,initial,fval,"",2659.0515117696514
+sw_both,initial,logprior,"",-7.0781331914663062
+sw_both,shocks_indefinite,param,"stderr ea",0.46179999999999999
+sw_both,shocks_indefinite,param,"stderr eb",0.18185129999999999
+sw_both,shocks_indefinite,param,"stderr eg",0.60899999999999999
+sw_both,shocks_indefinite,param,"stderr eqs",0.46017000000000002
+sw_both,shocks_indefinite,param,"stderr em",0.2397
+sw_both,shocks_indefinite,param,"stderr epinf",0.14549999999999999
+sw_both,shocks_indefinite,param,"stderr ew",0.2089
+sw_both,shocks_indefinite,param,"stderr dy",0.10000000000000001
+sw_both,shocks_indefinite,param,"stderr dc",0.10000000000000001
+sw_both,shocks_indefinite,param,"stderr dinve",0.10000000000000001
+sw_both,shocks_indefinite,param,"corr ea, eb",0.90000000000000002
+sw_both,shocks_indefinite,param,"corr ea, eg",0.90000000000000002
+sw_both,shocks_indefinite,param,"corr eb, eg",-0.90000000000000002
+sw_both,shocks_indefinite,param,"corr dy, dc",0.10000000000000001
+sw_both,shocks_indefinite,param,"corr dy, dinve",0.10000000000000001
+sw_both,shocks_indefinite,param,"corr dc, dinve",0.10000000000000001
+sw_both,shocks_indefinite,param,"crhoa",0.96760000000000002
+sw_both,shocks_indefinite,param,"csigma",1.2312000000000001
+sw_both,shocks_indefinite,param,"crpi",1.7985
+sw_both,shocks_indefinite,info1,"",43
+sw_both,shocks_indefinite,info4,"",0.090921070021351816
+sw_both,shocks_indefinite,fval,"",Inf
+sw_both,shocks_indefinite,logprior,"",-20.411466524799636
+sw_both,me_indefinite,param,"stderr ea",0.46179999999999999
+sw_both,me_indefinite,param,"stderr eb",0.18185129999999999
+sw_both,me_indefinite,param,"stderr eg",0.60899999999999999
+sw_both,me_indefinite,param,"stderr eqs",0.46017000000000002
+sw_both,me_indefinite,param,"stderr em",0.2397
+sw_both,me_indefinite,param,"stderr epinf",0.14549999999999999
+sw_both,me_indefinite,param,"stderr ew",0.2089
+sw_both,me_indefinite,param,"stderr dy",0.10000000000000001
+sw_both,me_indefinite,param,"stderr dc",0.10000000000000001
+sw_both,me_indefinite,param,"stderr dinve",0.10000000000000001
+sw_both,me_indefinite,param,"corr ea, eb",0.10000000000000001
+sw_both,me_indefinite,param,"corr ea, eg",0.10000000000000001
+sw_both,me_indefinite,param,"corr eb, eg",0.10000000000000001
+sw_both,me_indefinite,param,"corr dy, dc",0.90000000000000002
+sw_both,me_indefinite,param,"corr dy, dinve",0.90000000000000002
+sw_both,me_indefinite,param,"corr dc, dinve",-0.90000000000000002
+sw_both,me_indefinite,param,"crhoa",0.96760000000000002
+sw_both,me_indefinite,param,"csigma",1.2312000000000001
+sw_both,me_indefinite,param,"crpi",1.7985
+sw_both,me_indefinite,info1,"",44
+sw_both,me_indefinite,info4,"",0.0080000000000000002
+sw_both,me_indefinite,fval,"",Inf
+sw_both,me_indefinite,logprior,"",-20.411466524799639
+sw_both,both_indefinite,param,"stderr ea",0.46179999999999999
+sw_both,both_indefinite,param,"stderr eb",0.18185129999999999
+sw_both,both_indefinite,param,"stderr eg",0.60899999999999999
+sw_both,both_indefinite,param,"stderr eqs",0.46017000000000002
+sw_both,both_indefinite,param,"stderr em",0.2397
+sw_both,both_indefinite,param,"stderr epinf",0.14549999999999999
+sw_both,both_indefinite,param,"stderr ew",0.2089
+sw_both,both_indefinite,param,"stderr dy",0.10000000000000001
+sw_both,both_indefinite,param,"stderr dc",0.10000000000000001
+sw_both,both_indefinite,param,"stderr dinve",0.10000000000000001
+sw_both,both_indefinite,param,"corr ea, eb",0.90000000000000002
+sw_both,both_indefinite,param,"corr ea, eg",0.90000000000000002
+sw_both,both_indefinite,param,"corr eb, eg",-0.90000000000000002
+sw_both,both_indefinite,param,"corr dy, dc",0.90000000000000002
+sw_both,both_indefinite,param,"corr dy, dinve",0.90000000000000002
+sw_both,both_indefinite,param,"corr dc, dinve",-0.90000000000000002
+sw_both,both_indefinite,param,"crhoa",0.96760000000000002
+sw_both,both_indefinite,param,"csigma",1.2312000000000001
+sw_both,both_indefinite,param,"crpi",1.7985
+sw_both,both_indefinite,info1,"",43
+sw_both,both_indefinite,info4,"",0.090921070021351816
+sw_both,both_indefinite,fval,"",Inf
+sw_both,both_indefinite,logprior,"",-33.744799858132978
+sw_zero,prior_mean,param,"stderr ea",0.10000000000000001
+sw_zero,prior_mean,param,"stderr eb",0.10000000000000001
+sw_zero,prior_mean,param,"stderr dw",0.10000000000000001
+sw_zero,prior_mean,param,"corr ea, eb",0
+sw_zero,prior_mean,param,"crhoa",0.5
+sw_zero,prior_mean,info1,"",0
+sw_zero,prior_mean,info4,"",0
+sw_zero,prior_mean,fval,"",66006.060672253952
+sw_zero,prior_mean,logprior,"",5.4422454971418386
+sw_zero,initial,param,"stderr ea",0.46179999999999999
+sw_zero,initial,param,"stderr eb",0.18185129999999999
+sw_zero,initial,param,"stderr dw",0.20000000000000001
+sw_zero,initial,param,"corr ea, eb",0.10000000000000001
+sw_zero,initial,param,"crhoa",0.96760000000000002
+sw_zero,initial,info1,"",0
+sw_zero,initial,info4,"",0
+sw_zero,initial,fval,"",22495.406578503473
+sw_zero,initial,logprior,"",-5.6892127861649389
+sw_zero,corr_08,param,"stderr ea",0.46179999999999999
+sw_zero,corr_08,param,"stderr eb",0.18185129999999999
+sw_zero,corr_08,param,"stderr dw",0.20000000000000001
+sw_zero,corr_08,param,"corr ea, eb",0.80000000000000004
+sw_zero,corr_08,param,"crhoa",0.96760000000000002
+sw_zero,corr_08,info1,"",0
+sw_zero,corr_08,info4,"",0
+sw_zero,corr_08,fval,"",22975.824998674758
+sw_zero,corr_08,logprior,"",-9.1892127861649406
+sw_zero,corr_m08,param,"stderr ea",0.46179999999999999
+sw_zero,corr_m08,param,"stderr eb",0.18185129999999999
+sw_zero,corr_m08,param,"stderr dw",0.20000000000000001
+sw_zero,corr_m08,param,"corr ea, eb",-0.80000000000000004
+sw_zero,corr_m08,param,"crhoa",0.96760000000000002
+sw_zero,corr_m08,info1,"",0
+sw_zero,corr_m08,info4,"",0
+sw_zero,corr_m08,fval,"",23488.970648608429
+sw_zero,corr_m08,logprior,"",-9.1892127861649406
+sw_calcov,prior_mean,param,"stderr ea",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr eb",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr eg",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr eqs",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr em",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr epinf",0.10000000000000001
+sw_calcov,prior_mean,param,"stderr ew",0.10000000000000001
+sw_calcov,prior_mean,param,"corr em, epinf",0
+sw_calcov,prior_mean,param,"crhoa",0.5
+sw_calcov,prior_mean,param,"csigma",1.5
+sw_calcov,prior_mean,param,"crpi",1.5
+sw_calcov,prior_mean,info1,"",43
+sw_calcov,prior_mean,info4,"",0
+sw_calcov,prior_mean,fval,"",Inf
+sw_calcov,prior_mean,logprior,"",12.106466733535459
+sw_calcov,initial,param,"stderr ea",0.46179999999999999
+sw_calcov,initial,param,"stderr eb",0.18185129999999999
+sw_calcov,initial,param,"stderr eg",0.60899999999999999
+sw_calcov,initial,param,"stderr eqs",0.46017000000000002
+sw_calcov,initial,param,"stderr em",0.2397
+sw_calcov,initial,param,"stderr epinf",0.14549999999999999
+sw_calcov,initial,param,"stderr ew",0.2089
+sw_calcov,initial,param,"corr em, epinf",0.20000000000000001
+sw_calcov,initial,param,"crhoa",0.96760000000000002
+sw_calcov,initial,param,"csigma",1.2312000000000001
+sw_calcov,initial,param,"crpi",1.7985
+sw_calcov,initial,info1,"",0
+sw_calcov,initial,info4,"",0
+sw_calcov,initial,fval,"",3530.291779778508
+sw_calcov,initial,logprior,"",-12.993424452465025
+sw_calcov,small_sd,param,"stderr ea",0.050000000000000003
+sw_calcov,small_sd,param,"stderr eb",0.18185129999999999
+sw_calcov,small_sd,param,"stderr eg",0.60899999999999999
+sw_calcov,small_sd,param,"stderr eqs",0.46017000000000002
+sw_calcov,small_sd,param,"stderr em",0.2397
+sw_calcov,small_sd,param,"stderr epinf",0.14549999999999999
+sw_calcov,small_sd,param,"stderr ew",0.050000000000000003
+sw_calcov,small_sd,param,"corr em, epinf",0.20000000000000001
+sw_calcov,small_sd,param,"crhoa",0.96760000000000002
+sw_calcov,small_sd,param,"csigma",1.2312000000000001
+sw_calcov,small_sd,param,"crpi",1.7985
+sw_calcov,small_sd,info1,"",43
+sw_calcov,small_sd,info4,"",0.0075000000000000006
+sw_calcov,small_sd,fval,"",Inf
+sw_calcov,small_sd,logprior,"",-4.4928233713395738
+sw_calcov,small_sd_corr,param,"stderr ea",0.050000000000000003
+sw_calcov,small_sd_corr,param,"stderr eb",0.18185129999999999
+sw_calcov,small_sd_corr,param,"stderr eg",0.60899999999999999
+sw_calcov,small_sd_corr,param,"stderr eqs",0.46017000000000002
+sw_calcov,small_sd_corr,param,"stderr em",0.2397
+sw_calcov,small_sd_corr,param,"stderr epinf",0.14549999999999999
+sw_calcov,small_sd_corr,param,"stderr ew",0.050000000000000003
+sw_calcov,small_sd_corr,param,"corr em, epinf",0.5
+sw_calcov,small_sd_corr,param,"crhoa",0.96760000000000002
+sw_calcov,small_sd_corr,param,"csigma",1.2312000000000001
+sw_calcov,small_sd_corr,param,"crpi",1.7985
+sw_calcov,small_sd_corr,info1,"",43
+sw_calcov,small_sd_corr,info4,"",0.0075000000000000006
+sw_calcov,small_sd_corr,fval,"",Inf
+sw_calcov,small_sd_corr,logprior,"",-5.6594900380062407
+nkm_corr_pkf,prior_mean,param,"corr epsg, epsi",0
+nkm_corr_pkf,prior_mean,param,"corr epsg, epss",0
+nkm_corr_pkf,prior_mean,param,"corr epsi, epss",0
+nkm_corr_pkf,prior_mean,param,"varphip",100
+nkm_corr_pkf,prior_mean,param,"phipi",2
+nkm_corr_pkf,prior_mean,param,"phiy",0.5
+nkm_corr_pkf,prior_mean,param,"h",0.80000000000000004
+nkm_corr_pkf,prior_mean,param,"rhos",0.80000000000000004
+nkm_corr_pkf,prior_mean,param,"rhoi",0.80000000000000004
+nkm_corr_pkf,prior_mean,param,"sigz",0.0050000000000000001
+nkm_corr_pkf,prior_mean,param,"sigs",0.0050000000000000001
+nkm_corr_pkf,prior_mean,param,"sigi",0.002
+nkm_corr_pkf,prior_mean,info1,"",0
+nkm_corr_pkf,prior_mean,info4,"",0
+nkm_corr_pkf,prior_mean,fval,"",-1615.8557497134691
+nkm_corr_pkf,prior_mean,logprior,"",17.008891732965363
+nkm_corr_pkf,initial,param,"corr epsg, epsi",0.10000000000000001
+nkm_corr_pkf,initial,param,"corr epsg, epss",0.10000000000000001
+nkm_corr_pkf,initial,param,"corr epsi, epss",0.10000000000000001
+nkm_corr_pkf,initial,param,"varphip",100
+nkm_corr_pkf,initial,param,"phipi",2
+nkm_corr_pkf,initial,param,"phiy",0.5
+nkm_corr_pkf,initial,param,"h",0.80000000000000004
+nkm_corr_pkf,initial,param,"rhos",0.80000000000000004
+nkm_corr_pkf,initial,param,"rhoi",0.80000000000000004
+nkm_corr_pkf,initial,param,"sigz",0.0050000000000000001
+nkm_corr_pkf,initial,param,"sigs",0.0050000000000000001
+nkm_corr_pkf,initial,param,"sigi",0.002
+nkm_corr_pkf,initial,info1,"",0
+nkm_corr_pkf,initial,info4,"",0
+nkm_corr_pkf,initial,fval,"",-1618.2334795751588
+nkm_corr_pkf,initial,logprior,"",16.842225066298695
+nkm_corr_pkf,mild,param,"corr epsg, epsi",0.29999999999999999
+nkm_corr_pkf,mild,param,"corr epsg, epss",0.20000000000000001
+nkm_corr_pkf,mild,param,"corr epsi, epss",-0.10000000000000001
+nkm_corr_pkf,mild,param,"varphip",100
+nkm_corr_pkf,mild,param,"phipi",2
+nkm_corr_pkf,mild,param,"phiy",0.5
+nkm_corr_pkf,mild,param,"h",0.80000000000000004
+nkm_corr_pkf,mild,param,"rhos",0.80000000000000004
+nkm_corr_pkf,mild,param,"rhoi",0.80000000000000004
+nkm_corr_pkf,mild,param,"sigz",0.0050000000000000001
+nkm_corr_pkf,mild,param,"sigs",0.0050000000000000001
+nkm_corr_pkf,mild,param,"sigi",0.002
+nkm_corr_pkf,mild,info1,"",0
+nkm_corr_pkf,mild,info4,"",0
+nkm_corr_pkf,mild,fval,"",-1588.4226946904546
+nkm_corr_pkf,mild,logprior,"",16.231113955187585
+nkm_corr_pkf,indefinite,param,"corr epsg, epsi",0.90000000000000002
+nkm_corr_pkf,indefinite,param,"corr epsg, epss",0.90000000000000002
+nkm_corr_pkf,indefinite,param,"corr epsi, epss",-0.90000000000000002
+nkm_corr_pkf,indefinite,param,"varphip",100
+nkm_corr_pkf,indefinite,param,"phipi",2
+nkm_corr_pkf,indefinite,param,"phiy",0.5
+nkm_corr_pkf,indefinite,param,"h",0.80000000000000004
+nkm_corr_pkf,indefinite,param,"rhos",0.80000000000000004
+nkm_corr_pkf,indefinite,param,"rhoi",0.80000000000000004
+nkm_corr_pkf,indefinite,param,"sigz",0.0050000000000000001
+nkm_corr_pkf,indefinite,param,"sigs",0.0050000000000000001
+nkm_corr_pkf,indefinite,param,"sigi",0.002
+nkm_corr_pkf,indefinite,info1,"",43
+nkm_corr_pkf,indefinite,info4,"",0.80000000000000016
+nkm_corr_pkf,indefinite,fval,"",Inf
+nkm_corr_pkf,indefinite,logprior,"",3.5088917329653651
+nkm_corr_pkf,outside,param,"corr epsg, epsi",0.995
+nkm_corr_pkf,outside,param,"corr epsg, epss",0.90000000000000002
+nkm_corr_pkf,outside,param,"corr epsi, epss",-0.90000000000000002
+nkm_corr_pkf,outside,param,"varphip",100
+nkm_corr_pkf,outside,param,"phipi",2
+nkm_corr_pkf,outside,param,"phiy",0.5
+nkm_corr_pkf,outside,param,"h",0.80000000000000004
+nkm_corr_pkf,outside,param,"rhos",0.80000000000000004
+nkm_corr_pkf,outside,param,"rhoi",0.80000000000000004
+nkm_corr_pkf,outside,param,"sigz",0.0050000000000000001
+nkm_corr_pkf,outside,param,"sigs",0.0050000000000000001
+nkm_corr_pkf,outside,param,"sigi",0.002
+nkm_corr_pkf,outside,info1,"",42
+nkm_corr_pkf,outside,info4,"",2.5000000000000045e-05
+nkm_corr_pkf,outside,fval,"",Inf
+nkm_corr_pkf,outside,logprior,"",2.5087528440764721
+nkm_corr_ivf,prior_mean,param,"corr epsg, epsi",0
+nkm_corr_ivf,prior_mean,param,"corr epsg, epss",0
+nkm_corr_ivf,prior_mean,param,"corr epsi, epss",0
+nkm_corr_ivf,prior_mean,param,"varphip",100
+nkm_corr_ivf,prior_mean,param,"phipi",2
+nkm_corr_ivf,prior_mean,param,"phiy",0.5
+nkm_corr_ivf,prior_mean,param,"h",0.80000000000000004
+nkm_corr_ivf,prior_mean,param,"rhos",0.80000000000000004
+nkm_corr_ivf,prior_mean,param,"rhoi",0.80000000000000004
+nkm_corr_ivf,prior_mean,param,"sigz",0.0050000000000000001
+nkm_corr_ivf,prior_mean,param,"sigs",0.0050000000000000001
+nkm_corr_ivf,prior_mean,param,"sigi",0.002
+nkm_corr_ivf,prior_mean,info1,"",0
+nkm_corr_ivf,prior_mean,info4,"",0
+nkm_corr_ivf,prior_mean,fval,"",-1611.2219734728751
+nkm_corr_ivf,prior_mean,logprior,"",17.008891732965363
+nkm_corr_ivf,initial,param,"corr epsg, epsi",0.10000000000000001
+nkm_corr_ivf,initial,param,"corr epsg, epss",0.10000000000000001
+nkm_corr_ivf,initial,param,"corr epsi, epss",0.10000000000000001
+nkm_corr_ivf,initial,param,"varphip",100
+nkm_corr_ivf,initial,param,"phipi",2
+nkm_corr_ivf,initial,param,"phiy",0.5
+nkm_corr_ivf,initial,param,"h",0.80000000000000004
+nkm_corr_ivf,initial,param,"rhos",0.80000000000000004
+nkm_corr_ivf,initial,param,"rhoi",0.80000000000000004
+nkm_corr_ivf,initial,param,"sigz",0.0050000000000000001
+nkm_corr_ivf,initial,param,"sigs",0.0050000000000000001
+nkm_corr_ivf,initial,param,"sigi",0.002
+nkm_corr_ivf,initial,info1,"",0
+nkm_corr_ivf,initial,info4,"",0
+nkm_corr_ivf,initial,fval,"",-1612.553632917796
+nkm_corr_ivf,initial,logprior,"",16.842225066298695
+nkm_corr_ivf,mild,param,"corr epsg, epsi",0.29999999999999999
+nkm_corr_ivf,mild,param,"corr epsg, epss",0.20000000000000001
+nkm_corr_ivf,mild,param,"corr epsi, epss",-0.10000000000000001
+nkm_corr_ivf,mild,param,"varphip",100
+nkm_corr_ivf,mild,param,"phipi",2
+nkm_corr_ivf,mild,param,"phiy",0.5
+nkm_corr_ivf,mild,param,"h",0.80000000000000004
+nkm_corr_ivf,mild,param,"rhos",0.80000000000000004
+nkm_corr_ivf,mild,param,"rhoi",0.80000000000000004
+nkm_corr_ivf,mild,param,"sigz",0.0050000000000000001
+nkm_corr_ivf,mild,param,"sigs",0.0050000000000000001
+nkm_corr_ivf,mild,param,"sigi",0.002
+nkm_corr_ivf,mild,info1,"",0
+nkm_corr_ivf,mild,info4,"",0
+nkm_corr_ivf,mild,fval,"",-1579.6334459652458
+nkm_corr_ivf,mild,logprior,"",16.231113955187585
+nkm_corr_ivf,indefinite,param,"corr epsg, epsi",0.90000000000000002
+nkm_corr_ivf,indefinite,param,"corr epsg, epss",0.90000000000000002
+nkm_corr_ivf,indefinite,param,"corr epsi, epss",-0.90000000000000002
+nkm_corr_ivf,indefinite,param,"varphip",100
+nkm_corr_ivf,indefinite,param,"phipi",2
+nkm_corr_ivf,indefinite,param,"phiy",0.5
+nkm_corr_ivf,indefinite,param,"h",0.80000000000000004
+nkm_corr_ivf,indefinite,param,"rhos",0.80000000000000004
+nkm_corr_ivf,indefinite,param,"rhoi",0.80000000000000004
+nkm_corr_ivf,indefinite,param,"sigz",0.0050000000000000001
+nkm_corr_ivf,indefinite,param,"sigs",0.0050000000000000001
+nkm_corr_ivf,indefinite,param,"sigi",0.002
+nkm_corr_ivf,indefinite,info1,"",43
+nkm_corr_ivf,indefinite,info4,"",0.80000000000000016
+nkm_corr_ivf,indefinite,fval,"",Inf
+nkm_corr_ivf,indefinite,logprior,"",3.5088917329653651
+nkm_corr_ivf,outside,param,"corr epsg, epsi",0.995
+nkm_corr_ivf,outside,param,"corr epsg, epss",0.90000000000000002
+nkm_corr_ivf,outside,param,"corr epsi, epss",-0.90000000000000002
+nkm_corr_ivf,outside,param,"varphip",100
+nkm_corr_ivf,outside,param,"phipi",2
+nkm_corr_ivf,outside,param,"phiy",0.5
+nkm_corr_ivf,outside,param,"h",0.80000000000000004
+nkm_corr_ivf,outside,param,"rhos",0.80000000000000004
+nkm_corr_ivf,outside,param,"rhoi",0.80000000000000004
+nkm_corr_ivf,outside,param,"sigz",0.0050000000000000001
+nkm_corr_ivf,outside,param,"sigs",0.0050000000000000001
+nkm_corr_ivf,outside,param,"sigi",0.002
+nkm_corr_ivf,outside,info1,"",42
+nkm_corr_ivf,outside,info4,"",2.5000000000000045e-05
+nkm_corr_ivf,outside,fval,"",Inf
+nkm_corr_ivf,outside,logprior,"",2.5087528440764721
+nkm_me_pkf,prior_mean,param,"corr yg, inom",0
+nkm_me_pkf,prior_mean,param,"corr yg, pi",0
+nkm_me_pkf,prior_mean,param,"corr inom, pi",0
+nkm_me_pkf,prior_mean,param,"varphip",100
+nkm_me_pkf,prior_mean,param,"phipi",2
+nkm_me_pkf,prior_mean,param,"phiy",0.5
+nkm_me_pkf,prior_mean,param,"h",0.80000000000000004
+nkm_me_pkf,prior_mean,param,"rhos",0.80000000000000004
+nkm_me_pkf,prior_mean,param,"rhoi",0.80000000000000004
+nkm_me_pkf,prior_mean,param,"sigz",0.0050000000000000001
+nkm_me_pkf,prior_mean,param,"sigs",0.0050000000000000001
+nkm_me_pkf,prior_mean,param,"sigi",0.002
+nkm_me_pkf,prior_mean,info1,"",0
+nkm_me_pkf,prior_mean,info4,"",0
+nkm_me_pkf,prior_mean,fval,"",-1634.3087639812838
+nkm_me_pkf,prior_mean,logprior,"",17.008891732965363
+nkm_me_pkf,initial,param,"corr yg, inom",0.10000000000000001
+nkm_me_pkf,initial,param,"corr yg, pi",0.10000000000000001
+nkm_me_pkf,initial,param,"corr inom, pi",0.10000000000000001
+nkm_me_pkf,initial,param,"varphip",100
+nkm_me_pkf,initial,param,"phipi",2
+nkm_me_pkf,initial,param,"phiy",0.5
+nkm_me_pkf,initial,param,"h",0.80000000000000004
+nkm_me_pkf,initial,param,"rhos",0.80000000000000004
+nkm_me_pkf,initial,param,"rhoi",0.80000000000000004
+nkm_me_pkf,initial,param,"sigz",0.0050000000000000001
+nkm_me_pkf,initial,param,"sigs",0.0050000000000000001
+nkm_me_pkf,initial,param,"sigi",0.002
+nkm_me_pkf,initial,info1,"",0
+nkm_me_pkf,initial,info4,"",0
+nkm_me_pkf,initial,fval,"",-1633.3792053578957
+nkm_me_pkf,initial,logprior,"",16.842225066298695
+nkm_me_pkf,mild,param,"corr yg, inom",0.29999999999999999
+nkm_me_pkf,mild,param,"corr yg, pi",0.20000000000000001
+nkm_me_pkf,mild,param,"corr inom, pi",-0.10000000000000001
+nkm_me_pkf,mild,param,"varphip",100
+nkm_me_pkf,mild,param,"phipi",2
+nkm_me_pkf,mild,param,"phiy",0.5
+nkm_me_pkf,mild,param,"h",0.80000000000000004
+nkm_me_pkf,mild,param,"rhos",0.80000000000000004
+nkm_me_pkf,mild,param,"rhoi",0.80000000000000004
+nkm_me_pkf,mild,param,"sigz",0.0050000000000000001
+nkm_me_pkf,mild,param,"sigs",0.0050000000000000001
+nkm_me_pkf,mild,param,"sigi",0.002
+nkm_me_pkf,mild,info1,"",0
+nkm_me_pkf,mild,info4,"",0
+nkm_me_pkf,mild,fval,"",-1638.2512375737172
+nkm_me_pkf,mild,logprior,"",16.231113955187585
+nkm_me_pkf,indefinite,param,"corr yg, inom",0.90000000000000002
+nkm_me_pkf,indefinite,param,"corr yg, pi",0.90000000000000002
+nkm_me_pkf,indefinite,param,"corr inom, pi",-0.90000000000000002
+nkm_me_pkf,indefinite,param,"varphip",100
+nkm_me_pkf,indefinite,param,"phipi",2
+nkm_me_pkf,indefinite,param,"phiy",0.5
+nkm_me_pkf,indefinite,param,"h",0.80000000000000004
+nkm_me_pkf,indefinite,param,"rhos",0.80000000000000004
+nkm_me_pkf,indefinite,param,"rhoi",0.80000000000000004
+nkm_me_pkf,indefinite,param,"sigz",0.0050000000000000001
+nkm_me_pkf,indefinite,param,"sigs",0.0050000000000000001
+nkm_me_pkf,indefinite,param,"sigi",0.002
+nkm_me_pkf,indefinite,info1,"",44
+nkm_me_pkf,indefinite,info4,"",8.0000000000000049e-07
+nkm_me_pkf,indefinite,fval,"",Inf
+nkm_me_pkf,indefinite,logprior,"",3.5088917329653651

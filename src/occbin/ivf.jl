@@ -162,6 +162,8 @@ before it).
 """
 function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
     set_estimated_parameters!(context, collect(θ))
+    # MATLAB's check_bounds_and_definiteness_estimation.m (IVF_posterior.m): Sigma_e and H
+    check_definiteness_estimation!(context)
     # exogenous steady state as set by initval/endval (MATLAB's +occbin/IVF_core.m: exo_steady_state)
     setup = context.work.occbin
     model = context.models[1]

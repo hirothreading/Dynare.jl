@@ -721,6 +721,9 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
     check_stoch_simul_options(options)
     model.exogenous_nbr == 0 &&
         error("stoch_simul: does not support having no varexo in the model. As a workaround you could define a dummy exogenous variable.")
+    # MATLAB's check_model.m (stoch_simul.m, before the solution): the covariance matrices of the shocks
+    # and of the measurement errors (test/parity/covariance_checks)
+    check_model(context)
     if model.exogenous_deterministic_nbr > 0
         # order 3, and order 2 with k_order_solver: MATLAB Dynare 7.2's k_order_perturbation MEX fails
         # on models with varexo_det ("Index exceeds the number of array elements", then print_info's

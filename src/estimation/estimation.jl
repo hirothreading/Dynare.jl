@@ -610,8 +610,12 @@ function estimation_error_message(code::Integer)
     code == 6 && return "The Jacobian matrix evaluated at the steady state contains elements that are not real or are infinite."
     code == 7 && return @sprintf("One of the eigenvalues is close to 0/0 (the absolute value of numerator and denominator is smaller than %5.4f!\n If you believe that the model has a unique solution you can try to reduce the value of qz_zero_threshold.", 1e-6)
     code == 40 && return "Prior density is Inf"
+    code == 43 && return "Covariance matrix of structural shocks is not positive definite"
+    code == 44 && return "The covariance matrix of the measurement errors is not positive definite."
     code == 45 && return "Likelihood is not a number (NaN)"
     code == 47 && return "Prior density is not a number (NaN)"
+    code == 71 && return "Calibrated covariance of the structural errors implies correlation larger than +-1."
+    code == 72 && return "Calibrated covariance of the measurement errors implies correlation larger than +-1."
     code == 300 && return "IVF: The likelihood is a complex number."
     code == 301 && return "IVF: The likelihood is Inf."
     code == 302 && return "IVF: The likelihood is NaN."
@@ -698,7 +702,9 @@ function initial_estimation_checks(context::Context, θ, observations, varobs)
                     bk != 0 && (code = bk)
                 end
             catch e
-                if e isa LinearRationalExpectations.QZZeroEigenvalueException
+                if e isa CovarianceMatrixError
+                    code = e.code
+                elseif e isa LinearRationalExpectations.QZZeroEigenvalueException
                     code = 7
                 elseif e isa ComplexJacobianError
                     code = 6
