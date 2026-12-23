@@ -7,6 +7,10 @@
 %    mode, smoother2histval): fixtures_s2h.csv with M_.endo_histval, oo_.steady_state, the fields
 %    of oo_.SmoothedVariables(.Mean), the last smoothed value of each of these, and whether
 %    smoother2histval warned.
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR must be set');
 global M_ oo_ options_
@@ -22,6 +26,7 @@ copyfile(fullfile(outdir, 's2h_data.csv'), 's2h_data.csv');
 fid = fopen(fullfile(outdir, 'fixtures_s2h.csv'), 'w');
 fprintf(fid, '# smoother2histval after an MCMC (s2h_mcmc) and after the classical smoother (s2h_mode) (README.md). Written by make_s2h_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'run,quantity,name,value\n');
 for run = {'s2h_mcmc', 's2h_mode'}
     evalin('base', 'clear global M_ oo_ options_ estim_params_ bayestopt_ dataset_ dataset_info estimation_info');

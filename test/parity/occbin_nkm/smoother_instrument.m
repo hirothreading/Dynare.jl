@@ -6,8 +6,19 @@ function smoother_instrument(dynroot, workdir)
 % struct() before each call). Used by scan_smoother_branches.m and make_smoother_branch_fixtures.m.
 % Each anchor must occur exactly once. Remove the copy with smoother_uninstrument.
 target = fullfile(workdir, '+occbin');
+% A fixture script that calls ../_common/use_stock_dynare72.m has the stock copy of the patched
+% +occbin/solver.m in workdir/+occbin; the copy of the install's package below would replace it
+% with the locally patched file, so the stock text is kept and put back.
+stock_solver = '';
+if isfile(fullfile(target, 'solver.m'))
+    stock_solver = fileread(fullfile(target, 'solver.m'));
+    if contains(stock_solver, 'LOCAL PATCH'), stock_solver = ''; end   % a copy of the patched install file: not kept
+end
 if exist(target, 'dir'), rmdir(target, 's'); end
 copyfile(fullfile(dynroot, '+occbin'), target);
+if ~isempty(stock_solver)
+    fid = fopen(fullfile(target, 'solver.m'), 'w'); fwrite(fid, stock_solver); fclose(fid);
+end
 f = fullfile(target, 'DSGE_smoother.m');
 s = fileread(f);
 nl = newline;
@@ -52,6 +63,10 @@ clear functions
 rehash path
 w = which('occbin.DSGE_smoother');
 assert(contains(w, workdir) && ~startsWith(w, dynroot), 'instrumented copy not on the path: %s', w);
+if ~isempty(stock_solver)
+    w = which('occbin.solver');
+    assert(contains(w, workdir) && ~startsWith(w, dynroot), 'the stock occbin.solver is not the one MATLAB calls: %s', w);
+end
 end
 
 function s = rep(s, anchor, new)

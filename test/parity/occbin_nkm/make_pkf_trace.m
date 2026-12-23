@@ -8,6 +8,10 @@
 % the copy differs only by one inserted line that stores the per-period quantities in a global.
 % The value of the likelihood through the copy is checked against the original, bit for bit.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 dynare_root = fileparts(which('dynare'));
 t = readtable('nkm_mode_file_point.csv', 'TextType', 'string');
@@ -41,6 +45,7 @@ routines = {'kalman_update_engine', 'kalman_update_algo_1', 'solve_one_constrain
 fid = fopen(fullfile(outdir, 'pkf_coverage.txt'), 'w');
 fprintf(fid, '# Lines of Dynare 7.2 routines executed by the PKF likelihood of nkm_pkf.mod. Written by make_pkf_trace.m.\n');
 fprintf(fid, '# Format: point, routine, line number, number of executions\n');
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 for p = 1:2
     profile clear
     profile on
@@ -77,6 +82,7 @@ assert(startsWith(which('missing_observations_kalman_filter'), pwd), 'the shadow
 fid = fopen(fullfile(outdir, 'pkf_trace.csv'), 'w');
 fprintf(fid, '# Per-period trace of the PKF likelihood of nkm_pkf.mod. Written by make_pkf_trace.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,period,quantity,row,col,name,value\n');
 w = @(pt, per, q, r, c, n, v) fprintf(fid, '%s,%s,%s,%s,%s,%s,%.17g\n', pt, per, q, r, c, n, v);
 s = @(k) sprintf('%d', k);

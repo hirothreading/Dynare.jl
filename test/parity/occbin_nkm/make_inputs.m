@@ -4,6 +4,10 @@
 % Run it through run_matlab.sh make_inputs, with the two .mat files in SOURCE_DIR. Uses MATLAB
 % Dynare 7.2 routines only; no values are typed in here.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
 
@@ -40,6 +44,7 @@ original_opts = ['datafile=dataobsfile, mode_file=NKM_mh_mode_saved, mode_comput
                  'first_obs=1, mh_replic=0, plot_priors=0'];
 extra_opts = ', smoother, consider_all_endogenous, filter_step_ahead=[1:8], smoothed_state_uncertainty';
 fid_chk = fopen(fullfile(outdir, 'make_inputs_check.txt'), 'w');
+fprintf(fid_chk, '# Dynare files: %s\n', stock_status);
 for s = 1:size(setups, 1)
     f = setups{s, 1};
     variants = {['orig_' f], [original_opts extra_opts];

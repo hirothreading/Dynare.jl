@@ -1615,7 +1615,14 @@ install (copies of the `.orig-72` files in the temporary run folder, which prece
 checked with `which` and by behaviour, `test/parity/local_fixes/stock_switch_check.txt`); a fixture
 script that reaches a patched line calls it first. `occbin_nkm/scan_pkf_branches.m` and `make_pkf_noise.m` call it since 2026-12-23 (rerun of
 `scan_pkf_branches.m` with the stock files: its 200 data lines equal the committed fixture bit for
-bit); the OccBin smoother and MCMC scripts don't call it yet: add the call before rerunning one. The three fixes are in Dynare.jl (Known
+bit); every other fixture script under `test/parity` that can reach a locally patched file (OccBin solver, likelihood, smoother, filters; any
+MCMC; 34 scripts) calls `use_stock_dynare72()` at its top since 2026-12-23, writes the status in the header of each fixture it writes
+(`# Dynare files: ...`) and prints it in its log; the launchers copy the helper into the run folder, and the scripts that copy the
+install's `+occbin` package (`smoother_instrument.m`, `make_smoother_fixtures.m`) put the stock `solver.m` back. Rerun on the Mac mini
+against stock 7.2: the `occbin_pkf_missing` smoother, `occbin_ivf`, `occbin_solver` (`rbc_occbin`) and the `mcmc` case `nkm_replay` give
+files identical to the committed ones apart from the header lines (the MCMC draws repeat bit for bit with the same seed). The other 30
+scripts were syntax-checked, not rerun. The committed fixtures carry no status line (they predate it). The launchers write into the
+folder of the committed fixtures: rerun one from a copy of `test/parity` to compare without replacing them. The three fixes are in Dynare.jl (Known
 discrepancies, "Local patches": the likelihood bound is on by default, with a switch for stock
 7.2's behaviour, the lead's choice; the other two needed no code change, only tests).
 

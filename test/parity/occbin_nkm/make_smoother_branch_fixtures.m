@@ -16,6 +16,10 @@
 %   fixtures_smoother_branches_points.csv    draw,name,value
 %   smoother_branch_checks.txt
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 PATTERNS = {'^warning_320', '^conditional_converged$', '^warning_322', '^error_flag_', '^conditional_converged$', '^warning_321', '^loop_converged'};
 MAXPOINTS = 6;
 
@@ -26,6 +30,7 @@ t_total = tic;
 chk = {};
 chk{end+1} = '# Checks of the OccBin smoother branch fixtures. Written by make_smoother_branch_fixtures.m; do not edit.';
 chk{end+1} = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+chk{end+1} = sprintf('# Dynare files: %s', stock_status);
 chk{end+1} = '';
 
 scan = readtable('smoother_branch_scan.csv', 'CommentStyle', '#', 'TextType', 'string', 'ReadVariableNames', true);
@@ -121,7 +126,7 @@ assert(n_compared >= 1, 'no point where the estimation command reaches the smoot
 chk{end+1} = '';
 
 % files
-hdr = @(fid, what) fprintf(fid, '# %s Written by make_smoother_branch_fixtures.m; do not edit.\n# Dynare %s, MATLAB %s, %s, %s\n# Points where the estimation command (mode file at the point) reaches the smoother: %s; the others (infinite likelihood at the point) come from a direct call of occbin.DSGE_smoother and store_smoother_results as dynare_estimation_1.m calls them.\n', what, dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), via_est);
+hdr = @(fid, what) fprintf(fid, '# %s Written by make_smoother_branch_fixtures.m; do not edit.\n# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s\n# Points where the estimation command (mode file at the point) reaches the smoother: %s; the others (infinite likelihood at the point) come from a direct call of occbin.DSGE_smoother and store_smoother_results as dynare_estimation_1.m calls them.\n', what, dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status, via_est);
 % points
 fid = fopen(fullfile(outdir, 'fixtures_smoother_branches_points.csv'), 'w');
 hdr(fid, 'Parameter vectors (MATLAB order of the estimated parameters) of the points of fixtures_smoother_branches*.csv; the estimation command ran with a mode file holding the point, or (direct-call points, see the next line) the point was passed as xparam1.');

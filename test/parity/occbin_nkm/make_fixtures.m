@@ -3,6 +3,10 @@
 % mean and at the mode-file point. Run it through run_matlab.sh make_fixtures. Uses MATLAB
 % Dynare 7.2 routines only; no values are typed in here.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outfile = fullfile(getenv('OUT_DIR'), 'fixtures.csv');
 t = readtable('nkm_mode_file_point.csv', 'TextType', 'string');
 rows = {};
@@ -36,6 +40,7 @@ end
 fid = fopen(outfile, 'w');
 fprintf(fid, '# OccBin NKM parity fixtures. Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,quantity,name,value\n');
 for r = 1:size(rows, 1)
     fprintf(fid, '%s,%s,%s,%.17g\n', rows{r, 1}, rows{r, 2}, rows{r, 3}, rows{r, 4});

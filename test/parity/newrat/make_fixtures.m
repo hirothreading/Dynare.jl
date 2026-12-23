@@ -5,6 +5,10 @@
 % file, written into the (temporary) current folder, which MATLAB uses instead of the original:
 % the copy differs by one added line.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 dynare_config();   % puts Dynare's subfolders (optimization, ...) on the path, as dynare does
 dynare_root = fileparts(which('dynare'));
@@ -24,9 +28,10 @@ clear functions
 rehash
 assert(startsWith(which('penalty_objective_function'), pwd), 'the copy is not used');
 
-global SUMMARY OUTDIR
+global SUMMARY OUTDIR STOCK_STATUS
 SUMMARY = {};
 OUTDIR = outdir;
+STOCK_STATUS = stock_status;
 only_toy = strcmp(getenv('NEWRAT_ONLY_TOY'), '1');   % regenerate only the closed-form layer
 
 %% NKM with the OccBin inversion filter (NEWRAT_ONLY_IVF=1 runs only this): the objective is
@@ -103,6 +108,7 @@ if strcmp(getenv('NEWRAT_ONLY_IVF_RESTART'), '1')
     fid = fopen(fullfile(outdir, 'fixtures_nkm_ivf_restart_errors.csv'), 'w');
     fprintf(fid, '# newrat restarted on NKM with the inversion filter: the errors (README.md). Written by make_fixtures.m; do not edit.\n');
     fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'what,status,identifier,message\n');
     for r = 1:size(errs, 1)
         fprintf(fid, '%s,%s,"%s","%s"\n', errs{r, 1}, errs{r, 2}, errs{r, 3}, strrep(strrep(errs{r, 4}, newline, ' '), '"', ''''));
@@ -183,10 +189,11 @@ end
 end
 
 function write_trace(run, names)
-global NEWRAT_TRACE OUTDIR
+global NEWRAT_TRACE OUTDIR STOCK_STATUS
 fid_ = fopen(fullfile(OUTDIR, ['trace_' run '.csv']), 'w');
 fprintf(fid_, '# Objective evaluations of newrat (%s), in order. Written by make_fixtures.m; do not edit.\n', run);
 fprintf(fid_, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid_, '# Dynare files: %s\n', STOCK_STATUS);
 fprintf(fid_, 'eval,%s,fval,info1,info4\n', strjoin(names, ','));
 for k = 1:size(NEWRAT_TRACE, 1)
     fprintf(fid_, '%d,%s\n', k, strjoin(arrayfun(@(v) sprintf('%.17g', v), NEWRAT_TRACE(k, :), 'UniformOutput', false), ','));
@@ -214,10 +221,11 @@ write_trace(run, names);
 end
 
 function write_fixtures(run)
-global SUMMARY OUTDIR
+global SUMMARY OUTDIR STOCK_STATUS
 fid = fopen(fullfile(OUTDIR, ['fixtures_' run '.csv']), 'w');
 fprintf(fid, '# newrat parity fixtures (%s). Written by make_fixtures.m; do not edit.\n', run);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', STOCK_STATUS);
 fprintf(fid, 'run,quantity,index,value\n');
 for r = 1:size(SUMMARY, 1)
     if strcmp(SUMMARY{r, 1}, run)

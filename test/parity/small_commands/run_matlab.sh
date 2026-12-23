@@ -14,6 +14,7 @@ cp "$HERE"/*.m "$HERE"/*.mod "$HERE"/*.inc "$HERE/../_common/fx.m" "$TMP/"
 cp "$HERE/../sw2007/sw2007_common.inc" "$HERE/../sw2007/usmodel_data.csv" "$HERE/../sw2007/usmodel_mode.mat" "$TMP/"
 cp "$HERE/../occbin_nkm/NKM_common.inc" "$HERE/../occbin_nkm/nkm_data.csv" "$HERE/../occbin_nkm/full_7.2/NKM_mh_mode_saved.mat" "$HERE/../occbin_nkm/nkm_pkf_smoother_histval_outfile.mod" "$TMP/"
 cp "$HERE/../fs2000_likelihood/fs2000_data.csv" "$HERE/../mode_file/fs2000_rho005_mode.mat" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="${OUT_DIR:-$HERE}" ONLY="${ONLY:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); $SCRIPT" > "$TMP/run.log" 2>&1 < /dev/null

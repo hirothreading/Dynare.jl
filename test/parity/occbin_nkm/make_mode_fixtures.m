@@ -6,6 +6,10 @@
 % through run_matlab.sh make_mode_fixtures (about 12 minutes). Uses MATLAB Dynare 7.2 routines
 % only; no values are typed in here.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outfile = fullfile(getenv('OUT_DIR'), 'fixtures_mode.csv');
 dynare('nkm_pkf_mode', 'noclearall', 'nograph')
 opt = oo_.posterior.optimization;
@@ -33,6 +37,7 @@ loglik = evaluate_likelihood(x, M_, estim_params_, oo_, options_, bayestopt_);
 fid = fopen(outfile, 'w');
 fprintf(fid, '# End point of the NKM posterior mode search with the OccBin PKF, MATLAB newrat from the prior mean. Written by make_mode_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,quantity,name,value\n');
 for i = 1:numel(names)
     fprintf(fid, 'start,param,%s,%.17g\n', names{i}, bayestopt_.p1(i));

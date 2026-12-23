@@ -14,6 +14,10 @@
 %   exo_pos             shocks that are in the shock sequence (col = position)
 %   error_flag
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 model = getenv('MODEL');
 outfile = getenv('FIXTURE_OUT');
 assert(~isempty(model) && ~isempty(outfile), 'MODEL and FIXTURE_OUT must be set');
@@ -27,6 +31,7 @@ assert(isequal(out.piecewise, simul.piecewise) && isequal(out.linear, simul.line
 fid = fopen(outfile, 'w');
 fprintf(fid, '# OccBin solver parity fixtures for %s. Written by make_fixtures.m; do not edit.\n', model);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'quantity,period,row,col,name,value\n');
 w = @(q, t, r, c, n, v) fprintf(fid, '%s,%s,%s,%s,%s,%.17g\n', q, t, r, c, n, v);
 s = @(k) sprintf('%d', k);
@@ -96,6 +101,7 @@ if strcmp(model, 'nkm_solver')
     fid = fopen(outfile, 'w');
     fprintf(fid, '# OccBin solver parity fixtures for nkm_solver with init_regime = regime [0 1 0], regimestart [1 2 5] in the first period and maxit = 1. Written by make_fixtures.m; do not edit.\n');
     fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'quantity,period,row,col,name,value\n');
     w = @(q, t, r, c, n, v) fprintf(fid, '%s,%s,%s,%s,%s,%.17g\n', q, t, r, c, n, v);
     Y = simul.piecewise;

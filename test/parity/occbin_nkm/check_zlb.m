@@ -4,8 +4,13 @@
 % - PKF: log likelihood with OccBin against the plain linear Kalman filter at the same point
 %   (options_.occbin.likelihood.status switched off; riccati_tol = -1, the full filter).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 out = fullfile(getenv('OUT_DIR'), 'check_zlb.txt');
 fid = fopen(out, 'w');
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 t = readtable('nkm_mode_file_point.csv', 'TextType', 'string');
 for f = ["ivf", "pkf"]
     dynare(char("nkm_" + f), 'noclearall', 'nograph')

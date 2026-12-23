@@ -12,6 +12,7 @@ cp "$HERE"/*.m "$HERE"/*.mod "$TMP/"
 # inputs of ../sw2007 and ../occbin_nkm (not copied into this folder)
 cp "$HERE/../sw2007/sw2007_common.inc" "$HERE/../sw2007/usmodel_data.csv" "$HERE/../sw2007/usmodel_mode.mat" "$TMP/"
 cp "$HERE/../occbin_nkm/NKM_common.inc" "$HERE/../occbin_nkm/nkm_data.csv" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 while pgrep -x MATLAB_maca64 > /dev/null; do sleep 2; done
 echo "running MATLAB in $TMP (log: $TMP/run.log)"

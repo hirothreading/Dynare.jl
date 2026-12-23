@@ -14,6 +14,7 @@ TMP=$(mktemp -d)
 cp "$HERE/make_fixtures.m" "$HERE/toy_objective.m" "$TMP/"
 cp "$HERE/../fs2000_likelihood/fs2000_rho005.mod" "$HERE/../fs2000_likelihood/fs2000_data.csv" "$TMP/"
 cp "$HERE/../occbin_nkm/NKM_common.inc" "$HERE/../occbin_nkm/nkm_pkf.mod" "$HERE/../occbin_nkm/nkm_ivf.mod" "$HERE/../occbin_nkm/nkm_data.csv" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="$HERE" NEWRAT_ONLY_IVF="${NEWRAT_ONLY_IVF:-}" NEWRAT_ONLY_IVF_RESTART="${NEWRAT_ONLY_IVF_RESTART:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null

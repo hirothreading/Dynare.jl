@@ -4,6 +4,10 @@
 % through run_matlab.sh evaluate_points. No expected values are typed in here; the parameter
 % vectors are inputs.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outfile = fullfile(getenv('OUT_DIR'), 'fixtures_points.csv');
 dynare('nkm_pkf', 'noclearall', 'nograph')
 [dataset_, dataset_info] = makedataset(options_);
@@ -17,6 +21,7 @@ pts = readtable('points_to_evaluate.csv', 'TextType', 'string');
 fid = fopen(outfile, 'w');
 fprintf(fid, '# MATLAB PKF objective at given points. Written by evaluate_points.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,quantity,name,value\n');
 for p = 1:height(pts)
     x = pts{p, bayestopt_.name'}';

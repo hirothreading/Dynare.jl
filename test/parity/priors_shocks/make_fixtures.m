@@ -17,6 +17,10 @@
 % Then weibull_specification at a grid of expectations, standard deviations and lower bounds.
 %
 % Output (OUT_DIR): fixtures.csv (variant,point,quantity,name,name2,value; %.17g).
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
@@ -26,6 +30,7 @@ t_total = tic;
 f = fopen(fullfile(outdir, 'fixtures.csv'), 'w');
 fprintf(f, '# Weibull priors and shock/measurement-error covariances (test/parity/priors_shocks/README.md): written by make_fixtures.m\n');
 fprintf(f, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(f, '# Dynare files: %s\n', stock_status);
 fprintf(f, 'variant,point,quantity,name,name2,value\n');
 
 % variant, datafile, nobs (NaN: all observations)

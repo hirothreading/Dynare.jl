@@ -6,6 +6,10 @@
 %   fixtures_small_info.csv  run,kind,name,value : options, sizes, errors, warnings
 %   resid_output.txt         the text printed by resid (evalc capture of the dynare run, from the line "Residuals of the static equations")
 %   small_checks.txt         comparisons (seed forms, reset, histval variants) and input description
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 global M_ oo_ options_ estim_params_ bayestopt_
@@ -14,11 +18,11 @@ fv = fopen(fullfile(outdir, 'fixtures_small.csv'), 'w');
 fi = fopen(fullfile(outdir, 'fixtures_small_info.csv'), 'w');
 fr = fopen(fullfile(outdir, 'resid_output.txt'), 'w');
 fc = fopen(fullfile(outdir, 'small_checks.txt'), 'w');
-fx('header', fv, 'Reference values of the small commands, ragged rows without header: run,object,name,values.', 'make_fixtures.m');
-fx('header', fi, 'Information on the small commands fixtures: run,kind,name,value.', 'make_fixtures.m');
+fx('header', fv, 'Reference values of the small commands, ragged rows without header: run,object,name,values.', 'make_fixtures.m', stock_status);
+fx('header', fi, 'Information on the small commands fixtures: run,kind,name,value.', 'make_fixtures.m', stock_status);
 fprintf(fi, 'run,kind,name,value\n');
 fprintf(fr, '# Text printed by resid in MATLAB Dynare 7.2 (R2026a, MACA64, 2026-12-20), captured with evalc around dynare(run); written by make_fixtures.m\n');
-fx('header', fc, 'Checks of the small commands fixtures.', 'make_fixtures.m');
+fx('header', fc, 'Checks of the small commands fixtures.', 'make_fixtures.m', stock_status);
 
 % ---- input files of histval_file (written by MATLAB from input numbers; kept in the folder) ----
 x = [0.1; -0.2; 0.3; -0.4; 0.5]; c = [0.01; 0.02; 0.03; 0.04; 0.05]; e = [0; 0.1; 0.2; 0.3; 0.4];

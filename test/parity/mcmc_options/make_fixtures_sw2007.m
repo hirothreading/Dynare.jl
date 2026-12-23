@@ -27,6 +27,10 @@
 % 'array,<name>,<offset>,<rows>,<columns>' of the arrays in <tag>.f64: float64, little endian,
 % column-major, one after the other, offsets in numbers of float64), next to <tag>.csv.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 only = getenv('SW_ONLY');
 dynare_config();
@@ -86,15 +90,15 @@ end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_tune_a'))
     % mh_tune_jscale=0.3, mh_tune_guess=0.3; c1, c2 widened so that five steps in a row can meet them
     % (the convergence test of calibrate_mh_scale_parameter.m)
-    run_case('sw_tune_a', '', 'options_.mh_tune_jscale.stepsize = 20; options_.mh_tune_jscale.maxiter = 200; options_.mh_tune_jscale.c1 = 0.35; options_.mh_tune_jscale.c2 = 0.35;', true, outdir);
+    run_case('sw_tune_a', '', 'options_.mh_tune_jscale.stepsize = 20; options_.mh_tune_jscale.maxiter = 200; options_.mh_tune_jscale.c1 = 0.35; options_.mh_tune_jscale.c2 = 0.35;', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_tune_b'))
     % MATLAB's default target and guess (2.38/sqrt(npar)); stops at maxiter
-    run_case('sw_tune_b', '', 'options_.mh_tune_jscale.stepsize = 25; options_.mh_tune_jscale.maxiter = 50;', true, outdir);
+    run_case('sw_tune_b', '', 'options_.mh_tune_jscale.stepsize = 25; options_.mh_tune_jscale.maxiter = 50;', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_load'))
     % session 1, then its metropolis folder is copied to the fixtures, then session 2 (load_mh_file)
-    run_case('sw_load', '', '', false, outdir);
+    run_case('sw_load', '', '', false, outdir, stock_status);
     mdir = fullfile(outdir, 'metropolis_sw_load');
     if ~isfolder(mdir), mkdir(mdir); end
     delete(fullfile(mdir, '*.mat'));
@@ -104,13 +108,13 @@ if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_load'))
     src = fileread('sw_load.mod');
     assert(numel(strfind(src, 'mh_replic=60, mh_nblocks=2,')) == 1);
     fid = fopen('sw_load.mod', 'w'); fwrite(fid, strrep(src, 'mh_replic=60, mh_nblocks=2,', 'mh_replic=40, mh_nblocks=2, load_mh_file,')); fclose(fid);
-    run_case('sw_load', '_2', '', true, outdir);
+    run_case('sw_load', '_2', '', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_post'))
-    run_case('sw_post', '', '', false, outdir);
+    run_case('sw_post', '', '', false, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_post1'))
-    run_case('sw_post1', '', '', false, outdir);
+    run_case('sw_post1', '', '', false, outdir, stock_status);
 end
 fprintf('make_fixtures_sw2007: done\n');
 
@@ -127,7 +131,7 @@ fwrite(fid, src);
 fclose(fid);
 end
 
-function run_case(name, suffix, verbatim, record_mcmc, outdir)
+function run_case(name, suffix, verbatim, record_mcmc, outdir, stock_status)
 global M_ options_ oo_ estim_params_ bayestopt_ MO_REC MO_NORMALS MO_ITER MO_TUNE MO_SCALES MO_SUBU MO_SUBDRAWS MO_PPSDRAWS
 fx('clear');
 % the .mod file with MATLAB-only settings inserted before its estimation statement (written over the
@@ -164,7 +168,7 @@ arrays = cell(0, 2);
 
 fid = fopen(fullfile(outdir, [tag '.csv']), 'w');
 fx('header', fid, sprintf('MCMC options of MATLAB Dynare 7.2''s estimation command, Smets and Wouters (2007), case %s (see README.md); MATLAB run %.1f s. Arrays in %s.f64.', tag, elapsed, tag), ...
-   'make_fixtures_sw2007.m');
+   'make_fixtures_sw2007.m', stock_status);
 put = @(q, v) fx('row', fid, q, v);
 fprintf(fid, 'names,%s\n', strjoin(bayestopt_.name', ','));
 put('npar', npar); put('nblck', nblck); put('replic', replic);

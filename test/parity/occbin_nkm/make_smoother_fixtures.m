@@ -16,6 +16,10 @@
 % string replacement) that MATLAB uses instead of the original; the run through the copy is checked
 % to give bit-identical results.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 t_start = tic;
 workdir = pwd;
@@ -23,6 +27,7 @@ dynroot = fileparts(which('dynare'));          % <DYNARE_REF>/matlab
 chk = {};                                      % lines of smoother_checks.txt
 chk{end+1} = sprintf('# OccBin smoother checks on the NKM model. Written by make_smoother_fixtures.m; do not edit.');
 chk{end+1} = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+chk{end+1} = sprintf('# Dynare files: %s', stock_status);
 chk{end+1} = '';
 
 %% 1. The two runs of the fixtures (original Dynare 7.2 routines)
@@ -48,6 +53,10 @@ R.redux = run_model('nkm_pkf_smoother_redux');
 
 %% 3. Instrumented run of the PKF smoother (copy of +occbin in the current folder)
 copyfile(fullfile(dynroot, '+occbin'), fullfile(workdir, '+occbin'));
+% the copy of the install's package carries the locally patched solver.m over the stock copy of use_stock_dynare72: put the stock one back
+if startsWith(stock_status, 'stock files')
+    assert(strcmp(use_stock_dynare72(), stock_status), 'the stock files changed');
+end
 src = fileread(fullfile(workdir, '+occbin', 'DSGE_smoother.m'));
 td = 'getenv(''TRACE_DIR'')';
 % (a) right after the first DsgeSmoother call with occbin_options (the realtime pass)
@@ -93,15 +102,16 @@ chk{end+1} = '  are bit-identical to the run with the original routines (checked
 chk{end+1} = '';
 
 %% 4. Fixture files
-write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf.csv'), 'PKF', R.pkf, nobs);
-write_smoother_csv(fullfile(outdir, 'fixtures_smoother_ivf.csv'), 'IVF', R.ivf, nobs);
-write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf_redux.csv'), 'PKF with smoother_redux', R.redux, nobs);
+write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf.csv'), 'PKF', R.pkf, nobs, stock_status);
+write_smoother_csv(fullfile(outdir, 'fixtures_smoother_ivf.csv'), 'IVF', R.ivf, nobs, stock_status);
+write_smoother_csv(fullfile(outdir, 'fixtures_smoother_pkf_redux.csv'), 'PKF with smoother_redux', R.redux, nobs, stock_status);
 
 %% 5. Regimes
 rf = fullfile(outdir, 'fixtures_smoother_regimes.csv');
 fid = fopen(rf, 'w');
 fprintf(fid, '# OccBin smoother regime histories of the NKM model (one constraint). Written by make_smoother_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, '# history: final = oo_.occbin.smoother.regime_history, realtime = realtime_regime_history, iter = a row of regime_history_iter (iteration = its row index).\n');
 fprintf(fid, '# period = position in the history (1-based); regime and regimestart are the fields of the OccBin regime structure (space separated).\n');
 fprintf(fid, '# history = error_flag, warning_flag, n_iterations: scalar rows, value in the iteration column, period 0 (empty = field not present).\n');
@@ -146,6 +156,7 @@ tf = fullfile(outdir, 'fixtures_smoother_pkf_trace.csv');
 fid = fopen(tf, 'w');
 fprintf(fid, '# Intermediate quantities of the PKF run of the OccBin smoother (NKM), from an instrumented copy of matlab/+occbin/DSGE_smoother.m. Written by make_smoother_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, '# stage: realtime = the first DsgeSmoother call with occbin_options (regimes from the occbin Kalman update); iter<k> = the DsgeSmoother call of iteration k of the while loop.\n');
 fprintf(fid, '# quantity: alphahat = smoothed endogenous variables, alphahat0 = smoothed initial state (period 0), ahat = updated variables a_{t|t} (realtime only),\n');
 fprintf(fid, '#   P_diag = diagonal of P (one-step-ahead forecast error variance, periods 1..T+1, realtime only), state_uncertainty_diag = diagonal of the smoothed state variance (realtime only),\n');
@@ -303,11 +314,12 @@ for i = 1:size(X, 1)
 end
 end
 
-function write_smoother_csv(file, label, r, nobs)
+function write_smoother_csv(file, label, r, nobs, stock_status)
 M_ = r.M; options_ = r.options; oo_ = r.oo;
 fid = fopen(file, 'w');
 fprintf(fid, '# OccBin smoother of MATLAB Dynare 7.2''s estimation command, NKM model, %s run, mode_file = NKM_mh_mode_saved, mode_compute = 0 (see README.md). Written by make_smoother_fixtures.m; do not edit.\n', label);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, '# Levels (steady state added), as stored in oo_. linear_* = oo_.occbin.linear_smoother.* (the linear smoother, before the OccBin iterations). all-NaN fields are not written.\n');
 written = {};
 put = @(field, name, step, period, name2, v) fprintf(fid, '%s,%s,%d,%d,%s,%.17g\n', field, name, step, period, name2, v);

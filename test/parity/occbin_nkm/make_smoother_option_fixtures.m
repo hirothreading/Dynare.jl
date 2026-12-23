@@ -10,13 +10,17 @@
 %   fixtures_smoother_options.csv           variant,point,field,name,period,value : flags, SmoothedVariables (c inom inomnot pi y yg), SmoothedShocks
 %   fixtures_smoother_options_regimes.csv   variant,point,history,iteration,period,regime,regimestart
 %   smoother_option_checks.txt              per case: flags, difference to the default variant
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 global SMTRACE
 outdir = getenv('OUT_DIR');
 L = @(varargin) smoother_lib(varargin{:});
 t_total = tic;
 dynroot = fileparts(which('dynare'));
 workdir = pwd;
-stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status);
 variants = {'default', 'maxit1', 'maxit3', 'checkahead5', 'curb', 'periodic', 'periods20', 'debug', 'pkf_ivfsm'};
 settings = {'', 'smoother_maxit=1', 'smoother_maxit=3', 'smoother_check_ahead_periods=5', 'smoother_curb_retrench', ...
             'smoother_periodic_solution', 'smoother_periods=20', 'smoother_debug', 'smoother_inversion_filter'};

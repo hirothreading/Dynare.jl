@@ -11,6 +11,10 @@
 % from the state of a run of nkm_pkf_smoother.mod, with an instrumented copy of +occbin/DSGE_smoother.m
 % (smoother_instrument.m) that records which branches ran. Everything is guarded by try/catch.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 workdir = pwd;
 dynroot = fileparts(which('dynare'));
@@ -53,6 +57,7 @@ rows = cell(n, 1);
 fid = fopen(fullfile(outdir, 'smoother_branch_scan.csv'), 'w');
 fprintf(fid, '# Branches of MATLAB Dynare 7.2''s OccBin smoother (occbin.DSGE_smoother) at the points of pkf_branch_scan.csv, the mode-file point and the prior mean (%s.mod). Written by scan_smoother_branches.m; do not edit.\n', modname);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, '# Flags are 0/1 (empty after an exception). seconds = wall time of the smoother call (the scan ran with other work on the machine only if noted in the README).\n');
 fprintf(fid, 'draw,%s,%s\n', strjoin(names, ','), strjoin(cols, ','));
 for k = 1:n
@@ -70,6 +75,7 @@ up = unique(paths);
 L = {};
 L{end+1} = '# Summary of smoother_branch_scan.csv. Written by scan_smoother_branches.m; do not edit.';
 L{end+1} = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+L{end+1} = sprintf('# Dynare files: %s', stock_status);
 L{end+1} = sprintf('%d points: %d prior draws of pkf_branch_scan.csv%s, the mode-file point and the prior mean.', n, 200, iff(extra > 0, sprintf(' and %d more from the same generator', extra), ''));
 L{end+1} = '';
 L{end+1} = 'Paths (a point has exactly one path; see make_path in this script):';

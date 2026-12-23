@@ -6,6 +6,10 @@
 % Run it through run_matlab.sh time_matlab.
 
 % Optional: MATLAB_THREADS=<n> sets maxNumCompThreads (default: MATLAB's, one per core).
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 if ~isempty(getenv('MATLAB_THREADS'))
     maxNumCompThreads(str2double(getenv('MATLAB_THREADS')));
 end
@@ -45,6 +49,7 @@ fid = fopen(outfile, 'w');
 fprintf(fid, '# Written by test/parity/occbin_nkm/time_matlab.m. Dynare %s, MATLAB %s, %s, %s\n', ...
         dynare_version(), version, computer, char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
 fprintf(fid, '# maxNumCompThreads %d, %d warm-up calls excluded\n', maxNumCompThreads, n_warmup);
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'filter,point,objective,n,min_s,q25_s,median_s,q75_s,max_s\n');
 for r = 1:size(rows, 1)
     fprintf(fid, '%s,%s,%.17g,%d,%.6g,%.6g,%.6g,%.6g,%.6g\n', rows{r, :});

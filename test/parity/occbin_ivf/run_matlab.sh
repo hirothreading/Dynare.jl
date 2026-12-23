@@ -11,6 +11,7 @@ TMP=$(mktemp -d)
 cp "$HERE/make_fixtures.m" "$HERE/nkm_ivf_missing.mod" "$HERE/nkm_data_missing_ivf.csv" "$TMP/"
 N="$HERE/../occbin_nkm"; cp "$N/nkm_ivf.mod" "$N/nkm_mode_file_point.csv" "$N/points_to_evaluate.csv" "$N/pkf_branch_scan.csv" "$TMP/"
 cp "$HERE/../occbin_nkm/NKM_common.inc" "$HERE/../occbin_nkm/nkm_data.csv" "$HERE/../occbin_nkm/fixtures_mode.csv" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="$HERE" IVF_MISSING="${IVF_MISSING:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null

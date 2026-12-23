@@ -12,6 +12,10 @@
 %   at MATLAB's newrat end point (../occbin_nkm/fixtures_mode.csv) and at Dynare.jl's
 %   (../occbin_nkm/points_to_evaluate.csv).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 
 %% fs2000_rho005
@@ -23,14 +27,14 @@ x = oo_.posterior.optimization.mode;
 hh = reshape(hessian(@dsge_likelihood, x, options_.gstep, dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, ...
                      oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state), numel(x), numel(x));
 write_case(outdir, 'fs2000_estimation', bayestopt_.name, x, -oo_.posterior.optimization.log_density, hh, ...
-           oo_.posterior.optimization.Variance, oo_.MarginalDensity.LaplaceApproximation);
+           oo_.posterior.optimization.Variance, oo_.MarginalDensity.LaplaceApproximation, stock_status);
 options_.riccati_tol = -1;
 fval = dsge_likelihood(x, dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, ...
                        oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state);
 hh = reshape(hessian(@dsge_likelihood, x, options_.gstep, dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, ...
                      oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state), numel(x), numel(x));
 [invhess, laplace] = variance_and_laplace(hh, fval);
-write_case(outdir, 'fs2000_full_filter', bayestopt_.name, x, fval, hh, invhess, laplace);
+write_case(outdir, 'fs2000_full_filter', bayestopt_.name, x, fval, hh, invhess, laplace, stock_status);
 
 %% NKM with the OccBin PKF (mode_compute = 0: the estimation command only evaluates the posterior)
 dynare('nkm_pkf', 'noclearall', 'nograph')
@@ -51,7 +55,7 @@ for k = 1:size(points, 1)
     hh = reshape(hessian(@dsge_likelihood, x, options_.gstep, dataset_, dataset_info, options_, M_, estim_params_, bayestopt_, bounds, ...
                          oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state), numel(x), numel(x));
     [invhess, laplace] = variance_and_laplace(hh, fval);
-    write_case(outdir, points{k, 1}, bayestopt_.name, x, fval, hh, invhess, laplace);
+    write_case(outdir, points{k, 1}, bayestopt_.name, x, fval, hh, invhess, laplace, stock_status);
 end
 fprintf('make_fixtures: done\n');
 
@@ -70,11 +74,12 @@ else
 end
 end
 
-function write_case(outdir, name, names, x, fval, hh, invhess, laplace)
+function write_case(outdir, name, names, x, fval, hh, invhess, laplace, stock_status)
 n = numel(x);
 fid = fopen(fullfile(outdir, ['fixtures_' name '.csv']), 'w');
 fprintf(fid, '# Hessian at the posterior mode (hessian.m), case %s. Written by make_fixtures.m; do not edit.\n', name);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'quantity,index,name,value\n');
 for i = 1:n
     fprintf(fid, 'x,%d,%s,%.17g\n', i, names{i}, x(i));

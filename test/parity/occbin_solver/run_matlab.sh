@@ -9,6 +9,7 @@ DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
 TMP=$(mktemp -d)
 cp "$HERE/$MODEL.mod" "$HERE/NKM_common.inc" "$HERE/make_fixtures.m" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 MODEL="$MODEL" FIXTURE_OUT="$HERE/fixtures_$MODEL.csv" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" \

@@ -7,10 +7,14 @@
 %   fixtures_histval_<case>.csv         variable,lag_position,value of M_.endo_histval / M_.exo_histval after smoother2histval
 %   fixtures_histval_forecast.csv       occbin.forecast from the histval of period 42 (as NKM.mod does)
 %   tools_checks.txt                    file names, formats, exceptions, M_/oo_ fields that changed
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 L = @(varargin) smoother_lib(varargin{:});
 t_total = tic;
-stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status);
 chk = {'# Checks of the occbin_write_regimes and smoother2histval fixtures. Written by make_tools_fixtures.m; do not edit.', stamp, ''};
 
 %% 1. occbin_write_regimes

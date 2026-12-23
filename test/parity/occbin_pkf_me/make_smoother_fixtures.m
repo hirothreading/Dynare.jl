@@ -10,12 +10,17 @@
 % first draw of the scan whose smoother converges after a loop with no warning ("loop") and the first with
 % periodic regimes ("periodic"), model nkm_pkf_me_smoother.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 L = @(varargin) smoother_lib(varargin{:});
 t_total = tic;
 mfp = readtable('nkm_mode_file_point.csv', 'TextType', 'string');
 chk = {'# Checks of the OccBin smoother fixtures with measurement errors. Written by make_smoother_fixtures.m; do not edit.', ...
-       sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd'))), ''};
+       sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd'))), ...
+       sprintf('# Dynare files: %s', stock_status), ''};
 models = {'nkm_pkf_me', 'nkm_pkf_me_est'};
 for m = 1:2
     plain = models{m};
@@ -33,7 +38,7 @@ for m = 1:2
     S = L('prepare_state', L('run_model', sm));
     cfg = struct('mod', sm, 'modefile', [plain '_mode'], 'label', 'mode_file_point', 'x', x, 'names', {names}, ...
                  'prefix', ['fixtures_smoother_' strrep(plain, 'nkm_', '')], 'outdir', outdir, 'steps', [1 4], 'S', S, ...
-                 'what', ['nkm_' strrep(plain, 'nkm_', '') '_smoother.mod']);
+                 'what', ['nkm_' strrep(plain, 'nkm_', '') '_smoother.mod'], 'stock_status', stock_status);
     info = smoother_fixture_set(cfg);
     chk{end+1} = ['(' plain ') ' info.line]; %#ok<AGROW>
     % flags of the smoother at other points of this folder's likelihood fixtures (direct call; checks only)

@@ -10,6 +10,10 @@
 % - trace.csv: for the named points, per period, the filtered shocks and the regime of the
 %   period's OccBin solution (binding now, number of regime segments, start of the last one).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 if strcmp(getenv('IVF_MISSING'), '1')
     % IVF_MISSING=1: only the case with missing observations (nkm_ivf_missing.mod, gaps in 7
@@ -30,6 +34,7 @@ if strcmp(getenv('IVF_MISSING'), '1')
     fid = fopen(fullfile(outdir, 'fixtures_missing.csv'), 'w');
     fprintf(fid, '# OccBin IVF parity fixtures with missing observations (NKM). Written by make_fixtures.m; do not edit.\n');
     fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'point,quantity,name,value\n');
     for p = 1:size(points, 1)
         x = points{p, 2};
@@ -69,9 +74,11 @@ end
 fid = fopen(fullfile(outdir, 'fixtures.csv'), 'w');
 fprintf(fid, '# OccBin IVF parity fixtures (NKM). Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,quantity,name,value\n');
 ftr = fopen(fullfile(outdir, 'trace.csv'), 'w');
 fprintf(ftr, '# OccBin IVF per-period trace (NKM): filtered shocks and regimes. Written by make_fixtures.m; do not edit.\n');
+fprintf(ftr, '# Dynare files: %s\n', stock_status);
 fprintf(ftr, 'point,period,%s,binding,n_segments,last_start\n', strjoin(M_.exo_names', ','));
 for p = 1:size(points, 1)
     x = points{p, 2};

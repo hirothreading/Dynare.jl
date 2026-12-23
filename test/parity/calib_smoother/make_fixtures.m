@@ -9,6 +9,10 @@
 %   fixtures_cs_info.csv  run,kind,name,value : sizes of the stored fields, flags (OccBin), options, errors, steady state
 %   cs_checks.txt         dating check of the smoothed shocks (state equation residuals for shocks dated t-1, t, t+1), sizes
 % Thinned (size): the variables listed in VARS below for each model (all shocks), the full list of fields only in info.
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 global M_ oo_ options_ estim_params_ bayestopt_
@@ -24,10 +28,10 @@ if ~isempty(getenv('ONLY')), k = ismember(runs(:, 1), strsplit(getenv('ONLY'), '
 fv = fopen(fullfile(outdir, 'fixtures_cs.csv'), 'w');
 fi = fopen(fullfile(outdir, 'fixtures_cs_info.csv'), 'w');
 fc = fopen(fullfile(outdir, 'cs_checks.txt'), 'w');
-fx('header', fv, 'Smoother results of calib_smoother, ragged rows without header: run,object,variable,values.', 'make_fixtures.m');
-fx('header', fi, 'Information on the calib_smoother fixtures: run,kind,name,value.', 'make_fixtures.m');
+fx('header', fv, 'Smoother results of calib_smoother, ragged rows without header: run,object,variable,values.', 'make_fixtures.m', stock_status);
+fx('header', fi, 'Information on the calib_smoother fixtures: run,kind,name,value.', 'make_fixtures.m', stock_status);
 fprintf(fi, 'run,kind,name,value\n');
-fx('header', fc, 'Dating of the smoothed shocks and sizes, calib_smoother fixtures.', 'make_fixtures.m');
+fx('header', fc, 'Dating of the smoothed shocks and sizes, calib_smoother fixtures.', 'make_fixtures.m', stock_status);
 for r = 1:size(runs, 1)
     name = runs{r, 1}; vars = runs{r, 2};
     fx('clear');

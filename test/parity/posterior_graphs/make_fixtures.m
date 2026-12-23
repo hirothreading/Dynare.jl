@@ -35,6 +35,10 @@
 %
 % None of these runs reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
 dynare_config();
@@ -72,7 +76,7 @@ for f = {'plot_classical_smoother_results', 'trace_plot', 'mh_autocorrelation_fu
 end
 
 ffid = fopen(fullfile(outdir, 'files.csv'), 'w');
-fx('header', ffid, 'Graph files written by MATLAB Dynare 7.2 in each run (test/parity/posterior_graphs/README.md); no run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover)', 'make_fixtures.m');
+fx('header', ffid, 'Graph files written by MATLAB Dynare 7.2 in each run (test/parity/posterior_graphs/README.md); no run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover)', 'make_fixtures.m', stock_status);
 fprintf(ffid, 'variant,file\n');
 
 %% pg_sw: the MCMC
@@ -92,7 +96,7 @@ end
 
 fid = fopen(fullfile(outdir, 'pg_sw.csv'), 'w');
 fx('header', fid, sprintf('Posterior graphs of MATLAB Dynare 7.2''s estimation command, Smets and Wouters (2007), case pg_sw (see README.md); MATLAB run %.1f s; which gaminv: %s; which betainv: %s; which norminv: %s; which wblinv: %s. Arrays in pg_sw.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).', ...
-                          elapsed, which('gaminv'), which('betainv'), which('norminv'), which('wblinv')), 'make_fixtures.m');
+                          elapsed, which('gaminv'), which('betainv'), which('norminv'), which('wblinv')), 'make_fixtures.m', stock_status);
 arrays = cell(0, 2);
 npar = numel(bayestopt_.name);
 fprintf(fid, 'names,%s\n', strjoin(bayestopt_.name', ','));
@@ -216,7 +220,7 @@ clean_graphs('pg_priors');
 run_mod('pg_priors', src_pr);
 list_files(ffid, 'pg_priors', 'pg_priors');
 fid = fopen(fullfile(outdir, 'pg_priors.csv'), 'w');
-fx('header', fid, 'Posterior graphs of MATLAB Dynare 7.2''s estimation command, the other prior shapes, case pg_priors (see README.md). Arrays in pg_priors.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).', 'make_fixtures.m');
+fx('header', fid, 'Posterior graphs of MATLAB Dynare 7.2''s estimation command, the other prior shapes, case pg_priors (see README.md). Arrays in pg_priors.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).', 'make_fixtures.m', stock_status);
 arrays = cell(0, 2);
 npar = numel(bayestopt_.name);
 fprintf(fid, 'names,%s\n', strjoin(bayestopt_.name', ','));

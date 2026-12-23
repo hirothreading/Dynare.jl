@@ -12,6 +12,7 @@ if pgrep -x MATLAB_maca64 > /dev/null; then echo "another MATLAB is running; wai
 TMP=$(mktemp -d)
 cp "$HERE"/make_fixtures.m "$HERE"/*.mod "$HERE/../_common/fx.m" "$TMP/"
 cp "$HERE/../forecast/fs2000_common.inc" "$HERE/../fs2000_likelihood/fs2000_data.csv" "$HERE/../mode_file/fs2000_rho005_mode.mat" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="${OUT_DIR:-$HERE}" MO_ONLY="${MO_ONLY:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null

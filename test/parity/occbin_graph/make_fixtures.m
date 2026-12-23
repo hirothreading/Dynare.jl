@@ -24,6 +24,10 @@
 %   file          text = file name in <case>/graphs
 %   solver_error_flag   value
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 cases = {'rbc_occbin', 'rbc_occbin_all', 'rbc_occbin_noconstant', 'nkm_graph_all', ...
          'nkm_graph_noconstant', 'nkm_graph_dup', 'nkm_graph_epsg', 'nkm_graph_unknown'};
 outdir = getenv('FIXTURE_DIR');
@@ -56,6 +60,7 @@ for ic = 1:numel(cases)
     fprintf(fid, '# occbin_graph parity fixtures for %s.mod. Written by make_fixtures.m; do not edit.\n', model);
     fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s. OccBin solver error_flag 0 (the patched failure branch of +occbin/solver.m is not reached).\n', ...
             dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'what,fig,panel,k,text,value\n');
     w = @(what, fig, panel, k, text, v) fprintf(fid, '%s,%d,%d,%d,"%s",%.17g\n', what, fig, panel, k, text, v);
     w('solver_error_flag', 0, 0, 0, '', oo_.occbin.simul.error_flag(1));
@@ -128,6 +133,7 @@ fid = fopen(fullfile(outdir, 'fixtures_nograph.csv'), 'w');
 fprintf(fid, '# rbc_occbin.mod run with nograph. Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s. OccBin solver error_flag 0 (the patched failure branch of +occbin/solver.m is not reached).\n', ...
         dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'what,k,text,value\n');
 fprintf(fid, 'nograph,0,,%d\n', options_.nograph);
 fprintf(fid, 'nodisplay,0,,%d\n', options_.nodisplay);

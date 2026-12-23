@@ -10,6 +10,7 @@ function info = smoother_fixture_set(cfg)
 %   label      name of the point; x: the point (column, MATLAB's order); names: parameter names
 %   prefix     output file prefix (files <prefix>.csv, _regimes, _trace, _trace_regimes, _point)
 %   outdir, steps (k-step ahead steps written), S (state from smoother_lib prepare_state), what (text)
+%   stock_status  (optional) the text returned by use_stock_dynare72, written into each header
 % Per point: the estimation command with a mode file at the point (original routines), the same with
 % an instrumented +occbin/DSGE_smoother.m, and a direct call as dynare_estimation_1 does; the three are
 % asserted bit-identical when the estimation command reaches the smoother (otherwise the direct call
@@ -64,6 +65,9 @@ end
 oo = res.oo; M = res.M; opt = res.options; T = trace; sm = oo.occbin.smoother;
 nobs = opt.nobs;
 stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+if isfield(cfg, 'stock_status')   % the status text of ../_common/use_stock_dynare72.m, set by the driver
+    stamp = sprintf('%s\n# Dynare files: %s', stamp, cfg.stock_status);
+end
 nm = cfg.names(:)';
 % ---- point
 fid = fopen(fullfile(cfg.outdir, [cfg.prefix '_point.csv']), 'w');

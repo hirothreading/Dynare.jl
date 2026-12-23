@@ -6,6 +6,10 @@
 % estimation objective (dsge_likelihood with the PKF), its error code, and the log likelihood
 % (the objective minus the log prior, sign changed).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 dynare('nkm_pkf_missing', 'noclearall', 'nograph')
 [dataset_, dataset_info] = makedataset(options_);
@@ -27,6 +31,7 @@ fid = fopen(fullfile(outdir, 'fixtures.csv'), 'w');
 fprintf(fid, '# OccBin PKF with missing observations, parity fixtures (NKM). Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s; missing (period:variable): %s\n', dynare_version(), version, computer, ...
         char(datetime('today', 'Format', 'yyyy-MM-dd')), missing_list);
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'point,quantity,name,value\n');
 for p = 1:size(points, 1)
     x = points{p, 2};

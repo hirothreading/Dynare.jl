@@ -10,6 +10,10 @@
 %    forecast command), then stoch_simul (se_<command>) or forecast (se_<command>_fc; se_fc_only:
 %    forecast right after the estimation). fixtures_side_effects.csv: M_.params, diag(M_.Sigma_e),
 %    oo_.irfs and oo_.forecast after the run; fixtures_side_effects_status.csv: whether the run worked.
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR must be set');
 only = getenv('ONLY');
@@ -18,6 +22,7 @@ only = getenv('ONLY');
 fid = fopen(fullfile(outdir, 'fixtures_start.csv'), 'w');
 fprintf(fid, '# The estimation command from an infeasible starting point (README.md). Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'run,status,initial_check_message,start_fval,start_info,identifier,message\n');
 runs = {'start_bk_mc4', 'start_bk_mc5', 'start_priorinf_mc4', 'start_priorinf_mc5', 'start_bounds_mc4', 'start_bounds_mc5', ...
         'start_indet_mc4', 'start_indet_mc5', 'start_nkm_indet_mc5'};
@@ -58,10 +63,12 @@ fclose(fid);
 fid = fopen(fullfile(outdir, 'fixtures_side_effects.csv'), 'w');
 fprintf(fid, '# M_.params, diag(M_.Sigma_e) and oo_.irfs at the end of each se_*.mod run (README.md). Written by make_fixtures.m; do not edit.\n');
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'run,quantity,name,index,value\n');
 fid2 = fopen(fullfile(outdir, 'fixtures_side_effects_status.csv'), 'w');
 fprintf(fid2, '# Whether each se_*.mod run worked (README.md). Written by make_fixtures.m; do not edit.\n');
 fprintf(fid2, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid2, '# Dynare files: %s\n', stock_status);
 fprintf(fid2, 'run,status,message\n');
 runs = {'se_ref', 'se_cf', 'se_sd', 'se_rsd', 'se_icd', 'se_cs', 'se_fc', 'se_fc_only', 'se_cf_fc', 'se_sd_fc', 'se_cs_fc'};
 for k = 1:numel(runs)

@@ -8,10 +8,14 @@
 %   fixtures_smoother_mcmc_<run>_mean.csv          the Mean (and Median, HPD) fields of oo_.SmoothedVariables, SmoothedShocks, ...
 %   fixtures_smoother_mcmc_<run>_draws.csv         the parameter draws used by the posterior smoother (<run>_param1.mat)
 %   fixtures_smoother_mcmc_<run>_perdraw.csv       smoothed variables, shocks and regimes of three of those draws
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 L = @(varargin) smoother_lib(varargin{:});
 t_total = tic;
-stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+stamp = sprintf('# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status);
 txt = {'# Smoother after an MCMC on NKM: results of MATLAB Dynare 7.2. Written by make_mcmc_fixtures.m; do not edit.', stamp, ...
        '# The code path (read from dynare_estimation_1.m, prior_posterior_statistics.m, prior_posterior_statistics_core.m) is in README.md, section "Smoother after an MCMC".', ''};
 runs = {'pkf', 'nkm_pkf_smoother_mcmc'; 'pkf_det', 'nkm_pkf_smoother_mcmc_det'; 'ivf', 'nkm_ivf_smoother_mcmc'};

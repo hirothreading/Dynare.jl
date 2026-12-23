@@ -7,6 +7,10 @@
 %   fixtures_forecast_info.csv    run,kind,name,value : steady state used (ys), initial values (histval), options, H, errors
 %   fixtures_forecast_draws.csv   the standard normal draws of the order>1 runs (simulation bands), run,replication,v1..: randn(nxs,horizon), column-major
 %   forecast_checks.txt           replay checks (the bands recomputed from the stored draws) and the fields of oo_.MeanForecast/PointForecast of the MH run
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 global M_ oo_ options_ estim_params_ bayestopt_
@@ -18,11 +22,11 @@ fv = fopen(fullfile(outdir, 'fixtures_forecast.csv'), 'w');
 fi = fopen(fullfile(outdir, 'fixtures_forecast_info.csv'), 'w');
 fd = fopen(fullfile(outdir, 'fixtures_forecast_draws.csv'), 'w');
 fc = fopen(fullfile(outdir, 'forecast_checks.txt'), 'w');
-fx('header', fv, 'oo_.forecast of the forecast fixtures, ragged rows without header: run,object,variable,values for the forecast periods 1..T.', 'make_fixtures.m');
-fx('header', fi, 'Information on the forecast fixtures: run,kind,name,value (kinds: ys, histval, option, H, field, error).', 'make_fixtures.m');
+fx('header', fv, 'oo_.forecast of the forecast fixtures, ragged rows without header: run,object,variable,values for the forecast periods 1..T.', 'make_fixtures.m', stock_status);
+fx('header', fi, 'Information on the forecast fixtures: run,kind,name,value (kinds: ys, histval, option, H, field, error).', 'make_fixtures.m', stock_status);
 fprintf(fi, 'run,kind,name,value\n');
-fx('header', fd, 'Standard normal draws randn(nxs,horizon) (column-major) of the simulated bands of order>1 forecasts, one row per replication: run,replication,values. Seed: set_dynare_seed(11) in the .mod.', 'make_fixtures.m');
-fx('header', fc, 'Checks of the forecast fixtures: replay of the simulated bands from the stored draws; fields of the MH forecast objects.', 'make_fixtures.m');
+fx('header', fd, 'Standard normal draws randn(nxs,horizon) (column-major) of the simulated bands of order>1 forecasts, one row per replication: run,replication,values. Seed: set_dynare_seed(11) in the .mod.', 'make_fixtures.m', stock_status);
+fx('header', fc, 'Checks of the forecast fixtures: replay of the simulated bands from the stored draws; fields of the MH forecast objects.', 'make_fixtures.m', stock_status);
 for r = 1:numel(runs)
     name = runs{r};
     fx('clear');

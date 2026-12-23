@@ -26,6 +26,10 @@
 % kernel_raftery_lewis.csv (raftery_lewis.m on a chain, for three quantiles; DG_ONLY=kernel, after
 % the sw_short case).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 only = getenv('DG_ONLY');
 dynare_config();
@@ -45,16 +49,16 @@ variant = @(tag, drop, taper, interval, rl, qrs) struct('tag', tag, 'mh_drop', d
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_diag'))
     run_case('sw_diag', '', ...
              [variant('drop0', 0, [2 5 10 20 50], [0.1 0.7], true, [0.1 0.02 0.8]), ...
-              variant('invalid', 0.3, [4 8 15], [0.6 0.2], true, [0.005 0.025 0.95])], outdir);
+              variant('invalid', 0.3, [4 8 15], [0.6 0.2], true, [0.005 0.025 0.95])], outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_diag1'))
     % three files of at most 800 draws (MAX_nruns = ceil(MaxNumberOfBytes/(npar+2)/8), 36 parameters)
     run_case('sw_diag1', 'options_.MaxNumberOfBytes = 800*(36+2)*8;', ...
-             variant('b', 0.2, [3 6], [0.25 0.45], true, [0.05 0.01 0.9]), outdir);
+             variant('b', 0.2, [3 6], [0.25 0.45], true, [0.05 0.01 0.9]), outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_short'))
     % mh_drop = 0.99 keeps 3 draws per chain: Nc = 0 lags in mcmc_ifac.m (DYNARE_BUGS.md #72)
-    run_case('sw_short', '', variant('tiny', 0.99, [4 8 15], [0.2 0.5], false, [0.025 0.005 0.95]), outdir);
+    run_case('sw_short', '', variant('tiny', 0.99, [4 8 15], [0.2 0.5], false, [0.025 0.005 0.95]), outdir, stock_status);
     % mcmc_ifac.m on the first n draws of the first parameter of chain 1, for several Nc
     s = load(fullfile('sw_short', 'metropolis', 'sw_short_mh1_blck1.mat'), 'x2');
     K = [];
@@ -64,7 +68,7 @@ if isempty(only) || any(strcmp(strsplit(only, ','), 'sw_short'))
         end
     end
     fid = fopen(fullfile(outdir, 'kernel_ifac.csv'), 'w');
-    fx('header', fid, 'mcmc_ifac.m (Dynare 7.2) on the first n draws of parameter 1 of chain 1 of metropolis_sw_short; columns n, Nc, Ifac', 'make_fixtures.m');
+    fx('header', fid, 'mcmc_ifac.m (Dynare 7.2) on the first n draws of parameter 1 of chain 1 of metropolis_sw_short; columns n, Nc, Ifac', 'make_fixtures.m', stock_status);
     for i = 1:size(K, 1)
         fx('row', fid, 'ifac', K(i, :));
     end
@@ -84,7 +88,7 @@ if isempty(only) || any(strcmp(strsplit(only, ','), 'kernel'))
     r = raftery_lewis([1;0;0;1;0;1;1;0;1;0;0;1;0;1;1;0], 0.5, 0.1, 0.95);
     K = [K; 0.5 0.1 0.95 0 r.M_burn r.N_prec r.k_thin r.k_ind r.I_stat r.N_total r.N_min];
     fid = fopen(fullfile(outdir, 'kernel_raftery_lewis.csv'), 'w');
-    fx('header', fid, 'raftery_lewis.m (Dynare 7.2) on chain 1 of metropolis_sw_short and on the series [1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0]; columns q, r, s, parameter (0: the series), M_burn, N_prec, k_thin, k_ind, I_stat, N_total, N_min', 'make_fixtures.m');
+    fx('header', fid, 'raftery_lewis.m (Dynare 7.2) on chain 1 of metropolis_sw_short and on the series [1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0]; columns q, r, s, parameter (0: the series), M_burn, N_prec, k_thin, k_ind, I_stat, N_total, N_min', 'make_fixtures.m', stock_status);
     for i = 1:size(K, 1)
         fx('row', fid, 'rl', K(i, :));
     end
@@ -105,7 +109,7 @@ fwrite(fid, src);
 fclose(fid);
 end
 
-function run_case(name, verbatim, variants, outdir)
+function run_case(name, verbatim, variants, outdir, stock_status)
 global M_ options_ oo_ estim_params_ bayestopt_
 fx('clear');
 % MATLAB-only settings inserted before the estimation statement of the copy (the text is put back)
@@ -137,7 +141,7 @@ graph_files = sort({g.name});
 input = struct('tag', name, 'mh_drop', options_.mh_drop, 'taper_steps', options_.convergence.geweke.taper_steps, ...
                'geweke_interval', options_.convergence.geweke.geweke_interval, ...
                'rl', options_.convergence.rafterylewis.indicator, 'qrs', options_.convergence.rafterylewis.qrs);
-write_tag(name, input, elapsed, graph_files, outdir);
+write_tag(name, input, elapsed, graph_files, outdir, stock_status);
 for v = variants
     options_.mh_drop = v.mh_drop;
     options_.convergence.geweke.taper_steps = v.taper_steps;
@@ -149,7 +153,7 @@ for v = variants
     clear_appdata();
     t0 = tic;
     oo_ = mcmc_diagnostics(options_, estim_params_, M_, oo_);
-    write_tag([name '_' v.tag], v, toc(t0), {}, outdir);
+    write_tag([name '_' v.tag], v, toc(t0), {}, outdir, stock_status);
 end
 end
 
@@ -159,7 +163,7 @@ for a = {'DG_UDIAG', 'DG_XX', 'DG_MDIAG'}
 end
 end
 
-function write_tag(tag, input, elapsed, graph_files, outdir)
+function write_tag(tag, input, elapsed, graph_files, outdir, stock_status)
 global M_ options_ oo_ estim_params_
 metropolis = fullfile(M_.dname, 'metropolis');
 record = load_last_mh_history_file(metropolis, M_.fname);
@@ -171,7 +175,7 @@ end
 arrays = cell(0, 2);
 fid = fopen(fullfile(outdir, [tag '.csv']), 'w');
 fx('header', fid, sprintf('MCMC convergence diagnostics of MATLAB Dynare 7.2, Smets and Wouters (2007), %s (see README.md); MATLAB %.1f s. Arrays in %s.f64.', tag, elapsed, tag), ...
-   'make_fixtures.m');
+   'make_fixtures.m', stock_status);
 put = @(q, v) fx('row', fid, q, v);
 fprintf(fid, 'names,%s\n', strjoin(names', ','));
 fprintf(fid, 'graph_files%s\n', sprintf(',%s', graph_files{:}));

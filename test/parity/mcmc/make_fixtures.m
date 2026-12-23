@@ -23,6 +23,10 @@
 %                   variances (its Hessian there is not positive definite), mh_jscale = 0.2,
 %                   2 chains of 300 draws; everything recorded.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 only = getenv('MCMC_ONLY');
 dynare_config();   % puts Dynare's subfolders on the path, as dynare does
@@ -53,17 +57,17 @@ assert(startsWith(which('posterior_sampler_iteration'), pwd), 'the copy of poste
 if isempty(only) || strcmp(only, 'fs2000_replay')
     run_case('fs2000_replay', 'fs2000_rho005', ...
              'estimation(datafile=''fs2000_data.csv'', nobs=192, mh_replic=2000, plot_priors=0, nograph);', ...
-             'options_.riccati_tol = -1;', true, outdir);
+             'options_.riccati_tol = -1;', true, outdir, stock_status);
 end
 if isempty(only) || strcmp(only, 'fs2000_one_chain')
     run_case('fs2000_one_chain', 'fs2000_rho005', ...
              'estimation(datafile=''fs2000_data.csv'', nobs=192, mh_replic=1000, mh_nblocks=1, plot_priors=0, nograph);', ...
-             'options_.riccati_tol = -1;', true, outdir);
+             'options_.riccati_tol = -1;', true, outdir, stock_status);
 end
 if isempty(only) || strcmp(only, 'fs2000_default')
     run_case('fs2000_default', 'fs2000_rho005', ...
              'estimation(datafile=''fs2000_data.csv'', nobs=192, mh_replic=20000, plot_priors=0, nograph);', ...
-             '', false, outdir);
+             '', false, outdir, stock_status);
 end
 if isempty(only) || strcmp(only, 'nkm_replay')
     % mode file at MATLAB's newrat end point (../occbin_nkm/fixtures_mode.csv); hh is not used
@@ -74,7 +78,7 @@ if isempty(only) || strcmp(only, 'nkm_replay')
     parameter_names = cellstr(t.name);
     hh = eye(numel(xparam1));
     save('nkm_mcmc_mode.mat', 'xparam1', 'hh', 'parameter_names');
-    run_case('nkm_replay', 'nkm_pkf_mcmc', '', '', true, outdir);
+    run_case('nkm_replay', 'nkm_pkf_mcmc', '', '', true, outdir, stock_status);
 end
 fprintf('make_fixtures: done\n');
 
@@ -87,7 +91,7 @@ fwrite(fid, strrep(src, anchor, replacement));
 fclose(fid);
 end
 
-function run_case(name, modname, estimation_line, verbatim, do_record, outdir)
+function run_case(name, modname, estimation_line, verbatim, do_record, outdir, stock_status)
 global M_ options_ oo_ estim_params_ bayestopt_ MCMC_RECORD MCMC_NORMALS MCMC_SIGMAS MCMC_ITER
 % a copy of the .mod file whose estimation statement is replaced (if estimation_line is given),
 % with MATLAB's parallel sampler switched off so that the copies above record every draw
@@ -120,6 +124,7 @@ bounds = prior_bounds(bayestopt_, options_.prior_trunc);
 fid = fopen(fullfile(outdir, ['fixtures_' name '.csv']), 'w');
 fprintf(fid, '# MCMC of MATLAB Dynare 7.2''s estimation command, case %s (see README.md). Written by make_fixtures.m; do not edit.\n', name);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'quantity,index,name,value\n');
 put = @(q, i, n, v) fprintf(fid, '%s,%d,%s,%.17g\n', q, i, n, v);
 put('npar', 0, '', npar); put('nblck', 0, '', nblck); put('replic', 0, '', replic);
@@ -182,6 +187,7 @@ if do_record
     % every standard normal vector, in the order drawn
     fid = fopen(fullfile(outdir, ['normals_' name '.csv']), 'w');
     fprintf(fid, '# Standard normal vectors drawn by rand_multivariate_normal, in order, case %s. Written by make_fixtures.m; do not edit.\n', name);
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, '%s\n', strjoin(arrayfun(@(k) sprintf('z%d', k), 1:npar, 'UniformOutput', false), ','));
     fprintf(fid, [strjoin(repmat({'%.17g'}, 1, npar), ',') '\n'], MCMC_NORMALS');
     fclose(fid);
@@ -189,6 +195,7 @@ if do_record
     assert(size(MCMC_ITER, 1) == nblck * replic, 'one record per iteration expected');
     fid = fopen(fullfile(outdir, ['iterations_' name '.csv']), 'w');
     fprintf(fid, '# Each proposal of the MCMC, chain after chain, case %s: log posterior kernel and uniform of the acceptance test (NaN: none drawn). Written by make_fixtures.m; do not edit.\n', name);
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'block,iter,logpost,u\n');
     for b = 1:nblck
         for t = 1:replic
@@ -200,6 +207,7 @@ if do_record
     % the chains, as MATLAB stored them
     fid = fopen(fullfile(outdir, ['chains_' name '.csv']), 'w');
     fprintf(fid, '# Draws of the MCMC (x2, logpo2 of the mh files), case %s. Written by make_fixtures.m; do not edit.\n', name);
+    fprintf(fid, '# Dynare files: %s\n', stock_status);
     fprintf(fid, 'block,iter,%s,logpost\n', strjoin(bayestopt_.name', ','));
     for b = 1:nblck
         s = load(fullfile(metropolis, sprintf('%s_mh1_blck%d.mat', M_.fname, b)), 'x2', 'logpo2');

@@ -44,6 +44,10 @@
 % None of these runs reaches the locally patched lines of the Dynare 7.2 install (no OccBin, so no OccBin PKF
 % likelihood and no OccBin solver failure; no mh_recover).
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
 dynare_config();
@@ -99,7 +103,7 @@ for i = 1:numel(PG2_GRIDPOS)
 end
 
 ffid = fopen(fullfile(outdir, 'files.csv'), 'w');
-fx('header', ffid, 'Graph files written by MATLAB Dynare 7.2 in each run (test/parity/posterior_graphs2/README.md); no run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover)', 'make_fixtures.m');
+fx('header', ffid, 'Graph files written by MATLAB Dynare 7.2 in each run (test/parity/posterior_graphs2/README.md); no run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover)', 'make_fixtures.m', stock_status);
 fprintf(ffid, 'case,folder,file\n');
 
 src_sw = fileread('pg2_sw.mod');
@@ -107,7 +111,7 @@ est_sw = 'mh_replic=60, mh_nblocks=2, mh_jscale=0.3, nodiagnostic, plot_priors=0
 assert(numel(strfind(src_sw, est_sw)) == 1);
 
 %% pg2_sw: the MCMC and every posterior graph
-run_case('pg2_sw', 'pg2_sw', src_sw, outdir, ffid, true, 'pg2_sw_(Bayesian_IRF|SmoothedVariables|SmoothedShocks_|Constant|Trend|UpdatedVariables|FilteredVariables|MeanForecast|PointForecast)');
+run_case('pg2_sw', 'pg2_sw', src_sw, outdir, ffid, true, 'pg2_sw_(Bayesian_IRF|SmoothedVariables|SmoothedShocks_|Constant|Trend|UpdatedVariables|FilteredVariables|MeanForecast|PointForecast)', stock_status);
 mdir = fullfile(outdir, 'metropolis_pg2_sw');
 if ~isfolder(mdir), mkdir(mdir); end
 delete(fullfile(mdir, '*.mat'));
@@ -118,30 +122,30 @@ end
 %% pg2_irf: the IRF options, MATLAB's draws loaded
 run_case('pg2_irf', 'pg2_sw', strrep(src_sw, est_sw, ...
          'mh_replic=0, load_mh_file, mh_nblocks=2, nodiagnostic, plot_priors=0, sub_draws=8, bayesian_irf, irf=5, relative_irf, irf_shocks=(ea,em), irf_plot_threshold=0.5'), ...
-         outdir, ffid, true, 'pg2_sw_Bayesian_IRF');
+         outdir, ffid, true, 'pg2_sw_Bayesian_IRF', stock_status);
 
 %% the graph options (files only)
 base = 'mh_replic=0, load_mh_file, mh_nblocks=2, nodiagnostic, plot_priors=0, sub_draws=10, bayesian_irf, irf=6, smoother, filtered_vars, forecast=4';
 variants = {'nograph', 'nograph'; 'posterior_nograph', 'posterior_nograph'; 'posterior_graph', 'posterior_graph'; ...
             'nodisplay', 'nodisplay'; 'pdf', 'graph_format=pdf'};
 for v = 1:size(variants, 1)
-    run_case(['pg2_v_' variants{v, 1}], 'pg2_sw', strrep(src_sw, est_sw, [base ', ' variants{v, 2}]), outdir, ffid, true, '^$');
+    run_case(['pg2_v_' variants{v, 1}], 'pg2_sw', strrep(src_sw, est_sw, [base ', ' variants{v, 2}]), outdir, ffid, true, '^$', stock_status);
 end
 % an earlier stoch_simul(nograph): options_.nograph persists into the estimation command
 assert(numel(strfind(src_sw, 'estimation(')) == 1);
 src_ng = strrep(strrep(src_sw, est_sw, base), 'estimation(', sprintf('stoch_simul(order=1, irf=0, noprint, nograph);\nestimation('));
-run_case('pg2_v_ss_nograph', 'pg2_sw', src_ng, outdir, ffid, true, '^$');
+run_case('pg2_v_ss_nograph', 'pg2_sw', src_ng, outdir, ffid, true, '^$', stock_status);
 
 %% calib_smoother, forecast
 for c = {'pg2_cs', 'pg2_cs_ng', 'pg2_fc', 'pg2_fc_ng', 'pg2_fc_me'}
-    run_case(c{1}, c{1}, fileread([c{1} '.mod']), outdir, ffid, false, '.');
+    run_case(c{1}, c{1}, fileread([c{1} '.mod']), outdir, ffid, false, '.', stock_status);
 end
-run_case('pg2_est_fc', 'pg2_est_fc', fileread('pg2_est_fc.mod'), outdir, ffid, false, '^forcst');
+run_case('pg2_est_fc', 'pg2_est_fc', fileread('pg2_est_fc.mod'), outdir, ffid, false, '^forcst', stock_status);
 
 fclose(ffid);
 fprintf('make_fixtures: done\n');
 
-function run_case(tag, model, src, outdir, ffid, estimation, data_pattern)
+function run_case(tag, model, src, outdir, ffid, estimation, data_pattern, stock_status)
 % runs <model>.mod with the text src (written over the copy in the temporary folder, MATLAB's parallel
 % sampler switched off), the graph folders emptied first, and writes the case's fixtures: every figure's
 % structure, and the data of the objects of the figures whose file name matches the regular expression
@@ -181,7 +185,7 @@ end
 
 fid = fopen(fullfile(outdir, [tag '.csv']), 'w');
 fx('header', fid, sprintf('Graphs drawn by MATLAB Dynare 7.2, case %s (test/parity/posterior_graphs2/README.md); MATLAB run %.1f s. Arrays in %s.f64. No run reaches the locally patched lines of the Dynare 7.2 install (no OccBin, no mh_recover).', ...
-                          tag, elapsed, tag), 'make_fixtures.m');
+                          tag, elapsed, tag), 'make_fixtures.m', stock_status);
 arrays = cell(0, 2);
 fx('row', fid, 'nograph', options_.nograph);
 fx('row', fid, 'nodisplay', options_.nodisplay);

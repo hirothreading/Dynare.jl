@@ -17,6 +17,7 @@ for f in "$HERE"/*.m "$HERE"/*.mod "$HERE"/*.inc "$HERE"/*.mat; do [ -f "$f" ] &
 cp "$N/nkm_mode_file_point.csv" "$N/pkf_branch_scan.csv" "$N/NKM_common.inc" "$N/nkm_data.csv" "$N/fixtures_mode.csv" "$TMP/"
 cp "$N/smoother_lib.m" "$N/smoother_fixture_set.m" "$N/smoother_instrument.m" "$N/smoother_uninstrument.m" "$N/scan_smoother_branches.m" "$TMP/"
 [ -f "$HERE/$SCRIPT.m" ] && cp "$HERE/$SCRIPT.m" "$TMP/"
+cp "$HERE/../_common/use_stock_dynare72.m" "$TMP/"   # the fixture script runs stock Dynare 7.2 (PORTING_STATUS.md, "Local patches")
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="$HERE" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); $SCRIPT" > "$TMP/run.log" 2>&1 < /dev/null

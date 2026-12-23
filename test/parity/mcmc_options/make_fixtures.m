@@ -21,6 +21,10 @@
 % riccati_tol = -1 (MATLAB's full Kalman filter in every period, as Dynare.jl), MATLAB's parallel
 % sampler switched off so that the copies see every draw.
 
+% Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched files of the install,
+% PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status text goes into the header of each fixture.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 only = getenv('MO_ONLY');
 dynare_config();
@@ -79,19 +83,19 @@ end
 
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_tune_a'))
     % converges (c1, c2 widened so that five steps in a row can meet them)
-    run_case('mo_tune_a', '', 'options_.mh_tune_jscale.stepsize = 100; options_.mh_tune_jscale.maxiter = 3000; options_.mh_tune_jscale.c1 = 0.1; options_.mh_tune_jscale.c2 = 0.1;', true, outdir);
+    run_case('mo_tune_a', '', 'options_.mh_tune_jscale.stepsize = 100; options_.mh_tune_jscale.maxiter = 3000; options_.mh_tune_jscale.c1 = 0.1; options_.mh_tune_jscale.c2 = 0.1;', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_tune_b'))
     % stops at maxiter
-    run_case('mo_tune_b', '', 'options_.mh_tune_jscale.stepsize = 100; options_.mh_tune_jscale.maxiter = 300;', true, outdir);
+    run_case('mo_tune_b', '', 'options_.mh_tune_jscale.stepsize = 100; options_.mh_tune_jscale.maxiter = 300;', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_tune_c'))
     % a huge guess: no proposal accepted in the first step, the scale is divided by 10
-    run_case('mo_tune_c', '', 'options_.mh_tune_jscale.stepsize = 50; options_.mh_tune_jscale.maxiter = 200;', true, outdir);
+    run_case('mo_tune_c', '', 'options_.mh_tune_jscale.stepsize = 50; options_.mh_tune_jscale.maxiter = 200;', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_load'))
     % session 1, then its metropolis folder is copied to the fixtures, then session 2 (load_mh_file)
-    run_case('mo_load', '', '', false, outdir);
+    run_case('mo_load', '', '', false, outdir, stock_status);
     mdir = fullfile(outdir, 'metropolis_mo_load');
     if ~isfolder(mdir), mkdir(mdir); end
     delete(fullfile(mdir, '*.mat'));
@@ -101,13 +105,13 @@ if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_load'))
     src = fileread('mo_load.mod');
     assert(numel(strfind(src, 'mh_replic=300, mh_nblocks=2)')) == 1);
     fid = fopen('mo_load.mod', 'w'); fwrite(fid, strrep(src, 'mh_replic=300, mh_nblocks=2)', 'mh_replic=200, mh_nblocks=2, load_mh_file)')); fclose(fid);
-    run_case('mo_load', '_2', '', true, outdir);
+    run_case('mo_load', '_2', '', true, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_post'))
-    run_case('mo_post', '', '', false, outdir);
+    run_case('mo_post', '', '', false, outdir, stock_status);
 end
 if isempty(only) || any(strcmp(strsplit(only, ','), 'mo_post1'))
-    run_case('mo_post1', '', '', false, outdir);
+    run_case('mo_post1', '', '', false, outdir, stock_status);
 end
 fprintf('make_fixtures: done\n');
 
@@ -124,7 +128,7 @@ fwrite(fid, src);
 fclose(fid);
 end
 
-function run_case(name, suffix, verbatim, record_mcmc, outdir)
+function run_case(name, suffix, verbatim, record_mcmc, outdir, stock_status)
 global M_ options_ oo_ estim_params_ bayestopt_ MO_REC MO_NORMALS MO_ITER MO_TUNE MO_SCALES MO_SUBU MO_SUBDRAWS MO_PPSDRAWS
 fx('clear');
 % the .mod file with MATLAB-only settings inserted before its estimation statement
@@ -159,6 +163,7 @@ bounds = prior_bounds(bayestopt_, options_.prior_trunc);
 fid = fopen(fullfile(outdir, ['fixtures_' tag '.csv']), 'w');
 fprintf(fid, '# MCMC options of MATLAB Dynare 7.2''s estimation command, case %s (see README.md). Written by make_fixtures.m; do not edit.\n', tag);
 fprintf(fid, '# Dynare %s, MATLAB %s, %s, %s; MATLAB run %.1f s\n', dynare_version(), version, computer, char(datetime('today', 'Format', 'yyyy-MM-dd')), elapsed);
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'quantity,index,name,value\n');
 put = @(q, i, n, v) fprintf(fid, '%s,%d,%s,%.17g\n', q, i, n, v);
 put('npar', 0, '', npar); put('nblck', 0, '', nblck); put('replic', 0, '', replic);
@@ -227,35 +232,35 @@ fclose(fid);
 
 if record_mcmc
     write_matrix(fullfile(outdir, ['normals_' tag '.csv']), MO_NORMALS, ...
-                 sprintf('Standard normal vectors drawn by rand_multivariate_normal, in order (tuning, initial points, proposals), case %s.', tag));
+                 sprintf('Standard normal vectors drawn by rand_multivariate_normal, in order (tuning, initial points, proposals), case %s.', tag), stock_status);
     write_matrix(fullfile(outdir, ['iterations_' tag '.csv']), MO_ITER, ...
-                 sprintf('Each proposal of the MCMC, chain after chain, case %s: log posterior kernel, uniform of the acceptance test (NaN: none drawn).', tag));
+                 sprintf('Each proposal of the MCMC, chain after chain, case %s: log posterior kernel, uniform of the acceptance test (NaN: none drawn).', tag), stock_status);
     if ~isempty(MO_TUNE)
         write_matrix(fullfile(outdir, ['tune_' tag '.csv']), MO_TUNE, ...
-                     sprintf('Each proposal of calibrate_mh_scale_parameter, case %s: log posterior kernel, uniform of the acceptance test (NaN: none drawn).', tag));
+                     sprintf('Each proposal of calibrate_mh_scale_parameter, case %s: log posterior kernel, uniform of the acceptance test (NaN: none drawn).', tag), stock_status);
     end
 end
 if ~isempty(MO_SUBU)
     write_matrix(fullfile(outdir, ['subsample_' tag '.csv']), MO_SUBU, ...
-                 sprintf('The uniforms of get_posterior_subsample, case %s: call, sub-draw, uniform of the chain, uniform of the draw (calls in order: bayesian_irf, moments_varendo, prior_posterior_statistics).', tag));
+                 sprintf('The uniforms of get_posterior_subsample, case %s: call, sub-draw, uniform of the chain, uniform of the draw (calls in order: bayesian_irf, moments_varendo, prior_posterior_statistics).', tag), stock_status);
     D = [];
     for c = 1:numel(MO_SUBDRAWS)
         D = [D; c * ones(size(MO_SUBDRAWS{c}, 1), 1) (1:size(MO_SUBDRAWS{c}, 1))' MO_SUBDRAWS{c}]; %#ok<AGROW>
     end
     write_matrix(fullfile(outdir, ['subdraws_' tag '.csv']), D, ...
-                 sprintf('The parameter draws returned by get_posterior_subsample, case %s: call, sub-draw, parameters (MATLAB''s order).', tag));
+                 sprintf('The parameter draws returned by get_posterior_subsample, case %s: call, sub-draw, parameters (MATLAB''s order).', tag), stock_status);
 end
 if ~isempty(MO_PPSDRAWS)
     write_matrix(fullfile(outdir, ['ppsdraws_' tag '.csv']), MO_PPSDRAWS, ...
-                 sprintf('The parameter draw of each run of prior_posterior_statistics_core (smoother, forecasts), case %s (MATLAB''s order).', tag));
+                 sprintf('The parameter draw of each run of prior_posterior_statistics_core (smoother, forecasts), case %s (MATLAB''s order).', tag), stock_status);
 end
 if ~isempty(MO_FCNORM)
     write_matrix(fullfile(outdir, ['fcnormals_' tag '.csv']), MO_FCNORM, ...
-                 sprintf('The shocks randn(nxs,1,horizon) of each PointForecast path (column-major), draw after draw, case %s.', tag));
+                 sprintf('The shocks randn(nxs,1,horizon) of each PointForecast path (column-major), draw after draw, case %s.', tag), stock_status);
 end
 % the posterior objects of oo_, one row per array: path,size1,size2,values (column-major)
 fid = fopen(fullfile(outdir, ['oo_' tag '.csv']), 'w');
-fx('header', fid, sprintf('Posterior objects of oo_, case %s: one row per array, path,rows,columns,values (column-major); density fields left out.', tag), 'make_fixtures.m');
+fx('header', fid, sprintf('Posterior objects of oo_, case %s: one row per array, path,rows,columns,values (column-major); density fields left out.', tag), 'make_fixtures.m', stock_status);
 for f = {'PosteriorIRF', 'PosteriorTheoreticalMoments', 'MeanForecast', 'PointForecast'}
     if isfield(oo_, f{1})
         dump_struct(fid, f{1}, oo_.(f{1}));
@@ -287,9 +292,9 @@ elseif isnumeric(s) || islogical(s)
 end
 end
 
-function write_matrix(file, M, what)
+function write_matrix(file, M, what, stock_status)
 fid = fopen(file, 'w');
-fx('header', fid, what, 'make_fixtures.m');
+fx('header', fid, what, 'make_fixtures.m', stock_status);
 for k = 1:size(M, 1)
     fx('row', fid, sprintf('%d', k), M(k, :));
 end
