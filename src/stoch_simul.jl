@@ -1041,7 +1041,10 @@ function matlab_mldivide(M::AbstractMatrix{Float64}, b::AbstractVector{Float64})
     try
         return M \ b
     catch e
-        e isa LinearAlgebra.SingularException || rethrow()
+        # a singular triangular matrix raises LAPACKException (trtrs, info > 0) under Julia 1.10 and
+        # SingularException from Julia 1.11 on
+        (e isa LinearAlgebra.SingularException ||
+         (e isa LinearAlgebra.LAPACKException && e.info > 0)) || rethrow()
         @warn "Matrix is singular to working precision."
         x = Vector{Float64}(copy(b))
         F = Matrix{Float64}(M)
