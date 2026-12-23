@@ -130,6 +130,45 @@ A dry run on the M4 (`DRYRUN=1`, moves measured against arm64 MATLAB, not fixtur
 Kiyotaki-Moore up to 1e10 at order 2 and 1e16 at order 3; GarciaCicco order 3 120, Andreasen order 3 210,
 Guerrieri-Iacoviello order 3 240 (in ghxxx, the field of its Julia 1.10 gap).
 
+## Where the gaps of Caldara, Garcia-Cicco and Kiyotaki-Moore are born (2026-12-23)
+
+Measured on the Apple M4 (MATLAB R2026a, Dynare 7.2-arm64, Julia 1.12) with the scripts of `diagnose/`
+(README there), by feeding MATLAB's intermediate objects (dumped with `%.17g`) to Dynare.jl stage by stage
+and by computing the exact solution for MATLAB's Jacobian (Newton on the matrix quadratic equation in 256-bit
+arithmetic; converged to a residual of 1e-66 or less, on the stable solvent).
+
+- **Order 3: an algorithm difference, fixed.** At order 3 (and with `k_order_solver`) MATLAB's decision rule,
+  `ghx` and `ghu` included, comes from the `k_order_perturbation` MEX, which solves the first order with its
+  own algorithm (Dynare++ `FirstOrder::solve`: the static variables stay in the QZ pencil), not with
+  `dyn_first_order_solver.m`'s (static variables removed by a QR first, as LinearRationalExpectations does).
+  A port of it (`src/korder_first_order.jl`) gives the MEX's `ghx` to 7.5e-14 (Caldara), 1.4e-12
+  (Garcia-Cicco) and 3.8e-11 (Kiyotaki-Moore). Fed MATLAB's order-3 first order, KOrderPerturbations gives
+  MATLAB's order-3 fields to 9.4e-14 (Caldara: the gap was inherited from the first order) and 9.5e-10
+  (Garcia-Cicco, `ghxxx`; 5.5e-8 before: mostly inherited). The rest of Garcia-Cicco's is born in the order-3
+  step: MATLAB's second and third derivatives (equal to Julia's to 6.2e-16) fed as well leave it at 9.5e-10,
+  100 times MATLAB's call-to-call spread (8.6e-12); not localised further (`diagnose/ho3.jl`). Over all entries
+  Julia is 1.0e-9 from M4 MATLAB in `ghxxx`; the sweep's 1.3e-10 is on the fixture's subsample. With the port, Caldara and Garcia-Cicco pass at order 3 against the x86_64
+  fixtures (7.6e-13 and 1.3e-10); Kiyotaki-Moore's `ghx`, `ghu` pass there, its higher-order fields don't
+  (with MATLAB's own first order fed in, `ghxx` is still 5.5e-2 from MATLAB's: the model is near singular, and
+  MATLAB's own `ghxx` at orders 2 and 3 differ by 0.49). The MEX's first order repeats bit for bit; its
+  higher orders vary by 1e-13 to 9e-12 relative from call to call.
+- **Caldara at orders 1 and 2: rounding, not fixable against MATLAB.** The steady state differs by 6.4e-15
+  relative (`s = V^(1-gamma)`, `gamma = 40`); MATLAB's Jacobian fed to Dynare.jl leaves the gap at 1.2e-8. The
+  QZ is not where it is born: MATLAB's pencil fed to Julia's QZ and post-QZ steps gives MATLAB's `gx`, `hx` to
+  1.3e-14 (the dynamic pencil is well scaled, 1-norms 6.5 and 2.7). It is born in the static-elimination QR:
+  the row of the `s` equation has entries of 1.3e8, and the QR mixes it into the dynamic rows, which differ
+  between MATLAB and Julia by 1.2e-8 (`eps` x 1.3e8 = 2.9e-8; forming Q explicitly as MATLAB does gives 1.4e-8).
+  The problem is well conditioned (componentwise bound 5.6e-14), and every solver is off by the QR's
+  rounding: against the exact solution, MATLAB's `ghx` is off by 5.2e-9 on arm64 and 1.9e-9 on x86_64,
+  Julia's by 1.1e-8 (6.4e-9 from MATLAB's Jacobian), the MEX's by 1.8e-9. A gap below 1e-9 would need MATLAB's
+  rounding bit for bit. (Equilibrating the rows by powers of two before the solve gives the exact solution to
+  2.5e-13, but still 5e-9 from MATLAB's: not done.) Order 2 is inherited: fed MATLAB's first order,
+  KOrderPerturbations gives MATLAB's `dyn_second_order_solver.m` result to 3.4e-14.
+- **Garcia-Cicco at orders 1 and 2** (passing): MATLAB's own `ghx` moves by 9.7e-9 between its order-1 and
+  order-2 runs on the M4, because the generated `dynamic_g1` of the two files differs in the last bit of 7
+  entries (presumably other temporary terms; not checked); of the size of the measured move of `ghx` at order 1
+  (largest 1.9e-8, Mac Pro, `fixtures/noise/`).
+
 ## Time and memory of orders 2 and 3 (Apple M4, after compilation, median of 5)
 
 `k_order_solution!` alone, with F (the model's derivatives) and the first-order solution given; Andreasen with

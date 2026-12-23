@@ -27,18 +27,29 @@ const SW_KNOWN = Dict{Tuple{String, Int}, String}()
 # measured 2026-12-21 (Apple M4, Dynare.jl at 5ae3d2d with src/stoch_simul.jl of this branch, KOrderPerturbations
 # fork ecac8d1, QuasiTriangular fork 51a57ad) against the x86_64 fixtures; details in README.md
 let tol = "ill-conditioned: MATLAB 7.2 on arm64 and on x86_64 differ by as much (README)"
-    for K in 1:3
+    # orders 1 and 2: rounding of the static-elimination QR of dyn_first_order_solver.m (diagnose/README.md,
+    # measured 2026-12-23 on the M4): the s equation's row of the Jacobian is 1.3e8, the QR mixes it into the
+    # dynamic rows of the pencil, which differ between MATLAB and Julia by 1.2e-8 (= eps 1.3e8); the QZ and
+    # the steps after it reproduce MATLAB to 1.3e-14 from MATLAB's pencil. Against the exact solution
+    # (256-bit) MATLAB's ghx is off by 5.2e-9 (M4) and 1.9e-9 (x86_64), Julia's by 1.1e-8; the problem itself
+    # is well conditioned (componentwise bound 5.6e-14). Order 2 is inherited: fed MATLAB's first order,
+    # KOrderPerturbations gives MATLAB's ghxx to 3.4e-14. Order 3 passes (7.6e-13) since the k-order solver's
+    # own first order (korder_first_order.jl) is used, as MATLAB does
+    for K in 1:2
         SW_KNOWN[("Caldara_et_al_2012__Caldara_et_al_2012", K)] =
-            "gaps 9.1e-9 (order 1) to 3.0e-8 (order 3); $tol: 7.1e-9 in ghx, 1.1e-8 in ghxx"
+            "gaps 9.1e-9 (order 1) and 1.4e-8 (order 2): rounding of the static QR on a Jacobian row of 1.3e8 " *
+            "(MATLAB itself is 5.2e-9 (arm64) and 1.9e-9 (x86_64) from the exact solution); $tol: 7.1e-9 in ghx"
+    end
+    for K in 1:3
         SW_KNOWN[("Kiyotaki_Moore_1997__Kiyotaki_Moore_1997", K)] =
-            "gaps 1.3e-8 (order 1), 1.2 (ghxx), 1.7e6 (ghxxx): near-singular model (cond(f_0 + f_+ g_y) = 7e13, " *
+            "gaps 1.3e-8 (order 1), 1.2 (ghxx), 68 (ghxss): near-singular model (cond(f_0 + f_+ g_y) = 7e13, " *
             "|ghx| 6e7, |ghxx| 3e14); MATLAB arm64 vs x86_64 differ by up to 16 (relative) at order 3"
     end
-    # orders 1 and 2 pass since LinearRationalExpectations 0.5.10-DEV builds the QZ pencil in MATLAB's
-    # layout (4.6e-11 and 7.1e-10; they were 1.3e-9 and 1.7e-8); order 3 got worse, 1.6e-8 -> 5.5e-8
-    SW_KNOWN[("GarciaCicco_et_al_2010__GarciaCicco_et_al_2010", 3)] =
-        "gap 5.5e-8 in ghxxu (1.6e-8 with LinearRationalExpectations' old pencil layout); MATLAB arm64 vs " *
-        "x86_64 differ by 9.9e-9 in ghx and 1.1e-8 in ghxx (README; not reported for ghxxu)"
+    # Garcia-Cicco et al. (2010): orders 1 and 2 pass since LinearRationalExpectations 0.5.10-DEV builds the QZ
+    # pencil in MATLAB's layout (4.6e-11 and 7.1e-10); order 3 passes (1.3e-10; 5.5e-8 in ghxxu before) since
+    # the first order of order 3 is the k-order solver's (korder_first_order.jl), as in MATLAB. Against M4
+    # MATLAB over all entries 9.5e-10 is left in ghxxx, born in the order-3 step (diagnose/ho3.jl): the
+    # smallest margin of the cases that pass since then
     # only run with SWEEP_ARGS=usetmpterms SWEEP_RUN_SKIPPED=1 (orders 1 and 2 then pass: 3.7e-11, 1.7e-10)
     SW_KNOWN[("Andreasen_2012__Andreasen_2012_rare_disasters", 3)] =
         "gap 5.3e-9 (ghxuu, ghxxx); MATLAB arm64 vs x86_64 differ by 2.1e-8 there"
@@ -63,11 +74,11 @@ const SW_SKIP = Dict{Tuple{String, Int}, String}(
 # - inside MATLAB's measured noise on both, listed: Kiyotaki-Moore (1997) at orders 1 and 2,
 #   Guerrieri-Iacoviello (2015) at order 3 (plain gaps 9.7e-11 and 5.9e-10);
 # - outside it, taken out of the list and kept in SW_KNOWN as genuine open items: Caldara et al. (2012)
-#   at every order (orders 1 and 2 are just inside on the Mac Pro, ghx gap 9.6e-10 against a bound of
-#   1.0e-9, and outside on the M4, ghx 9.1e-9; at order 3 no entry is listable: 10 move is below the plain
-#   bound everywhere, and e.g. ghx differs by 3.2e-9 where the move is 2.5e-12), Garcia-Cicco et al. (2010)
-#   at order 3 (ghxxu 5.7e-8; ghx 1.07e-9 where the move is 1.3e-12), Kiyotaki-Moore at order 3 (ghx, ghu,
-#   ghxss, ghuss: e.g. ghu 3.4e-9 where the move is 1.8e-12);
+#   at orders 1 and 2 (just inside on the Mac Pro, ghx gap 9.6e-10 against a bound of 1.0e-9, and outside
+#   on the M4, ghx 9.1e-9), Kiyotaki-Moore at order 3. Caldara et al. and Garcia-Cicco et al. (2010) at
+#   order 3 were outside it too (ghx 3.2e-9 and 1.07e-9 where the moves are 2.5e-12 and 1.3e-12, ghxxu
+#   5.7e-8) until 2026-12-23: MATLAB's order 3 is built on the first order of its k-order solver, not on
+#   dyn_first_order_solver.m's; with that algorithm (korder_first_order.jl) both pass the plain tolerance;
 # - Andreasen (2012) at order 3 is measured but not run (SW_SKIP).
 # Guerrieri and Iacoviello (2015) at order 3: on Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12) its
 # ghxxx is just above the plain tolerance (2.5e-9), where the same machine with Julia 1.13.2 gives 9.7e-11

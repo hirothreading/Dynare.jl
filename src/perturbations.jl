@@ -682,6 +682,11 @@ function compute_first_order_solution!(
                                      lre_ws, model)
     else
         LRE.first_order_solver!(LRE_results, css_ws.compressed_jacobian, options.LRE_options, lre_ws)
+        # MATLAB's k-order solver (order >= 3, or the k_order_solver option) solves the first order
+        # with its own algorithm (k_order_pert.m, the k_order_perturbation MEX): korder_first_order.jl
+        if options.k_order_solver || options.order >= 3
+            dynarepp_first_order!(LRE_results, jacobian, model, options.LRE_options.generalized_schur.criterium)
+        end
     end
     if variance_decomposition
         compute_variance!(LRE_results, model.Sigma_e, workspace(LRE.VarianceWs, context, algo=options.dr_algo))
