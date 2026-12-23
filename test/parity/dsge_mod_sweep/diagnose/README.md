@@ -28,7 +28,7 @@ Workflow, for a model `<id>` of `../models.csv`, in a temporary folder `<dir>` h
    then product, and `geqrf` + `ormqr` as `LinearRationalExpectations.remove_static!`).
 7. `proto.jl <dir>`: an independent prototype of the first-order solver of the `k_order_perturbation` MEX
    (Dynare++ `FirstOrder::solve`), compared with MATLAB's order-3 `ghx`, `ghu` and with the exact solution.
-   (`src/korder_first_order.jl` is the version in Dynare.jl.)
+   (The version used by Dynare.jl is `KOrderPerturbations.korder_first_order`, called by `src/korder_first_order.jl`.)
 8. `ho.jl <dir> o2|o3`: the higher orders re-solved by KOrderPerturbations from (a) Julia's own inputs,
    (b) MATLAB's steady state, parameters and Jacobian with Julia's first order, (c) the same with MATLAB's
    first order of that run, (d) with the exact first order: is the gap of order 2 or 3 inherited from

@@ -141,7 +141,7 @@ arithmetic; converged to a residual of 1e-66 or less, on the stable solvent).
   `ghx` and `ghu` included, comes from the `k_order_perturbation` MEX, which solves the first order with its
   own algorithm (Dynare++ `FirstOrder::solve`: the static variables stay in the QZ pencil), not with
   `dyn_first_order_solver.m`'s (static variables removed by a QR first, as LinearRationalExpectations does).
-  A port of it (`src/korder_first_order.jl`) gives the MEX's `ghx` to 7.5e-14 (Caldara), 1.4e-12
+  A port of it (`KOrderPerturbations.korder_first_order`, in the fork since 2026-12-23; `src/korder_first_order.jl` before, which is now the adapter that calls it) gives the MEX's `ghx` to 7.5e-14 (Caldara), 1.4e-12
   (Garcia-Cicco) and 3.8e-11 (Kiyotaki-Moore). Fed MATLAB's order-3 first order, KOrderPerturbations gives
   MATLAB's order-3 fields to 9.4e-14 (Caldara: the gap was inherited from the first order) and 9.5e-10
   (Garcia-Cicco, `ghxxx`; 5.5e-8 before: mostly inherited). The rest of Garcia-Cicco's is born in the order-3
