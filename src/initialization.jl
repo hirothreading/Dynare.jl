@@ -814,6 +814,15 @@ function shocks!(context::Context, field::Dict{String,Any})
     Sigma_m = context.work.Sigma_m
     shocks = context.work.shocks
     symboltable = context.symboltable
+    if get(field, "overwrite", false)
+        # shocks(overwrite): what the preprocessor writes before the statements of the block
+        # (Dynare 7.2's ShocksStatement: M_.det_shocks = struct([]); M_.Sigma_e = zeros;
+        # M_.Correlation_matrix = eye; M_.H = zeros; M_.Correlation_matrix_ME = eye), also for a
+        # block with deterministic shocks only. (M_.sigma_e_is_diagonal, set to 1 there, has no
+        # counterpart: Dynare.jl tests isdiag(Sigma_e) where MATLAB reads it)
+        reset_covariances!(context)
+        empty!(deterministic_shocks(context))
+    end
     set_variance!(Sigma, Sigma_m, field["variance"], symboltable, observed_variables)
     set_stderr!(Sigma, Sigma_m, field["stderr"], symboltable, observed_variables)
     set_covariance!(Sigma, Sigma_m, field["covariance"], symboltable, observed_variables)
@@ -824,9 +833,6 @@ function shocks!(context::Context, field::Dict{String,Any})
     # reads M_.Sigma_e and M_.H when the estimation starts)
     context.work.calibrated_Sigma_e .= Sigma
     context.work.calibrated_Sigma_m .= Sigma_m
-    if get(field, "overwrite", false)
-        empty!(deterministic_shocks(context))
-    end
     if haskey(field, "deterministic_shocks")
         store_deterministic_shocks!(context, field["deterministic_shocks"], :level)
         # the shocks on the stochastic exogenous variables (varexo; those on varexo_det are only in
@@ -843,6 +849,26 @@ function shocks!(context::Context, field::Dict{String,Any})
                 )
         end
     end
+end
+
+"""
+    reset_covariances!(context)
+
+The reset of `shocks(overwrite)` (Dynare 7.2's preprocessor writes it at the top of the block): the
+covariance matrices of the shocks (`Sigma_e`) and of the measurement errors (`Sigma_m`, MATLAB's
+`M_.H`) to zero, the correlation matrices of the `corr` statements (`M_.Correlation_matrix`,
+`M_.Correlation_matrix_ME`) to the identity.
+"""
+function reset_covariances!(context::Context)
+    fill!(context.models[1].Sigma_e, 0.0)
+    fill!(context.work.Sigma_m, 0.0)
+    for C in (context.work.Correlation_matrix, context.work.Correlation_matrix_ME)
+        fill!(C, 0.0)
+        for i in 1:min(size(C)...)
+            C[i, i] = 1.0
+        end
+    end
+    return context
 end
 
 """

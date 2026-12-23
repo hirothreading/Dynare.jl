@@ -48,7 +48,7 @@ file).
 | `resid` | command | ported |  | `test/parity/resid` (12 cases; text, values, names, state unchanged) | `src/resid.jl`; `non_zero` stays set for the run; complementarity-condition header and Ramsey/discretionary equation selection not covered. |
 | `initval_file` | command | ported |  | `test/parity/perfect_foresight` v01-v28 (`make_fixtures_ivf.m`: 13 runs, 9 error cases; 139 checks) | Ported 2026-12-21 from matlab/histvalf_initvalf.m, perfect-foresight-models/make_y_.m and make_ex_.m (Dynare 7.2; there is no `initvalf.m`). Options `datafile`, `filename`, `first_obs`, `last_obs`, `nobs`, `first_simulation_period`, `last_simulation_period`, as numbers or dates; `perfect_foresight_setup` uses the series and, without a `periods` option, the periods the file leaves. `nobs` works only with `first_obs` and a consistent `last_obs`, as MATLAB 7.2's code (not the manual; Known discrepancies). `series =`, `.xls` and `.xlsx` raise errors. Not supported in `perfect_foresight_with_expectation_errors_setup` (as before). Not tested: models with auxiliary lag variables, the formats of dated error messages. |
 | `histval_file` | command | ported |  | `test/parity/small_commands/test_small_commands.jl` (`hvf_*`: csv with and without dates, `.m`, `.mat` in both layouts, the file written by `smoother2histval`) | Ported 2026-12-21 from matlab/histvalf.m, histvalf_initvalf.m (`src/initialization.jl`). Options `datafile`, `filename` (deprecated, with the warning), `first_obs`, `last_obs`, `first_simulation_period`. Raise an error: `series`, `nobs`, `last_simulation_period`, and `.xls`/`.xlsx` files (no spreadsheet reader among the dependencies; `hvf_xlsx` is `@test_broken`). Untested: date-valued options. |
-| `shocks` | block | partial |  | `perfect_foresight` s01, s02, s08 | Deterministic shocks stored as declared and applied at `perfect_foresight_setup` (several blocks accumulate; `overwrite`); dates with `first_simulation_period`; `learnt_in`. OccBin: | `shocks(surprise)` is stored for OccBin (`src/occbin/occbin.jl`); checked through `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one). |
+| `shocks` | block | partial |  | `perfect_foresight` s01, s02, s08; `test/parity/shocks_overwrite/test_shocks_overwrite.jl` | Deterministic shocks stored as declared and applied at `perfect_foresight_setup` (several blocks accumulate; `overwrite` resets the deterministic shocks, `Sigma_e`, the correlation matrix, the covariance matrix of the measurement errors and its correlation matrix before the block, as the 7.2 preprocessor's driver, also for a block with deterministic shocks only, since 2026-12-23; `test/parity/shocks_overwrite`: small model with stoch_simul's theoretical moments and conditional variance decomposition, Smets and Wouters (2007) with measurement errors and the log likelihood at fixed parameters, within 4.2e-14; also a copy of DSGE_mod's McCandless (2008) chapter 9, the one DSGE_mod model with `shocks(overwrite)`; `mshocks(overwrite)` resets the deterministic shocks only, as MATLAB, case `so_mshocks`); dates with `first_simulation_period`; `learnt_in`. OccBin: | `shocks(surprise)` is stored for OccBin (`src/occbin/occbin.jl`); checked through `test/parity/occbin_solver` (rbc_occbin and a variant with the constraints swapped: two constraints; NKM: one). |
 | `mshocks` | block | ported |  | `perfect_foresight` s03 | `relative_to_initval` supported (untested). |
 | `heteroskedastic_shocks` | block | missing |  | |  |
 | `dsample` | command | ported |  | `test/parity/small_commands/test_small_commands.jl` | From matlab/dsample.m, dyn2vec.m (`src/small_commands.jl`). Only `dyn2vec` uses the sample, as in MATLAB. |
@@ -824,9 +824,39 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `calib_smoother` stops ("The steady state has NaNs or Inf."); Dynare.jl uses the mean and
   runs (not changed). (5) Not ported: MATLAB's definiteness checks of `Sigma_e` and `H` (info
   43/44/71/72: an indefinite matrix is rejected in Dynare.jl only when the filter fails);
-  `shocks(overwrite)` does not reset the covariance and correlation matrices; the calibrated
-  covariances are recorded at the end of each `shocks` block, MATLAB reads them when an
-  estimation command starts. Not run on the correlation variants: mode search, MCMC, smoothers.
+  `shocks(overwrite)` resets the covariance and correlation matrices since 2026-12-23
+  (`test/parity/shocks_overwrite`); the calibrated covariances are still recorded at the end of each `shocks` block,
+  after the reset, so they hold what the last block left, as MATLAB reads them when the estimation starts. Not run on the correlation variants: mode search, MCMC, smoothers.
+- **`M_.sigma_e_is_diagonal` not ported** (2026-12-23): MATLAB reads it only in
+  `conditional_variance_decomposition.m` (`sqrt(diag(Sigma_e))` when 1, `chol(Sigma_e)'` when 0); the
+  preprocessor sets it to 0 in a block with `corr` or a covariance and to 1 after `shocks(overwrite)`
+  without them, so it can be 0 with a diagonal `Sigma_e` (`so_ow_det`). Dynare.jl tests
+  `isdiag(Sigma_e)`; the results agree except for a singular diagonal `Sigma_e` with the flag 0, where
+  MATLAB's `chol` fails. Not reached by any fixture.
+- **No consistency check of the calibrated covariances** (pre-existing, found 2026-12-23): MATLAB's
+  `check_model.m` (stoch_simul and others) stops when `Sigma_e` or `H` has a covariance implying a
+  correlation above 1 in absolute value ("The specified covariances for the structural errors / the
+  measurement errors are not consistent with the variances ..."); Dynare.jl has no such check. Easy to
+  reach with `overwrite` (a covariance whose variances were reset to 0). Not changed here.
+- `shocks(surprise, overwrite)`: confirmed again with the 7.2 binary on 2026-12-23 (no `overwrite`
+  member in the JSON of surprise shocks; the driver replaces `M_.surprise_shocks`): needs a preprocessor
+  change; unchanged.
+- Note, not changed: Dynare.jl's `shocks(overwrite)` empties every deterministic shock, including those of
+  `shocks(learnt_in=...)` blocks; MATLAB's resets `M_.det_shocks` only (`M_.learnt_shocks` stays). Not
+  tested (no fixture combines them).
+- **A `shocks(overwrite)` block without measurement-error statements leaves MATLAB's `M_.H = 0` and
+  `M_.Correlation_matrix_ME = 1` (1 x 1)** (2026-12-23, 7.2 driver; cases `so_ow_partial`,
+  `so_mccandless`): MATLAB reads `H = 0` as no measurement error, as Dynare.jl's zero matrix; but a later
+  block's `corr` of measurement errors grows MATLAB's 1 x 1 correlation matrix with zeros on the
+  diagonal (`set_all_parameters` then builds `H = D*Corr_ME*D` with zero variances where a standard
+  deviation is estimated). Dynare.jl resets it to the identity of the size of `varobs`: not
+  reproduced, not tested beyond the 1 x 1 state.
+- **Theoretical moments of a model with a unit root** (pre-existing, found 2026-12-23 on
+  `test/parity/shocks_overwrite` case `so_mccandless`, `@test_broken`): MATLAB's `oo_.var` is NaN in the
+  rows and columns of the nonstationary variables only (`m`, `p` of McCandless (2008) ch. 9), Dynare.jl's
+  is NaN everywhere; and Dynare.jl's conditional variance decomposition is 0/0 = NaN for `g` at step 1
+  where MATLAB's is 1 (rounding residue in MATLAB's numerator and denominator). Not related to
+  `overwrite`; not changed.
 - **Model evaluations that leave the real domain: MATLAB's complex arithmetic** (2026-12-22;
   the user's decision). In MATLAB the log or a non-integer power of a negative number is
   complex and the computation goes on; a result whose imaginary part is exactly zero is stored
