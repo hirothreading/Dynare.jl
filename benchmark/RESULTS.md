@@ -386,3 +386,21 @@ where a variance is negative), the prior density (`prior_logpdf`) and the Kalman
 | IVF | mode-file point | 27.69, 27.70, 28.20 ms | 27.74, 27.79, 27.83 ms | 27.70 → 27.79 ms (+0.3 %) |
 
 No slowdown that this protocol can measure (the rounds differ from each other by up to 2 %).
+
+### After the filter options and the diffuse smoother fix of 2026-12-24 (second batch)
+
+The second batch of 2026-12-24 lets the OccBin filters read `presample`, `lik_init` and `kalman_algo`
+(`src/occbin/diffuse.jl`; the default path keeps its code), stores the declared prior moments, and moves
+the KalmanFilterTools fork to `eee4053` (diffuse smoother). Same protocol and machine (load 2.4 to 3.4):
+`main` at `d2dcfaa` (source as `79c7039`) against the branch at `8042098`, three interleaved rounds
+(`filter_options_julia_timings_before_run<k>.csv`, `filter_options_julia_timings_after_run<k>.csv`,
+`filter_options_run_log.txt`). The objective values are identical to the last digit.
+
+| Filter | Point | Before: medians of the 3 rounds | After: medians of the 3 rounds | Median before → after |
+|---|---|---|---|---|
+| PKF | prior mean | 13.50, 13.35, 13.46 ms | 13.55, 13.27, 13.27 ms | 13.46 → 13.27 ms (−1.4 %) |
+| PKF | mode-file point | 14.62, 14.53, 14.58 ms | 14.70, 14.55, 14.48 ms | 14.58 → 14.55 ms (−0.2 %) |
+| IVF | prior mean | 27.00, 26.92, 27.14 ms | 27.06, 27.12, 26.98 ms | 27.00 → 27.06 ms (+0.2 %) |
+| IVF | mode-file point | 27.64, 27.61, 27.71 ms | 27.70, 28.03, 27.67 ms | 27.64 → 27.70 ms (+0.2 %) |
+
+No change that this protocol can measure (the rounds differ from each other by up to 2 %).
