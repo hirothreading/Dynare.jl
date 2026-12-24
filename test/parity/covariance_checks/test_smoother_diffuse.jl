@@ -8,7 +8,9 @@
 # In exact arithmetic MATLAB's two smoothers are the same smoother. H1_Z has bugs in the periods with Finf = 0
 # (CSD_FINF0) and H3_Z one, in the variances only (CSD_N1): every result of Dynare.jl is compared with both,
 # <case> (H1_Z) and <case>_ka4 (H3_Z), with @test_broken where the bugs spoil it. Where both are right MATLAB's agree
-# to 2.3e-16.
+# to 2.3e-16. H3_Z's bug also reaches the fixtures of kalman_algo 3 where MATLAB switches to H3_Z (Finf singular,
+# code 420: the dsum cases). Where the variances of both fixtures are spoiled they are compared with the variance
+# from its definition instead (csd_definition_variance).
 # Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|) for every number, and the same NaN.
 using Dynare
 using CSV
@@ -32,10 +34,19 @@ for c in ("d3e_ok", "d3e_me", "d3e_mecor")
     CSD_KNOWN[(c, "Smoother.State_uncertainty")] = CSD_FINF0
 end
 const CSD_N1 = "missing_DiffuseKalmanSmootherH3_Z.m leaves N_1 unchanged at an observation with Finf = 0 before the diffuse " *
-               "phase ends, where N_1*L_i is right (KalmanFilterTools' test_diffuse_finf0.jl has the smoother from its definition)"
+               "phase ends, where N_1*L_i is right (KalmanFilterTools' test_diffuse_finf0.jl and " *
+               "test_diffuse_variance_selection.jl have the smoother from its definition)"
 for c in ("d3m_ok_ka4", "d3m_me_ka4", "d3e_ok_ka4", "d3e_me_ka4", "est_d3m_ka4")
     CSD_KNOWN[(c, "Smoother.State_uncertainty")] = CSD_N1
 end
+# Finf is singular in the only diffuse period of these cases: MATLAB runs H3_Z with kalman_algo 3 too (code 420), so
+# that both fixtures have its bug. Until KalmanFilterTools' univariate step was corrected (N1*L_i) it had the same bug
+# and these six checks passed.
+for c in ("dsum_ok", "dsum_me", "est_dsum"), k in (c, c * "_ka4")
+    CSD_KNOWN[(k, "Smoother.State_uncertainty")] = CSD_N1
+end
+# the first periods of the sample, for the variances from their definition
+const CSD_DEFINITION_PERIODS = 8
 
 function csd_gap(julia, matlab)
     isequal(julia, matlab) && return 0.0
@@ -87,16 +98,14 @@ end
 # the observations of the last smoother (variable × period)
 csd_observations(context) = map(x -> ismissing(x) || isnan(x) ? missing : Float64(x), permutedims(Matrix(context.work.data)))
 
-# Var(y_t | all data): the commands don't give it with the diffuse filter; KalmanFilterTools' smoother on the state
-# space of diffuse_smoother_results, from the variance T*Pstar*T' + R*Q*R' of period 1
-function csd_state_uncertainty(context)
-    D = Dynare
+# the state space of diffuse_smoother_results
+function csd_state_space(context)
     model = context.models[1]
     lre = context.results.model_results[1].linearrationalexpectations
     varobs = context.work.observed_variables
     Y = csd_observations(context)
-    ny, nobs = size(Y)
-    ns, np = model.endogenous_nbr, model.exogenous_nbr
+    ny = size(Y, 1)
+    ns = model.endogenous_nbr
     ids = [context.symboltable[String(v)].orderintype for v in varobs]
     Z = zeros(ny, ns)
     for i in 1:ny
@@ -107,7 +116,20 @@ function csd_state_uncertainty(context)
     T[:, model.i_bkwrd_b] .= lre.g1_1
     R = Matrix{Float64}(lre.g1_2)
     Q = Matrix{Float64}(model.Sigma_e)
-    Pstar0, Pinf0 = D.compute_Pinf_Pstar(ids, T, R, Q, 1 + 1e-6)
+    Pstar0, Pinf0 = Dynare.compute_Pinf_Pstar(ids, T, R, Q, 1 + 1e-6)
+    return (Y = Y, Z = Z, H = H, T = T, R = R, Q = Q, Pstar0 = Pstar0, Pinf0 = Pinf0)
+end
+
+# Var(y_t | all data): the commands don't give it with the diffuse filter; KalmanFilterTools' smoother on the state
+# space of diffuse_smoother_results, from the variance T*Pstar*T' + R*Q*R' of period 1. `periods`: the sample cut
+# to its first periods
+function csd_state_uncertainty(context, periods = nothing)
+    D = Dynare
+    m = csd_state_space(context)
+    Z, H, T, R, Q, Pstar0, Pinf0 = m.Z, m.H, m.T, m.R, m.Q, m.Pstar0, m.Pinf0
+    Y = periods === nothing ? m.Y : m.Y[:, 1:periods]
+    ny, nobs = size(Y)
+    ns, np = size(R)
     pattern = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
     P, Pinf, V = zeros(ns, ns, nobs + 1), zeros(ns, ns, nobs + 1), zeros(ns, ns, nobs)
     if iszero(Pinf0)
@@ -124,6 +146,41 @@ function csd_state_uncertainty(context)
                                    D.DiffuseKalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs), pattern)
     end
     return V
+end
+
+# Var(state_t | y_1, ..., y_n) from its definition, n = CSD_DEFINITION_PERIODS: Gaussian conditioning with the variance
+# P1 + kappa*Pinf in period 1 gives V + kappa*W + O(1/kappa); V, the part that the diffuse smoothers give, from two
+# values of kappa in high precision (as finite_part of KalmanFilterTools' test_diffuse_variance_selection.jl)
+function csd_definition_variance(context; kappa = big(10.0)^25)
+    m = csd_state_space(context)
+    Y = m.Y[:, 1:CSD_DEFINITION_PERIODS]
+    nobs, ns = size(Y, 2), size(m.T, 1)
+    block(t) = (ns * (t - 1) + 1):(ns * t)
+    rows = [(i, t) for t in 1:nobs for i in axes(Y, 1) if !ismissing(Y[i, t])]
+    T, RQR = big.(m.T), big.(m.R) * big.(m.Q) * big.(m.R)'
+    P1 = T * big.(m.Pstar0) * T' + RQR
+    function conditional(k)
+        W = zeros(BigFloat, ns * nobs, ns * nobs)
+        P = P1 + k * big.(m.Pinf0)
+        for t in 1:nobs
+            C = copy(P)
+            for s in t:nobs
+                W[block(s), block(t)] = C
+                W[block(t), block(s)] = C'
+                C = T * C
+            end
+            P = T * P * T' + RQR
+        end
+        ZZ = zeros(BigFloat, length(rows), ns * nobs)
+        for (j, (i, t)) in enumerate(rows)
+            ZZ[j, block(t)] = m.Z[i, :]
+        end
+        HH = [t == s ? big(m.H[i, j]) : big(0.0) for (i, t) in rows, (j, s) in rows]
+        G = W * ZZ'
+        return W - G * ((ZZ * G + HH) \ G')
+    end
+    V = 2 * conditional(kappa) - conditional(2 * kappa)
+    return cat([Float64.(V[block(t), block(t)]) for t in 1:nobs]...; dims = 3)
 end
 
 function csd_julia_value(s, V, object, name)
@@ -155,7 +212,7 @@ end
     fx = csd_values()
     info = Dict((r.case, r.quantity) => string(coalesce(r.text, ""))
                 for r in CSV.File(joinpath(CSD_DIR, "fixtures_smoother_diffuse_info.csv"); comment = "#", types = String))
-    largest, largest_multivariate = 0.0, 0.0
+    largest, largest_multivariate, largest_definition = 0.0, 0.0, 0.0
     @testset "$name" for (name, lines) in csd_cases()
         ka4 = name * "_ka4"
         @test info[(name, "status")] == info[(ka4, "status")] == "ok"
@@ -163,6 +220,15 @@ end
         results = context.results.model_results[1]
         s = results.estimation.smoother
         V = csd_state_uncertainty(context)
+
+        # where MATLAB's bugs spoil the variances of both fixtures: the variance from its definition
+        if haskey(CSD_KNOWN, (name, "Smoother.State_uncertainty")) && haskey(CSD_KNOWN, (ka4, "Smoother.State_uncertainty"))
+            g = maximum(csd_gap.(csd_state_uncertainty(context, CSD_DEFINITION_PERIODS), csd_definition_variance(context)))
+            @printf("  %-12s %-34s against the definition (first %d periods), gap %.1e\n", name, "Smoother.State_uncertainty",
+                    CSD_DEFINITION_PERIODS, g)
+            largest_definition = max(largest_definition, g)
+            @test g <= CSD_TOL
+        end
 
         # MATLAB's multivariate smoother (or the univariate one after code 420)
         for (object, g) in csd_gaps(s, V, fx[name])
@@ -213,4 +279,5 @@ end
     end
     @printf("  largest gap: %.1e with MATLAB's univariate smoother, %.1e with the multivariate one (known differences excluded)\n",
             largest, largest_multivariate)
+    @printf("  largest gap of the variances compared with their definition: %.1e\n", largest_definition)
 end

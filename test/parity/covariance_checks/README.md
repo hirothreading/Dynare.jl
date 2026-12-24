@@ -158,10 +158,15 @@ arithmetic the two are the same smoother.
   cases is right in every period. The variances are right in `d3m_*`, `est_d3m` and `d3x_missing`, wrong in `d3e_*`.
 - **`Finf = 0`, univariate smoother**: every series is right (smoothed variables plus measurement errors are the data), not the variances:
   at an observation with `Finf = 0` before the diffuse phase ends it leaves `N_1` unchanged, where `N_1*L_i` is right
-  (`d3m_*`, `d3e_*`, `est_d3m`: gaps up to 7e-3 in the diffuse periods).
+  (`d3m_*`, `d3e_*`, `est_d3m`: gaps up to 7e-3 in the diffuse periods). In `dsum_ok`, `dsum_me` and `est_dsum` `Finf` is
+  singular in the only diffuse period, MATLAB runs this smoother with `kalman_algo` 3 too (code 420), and both fixtures
+  have the bug (up to 5.0e-3). `d3x_ok`, `d3x_me` and `est_d3x` take the same step, but their variances agree with the
+  definition.
 - **Dynare.jl** gives, from its multivariate recursion and with the plain tolerance, the univariate smoother's series and the
-  variances of the multivariate one where they are right; in `d3e_*` neither of MATLAB's variances is, and Dynare.jl's are those of the
-  smoother's definition (flat prior on the diffuse states; KalmanFilterTools' `test/test_diffuse_finf0.jl`). What the bugs
+  variances of the multivariate one where they are right; in `d3e_*` and `dsum_*` neither of MATLAB's variances is, and Dynare.jl's are those of the
+  smoother's definition: the test compares them with Gaussian conditioning in high precision on the first 8 periods
+  (`csd_definition_variance`; flat prior on the diffuse states, as KalmanFilterTools' `test/test_diffuse_finf0.jl` and
+  `test_diffuse_variance_selection.jl`). What the bugs
   spoil is compared too (`@test_broken`, `CSD_KNOWN`).
 - **The start**: period 0 is a step of MATLAB's filter, the proper variance of period 1 is `T*Pstar*T' + R*Q*R'`. It matters where
   the data never identify a unit root, and for the updated variables of the periods with `Finf = 0` before they do;
