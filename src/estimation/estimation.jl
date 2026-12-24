@@ -65,6 +65,7 @@ Base.@kwdef struct EstimationOptions
     smoother::Bool = false
     filter_step_ahead::Vector{Int} = Int[]
     smoothed_state_uncertainty::Bool = false
+    prior_trunc::Float64 = 0.0        # probability cut from each tail of the priors for the bounds of the parameters
     presample::Int = 0                # observations filtered but left out of the likelihood
     lik_init::Int = 1                 # 1: unconditional variance, 2: Harvey_scale_factor * I
     prefilter::Int = 0                # 1: demeaned data (the mean of each observed variable is removed)
@@ -146,6 +147,7 @@ const ESTIMATION_OPTIONS = Dict(
     "smoother" => :smoother,
     "filter_step_ahead" => :filter_step_ahead,
     "smoothed_state_uncertainty" => :smoothed_state_uncertainty,
+    "prior_trunc" => :prior_trunc,
     "presample" => :presample,
     "lik_init" => :lik_init,
     "prefilter" => :prefilter,
@@ -289,6 +291,8 @@ function translate_estimation_options(options)
             (v isa Integer && v > 0) || error("estimation: mode_check_number_of_points must be a positive integer")
         elseif k == "mode_check.neighbourhood_size"
             (v isa Real && v > 0) || error("estimation: mode_check_neighbourhood_size must be positive")
+        elseif k == "prior_trunc"
+            v = Float64(v)
         elseif k == "presample"
             (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
         elseif k in ("mh_tune_jscale.status", "load_mh_file", "mh_recover", "bayesian_irf", "relative_irf",
@@ -338,6 +342,8 @@ function estimation!(context, field::Dict{String, Any})
     # MATLAB's options_.nograph and nodisplay persist from the commands before (posterior_graphs2.jl)
     persistent_graph_options(context).nograph && (opt["nograph"] = true)
     persistent_graph_options(context).nodisplay && (opt["nodisplay"] = true)
+    # and options_.prior_trunc (generalized_priors.jl: mode_search_bounds, mcmc_prior_bounds)
+    opt["prior_trunc"] = context.workspaces[:prior_trunc] = get(opt, "prior_trunc", current_prior_trunc(context))
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     symboltable = context.symboltable
@@ -668,7 +674,7 @@ Dynare 7.2 makes them before the mode search (or the smoother, the MCMC), whatev
 is (PYDYNARE_TRIAGE.md #977; test/parity/estimation_side_effects):
 
 1. matlab/estimation/check_prior_bounds.m (from dynare_estimation_init.m): a value outside the
-   bounds (those of `estimated_params` intersected with the prior's support) is an error, and so is a
+   bounds ([`mode_search_bounds`](@ref)) is an error, and so is a
    zero for an inverse gamma prior of type 1, also where its lower bound is negative; then, with
    the `options` of the command, [`initial_estimation_option_checks`](@ref);
 2. initial_estimation_checks.m:196-200: a parameter whose log prior density is infinite at `θ`
@@ -686,10 +692,13 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
                                    options::Union{Nothing, EstimationOptions} = nothing)
     ep = context.work.estimated_parameters
     # 1. check_prior_bounds.m
-    out = findall((θ .< ep.lower_bound) .| (θ .> ep.upper_bound))
+    lb, ub = mode_search_bounds(context)
+    out = filter(k -> θ[k] < lb[k] || θ[k] > ub[k], matlab_parameter_order(ep))
     if !isempty(out)
         names = join([check_prior_bounds_name(ep.parametertype[k], ep.name[k]) for k in out], ", ")
-        error("Initial value(s) of $names are outside parameter bounds.\nPotentially, you should set prior_trunc = 0. " *
+        advice = occursin("CC_", names) ? "\n- correlations to be within theoretical bound of [-1;1]\n- prior_trunc = 0\n" :
+                                          " prior_trunc = 0. "
+        error("Initial value(s) of $names are outside parameter bounds.\nPotentially, you should set$advice" *
               "If you used the mode_file-option, check whether your mode-file is consistent with the priors.")
     end
     zero_ig1 = findall(k -> θ[k] == 0 && prior_hyperparameters(ep, k)[1] == 4, eachindex(θ))

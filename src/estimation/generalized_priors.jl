@@ -103,8 +103,8 @@ prior_support(ep::EstimatedParameters, k::Integer) =
     prior_bounds(ep, prior_trunc = 0.0) -> (lb, ub)
 
 The bounds of the priors when the probability `prior_trunc` is cut from each tail, ported from
-matlab/estimation/prior_bounds.m (Dynare 7.2). (The option `prior_trunc` of the estimation command is not
-supported.)
+matlab/estimation/prior_bounds.m (Dynare 7.2). The bounds that the estimation uses:
+[`mode_search_bounds`](@ref) and [`mcmc_prior_bounds`](@ref).
 """
 function prior_bounds(ep::EstimatedParameters, prior_trunc::Real = 0.0)
     0 <= prior_trunc <= 1 || error("Second input argument must be non negative and not larger than one.")
@@ -137,6 +137,39 @@ function prior_bounds(ep::EstimatedParameters, prior_trunc::Real = 0.0)
     end
     return lb, ub
 end
+
+"""
+    current_prior_trunc(context)
+
+The option `prior_trunc` of the last `estimation` command that gave it (MATLAB's `options_.prior_trunc`, which
+persists from one command to the next), by default 0 (default_option_values.m, Dynare 7.2).
+"""
+current_prior_trunc(context::Context) = get(context.workspaces, :prior_trunc, 0.0)::Float64
+
+"""
+    mode_search_bounds(context) -> (lb, ub)
+
+The bounds of the estimated parameters in the checks of the starting value, the mode search, the Hessian and the
+Laplace approximation after it, `mode_check`, and the proposals of the MCMC: those of the priors with the
+option `prior_trunc` ([`prior_bounds`](@ref)), intersected with the bounds given in `estimated_params`
+(matlab/estimation/dynare_estimation_init.m, Dynare 7.2).
+"""
+function mode_search_bounds(context::Context)
+    ep = context.work.estimated_parameters
+    prior_trunc = current_prior_trunc(context)
+    prior_trunc == 0 && return ep.lower_bound, ep.upper_bound
+    lb, ub = prior_bounds(ep, prior_trunc)
+    return max.(lb, ep.lower_bound), min.(ub, ep.upper_bound)
+end
+
+"""
+    mcmc_prior_bounds(context) -> (lb, ub)
+
+The bounds of the estimated parameters when the MCMC draws its initial points and tunes its scale
+(`mh_tune_jscale`): those of the priors with the option `prior_trunc`, without the bounds given in
+`estimated_params` (matlab/utilities/estimation/set_mcmc_prior_bounds.m, Dynare 7.2).
+"""
+mcmc_prior_bounds(context::Context) = prior_bounds(context.work.estimated_parameters, current_prior_trunc(context))
 
 """
     prior_draw([rng,] ep, k)

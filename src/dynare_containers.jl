@@ -956,11 +956,12 @@ struct EstimatedParameters
     posterior_hpdi_ub::Vector{Float64}
     prior::Vector{Distribution}
     # bounds of each estimated parameter: the prior's support combined with the bounds given in
-    # estimated_params (MATLAB: prior_bounds.m with prior_trunc = 0, and set_prior.m)
+    # estimated_params (MATLAB: prior_bounds.m with prior_trunc = 0, and set_prior.m); with the option
+    # prior_trunc of estimation, see mode_search_bounds
     lower_bound::Vector{Float64}
     upper_bound::Vector{Float64}
-    # bounds from the prior alone (MATLAB: prior_bounds.m with prior_trunc = 0): the MCMC
-    # rejects proposals outside them (set_mcmc_prior_bounds.m)
+    # bounds from the prior alone (MATLAB: prior_bounds.m with prior_trunc = 0; p3 and p4 of a normal
+    # prior); with the option prior_trunc, see mcmc_prior_bounds
     prior_lower_bound::Vector{Float64}
     prior_upper_bound::Vector{Float64}
     function EstimatedParameters()

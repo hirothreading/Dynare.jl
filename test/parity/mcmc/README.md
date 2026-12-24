@@ -16,8 +16,10 @@ MATLAB files ported (Dynare 7.2, `matlab/`):
   `chol(invhess) * mh_init_scale_factor * mh_jscale`), accepted within the bounds (inclusive) with
   a finite posterior; with one chain, from the mode.
 - `estimation/dynare_estimation_init.m`: default `mh_jscale = 2.38/sqrt(npar)`;
-  `utilities/estimation/set_mcmc_prior_bounds.m`: the MCMC uses the prior bounds only, not the
-  bounds given in `estimated_params`.
+  `utilities/estimation/set_mcmc_prior_bounds.m`: the prior bounds, without those given in
+  `estimated_params`, for the initial points and `mh_tune_jscale`. Proposals are rejected outside the
+  bounds of the mode search, which include those of `estimated_params` (`posterior_sampler_iteration.m`
+  reads `sampler_options.bounds`; since 2026-12-24, `../prior_bounds/README_trunc.md`).
 - `estimation/CutSample.m` (`mh_drop`), `posterior_moments.m` (mean, median, variance, HPD
   interval, deciles; MATLAB's `round` rounds halves away from zero),
   `compute_mh_covariance_matrix.m` and `recursive_moments.m` (posterior mean and covariance, and

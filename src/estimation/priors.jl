@@ -404,7 +404,7 @@ end
 """
     push_parameter_bounds!(parameters, p, context)
 
-Bounds of the estimated parameter `p`: those of its prior (MATLAB: prior_bounds.m with prior_trunc = 0, after
+Bounds of the estimated parameter `p`: those of its prior (MATLAB: prior_bounds.m with prior_trunc = 0, the default, after
 set_prior.m fills the defaults), intersected with the bounds given in estimated_params
 ([`estimation_bounds`](@ref)). `p3` and `p4` are the support of a beta or uniform prior, `p3` the lower bound
 of a gamma, inverse gamma or Weibull prior (MATLAB ignores `p4` there), both only bounds for a normal prior.

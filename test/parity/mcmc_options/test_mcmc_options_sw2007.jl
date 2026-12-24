@@ -177,7 +177,7 @@ println("MCMC options, Smets and Wouters (2007): parity with MATLAB Dynare 7.2 (
         # the sampler after the tuning, with the tuned scale (the rest of MATLAB's random numbers)
         o2 = D.MHOptions(replic = options.replic, nblck = options.nblck, jscale = scale, init_scale_factor = options.init_scale_factor,
                          drop = options.drop, conf_sig = options.conf_sig)
-        chains = D.rwmh_sampler(logpost, start, invhess, s.lb, s.ub; options = o2, rng = rng)
+        chains = D.rwmh_sampler(logpost, start, invhess, s.lb, s.ub; proposal_bounds = s.proposal_bounds, options = o2, rng = rng)
         @test rng.inormal == size(normals, 2) && rng.iuniform == length(uniforms)
         mchains = mosw_chains(fx, npar)
         draw_gap = mosw_relerr(chains.draws, mchains.draws)
@@ -201,7 +201,7 @@ end
     # mh_replic = 0: the draws of session 1 (read from MATLAB's .mat files; the fixture's copy of
     # them was written by the MATLAB script) and their statistics
     state0 = D.mh_load_state(storage, npar, 0, 2; display = false)
-    chains0 = D.mh_run_chains(state0, fill(logpost, 2), fill(nothing, 2), s.lb, s.ub)
+    chains0 = D.mh_run_chains(state0, fill(logpost, 2), fill(nothing, 2), s.proposal_bounds...)
     m1 = mosw_chains(fx1, npar)
     @test chains0.draws == m1.draws && chains0.logpost == m1.logpost
     @test chains0.accepted ./ chains0.session_replic ≈ fx1.scalars["acceptance_ratio"] rtol = 1e-15
@@ -219,7 +219,7 @@ end
     uniforms = filter(!isnan, iter_rows[:, 2])
     rng = D.MHReplayRandom(normals, uniforms)
     trace = Tuple{Float64, Float64}[]
-    chains = D.mh_run_chains(state, fill(logpost, 2), fill(rng, 2), s.lb, s.ub; trace = trace)
+    chains = D.mh_run_chains(state, fill(logpost, 2), fill(rng, 2), s.proposal_bounds...; trace = trace)
     @test rng.inormal == size(normals, 2) && rng.iuniform == length(uniforms)
     m2 = mosw_chains(fx2, npar; previous = m1)
     draw_gap = mosw_relerr(chains.draws, m2.draws)

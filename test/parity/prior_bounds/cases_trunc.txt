@@ -1,0 +1,101 @@
+# The starting values and prior_trunc (make_fixtures_trunc.m, test_prior_trunc.jl): one .mod file per case, pb_model.inc + these
+# lines. EST(options) stands for estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, options).
+=== out_default | a starting value outside the 5% quantiles, inside the support: no truncation by default
+estimated_params;
+rho, 0.95, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST();
+=== out_zero | the same with prior_trunc = 0
+estimated_params;
+rho, 0.95, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0);
+=== out_small | the same with prior_trunc = 1e-10: inside the bounds
+estimated_params;
+rho, 0.95, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=1e-10);
+=== out_large | the same with prior_trunc = 0.05: outside the bounds
+estimated_params;
+rho, 0.95, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.05);
+=== out_two | two values outside, one below and one above
+estimated_params;
+rho, 0.05, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.9, , , INV_GAMMA_PDF, 0.3, 0.1;
+stderr u, 0.1, , , GAMMA_PDF, 0.1, 0.05;
+end;
+EST(prior_trunc=0.05);
+=== out_corr | a correlation outside
+estimated_params;
+rho, 0.5, , , BETA_PDF, 0.5, 0.2;
+corr e, u, 0.8, , , BETA_PDF, 0, 0.3, -1, 1;
+end;
+EST(prior_trunc=0.05);
+=== out_corr_two | a correlation and a parameter outside
+estimated_params;
+rho, 0.95, , , BETA_PDF, 0.5, 0.2;
+corr e, u, 0.8, , , BETA_PDF, 0, 0.3, -1, 1;
+end;
+EST(prior_trunc=0.05);
+=== out_corr_bounds | a correlation outside the bounds of estimated_params, without prior_trunc
+estimated_params;
+rho, 0.5, , , BETA_PDF, 0.5, 0.2;
+corr e, u, 0.8, -0.5, 0.5, BETA_PDF, 0, 0.3, -1, 1;
+end;
+EST();
+=== out_me | a measurement error outside
+estimated_params;
+rho, 0.5, , , BETA_PDF, 0.5, 0.2;
+stderr y, 0.9, , , INV_GAMMA_PDF, 0.1, 0.05;
+end;
+EST(prior_trunc=0.05);
+=== in_large | inside the bounds of prior_trunc = 0.05
+estimated_params;
+rho, 0.6, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.05);
+=== bounds_first | outside the bounds of estimated_params, inside those of prior_trunc
+estimated_params;
+rho, 0.6, 0.1, 0.55, BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.05);
+=== persists | prior_trunc of the first estimation is in force in the second
+estimated_params;
+rho, 0.6, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.05);
+estimated_params_init;
+rho, 0.95;
+end;
+EST();
+=== persists_reset | until another command sets it again
+estimated_params;
+rho, 0.6, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.05);
+estimated_params_init;
+rho, 0.95;
+end;
+EST(prior_trunc=0);
+=== above_one | not a probability
+estimated_params;
+rho, 0.6, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=1.5);
+=== above_half | the lower bound is above the upper one
+estimated_params;
+rho, 0.5, , , BETA_PDF, 0.5, 0.2;
+stderr e, 0.3, , , INV_GAMMA_PDF, 0.3, 0.1;
+end;
+EST(prior_trunc=0.6);

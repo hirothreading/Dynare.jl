@@ -225,19 +225,21 @@ function mh_sample(logposts, ix2, ilogpo2, proposal_chol, lb, ub, replic, rngs; 
 end
 
 """
-    rwmh_sampler(logpost, mode, invhess, lb, ub; options = MHOptions(), rng = MHDefaultRandom(),
+    rwmh_sampler(logpost, mode, invhess, lb, ub; proposal_bounds = (lb, ub),
+                 options = MHOptions(), rng = MHDefaultRandom(),
                  chain_logposts = nothing, chain_rngs = nothing, threaded = false, trace = nothing)
 
 The random-walk Metropolis-Hastings sampler of MATLAB Dynare 7.2's `estimation` command, on a
 log posterior kernel `logpost` of a parameter vector. The proposal covariance is
 `jscale^2 * invhess` (MATLAB: Cholesky factor `chol(invhess) * diag(jscale)`), `lb` and `ub` are
-the prior bounds. The initial points are drawn with `logpost` and `rng`; the chains then use
+the prior bounds, `proposal_bounds` those outside which proposals are rejected (MATLAB's differ, see
+[`mh_setup`](@ref)). The initial points are drawn with `logpost` and `rng`; the chains then use
 `chain_logposts[b]` and `chain_rngs[b]` if given (else `logpost` and `rng`; `chain_rngs` may also
 be a function returning a new random source, called for each chain after the initial points), on
 separate tasks if `threaded` (see [`mh_sample`](@ref)). Returns an [`MHChains`](@ref). `trace`: see
 [`mh_sample_chain!`](@ref).
 """
-function rwmh_sampler(logpost, mode, invhess, lb, ub; options::MHOptions = MHOptions(),
+function rwmh_sampler(logpost, mode, invhess, lb, ub; proposal_bounds = (lb, ub), options::MHOptions = MHOptions(),
                       rng::MHRandomSource = MHDefaultRandom(), chain_logposts = nothing,
                       chain_rngs = nothing, threaded = false, trace = nothing)
     npar = length(mode)
@@ -250,7 +252,7 @@ function rwmh_sampler(logpost, mode, invhess, lb, ub; options::MHOptions = MHOpt
     logposts = chain_logposts === nothing ? fill(logpost, options.nblck) : chain_logposts
     rngs = chain_rngs === nothing ? fill(rng, options.nblck) :
            chain_rngs isa Function ? [chain_rngs() for _ in 1:options.nblck] : chain_rngs
-    draws, logpo2, accepted = mh_sample(logposts, ix2, ilogpo2, d * jscale, lb, ub, options.replic, rngs;
+    draws, logpo2, accepted = mh_sample(logposts, ix2, ilogpo2, d * jscale, proposal_bounds..., options.replic, rngs;
                                         threaded = threaded, trace = trace)
     return MHChains(draws, logpo2, ix2, ilogpo2, accepted, jscale)
 end
@@ -623,7 +625,13 @@ mh_log_posterior(problem, context, start, iperm) =
 
 The log posterior kernel the sampler evaluates, in MATLAB's order of the parameters (see
 [`mh_log_posterior`](@ref)), with the permutation to MATLAB's order, the steady state the
-evaluations start from and the prior bounds (MATLAB's order).
+evaluations start from and the bounds (MATLAB's order): `lb`, `ub`, those of the priors
+([`mcmc_prior_bounds`](@ref), `mh_bounds` in MATLAB's posterior_sampler_initialization.m), for the initial points and
+`mh_tune_jscale`; and `proposal_bounds`, those of the mode search ([`mode_search_bounds`](@ref)), outside which
+proposals are rejected. posterior_sampler_iteration.m (Dynare 7.2) reads `sampler_options.bounds`, which
+dynare_estimation_init.m (line 576, check_posterior_sampler_options.m) sets before set_mcmc_prior_bounds.m
+replaces the bounds, and which stay: the bounds of `estimated_params` thus restrict the MCMC too, although
+the manual and a comment of dynare_estimation_1.m say that they don't.
 """
 function mh_setup(context::Context, observations, varobs)
     ep = context.work.estimated_parameters
@@ -634,8 +642,10 @@ function mh_setup(context::Context, observations, varobs)
     # oo_.steady_state, see mh_log_posterior)
     start = mode_search_steady_state_start(context)
     logpost = mh_log_posterior(problem, context, start, iperm)
-    return (logpost = logpost, perm = perm, iperm = iperm, start = start,
-            lb = ep.prior_lower_bound[perm], ub = ep.prior_upper_bound[perm])
+    lb, ub = mcmc_prior_bounds(context)
+    search_lb, search_ub = mode_search_bounds(context)
+    return (logpost = logpost, perm = perm, iperm = iperm, start = start, lb = lb[perm], ub = ub[perm],
+            proposal_bounds = (search_lb[perm], search_ub[perm]))
 end
 
 """
@@ -665,8 +675,8 @@ end
 
 The MCMC of MATLAB Dynare 7.2's `estimation` command after the posterior mode search: random-walk
 Metropolis-Hastings from the posterior `mode` (in Dynare.jl's order of the estimated parameters),
-with proposal covariance `jscale^2 * invhess`, rejecting proposals outside the prior bounds
-(set_mcmc_prior_bounds.m; the bounds of `estimated_params` only apply to the mode search), then
+with proposal covariance `jscale^2 * invhess`, rejecting proposals outside the bounds of the mode
+search (the priors', cut by those of `estimated_params`: see [`mh_setup`](@ref)), then
 the posterior statistics of the kept draws. Stores the posterior mean, median, standard
 deviation and HPD interval in `context.work.estimated_parameters`, and the chains, the
 statistics and the log marginal density in `context.results.model_results[1].estimation`.
@@ -701,8 +711,8 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
         state = mh_load_state(storage, npar, options.replic, options.nblck; recover = recover, display = display)
         nblck = state.record.nblck
     else
-        any(mode .< ep.prior_lower_bound .|| mode .> ep.prior_upper_bound) &&
-            error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[(mode .< ep.prior_lower_bound) .|| (mode .> ep.prior_upper_bound)], ", ")) are outside the prior bounds")
+        outside = (mode[perm] .< lb) .| (mode[perm] .> ub)
+        any(outside) && error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[perm][outside], ", ")) are outside the prior bounds")
         nblck = options.nblck
         all(isfinite, invhess) || error("MCMC: the proposal covariance (inverse Hessian at the mode) has non-finite entries")
         F = cholesky(Symmetric(Matrix{Float64}(invhess)[perm, perm], :U); check = false)
@@ -753,7 +763,7 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     old_blas_threads = BLAS.get_num_threads()
     threaded && BLAS.set_num_threads(1)
     chains_m = try
-        mh_run_chains(state, logposts, rngs, lb, ub; threaded = threaded, storage = storage, interrupt = interrupt)
+        mh_run_chains(state, logposts, rngs, s.proposal_bounds...; threaded = threaded, storage = storage, interrupt = interrupt)
     finally
         threaded && BLAS.set_num_threads(old_blas_threads)
     end

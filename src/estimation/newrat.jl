@@ -775,8 +775,7 @@ function newrat_objective(context::Context, observations, varobs;
                           steady_state_start = mode_search_steady_state_start(context),
                           last_error::Union{Nothing, Ref{Any}} = nothing)
     ep = context.work.estimated_parameters
-    lb = ep.lower_bound
-    ub = ep.upper_bound
+    lb, ub = mode_search_bounds(context)
     occbin = !isempty(context.work.occbin.constraints)
     ssws = occbin ? nothing : SSWs(context, observations, varobs)
     occbin || all(!ismissing, observations) ||
@@ -912,9 +911,27 @@ function mode_search_workers(context, observations, varobs, f, iperm, ntasks::In
     contexts = vcat([context], [deepcopy(context) for _ in 2:ntasks])
     search = FDWorkers(vcat([f], [(g = newrat_objective(c, observations, varobs; steady_state_start = start); x -> g(x[iperm]))
                                   for c in contexts[2:end]]))
-    hessian = FDWorkers([(p = DSGELogPosteriorDensity(c, observations, varobs); θ -> (reset_steady_state_start!(c, start); -p(θ)))
-                         for c in contexts])
+    hessian = FDWorkers([bounded_minus_log_posterior(c, observations, varobs, start) for c in contexts])
     return search, hessian
+end
+
+"""
+    bounded_minus_log_posterior(context, observations, varobs, start)
+
+The objective of the Hessian after a mode search, `θ -> ` minus the log posterior density (`θ` in Dynare.jl's
+order), each evaluation starting its steady-state computation from `start`; `Inf` outside the bounds of the mode
+search ([`mode_search_bounds`](@ref)), as dsge_likelihood.m (check_bounds_and_definiteness_estimation.m, Dynare 7.2):
+as in MATLAB, a mode closer to a bound than the step of the finite differences has a Hessian with infinite
+and `NaN` entries, hence no standard deviations.
+"""
+function bounded_minus_log_posterior(context::Context, observations, varobs, start)
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    lb, ub = mode_search_bounds(context)
+    return function (θ)
+        (any(θ .< lb) || any(θ .> ub)) && return Inf
+        reset_steady_state_start!(context, start)
+        return -problem(θ)
+    end
 end
 
 """
@@ -969,7 +986,7 @@ function posterior_mode_newrat!(context, initialvalue, observations, varobs; opt
     perm = matlab_parameter_order(ep)
     iperm = invperm(perm)
     f_matlab_order = x -> f(x[iperm])
-    bounds = hcat(ep.lower_bound, ep.upper_bound)[perm, :]
+    bounds = hcat(mode_search_bounds(context)...)[perm, :]
     search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
         res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options; workers = search)
@@ -1020,9 +1037,7 @@ evaluation starts its steady-state computation from `steady_state_start` (see
 function posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing,
                                       steady_state_start = mode_search_steady_state_start(context))
     results = context.results.model_results[1].estimation
-    problem = DSGELogPosteriorDensity(context, observations, varobs)
-    start = steady_state_start
-    objective(θ) = (reset_steady_state_start!(context, start); -problem(θ))
+    objective = bounded_minus_log_posterior(context, observations, varobs, steady_state_start)
     # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)
     invhess = try
         hess = dynare_hessian(objective, mode; workers = workers)

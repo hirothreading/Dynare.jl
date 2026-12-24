@@ -122,8 +122,8 @@ end
 
 The estimation option `mode_check` (MATLAB: matlab/estimation/mode_check.m, Dynare 7.2): for
 each estimated parameter in turn, the log posterior kernel and the log likelihood kernel on a
-grid around `mode` (the other parameters at the mode), at the parameters' bounds (prior support
-and `estimated_params` bounds). The objective is the estimation's ([`newrat_objective`](@ref),
+grid around `mode` (the other parameters at the mode), at the parameters' bounds (those of the mode
+search, [`mode_search_bounds`](@ref)). The objective is the estimation's ([`newrat_objective`](@ref),
 MATLAB's dsge_likelihood: a point outside the bounds or where the model can't be solved gives
 `NaN`), and every evaluation starts its steady-state computation from the same point. The
 parameters of `context` are set back to `mode` at the end. Returns a [`ModeCheckResults`](@ref).
@@ -133,6 +133,7 @@ function mode_check(context::Context, mode::AbstractVector, observations, varobs
     ep = context.work.estimated_parameters
     xparam = collect(Float64, mode)
     npar = length(xparam)
+    lb, ub = mode_search_bounds(context)
     f = newrat_objective(context, observations, varobs)
     value(x) = (fv = first(f(x)); isfinite(fv) ? fv : NaN)
     lnprior(x) = try
@@ -147,7 +148,7 @@ function mode_check(context::Context, mode::AbstractVector, observations, varobs
     logpost = Vector{Vector{Float64}}(undef, npar)
     loglik = Vector{Vector{Float64}}(undef, npar)
     for k in 1:npar
-        z = mode_check_grid(xparam[k], ep.lower_bound[k], ep.upper_bound[k], prior_standard_deviation(ep.prior[k]),
+        z = mode_check_grid(xparam[k], lb[k], ub[k], prior_standard_deviation(ep.prior[k]),
                             Float64(neighbourhood_size), symmetric_plots, Int(number_of_points))
         y1 = similar(z)
         y2 = similar(z)
