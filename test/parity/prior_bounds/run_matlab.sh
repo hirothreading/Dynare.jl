@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs make_fixtures.m of this folder with MATLAB Dynare 7.2, on copies in a temporary folder, in batch mode
 # with output redirected (CLAUDE.md section 6). Override paths with DYNARE_REF / MATLAB; PART=priors, errors,
-# models or mode runs one part, OUT_DIR changes where the fixtures go.
+# models or mode runs one part, OUT_DIR changes where the fixtures go. PART=noise runs make_noise.m instead (the
+# measured noise of prior i8, after the fixtures: it reads fixtures_priors.csv of OUT_DIR).
 # Usage: run_matlab.sh   (waits for any other MATLAB session: one at a time)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -14,9 +15,11 @@ cp "$HERE"/*.m "$HERE"/*.inc "$HERE"/*.mod "$HERE"/cases_errors.txt "$HERE"/../p
    "$HERE"/../occbin_nkm/nkm_data.csv "$HERE"/../_common/use_stock_dynare72.m "$TMP/"
 cd "$TMP"
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
-OUT_DIR="${OUT_DIR:-$HERE}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null
+SCRIPT=make_fixtures
+[ "${PART:-}" = noise ] && SCRIPT=make_noise
+OUT_DIR="${OUT_DIR:-$HERE}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); $SCRIPT" > "$TMP/run.log" 2>&1 < /dev/null
 status=$?
 tail -3 "$TMP/run.log"
-grep -E "^(CASE|POINT|TIMING|Dynare files)" "$TMP/run.log"
+grep -E "^(CASE|POINT|TIMING|BASE|RUN|Dynare files)" "$TMP/run.log"
 echo "exit status $status"
 exit $status

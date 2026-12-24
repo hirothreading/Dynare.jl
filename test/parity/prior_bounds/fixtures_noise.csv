@@ -1,0 +1,36 @@
+# Measured noise of MATLAB's results for the prior i8 of pb_priors.mod (criterion of ../measured_noise.jl): 4 runs, the prior's mean and standard deviation times (1 + 1e-13 s), signs from a new RandStream('mt19937ar', 'Seed', 20261224): 2 * (rand(2, 4) > 0.5) - 1, rows mean then standard deviation: [-1 -1 1 -1;1 -1 -1 -1]
+# value: MATLAB's base value (equal to fixtures_priors.csv); move: max over the runs of |value(perturbed) - value(base)|. cdf_lb, cdf_ub: the distribution function at the base's bounds for prior_trunc = 0.05.
+# Written by make_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-24
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+model,point,quantity,name,value,move
+pb_priors,,p5,"i8",0.99975013366963295,1.0170531083986134e-11
+pb_priors,,p6,"i8",5000.7499149386113,0.00016802321988507174
+pb_priors,,p7,"i8",5002.2498899496168,0.00016800541925476864
+pb_priors,trunc1e-10,lb,"i8",0.93953928015604948,9.6668462123972176e-10
+pb_priors,trunc1e-10,ub,"i8",1.0670488931005855,1.1848324543706212e-09
+pb_priors,trunc0.05,lb,"i8",0.98369498664123411,2.7324997819988539e-10
+pb_priors,trunc0.05,ub,"i8",1.0165891828717351,2.7923530154794207e-10
+pb_priors,-0.10000000000000001,lpdf,"i8",-Inf,0
+pb_priors,0,lpdf,"i8",-Inf,0
+pb_priors,0.95999999999999996,lpdf,"i8",-4.7765581390308398,2.7170244720764458e-07
+pb_priors,0.96999999999999997,lpdf,"i8",-0.97271731361661296,1.4283978089224547e-07
+pb_priors,0.97999999999999998,lpdf,"i8",1.6679942678565567,5.3069015848450363e-08
+pb_priors,0.98999999999999999,lpdf,"i8",3.2029128845470041,4.6293280320242047e-10
+pb_priors,0.99975013366963295,lpdf,"i8",3.686623199531823,1.6786998457973823e-08
+pb_priors,1,lpdf,"i8",3.6863108046936759,1.6802005120553076e-08
+pb_priors,1.01,lpdf,"i8",3.169583684765712,4.5338310883380473e-10
+pb_priors,1.02,lpdf,"i8",1.701424924922776,4.787352736457251e-08
+pb_priors,1.03,lpdf,"i8",-0.67201199910323339,1.2662712833844125e-07
+pb_priors,1.04,lpdf,"i8",-3.9069622961433197,2.3433631213265471e-07
+pb_priors,1,curve_x,"i8",0.9771023144183143,3.803195536278281e-10
+pb_priors,1,curve_f,"i8",2.7705991172250508,4.473985182329443e-08
+pb_priors,50,curve_x,"i8",0.98855959345537459,1.8782142507944855e-10
+pb_priors,50,curve_f,"i8",21.070804088897944,3.3340194249831256e-07
+pb_priors,100,curve_x,"i8",1.0002506945135994,8.6051166192646633e-12
+pb_priors,100,curve_f,"i8",39.859867819726617,6.7121204239128929e-07
+pb_priors,150,curve_x,"i8",1.0119417955718242,2.0503176934028033e-10
+pb_priors,150,curve_f,"i8",19.249060468159794,3.4264540715867042e-07
+pb_priors,200,curve_x,"i8",1.023632896630049,4.0145842206129601e-10
+pb_priors,200,curve_f,"i8",2.5639008143620821,4.4742451965618102e-08
+pb_priors,trunc0.05,cdf_lb,"i8",0.049999999999999045,2.8968791809802497e-09
+pb_priors,trunc0.05,cdf_ub,"i8",0.94999999999999829,2.8024151887962034e-09

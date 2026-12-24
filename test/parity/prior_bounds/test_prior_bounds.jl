@@ -1,8 +1,9 @@
 # Parity test against MATLAB Dynare 7.2: the third and fourth prior parameters (p3, p4) of estimated_params, for
 # every prior shape and wherever the prior is used. Dynare.jl: src/estimation/generalized_priors.jl, priors.jl.
 # Cases, fixtures and how to regenerate them: README.md here.
-# Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|); newrat's end point with the protocol and the
-# tolerances of ../newrat_sw2007; draws with a two-sample Kolmogorov-Smirnov test.
+# Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|); the prior i8, listed as ill conditioned, with the
+# measured-noise criterion (../measured_noise.jl); newrat's end point with the protocol and the tolerances of
+# ../newrat_sw2007; draws with a two-sample Kolmogorov-Smirnov test.
 using Dynare
 using CSV
 using LinearAlgebra
@@ -11,6 +12,7 @@ using Dynare.Printf: @printf
 using Test
 
 const PB_DIR = @__DIR__
+include(joinpath(PB_DIR, "..", "measured_noise.jl"))
 const PB_DIST = Dynare.Distributions   # Distributions is not a test dependency
 const PB_TOL = 1e-9
 const PB_INPUTS = [joinpath(PB_DIR, "pb_model.inc"), joinpath(PB_DIR, "..", "priors_shocks", "ps_model.inc"),
@@ -27,6 +29,26 @@ const PB_PRIORS = pb_fixture("fixtures_priors.csv", PB_NUMBERS)
 const PB_MODELS = pb_fixture("fixtures_models.csv", PB_NUMBERS)
 const PB_ERRORS = pb_fixture("fixtures_errors.csv", Dict(:text => String))
 const PB_MODE = pb_fixture("fixtures_mode.csv", Dict(:value => Float64))
+
+# The prior listed as ill conditioned: i8 of pb_priors.mod (inverse gamma 1, mean 1, standard deviation 0.01). Its
+# ν = 5002 solves an equation whose terms, log Γ(ν/2), are 2e4 and whose slope there is 2e-8: in Float64 the root is fixed
+# only to about 1e-8 (relative). MATLAB's own ν moves by 1.7e-4 when the prior's mean and standard deviation are nudged
+# by 1e-13 (make_noise.m, fixtures_noise.csv); against a 256-bit solution MATLAB's ν is off by 1.45e-8 (README.md).
+# Every result of that prior that MATLAB's script measured is compared with the measured-noise criterion,
+# |Julia - MATLAB| <= 10 move + 1e-9 max(1, |MATLAB|); an entry whose 10 move is below the plain tolerance keeps the
+# plain rule (measured_noise_check). Dynare.jl's ν depends on the machine in the same way: on the M4 it is 3.7e-6
+# from MATLAB's, on the Xeon of the 2013 Mac Pro 1.7e-4 (Julia 1.13 and 1.10, 2026-12-24).
+const PB_NOISE = Dict((r.model, r.point, r.quantity, r.name) => (value = r.value, move = r.move)
+                      for r in pb_fixture("fixtures_noise.csv", Dict(:value => Float64, :move => Float64, :point => String, :name => String)))
+
+# One comparison: the plain tolerance, or the measured-noise criterion for a result listed in fixtures_noise.csv.
+# Returns (ok, gap relative to max(1, |MATLAB|)); `matlab` is then the value the noise was measured from.
+function pb_compare(label, julia, matlab, key; plain = measured_noise_plain(matlab), reference = matlab)
+    g = pb_gap(julia, matlab)
+    haskey(PB_NOISE, key) && isfinite(matlab) || return g <= PB_TOL, g
+    c = measured_noise_check(label, julia, matlab, PB_NOISE[key].move; plain = plain)
+    return c.ok && isequal(PB_NOISE[key].value, reference), g
+end
 
 # runs `text` as a .mod file in a temporary folder: (context or nothing, error message, warnings, files written
 # in the graphs folder)
@@ -74,11 +96,13 @@ function pb_check_priors(context, rows, model)
     bounds = Dict("prior" => D.prior_bounds(ep), "trunc1e-10" => D.prior_bounds(ep, 1e-10),
                   "trunc0.05" => D.prior_bounds(ep, 0.05), "estimation" => (ep.lower_bound, ep.upper_bound))
     worst = Dict{String, Float64}()
-    function compare(quantity, n, julia, matlab)
-        g = pb_gap(julia, matlab)
-        g <= PB_TOL || @printf("  %s %s %s: Julia %.17g, MATLAB %.17g\n", model, n, quantity, julia, matlab)
-        worst[quantity] = max(get(worst, quantity, 0.0), g)
-        @test g <= PB_TOL
+    function compare(quantity, n, julia, matlab, point = "")
+        label = strip("$quantity $point")
+        ok, g = pb_compare("$model $n $label", julia, matlab, (model, point, quantity, n))
+        ok || @printf("  %s %s %s: Julia %.17g, MATLAB %.17g\n", model, n, label, julia, matlab)
+        # the largest gaps printed below: of the results compared with the plain tolerance
+        haskey(PB_NOISE, (model, point, quantity, n)) || (worst[label] = max(get(worst, label, 0.0), g))
+        @test ok
     end
     for (k, n) in enumerate(names)
         m(q, point = "") = table[(point, q, n)]
@@ -95,8 +119,8 @@ function pb_check_priors(context, rows, model)
         compare("p6", n, p6, m("p6"))
         compare("p7", n, p7, m("p7"))
         for (b, (lb, ub)) in bounds
-            compare("lb $b", n, lb[k], m("lb", b))
-            compare("ub $b", n, ub[k], m("ub", b))
+            compare("lb", n, lb[k], m("lb", b), b)
+            compare("ub", n, ub[k], m("ub", b), b)
         end
         compare("start", n, start[k], m("start"))
     end
@@ -109,12 +133,6 @@ const PB_MESSAGES = Dict(
     "ig1_equal" => "the same", "ig2_low" => "the same",
     "uniform_reversed" => "MATLAB stops later, on the starting value, and advises on prior_trunc; Dynare.jl says that p3 >= p4")
 
-# Points of the density where the 1e-9 can't be met: i8 (inverse gamma 1, mean 1, standard deviation 0.01). Its ν = 5002
-# solves an equation whose terms, log Γ(ν/2), are 2e4 and whose slope there is 2e-8: in Float64 the root is fixed
-# only to about 1e-8. Against a 256-bit solution MATLAB's ν is off by 1.45e-8 and Dynare.jl's by 1.52e-8 (relative),
-# MATLAB's densities at these points by 5e-8 to 1.2e-7: twenty times the gap between the two (README.md).
-const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.04)]
-
 @testset "prior bounds p3 and p4 (MATLAB Dynare 7.2)" begin
     D = Dynare
     context, msg, _, _ = pb_run("pb_priors", read(joinpath(PB_DIR, "pb_priors.mod"), String))
@@ -124,6 +142,10 @@ const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.0
     names = pb_names(ep)
 
     @testset "hyperparameters, modes, bounds, starting values" begin
+        # the noise must come from the machine of the fixtures (MATLAB differs in the last bits between platforms)
+        @test measured_noise_machine(joinpath(PB_DIR, "fixtures_noise.csv")) ==
+              measured_noise_machine(joinpath(PB_DIR, "fixtures_priors.csv")) !== nothing
+        @test unique(k[4] for k in keys(PB_NOISE)) == ["i8"]
         pb_check_priors(context, PB_PRIORS, "pb_priors")
     end
 
@@ -133,21 +155,18 @@ const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.0
             r.quantity == "lpdf" || continue
             k = findfirst(==(r.name), names)
             x = parse(Float64, r.point)
-            g = pb_gap(D.prior_logpdf(ep.prior[k], x), r.value)
-            g <= PB_TOL || @printf("  %s at %.17g: Julia %.17g, MATLAB %.17g\n", r.name, x, D.prior_logpdf(ep.prior[k], x), r.value)
-            if (r.name, x) in PB_ILL_CONDITIONED
-                @test_broken g <= PB_TOL
-                continue
-            end
-            worst = max(worst, g)
-            @test g <= PB_TOL
+            key = (r.model, r.point, r.quantity, r.name)
+            ok, g = pb_compare("$(r.name) log density at $(r.point)", D.prior_logpdf(ep.prior[k], x), r.value, key)
+            ok || @printf("  %s at %.17g: Julia %.17g, MATLAB %.17g\n", r.name, x, D.prior_logpdf(ep.prior[k], x), r.value)
+            haskey(PB_NOISE, key) || (worst = max(worst, g))
+            @test ok
             # the log prior of the estimation: this parameter at x, the others at their means
             θ = PB_DIST.mean.(ep.prior)
             rest = D.logpriordensity(θ, ep) - D.prior_logpdf(ep.prior[k], θ[k])
             θ[k] = x
-            @test pb_gap(D.logpriordensity(θ, ep), rest + r.value) <= PB_TOL
+            @test pb_compare("$(r.name) log prior at $(r.point)", D.logpriordensity(θ, ep), rest + r.value, key; reference = r.value)[1]
         end
-        @printf("  log densities: largest gap %.1e\n", worst)
+        @printf("  log densities: largest gap %.1e (plain tolerance)\n", worst)
     end
 
     @testset "curves of plot_priors" begin
@@ -157,13 +176,14 @@ const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.0
             for r in PB_PRIORS
                 r.name == names[k] && r.quantity in ("curve_x", "curve_f") || continue
                 j = (r.quantity == "curve_x" ? x : f)[parse(Int, r.point)]
-                g = pb_gap(j, r.value)
-                g <= PB_TOL || @printf("  %s %s %s: Julia %.17g, MATLAB %.17g\n", r.name, r.quantity, r.point, j, r.value)
-                worst = max(worst, g)
-                @test g <= PB_TOL
+                key = (r.model, r.point, r.quantity, r.name)
+                ok, g = pb_compare("$(r.name) $(r.quantity) $(r.point)", j, r.value, key)
+                ok || @printf("  %s %s %s: Julia %.17g, MATLAB %.17g\n", r.name, r.quantity, r.point, j, r.value)
+                haskey(PB_NOISE, key) || (worst = max(worst, g))
+                @test ok
             end
         end
-        @printf("  curves: largest gap %.1e\n", worst)
+        @printf("  curves: largest gap %.1e (plain tolerance)\n", worst)
     end
 
     @testset "draws" begin
@@ -196,7 +216,14 @@ const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.0
         # (Simpson's rule) between them
         for (k, d) in enumerate(ep.prior)
             lb, ub = (only(r.value for r in PB_PRIORS if r.point == "trunc0.05" && r.quantity == q && r.name == names[k]) for q in ("lb", "ub"))
-            if !(d isa PB_DIST.Normal && isfinite(sum(D.prior_support(ep, k))))   # n2: the bounds cut the quantiles
+            if haskey(PB_NOISE, ("pb_priors", "trunc0.05", "cdf_lb", names[k]))
+                # i8: against MATLAB's own distribution function at its two bounds (0.05 and 0.95 to 2e-15), with its noise
+                for (q, x) in (("cdf_lb", lb), ("cdf_ub", ub))
+                    matlab = PB_NOISE[("pb_priors", "trunc0.05", q, names[k])].value
+                    @test pb_compare("$(names[k]) $q", PB_DIST.cdf(d, x), matlab, ("pb_priors", "trunc0.05", q, names[k]))[1]
+                    @test abs(matlab - (q == "cdf_lb" ? 0.05 : 0.95)) <= PB_TOL
+                end
+            elseif !(d isa PB_DIST.Normal && isfinite(sum(D.prior_support(ep, k))))   # n2: the bounds cut the quantiles
                 names[k] in ("n3", "n4") || (@test abs(PB_DIST.cdf(d, lb) - 0.05) <= PB_TOL && abs(PB_DIST.cdf(d, ub) - 0.95) <= PB_TOL)
             end
             names[k] in ("b5", "b6", "g5", "g6") && continue      # densities that are infinite at a bound

@@ -996,9 +996,18 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   - **MATLAB bug, not reproduced: message of the inverse gamma priors with mean <= p3** (arguments of `error` in the wrong order, and
     the name always emptied; run). Dynare.jl prints the message it means (3 `@test_broken`). `p3 > p4` for a uniform prior: MATLAB
     stops later, on the starting value; Dynare.jl says what is wrong (1 `@test_broken`).
-  - **Inverse gamma 1 with a tiny standard deviation**: `nu` is ill conditioned (mean 1, std 0.01: 1.5e-8 relative in both programs
-    against a 256-bit solution, `test/parity/prior_bounds/check_nu_bigfloat.jl`; log densities of the two within 3.2e-9; 4
-    `@test_broken`, not the measured-noise criterion). Above `nu = 200` Dynare.jl stopped before (root searched in `alpha` in
+  - **Inverse gamma 1 with a tiny standard deviation**: `nu` is ill conditioned (mean 1, std 0.01: MATLAB's is 1.45e-8 relative
+    from a 256-bit solution, `test/parity/prior_bounds/check_nu_bigfloat.jl`). Prior `i8` of the test is listed as ill conditioned
+    and compared with the measured-noise criterion: MATLAB's own `nu` moves by 1.7e-4 when the prior's mean and standard deviation
+    are nudged by 1e-13 (`make_noise.m`, `fixtures_noise.csv`). Dynare.jl's `nu` is 3.7e-6 from MATLAB's on the M4 and 1.7e-4 on
+    the 2013 Mac Pro (Julia 1.13 and 1.10): there 17 checks missed the plain 1e-9 in the first full run of the batch, all inside
+    the measured noise (largest gap a tenth of the bound).
+    **Side effect on mode searches**: the starting values and the log prior of inverse gamma 1 parameters moved in their last
+    digits (NKM: start 0.005 became 0.00499999999999999, the mean computed from the solved hyperparameters; MATLAB starts from
+    the declared mean), and newrat on the OccBin objective, which has jumps, takes another path: the `estimation` command on NKM
+    now ends at 1695.95 (M4), 1696.00 and 1695.98 (Mac Pro, Julia 1.13 and 1.10) instead of 1696.16, 1695.53 and 1692.77, above
+    MATLAB's 1693.55 on the three; the `@test_broken` for Julia 1.10 on x86_64 in `test_occbin_estimation.jl` is a `@test` again.
+    Open: start from the declared mean, as MATLAB (a difference of 2e-15 relative here). Above `nu = 200` Dynare.jl stopped before (root searched in `alpha` in
     (1, 100)); the search is now MATLAB's (`inverse_gamma_specification.m`), for every inverse gamma 1 prior.
   - **Distribution function of `InverseGamma1`** (fixed 2026-12-24): `cdf`, `ccdf` and their logarithms used `sqrt(x)` where `x^2`
     belongs (X = sqrt(Y), Y inverse gamma). Checked in `prior_bounds` against MATLAB's 5% and 95% quantiles (`prior_bounds.m`) and the
