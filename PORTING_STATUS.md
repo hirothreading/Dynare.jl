@@ -1126,7 +1126,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     `conditional_forecast` with `parameter_set = prior_mean` use them too (no test of their own with such a prior).
     **Behaviour that changes for users**: a context saved (`.jls`) by an earlier version can't be read any more; `mode_file` and
     `deserialize` stop with a message that says so (tested). End points of mode searches moved in their last digits or, on the
-    OccBin objective, more (figures in the commit and in `test/parity/occbin_nkm/README.md`).
+    OccBin objective, more: the `estimation` command on NKM ends at 1695.49 (M4), 1696.22 and 1696.05 (Mac Pro, Julia 1.13 and
+    1.10), above MATLAB's 1693.55 on the three (`test/parity/occbin_nkm/README.md`).
   - **Distribution function of `InverseGamma1`** (fixed 2026-12-24): `cdf`, `ccdf` and their logarithms used `sqrt(x)` where `x^2`
     belongs (X = sqrt(Y), Y inverse gamma). Checked in `prior_bounds` against MATLAB's 5% and 95% quantiles (`prior_bounds.m`) and the
     numerical integral of the density. Nothing in `src/` or `ext/` called it, so no earlier result was wrong; `quantile` was right.
