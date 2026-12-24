@@ -25,7 +25,7 @@ fx('header', fv, 'lik_init = 4 and 5 (README.md), ragged rows without header: pa
 fprintf(fi, 'part,case,quantity,text\n');
 loads = 1; msg = '';
 try
-    kalman_steady_state(0.5, 1, 1);
+    P_ = kalman_steady_state(0.5, 1, 1); %#ok<NASGU>   (the mex file wants one output argument)
 catch e
     loads = 0; msg = clean(e.message);
 end
@@ -202,6 +202,13 @@ for ip = 1:size(points, 1)
         fx('row', fv, sprintf('%s,%s,nan_noise:%s', part, name, tag), [flips, lo, hi]);
         fprintf('NOISE %s %s: info 45 changes in %d of 4 perturbed runs, values from %.17g to %.17g\n', name, tag, flips, lo, hi);
     end
+    if strcmp(part, 'a') && startsWith(sname, 'lik4') && ~s{5} && info(1) == 0
+        % Dynare's solver: in how many of the 4 perturbed runs it switches to lik_init = 1 when the base run doesn't, or the reverse
+        [flips, lo, hi] = switch_noise(a, switched);
+        fx('row', fv, sprintf('%s,%s,switch_noise:%s', part, name, tag), [flips, lo, hi]);
+        fprintf('NOISE %s %s: the switch to lik_init = 1 (base run: %d) changes in %d of 4 perturbed runs, values from %.17g to %.17g\n', ...
+                name, tag, switched, flips, lo, hi);
+    end
     if strcmp(part, 'b') && strcmp(sname, 'lik4s') && ~strcmp(filter, 'ivf') && info(1) == 0
         [move, dmove] = noise(a, fval, dlik(2:end));
         fx('row', fv, sprintf('%s,%s,move:%s', part, name, tag), move);
@@ -241,6 +248,25 @@ for r = 1:4
     b{1} = perturb(a{1}, S(np+1:end, r));
     [f, info] = quiet(b);
     flips = flips + (info(1) ~= info0(1));
+    if info(1) == 0, lo = min(lo, f); hi = max(hi, f); end
+end
+end
+
+function [flips, lo, hi] = switch_noise(a, switched)
+% the same 4 perturbed runs: in how many dsge_likelihood switches to lik_init = 1 (kalman_steady_state fails) when the base run
+% does not, or the reverse, and the smallest and the largest of the values
+stream = RandStream('mt19937ar', 'Seed', 20261222);
+np = numel(a{5}.params);
+S = 2 * (rand(stream, np + numel(a{1}), 4) > 0.5) - 1;
+perturb = @(v, s) (v ~= 0) .* v .* (1 + 1e-13 * s) + (v == 0) .* (1e-13 * s);
+flips = 0; lo = NaN; hi = NaN;
+for r = 1:4
+    b = a;
+    b{5}.params = perturb(a{5}.params, S(1:np, r));
+    b{1} = perturb(a{1}, S(np+1:end, r)); %#ok<NASGU>
+    f = NaN; info = 0;
+    out = evalc('[f, info] = dsge_likelihood(b{:});');
+    flips = flips + (contains(out, 'so I switch to lik_init=1') ~= switched);
     if info(1) == 0, lo = min(lo, f); hi = max(hi, f); end
 end
 end
