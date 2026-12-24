@@ -59,7 +59,7 @@ function PerfectForesightOptions(context::Context, field::Dict{String,Any})
     if haskey(field, "options")
         for (k, v) in pairs(field["options"])
             if k == "noprint"
-                display = false
+                display = !(v == true)
             elseif k == "print"
                 display = true
             elseif k == "homotopy"

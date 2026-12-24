@@ -1128,7 +1128,7 @@ function steady_state_command_value(context::Context, ys::Vector{Float64}, xs::V
 end
 
 function steady_!(context, field::Dict{String, Any})
-    options = SteadyOptions(get(field, "options", Dict{String,Any}()))
+    options = SteadyOptions(persistent_noprint!(context, get(field, "options", Dict{String,Any}())))
     # MATLAB's steady writes its options into options_ for the rest of the run
     context.workspaces[:steady_options] = options
     steadystate!(context = context,

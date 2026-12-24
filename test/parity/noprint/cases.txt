@@ -1,0 +1,123 @@
+# The option noprint from one command to the next (make_fixtures.m, test_noprint.jl): one .mod file per case. MODEL sw: Smets and
+# Wouters (2007) (../priors_shocks/ps_model.inc) with the shocks block of shocks.inc; MODEL small: ../prior_bounds/pb_model.inc;
+# MODEL none: the case holds its own model. After each command the scripts put a mark that splits the printed output.
+=== control | nothing sets noprint | sw
+steady;
+check;
+stoch_simul(order=1, irf=0, nograph) y;
+steady;
+=== steady | set by steady | sw
+steady(noprint);
+check;
+stoch_simul(order=1, irf=0, nograph) y;
+steady;
+=== check | set by check | sw
+steady;
+check(noprint);
+steady;
+check;
+=== stoch_simul | set by stoch_simul | sw
+stoch_simul(order=1, irf=0, nograph, noprint) y;
+steady;
+check;
+stoch_simul(order=1, irf=0, nograph) y;
+=== stoch_simul_print | print of stoch_simul sets it back | sw
+steady(noprint);
+stoch_simul(order=1, irf=0, nograph) y;
+stoch_simul(order=1, irf=0, nograph, print) y;
+check;
+=== perfect_foresight | set and set back by perfect_foresight_solver | sw
+steady;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(noprint);
+steady;
+perfect_foresight_solver;
+perfect_foresight_solver(print);
+perfect_foresight_solver;
+steady;
+=== perfect_foresight_after | the solver after steady(noprint) | sw
+steady(noprint);
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+check;
+=== expectation_errors | perfect_foresight_with_expectation_errors_solver | sw
+steady;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+perfect_foresight_with_expectation_errors_solver(noprint);
+perfect_foresight_with_expectation_errors_solver;
+check;
+=== native | options_.noprint in the .mod file | sw
+options_.noprint = true;
+steady;
+check;
+options_.noprint = false;
+steady;
+check(noprint);
+options_.noprint = 0;
+check;
+=== simul | the deprecated simul command | sw
+steady;
+simul(periods=20, noprint);
+steady;
+=== estimation | the tables of the MCMC diagnostics | small
+estimated_params;
+stderr e, , , , INV_GAMMA_PDF, 0.3, 0.1;
+rho, , , , BETA_PDF, 0.3, 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+estimation(datafile='cc_data.csv', mode_compute=5, mh_replic=200, mh_nblocks=2, mcmc_jumping_covariance=prior_variance, mh_jscale=0.3, nograph, plot_priors=0);
+stoch_simul(order=1, irf=0, nograph, noprint);
+estimation(datafile='cc_data.csv', mode_compute=5, mh_replic=200, mh_nblocks=2, mcmc_jumping_covariance=prior_variance, mh_jscale=0.3, nograph, plot_priors=0);
+steady;
+=== error_steady | a steady state that doesn't exist | none
+var y;
+varexo e;
+model;
+y^2 + 1 = 0.5*y(-1) + e;
+end;
+initval;
+y = 1;
+end;
+steady;
+=== error_steady_noprint | the same with noprint: no error in MATLAB | none
+var y;
+varexo e;
+model;
+y^2 + 1 = 0.5*y(-1) + e;
+end;
+initval;
+y = 1;
+end;
+steady(noprint);
+=== error_stoch_simul | no stable equilibrium | none
+var y;
+varexo e;
+model;
+y = 1.5*y(-1) + e;
+end;
+shocks;
+var e; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+=== error_stoch_simul_noprint | the same with noprint: no error in MATLAB | none
+var y;
+varexo e;
+model;
+y = 1.5*y(-1) + e;
+end;
+shocks;
+var e; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph, noprint);
+=== error_estimation | a starting value without a stable equilibrium | small
+estimated_params;
+rho, 1.5, , , NORMAL_PDF, 0.5, 0.5;
+end;
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);
+=== error_estimation_noprint | the same after steady(noprint): no error in MATLAB | small
+estimated_params;
+rho, 1.5, , , NORMAL_PDF, 0.5, 0.5;
+end;
+steady(noprint);
+estimation(datafile='cc_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0);

@@ -432,7 +432,8 @@ chains). In MATLAB's order:
    the log posterior kernel.
 Invalid `geweke_interval` and `raftery_lewis_qrs` are replaced by the defaults with MATLAB's
 message. Parameters are processed in parallel on Julia's threads (the results don't depend on
-their number). `display` prints MATLAB's tables.
+their number). `display` prints MATLAB's messages and `tables` its tables (dyntable.m prints none with
+`noprint`, which persists from the commands before).
 """
 function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::AbstractMatrix{<:Real};
                                       names::AbstractVector{<:AbstractString},
@@ -441,7 +442,7 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
                                       raftery_lewis::Bool = false,
                                       raftery_lewis_qrs::AbstractVector{<:Real} = [0.025, 0.005, 0.95],
                                       max_nruns::Integer = typemax(Int), order::AbstractVector{<:Integer} = collect(1:size(draws, 2)),
-                                      display::Bool = true)
+                                      display::Bool = true, tables::Bool = display)
     T, npar, nblck = size(draws)
     length(names) == npar || error("mcmc_convergence_diagnostics: $npar parameters, $(length(names)) names")
     size(logpost) == (T, nblck) || error("mcmc_convergence_diagnostics: the log posterior has size $(size(logpost)), the draws $(size(draws))")
@@ -457,7 +458,7 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
             ifac[b, j] = mcmc_ifac(view(draws, first_kept:T, j, b), Nc)
         end
     end
-    if display
+    if tables
         table = Matrix{Any}(undef, npar + 1, nblck + 1)
         table[1, :] = vcat("Parameter", ["Block $b" for b in 1:nblck])
         for j in 1:npar
@@ -520,7 +521,7 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
         end
         rl = RafteryLewisDiagnostics(qrs..., fields..., N_min)
     end
-    if display
+    if tables
         for b in 1:nblck
             title = "Convergence diagnostics results for chain $b. Geweke (1992) Convergence Tests, based on means " *
                     "of draws $first_obs_begin_sample to $last_obs_begin_sample vs $first_obs_end_sample to $T for " *
@@ -650,7 +651,7 @@ function estimation_mcmc_diagnostics!(context::Context, options)
                                      raftery_lewis = options.raftery_lewis_diagnostics,
                                      raftery_lewis_qrs = options.raftery_lewis_qrs,
                                      max_nruns = mh_max_nruns(npar, MHOptions()), order = perm,
-                                     display = options.display)
+                                     display = options.display, tables = options.display && !current_noprint(context))
     results.convergence = d
     modfilepath = context.modfileinfo.modfilepath
     plot_mcmc_diagnostics(d, joinpath(modfilepath, "graphs"), basename(modfilepath);

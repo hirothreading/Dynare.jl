@@ -253,3 +253,35 @@ function estimated_params_remove!(context::Context, field::Dict{String,Any})
     end
     return ep
 end
+
+# ---------------------------------------------------------------------------------------------
+# noprint, which persists from one command to the next
+
+"""
+    current_noprint(context)
+
+MATLAB's `options_.noprint` (Dynare 7.2; false at the start of a run): the option `noprint` or `print` of the last
+command that gave one. `steady`, `check`, `stoch_simul`, `simul`, `perfect_foresight_solver` and
+`perfect_foresight_with_expectation_errors_solver` take `noprint` (the last four `print` too), and so does the line
+`options_.noprint = true;` of a `.mod` file; every later command sees it.
+"""
+current_noprint(context::Context) = get(context.workspaces, :noprint, false) === true
+
+"""
+    persistent_noprint!(context, options) -> Dict
+
+The options (the preprocessor's JSON, which writes `print` as `"noprint": false`) of a command that takes
+`noprint`: records `noprint` if it is given ([`current_noprint`](@ref)), and returns the options with the value in force.
+"""
+function persistent_noprint!(context::Context, options::AbstractDict)
+    haskey(options, "noprint") && (context.workspaces[:noprint] = options["noprint"] == true)
+    return merge(Dict{String, Any}(options), Dict{String, Any}("noprint" => current_noprint(context)))
+end
+
+# `options_.noprint = <value>;` in the .mod file, passed through as a native statement
+function set_noprint!(context::Context, statement::AbstractString)
+    m = match(r"^\s*options_\.noprint\s*=\s*(true|false|0|1)\s*;?\s*$", statement)
+    m === nothing && error("Unrecognized statement $statement: expected options_.noprint = true, false, 0 or 1")
+    context.workspaces[:noprint] = m.captures[1] in ("true", "1")
+    return nothing
+end

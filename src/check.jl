@@ -44,7 +44,7 @@ to 0/0 (MATLAB's error code 7, threshold 1e-6) raises LinearRationalExpectations
 function dynare_check!(context::Context, field::Dict{String,Any} = Dict{String,Any}())
     solve_algo = 4
     display = true
-    for (k, v) in pairs(get(field, "options", Dict{String,Any}()))
+    for (k, v) in pairs(persistent_noprint!(context, get(field, "options", Dict{String,Any}())))
         if k == "solve_algo"
             solve_algo = Int(v)
             check_solve_algo(solve_algo, "CHECK")

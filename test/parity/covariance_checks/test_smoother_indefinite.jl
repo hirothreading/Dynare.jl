@@ -15,8 +15,6 @@ using Test
 const CCS_DIR = @__DIR__
 const CCS_TOL = 1e-9
 
-const CCS_NOPRINT = "options_.noprint, set by stoch_simul(noprint), persists in MATLAB and silences the error (print_info.m): " *
-                    "MATLAB goes on with the univariate smoother; Dynare.jl's commands don't keep noprint"
 const CCS_FINF0 = "bug of missing_DiffuseKalmanSmootherH1_Z.m in a diffuse period with Finf = 0: atilde is not set, so that the " *
                   "updated states and the next prediction are 0"
 const CCS_ME = "measurement errors with a correlation, univariate smoother, missing observations: MATLAB's smoothed measurement errors " *
@@ -24,7 +22,6 @@ const CCS_ME = "measurement errors with a correlation, univariate smoother, miss
                "definite) gives 0 there"
 # (case, object) => reason: tested with @test_broken; object "status": the end of the run
 const CCS_KNOWN = Dict{Tuple{String, String}, String}(
-    ("negvar_noprint", "status") => CCS_NOPRINT, ("d2_negw_noprint", "status") => CCS_NOPRINT,
     ("ok_ka2_missing", "SmoothedMeasurementErrors") => CCS_ME, ("indef_me_ka2_missing", "SmoothedMeasurementErrors") => CCS_ME)
 for c in ("d3m_ok", "d3m_cov", "d3m_mecov"), o in ("SmoothedVariables", "UpdatedVariables", "SmoothedShocks")
     CCS_KNOWN[(c, o)] = CCS_FINF0

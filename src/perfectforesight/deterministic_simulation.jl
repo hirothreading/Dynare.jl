@@ -995,6 +995,7 @@ fails. The results are in `deterministic_simulation(context)` and, as before, in
 perfect foresight model" and records `status = false`, as MATLAB.
 """
 function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
+    field = merge(field, Dict{String,Any}("options" => persistent_noprint!(context, get(field, "options", Dict{String,Any}()))))
     if !isempty(context.work.scenario)
         # conditional scenarios of the scenario! interface: former Dynare.jl code
         options = PerfectForesightOptions(context, field)
@@ -1401,7 +1402,7 @@ the next periods; `homotopy_marginal_linearization_fallback` with an incomplete 
 period 1 (MATLAB reuses the previous raw simulations) is not supported by Dynare.jl.
 """
 function perfect_foresight_with_expectation_errors_solver!(context::Context, field::Dict{String,Any})
-    options = Dict{String,Any}(get(field, "options", Dict{String,Any}()))
+    options = persistent_noprint!(context, get(field, "options", Dict{String,Any}()))
     constant_length = get(options, "pfwee.constant_simulation_length", false) == true
     delete!(options, "pfwee.constant_simulation_length")
     o = pf_solver_options(options)
