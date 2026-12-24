@@ -61,12 +61,15 @@ installed `rbc_occbin.mod`. `nkm_rw.inc` is NKM with a unit root: a random walk 
 
 ## Criteria
 
-`|Julia - MATLAB| <= 1e-9 max(1, |MATLAB|)`, equal codes, regimes and flags. Points with `lik_init = 2` listed in
-`OFO_ILL_CONDITIONED` use the measured-noise criterion: an initial variance of 10 for states whose standard
+`|Julia - MATLAB| <= 1e-9 max(1, |MATLAB|)`, equal codes, regimes and flags. The points of the piecewise Kalman filter with `lik_init = 2`
+(`ofo_ill_conditioned`) use the measured-noise criterion: an initial variance of 10 for states whose standard
 deviations are near 0.005 costs up to 10 digits in the forecast error variances of the first periods.
-Only points that miss the plain tolerance are listed; MATLAB's own objective moves there by 2e-6 to 1e-2 (rows `move`),
-or a term of a period (`OFO_ILL_CONDITIONED_TERMS`) or a smoothed variance (`OFO_ILL_CONDITIONED_VARIANCES`, rows
-`variance_move`) moves by more than a tenth of the plain tolerance.
+Every such point is listed, the objective and the terms of the periods; MATLAB's own objective moves there by 2e-6 to 1e-2
+(rows `move`, measured at every point), and the criterion keeps the plain rule wherever ten times the measured movement
+doesn't exceed it. (At first only the points that missed the plain tolerance on the Apple M4 were listed; on the 2013 Mac
+Pro two other points with that setting missed it under Julia 1.13 and seven checks under Julia 1.10, with gaps of 2.5e-9
+to 4.1e-9 where MATLAB's own movement is 1.6e-9 to 3.6e-9 relative.) The smoothed variances of three runs
+(`OFO_ILL_CONDITIONED_VARIANCES`, rows `variance_move`) are compared the same way.
 
 ## Results (M4 Mac mini, 2026-12-24)
 

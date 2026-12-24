@@ -1001,7 +1001,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `covariance_checks`, smoothers and likelihoods: 1,331,390 values compared with `==`, 53 differ, all intended (26 values of
   the state in period 0 with the diffuse filter, NaN before; 27 smoothed measurement errors of missing observations, 0
   before). The agent's comparison; the lead reran the test files.
-- **OccBin with the options of the filter** (2026-12-24, `test/parity/occbin_filter_options`: 2685 checks, 6 `@test_broken`;
+- **OccBin with the options of the filter** (2026-12-24, `test/parity/occbin_filter_options`: 2654 checks, 6 `@test_broken`;
   `src/occbin/diffuse.jl`). What MATLAB 7.2 does, and Dynare.jl now:
   - `kalman_algo = 1`: the default, bit for bit. `kalman_algo = 3`, `lik_init = 3` and `diffuse_filter` are the same thing; on
     a stationary model they give the default up to rounding (another algorithm for the unconditional variance). With `d > 0`
@@ -1034,9 +1034,13 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     (`solve_one_constraint.m`, `mkdatap_anticipated_dyn.m`): a model of another size in the same MATLAB session stops with
     "Unable to perform assignment ..."; `clear functions` avoids it (the fixture script does; DYNARE_BUGS.md #1018).
   - **Ill-conditioned points**: `lik_init = 2` (initial variance 10, states with standard deviations near 0.005): MATLAB's
-    own objective moves by 2e-6 to 1e-2 when the parameters move by 1e-13 (relative; measured by `make_fixtures.m`). 28
-    objective points, the terms of the periods at 4 more and the smoothed variances of 3 runs are listed and compared with the
-    measured-noise criterion (largest gap 0.66 of its bound); the smoothed variables meet the plain tolerance.
+    own objective moves by 2e-6 to 1e-2 when the parameters move by 1e-13 (relative; measured by `make_fixtures.m` at
+    every point). Every point of the piecewise filter with that setting is listed (39 objective points and their terms;
+    MATLAB's movement exceeds a tenth of the plain tolerance at 30 of them, the others keep the plain rule), and the smoothed
+    variances of 3 runs, and compared with the measured-noise criterion (largest gap 0.66 of its bound on the M4); the
+    smoothed variables meet the plain tolerance. First only the points that missed the plain tolerance on the M4 were
+    listed: on the 2013 Mac Pro two other points missed it under Julia 1.13 and seven checks under Julia 1.10 (gaps 2.5e-9 to
+    4.1e-9, inside MATLAB's noise), so the list is by setting, not by gap.
   - Default path (`kalman_algo = 0`, `lik_init = 1`, `presample = 0`): the same bits before and after (objective, code,
     penalty and terms at 201 points for both filters, 6 smoother runs; the agent's comparison).
 - **`noprint` persists** (2026-12-24, `test/parity/noprint`, 90 checks; `persistent_noprint!`, `current_noprint`, `set_noprint!` in

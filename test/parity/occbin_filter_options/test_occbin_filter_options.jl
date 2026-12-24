@@ -16,22 +16,15 @@ const OFO_INPUTS = [joinpath(OFO_PARITY, "occbin_nkm", "NKM_common.inc"), joinpa
                     joinpath(OFO_PARITY, "occbin_ivf", "nkm_data_missing_ivf.csv"), joinpath(OFO_DIR, "nkm_rw.inc"),
                     (joinpath(OFO_DIR, "occopt_rw_$d.csv") for d in ("full", "late", "start", "gap"))...]
 
-# Points of part b listed as ill conditioned (the measured-noise criterion, ../measured_noise.jl): with lik_init = 2 the
-# initial variance is 10 for states whose standard deviations are near 0.005, and the forecast error variances of
-# the first periods lose up to 10 digits. MATLAB's own movement there (row `move`) is 2e-6 to 1e-2.
-# (model, data, setting, point)
-const OFO_ILL_CONDITIONED = Set([
-    ("nkm", "full", "lik2", "draw_2"), ("nkm", "full", "lik2_presample4", "draw_2"), ("nkm", "full", "lik2_presample4", "draw_16"),
-    ("nkm", "missing", "lik2", "draw_2"),
-    (("rw", "full", "lik2", p) for p in ("prior_mean", "mode_file_point", "matlab_mode", "draw_2"))...,
-    (("rw", "late", "lik2", p) for p in ("mode_file_point", "matlab_mode", "draw_2"))...,
-    (("rw", "start", "lik2", p) for p in ("prior_mean", "mode_file_point", "matlab_mode", "draw_2", "draw_5"))...,
-    (("rwgap", "gap", "lik2", p) for p in ("prior_mean", "mode_file_point", "matlab_mode", "draw_2"))...,
-    ((model, data, "lik2", p) for (model, data) in (("rwme", "full"), ("rwme", "start")), p in ("prior_mean", "mode_file_point", "matlab_mode", "draw_2"))...])
-# the same for the terms of each period of points whose objective meets the plain tolerance, and for the variances of
-# the smoother (part c, MATLAB's movement: rows `variance_move`)
-const OFO_ILL_CONDITIONED_TERMS = [("nkm", "full", "lik2", "prior_mean"), ("nkm", "full", "lik2_presample4", "prior_mean"),
-                                   ("nkm", "missing", "lik2", "prior_mean"), ("rw", "late", "lik2", "prior_mean")]
+# Points of part b that are ill conditioned (the measured-noise criterion, ../measured_noise.jl): the piecewise Kalman
+# filter with lik_init = 2. The initial variance is 10 for states whose standard deviations are near 0.005, and the forecast
+# error variances of the first periods lose up to 10 digits: MATLAB's own objective moves by 2e-6 to 1e-2 there when the
+# parameters move by 1e-13 (row `move`, measured at every point; for the terms of the periods the column `move` of
+# fixtures_dlik.csv). Every point with that setting is listed, whatever its gap on the machine of the fixtures (first, only
+# those that missed the plain tolerance on the Apple M4 were: other points missed it on the 2013 Mac Pro). The criterion
+# keeps the plain rule wherever 10 * move doesn't exceed it.
+ofo_ill_conditioned(filter, setting) = filter == "pkf" && startswith(setting, "lik2")
+# the same for the variances of the smoother (part c, MATLAB's movement: rows `variance_move`)
 const OFO_ILL_CONDITIONED_VARIANCES = ("pkf_lik2", "ivf_pkf_lik2", "rw_lik2")
 
 # Where Dynare.jl differs (README.md, "Known differences"), @test_broken: bk with the unit root and lik_init = 1,
@@ -116,6 +109,8 @@ end
         end
         maxgap = 0.0
         ncompared = 0
+        nill = 0
+        nlistable = 0
         for (model, inc, extra, filters) in (("nkm", "NKM_common.inc", String[], ("pkf", "ivf")), ("rw", "nkm_rw.inc", String[], ("pkf", "ivf")),
                                              ("rwgap", "nkm_rw.inc", String[], ("pkf",)), ("rwme", "nkm_rw.inc", me, ("pkf",))), filter in filters
             context, msg = ofo_run("b_$(model)_$filter", ["@#include \"$inc\""; extra; "occbin_setup($(ofo_setup[filter]));"])
@@ -141,7 +136,7 @@ end
                     fval, code, penalty, lik = objective(θ)
                     g = isfinite(m["fval"]) ? ofo_gap(fval, m["fval"]) : (fval == m["fval"] ? 0.0 : Inf)
                     id = (k[1], k[3], k[4], k[5])
-                    ill = filter == "pkf" && id in OFO_ILL_CONDITIONED
+                    ill = ofo_ill_conditioned(filter, k[4]) && m["info1"] == 0 && isfinite(m["fval"])
                     isfinite(g) && !ill && (maxgap = max(maxgap, g))
                     ncompared += 1
                     ok = code == m["info1"] && ofo_gap(penalty, m["info4"]) <= OFO_TOL && (ill || g <= OFO_TOL)
@@ -161,24 +156,22 @@ end
                     compare = filter == "pkf" && !isempty(d)
                     compare && @test length(lik) - 1 == length(d)
                     if ill
-                        c = measured_noise_check(join(k, " "), fval, m["fval"], m["move"])
-                        @test c.listable
+                        c = measured_noise_check(join(k, " "), fval, m["fval"], get(m, "move", NaN))
+                        nill += 1
+                        nlistable += c.listable
                         @test c.ok
                         compare && @test measured_noise_check(join(k, " ") * " terms", lik[2:end], first.(d), last.(d)).ok
                     else
                         @test g <= OFO_TOL
-                        if compare && id in OFO_ILL_CONDITIONED_TERMS
-                            c = measured_noise_check(join(k, " ") * " terms", lik[2:end], first.(d), last.(d))
-                            @test c.listable
-                            @test c.ok
-                        elseif compare
-                            @test maximum(ofo_gap.(lik[2:end], first.(d))) <= OFO_TOL
-                        end
+                        compare && @test maximum(ofo_gap.(lik[2:end], first.(d))) <= OFO_TOL
                     end
                 end
             end
         end
-        @printf("  part b: %d evaluations, largest gap %.2e\n", ncompared, maxgap)
+        @printf("  part b: %d evaluations, largest gap %.2e at the plain tolerance; %d points with lik_init = 2 (PKF), MATLAB's own movement above a tenth of the plain tolerance at %d\n",
+                ncompared, maxgap, nill, nlistable)
+        # the listing rests on MATLAB's measured movement
+        @test nlistable > nill / 2
     end
 
     @testset "part c: the smoother" begin
