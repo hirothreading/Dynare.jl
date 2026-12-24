@@ -7,7 +7,6 @@
 # Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|) for every number; codes and messages exactly.
 using Dynare
 using CSV
-using Logging
 using Dynare.Printf: @printf
 using Test
 
@@ -52,11 +51,11 @@ function iec_run(name, lines)
         foreach(f -> cp(f, joinpath(tmp, basename(f)); force = true), IEC_INPUTS)
         write(joinpath(tmp, name * ".mod"), join(lines, "\n") * "\n")
         out = joinpath(tmp, "out.txt")
-        logger = Test.TestLogger(min_level = Logging.Warn)
+        logger = Test.TestLogger(min_level = Base.CoreLogging.Warn)
         context, msg = open(out, "w") do io
             redirect_stdout(io) do
                 try
-                    with_logger(() -> cd(() -> dynare(joinpath(tmp, name * ".mod"), "stoponerror"), tmp), logger), ""
+                    Base.CoreLogging.with_logger(() -> cd(() -> dynare(joinpath(tmp, name * ".mod"), "stoponerror"), tmp), logger), ""
                 catch e
                     nothing, sprint(showerror, e)
                 end
