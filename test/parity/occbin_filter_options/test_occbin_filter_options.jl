@@ -27,11 +27,6 @@ ofo_ill_conditioned(filter, setting) = filter == "pkf" && startswith(setting, "l
 # the same for the variances of the smoother (part c, MATLAB's movement: rows `variance_move`)
 const OFO_ILL_CONDITIONED_VARIANCES = ("pkf_lik2", "ivf_pkf_lik2", "rw_lik2")
 
-# Where Dynare.jl differs (README.md, "Known differences"), @test_broken: bk with the unit root and lik_init = 1,
-# MATLAB's info 5 (rank condition), Dynare.jl's objective returns 50 (the same penalty, 0.1, and the same infinite
-# objective)
-ofo_known_code(k) = k[1] == "rw" && k[4] == "default" && k[5] == "bk"
-
 ofo_fixture(file; kw...) = CSV.File(joinpath(OFO_DIR, file); comment = "#", stringtype = String, missingstring = "", kw...)
 ofo_gap(j, m) = abs(j - m) / max(1, abs(m))
 ofo_text(x) = coalesce(x, "")
@@ -142,11 +137,7 @@ end
                     ok = code == m["info1"] && ofo_gap(penalty, m["info4"]) <= OFO_TOL && (ill || g <= OFO_TOL)
                     ok || @printf("  %s: MATLAB info %d, %.17g, fval %.14g (moves by %.1e); Julia info %d, %.17g, fval %.14g; gap %.1e\n",
                                   join(k, " "), m["info1"], m["info4"], m["fval"], get(m, "move", NaN), code, penalty, fval, g)
-                    if ofo_known_code(k)
-                        @test_broken code == m["info1"]
-                    else
-                        @test code == m["info1"]
-                    end
+                    @test code == m["info1"]
                     @test ofo_gap(penalty, m["info4"]) <= OFO_TOL
                     # the posterior density (the MCMC's)
                     lp = D.DSGELogPosteriorDensity(context, Y, varobs)(θ)

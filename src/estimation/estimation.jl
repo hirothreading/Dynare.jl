@@ -375,9 +375,8 @@ function estimation!(context, field::Dict{String, Any})
                           riccati_tol = context.work.likelihood.riccati_tol))
     # OccBin: the likelihoods and the piecewise smoother take presample, lik_init and kalman_algo from
     # context.work.likelihood (src/occbin/diffuse.jl); kalman_algo 2 and 4 are MATLAB's error with the piecewise
-    # Kalman filter (in initial_estimation_checks)
-    occbin && likelihood_options.lik_init == 3 && options.forecast > 0 &&
-        error("estimation: the forecast option with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) and OccBin constraints is not supported yet")
+    # Kalman filter (in initial_estimation_checks). The forecast option (without an MCMC) is the linear forecast from the
+    # last smoothed values, also with OccBin constraints (+forecasts/run.m), whatever lik_init is
     # the diffuse filter (lik_init = 3): the likelihood and the classical smoother (MATLAB's
     # diffuse smoother in DsgeSmoother.m, diffuse_estimation_smoother) are ported; not what
     # follows, nor the smoother after an MCMC
@@ -620,6 +619,7 @@ end
 function estimation_error_message(code::Integer)
     code == 3 && return "Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
     code == 4 && return "Blanchard & Kahn conditions are not satisfied: indeterminacy."
+    code == 5 && return "Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
     code == 6 && return "The Jacobian matrix evaluated at the steady state contains elements that are not real or are infinite."
     code == 7 && return @sprintf("One of the eigenvalues is close to 0/0 (the absolute value of numerator and denominator is smaller than %5.4f!\n If you believe that the model has a unique solution you can try to reduce the value of qz_zero_threshold.", 1e-6)
     code == 40 && return "Prior density is Inf"
@@ -741,8 +741,13 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
                                                      context.models[1].n_fwrd + context.models[1].n_both;
                                                      qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                     if code == 0
-                        code = 50
-                        exception = e
+                        # the count holds at MATLAB's criterion: its rank condition (error 5), as newrat_objective
+                        if blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6) < 1e-9
+                            code = 5
+                        else
+                            code = 50
+                            exception = e
+                        end
                     end
                 else
                     code, exception = 50, e

@@ -73,14 +73,54 @@ to 4.1e-9 where MATLAB's own movement is 1.6e-9 to 3.6e-9 relative.) The smoothe
 
 ## Results (M4 Mac mini, 2026-12-24)
 
-Codes, penalties, regimes and flags are all equal but for the known difference below. Largest gap of the points not listed: 4.5e-10
+Codes, penalties, regimes and flags are all equal. Largest gap of the points not listed: 4.5e-10
 (objectives); 3.7e-10 (smoother with `lik_init = 2`), 6.1e-13 (every other smoother run). Listed points: gap at most
 0.66 of the bound.
 
-## Known differences (`@test_broken`)
-
-- `rw`, `lik_init = 1`, the Blanchard-Kahn point (3 data files × 2 filters): MATLAB's code is 5 (rank condition),
-  Dynare.jl's objective returns 50, with the same penalty (0.1).
+At first the code at `rw`, `lik_init = 1`, the Blanchard-Kahn point (3 data files × 2 filters) was 50 in Dynare.jl for
+MATLAB's 5 (rank condition), 6 `@test_broken`; the objective now tests the rank condition (`blanchard_kahn_rcond`).
 
 `lik_init` 4 and 5 raise an error in Dynare.jl (part a tests it).
 
+# Leftovers: `calib_smoother`, `forecast`, the rank condition, a failed realtime pass
+
+`test_occbin_filter_leftovers.jl`; same reference, machine and tolerance (`1e-9 max(1, |MATLAB|)`, equal codes, regimes
+and flags). `run_matlab_leftovers.sh` (about 7 minutes) runs `make_fixtures_leftovers.m`; `PART=cases` or `codes` runs one part, and
+`CASES` (a regular expression) only some of the runs, for exploration with `OUT_DIR` elsewhere.
+
+MATLAB files read: `kalman/evaluate_smoother.m`, `kalman/DsgeSmoother.m`, `kalman/missing_DiffuseKalmanSmootherH3_Z.m`,
+`+occbin/DSGE_smoother.m`, `estimation/dynare_estimation_init.m`, `estimation/dynare_estimation_1.m`, `+forecasts/run.m`,
+`stochastic_solver/select_qz_criterium_value.m`, `stochastic_solver/dyn_first_order_solver.m`.
+
+What MATLAB does:
+
+1. **`calib_smoother` with OccBin constraints** (cases `cs_*`): `diffuse_filter`, `kalman_algo = 3` and `kalman_algo = 4` set
+   `lik_init = 3`, which persists for a later `calib_smoother` (`cs_rw_twice`; in MATLAB also for a later `estimation`, whose
+   options Dynare.jl takes from that command alone). With `kalman_algo` 1 or 2 and `diffuse_filter` it runs too: the check of the
+   estimation is in `dsge_likelihood.m`. The inversion filter only takes `qz_criterium` from it. A model with a unit root and
+   none of these options stops (`cs_rw_default`, `cs_rw_ivf`). The message of `cs_rw_default`, a missing output argument of
+   `DsgeSmoother`, comes from the `noprint` of the case's `stoch_simul`: without it MATLAB says "Blanchard & Kahn conditions
+   are not satisfied: no stable equilibrium." With the inversion filter it is a missing output argument either way (both run,
+   not in the fixtures). Dynare.jl's error names the option that is missing.
+2. **`estimation(forecast = N)`** without an MCMC (`fc_*`): `forecasts.run`, the linear forecast from the last smoothed values
+   of the OccBin smoother, whatever `lik_init` is: the constraint is ignored, also when it binds in the last period
+   (`fc_rw_binding`).
+3. **The rank condition** (`fixtures_leftovers_codes.csv`): with `lik_init = 1` a unit root counts as an explosive eigenvalue.
+   Where it makes up for a missing one (`phipi < 1`), the count is right and the rank condition fails: info 5,
+   `info(2) = -log(rcond) = Inf`, penalty 0.1; the same in `dsge_likelihood` with and without the constraint
+   (`nkm_rw_linear.inc`) and in `IVF_posterior`. Where the unit root is that of a forward-looking variable
+   (`unit_forward.inc`) the rank condition holds and MATLAB computes the likelihood.
+4. **A failed realtime pass** (`rt_*`): prior draws of `../occbin_nkm/pkf_branch_scan.csv` as the calibration, with the unit
+   root. MATLAB goes on from the shocks and the initial state of the linear diffuse smoother; its realtime regime
+   history is then the reference regime in every period. At draw 63 the iterations converge from there; at draws 24, 46
+   and 79 they don't (error 322) and nothing is stored. With `smoother_redux` MATLAB stops ("Index in position 1 exceeds
+   array bounds. Index must not exceed 12."; from reading, `DsgeSmoother.m` returns at line 443 before it rebuilds the
+   variables left out of the state vector): Dynare.jl runs, and its smoothed variables and shocks are compared with
+   MATLAB's run without the option. At draw 79 the conditional smoother fails too: MATLAB then drops the regimes of the
+   simulation that follows (`isequal` of an empty structure and an empty matrix), reproduced.
+
+Results (M4 Mac mini, 2026-12-24): largest gap 2.9e-12 (smoothed variables and shocks at draw 63), 1e-13 or less for the
+forecasts; all codes, penalties, flags and regimes equal but for the two below.
+
+Known differences (2 `@test_broken`): `rt_draw_63_redux`, where MATLAB stops (above); and `unit_forward.inc` with `lik_init = 1`. Dynare.jl's solver always counts with the
+criterion `1 + 1e-6`, finds an eigenvalue missing and returns code 50.

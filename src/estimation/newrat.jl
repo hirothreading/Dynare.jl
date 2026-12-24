@@ -757,7 +757,7 @@ newrat uses (Dynare 7.2): `x -> (fval, info1, info4, dlik)`, `fval` minus the lo
 `dlik = [-log prior; per-period likelihood contributions]` (each contribution is half of
 `log det F + v'F⁻¹v + n log 2π`, as in MATLAB). Out-of-bounds points give MATLAB's codes 41/42
 with the squared distance as penalty; Blanchard-Kahn failures give MATLAB's codes 3/4 and
-penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)); a generalized eigenvalue close to 0/0
+penalty `info(2)` ([`blanchard_kahn_penalty`](@ref)), a failed rank condition 5 ([`blanchard_kahn_rcond`](@ref)); a generalized eigenvalue close to 0/0
 (LinearRationalExpectations' `QZZeroEigenvalueException`) gives MATLAB's code 7; other failures give
 `info4 = 0.1` (MATLAB uses other values for some). With OccBin constraints the likelihood is the
 PKF's; a PKF log likelihood above 1e7 in absolute value gives code 50 and penalty 0.1 (the fix of
@@ -807,6 +807,8 @@ function newrat_objective(context::Context, observations, varobs;
                 lik = trace.lik
             else
                 loglik = loglikelihood(x, context, observations, ssws)
+                # a unit root with lik_init = 1: MATLAB's error 3 (qz_criterium = 1 - 1e-6), as in the OccBin filters
+                occbin_check_unit_roots(context)
                 # MATLAB's DLIK(2:end), as the filter that ran left it (filter_loglikelihood!): one
                 # value per period after the presample for the multivariate filter, one per period
                 # and observed variable for the univariate filters
@@ -832,6 +834,10 @@ function newrat_objective(context::Context, observations, varobs;
                                                  context.models[1].n_fwrd + context.models[1].n_both;
                                                  qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                 code != 0 && return Inf, code, isfinite(p) ? p : 0.1, Float64[]
+                # an eigenvalue of modulus 1 makes up the count at MATLAB's criterion: MATLAB goes on to the rank
+                # condition, error 5 with the penalty -log(rcond)
+                rc = blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
+                rc < 1e-9 && return Inf, 5, rc > 0 ? -log(rc) : 0.1, Float64[]
             end
             # (`last_error`: the exception behind this code, for initial_estimation_checks)
             last_error === nothing || (last_error[] = e)
@@ -871,6 +877,45 @@ function blanchard_kahn_penalty(eigenvalues, nsfwrd::Integer; qz_criterium = 1 -
         return 4, dot(temp, temp)
     end
     return 0, 0.0
+end
+
+"""
+    blanchard_kahn_rcond(context; qz_criterium) -> rc
+
+The reciprocal condition number of MATLAB's rank condition (matlab/stochastic_solver/dyn_first_order_solver.m, Dynare 7.2:
+`linsolve(Z22, Z21)`, error 5 below 1e-9) at the parameters and the steady state in `context`: the generalized Schur
+decomposition with the eigenvalues of modulus below `qz_criterium` first, and `Z22` its block of the explosive
+eigenvalues and the forward-looking variables. For the points where [`blanchard_kahn_penalty`](@ref) finds the right
+number of explosive eigenvalues at `qz_criterium` and the solver, whose criterion is `1 + 1e-6`, does not. `NaN`
+(comparisons are false) if the decomposition fails.
+"""
+function blanchard_kahn_rcond(context::Context; qz_criterium::Float64)
+    LRE = LinearRationalExpectations
+    m = context.models[1]
+    n = m.endogenous_nbr
+    results = context.results.model_results[1]
+    ys = Vector{Float64}(results.trends.endogenous_steady_state)
+    g1 = dynamic_jacobian_dense(context, ys, exogenous_with_det(context, Vector{Float64}(results.trends.exogenous_steady_state)))
+    # the variables present at each lag, as compute_first_order_solution!
+    lli = m.lead_lag_incidence
+    cols = [(i - 1) * n + j for i in axes(lli, 1) for j in 1:n if lli[i, j] > 0]
+    compressed = g1[:, vcat(cols, 3n .+ (1:m.exogenous_nbr))]
+    ws = LRE.LinearRationalExpectationsWs("GS", workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS").ids)
+    options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(criterium = qz_criterium))
+    try
+        LRE.first_order_solver!(LRE.LinearRationalExpectationsResults(n, m.exogenous_nbr, m.n_states), compressed, options, ws)
+    catch e
+        # a singular Z22 can stop the solver after the decomposition; without the decomposition or the count of the
+        # eigenvalues there is no rank condition
+        e isa Union{UnstableSystemException, UndeterminateSystemException, LRE.QZZeroEigenvalueException,
+                    LinearAlgebra.LAPACKException} && return NaN
+    end
+    vsr = ws.solver_ws.solver_ws.schurws.vsr
+    n1 = LRE.n_backward(ws.ids)
+    # MATLAB: Z = w', Z22 = Z(indx_explosive_root, indx_explosive_root)
+    Z22 = permutedims(vsr[n1+1:end, n1+1:end])
+    F = lu(Z22; check = false)
+    return LinearAlgebra.issuccess(F) ? LinearAlgebra.LAPACK.gecon!('1', F.factors, opnorm(Z22, 1)) : 0.0
 end
 
 """

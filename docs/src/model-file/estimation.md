@@ -485,7 +485,10 @@ ten times the identity matrix (MATLAB's `Harvey_scale_factor`), with a
 zero initial state, `3` the diffuse filter (also set by `diffuse_filter`
 and by `kalman_algo` 3 or 4). `4` and `5` are not supported yet. With
 OccBin constraints `2` and `3` work as in MATLAB Dynare; after diffuse
-periods the constraint is ignored for one more period, as there.
+periods the constraint is ignored for one more period, as there. The
+`forecast` option without an MCMC then gives MATLAB Dynare's forecast,
+which is linear: it starts from the last smoothed values and ignores
+the constraint.
 
 With the diffuse filter the classical smoother at the end of the
 estimation is MATLAB Dynare's diffuse smoother (initial variances of

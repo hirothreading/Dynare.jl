@@ -569,6 +569,11 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
         LRE_results = results.linearrationalexpectations
         dr = (ys = copy(results.trends.endogenous_steady_state), ghx = Matrix{Float64}(LRE_results.g1_1),
               ghu = Matrix{Float64}(LRE_results.g1_2), states = copy(model.i_bkwrd_b))
+    catch e
+        # occbin_check_unit_roots
+        (occbin && e isa UnstableSystemException && work.likelihood.lik_init == 1 &&
+         any(x -> 1 - 1e-6 <= abs(x) < 1 + 1e-6, results.linearrationalexpectations.eigenvalues)) || rethrow()
+        error("$command: the model has unit roots: the diffuse filter is needed (calib_smoother(diffuse_filter); MATLAB Dynare stops too)")
     finally
         # back to the parameters of the context (the inversion filter sets them, also for
         # `calibration`), and their solution
@@ -626,7 +631,9 @@ period t moves the state from t - 1 to t), `results.smoother` (smoothed variable
 `results.estimation.calib_smoother` ([`CalibSmootherInfo`](@ref)), and with OccBin constraints
 `results.occbin.smoother`. Options: `datafile`, `first_obs`, `nobs`, `parameter_set` (default
 `calibration`), `filtered_vars`, `filter_step_ahead`, `filter_covariance`,
-`filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`; the other
+`filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`, `diffuse_filter` (with OccBin
+constraints as MATLAB, [`occbin_calib_smoother_diffuse!`](@ref); without them, with unit roots or trends, only
+`datafile`, `first_obs` and `nobs` beside it); the other
 options of the manual raise an error. The variable list is checked, and all variables are stored. The
 graphs of MATLAB's plot_classical_smoother_results.m (smoothed shocks, observed variables and their smoothed
 values; [`plot_calib_smoother_results!`](@ref)), unless an earlier command set `nograph`.
@@ -635,8 +642,9 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     opts = SmootherCommandOptions()
     diffuse_filter = false
     for (k, v) in get(field, "options", Dict{String, Any}())
-        if k == "diffuse_filter" && isempty(context.work.occbin.constraints)
-            # lik_init = 3: the diffuse filter of the trend and unit-root path (trend_calibsmoother!)
+        if k == "diffuse_filter"
+            # lik_init = 3: the diffuse filter of the trend and unit-root path (trend_calibsmoother!), or of the
+            # OccBin smoothers (occbin_calib_smoother_diffuse!)
             diffuse_filter = v == true
             continue
         end
@@ -647,6 +655,7 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     parameter_set = isempty(opts.parameter_set) ? "calibration" : opts.parameter_set
     data = smoother_dataset(context, opts, "calib_smoother")
     varobs = context.work.observed_variables
+    isempty(context.work.occbin.constraints) || occbin_calib_smoother_diffuse!(context, diffuse_filter, opts.kalman_algo)
     # the sample of the smoother becomes the data of the context (and persists for later
     # commands, as MATLAB's options_)
     context.work.data = AxisArrayTable(Matrix(transpose(data.Y)), data.periods, Symbol.(varobs))
@@ -669,6 +678,26 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     # (posterior_graphs2.jl)
     delete!(context.workspaces, :smoother_graphs)
     plot_calib_smoother_results!(context, data.Y; smoother = s !== nothing)
+    return nothing
+end
+
+"""
+    occbin_calib_smoother_diffuse!(context, diffuse_filter, kalman_algo)
+
+`calib_smoother` with OccBin constraints: `diffuse_filter` and `kalman_algo` 3 and 4 set `lik_init = 3` (an error after an
+estimation with `lik_init = 2`), which persists for the commands that follow, as MATLAB's `options_`. Any other
+`kalman_algo` is allowed with it: the check of the estimation is in dsge_likelihood.m, and DsgeSmoother.m takes every
+`kalman_algo` but 4 as 3. The inversion filter only uses `qz_criterium`, which `lik_init` sets. Ported from
+matlab/estimation/dynare_estimation_init.m (lines 151-158), called by matlab/kalman/evaluate_smoother.m (Dynare 7.2).
+"""
+function occbin_calib_smoother_diffuse!(context::Context, diffuse_filter::Bool, kalman_algo::Int)
+    o = context.work.likelihood
+    diffuse_filter || kalman_algo in (3, 4) || return nothing
+    o.lik_init == 2 && error("options diffuse_filter, lik_init and/or kalman_algo have contradictory settings")
+    algo = kalman_algo == 0 ? o.kalman_algo : kalman_algo
+    names = fieldnames(LikelihoodOptions)
+    changed = (lik_init = 3, diffuse_filter = true, kalman_algo = algo == 4 ? 4 : 3)
+    context.work.likelihood = LikelihoodOptions(; NamedTuple{names}(Tuple(get(changed, n, getfield(o, n)) for n in names))...)
     return nothing
 end
 

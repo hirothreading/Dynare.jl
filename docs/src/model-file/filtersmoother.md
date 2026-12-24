@@ -141,7 +141,15 @@ smoother graphs.
   variables have a non-zero steady state, and is not supported yet
   otherwise.
 
-`loglinear`, `diffuse_filter`, `diffuse_kalman_tol`,
+- `diffuse_filter`: the diffuse filter for models with unit roots or
+  deterministic trends. Without OccBin constraints only `datafile`,
+  `first_obs` and `nobs` can be given beside it. With OccBin constraints
+  it works as in MATLAB Dynare (as do `kalman_algo` 3 and 4, which set
+  it), for the piecewise smoother and for `smoother_inversion_filter`,
+  and it stays in force for later smoother commands; a model with a unit
+  root needs it there.
+
+`loglinear`, `diffuse_kalman_tol`,
 `use_univariate_smoother_if_singularity_is_detected`,
 `heteroskedastic_filter`, `xls_sheet` and `xls_range` are not supported
 yet (error). With OccBin, `filter_covariance`, `filter_decomposition`

@@ -1,0 +1,246 @@
+# Runs of make_fixtures_leftovers.m, part cases: === name | description, then the .mod file
+=== cs_nkm_default | filter_step_ahead=[1,4]
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, filter_step_ahead=[1,4]) y;
+=== cs_nkm_diffuse | diffuse_filter, filter_step_ahead=[1,4]
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, diffuse_filter, filter_step_ahead=[1,4]) y;
+=== cs_nkm_algo1 | kalman_algo=1
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, kalman_algo=1) y;
+=== cs_nkm_algo2 | kalman_algo=2
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, kalman_algo=2) y;
+=== cs_nkm_algo3 | kalman_algo=3
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, kalman_algo=3) y;
+=== cs_nkm_algo4 | kalman_algo=4
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, kalman_algo=4) y;
+=== cs_nkm_diffuse_algo1 | diffuse_filter, kalman_algo=1
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, diffuse_filter, kalman_algo=1) y;
+=== cs_nkm_diffuse_algo2 | diffuse_filter, kalman_algo=2
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, diffuse_filter, kalman_algo=2) y;
+=== cs_nkm_ivf_diffuse | inversion filter, diffuse_filter
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_nkm_ivf_algo3 | inversion filter, kalman_algo=3
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='nkm_data.csv', first_obs=1, nobs=75, kalman_algo=3) y;
+=== cs_rw_default | unit root, the default options
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75) y;
+=== cs_rw_diffuse | unit root, diffuse_filter, filter_step_ahead=[1,4]
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter, filter_step_ahead=[1,4]) y;
+=== cs_rw_algo3 | unit root, kalman_algo=3
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, kalman_algo=3) y;
+=== cs_rw_algo4 | unit root, kalman_algo=4
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, kalman_algo=4) y;
+=== cs_rw_diffuse_algo1 | unit root, diffuse_filter, kalman_algo=1
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter, kalman_algo=1) y;
+=== cs_rw_diffuse_algo2 | unit root, diffuse_filter, kalman_algo=2
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter, kalman_algo=2) y;
+=== cs_rw_redux | unit root, diffuse_filter, smoother_redux, filter_step_ahead=[1,4]
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter, smoother_redux, filter_step_ahead=[1,4]) y;
+=== cs_rw_prior_mean | unit root, diffuse_filter, parameter_set=prior_mean
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter, parameter_set=prior_mean) y;
+=== cs_rw_late | unit root, diffuse_filter, other missing observations
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_late.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_rw_start | unit root, diffuse_filter, other missing observations
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_start.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_rw_gap | unit root, diffuse_filter, other missing observations
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_gap.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_rw_me | unit root and measurement errors, diffuse_filter
+@#include "nkm_rw.inc"
+shocks;
+var pi; stderr 0.001;
+var ylev; stderr 0.002;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_rw_ivf | unit root, inversion filter, the default options
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75) y;
+=== cs_rw_ivf_diffuse | unit root, inversion filter, diffuse_filter
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, diffuse_filter) y;
+=== cs_rw_ivf_algo4 | unit root, inversion filter, kalman_algo=4
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75, kalman_algo=4) y;
+=== cs_rw_twice | unit root, diffuse_filter in the first of two commands
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=40, diffuse_filter) y;
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75) y;
+=== cs_rw_after_estimation | unit root, after estimation(diffuse_filter)
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, diffuse_filter);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=75) y;
+=== fc_nkm_default | forecast, the default options
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8);
+=== fc_nkm_diffuse | forecast, diffuse_filter
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== fc_nkm_nomode | forecast without a mode file, kalman_algo = 3
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, forecast=8, kalman_algo=3);
+=== fc_nkm_ivf_diffuse | forecast, inversion filter, diffuse_filter
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== fc_rw_diffuse | unit root, forecast, diffuse_filter
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== fc_rw_list | unit root, forecast of a list of variables, lik_init = 3, conf_sig
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, mode_file=NKM_mh_mode_saved, forecast=8, lik_init=3, conf_sig=0.8) y inom ylev zrw;
+=== fc_rw_nomode | unit root, forecast without a mode file
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, forecast=8, diffuse_filter);
+=== fc_rw_redux | unit root, forecast, smoother_redux
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter, smoother_redux);
+=== fc_rw_me | unit root and measurement errors, forecast
+@#include "nkm_rw.inc"
+shocks;
+var pi; stderr 0.001;
+var ylev; stderr 0.002;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== fc_rw_ivf_diffuse | unit root, forecast, inversion filter
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== fc_rw_binding | unit root, forecast from a period where the constraint binds
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=55, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, mode_file=NKM_mh_mode_saved, forecast=8, diffuse_filter);
+=== rt_draw_63 | prior draw 63 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 62.995397785594761; phipi = 2.0967586016754476; phiy = 0.65215811613801189; h = 0.66199677182143246; rhos = 0.88854249268696295; rhoi = 0.7952298743879983; sigz = 0.0020629589568465158; sigs = 0.004964586395993266; sigi = 0.0039434277224026856;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, diffuse_filter, filter_step_ahead=[1,4]) y;
+=== rt_draw_63_algo4 | prior draw 63 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 62.995397785594761; phipi = 2.0967586016754476; phiy = 0.65215811613801189; h = 0.66199677182143246; rhos = 0.88854249268696295; rhoi = 0.7952298743879983; sigz = 0.0020629589568465158; sigs = 0.004964586395993266; sigi = 0.0039434277224026856;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, kalman_algo=4) y;
+=== rt_draw_63_redux | prior draw 63 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 62.995397785594761; phipi = 2.0967586016754476; phiy = 0.65215811613801189; h = 0.66199677182143246; rhos = 0.88854249268696295; rhoi = 0.7952298743879983; sigz = 0.0020629589568465158; sigs = 0.004964586395993266; sigi = 0.0039434277224026856;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, diffuse_filter, smoother_redux) y;
+=== rt_draw_63_late | prior draw 63 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 62.995397785594761; phipi = 2.0967586016754476; phiy = 0.65215811613801189; h = 0.66199677182143246; rhos = 0.88854249268696295; rhoi = 0.7952298743879983; sigz = 0.0020629589568465158; sigs = 0.004964586395993266; sigi = 0.0039434277224026856;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_late.csv', first_obs=1, nobs=120, diffuse_filter) y;
+=== rt_draw_63_start | prior draw 63 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 62.995397785594761; phipi = 2.0967586016754476; phiy = 0.65215811613801189; h = 0.66199677182143246; rhos = 0.88854249268696295; rhoi = 0.7952298743879983; sigz = 0.0020629589568465158; sigs = 0.004964586395993266; sigi = 0.0039434277224026856;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_start.csv', first_obs=1, nobs=120, diffuse_filter) y;
+=== rt_draw_24 | prior draw 24 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 104.31747098105237; phipi = 2.2132578292124427; phiy = 0.72353851797271829; h = 0.86306320059169361; rhos = 0.95972287348737328; rhoi = 0.743528632804353; sigz = 0.00222248013931256; sigs = 0.018338023195547032; sigi = 0.00075511974620096414;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, diffuse_filter) y;
+=== rt_draw_46 | prior draw 46 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 72.179786949347843; phipi = 2.3011222783662499; phiy = 0.67500691237287702; h = 0.87743525343573392; rhos = 0.94156260149799054; rhoi = 0.60831102753479627; sigz = 0.0039070387094509596; sigs = 0.0019651159716698378; sigi = 0.0017848125883213706;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, diffuse_filter) y;
+=== rt_draw_79 | prior draw 79 of ../occbin_nkm/pkf_branch_scan.csv, unit root: the realtime pass fails
+@#include "nkm_rw.inc"
+varphip = 84.763587927611226; phipi = 2.0464378381743615; phiy = 0.49914100698027181; h = 0.82082477064519854; rhos = 0.9094032599747871; rhoi = 0.59956982392724445; sigz = 0.0054488084989686792; sigs = 0.0039328154813210101; sigi = 0.0018063931503868611;
+steady;
+occbin_setup(likelihood_piecewise_kalman_filter);
+stoch_simul(order=1, irf=0, nograph, noprint);
+calib_smoother(datafile='occopt_rw_full.csv', first_obs=1, nobs=120, diffuse_filter) y;

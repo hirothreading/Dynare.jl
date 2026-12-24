@@ -776,7 +776,7 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
             throw(OccbinUnsupportedError("OccBin smoother: the realtime pass failed from a given initial state, and the linear smoother that MATLAB then uses (lik_init = 2) is not supported yet"))
         linear === nothing && (linear = linear_smoother())
         any(isnan, linear.initial_state) &&
-            throw(OccbinUnsupportedError("OccBin smoother: the realtime pass failed with diffuse periods, and the linear diffuse smoother has no state in period 0 yet"))
+            throw(OccbinUnsupportedError("OccBin smoother: the realtime pass failed, and the linear smoother has no state in period 0"))
         etahat = Matrix(transpose(linear.smoothed_shocks))
         alphahat0 = linear.initial_state .- ys
         V0 = zeros(0, 0)    # MATLAB: oo_.occbin.linear_smoother.state_uncertainty0 (not kept)
@@ -845,6 +845,12 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
         if out.error_flag != 0
             error_flag = 321
             out = out0
+            simulated = regime_history
+        elseif isempty(regime_history)
+            # a failed OccBin update leaves MATLAB's regime_history = [], and its test of
+            # first_period_binding_regime_allowed, isequal(out.regime_history(1:0), regime_history(1:0)), then compares an
+            # empty structure with an empty matrix: error 322, and the regimes of the simulation are dropped
+            error_flag = 322
             simulated = regime_history
         else
             simulated = out.regime_history
