@@ -925,8 +925,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `DSGELogPosteriorDensity` returns `-Inf` (before: the filter's value). Dynare.jl's other optimizers (Optim
   through `-p(θ)`) see `Inf`, not the penalty: unchanged, as for every other rejection.
 - **Initial checks of the estimation, what differs** (2026-12-23, `test/parity/initial_estimation_checks`):
-  (1) `kalman_algo` 2 or 4 with the OccBin inversion filter: MATLAB ignores it, Dynare.jl raises "not supported
-  yet with OccBin constraints" (4 cases, 6 `@test_broken`). (2) With missing observations in several series, MATLAB's messages for the inversion
+  (1) `kalman_algo` 2 or 4 with the OccBin inversion filter: as MATLAB since 2026-12-24 (part d of the fixtures, `fixtures_kalman_algo.csv`). `IVF_posterior.m` doesn't read the option; `kalman_algo = 4` implies `lik_init = 3`, hence `qz_criterium = 1 + 1e-6`, which only changes the penalty of Blanchard-Kahn failures. The piecewise Kalman smoother after such an estimation gives the results of `kalman_algo = 0`; after an MCMC with `kalman_algo = 4` it raises an error. The piecewise Kalman filter with `kalman_algo` 2/4 keeps MATLAB's error; `kalman_algo` 1 and 3, `lik_init` 2 and 3, `diffuse_filter` and `presample` still raise an error with OccBin. (2) With missing observations in several series, MATLAB's messages for the inversion
   filter pair the names wrongly (`fprintf` takes all the series, then all the shocks: "The data series yg contains NaN, I am
   therefore dropping shock pi"); Dynare.jl prints the right pairs (1 `@test_broken`). (3) Not ported, features Dynare.jl lacks:
   heteroskedastic filter (lines 45-59, 144-147), particle filters (61-77, 110-128, 262-266), `mode_compute` 11 and 13, slice

@@ -39,10 +39,11 @@ Dynare.jl: `src/estimation/initial_estimation_checks.jl`, `initial_estimation_ch
 | `cases_indefinite.txt` | Part b: the shocks block of each case, for `../covariance_checks/cc_model.inc`. |
 | `cases_occbin.txt` | Part c: the shocks block of each case, for `../occbin_nkm/NKM_common.inc`. |
 | `iec_two_shocks.inc`, `iec_occbin.inc` | The small model with two shocks; with an occasionally binding constraint and a zero steady state. |
-| `make_fixtures.m`, `run_matlab.sh` | The MATLAB script and its launcher (`PART=a`, `b` or `c` runs one part). |
+| `make_fixtures.m`, `run_matlab.sh` | The MATLAB script and its launcher (`PART=a`, `b`, `c` or `d` runs one part). |
 | `iec_data_*.csv`, `iec_nkm_missing.csv` | `../covariance_checks/cc_data.csv` and `../occbin_nkm/nkm_data.csv` with observations blanked by the script: `first` (`k` in the first period only), `missing` (scattered, none after period 60), `early` (`y` in the first four periods only). |
 | `fixtures_checks.csv` | Part a: `case,quantity,text` (`status`, `message`, each `warning`, the lines `printed` by the checks). |
 | `fixtures_indefinite.csv`, `fixtures_occbin.csv` | Parts b, c: `case,data,setting,quantity,value,text`. |
+| `fixtures_kalman_algo.csv` | Part d: `kalman_algo,smoother,quantity,name,period,value`. |
 | `test_initial_estimation_checks.jl` | The Julia test. |
 
 Part a compares the end of the run, the message, the warnings and the printed lines. Part b compares
@@ -52,11 +53,16 @@ settings (`riccati_tol = -1`; MATLAB's defaults; no switch to the univariate fil
 Kalman filter (10 observations: on more, MATLAB's regime searches with a negative variance take minutes
 per evaluation) and the inversion filter (120), without and with missing observations.
 
+Part d: `kalman_algo` 0, 2 and 4 with the inversion filter (NKM, 20 observations). `IVF_posterior.m` never reads the
+option. `kalman_algo = 4` sets `lik_init = 3` (`dynare_estimation_init.m:152-156`), hence `qz_criterium = 1 + 1e-6` instead of
+`1 - 1e-6` (`select_qz_criterium_value.m`): this changes the penalty where the Blanchard-Kahn conditions fail (point
+`bk`, `phipi = 0.5`: 1.09007808 against 1.09007391), and nothing else. The smoother after the estimation is the inversion
+filter's, which ignores the option, or the piecewise Kalman smoother, which is univariate whatever `kalman_algo`; with
+`lik_init = 3` its initial variance comes from the diffuse filter's formulas, which for a stationary model is the
+unconditional variance. All the smoothed variables and shocks are compared.
+
 ## Known differences (tested with `@test_broken`)
 
-- `kalman_algo` 2 or 4 with the inversion filter (`occ_ivf_ka2`, `occ_ivf_ka4`, `nkm_ivf_ka2`,
-  `nkm_ivf_ka4`): MATLAB ignores the option; Dynare.jl's `estimation` raises "not supported yet with OccBin
-  constraints".
 - `nkm_ivf_missing2` (printed lines): with missing observations in several series, MATLAB's `fprintf` takes
   all the names of the series and then all those of the shocks, and prints wrong pairs ("The data series yg
   contains NaN, I am therefore dropping shock pi"). Dynare.jl prints each series with its shock. With
@@ -79,3 +85,4 @@ MATLAB R2026a, Dynare 7.2 (arm64), stock files (`../_common/use_stock_dynare72.m
 2026-12-23: `./run_matlab.sh` (about 2.5 minutes); parts a and c were rerun alone after their case lists
 changed. MATLAB R2026a can crash at exit after the script has finished (exit status 137): judge by the last
 line of each fixture.
+Part d was added and run alone on 2026-12-24 (20 seconds; same machine and versions).

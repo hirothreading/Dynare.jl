@@ -43,6 +43,7 @@ iec_fixture(file) = [(; (k => (v = getproperty(r, k); ismissing(v) ? "" : v) for
 const IEC_CHECKS = iec_fixture("fixtures_checks.csv")
 const IEC_INDEFINITE = iec_fixture("fixtures_indefinite.csv")
 const IEC_OCCBIN = iec_fixture("fixtures_occbin.csv")
+const IEC_KALMAN_ALGO = iec_fixture("fixtures_kalman_algo.csv")
 
 # runs `lines` as a .mod file in a temporary folder with the input files: (context or nothing, error
 # message, warnings, printed text)
@@ -96,11 +97,7 @@ end
 
 # where Dynare.jl's run differs from MATLAB's, with the reason (README.md, "Known differences"): tested with
 # @test_broken. "message": the end of the run; "printed": the printed lines.
-const IEC_IVF_KA = "kalman_algo with the inversion filter: MATLAB ignores it; Dynare.jl's estimation doesn't support the option with OccBin"
 const IEC_KNOWN = Dict{Tuple{String, String}, String}(
-    ("occ_ivf_ka2", "message") => IEC_IVF_KA, ("occ_ivf_ka2", "printed") => IEC_IVF_KA,
-    ("occ_ivf_ka4", "message") => IEC_IVF_KA, ("occ_ivf_ka4", "printed") => IEC_IVF_KA,
-    ("nkm_ivf_ka2", "message") => IEC_IVF_KA, ("nkm_ivf_ka4", "message") => IEC_IVF_KA,
     ("nkm_ivf_missing2", "printed") => "MATLAB pairs the names wrongly when several series have missing observations " *
                                        "(fprintf takes all the series, then all the shocks); Dynare.jl prints each series with its shock")
 
@@ -239,4 +236,39 @@ iec_printed(lines) = filter(l -> !occursin("There was an error in computing", l)
         end
     end
     @printf("  part c: largest gap %.2e\n", maxgap)
+
+    maxgap = 0.0
+    @testset "part d: kalman_algo = $ka with the inversion filter" for ka in (0, 2, 4)
+        all_rows = [r for r in IEC_KALMAN_ALGO if r.kalman_algo == ka]
+        for smoother in ("ivf", "pkf")
+            option = smoother == "ivf" ? "smoother_inversion_filter" : "smoother_piecewise_kalman_filter"
+            context, jmsg, _, _ = iec_run("d_$(ka)_$smoother", ["@#include \"NKM_common.inc\"";
+                "occbin_setup(likelihood_inversion_filter, $option);";
+                "estimation(datafile='nkm_data.csv', nobs=20, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, kalman_algo=$ka);"])
+            context === nothing && println("  ", jmsg)
+            @test context isa D.Context
+            context isa D.Context || continue
+            s = context.results.model_results[1].estimation.smoother
+            values = Dict(("SmoothedVariables", n) => s.smoothed_variables[:, i] for (i, n) in enumerate(String.(s.endogenous_names)))
+            merge!(values, Dict(("SmoothedShocks", n) => s.smoothed_shocks[:, i] for (i, n) in enumerate(String.(s.exogenous_names))))
+            rows = [r for r in all_rows if r.smoother == smoother]
+            @test !isempty(rows)
+            g = maximum(iec_gap(values[(r.quantity, r.name)][r.period], r.value) for r in rows)
+            @printf("  kalman_algo %d, %s smoother: gap %.1e\n", ka, smoother, g)
+            maxgap = max(maxgap, g)
+            @test g <= IEC_TOL
+            smoother == "ivf" || continue
+            Y = iec_observations(context, joinpath(IEC_PARITY, "occbin_nkm", "nkm_data.csv"), 20)
+            for point in ("initial", "bk")
+                at(q) = only(r.value for r in all_rows if r.quantity == "$(q)_$point")
+                params = [(quantity = "param", text = r.name, value = r.value) for r in all_rows if r.quantity == "param_$point"]
+                fval, code, penalty, _ = D.newrat_objective(context, Y, context.work.observed_variables)(iec_theta(context, params))
+                @printf("  kalman_algo %d, %s: info %d (MATLAB %d), penalty %.17g (%.17g), fval %.12g (%.12g)\n", ka, point, code, at("info1"), penalty, at("info4"), fval, at("fval"))
+                @test code == at("info1")
+                @test iec_gap(penalty, at("info4")) <= IEC_TOL
+                @test isfinite(at("fval")) ? iec_gap(fval, at("fval")) <= IEC_TOL : fval == at("fval")
+            end
+        end
+    end
+    @printf("  part d: largest gap %.2e\n", maxgap)
 end

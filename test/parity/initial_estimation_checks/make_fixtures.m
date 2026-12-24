@@ -13,7 +13,11 @@
 %   filter, occbin.IVF_posterior), without and with missing observations; where the objective is finite, its
 %   movement when the parameters are nudged by 1e-13 (../measured_noise.jl).
 %
-% Output (OUT_DIR): iec_data_*.csv, iec_nkm_missing.csv (data files made from ../covariance_checks/cc_data.csv
+% Part d (kalman_algo 0, 2 and 4 with the inversion filter, NKM): occbin.IVF_posterior at the initial values and at
+%   a point where the Blanchard-Kahn conditions fail, and the smoother of the estimation command, that of the
+%   inversion filter and the piecewise Kalman smoother (oo_.SmoothedVariables, oo_.SmoothedShocks, 20 observations).
+%
+% Output (OUT_DIR): fixtures_kalman_algo.csv (kalman_algo,smoother,quantity,name,period,value), iec_data_*.csv, iec_nkm_missing.csv (data files made from ../covariance_checks/cc_data.csv
 % and ../occbin_nkm/nkm_data.csv by blanking observations), fixtures_checks.csv (case,quantity,text),
 % fixtures_indefinite.csv and fixtures_occbin.csv (case,data,setting,quantity,value,text). %.17g.
 % Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m).
@@ -22,7 +26,7 @@ fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
-part = getenv('PART');   % 'a', 'b', 'c' or empty (all)
+part = getenv('PART');   % 'a', 'b', 'c', 'd' or empty (all)
 global M_ options_ oo_ estim_params_ bayestopt_
 header = sprintf('# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s\n', dynare_version(), version, computer, ...
                  char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status);
@@ -153,6 +157,59 @@ if isempty(part) || strcmp(part, 'c')
                 fprintf(f, '%s,%s,%s_estimation,status,NaN,"%s"\n', cases{ic, 1}, datasets{id, 1}, filters{is, 1}, status);
                 fprintf(f, '%s,%s,%s_estimation,message,NaN,"%s"\n', cases{ic, 1}, datasets{id, 1}, filters{is, 1}, clean(msg));
                 fprintf('CASE c %s %s %s estimation: %s %s\n', cases{ic, 1}, datasets{id, 1}, filters{is, 1}, status, clean(msg));
+            end
+        end
+    end
+    fclose(f);
+end
+
+%% part d
+if isempty(part) || strcmp(part, 'd')
+    f = fopen(fullfile(outdir, 'fixtures_kalman_algo.csv'), 'w');
+    fprintf(f, '# kalman_algo with the inversion filter (test/parity/initial_estimation_checks/README.md): written by make_fixtures.m\n');
+    fprintf(f, '%s', header);
+    fprintf(f, 'kalman_algo,smoother,quantity,name,period,value\n');
+    smoothers = {'ivf', 'smoother_inversion_filter'; 'pkf', 'smoother_piecewise_kalman_filter'};
+    for ka = [0 2 4]
+        for is = 1:2
+            name = sprintf('d_%d_%s', ka, smoothers{is, 1});
+            lines = {'@#include "NKM_common.inc"', sprintf('occbin_setup(likelihood_inversion_filter, %s);', smoothers{is, 2})};
+            if is == 1
+                write_mod(name, lines);
+                clear_globals();
+                global M_ options_ oo_ estim_params_ bayestopt_ %#ok<REDEFGL>
+                dynare(name, 'noclearall', 'nograph');
+                options_.kalman_algo = ka;
+                [dataset_, dataset_info, xparam1, ~, M0, options0, oo0, ep0, bt0, bounds] = estimation_init('nkm_data.csv', 20);
+                x_bk = xparam1;
+                x_bk(strcmp(bt0.name, 'phipi')) = 0.5;
+                points = {'initial', xparam1; 'bk', x_bk};
+                for ip = 1:2
+                    x = points{ip, 2};
+                    [fval, info] = occbin.IVF_posterior(x, dataset_, dataset_info, options0, M0, ep0, bt0, bounds, oo0.dr, ...
+                        oo0.steady_state, oo0.exo_steady_state, oo0.exo_det_steady_state);
+                    i4 = 0;
+                    if numel(info) >= 4, i4 = info(4); end
+                    for i = 1:numel(x), fprintf(f, '%d,,param_%s,"%s",0,%.17g\n', ka, points{ip, 1}, bt0.name{i}, x(i)); end
+                    fprintf(f, '%d,,info1_%s,"",0,%.17g\n', ka, points{ip, 1}, info(1));
+                    fprintf(f, '%d,,info4_%s,"",0,%.17g\n', ka, points{ip, 1}, i4);
+                    fprintf(f, '%d,,fval_%s,"",0,%.17g\n', ka, points{ip, 1}, fval);
+                    fprintf('POINT kalman_algo %d %s: info %d, info(4) %.17g, fval %.17g\n', ka, points{ip, 1}, info(1), i4, fval);
+                end
+            end
+            name = [name '_est']; %#ok<AGROW>
+            write_mod(name, [lines, {sprintf('estimation(datafile=''nkm_data.csv'', nobs=20, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, kalman_algo=%d);', ka)}]);
+            clear_globals();
+            global M_ options_ oo_ estim_params_ bayestopt_ %#ok<REDEFGL>
+            [status, msg] = run_dynare(name);
+            fprintf('CASE d %d %s: %s %s\n', ka, smoothers{is, 1}, status, clean(msg));
+            for q = {'SmoothedVariables', 'SmoothedShocks'}
+                v = fieldnames(oo_.(q{1}));
+                for iv = 1:numel(v)
+                    y = oo_.(q{1}).(v{iv});
+                    if ~isnumeric(y), continue, end
+                    for t = 1:numel(y), fprintf(f, '%d,%s,%s,"%s",%d,%.17g\n', ka, smoothers{is, 1}, q{1}, v{iv}, t, y(t)); end
+                end
             end
         end
     end

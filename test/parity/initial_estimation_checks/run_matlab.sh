@@ -2,7 +2,7 @@
 # Runs make_fixtures.m of this folder with MATLAB Dynare 7.2, on copies in a temporary folder, in batch mode
 # with output redirected (CLAUDE.md section 6). Inputs of other folders: ../covariance_checks/cc_model.inc and
 # cc_data.csv, ../occbin_nkm/NKM_common.inc and nkm_data.csv, ../_common/use_stock_dynare72.m. Override paths
-# with DYNARE_REF / MATLAB; PART=a, b or c runs one part, OUT_DIR changes where the fixtures go.
+# with DYNARE_REF / MATLAB; PART=a, b, c or d runs one part, OUT_DIR changes where the fixtures go.
 # Usage: run_matlab.sh   (waits for any other MATLAB session: one at a time)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
