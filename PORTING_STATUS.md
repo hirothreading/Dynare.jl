@@ -951,8 +951,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   | inverse gamma 2 | shift (0), scale from the unshifted mean | ignored | error | the same scale |
   | Weibull | shift (0) | ignored | as MATLAB | unchanged |
 
-  With default `p3`, `p4` the priors are the same objects as before (`Beta`, `Gamma`, ...), except an inverse gamma 1 prior whose
-  `mean` is not finite in Float64 (below). `mean`, `std`, `var` of a `GeneralizedPrior` return the declared values (MATLAB's
+  With default `p3`, `p4` the priors are the same objects as before (`Beta`, `Gamma`, ...), also an inverse gamma 1 prior with a large shape parameter. `mean`, `std`, `var` of a `GeneralizedPrior` return the declared values (MATLAB's
   `bayestopt_.p1`, `p2`: starting value, proposal covariance, tables). The pinned preprocessor and the stock 7.2 binary treat
   `p3`/`p4` alike (the test runs with both).
   - **MATLAB bug, reproduced: the shifted inverse gamma 2 prior has the wrong mean** (run in 7.2: `INV_GAMMA2_PDF, 0.5, 0.2, 0.1` gives
@@ -968,8 +967,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   - **Distribution function of `InverseGamma1`** (fixed 2026-12-24): `cdf`, `ccdf` and their logarithms used `sqrt(x)` where `x^2`
     belongs (X = sqrt(Y), Y inverse gamma). Checked in `prior_bounds` against MATLAB's 5% and 95% quantiles (`prior_bounds.m`) and the
     numerical integral of the density. Nothing in `src/` or `ext/` called it, so no earlier result was wrong; `quantile` was right.
-  - **Mean of `InverseGamma1`** (`src/distributions/inversegamma1.jl`, not changed): `gamma(α - 1/2)/gamma(α)` is NaN above α = 171.
-    `estimated_params` uses the declared mean there; `prior!` still gets the NaN. `loggamma` would fix it.
+  - **Mean of `InverseGamma1`** (fixed 2026-12-24, `src/distributions/inversegamma1.jl`): `gamma(α - 1/2)/gamma(α)` was NaN above
+    α = 171 (a standard deviation small against the mean); the ratio is taken from `loggamma` there, and unchanged below (the same
+    bits). Checked in `prior_bounds` against the two declared moments (not a MATLAB fixture).
   - **Densities on the bounds**: Distributions.jl gives a finite or infinite density at 0 for a shape parameter of 1 or less; MATLAB's
     is zero. `prior_logpdf` follows MATLAB in the log prior and in the initial checks (default priors too).
   - **Prior mode** (`prior_mode`; `parameter_set = prior_mode` of `calib_smoother` and `conditional_forecast`): MATLAB's

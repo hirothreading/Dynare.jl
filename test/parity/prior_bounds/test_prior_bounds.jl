@@ -208,6 +208,18 @@ const PB_ILL_CONDITIONED = [("i8", 0.96), ("i8", 0.97), ("i8", 1.03), ("i8", 1.0
         end
     end
 
+    @testset "mean of an inverse gamma 1 distribution with a large shape parameter" begin
+        # gamma(α) overflows above α = 171 (a standard deviation small against the mean): the mean and the variance of
+        # the distribution are the declared ones (not a MATLAB fixture: the two moments that define α and θ)
+        for (μ, σ) in ((1.0, 0.03), (1.0, 0.01), (0.3, 0.005))
+            α, θ = D.inverse_gamma_1_specification(μ, σ^2)
+            d = D.InverseGamma1(α, θ)
+            @test α > 171
+            @test abs(PB_DIST.mean(d) - μ) <= 1e-7 * μ
+            @test abs(sqrt(PB_DIST.var(d)) - σ) <= 1e-6 * σ
+        end
+    end
+
     @testset "transformation to the real line" begin
         T = D.DSGETransformation(ep)
         # standard deviations stay positive for the decreasing transformation of n4 (an upper bound only)

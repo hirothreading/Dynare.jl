@@ -98,8 +98,13 @@ partype(::InverseGamma1{T}) where {T} = T
 
 #### Parameters
 
-mean(d::InverseGamma1{T}) where {T} = ((α, θ) = params(d);
-α > 1 / 2 ? sqrt(θ) * gamma(α - 1 / 2) / gamma(α) : T(Inf))
+# gamma(α) overflows above α = 171: the ratio of the two gamma functions from their logarithms there
+function mean(d::InverseGamma1{T}) where {T}
+    (α, θ) = params(d)
+    α > 1 / 2 || return T(Inf)
+    g = gamma(α)
+    return isfinite(g) ? sqrt(θ) * gamma(α - 1 / 2) / g : sqrt(θ) * exp(loggamma(α - 1 / 2) - loggamma(α))
+end
 
 mode(d::InverseGamma1) = sqrt(scale(d) / (shape(d) + 0.5))
 
