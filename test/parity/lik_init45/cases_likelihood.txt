@@ -1,0 +1,46 @@
+# Part a of make_fixtures.m (README.md): the linear likelihood. === name | data file, first observation, settings, then
+# the .mod file. The settings are those of the scripts (lik4s: the Riccati equation solved by make_fixtures.m's substitute of the mex file).
+=== sw | usmodel_data.csv | 1 | default lik4 lik4_ka2 lik5 lik5_ka2 lik5_pre4
+@#include "l45_sw.inc"
+=== sw_me | usmodel_data.csv | 1 | default lik4 lik4s lik4s_ka2 lik4s_pre4 lik5
+@#define ME = 1
+@#include "l45_sw.inc"
+=== u_zyc | ccs_diffuse.csv | 1 | lik4 lik4_nouni lik4s lik4s_ka2 lik5 lik5_ka2 lik5_pre4
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+=== u_zyc_missing | ccs_diffuse_missing.csv | 1 | lik4 lik4s lik4s_ka2 lik5 lik5_ka2
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+=== u_yzc | ccs_diffuse.csv | 1 | lik4 lik4_nouni lik4s lik5 lik5_nouni lik5_ka2
+@#define ORDER = "yzc"
+@#include "l45_unit.inc"
+=== u_yzc_me | ccs_diffuse.csv | 1 | lik4 lik4_ka2 lik4s lik4s_ka2 lik5 lik5_ka2 lik5_pre4
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+=== u_yzc_mecorr | ccs_diffuse_missing.csv | 1 | lik4 lik4_ka2 lik4s lik4s_ka2 lik5 lik5_ka2
+@#define ORDER = "yzc"
+@#define ME = 1
+@#define MECORR = 1
+@#include "l45_unit.inc"
+=== u_ycz | ccs_diffuse.csv | 1 | lik4s lik5 lik5_ka2
+@#define ORDER = "ycz"
+@#include "l45_unit.inc"
+=== tr1 | data.csv | 2 | lik4 lik4s lik4s_ka2 lik5
+@#include "tr_common.inc"
+observation_trends;
+  y (g);
+end;
+varobs y;
+=== tr2 | data.csv | 2 | lik4 lik4_nouni lik4s lik5 lik5_ka2 lik5_pre4
+@#include "tr_common.inc"
+observation_trends;
+  y (g);
+end;
+varobs y infl;
+=== tr2_missing | tr_data_missing.csv | 2 | lik4s lik5 lik5_ka2
+@#include "tr_common.inc"
+observation_trends;
+  y (g);
+end;
+varobs y infl;

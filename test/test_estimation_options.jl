@@ -40,8 +40,9 @@ using Test
     @test (o.prefilter, o.loglinear, o.mode_check, o.mode_check_neighbourhood_size, o.mode_check_symmetric_plots,
            o.mode_check_number_of_points) == (0, false, false, 0.5, true, 20)
     # (lik_init = 3 raised this error until the diffuse filter was ported, 2026-12-21)
-    for (json, v, msg) in (("lik_init", 4, "lik_init = 4 is not supported yet"),
-                           ("lik_init", 5, "lik_init = 5 is not supported yet"),
+    # (lik_init = 4 and 5 raised it until 2026-12-24: test/parity/lik_init45)
+    @test tr(Dict{String, Any}("lik_init" => 4)).lik_init == 4 && tr(Dict{String, Any}("lik_init" => 5)).lik_init == 5
+    for (json, v, msg) in (("lik_init", 6, "lik_init = 6: unknown initialization of the Kalman filter (1 to 5)"),
                            ("prefilter", 2, "prefilter must be 0 or 1"),
                            ("mode_check.number_of_points", 0, "mode_check_number_of_points must be a positive integer"),
                            ("mode_check.neighbourhood_size", -1, "mode_check_neighbourhood_size must be positive"),

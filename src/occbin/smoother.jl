@@ -631,7 +631,7 @@ function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
     # smoother_redux: the restricted state vector of the likelihood (observed and lagged variables)
     m = OccbinPKFModel(context; all_endogenous = !redux)
     lik_init = context.work.likelihood.lik_init
-    lik_init in (1, 2, 3) || throw(OccbinUnsupportedError("OccBin smoother: lik_init = $lik_init is not supported yet"))
+    lik_init in 1:5 || throw(OccbinUnsupportedError("OccBin smoother: lik_init = $lik_init is not supported yet"))
     lik_init != 1 || count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||
         throw(OccbinUnsupportedError("OccBin smoother: a model with unit roots needs the diffuse filter (estimation with diffuse_filter)"))
     isdiag(m.H) ||
@@ -659,6 +659,8 @@ function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
         P0 = tril(P0) + transpose(tril(P0, -1))
     elseif lik_init == 2
         P0 = Matrix{Float64}(context.work.likelihood.harvey_scale_factor * I, mm, mm)
+    elseif lik_init in (4, 5)
+        P0 = smoother_initial_variance(context, m.T0, m.R0, m.Q, m.Z, m.H)
     else
         P0, Pinf = occbin_diffuse_variances(context, m; restricted = redux)
     end

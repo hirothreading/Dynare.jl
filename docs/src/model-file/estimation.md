@@ -483,7 +483,13 @@ The initial variance of the state in the Kalman filter and smoother: `1`
 the unconditional variance (default; the model must be stationary), `2`
 ten times the identity matrix (MATLAB's `Harvey_scale_factor`), with a
 zero initial state, `3` the diffuse filter (also set by `diffuse_filter`
-and by `kalman_algo` 3 or 4). `4` and `5` are not supported yet. With
+and by `kalman_algo` 3 or 4), `4` the solution of the Riccati equation of
+the Kalman filter (where it has none, the likelihood says so and uses `1`,
+and the smoother stops with an error), `5` ten on the unit roots and the
+unconditional variance for the stationary variables. As in MATLAB Dynare
+7.2, the likelihood with `5` gives most nonstationary variables a zero
+variance, or stops, depending on the order of the variables: prefer
+`diffuse_filter`. With
 OccBin constraints `2` and `3` work as in MATLAB Dynare; after diffuse
 periods the constraint is ignored for one more period, as there. The
 `forecast` option without an MCMC then gives MATLAB Dynare's forecast,

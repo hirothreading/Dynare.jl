@@ -274,8 +274,7 @@ function translate_estimation_options(options)
         elseif k == "filter_step_ahead"
             v = collect(Int, v isa AbstractVector ? v : [v])
         elseif k == "lik_init"
-            v in (1, 2, 3) ||
-                error("estimation: lik_init = $v is not supported yet (only 1, 2 and 3, the diffuse filter)")
+            v in 1:5 || error("estimation: lik_init = $v: unknown initialization of the Kalman filter (1 to 5)")
         elseif k == "kalman_algo"
             v in 0:4 || error("estimation: kalman_algo = $v is not supported yet")
         elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected")

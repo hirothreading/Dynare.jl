@@ -423,7 +423,7 @@ function loglikelihood(
             ssws.state_ids,
             ssws.state_ids,
         )
-    else
+    elseif likelihood_options.lik_init == 2
         # lik_init = 2 (MATLAB's dsge_likelihood.m): Harvey_scale_factor * I for the states of the
         # likelihood (observed and lagged variables); a_0 = 0, and with Harvey_scale_factor > 0
         # this is the variance of the prediction for period 1 (no T P T' + R Q R' step)
@@ -443,6 +443,10 @@ function loglikelihood(
         for (ii, i) in enumerate(ssws.state_ids)
             view(ssws.R, ii, :) ./= ys[i]
         end
+    end
+    if likelihood_options.lik_init in (4, 5)
+        # from the matrices of the state space, in logarithms with loglinear (initial_variance.jl)
+        ssws.P .= likelihood_initial_variance(context, ssws.T, ssws.R, ssws.Q, ssws.Z, ssws.H, ssws.state_ids)
     end
     return filter_loglikelihood!(ssws, likelihood_options, nobs)
 end
@@ -492,14 +496,14 @@ end
 Validates the Kalman filter options of the likelihood and returns them as the estimation uses
 them, following matlab/estimation/dynare_estimation_init.m (Dynare 7.2): `diffuse_filter` or
 `kalman_algo` 3 or 4 imply `lik_init = 3` (an error with `lik_init = 2`). `kalman_algo` 0 to 4 and
-`lik_init` 1 to 3 are supported; `kalman_algo = 5` (pruned skewed filter) and `lik_init` 4 and 5
-raise an error, as do non-positive tolerances. `riccati_tol` is passed through (negative: no
+`lik_init` 1 to 5 are supported; `kalman_algo = 5` (pruned skewed filter) raises an error, as do
+non-positive tolerances. `riccati_tol` is passed through (negative: no
 switch to the steady-state filter).
 """
 function check_likelihood_options(options::LikelihoodOptions)
     options.kalman_algo in 0:4 ||
         error("estimation: kalman_algo = $(options.kalman_algo) is not supported yet")
-    options.lik_init in 1:3 ||
+    options.lik_init in 1:5 ||
         error("estimation: lik_init = $(options.lik_init) is not supported yet")
     options.kalman_tol > 0 || error("estimation: kalman_tol must be positive")
     options.diffuse_kalman_tol > 0 || error("estimation: diffuse_kalman_tol must be positive")
@@ -539,12 +543,12 @@ end
     filter_loglikelihood!(ssws, options, nobs)
 
 The log likelihood of the state space in `ssws` (`Y` detrended, `Z`, `H`, `T`, `R`, `Q`, the
-initial variance `P` for `lik_init` 1 and 2) with the filters of MATLAB Dynare 7.2's
+initial variance `P` for `lik_init` 1, 2, 4 and 5) with the filters of MATLAB Dynare 7.2's
 dsge_likelihood.m (sections 3 and 4): the multivariate filter
 (KalmanFilterTools' `kalman_likelihood`, which stops at a badly conditioned forecast error
 variance, `kalman_tol`), and then, with `use_univariate_filters_if_singularity_is_detected`, the
 univariate filter from the start (otherwise `-Inf`, MATLAB's info 50); the univariate filter
-(`kalman_algo = 2`; with `lik_init` 1 and 2 every other `kalman_algo` runs the multivariate
+(`kalman_algo = 2`; with `lik_init` 1, 2, 4 and 5 every other `kalman_algo` runs the multivariate
 filter); with `lik_init = 3` the diffuse filter (`compute_Pinf_Pstar`, `kalman_algo` 3: the
 multivariate diffuse filter, the univariate one when `Finf` is singular; 4: the univariate
 diffuse filter) on the first periods. A correlated measurement error goes into the state vector
@@ -584,7 +588,7 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     H1 = Float64[]
     # a complex likelihood of the diffuse periods (kalman_filter_d.m: Fstar with a negative determinant)
     complex_dlik = Ref(false)
-    if lik_init in (1, 2)
+    if lik_init in (1, 2, 4, 5)
         kalman_algo = kalman_algo == 2 ? 2 : 1
     elseif lik_init == 3
         kalman_algo == 0 && (kalman_algo = 3)

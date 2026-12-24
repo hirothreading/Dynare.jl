@@ -23,11 +23,11 @@ lik_init=3
 NKM_common.inc
 nkm_data.csv
 diffuse_filter
-=== lik4 | lik_init = 4 (not supported by Dynare.jl)
+=== lik4 | lik_init = 4 (values: ../lik_init45)
 NKM_common.inc
 nkm_data.csv
 lik_init=4
-=== lik5 | lik_init = 5 (not supported by Dynare.jl)
+=== lik5 | lik_init = 5 (values: ../lik_init45)
 NKM_common.inc
 nkm_data.csv
 lik_init=5

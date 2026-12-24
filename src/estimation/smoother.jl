@@ -47,7 +47,7 @@ The state space of the linear smoother of the estimation command, all endogenous
 declaration order as state, at the current solution of `context` (MATLAB: DsgeSmoother.m's
 `dynare_resolve` and `kalman_transition_matrix`, Dynare 7.2): `Y` the observations in deviations
 from the constant of the measurement equation, `Z`, `H`, `T`, `R`, `Q`, the initial variance `P0`
-(`lik_init` 1 or 2), `obs_ids`, `ys` (the steady state, in levels) and `constant` (the constant of
+(`lik_init` 1, 2, 4 or 5), `obs_ids`, `ys` (the steady state, in levels) and `constant` (the constant of
 every variable: `ys`, or `log.(ys)` with `loglinear`).
 
 With `loglinear` (MATLAB's options_.loglinear: stochastic_solvers.m and dsge_likelihood.m), the
@@ -64,9 +64,9 @@ function smoother_state_space(context::Context, observations, varobs; loglinear:
     symboltable = context.symboltable
     results = context.results.model_results[1]
     LRE_results = results.linearrationalexpectations
-    context.work.likelihood.lik_init in (1, 2) ||
+    context.work.likelihood.lik_init in (1, 2, 4, 5) ||
         error("estimation: the smoother with lik_init = $(context.work.likelihood.lik_init) is not supported yet")
-    context.work.likelihood.lik_init == 2 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
+    context.work.likelihood.lik_init != 1 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
         error("estimation: the smoother of models with unit roots (diffuse filter) is not supported yet")
     ns = model.endogenous_nbr
     ys = Vector{Float64}(results.trends.endogenous_steady_state)
@@ -101,6 +101,8 @@ function smoother_state_space(context::Context, observations, varobs; loglinear:
         R ./= ys
         likelihood_options.lik_init == 1 && (P0 ./= ys .* transpose(ys))
     end
+    # lik_init 4 and 5: from the matrices of the state space (initial_variance.jl)
+    likelihood_options.lik_init in (4, 5) && (P0 = smoother_initial_variance(context, T, R, Q, Z, H))
     constant = loglinear ? log.(ys) : copy(ys)
     return (Y = Y, Z = Z, H = H, T = T, R = R, Q = Q, P0 = P0, obs_ids = obs_ids, ys = ys, constant = constant)
 end

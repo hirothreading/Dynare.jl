@@ -72,11 +72,6 @@ end
             context, msg = ofo_run("a_$(name)_$filter",
                                    ["@#include \"$inc\"", "occbin_setup($setup);",
                                     "estimation(datafile='$data', nobs=20, mode_compute=0, mh_replic=0, nograph, plot_priors=0, $options);"])
-            if name in ("lik4", "lik5")
-                # MATLAB runs; not supported by Dynare.jl: a clear error
-                @test at("status") == "ok" && context === nothing && occursin("lik_init = $(name[4]) is not supported yet", msg)
-                continue
-            end
             same = (context === nothing ? "error" : "ok") == at("status") && occursin(at("message"), msg)
             same || println("  $name $filter: MATLAB $(at("status")) $(at("message")); Julia: $(first(msg, 300))")
             @test same

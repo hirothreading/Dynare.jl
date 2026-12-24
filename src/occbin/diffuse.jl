@@ -53,11 +53,12 @@ end
 """
     occbin_pkf_initial_state(context, m, Y, observations, data_index)
 
-The start of the piecewise Kalman filter with `lik_init` 2 and 3 (matlab/estimation/dsge_likelihood.m, section 3,
+The start of the piecewise Kalman filter with `lik_init` 2 to 5 (matlab/estimation/dsge_likelihood.m, section 3,
 Dynare 7.2). Returns `(a, P, d, dloglik, dlik)`:
 
 - `lik_init = 2`: `P = Harvey_scale_factor * I`. As with `lik_init = 1`, `P` is the variance of the state in period 0
   (`options_.occbin.likelihood.first_period_occbin_update` is 1: no transition before the filter, which makes it);
+- `lik_init` 4 and 5: the variances of the linear filter ([`likelihood_initial_variance`](@ref)), taken as `P` above;
 - `lik_init = 3`: `d` diffuse periods filtered with the matrices of the reference regime (multivariate diffuse filter,
   the univariate one when `Finf` is singular), their log likelihood after the presample, `dloglik` (`NaN`:
   MATLAB's info 45), minus the log density of each of them, `dlik`, and the mean and variance of the state in
@@ -68,6 +69,10 @@ function occbin_pkf_initial_state(context::Context, m, Y::Matrix{Float64}, obser
     mm = length(m.rv)
     if o.lik_init == 2
         return zeros(mm), Matrix{Float64}(o.harvey_scale_factor * I, mm, mm), 0, 0.0, Float64[]
+    end
+    if o.lik_init in (4, 5)
+        P = likelihood_initial_variance(context, m.T0, m.R0, m.Q, m.Z, m.H, m.rv)
+        return zeros(mm), occbin_symmetric(P), 0, 0.0, Float64[]
     end
     (o.lik_init == 3 && o.kalman_algo in (0, 3)) ||
         throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: lik_init = $(o.lik_init) with kalman_algo = $(o.kalman_algo) is not supported"))

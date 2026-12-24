@@ -110,13 +110,14 @@ end
 
         # ------------------------------------------------------------------------------------------
         @testset "options that raise an error" begin
-            # lik_init 4 and 5 stay unsupported. prefilter = 1 is ported (2026-12-21,
+            # lik_init 4 and 5 are ported (2026-12-24, ../lik_init45); on this model the Riccati equation of lik_init = 4 has
+            # no stabilizing solution: the likelihood switches to lik_init = 1, the smoother stops, as MATLAB's would.
+            # prefilter = 1 is ported (2026-12-21,
             # ../estimation_options2): on this model, whose observed variables have a non-zero
             # steady state, it raises MATLAB's own error (fixture sw_pref_error there). lik_init = 3
             # (the diffuse filter) runs since its smoother was ported (2026-12-21,
             # ../estimation_options3): see the testset below
-            for (opt, expected) in ("lik_init=4" => "lik_init = 4 is not supported yet",
-                                    "lik_init=5" => "lik_init = 5 is not supported yet",
+            for (opt, expected) in ("lik_init=4" => "the smoother with lik_init = 4: the Riccati equation can't be solved",
                                     "prefilter=1" => "The option \"prefilter\" is inconsistent with the non-zero mean measurement equations in the model.")
                 name = "sw2007_" * replace(opt, "=" => "_")
                 key = startswith(opt, "lik_init") ? "lik_init=2" : "prefilter=0"

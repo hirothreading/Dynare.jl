@@ -22,7 +22,7 @@ What MATLAB does ("same" = the same number bit for bit, measured in MATLAB: rows
 | `kalman_algo = 1` | same as the default | same | same | same |
 | `kalman_algo = 3`, `lik_init = 3`, `diffuse_filter` (the same thing) | stationary model: the default up to rounding (1e-12); unit roots: diffuse periods | same | stationary model: within 2e-13 of the default; unit roots: diffuse smoother | same |
 | `lik_init = 2` | initial variance 10 I in period 0 | same | initial variance 10 I | same |
-| `lik_init = 4`, `5` | run; same as the default on NKM | same | run | same |
+| `lik_init = 4`, `5` | run; same as the default on NKM (4: only because Dynare's Riccati solver doesn't load on this machine, `../lik_init45`) | same | 5 runs; 4 stops with the error of the mex file | same |
 | `presample = p` | every period filtered, the first p left out of the sum and of DLIK | idem | same | same |
 
 - `lik_init` other than 1 also sets `qz_criterium = 1 + 1e-6` instead of `1 - 1e-6`: another penalty where the
@@ -80,7 +80,7 @@ Codes, penalties, regimes and flags are all equal. Largest gap of the points not
 At first the code at `rw`, `lik_init = 1`, the Blanchard-Kahn point (3 data files × 2 filters) was 50 in Dynare.jl for
 MATLAB's 5 (rank condition), 6 `@test_broken`; the objective now tests the rank condition (`blanchard_kahn_rcond`).
 
-`lik_init` 4 and 5 raise an error in Dynare.jl (part a tests it).
+`lik_init` 4 and 5 are compared in `../lik_init45` (this test skips their rows of part b).
 
 # Leftovers: `calib_smoother`, `forecast`, the rank condition, a failed realtime pass
 

@@ -1024,8 +1024,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     with unit roots need `lik_init` 2 or 3. It runs with `lik_init = 3` and `kalman_algo` 1 or 2, an error with the PKF.
   - `presample`: every period is filtered, the first ones are left out of the sum (and of DLIK, newrat's outer product). A
     failure in the presample is still a failure. The smoothers ignore it.
-  - **What differs**: (1) `lik_init` 4 and 5: error in Dynare.jl (4 needs `kalman_steady_state`, a mex file of Dynare; on NKM
-    both give MATLAB's default value bit for bit). (2) A model with a unit root and `lik_init = 1`: MATLAB's error 3, now also
+  - **What differs**: (1) `lik_init` 4 and 5: run since 2026-12-24 (`test/parity/lik_init45`, entry "`lik_init` 4 and 5"
+    below; the bit-for-bit equality of 4 with the default on NKM came from a mex file that doesn't load on the M4). (2) A model with a unit root and `lik_init = 1`: MATLAB's error 3, now also
     in Dynare.jl's OccBin filters (`occbin_check_unit_roots`; before, they went on: **behaviour that changes for users**).
     Where the unit root counted as unstable makes up for a missing unstable root, MATLAB fails the rank condition (info 5,
     `info(2) = -log(rcond)`, Inf there, penalty 0.1); `newrat_objective` gives the same since 2026-12-24

@@ -1038,7 +1038,9 @@ Dynare 7.2's `options_.presample`, `options_.lik_init`, `options_.Harvey_scale_f
 - `presample`: the first `presample` observations go through the Kalman filter but are left out
   of the likelihood;
 - `lik_init`: the initial variance of the state, 1 the unconditional variance (default), 2
-  `harvey_scale_factor` times the identity ("old diffuse" start);
+  `harvey_scale_factor` times the identity ("old diffuse" start), 3 the diffuse filter, 4 the solution of the
+  Riccati equation of the Kalman filter, 5 `harvey_scale_factor` on the unit roots and the unconditional
+  variance of the stationary variables (`src/estimation/initial_variance.jl`);
 - `riccati_tol`: MATLAB's `options_.riccati_tol` (default 1e-6, as MATLAB): the tolerance of the
   switch to the steady-state Kalman filter; negative: no switch. Not an option of the
   `estimation` command (nor in MATLAB): the value in `context.work.likelihood` is kept, and a
