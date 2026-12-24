@@ -209,7 +209,8 @@ for ip = 1:size(points, 1)
         fprintf('NOISE %s %s: the switch to lik_init = 1 (base run: %d) changes in %d of 4 perturbed runs, values from %.17g to %.17g\n', ...
                 name, tag, switched, flips, lo, hi);
     end
-    if strcmp(part, 'b') && strcmp(sname, 'lik4s') && ~strcmp(filter, 'ivf') && info(1) == 0
+    % the piecewise filter from the solution of the Riccati equation (Dynare's solver or the substitute): MATLAB's movement
+    if strcmp(part, 'b') && ismember(sname, {'lik4', 'lik4s'}) && ~strcmp(filter, 'ivf') && info(1) == 0
         [move, dmove] = noise(a, fval, dlik(2:end));
         fx('row', fv, sprintf('%s,%s,move:%s', part, name, tag), move);
         fx('row', fv, sprintf('%s,%s,dlik_move:%s', part, name, tag), dmove);
