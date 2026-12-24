@@ -341,7 +341,7 @@ function smoother_initial_state(context::Context)
 end
 
 """
-    smoother_filter_moments(context, observations, varobs, s, a_initial, nk; covariance, decomposition)
+    smoother_filter_moments(context, observations, varobs, s, a_initial, nk; covariance, decomposition, kalman_algo)
 
 The filter variances and the decomposition of the filtered variables by shock that
 `filter_covariance` and `filter_decomposition` ask for, from the state space of
@@ -349,10 +349,12 @@ The filter variances and the decomposition of the filtered variables by shock th
 matlab/kalman/missing_DiffuseKalmanSmootherH1_Z.m (Dynare 7.2, non-diffuse filter): `P`
 (variable × variable × (nobs + 1), Var(y_t | data up to t - 1)), `PK` (step × variable × variable ×
 (nobs + nk); `PK[k, :, :, t + k]` the variance of the k-step ahead forecast made in t) and
-`decomp` (step × variable × shock × (nobs + nk)).
+`decomp` (step × variable × shock × (nobs + nk)). With `kalman_algo` 2 or 4 (the univariate smoother) and a
+forecast error variance that is not positive definite, those of [`run_univariate_smoother`](@ref).
 """
 function smoother_filter_moments(context::Context, observations, varobs, s, a_initial, nk::Int;
-                                 covariance::Bool, decomposition::Bool)
+                                 covariance::Bool, decomposition::Bool,
+                                 kalman_algo::Int = context.work.likelihood.kalman_algo)
     model = context.models[1]
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -400,6 +402,12 @@ function smoother_filter_moments(context::Context, observations, varobs, s, a_in
         else
             ZZ = Z[di, :]
             F = ZZ * Pt * transpose(ZZ) + H[di, di]
+            if kalman_algo in (2, 4) && !isposdef(Symmetric(F))
+                m = run_univariate_smoother(Y, Z, H, T, R, Q, a[:, 1], zeros(ns, ns), P0, likelihood_options.kalman_tol,
+                                            likelihood_options.diffuse_kalman_tol; nk = nk, filter_covariance = covariance,
+                                            decomposition = decomposition)
+                return (P = m.P1, PK = m.PK, decomp = m.decomp)
+            end
             sig = sqrt.(diag(F))
             S = sig * transpose(sig)
             iF[t] = inv(F ./ S) ./ S
@@ -501,6 +509,8 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
     saved_Sigma_m = copy(work.Sigma_m)
     θ = smoother_parameter_values(context, parameter_set, command)
     θ === nothing || set_estimated_parameters!(context, θ)
+    # MATLAB's options_.kalman_algo: that of a previous estimation if the option is not given
+    kalman_algo = opts.kalman_algo == 0 ? work.likelihood.kalman_algo : opts.kalman_algo
     s = nothing
     occbin_results = nothing
     P = PK = decomp = nothing
@@ -511,8 +521,10 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
                 s, occbin_results = occbin_ivf_smoother(θ === nothing ? current_estimated_parameter_values(context) : θ,
                                                         context, observations, varobs)
             else
+                # kalman_algo 2: the univariate linear smoother (the OccBin smoother is always univariate)
                 s, occbin_results = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
-                                                         options = work.occbin.smoother, redux = opts.smoother_redux)
+                                                         options = work.occbin.smoother, redux = opts.smoother_redux,
+                                                         kalman_algo = kalman_algo)
             end
             if s === nothing
                 println(inversion_filter ? "\nIVF: smoother did not succeed. No results will be written to oo_." :
@@ -537,14 +549,15 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
             end
             a_initial = smoother_initial_state(context)
             s = if opts.smoother_redux
-                dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps)
+                dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, kalman_algo = kalman_algo)
             else
-                dsge_smoother(context, observations, varobs; filter_step_ahead = steps, a_initial = a_initial)
+                dsge_smoother(context, observations, varobs; filter_step_ahead = steps, a_initial = a_initial,
+                              kalman_algo = kalman_algo)
             end
             if opts.filter_covariance || opts.filter_decomposition
                 m = smoother_filter_moments(context, observations, varobs, s, a_initial, nk;
                                             covariance = opts.filter_covariance,
-                                            decomposition = opts.filter_decomposition)
+                                            decomposition = opts.filter_decomposition, kalman_algo = kalman_algo)
                 P = opts.filter_covariance ? m.P : nothing
                 PK = (opts.filter_covariance && !isempty(steps)) ? m.PK[steps, :, :, :] : nothing
                 decomp = opts.filter_decomposition ? m.decomp[steps, :, :, :] : nothing

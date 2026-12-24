@@ -1,0 +1,270 @@
+# Smoother cases of README.md ("The smoother"): one .mod file per case, read by make_fixtures_smoother.m and
+# by test_smoother_indefinite.jl. '=== name | what it is', then the lines of the file. ../occbin_nkm/NKM_common.inc and
+# nkm_data.csv; 10 observations (on more, MATLAB's regime searches with a negative variance take minutes).
+=== nkm_ok | control
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_ok_ka2 | control, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_ok_ka2_redux | control, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar1 | one negative variance (growth shock)
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_negvar1_ka2 | one negative variance (growth shock), univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_negvar1_ka2_redux | one negative variance (growth shock), univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar1s | one small negative variance
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_negvar1s_ka2 | one small negative variance, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_negvar1s_ka2_redux | one small negative variance, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar2 | two negative variances
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_negvar2_ka2 | two negative variances, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_negvar2_ka2_redux | two negative variances, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar2s | two smaller negative variances
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = -0.2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_negvar2s_ka2 | two smaller negative variances, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = -0.2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_negvar2s_ka2_redux | two smaller negative variances, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = -0.2;
+var epsi = 1;
+var epss = -0.2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar3 | three negative variances
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = -1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_negvar3_ka2 | three negative variances, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = -1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_negvar3_ka2_redux | three negative variances, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = -1;
+var epss = -1;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_cov | a covariance that implies a correlation of 2
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var epsg, epsi = 2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_cov_ka2 | a covariance that implies a correlation of 2, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var epsg, epsi = 2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_cov_ka2_redux | a covariance that implies a correlation of 2, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var epsg, epsi = 2;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_corr3 | correlations 0.9, 0.9, -0.9
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+corr epsg, epsi = 0.9;
+corr epsg, epss = 0.9;
+corr epsi, epss = -0.9;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_corr3_ka2 | correlations 0.9, 0.9, -0.9, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+corr epsg, epsi = 0.9;
+corr epsg, epss = 0.9;
+corr epsi, epss = -0.9;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_corr3_ka2_redux | correlations 0.9, 0.9, -0.9, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+corr epsg, epsi = 0.9;
+corr epsg, epss = 0.9;
+corr epsi, epss = -0.9;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_me1 | a negative variance of a measurement error
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var yg = -0.5;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3]);
+=== nkm_me1_ka2 | a negative variance of a measurement error, univariate linear smoother
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var yg = -0.5;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== nkm_me1_ka2_redux | a negative variance of a measurement error, univariate linear smoother, smoother_redux
+@#include "NKM_common.inc"
+shocks;
+var epsg = 1;
+var epsi = 1;
+var epss = 1;
+var yg = -0.5;
+end;
+occbin_setup;
+calib_smoother(datafile='nkm_data.csv', nobs=10, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== nkm_negvar1_ivf | one negative variance, inversion filter
+@#include "NKM_common.inc"
+shocks;
+var epsg = -1;
+var epsi = 1;
+var epss = 1;
+end;
+occbin_setup(smoother_inversion_filter);
+calib_smoother(datafile='nkm_data.csv', nobs=10);

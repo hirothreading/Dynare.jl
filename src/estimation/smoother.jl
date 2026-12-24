@@ -147,9 +147,65 @@ function kstep_levels(aK, steps, constant, observed, nobs)
 end
 
 """
+    univariate_smoother_needed(context, e::Exception) -> true
+
+What MATLAB's DsgeSmoother.m (Dynare 7.2) does when its multivariate smoother stops at a forecast error
+variance (the exception `e` of KalmanFilterTools' smoothers): the univariate smoother runs instead (`true`),
+except where the variance is singular (or negative) after the diffuse periods: then MATLAB stops with the
+error of get_error_message.m (code 422), raised here, unless `noprint` is set
+(`context.workspaces[:noprint]`, MATLAB's `options_.noprint`). Other exceptions are rethrown.
+"""
+function univariate_smoother_needed(context::Context, e::Exception)
+    e isa UnivariateSmootherRequired && return true
+    e isa SingularForecastVariance || throw(e)
+    get(context.workspaces, :noprint, false) === true && return true
+    error("Kalman filter: F is singular in stationary period. Stochastic singularity detected.")
+end
+
+"""
+    run_univariate_smoother(Y, Z, H, T, R, Q, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol; kwargs...)
+
+The univariate smoother (KalmanFilterTools' `univariate_kalman_smoother`, a port of
+matlab/kalman/missing_DiffuseKalmanSmootherH3_Z.m) as DsgeSmoother.m (Dynare 7.2) calls it: with correlated
+measurement errors the state vector is augmented with them (Durbin and Koopman (2012) section 6.4.3), and they
+are taken out of the results again; the smoothed measurement errors are then those of the state vector, also in
+periods without observation, otherwise `Y - Z alphahat` (NaN where not observed). `Pinf`: the diffuse initial
+variance (zeros without diffuse filter); `Pinf_Pstar` computes the initial variances of the augmented state
+vector from its `T`, `R`, `Q` (the diffuse filter), otherwise they are augmented with zeros and `H`.
+"""
+function run_univariate_smoother(Y, Z, H, T, R, Q, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol;
+                                 Pinf_Pstar = nothing, kwargs...)
+    ny, nobs = size(Y)
+    ns, np = size(R)
+    H1, Z1, T1, R1, Q1, expanded = univariate_measurement(H, Z, T, R, Q)
+    if expanded
+        a1 = vcat(a1, zeros(ny))
+        if Pinf_Pstar === nothing
+            Pstar = cat(Pstar, H; dims = (1, 2))
+            Pinf = cat(Pinf, zeros(ny, ny); dims = (1, 2))
+        else
+            Pstar, Pinf = Pinf_Pstar(T1, R1, Q1)
+        end
+    end
+    data_pattern = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
+    s = univariate_kalman_smoother(Y, Z1, H1, T1, R1, Q1, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol,
+                                   data_pattern; kwargs...)
+    expanded || return s
+    k = 1:ns
+    kv = size(s.V, 1) == ns + ny ? k : vcat(k, (ns + ny) .+ (1:np))
+    return (a1 = s.a1[k, :], att = s.att[k, :], alphahat = s.alphahat[k, :], etahat = s.etahat[1:np, :],
+            epsilonhat = s.etahat[(np + 1):end, :], aK = s.aK[:, k, :], P1 = s.P1[k, k, :], V = s.V[kv, kv, :],
+            alphahat0 = s.alphahat0[k], d = s.d, PK = s.PK === nothing ? nothing : s.PK[:, k, k, :],
+            decomp = s.decomp === nothing ? nothing : s.decomp[:, k, 1:np, :],
+            aalphahat = isempty(s.aalphahat) ? s.aalphahat : s.aalphahat[k, :],
+            eetahat = isempty(s.eetahat) ? s.eetahat : s.eetahat[1:np, :],
+            aalphahat0 = isempty(s.aalphahat0) ? s.aalphahat0 : s.aalphahat0[k])
+end
+
+"""
     dsge_smoother(context, observations, varobs; filter_step_ahead = Int[],
                   state_uncertainty = false, a_initial = nothing, loglinear = false,
-                  observed_constant = nothing)
+                  observed_constant = nothing, kalman_algo = context.work.likelihood.kalman_algo)
 
 The Kalman smoother of a linear model at the current parameters of `context` (the model must
 have been solved at them). The state vector is all endogenous variables, its initial variance
@@ -161,11 +217,17 @@ default 0. `loglinear`: the state space in logarithms, `observations` already in
 observations demeaned): the constant added back to the observed variables, the mean of the data
 (store_smoother_results.m); the other variables get their steady state. Returns a
 [`SmootherResults`](@ref).
+
+Where the forecast error variance of a period is not positive definite (a negative calibrated variance, an
+indefinite covariance matrix), as MATLAB: an error if it is singular or a variance is negative
+([`univariate_smoother_needed`](@ref)), otherwise its inverse is used whatever its signs; with `kalman_algo` 2
+or 4 (the univariate smoother) the observations with such a variance are skipped
+([`run_univariate_smoother`](@ref)).
 Ported from matlab/kalman/DsgeSmoother.m and matlab/kalman/store_smoother_results.m (Dynare 7.2).
 """
 function dsge_smoother(context::Context, observations, varobs; filter_step_ahead = Int[],
                        state_uncertainty::Bool = false, a_initial = nothing, loglinear::Bool = false,
-                       observed_constant = nothing)
+                       observed_constant = nothing, kalman_algo::Int = context.work.likelihood.kalman_algo)
     # Var(y_t | all data) needs the KalmanFilterTools fork of [sources] (0.1.7-DEV): 0.1.6
     # computes it with N_t instead of N_{t-1} (Durbin and Koopman 4.44)
     model = context.models[1]
@@ -191,15 +253,30 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     Veta = zeros(np, np, 0)
     data_pattern = [findall(.!ismissing.(view(Y, :, t))) for t in 1:nobs]
     kws = KalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
-    kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, P, Ptt, alphah, epsilonh, etah, Valpha,
-                     Vepsilon, Veta, 1, nobs, 0, kws, data_pattern)
+    kalman_tol = context.work.likelihood.kalman_tol
+    univariate = nothing
+    try
+        kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, P, Ptt, alphah, epsilonh, etah, Valpha,
+                         Vepsilon, Veta, 1, nobs, 0, kws, data_pattern; kalman_tol = kalman_tol,
+                         univariate = kalman_algo in (2, 4))
+    catch e
+        univariate_smoother_needed(context, e)
+        univariate = run_univariate_smoother(Y, Z, H, T, R, Q, a_initial === nothing ? zeros(ns) : a_initial,
+                                             zeros(ns, ns), P0, kalman_tol, context.work.likelihood.diffuse_kalman_tol;
+                                             state_uncertainty = state_uncertainty)
+        a, att, alphah, epsilonh, Valpha = univariate.a1, univariate.att, univariate.alphahat, univariate.epsilonhat, univariate.V
+    end
     # KalmanFilterTools dates shocks as Durbin and Koopman (eta_t moves the state from t to t + 1,
     # eta_t = Q R' r_t); Dynare dates them by the period they hit (y_t = T y_{t-1} + R e_t), so
     # e_t = eta_{t-1} and e_1 = Q R' r_0, r_0 being left in the workspace's r_1 at the end
     shocks = zeros(nobs, np)
-    shocks[1, :] .= Q * transpose(R) * kws.r_1
-    for t in 2:nobs
-        shocks[t, :] .= view(etah, :, t - 1)
+    if univariate === nothing
+        shocks[1, :] .= Q * transpose(R) * kws.r_1
+        for t in 2:nobs
+            shocks[t, :] .= view(etah, :, t - 1)
+        end
+    else
+        shocks .= transpose(univariate.etahat)
     end
     # the constant of each variable (store_smoother_results.m): the steady state (its log with
     # loglinear), the mean of the data for the observed variables with prefilter = 1
@@ -218,8 +295,12 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     filtered = transpose(aK[1, :, 2:(nobs + 1)]) .+ transpose(cst)
     # smoothed state in period 0 (missing_DiffuseKalmanSmootherH1_Z.m): a_0 + P_0 T' r_0, with
     # a_0 = 0 (or, as MATLAB, the prediction a_initial for period 1) and P_0 the initial variance above
-    alphahat0 = P0 * (transpose(T) * kws.r_1)
-    a_initial === nothing || (alphahat0 .+= a_initial)
+    if univariate === nothing
+        alphahat0 = P0 * (transpose(T) * kws.r_1)
+        a_initial === nothing || (alphahat0 .+= a_initial)
+    else
+        alphahat0 = univariate.alphahat0
+    end
     return SmootherResults(
         String.(get_endogenous(symboltable)),
         String.(get_exogenous(symboltable)),
@@ -239,7 +320,7 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
 end
 
 """
-    filter_moments(Y, Z, H, T, R, Q, P0, a, nk; covariance, decomposition)
+    filter_moments(Y, Z, H, T, R, Q, P0, a, nk; covariance, decomposition, kalman_tol = nothing)
 
 The variances of the filter and the decomposition of the filtered variables by shock that the
 options `filter_covariance` and `filter_decomposition` ask for. Ported from
@@ -250,9 +331,11 @@ the predicted states E(y_t | data up to t - 1), deviations, state × (nobs + 1).
 (variable × variable × (nobs + 1), Var(y_t | data up to t - 1)), `PK` (step × variable ×
 variable × (nobs + nk); `PK[k, :, :, t + k]` the variance of the k-step ahead forecast made in t;
 `nothing` without `covariance`) and `decomp` (step × variable × shock × (nobs + nk); `nothing`
-without `decomposition`).
+without `decomposition`). `kalman_tol`: the univariate smoother is asked for (`kalman_algo` 2 or 4); its
+moments ([`run_univariate_smoother`](@ref)) are returned if a forecast error variance is not positive definite.
 """
-function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, decomposition::Bool)
+function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, decomposition::Bool,
+                        kalman_tol::Union{Nothing, Float64} = nothing)
     ny, nobs = size(Y)
     ns = size(T, 1)
     np = size(Q, 1)
@@ -274,6 +357,11 @@ function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, deco
         else
             ZZ = Z[di, :]
             F = ZZ * Pt * transpose(ZZ) + H[di, di]
+            if kalman_tol !== nothing && !isposdef(Symmetric(F))
+                m = run_univariate_smoother(Y, Z, H, T, R, Q, a[:, 1], zeros(ns, ns), P0, kalman_tol, 1.0; nk = nk,
+                                            filter_covariance = covariance, decomposition = decomposition)
+                return (P = m.P1, PK = m.PK, decomp = m.decomp)
+            end
             sig = sqrt.(diag(F))
             S = sig * transpose(sig)
             iF[t] = inv(F ./ S) ./ S
@@ -334,14 +422,16 @@ function estimation_filter_moments(context::Context, observations, varobs, s::Sm
         a[:, t + 1] .= view(s.filtered_variables, t, :) .- cst
     end
     m = filter_moments(ss.Y, ss.Z, ss.H, ss.T, ss.R, ss.Q, ss.P0, a, nk;
-                       covariance = covariance, decomposition = decomposition && !isempty(steps))
+                       covariance = covariance, decomposition = decomposition && !isempty(steps),
+                       kalman_tol = context.work.likelihood.kalman_algo in (2, 4) ? context.work.likelihood.kalman_tol : nothing)
     return (P = covariance ? m.P : nothing,
             PK = (covariance && !isempty(steps)) ? m.PK[steps, :, :, :] : nothing,
             decomp = (decomposition && !isempty(steps)) ? m.decomp[steps, :, :, :] : nothing)
 end
 
 """
-    redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_uncertainty = false, kalman_tol = 1e-10)
+    redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_uncertainty = false, kalman_tol = 1e-10,
+                          univariate = false)
 
 Ported from matlab/kalman/missing_DiffuseKalmanSmootherH1_Z.m (Dynare 7.2, non-diffuse, with
 `smoother_redux`): the multivariate Kalman filter and smoother of the state space
@@ -350,10 +440,12 @@ smoothed states and shocks: `aalphahat` (E(α_{t-1} | y_1..y_t)), `eetahat` (E(e
 `aalphahat0`, and the variance of the smoothed `[α_t; e_t]` (`V`, (mm + rr) × (mm + rr) × T).
 `a0`, `P0`: mean and variance of the state in period 1 (MATLAB's `a_initial`, `Pstar`); `Y` in
 deviations from the steady state, `data_index[t]` the observed rows of period t. Shocks are
-dated as Dynare (`etahat[:, t]` moves the state from t - 1 to t).
+dated as Dynare (`etahat[:, t]` moves the state from t - 1 to t). Throws KalmanFilterTools'
+`SingularForecastVariance` where MATLAB's smoother stops (code 422), and with `univariate` (MATLAB runs the
+univariate smoother) `UnivariateSmootherRequired` where a forecast error variance is not positive definite.
 """
 function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_uncertainty = false,
-                               kalman_tol = 1e-10)
+                               kalman_tol = 1e-10, univariate = false)
     # The products run in place in work arrays (plain matrices and vectors, so that `mul!` takes
     # the path `*` takes), with the operations of the allocating version in the same order: a
     # product of three matrices as `*` computes it here, (A*B)*C, and A*(B*x) for a vector.
@@ -407,11 +499,11 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
             ZZ = rows(di)
             v[di, t] = Y[di, t] - ZZ * at
             F = ZZ * Pt * ZZ' + H[di, di]
+            univariate && !isposdef(Symmetric(F)) && throw(UnivariateSmootherRequired(t))
+            any(diag(F) .< kalman_tol) && throw(SingularForecastVariance(t))
             sig = sqrt.(diag(F))
             S = sig * sig'
-            (any(diag(F) .< kalman_tol) || 1 / cond(F ./ S, 1) < kalman_tol) &&   # MATLAB: rcond
-                error("estimation: smoother_redux: the forecast error variance is singular in period $t " *
-                      "(MATLAB switches to the univariate smoother there, which is not ported for smoother_redux)")
+            1 / cond(F ./ S, 1) < kalman_tol && throw(SingularForecastVariance(t))   # MATLAB: rcond
             iF[t] = inv(F ./ S) ./ S
             PZI = Pt * ZZ' * iF[t]
             atilde[:, t] = at + PZI * v[di, t]
@@ -541,11 +633,12 @@ the other variables are reconstructed from it. With `C = T*(R) pinv(T)` and `D =
 `T* α_{t-1} + R* e_t`; updated variables, k-step forecasts and the state uncertainty (only of the
 former, as MATLAB) the same way. As in MATLAB, the initial state (`initial_state`) of the
 reconstructed variables is their steady state (MATLAB leaves 0 deviations there). Returns a
-[`SmootherResults`](@ref). `loglinear` and `observed_constant`: as for [`dsge_smoother`](@ref).
+[`SmootherResults`](@ref). `loglinear`, `observed_constant`, `kalman_algo` and a forecast error variance that is
+not positive definite: as for [`dsge_smoother`](@ref).
 """
 function dsge_smoother_redux(context::Context, observations, varobs; filter_step_ahead = Int[],
                              state_uncertainty::Bool = false, loglinear::Bool = false,
-                             observed_constant = nothing)
+                             observed_constant = nothing, kalman_algo::Int = context.work.likelihood.kalman_algo)
     model = context.models[1]
     symboltable = context.symboltable
     ss = smoother_state_space(context, observations, varobs; loglinear = loglinear)
@@ -572,7 +665,17 @@ function dsge_smoother_redux(context::Context, observations, varobs; filter_step
     Yf = Float64.(coalesce.(Y, NaN))
     steps = collect(Int, filter_step_ahead)
     nk = isempty(steps) ? 1 : maximum(steps)
-    s = redux_kalman_smoother(Yf, data_index, Z, H, T, R, Q, zeros(mm), P0, nk; state_uncertainty = state_uncertainty)
+    kalman_tol = context.work.likelihood.kalman_tol
+    s = try
+        redux_kalman_smoother(Yf, data_index, Z, H, T, R, Q, zeros(mm), P0, nk; state_uncertainty = state_uncertainty,
+                              kalman_tol = kalman_tol, univariate = kalman_algo in (2, 4))
+    catch e
+        univariate_smoother_needed(context, e)
+        u = run_univariate_smoother(Y, Z, H, T, R, Q, zeros(mm), zeros(mm, mm), P0, kalman_tol,
+                                    context.work.likelihood.diffuse_kalman_tol; nk = nk,
+                                    state_uncertainty = state_uncertainty, redux = true)
+        merge(u, (ahat = u.att,))
+    end
     # reconstruction of the other variables (DsgeSmoother.m, lines ~686 to 819)
     others = setdiff(1:n, rv)
     Tstar = A[others, rv]

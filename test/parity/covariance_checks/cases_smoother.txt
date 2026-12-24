@@ -1,0 +1,489 @@
+# Smoother cases of README.md ("The smoother"): one .mod file per case, read by make_fixtures_smoother.m and
+# by test_smoother_indefinite.jl. '=== name | what it is', then the lines of the file. The cc_*.inc files are
+# here; the data files are cc_data.csv and those that make_fixtures_smoother.m writes.
+=== ok_full | control
+@#include "cc_model.inc"
+@#include "cc_ok.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== ok_missing | control, missing observations
+@#include "cc_model.inc"
+@#include "cc_ok.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== ok_ka2 | control, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_ok.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== ok_ka2_missing | control, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_ok.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== negvar_full | a negative variance of a shock
+@#include "cc_model.inc"
+@#include "cc_negvar.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== negvar_missing | a negative variance of a shock, missing observations
+@#include "cc_model.inc"
+@#include "cc_negvar.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== negvar_ka2 | a negative variance of a shock, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_negvar.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== negvar_ka2_missing | a negative variance of a shock, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_negvar.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== me_negvar_full | a negative variance of a measurement error
+@#include "cc_model.inc"
+@#include "cc_me_negvar.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== me_negvar_missing | a negative variance of a measurement error, missing observations
+@#include "cc_model.inc"
+@#include "cc_me_negvar.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== me_negvar_ka2 | a negative variance of a measurement error, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_me_negvar.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== me_negvar_ka2_missing | a negative variance of a measurement error, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_me_negvar.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== me_cov_full | measurement errors with a correlation of 5
+@#include "cc_model.inc"
+@#include "cc_me_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== me_cov_missing | measurement errors with a correlation of 5, missing observations
+@#include "cc_model.inc"
+@#include "cc_me_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== me_cov_ka2 | measurement errors with a correlation of 5, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_me_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== me_cov_ka2_missing | measurement errors with a correlation of 5, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_me_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== cov_full | two shocks with a correlation of 2
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== cov_missing | two shocks with a correlation of 2, missing observations
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== cov_ka2 | two shocks with a correlation of 2, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== cov_ka2_missing | two shocks with a correlation of 2, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== ow_full | two shocks without variances and with a covariance
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== ow_missing | two shocks without variances and with a covariance, missing observations
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== ow_ka2 | two shocks without variances and with a covariance, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== ow_ka2_missing | two shocks without variances and with a covariance, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== indef_full | correlations 0.9, 0.9, -0.9 of the shocks
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== indef_missing | correlations 0.9, 0.9, -0.9 of the shocks, missing observations
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== indef_ka2 | correlations 0.9, 0.9, -0.9 of the shocks, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== indef_ka2_missing | correlations 0.9, 0.9, -0.9 of the shocks, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== indef_me_full | the same for the measurement errors
+@#include "cc_model.inc"
+@#include "cc_indef_me.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== indef_me_missing | the same for the measurement errors, missing observations
+@#include "cc_model.inc"
+@#include "cc_indef_me.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== indef_me_ka2 | the same for the measurement errors, univariate smoother
+@#include "cc_model.inc"
+@#include "cc_indef_me.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== indef_me_ka2_missing | the same for the measurement errors, univariate smoother, missing observations
+@#include "cc_model.inc"
+@#include "cc_indef_me.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== cov_covdec | two shocks with a correlation of 2, variances and decomposition
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], filter_covariance, filter_decomposition);
+=== cov_redux | two shocks with a correlation of 2, smoother_redux
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], smoother_redux);
+=== ow_covdec | two shocks without variances and with a covariance, variances and decomposition
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], filter_covariance, filter_decomposition);
+=== ow_redux | two shocks without variances and with a covariance, smoother_redux
+@#include "cc_model.inc"
+@#include "cc_ow.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], smoother_redux);
+=== indef_covdec | correlations 0.9, 0.9, -0.9 of the shocks, variances and decomposition
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], filter_covariance, filter_decomposition);
+=== indef_redux | correlations 0.9, 0.9, -0.9 of the shocks, smoother_redux
+@#include "cc_model.inc"
+@#include "cc_indef.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], smoother_redux);
+=== me_cov_ka2_short | measurement errors with a correlation of 5, univariate smoother, 15 observations (with 60 the smoothed values reach 5e10: rounding)
+@#include "cc_model.inc"
+@#include "cc_me_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=15, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== cov_ka2_covdec | correlation of 2, univariate smoother, variances and decomposition
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, filter_covariance, filter_decomposition);
+=== cov_ka2_redux | correlation of 2, univariate smoother, smoother_redux
+@#include "cc_model.inc"
+@#include "cc_cov.inc"
+calib_smoother(datafile='ccs_data_missing.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2, smoother_redux);
+=== negvar_redux | a negative variance of a shock, smoother_redux
+@#include "cc_model.inc"
+@#include "cc_negvar.inc"
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], smoother_redux);
+=== singular | perfectly correlated e and u: F is singular
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+corr e, u = 1;
+end;
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== singular_ka2 | the same, univariate smoother
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+corr e, u = 1;
+end;
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3], kalman_algo=2);
+=== scaled | u and v with a correlation of 2, y with a measurement error of variance 1e12
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var u, v = 0.02;
+var y = 1e12;
+end;
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== me_small | a small negative variance of a measurement error: F is positive definite
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var y = -0.0005;
+end;
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);
+=== est_presample | estimation with the smoother: a covariance that implies a correlation of 2, y observed in the first four periods only and presample = 4 (the likelihood is real, info 0)
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var e, u = 0.02;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='ccs_data_early.csv', nobs=60, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoothed_state_uncertainty, filter_step_ahead=[1:3], presample=4);
+=== est_negvar2b | estimation with the smoother: two small negative variances (the likelihood is real, info 0)
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u = -0.004;
+var v = -0.003;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='cc_data.csv', nobs=60, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoothed_state_uncertainty, filter_step_ahead=[1:3]);
+=== d2_ok | diffuse filter, z x observed, ccs_diffuse.csv: control
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3_ok | diffuse filter, y c z x observed, ccs_diffuse.csv: control
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_ok | diffuse filter, y c z x observed, ccs_diffuse_missing.csv: control
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d2_cov | diffuse filter, z x observed, ccs_diffuse.csv: e and u with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var e, u = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3_cov | diffuse filter, y c z x observed, ccs_diffuse.csv: e and u with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var e, u = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_cov | diffuse filter, y c z x observed, ccs_diffuse_missing.csv: e and u with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var e, u = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d2_covw | diffuse filter, z x observed, ccs_diffuse.csv: w and v with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w, v = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3_covw | diffuse filter, y c z x observed, ccs_diffuse.csv: w and v with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w, v = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_covw | diffuse filter, y c z x observed, ccs_diffuse_missing.csv: w and v with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w, v = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d2_negw | diffuse filter, z x observed, ccs_diffuse.csv: a negative variance of w
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w = -0.05;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3_negw | diffuse filter, y c z x observed, ccs_diffuse.csv: a negative variance of w
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w = -0.05;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_negw | diffuse filter, y c z x observed, ccs_diffuse_missing.csv: a negative variance of w
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w = -0.05;
+end;
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d2_mecov | diffuse filter, z x observed, ccs_diffuse.csv: correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var z; stderr 0.05;
+var x; stderr 0.05;
+var z, x = 0.05;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3_mecov | diffuse filter, y c z x observed, ccs_diffuse.csv: correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var y; stderr 0.05;
+var c; stderr 0.05;
+var y, c = 0.05;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_mecov | diffuse filter, y c z x observed, ccs_diffuse_missing.csv: correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var y; stderr 0.05;
+var c; stderr 0.05;
+var y, c = 0.05;
+end;
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d3x_ok | diffuse filter, y c z observed, ccs_diffuse.csv: control
+@#include "cc_diffuse.inc"
+varobs y c z;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d2m_covw | diffuse filter, z x observed, ccs_diffuse_missing.csv: w and v with a correlation of 2
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+shocks;
+var w, v = 0.02;
+end;
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d2_negw_noprint | diffuse filter, z x observed, ccs_diffuse.csv: a negative variance of w
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph, noprint);
+shocks;
+var w = -0.05;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== negvar_noprint | a negative variance of a shock after stoch_simul(noprint): MATLAB doesn't raise the error and goes on with the univariate smoother
+@#include "cc_model.inc"
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph, noprint);
+shocks;
+var e = -1;
+end;
+calib_smoother(datafile='cc_data.csv', nobs=60, filtered_vars, filter_step_ahead=[1:3]);

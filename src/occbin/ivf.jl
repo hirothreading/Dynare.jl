@@ -211,8 +211,9 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     # returns, so that they are not boxed in the loop below)
     fail(code, penalty = 1000.0) =
         trace ? (-Inf, (error_code = code, penalty = penalty,
-                        # MATLAB's filtered_errs is NaN after an error of IVF_core.m
-                        shocks = code in (301, 302) ? filtered_errs : zeros(0, 0), regimes = regime_history,
+                        # MATLAB's filtered_errs is NaN after an error of IVF_core.m; with 300 (a complex
+                        # likelihood), 301 and 302 the filter has run and evaluate_smoother.m stores its results
+                        shocks = code in (300, 301, 302) ? filtered_errs : zeros(0, 0), regimes = regime_history,
                         states = stateval)) : -Inf
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
     function match(err, current_obs, ids, exo)

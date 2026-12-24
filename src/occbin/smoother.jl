@@ -32,7 +32,7 @@ struct OccbinUnivariateUpdate
     C::Matrix{Float64}
     regimes::Vector{OccbinRegime}
     error_flag::Int
-    lik::Float64
+    lik::PKFLik
     # for smoother_redux: the smoothed states and shocks of the window (periods t - 1 and t) and
     # the first-period regime matrices of the simulation over all endogenous variables
     alphahat::Matrix{Float64}
@@ -62,6 +62,11 @@ first period's `Fi`, `Ki`, `v` come from the main filter). `H` is the vector of 
 error variances, `obs[i]` the state that observed variable `i` is. Updates `a`, `a1`, `P`, `P1`,
 `v`, `Fi`, `Ki` in place and returns the smoothed states, the smoothed shocks (both mm × 2 and
 exo × 2) and the likelihood contribution.
+
+A forecast error variance that is not positive definite (a negative calibrated variance, an indefinite
+covariance matrix): the states and shocks are real numbers, an observation whose variance is not above
+`kalman_tol` being skipped. MATLAB's likelihood contribution is complex if a variance is negative
+(`sig = sqrt(diag(F))`) or `det(F)` is: it only serves to choose between regimes (`PKFLik`, pkf.jl).
 """
 function occbin_kalman_update_univariate!(a, a1, P, P1, data_index, obs, v, Y, H, Q, TT, RR, CC, Ki, Fi,
                                           kalman_tol)
@@ -85,7 +90,7 @@ function occbin_kalman_update_univariate!(a, a1, P, P1, data_index, obs, v, Y, H
         oi = obs[di]
         vv = Y[di, t] - a[oi, t]
         F = P[oi, oi, t] + diagm(H[di])
-        sig = sqrt.(diag(F))
+        sig = sqrt.(abs.(diag(F)))
     end
     for i in di
         j = obs[i]
@@ -100,7 +105,8 @@ function occbin_kalman_update_univariate!(a, a1, P, P1, data_index, obs, v, Y, H
     end
     if !isempty(di)
         S = sig * sig'
-        log_dF = log(det(F ./ S)) + 2 * sum(log.(sig))
+        dF = det(F ./ S)
+        log_dF = (dF < 0 ? log(-dF) : log(dF)) + 2 * sum(log.(sig))
         # MATLAB's inv of a singular matrix returns Inf (with a warning): a NaN or infinite
         # contribution, which kalman_update_engine.m turns into error 323
         iF = try
@@ -109,7 +115,16 @@ function occbin_kalman_update_univariate!(a, a1, P, P1, data_index, obs, v, Y, H
             e isa SingularException || rethrow()
             fill(Inf, size(F))
         end
+        nneg = count(<(0), diag(F))
+        if nneg > 0
+            # sig is imaginary for a negative variance and sig' its conjugate: det(F./(sig*sig')) is as above,
+            # inv(F./(sig*sig'))./(sig*sig') has the sign of the elements that pair a negative with a positive
+            # variance changed, and 2*log(sig) has the imaginary part π
+            iF .*= sign.(diag(F)) * transpose(sign.(diag(F)))
+        end
         lik = log_dF + transpose(vv) * iF * vv + length(di) * log(2π)
+        npi = nneg + (dF < 0)
+        npi > 0 && (lik = complex(lik, npi * π))
     end
     alphahat = zeros(mm, 2)
     etahat = zeros(size(Q, 1), 2)
@@ -218,7 +233,7 @@ function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     regimes_ = out.regime_history
     myregime = any(any(r) for reg in regimes_ for r in reg.regime)
     regime_hist = [regimes0[1]]
-    lik_hist = [lik]
+    lik_hist = PKFLik[lik]
     niter = 1
     is_periodic = false
     if myregime || regimes_[1] != regimes0[1]
@@ -248,7 +263,7 @@ function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data
             if is_periodic
                 # options_.occbin.filter.periodic_solution (true by default): project
                 # conditional on the regime of the cycle with the smallest lik (the most likely)
-                _, im = findmin(lik_hist[k0:end])
+                _, im = occbin_matlab_min(lik_hist[k0:end])
                 opts.init_regime = [regime_hist[k0+im-1]]
                 opts.periods = max(opts.periods, maximum(maximum(s) for reg in regimes0 for s in reg.regimestart))
                 opts.maxit = 1
@@ -376,7 +391,7 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
         TTfull = repeat(m.DM.decrulea, 1, 1, smpl + 1)
         RRfull = repeat(m.DM.decruleb, 1, 1, smpl + 1)
         CCfull = zeros(n, smpl + 1)
-    elseif !redux
+    elseif !redux || TTfull === nothing
         TTfull, RRfull, CCfull = zeros(0, 0, 0), zeros(0, 0, 0), zeros(0, 0)
     end
     if update
@@ -652,7 +667,8 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
                               filter_step_ahead = Int[], state_uncertainty::Bool = false,
                               options::OccbinSmootherOptions = OccbinSmootherOptions(),
                               trace::Union{Nothing, AbstractDict} = nothing, redux::Bool = false,
-                              initial_levels::Union{Nothing, AbstractVector} = nothing)
+                              initial_levels::Union{Nothing, AbstractVector} = nothing,
+                              kalman_algo::Int = context.work.likelihood.kalman_algo)
     (; m, Y, data_index, P0) = occbin_smoother_setup(context, observations; options = options, redux = redux)
     mm = length(m.rv)
     nexo = size(m.R0, 2)
@@ -699,8 +715,10 @@ function occbin_dsge_smoother(context::Context, observations::AbstractMatrix, va
 
     # 1. linear smoother (lines 67-95; with smoother_redux, DsgeSmoother.m's redux branch)
     linear_smoother() = redux ?
-        dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty) :
-        dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty)
+        dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty,
+                            kalman_algo = kalman_algo) :
+        dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = state_uncertainty,
+                      kalman_algo = kalman_algo)
     initial_levels === nothing || !options.linear_smoother ||
         throw(OccbinUnsupportedError("OccBin smoother: the linear smoother from a given initial state (lik_init = 2) is not supported yet"))
     linear = options.linear_smoother ? linear_smoother() : nothing
@@ -946,8 +964,9 @@ function occbin_ivf_smoother(θ, context::Context, observations::AbstractMatrix,
     _, t = occbin_ivf_loglikelihood(θ, context, observations; trace = true)
     occbin = OccbinSmootherResults(t.regimes, OccbinRegime[], Vector{OccbinRegime}[], t.error_code, 0, nothing, nothing)
     # MATLAB (dynare_estimation_1.m): no results for 303, 304 and 306; with 301 or 302 (infinite
-    # or NaN likelihood) IVF_posterior has the states and shocks, which are stored
-    t.error_code in (0, 301, 302) || return nothing, occbin
+    # or NaN likelihood), and with 300 (a complex one, an indefinite Sigma_e), IVF_posterior has the states
+    # and shocks, which are stored
+    t.error_code in (0, 301, 302) || (t.error_code == 300 && !isempty(t.shocks)) || return nothing, occbin
     model = context.models[1]
     ys = context.results.model_results[1].trends.endogenous_steady_state
     n = model.endogenous_nbr

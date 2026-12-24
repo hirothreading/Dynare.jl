@@ -42,6 +42,11 @@ Dynare.jl: `src/check_model.jl`. MATLAB sources (Dynare 7.2): `check_model.m`,
 | `fixtures_calibrated.csv` | Part a: `case,command,quantity,name,name2,value,text`. |
 | `fixtures_points.csv` | Part b: `variant,point,quantity,name,value`. |
 | `test_covariance_checks.jl` | The Julia test. |
+| `cases_smoother.txt`, `cases_smoother_occbin.txt`, `cc_diffuse.inc` | "The smoother" below: one `.mod` file per case; the small model with two random walks. |
+| `make_fixtures_smoother.m`, `run_matlab_smoother.sh` | Their MATLAB script and launcher (`PART=linear` or `occbin`, `ONLY=<cases>`). |
+| `ccs_*.csv` | Data written by that script: `cc_data.csv` with observations blanked, and 60 periods simulated from `cc_diffuse.inc`. |
+| `fixtures_smoother*.csv` | `*_info.csv`: `case,quantity,text`; the others ragged rows `case,object,variable,values`. |
+| `test_smoother_indefinite.jl` | The Julia test of the smoother. |
 
 ### Part a: calibrated cases
 
@@ -94,16 +99,69 @@ penalty of `newrat_objective`, and MATLAB's MCMC takes `logpost = -fval = -Inf` 
 shows that the code, the penalty and the value agree at such points, so a mode search or an MCMC that
 crosses them is treated alike.
 
+## The smoother
+
+What MATLAB 7.2 does where the forecast error variance `F` of a period is not positive definite
+(`kalman/DsgeSmoother.m`, `kalman/missing_DiffuseKalmanSmootherH1_Z.m`, `kalman/missing_DiffuseKalmanSmootherH3_Z.m`):
+
+- **Multivariate smoother** (the default). If a variance of `F` (its rows observed in the period) is below `kalman_tol`, so
+  also a negative one, or `F` divided by its standard deviations has `rcond < kalman_tol`, it returns code 422 and
+  the run stops: "Kalman filter: F is singular in stationary period. Stochastic singularity detected."
+  Otherwise it uses `inv(F)`, whatever the signs of the eigenvalues, forward and backward; the results are
+  real numbers. So a covariance that implies a correlation above 1 (`cov`, `ow`, `indef`) runs, a negative variance
+  stops the run if it makes a variance of `F` negative.
+- The error of code 422 is raised by `print_info.m` only if `options_.noprint` is false. After
+  `stoch_simul(noprint)`, which sets it for good, MATLAB goes on with the univariate smoother (`*_noprint`).
+- **Univariate smoother** (`kalman_algo` 2 or 4): never stops. An observation whose variance, given the observations
+  before it, is not above `kalman_tol` is skipped, in the filter and in the backward pass. The results depend on the
+  order of the observed variables.
+- **Diffuse filter**: the first periods with `Finf` nonsingular use `F` only through sums and products: no test. If `Finf` is
+  singular but not zero (code 420), or `Fstar` is singular where `Finf = 0` (421), the univariate smoother runs on the whole
+  sample, whatever `noprint`; then negative variances in later periods are skipped too (`d3_*`), where with a
+  nonsingular `Finf` they stop the run (`d2_*`).
+- `smoother_redux`, `filter_covariance`, `filter_decomposition`, `smoothed_state_uncertainty`: the same rules.
+- **OccBin smoother** (`+occbin/DSGE_smoother.m`, NKM, 10 observations): first the linear smoother, with the rules above
+  (code 422 stops the run; not with `kalman_algo = 2`), then the piecewise smoother, always the univariate one: the OccBin
+  update of each period is `+occbin/kalman_update_algo_3.m` (`kalman_update_algo_1.m` is reached from the likelihood only).
+  Its states and shocks are real. Only its likelihood contribution, which chooses between regimes, is complex where a variance
+  or `det(F)` is negative: comparisons use the real part, `min` the absolute value.
+
+`cases_smoother.txt`: the cases of part a, each with the full data, with missing observations, and both with
+`kalman_algo = 2`; `*_covdec`, `*_redux`; `singular*` (perfectly correlated shocks), `scaled` (badly scaled and indefinite),
+`me_small` (`H` indefinite, `F` positive definite); `est_*` the smoother of `estimation` where the likelihood is real; `d2_*`
+(diffuse filter, only the two random walks observed), `d3_*` (all four variables), `d3m_*`, `d2m_*` (the random walks first observed in
+period 3), `d3x_ok` (a random walk not observed). All values: smoothed, updated and filtered variables, 3-step ahead
+forecasts, shocks, measurement errors, the state in period 0, variances, decomposition.
+
 ## Known differences (tested with `@test_broken`)
+
+The smoother (`CCS_KNOWN` in `test_smoother_indefinite.jl`):
+
+- `negvar_noprint`, `d2_negw_noprint`: `noprint` of an earlier command doesn't persist in Dynare.jl: it raises MATLAB's error,
+  where MATLAB goes on with the univariate smoother.
+- `d3m_ok`, `d3m_cov`, `d3m_mecov`: in a diffuse period with `Finf = 0`, `missing_DiffuseKalmanSmootherH1_Z.m` doesn't set `atilde`: the
+  updated variables of the period and the prediction for the next one are 0 (a bug, also with a positive definite `F`: `d3m_ok`).
+  Dynare.jl doesn't reproduce it. `F` not positive definite there: Dynare.jl runs the univariate smoother. `F` positive
+  definite (`d3m_ok`): KalmanFilterTools' own recursion, which is wrong too in the periods with `Finf = 0` (the smoothed observed
+  variables are not the data: up to 0.24 here); not changed.
+- `d3x_ok`: with a random walk that is not observed, the initial variance of the diffuse smoother differs (MATLAB
+  counts period 0 as a step of the filter, `T*Pstar*T' + R*Q*R'`), so the smoothed values of that variable; not changed.
+- `me_cov_ka2`: the univariate smoother diverges (values up to 5e10 after 60 periods), rounding is amplified to 7e-4 of the
+  values; with 15 periods (`me_cov_ka2_short`) the two agree.
+- `ok_ka2_missing`, `indef_me_ka2_missing`: with correlated measurement errors and `kalman_algo = 2`, MATLAB's smoothed measurement
+  errors exist also where nothing is observed; Dynare.jl gives 0 there if `F` is positive definite.
+
+Not compared: smoothed measurement errors where nothing is observed (MATLAB: NaN; Dynare.jl: 0, NaN from the univariate
+smoother), and the state in period 0 with the diffuse filter unless the univariate smoother ran for an indefinite `F` (Dynare.jl: NaN).
+
+The checks:
+
 
 None is in the checks ported here; they are where MATLAB's run goes past the checks (`CC_KNOWN` in the
 test, which also tests that both stop where they do). The complex likelihood (info 46) of `cc_negvar`,
 `cc_cov`, `cc_me_negvar`, `cc_indef` and `cc_ow`, and the zero-variance check of `cc_ow`, are ported since
 2026-12-23 (`../initial_estimation_checks`):
 
-- `calib_smoother`: MATLAB stops with "F is singular in stationary period" (`cc_negvar`,
-  `cc_me_negvar`, `cc_me_cov`) or runs (`cc_cov`, `cc_ow`, `cc_indef`); Dynare.jl's filter stops with a
-  `DomainError` (or "singular F with non-diagonal H matrix not yet supported", `cc_me_cov`).
 - `cc_current`: both warn, then stop on the Blanchard-Kahn conditions; MATLAB's message is "Blanchard &
   Kahn conditions are not satisfied: indeterminacy.", Dynare.jl's stoch_simul raises the solver's
   `UndeterminateSystemException`.
@@ -121,4 +179,4 @@ MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), stock files
 (`../_common/use_stock_dynare72.m`), Apple M4 Mac mini, 2026-12-23: `PART=b ./run_matlab.sh` (about 8 s
 of script time) and `PART=a ./run_matlab.sh` (about 25 s; rerun once after `noprint` was taken out of `cc_current.mod`, the other results unchanged). MATLAB R2026a crashes at exit after the script
 has finished (exit status 137; the last line of each fixture is written): the known exit crash.  The two parts
-were run separately.
+were run separately. `run_matlab_smoother.sh`: 2026-12-24, same versions, about 40 s (`PART=linear`) and 3 minutes (`PART=occbin`).

@@ -275,27 +275,48 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     Pstar = zeros(ns, ns, nobs + 1)
     Pstartt = zeros(ns, ns, nobs + 1)
     Pstar[:, :, 1] .= Pstar0
+    kalman_tol = context.work.likelihood.kalman_tol
+    # MATLAB's options_.kalman_algo = 4 (that of an estimation command): the univariate smoother
+    univariate_algo = context.work.likelihood.kalman_algo == 4
     if iszero(Pinf0)
         kws = KalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
-        kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pstar, Pstartt, alphah, epsilonh, etah,
-                         Valpha, Vepsilon, Veta, 1, nobs, 0, kws, data_pattern)
+        run_smoother! = () -> kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pstar, Pstartt, alphah, epsilonh, etah,
+                                               Valpha, Vepsilon, Veta, 1, nobs, 0, kws, data_pattern;
+                                               kalman_tol = kalman_tol, univariate = univariate_algo)
     else
         Pinf = zeros(ns, ns, nobs + 1)
         Pinftt = zeros(ns, ns, nobs + 1)
         Pinf[:, :, 1] .= Pinf0
         kws = DiffuseKalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
         # options_.diffuse_kalman_tol (1e-6 by default) for the rank of Finf
-        diffuse_kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pinf, Pinftt, Pstar, Pstartt,
-                                 alphah, epsilonh, etah, Valpha, Vepsilon, Veta, 1, nobs, 0, 1e-6,
-                                 kws, data_pattern)
+        run_smoother! = () -> diffuse_kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pinf, Pinftt, Pstar, Pstartt,
+                                                       alphah, epsilonh, etah, Valpha, Vepsilon, Veta, 1, nobs, 0, 1e-6,
+                                                       kws, data_pattern; kalman_tol = kalman_tol,
+                                                       univariate = univariate_algo)
+    end
+    univariate = nothing
+    try
+        run_smoother!()
+    catch e
+        # as MATLAB with a forecast error variance that is not positive definite, or with correlated
+        # measurement errors where the univariate smoother is needed
+        univariate_smoother_needed(context, e)
+        univariate = run_univariate_smoother(Y, Z, H, T, R, Q, zeros(ns), Pinf0, Pstar0, kalman_tol,
+                                             context.work.likelihood.diffuse_kalman_tol;
+                                             Pinf_Pstar = (T1, R1, Q1) -> compute_Pinf_Pstar(obs_ids, T1, R1, Q1, 1 + 1e-6))
+        a, att, alphah, epsilonh = univariate.a1, univariate.att, univariate.alphahat, univariate.epsilonhat
     end
     # KalmanFilterTools dates the shocks as Durbin and Koopman (eta_t = Q R' r_t moves the state
     # from t to t + 1); MATLAB by the period they hit: e_t = eta_{t-1}, e_1 = Q R' r_0, r_0 being
     # left in the workspace's r_1
     shocks = zeros(nobs, np)
-    shocks[1, :] .= Q * transpose(R) * kws.r_1
-    for t in 2:nobs
-        shocks[t, :] .= view(etah, :, t - 1)
+    if univariate === nothing
+        shocks[1, :] .= Q * transpose(R) * kws.r_1
+        for t in 2:nobs
+            shocks[t, :] .= view(etah, :, t - 1)
+        end
+    else
+        shocks .= transpose(univariate.etahat)
     end
     trend = [ys[j] + trend_coeffs[j] * trend_index[t] for t in 1:nobs, j in 1:ns]
     smoothed = transpose(alphah) .+ trend
@@ -305,7 +326,9 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     predicted = transpose(a) .+ trend1
     s = SmootherResults(String.(get_endogenous(symboltable)), String.(get_exogenous(symboltable)),
                         String.(varobs), smoothed, updated, predicted[2:end, :], Int[], zeros(0, ns, 0),
-                        shocks, Matrix(transpose(epsilonh)), nothing, fill(NaN, ns))
+                        shocks, Matrix(transpose(epsilonh)), nothing,
+                        # the state in period 0: only from the univariate smoother
+                        univariate === nothing ? fill(NaN, ns) : univariate.alphahat0 .+ ys)
     return s, predicted, trend_coeffs
 end
 

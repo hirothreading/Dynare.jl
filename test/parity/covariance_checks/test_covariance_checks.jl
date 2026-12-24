@@ -5,7 +5,7 @@
 #
 # Part a: calibrated cases on a small model (cc_model.inc with cc_<case>.inc), each with stoch_simul,
 # estimation, calib_smoother and perfect foresight: the run ends or stops as MATLAB's, with MATLAB's
-# message; stoch_simul's theoretical variances; the objective at the initial values (info(1), info(4)).
+# message (the smoothed series: test_smoother_indefinite.jl); stoch_simul's theoretical variances; the objective at the initial values (info(1), info(4)).
 # Part b: the objective of the estimation (Dynare.jl's newrat_objective: value, info(1), info(4)) at points
 # with estimated correlations on Smets and Wouters (2007) and NKM (PKF and IVF).
 # Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|) for every number; codes and messages exactly.
@@ -40,15 +40,6 @@ pt_value(variant, point, quantity) = only(r.value for r in pt_rows(variant, poin
 # differences"): (case, command) => (whether both stop, reason). The run is tested with @test_broken
 # (and, where both stop, that both stop with @test).
 const CC_KNOWN = Dict{Tuple{String,String},Tuple{Bool,String}}(
-    ("cc_negvar", "calib_smoother") =>
-        (true, "MATLAB's smoother stops with \"F is singular\"; Dynare.jl's with a DomainError in its filter"),
-    ("cc_me_negvar", "calib_smoother") =>
-        (true, "MATLAB's smoother stops with \"F is singular\"; Dynare.jl's with a DomainError in its filter"),
-    ("cc_me_cov", "calib_smoother") =>
-        (true, "MATLAB's smoother stops with \"F is singular\"; Dynare.jl's: singular F with a non-diagonal H not supported"),
-    ("cc_cov", "calib_smoother") => (false, "MATLAB's smoother runs with the inconsistent Sigma_e; Dynare.jl's filter fails (DomainError)"),
-    ("cc_ow", "calib_smoother") => (false, "MATLAB's smoother runs with the inconsistent Sigma_e; Dynare.jl's filter fails (DomainError)"),
-    ("cc_indef", "calib_smoother") => (false, "MATLAB's smoother runs with the indefinite Sigma_e; Dynare.jl's filter fails (DomainError)"),
     ("cc_indef", "stoch_simul") =>
         (true, "both stop on the Cholesky decomposition of the indefinite Sigma_e: MATLAB's chol message, Dynare.jl's PosDefException"),
 )
