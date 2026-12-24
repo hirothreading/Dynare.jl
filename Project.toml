@@ -72,7 +72,7 @@ PathSolver = "PATHSolver"
 
 [sources]
 KOrderPerturbations = {url = "https://github.com/hirothreading/KOrderPerturbations.jl", rev = "e7622ccf8b2e71e049ef77b6dad03541cebf946c"}
-KalmanFilterTools = {url = "https://github.com/hirothreading/KalmanFilterTools.jl", rev = "beb3b3e985ee887f1f891aed72507f7fe62cdfed"}
+KalmanFilterTools = {url = "https://github.com/hirothreading/KalmanFilterTools.jl", rev = "eee4053cccfab2467a3a14e9d219a9cfd35dabe5"}
 LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "61a00298568b06d0fc1c9100887e3ffecd2d0bde"}
 QuasiTriangular = {url = "https://github.com/hirothreading/QuasiTriangular.jl", rev = "51a57ad5174429341677768f227dde2508339bac"}
 

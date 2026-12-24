@@ -47,6 +47,11 @@ Dynare.jl: `src/check_model.jl`. MATLAB sources (Dynare 7.2): `check_model.m`,
 | `ccs_*.csv` | Data written by that script: `cc_data.csv` with observations blanked, and 60 periods simulated from `cc_diffuse.inc`. |
 | `fixtures_smoother*.csv` | `*_info.csv`: `case,quantity,text`; the others ragged rows `case,object,variable,values`. |
 | `test_smoother_indefinite.jl` | The Julia test of the smoother. |
+| `cases_smoother_diffuse.txt`, `cc_diffuse_sum.inc` | "The diffuse smoother" below: one `.mod` file per case; `cc_diffuse.inc` with the sum of its random walks. |
+| `make_fixtures_smoother_diffuse.m`, `run_matlab_smoother_diffuse.sh` | Their MATLAB script and launcher (`ONLY=<cases>`; about 17 s). |
+| `ccsd_gaps.csv`, `ccsd_sum.csv` | Data written by that script from `ccs_diffuse.csv`: observations blanked; the sum of the random walks. |
+| `fixtures_smoother_diffuse*.csv` | As `fixtures_smoother*.csv`; the info file also has the log posterior kernel (`logpost`) of the estimation cases. |
+| `test_smoother_diffuse.jl` | The Julia test of the diffuse smoother. |
 
 ### Part a: calibrated cases
 
@@ -133,6 +138,46 @@ What MATLAB 7.2 does where the forecast error variance `F` of a period is not po
 period 3), `d3x_ok` (a random walk not observed). All values: smoothed, updated and filtered variables, 3-step ahead
 forecasts, shocks, measurement errors, the state in period 0, variances, decomposition.
 
+## The diffuse smoother
+
+`cases_smoother_diffuse.txt`, `test_smoother_diffuse.jl`: positive definite `F`, `diffuse_filter`; diffuse periods where no
+nonstationary variable is observed (`Finf = 0`; `d3m_*`: periods 1 and 2; `d3e_*`: nothing observed in period 1, `Finf = 0` in 2
+and 4, one random walk each in 3 and 5), a unit root that is not observed (`d3x_*`, `d3n_ok`) or that the data don't identify
+(`dsum_*`: the sum of two random walks), without, with (`_me`) and with correlated (`_mecor`) measurement errors, controls
+(`d2_*`), and three estimations. Each runs in MATLAB with `kalman_algo` 3 (`missing_DiffuseKalmanSmootherH1_Z.m`; the univariate
+smoother after code 420: `d3x_ok`, `d3x_me`, `dsum_*`) and 4 (`<case>_ka4`, `missing_DiffuseKalmanSmootherH3_Z.m`). In exact
+arithmetic the two are the same smoother.
+
+- **Where no diffuse period has `Finf = 0`** (`d2_*`, `d3n_ok`) MATLAB's two smoothers agree to 2.3e-16 in every result.
+- **`Finf = 0`, multivariate smoother** (from the code and the runs): `atilde(:,t)` is not set, so the updated variables
+  are 0, and `a(:,t+1) = T*atilde(:,t)` replaces the right prediction by 0; the backward pass has `-Lstar'*r0` for
+  `+Lstar'*r0` (Durbin and Koopman (2003), eq. (14)) and, for the variances, `T'*N_2*T'` for `T'*N_2*T`; if nothing is observed in
+  a diffuse period `r0` and `N` stay 0. The wrong prediction enters the later innovations: without measurement errors the results are
+  right again from period 4 to 7 on (all states observed), with them the gap dies out over some 35 periods, and the level of a
+  random walk that is not observed stays wrong to the end (`d3x_missing`: updated and smoothed `x`, 0.05). No series of these
+  cases is right in every period. The variances are right in `d3m_*`, `est_d3m` and `d3x_missing`, wrong in `d3e_*`.
+- **`Finf = 0`, univariate smoother**: every series is right (smoothed variables plus measurement errors are the data), not the variances:
+  at an observation with `Finf = 0` before the diffuse phase ends it leaves `N_1` unchanged, where `N_1*L_i` is right
+  (`d3m_*`, `d3e_*`, `est_d3m`: gaps up to 7e-3 in the diffuse periods).
+- **Dynare.jl** gives, from its multivariate recursion and with the plain tolerance, the univariate smoother's series and the
+  variances of the multivariate one where they are right; in `d3e_*` neither of MATLAB's variances is, and Dynare.jl's are those of the
+  smoother's definition (flat prior on the diffuse states; KalmanFilterTools' `test/test_diffuse_finf0.jl`). What the bugs
+  spoil is compared too (`@test_broken`, `CSD_KNOWN`).
+- **The start**: period 0 is a step of MATLAB's filter, the proper variance of period 1 is `T*Pstar*T' + R*Q*R'`. It matters where
+  the data never identify a unit root, and for the updated variables of the periods with `Finf = 0` before they do;
+  Dynare.jl makes the step there, and starts from `Pstar` otherwise (the same smoother). The likelihood
+  (`kalman_filter_d.m`) starts from `Pstar` in both programs; `logpost` of the estimation cases agrees (`est_d3m`: with each
+  `kalman_algo`; MATLAB's two values differ by 1.6e-6).
+- **Measurement errors of missing observations**: NaN (`Y - Z*alphahat`), but with `kalman_algo` 2 or 4 and correlated errors MATLAB
+  puts them in the state vector (`DsgeSmoother.m`): their expectation given the others, 0 if nothing is observed
+  (`ok_ka2_missing`, `indef_me_ka2_missing` of `cases_smoother.txt`, `*_mecor_ka4`).
+- `options_.smoothed_state_uncertainty` with `kalman_algo = 4` (or 2) and correlated measurement errors stops MATLAB ("Unable to perform
+  assignment ...", `store_smoother_results.m`): `DsgeSmoother.m` doesn't take the errors out of `state_uncertainty0`. So
+  `*_mecor_ka4` have no variances (the same with `estimation(smoother, smoothed_state_uncertainty, kalman_algo = 2)`). `smoother_redux` with
+  `kalman_algo = 2` and correlated measurement errors stops too ("the size of the left side is 3-by-1 and the size of the right side is
+  6-by-1"): no fixture, Dynare.jl runs. The variances (`Smoother.State_uncertainty`) are tested on KalmanFilterTools' smoother: Dynare.jl's
+  commands don't give them with the diffuse filter.
+
 ## Known differences (tested with `@test_broken`)
 
 The smoother (`CCS_KNOWN` in `test_smoother_indefinite.jl`):
@@ -141,18 +186,10 @@ The smoother (`CCS_KNOWN` in `test_smoother_indefinite.jl`):
   where MATLAB goes on with the univariate smoother.
 - `d3m_ok`, `d3m_cov`, `d3m_mecov`: in a diffuse period with `Finf = 0`, `missing_DiffuseKalmanSmootherH1_Z.m` doesn't set `atilde`: the
   updated variables of the period and the prediction for the next one are 0 (a bug, also with a positive definite `F`: `d3m_ok`).
-  Dynare.jl doesn't reproduce it. `F` not positive definite there: Dynare.jl runs the univariate smoother. `F` positive
-  definite (`d3m_ok`): KalmanFilterTools' own recursion, which is wrong too in the periods with `Finf = 0` (the smoothed observed
-  variables are not the data: up to 0.24 here); not changed.
-- `d3x_ok`: with a random walk that is not observed, the initial variance of the diffuse smoother differs (MATLAB
-  counts period 0 as a step of the filter, `T*Pstar*T' + R*Q*R'`), so the smoothed values of that variable; not changed.
+  Dynare.jl doesn't reproduce it: "The diffuse smoother" below. `F` not positive definite there: Dynare.jl runs the
+  univariate smoother.
 - `me_cov_ka2`: the univariate smoother diverges (values up to 5e10 after 60 periods), rounding is amplified to 7e-4 of the
   values; with 15 periods (`me_cov_ka2_short`) the two agree.
-- `ok_ka2_missing`, `indef_me_ka2_missing`: with correlated measurement errors and `kalman_algo = 2`, MATLAB's smoothed measurement
-  errors exist also where nothing is observed; Dynare.jl gives 0 there if `F` is positive definite.
-
-Not compared: smoothed measurement errors where nothing is observed (MATLAB: NaN; Dynare.jl: 0, NaN from the univariate
-smoother), and the state in period 0 with the diffuse filter unless the univariate smoother ran for an indefinite `F` (Dynare.jl: NaN).
 
 The checks:
 
@@ -179,4 +216,5 @@ MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), stock files
 (`../_common/use_stock_dynare72.m`), Apple M4 Mac mini, 2026-12-23: `PART=b ./run_matlab.sh` (about 8 s
 of script time) and `PART=a ./run_matlab.sh` (about 25 s; rerun once after `noprint` was taken out of `cc_current.mod`, the other results unchanged). MATLAB R2026a crashes at exit after the script
 has finished (exit status 137; the last line of each fixture is written): the known exit crash.  The two parts
-were run separately. `run_matlab_smoother.sh`: 2026-12-24, same versions, about 40 s (`PART=linear`) and 3 minutes (`PART=occbin`).
+were run separately. `run_matlab_smoother.sh`: 2026-12-24, same versions, about 40 s (`PART=linear`) and 3 minutes (`PART=occbin`). `run_matlab_smoother_diffuse.sh`: 2026-12-24, same
+versions, about 17 s; `PART=linear` rerun the same day for `ok_missing_redux`, the other rows unchanged (`diff`).

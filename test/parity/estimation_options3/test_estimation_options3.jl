@@ -167,9 +167,8 @@ end
                 @test results.estimation.smoother_info.kalman_algo == (run == "tm_est_ka4" ? 4 : 3)
                 eo3_check_smoother(context, fx, run)
                 eo3_check_likelihood(context, fx, info, run, joinpath(tmp, "data.csv"))
-                # not available on this path (MATLAB's oo_.Smoother.Init_State_Vector): the smoothed
-                # state in period 0 of the diffuse smoother is not returned by KalmanFilterTools
-                @test_broken eo3_gap(results.estimation.smoother.initial_state, fx[(run, "Smoother.Init_State_Vector", "all")]) <= EO3_TOL
+                # MATLAB's oo_.Smoother.Init_State_Vector, the smoothed state in period 0 (since 2026-12-24)
+                @test eo3_gap(results.estimation.smoother.initial_state, fx[(run, "Smoother.Init_State_Vector", "all")]) <= EO3_TOL
             end
         end
 

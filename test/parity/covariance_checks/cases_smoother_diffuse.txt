@@ -1,0 +1,246 @@
+# Diffuse smoother cases of README.md ("The diffuse smoother"): one .mod file per case, read by
+# make_fixtures_smoother_diffuse.m (which runs each with kalman_algo 3, the default, and 4) and by
+# test_smoother_diffuse.jl. '=== name | what it is', then the lines of the file. Data: ccs_diffuse.csv,
+# ccs_diffuse_missing.csv (make_fixtures_smoother.m) and ccsd_*.csv (make_fixtures_smoother_diffuse.m).
+=== d2_ok | only the random walks observed, every period: one diffuse period, Finf nonsingular
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d2_me | the same with measurement errors
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var z; stderr 0.03;
+var x; stderr 0.06;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d2_mecor | the same with correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var z; stderr 0.03;
+var x; stderr 0.06;
+corr z, x = 0.5;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3m_ok | the random walks first observed in period 3: Finf = 0 in periods 1 and 2
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d3m_me | the same with measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+var x; stderr 0.06;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d3m_mecor | the same with correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+var x; stderr 0.06;
+corr y, c = 0.5;
+corr c, z = 0.3;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d3e_ok | nothing observed in period 1, y c in 2, z in 3, y c in 4 (Finf = 0 after a period with Finf > 0), x in 5
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccsd_gaps.csv', diffuse_filter);
+=== d3e_me | the same with measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+var x; stderr 0.06;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccsd_gaps.csv', diffuse_filter);
+=== d3e_mecor | the same with correlated measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+var x; stderr 0.06;
+corr y, c = 0.5;
+corr c, z = 0.3;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccsd_gaps.csv', diffuse_filter);
+=== d3x_ok | the random walk x is not observed
+@#include "cc_diffuse.inc"
+varobs y c z;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3x_me | the same with measurement errors
+@#include "cc_diffuse.inc"
+varobs y c z;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== d3x_missing | the same, z first observed in period 3
+@#include "cc_diffuse.inc"
+varobs y c z;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse_missing.csv', diffuse_filter);
+=== d3n_ok | no random walk is observed: no diffuse period
+@#include "cc_diffuse.inc"
+varobs y c;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccs_diffuse.csv', diffuse_filter);
+=== dsum_ok | the sum s of the two random walks is observed, not their difference
+@#include "cc_diffuse_sum.inc"
+varobs y c s;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccsd_sum.csv', diffuse_filter);
+=== dsum_me | the same with measurement errors
+@#include "cc_diffuse_sum.inc"
+varobs y c s;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var s; stderr 0.05;
+end;
+stoch_simul(order=1, irf=0, nograph);
+calib_smoother(datafile='ccsd_sum.csv', diffuse_filter);
+=== est_d3x | estimation: the random walk x is not observed (smoother and likelihood)
+@#include "cc_diffuse.inc"
+varobs y c z;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1:3], diffuse_filter);
+=== est_d3m | estimation: the random walks first observed in period 3
+@#include "cc_diffuse.inc"
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y; stderr 0.05;
+var c; stderr 0.04;
+var z; stderr 0.03;
+var x; stderr 0.06;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='ccs_diffuse_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1:3], diffuse_filter);
+=== est_dsum | estimation: the sum of the two random walks is observed
+@#include "cc_diffuse_sum.inc"
+varobs y c s;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+estimation(datafile='ccsd_sum.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1:3], diffuse_filter);

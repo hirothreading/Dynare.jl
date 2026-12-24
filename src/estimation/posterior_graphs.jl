@@ -638,7 +638,8 @@ function plot_classical_smoother_results!(context::Context, observations, data_m
     plotted = Int[]
     if nvn > 0
         me = Matrix{Float64}(s.smoothed_measurement_errors)
-        plotted = [k for k in 1:length(varobs) if maximum(abs, view(me, :, k)) > ME_PLOT_TOL]
+        # the measurement errors of missing observations are NaN, which MATLAB's max skips
+        plotted = [k for k in 1:length(varobs) if maximum(x -> isnan(x) ? 0.0 : abs(x), view(me, :, k)) > ME_PLOT_TOL]
     end
     files = String[]
     if !options.nograph

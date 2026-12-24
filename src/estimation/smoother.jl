@@ -19,7 +19,8 @@ declaration order) and `exogenous_names`.
   periods; entry (k, :, t + k) is E(y_{t+k} | data up to t), and the steady state where no
   forecast exists.
 - `smoothed_shocks`: `oo_.SmoothedShocks`.
-- `smoothed_measurement_errors`: `oo_.SmoothedMeasurementErrors` (columns: observed variables).
+- `smoothed_measurement_errors`: `oo_.SmoothedMeasurementErrors` (columns: observed variables); NaN where
+  the variable is not observed, except with the univariate smoother and correlated measurement errors.
 - `state_uncertainty`: `oo_.Smoother.State_uncertainty` (variable, variable, period), the
   variance of y_t given all data, or `nothing` without `smoothed_state_uncertainty`.
 - `initial_state`: `oo_.Smoother.Init_State_Vector`, E(y_0 | all data) (declaration order).
@@ -203,6 +204,31 @@ function run_univariate_smoother(Y, Z, H, T, R, Q, a1, Pinf, Pstar, kalman_tol, 
 end
 
 """
+    missing_measurement_errors!(epsilonh, Y, H, univariate)
+
+The smoothed measurement errors (observed variable × period) where `Y` is `missing` or NaN, as DsgeSmoother.m
+(Dynare 7.2): NaN (`Y - Z alphahat`), but with the univariate smoother (`univariate`: `kalman_algo` 2 or 4) and
+correlated measurement errors, which MATLAB then puts in the state vector, their expectation given those of the
+variables observed in the period, `H[m, o] inv(H[o, o]) epsilonh[o]` (0 if there are none).
+"""
+function missing_measurement_errors!(epsilonh::AbstractMatrix, Y::AbstractMatrix, H::AbstractMatrix, univariate::Bool)
+    # DsgeSmoother.m's test of a diagonal H
+    expanded = univariate && !all(abs.(H .- Diagonal(diag(H))) .< 1e-14)
+    unobserved(y) = ismissing(y) || isnan(y)
+    for t in axes(Y, 2)
+        any(unobserved, view(Y, :, t)) || continue
+        m = findall(unobserved, view(Y, :, t))
+        if expanded
+            o = findall(!unobserved, view(Y, :, t))
+            epsilonh[m, t] = isempty(o) ? zeros(length(m)) : H[m, o] * (pinv(H[o, o]) * epsilonh[o, t])
+        else
+            epsilonh[m, t] .= NaN
+        end
+    end
+    return epsilonh
+end
+
+"""
     dsge_smoother(context, observations, varobs; filter_step_ahead = Int[],
                   state_uncertainty = false, a_initial = nothing, loglinear = false,
                   observed_constant = nothing, kalman_algo = context.work.likelihood.kalman_algo)
@@ -275,6 +301,7 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
         for t in 2:nobs
             shocks[t, :] .= view(etah, :, t - 1)
         end
+        missing_measurement_errors!(epsilonh, Y, H, kalman_algo in (2, 4))
     else
         shocks .= transpose(univariate.etahat)
     end
@@ -667,8 +694,10 @@ function dsge_smoother_redux(context::Context, observations, varobs; filter_step
     nk = isempty(steps) ? 1 : maximum(steps)
     kalman_tol = context.work.likelihood.kalman_tol
     s = try
-        redux_kalman_smoother(Yf, data_index, Z, H, T, R, Q, zeros(mm), P0, nk; state_uncertainty = state_uncertainty,
-                              kalman_tol = kalman_tol, univariate = kalman_algo in (2, 4))
+        s1 = redux_kalman_smoother(Yf, data_index, Z, H, T, R, Q, zeros(mm), P0, nk; state_uncertainty = state_uncertainty,
+                                   kalman_tol = kalman_tol, univariate = kalman_algo in (2, 4))
+        missing_measurement_errors!(s1.epsilonhat, Yf, H, kalman_algo in (2, 4))
+        s1
     catch e
         univariate_smoother_needed(context, e)
         u = run_univariate_smoother(Y, Z, H, T, R, Q, zeros(mm), zeros(mm, mm), P0, kalman_tol,
@@ -908,8 +937,7 @@ Returns a [`SmootherResults`](@ref) with smoothed, updated and filtered (one ste
 variables, smoothed shocks and measurement errors, and the k-step ahead forecasts of
 `filter_step_ahead` (MATLAB's `aK`: `T^(k-1)` times the one-step ahead prediction; the steady
 state plus, in periods k + 1 to nobs + k, the trend of the forecast period), and the trend
-coefficients (declaration order). Not available on this path: the smoothed state in period 0
-(`initial_state` is NaN; MATLAB's `Init_State_Vector`), the variances (`filter_covariance`,
+coefficients (declaration order). Not available on this path: the variances (`filter_covariance`,
 `smoothed_state_uncertainty`) and `filter_decomposition`.
 """
 function diffuse_estimation_smoother(context::Context, observations; filter_step_ahead = Int[], first_obs::Int = 1)

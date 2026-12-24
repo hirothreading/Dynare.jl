@@ -16,22 +16,16 @@ const CCS_DIR = @__DIR__
 const CCS_TOL = 1e-9
 
 const CCS_FINF0 = "bug of missing_DiffuseKalmanSmootherH1_Z.m in a diffuse period with Finf = 0: atilde is not set, so that the " *
-                  "updated states and the next prediction are 0"
-const CCS_ME = "measurement errors with a correlation, univariate smoother, missing observations: MATLAB's smoothed measurement errors " *
-               "are those of the state vector, also where nothing is observed; Dynare.jl's multivariate smoother (F is positive " *
-               "definite) gives 0 there"
+                  "updated states and the next prediction are 0; Dynare.jl gives what MATLAB's univariate smoother does " *
+                  "(test_smoother_diffuse.jl)"
 # (case, object) => reason: tested with @test_broken; object "status": the end of the run
-const CCS_KNOWN = Dict{Tuple{String, String}, String}(
-    ("ok_ka2_missing", "SmoothedMeasurementErrors") => CCS_ME, ("indef_me_ka2_missing", "SmoothedMeasurementErrors") => CCS_ME)
+const CCS_KNOWN = Dict{Tuple{String, String}, String}()
 for c in ("d3m_ok", "d3m_cov", "d3m_mecov"), o in ("SmoothedVariables", "UpdatedVariables", "SmoothedShocks")
     CCS_KNOWN[(c, o)] = CCS_FINF0
 end
-for o in ("SmoothedMeasurementErrors", "Smoother.Init_State_Vector")
-    CCS_KNOWN[("d3m_mecov", o)] = CCS_FINF0
-end
-for o in ("SmoothedVariables", "UpdatedVariables")
-    CCS_KNOWN[("d3x_ok", o)] = "a random walk (x) that is not observed: MATLAB's initial variance of the diffuse smoother is " *
-                               "T*Pstar*T' + R*Q*R' (period 0 is a step of the filter), Dynare.jl's is Pstar; not changed"
+for (c, o) in (("d3m_ok", "Smoother.Init_State_Vector"), ("d3m_cov", "Smoother.Init_State_Vector"),
+               ("d3m_mecov", "Smoother.Init_State_Vector"), ("d3m_mecov", "SmoothedMeasurementErrors"))
+    CCS_KNOWN[(c, o)] = CCS_FINF0
 end
 for o in ("SmoothedVariables", "UpdatedVariables", "FilteredVariables", "SmoothedShocks", "SmoothedMeasurementErrors",
           "FilteredVariablesKStepAhead.step3", "Smoother.Init_State_Vector")
@@ -39,7 +33,7 @@ for o in ("SmoothedVariables", "UpdatedVariables", "FilteredVariables", "Smoothe
                                    "the two programs differs by up to 7e-4 of the values; me_cov_ka2_short, 15 periods, agrees"
 end
 
-ccs_gap(julia, matlab) = julia == matlab ? 0.0 : abs(julia - matlab) / max(1.0, abs(matlab))
+ccs_gap(julia, matlab) = isequal(julia, matlab) || julia == matlab ? 0.0 : abs(julia - matlab) / max(1.0, abs(matlab))
 ccs_clean(s) = strip(replace(replace(s, '"' => '\''), r"\s+" => " "))
 
 function ccs_cases(file)
@@ -138,17 +132,13 @@ function ccs_test(cases, fixtures)
         gaps = Dict{String, Float64}()
         for (object, var, m) in fx[name]
             j = ccs_julia_value(context, object, var)
-            if object == "Smoother.Init_State_Vector" && any(isnan, j)
-                # the state in period 0 is not available with KalmanFilterTools' diffuse smoother (diffuse_filter)
-                @test startswith(name, "d")
-                continue
-            end
             @test length(j) == length(m)
             length(j) == length(m) || continue
-            # MATLAB's smoothed measurement errors are NaN where nothing is observed (Y - Z*alphahat); the
-            # updated variables of the inversion filter are NaN
+            # MATLAB's smoothed measurement errors are NaN where the variable is not observed (Y - Z*alphahat; not
+            # with the univariate smoother and correlated measurement errors), and so are Dynare.jl's; the updated
+            # variables of the inversion filter are NaN
             object == "SmoothedMeasurementErrors" || occursin("ivf", name) || @test !any(isnan, m)
-            g = maximum(ccs_gap(j[t], m[t]) for t in eachindex(m) if !isnan(m[t]); init = 0.0)
+            g = maximum(ccs_gap(j[t], m[t]) for t in eachindex(m) if object == "SmoothedMeasurementErrors" || !isnan(m[t]); init = 0.0)
             gaps[object] = max(get(gaps, object, 0.0), isnan(g) ? Inf : g)
         end
         for (object, g) in sort(collect(gaps))

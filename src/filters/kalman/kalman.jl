@@ -217,6 +217,38 @@ function trend_calibsmoother!(context::Context, observations::AbstractMatrix; fi
 end
 
 """
+    diffuse_start_matters(T, Z, Pinf, data_pattern, qz_criterium)
+
+Whether some result of the diffuse smoother depends on the proper variance of the unit roots of `T` in period 1:
+they, or a combination of them, are never identified by the observed variables (`Z`, `data_pattern[t]` the
+rows observed in period t), or are not yet where an observation informs on the stationary variables (then their updated
+values depend on it, not the smoothed ones), or [`compute_Pinf_Pstar`](@ref) left one out of `Pinf`. `false` if the first period identifies them all.
+"""
+function diffuse_start_matters(T::AbstractMatrix{Float64}, Z::AbstractMatrix{Float64}, Pinf::AbstractMatrix{Float64},
+                               data_pattern, qz_criterium::Float64)
+    F = schur(Matrix(T))
+    select = abs.(F.values) .> 2 - qz_criterium
+    nk = count(select)
+    nk == 0 && return false
+    rank(Pinf; atol = 1e-8) < nk && return true
+    ordschur!(F, select)
+    S = F.T[1:nk, 1:nk]
+    ZU = Z * F.Z[:, 1:nk]
+    N = Matrix{Float64}(I, nk, nk)       # the directions not identified yet
+    for pattern in data_pattern
+        if !isempty(pattern)
+            M = svd(ZU[pattern, :] * N; full = true)
+            r = count(>(1e-8), M.S)
+            r == size(N, 2) && return false
+            r < length(pattern) && return true
+            N = N * M.V[:, (r + 1):end]
+        end
+        N = S * N
+    end
+    return true
+end
+
+"""
     diffuse_smoother_results(context, observations; first_obs = 1) -> (s, predicted, trend_coeffs)
 
 The smoother of [`trend_calibsmoother!`](@ref) without storing anything: the
@@ -225,6 +257,11 @@ variables), the one-step-ahead predictions (levels, nobs + 1 periods × all endo
 and the trend coefficients of all endogenous variables. At the current first-order solution of
 the model (the caller solves it at the parameters it wants). Usable by the smoother of
 `estimation` with `lik_init = 3` (`diffuse_filter`).
+
+With diffuse periods, period 0 is a step of MATLAB's filter: the proper variance of period 1 is
+`T*Pstar*T' + R*Q*R'` (missing_DiffuseKalmanSmootherH1_Z.m and H3_Z.m). The step is made only where a result
+depends on it ([`diffuse_start_matters`](@ref)). The smoothed state in period 0 (`initial_state`) as in MATLAB:
+`Pstar*T'*r0 + Pinf*T'*r1`.
 """
 function diffuse_smoother_results(context::Context, observations::AbstractMatrix; first_obs::Int = 1)
     symboltable = context.symboltable
@@ -274,7 +311,8 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     Pstar0, Pinf0 = compute_Pinf_Pstar(obs_ids, T, R, Q, 1 + 1e-6)
     Pstar = zeros(ns, ns, nobs + 1)
     Pstartt = zeros(ns, ns, nobs + 1)
-    Pstar[:, :, 1] .= Pstar0
+    period0_step = !iszero(Pinf0) && diffuse_start_matters(T, Z, Pinf0, data_pattern, 1 + 1e-6)
+    Pstar[:, :, 1] .= period0_step ? T * Pstar0 * transpose(T) .+ R * Q * transpose(R) : Pstar0
     kalman_tol = context.work.likelihood.kalman_tol
     # MATLAB's options_.kalman_algo = 4 (that of an estimation command): the univariate smoother
     univariate_algo = context.work.likelihood.kalman_algo == 4
@@ -315,8 +353,23 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
         for t in 2:nobs
             shocks[t, :] .= view(etah, :, t - 1)
         end
+        missing_measurement_errors!(epsilonh, Y, H, univariate_algo)
+        # the state in period 0: Pstar*T'*r0 + Pinf*T'*r1
+        alphahat0 = Pstar0 * (transpose(T) * kws.r_1)
+        if !iszero(Pinf0)
+            r1 = if period0_step
+                kws.r1_1
+            else
+                # MATLAB's r1 belongs to the variance T*Pstar*T' + R*Q*R' of period 1: from
+                # alphahat_1 = (T*Pstar*T' + R*Q*R')*r0 + Pinf*r1
+                P1r0 = T * (Pstar0 * (transpose(T) * kws.r_1)) .+ R * (Q * (transpose(R) * kws.r_1))
+                pinv(Pinf0; rtol = 1e-10) * (alphah[:, 1] .- P1r0)
+            end
+            alphahat0 .+= Pinf0 * (transpose(T) * r1)
+        end
     else
         shocks .= transpose(univariate.etahat)
+        alphahat0 = univariate.alphahat0
     end
     trend = [ys[j] + trend_coeffs[j] * trend_index[t] for t in 1:nobs, j in 1:ns]
     smoothed = transpose(alphah) .+ trend
@@ -327,8 +380,7 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     s = SmootherResults(String.(get_endogenous(symboltable)), String.(get_exogenous(symboltable)),
                         String.(varobs), smoothed, updated, predicted[2:end, :], Int[], zeros(0, ns, 0),
                         shocks, Matrix(transpose(epsilonh)), nothing,
-                        # the state in period 0: only from the univariate smoother
-                        univariate === nothing ? fill(NaN, ns) : univariate.alphahat0 .+ ys)
+                        alphahat0 .+ ys)
     return s, predicted, trend_coeffs
 end
 
