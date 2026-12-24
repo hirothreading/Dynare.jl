@@ -59,18 +59,16 @@ const OCCBIN_NKM_EST_DIR = @__DIR__
             mode_julia = context.results.model_results[1].estimation.posterior_mode
             reached = log_posterior(mode_julia)
             # The estimation command runs newrat (mode_compute = 5, MATLAB's default) since branch
-            # estimation/newrat; it reaches 1696.158423, above MATLAB's newrat end point (with BFGS
-            # this was @test_broken). Same algorithm, different end point: see ../newrat/README.md.
-            if VERSION < v"1.11" && Sys.ARCH == :x86_64
-                # Julia 1.10 on x86_64 (2013 Mac Pro, Julia 1.10.12, 2026-12-21): the search ends
-                # at 1692.767581, 0.78 below MATLAB's end point (1693.545513); Julia 1.13 on the
-                # same machine and 1.12 on the M4 end at 1696.158423. The PKF objective has jumps
-                # and newrat's path changes with the last bits of its values (../newrat/README.md:
-                # MATLAB's own runs from perturbed starts end in either place too).
-                @test_broken reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
-            else
-                @test reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
-            end
+            # estimation/newrat; it ends above MATLAB's newrat end point, 1693.546513 (with BFGS this was
+            # @test_broken). Same algorithm, different end point: see ../newrat/README.md. The PKF
+            # objective has jumps and newrat's path changes with the last bits of its values (MATLAB's
+            # own runs from perturbed starts end in different places too), so the end point depends on
+            # the machine and the Julia version. Since 2026-12-24 (inverse gamma hyperparameters solved
+            # as MATLAB does: the start and the log prior moved in their last digits): 1695.948571 on
+            # the M4 (Julia 1.12), 1696.003547 and 1695.977289 on the 2013 Mac Pro (Julia 1.13, 1.10).
+            # Before: 1696.158423 on the M4, and under Julia 1.10 on the Mac Pro 1692.767581, 0.78
+            # below MATLAB's end point (a @test_broken then).
+            @test reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
             # reported, not tested: the distance between the end points, in prior standard deviations
             mode_matlab = parameters(fx_mode, matlab_end)
             distance = (mode_julia .- mode_matlab) ./ D.std.(ep.prior)

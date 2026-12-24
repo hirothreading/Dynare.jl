@@ -94,6 +94,8 @@ folder where MATLAB runs, so that the first evaluation where the two sides part 
   1696.158423, MATLAB after 11574 at 1693.546513, up to 0.33 prior standard deviations apart.
   MATLAB confirms the objective at Dynare.jl's end point (`../occbin_nkm/fixtures_points.csv`,
   point `julia_newrat_end`). The end-point criteria are `@test_broken`.
+  Since 2026-12-24 (inverse gamma hyperparameters solved as MATLAB does: the log prior moved in
+  its last digits) Dynare.jl's search on the M4 stops after 1259 evaluations at 1695.486638.
 - Penalties: MATLAB's traces contain out-of-bounds points (codes 41/42; same penalty in
   Dynare.jl), PKF failures (code 320, penalty 0.1 on both sides) and, for NKM, four points where
   the Blanchard-Kahn conditions fail (code 4), which MATLAB penalises with `info(2)` (about 1.01)

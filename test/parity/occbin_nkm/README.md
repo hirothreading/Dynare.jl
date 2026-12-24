@@ -229,7 +229,10 @@ continues, as MATLAB does (`posterior_mode!`, `src/estimation/estimation.jl`).
 
 Since `estimation` runs newrat (`mode_compute = 5`, MATLAB's default; `../newrat`), criterion 4
 passes: the search reaches a log posterior of 1696.158423, 2.6 above MATLAB's newrat end point,
-in about 3.5 minutes. MATLAB confirms the objective there (point `julia_newrat_end` of
+in about 3.5 minutes. (Since 2026-12-24, with the inverse gamma hyperparameters solved as MATLAB
+does, the start and the log prior differ in their last digits and the search ends at 1695.948571
+on the M4, at 1696.003547 and 1695.977289 on the 2013 Mac Pro under Julia 1.13 and 1.10: above
+MATLAB's end point on the three, so the mark for Julia 1.10 on x86_64 is gone.) MATLAB confirms the objective there (point `julia_newrat_end` of
 `fixtures_points.csv`, checked by criterion 3). The test now has 5 checks, all passing.
 
 ## Smoother fixtures
