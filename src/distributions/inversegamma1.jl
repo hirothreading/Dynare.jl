@@ -140,7 +140,8 @@ function logpdf(d::InverseGamma1, x::Real)
     end
 end
 
-zval(::InverseGamma1, x::Real) = sqrt(max(x, 0))
+# X = sqrt(Y), Y ~ InverseGamma(α, θ): P(X <= x) = P(Y <= x²)
+zval(::InverseGamma1, x::Real) = max(x, 0)^2
 
 cdf(d::InverseGamma1, x::Real) = cdf(InverseGamma(d.α, d.θ), zval(d, x))
 ccdf(d::InverseGamma1, x::Real) = ccdf(InverseGamma(d.α, d.θ), zval(d, x))

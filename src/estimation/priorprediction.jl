@@ -26,7 +26,7 @@ function priorprediction(;context::Context=context, iterations::Int64=1000)
     
     draws = Matrix{Float64}(undef, iterations, parameter_nbr)
     for (i, p) in enumerate(estimated_parameters.prior)
-        @views draws[:, i] = rand(p, iterations)
+        draws[:, i] .= [prior_draw(estimated_parameters, i) for _ in 1:iterations]
     end
     (failure, results) = run_simulations(context, draws)
 
@@ -35,7 +35,8 @@ function priorprediction(;context::Context=context, iterations::Int64=1000)
 
     draws = Matrix{Float64}(undef, iterations, parameter_nbr)
     for (i, p) in enumerate(estimated_parameters.prior)
-        lb, ub = quantile(p, [0.001, 0.999])
+        lb, ub = quantile.(p, [0.001, 0.999])
+        p isa Normal && ((lb, ub) = clamp.((lb, ub), prior_support(estimated_parameters, i)...))
         @views draws[:, i] = rand(Uniform(lb, ub), iterations)
     end
     (failure, results) = run_simulations(context, draws)

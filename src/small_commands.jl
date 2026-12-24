@@ -225,8 +225,7 @@ function estimated_params_bounds!(context::Context, field::Dict{String,Any})
         upper = bound_value(p["upper_bound"], context)
         lb = ep.prior_lower_bound[k]
         ub = ep.prior_upper_bound[k]
-        ep.lower_bound[k] = isnan(lower) ? lb : max(lb, lower)
-        ep.upper_bound[k] = isnan(upper) ? ub : min(ub, upper)
+        ep.lower_bound[k], ep.upper_bound[k] = estimation_bounds(ep.parametertype[k], lb, ub, lower, upper)
     end
     return ep
 end

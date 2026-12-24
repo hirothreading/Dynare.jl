@@ -222,7 +222,7 @@ function smoother_parameter_values(context::Context, parameter_set::AbstractStri
     if parameter_set == "prior_mean"
         return [mean(p) for p in ep.prior]
     elseif parameter_set == "prior_mode"
-        return [Distributions.mode(p) for p in ep.prior]
+        return [prior_mode(p) for p in ep.prior]
     elseif parameter_set == "posterior_mode"
         mode = context.results.model_results[1].estimation.posterior_mode
         isempty(mode) && error("$command: parameter_set = posterior_mode needs the posterior mode (run estimation first)")

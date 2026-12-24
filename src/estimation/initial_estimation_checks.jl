@@ -161,14 +161,14 @@ function test_for_deep_parameters_calibration(context::Context)
 end
 
 # matlab/utilities/estimation/check_prior_stderr_corr_skew.m (Dynare 7.2), without the skewness: the bounds
-# of the support of the prior (MATLAB's bayestopt_.p3 and p4)
+# of the prior (MATLAB's bayestopt_.p3 and p4; p3 and p4 of a normal prior included)
 function check_prior_stderr_corr(ep::EstimatedParameters)
-    prior(types) = [ep.prior[k] for (k, t) in enumerate(ep.parametertype) if t in types]
-    any(p -> minimum(p) < 0, prior((EstSDShock, EstVarShock))) &&
+    prior(types) = [prior_support(ep, k) for (k, t) in enumerate(ep.parametertype) if t in types]
+    any(b -> b[1] < 0, prior((EstSDShock, EstVarShock))) &&
         @warn "Your prior allows for negative standard deviations for structural shocks. Due to working with variances, Dynare will be able to continue, but it is recommended to change your prior!"
-    any(p -> minimum(p) < 0, prior((EstSDMeasurement, EstVarMeasurement))) &&
+    any(b -> b[1] < 0, prior((EstSDMeasurement, EstVarMeasurement))) &&
         @warn "Your prior allows for negative standard deviations for measurement error. Due to working with variances, Dynare will be able to continue, but it is recommended to change your prior!"
-    outside(p) = minimum(p) < -1 || maximum(p) > 1
+    outside(b) = b[1] < -1 || b[2] > 1
     any(outside, prior((EstCorrShock,))) &&
         @warn "Your prior allows for correlations between structural shocks larger than +-1 and will not integrate to 1 due to truncation. Please change your prior!"
     any(outside, prior((EstCorrMeasurement,))) &&

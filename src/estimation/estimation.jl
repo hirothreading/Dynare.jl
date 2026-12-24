@@ -668,7 +668,8 @@ Dynare 7.2 makes them before the mode search (or the smoother, the MCMC), whatev
 is (PYDYNARE_TRIAGE.md #977; test/parity/estimation_side_effects):
 
 1. matlab/estimation/check_prior_bounds.m (from dynare_estimation_init.m): a value outside the
-   bounds (those of `estimated_params` intersected with the prior's support) is an error; then, with
+   bounds (those of `estimated_params` intersected with the prior's support) is an error, and so is a
+   zero for an inverse gamma prior of type 1, also where its lower bound is negative; then, with
    the `options` of the command, [`initial_estimation_option_checks`](@ref);
 2. initial_estimation_checks.m:196-200: a parameter whose log prior density is infinite at `θ`
    (MATLAB's message says "Inf"; it is the zero density on the bound of a beta prior, for example)
@@ -691,10 +692,15 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
         error("Initial value(s) of $names are outside parameter bounds.\nPotentially, you should set prior_trunc = 0. " *
               "If you used the mode_file-option, check whether your mode-file is consistent with the priors.")
     end
+    zero_ig1 = findall(k -> θ[k] == 0 && prior_hyperparameters(ep, k)[1] == 4, eachindex(θ))
+    if !isempty(zero_ig1)
+        names = join([check_prior_bounds_name(ep.parametertype[k], ep.name[k]) for k in zero_ig1], ", ")
+        error("Initial value(s) of $names is zero. This is not allowed when using an inverse gamma prior.")
+    end
     options === nothing || initial_estimation_option_checks(context, observations, options)
     # 2. initial_estimation_checks.m:196-200 (priordens.m's info: the parameters whose log density is
     # infinite; MATLAB's densities are -Inf on the bounds of a bounded support, e.g. lpdfgbeta.m)
-    inf_density = findall(k -> isinf(logpdf(ep.prior[k], θ[k])), eachindex(θ))
+    inf_density = findall(k -> isinf(prior_logpdf(ep.prior[k], θ[k])), eachindex(θ))
     if !isempty(inf_density)
         println("The prior density evaluated at the initial values is Inf for the following parameters: " *
                 join(matlab_parameter_name.(get_parameter_names(ep)[inf_density]), ", "))
@@ -1143,8 +1149,8 @@ function smc_compute!(;context=context,
 end 
 
 function prior_draw!(pdraw, ep)
-    for (i, p) in enumerate(ep.prior)
-        pdraw[i] = rand(p, 1)[1]
+    for i in eachindex(ep.prior)
+        pdraw[i] = prior_draw(ep, i)
     end
 end
 
@@ -1543,8 +1549,10 @@ end
 
 # Delta-method transformation of standard deviations and covariance matrices between the
 # estimated parameters x and their transformation y on R (DSGETransformation): x = t(y) for each
-# parameter, so dx/dy = exp(logjac(t, y)). The point `y` is in transformed coordinates.
-_dxdy(t, y) = exp(TransformVariables.transform_and_logjac(t, y)[2])
+# parameter, so |dx/dy| = exp(logjac(t, y)); the transformation is decreasing for a parameter with an upper
+# bound only. The point `y` is in transformed coordinates.
+_dxdy(t, y) = copysign(exp(TransformVariables.transform_and_logjac(t, y)[2]),
+                       TransformVariables.transform(t, y + 1) - TransformVariables.transform(t, y))
 _transform_jacobian(T::TransformVariables.TransformTuple, y) =
     [_dxdy(t, y[i]) for (i, t) in enumerate(T.inner)]
 
@@ -1554,7 +1562,7 @@ _transform_jacobian(T::TransformVariables.TransformTuple, y) =
 standard deviations of the estimated parameters from those of their transformation `std` at the
 point `y` (transformed coordinates), by the delta method.
 """
-transform_std(T::TransformVariables.TransformTuple, y, std) = _transform_jacobian(T, y) .* std
+transform_std(T::TransformVariables.TransformTuple, y, std) = abs.(_transform_jacobian(T, y)) .* std
 
 """
     transform_variance(T, y, var)
@@ -1573,7 +1581,7 @@ end
 standard deviations of the transformed parameters from those of the estimated parameters `std`,
 at the point `y` (transformed coordinates), by the delta method.
 """
-inverse_transform_std(T::TransformVariables.TransformTuple, y, std) = std ./ _transform_jacobian(T, y)
+inverse_transform_std(T::TransformVariables.TransformTuple, y, std) = std ./ abs.(_transform_jacobian(T, y))
 
 """
     inverse_transform_variance(T, y, var)

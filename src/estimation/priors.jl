@@ -4,6 +4,8 @@ import Distributions: pdf, logpdf, cdf
 
 include("../distributions/inversegamma1.jl")
 
+include("generalized_priors.jl")
+
 # prior!() function
 
 # alias for InverseGamma distribution
@@ -334,8 +336,9 @@ end
 function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
     parameters = context.work.estimated_parameters
     symboltable = context.symboltable
+    foreach(p -> check_estimated_skew(p, "estimated_params"), fields["params"])
+    check_estimated_params_priors(context, fields["params"])
     for p in fields["params"]
-        check_estimated_skew(p, "estimated_params")
         if "param" in keys(p)
             push!(parameters.name, p["param"])
             push!(parameters.index, symboltable[p["param"]].orderintype)
@@ -401,35 +404,27 @@ end
 """
     push_parameter_bounds!(parameters, p, context)
 
-Bounds of the estimated parameter `p`: the support of its prior (MATLAB: prior_bounds.m with
-prior_trunc = 0, after set_prior.m fills the defaults), intersected with the bounds given in
-estimated_params (NaN when not given; MATLAB's max/min ignore NaN).
+Bounds of the estimated parameter `p`: those of its prior (MATLAB: prior_bounds.m with prior_trunc = 0, after
+set_prior.m fills the defaults), intersected with the bounds given in estimated_params
+([`estimation_bounds`](@ref)). `p3` and `p4` are the support of a beta or uniform prior, `p3` the lower bound
+of a gamma, inverse gamma or Weibull prior (MATLAB ignores `p4` there), both only bounds for a normal prior.
 """
 function push_parameter_bounds!(parameters, p, context)
     d = parameters.prior[end]
-    shape = p["prior_distribution"]
     lb = Float64(minimum(d))
     ub = Float64(maximum(d))
-    p3 = dynare_parse_eval(p["p3"], context)
-    p4 = dynare_parse_eval(p["p4"], context)
-    if shape == 3
-        # normal prior: p3 and p4 only bound the parameter
-        isnan(p3) || (lb = max(lb, p3))
-        isnan(p4) || (ub = min(ub, p4))
-    elseif shape == 8
-        # Weibull prior: p3 shifts the distribution (its minimum is p3, parse_prior_distribution);
-        # p4 is ignored, as MATLAB 7.2 (prior_bounds.m: the upper bound is Inf; priordens.m)
-    elseif shape != 5 && !(isnan(p3) && isnan(p4))
-        name = get(p, "param", get(p, "var", "?"))
-        error("estimated_params: the prior of $name has bounds p3/p4 (a generalized distribution); " *
-              "this is not supported yet")
+    if p["prior_distribution"] == 3
+        p3 = dynare_parse_eval(p["p3"], context)
+        p4 = dynare_parse_eval(p["p4"], context)
+        isnan(p3) || (lb = Float64(p3))
+        isnan(p4) || (ub = Float64(p4))
     end
     push!(parameters.prior_lower_bound, lb)
     push!(parameters.prior_upper_bound, ub)
-    lower = dynare_parse_eval(p["lower_bound"], context)
-    upper = dynare_parse_eval(p["upper_bound"], context)
-    push!(parameters.lower_bound, isnan(lower) ? lb : max(lb, lower))
-    push!(parameters.upper_bound, isnan(upper) ? ub : min(ub, upper))
+    lower, upper = estimation_bounds(parameters.parametertype[end], lb, ub, dynare_parse_eval(p["lower_bound"], context),
+                                     dynare_parse_eval(p["upper_bound"], context))
+    push!(parameters.lower_bound, lower)
+    push!(parameters.upper_bound, upper)
 end
 
 function Base.findfirst(pattern::String, collection::Vector{Union{String, Pair{String, String}}})
@@ -446,13 +441,9 @@ function parse_estimated_parameter_init!(context::Context, fields::Dict{String,A
     np = length(parameters)
     for p in fields["params"]
         check_estimated_skew(p, "estimated_params_init")
-        if "param" in keys(p)
-            k = Base.findfirst(p["param"], parameters.name)
-        elseif "var" in keys(p)
-            k = Base.findfirst(p["var"], parameters.name)
-        end
+        k, what, _ = estimated_param_position(parameters, p)
         if isnothing(k)
-            error("estimated_params_init: parameter $(p["param"]) hasn't been declared as an estimated parameter")
+            error("estimated_params_init: $what hasn't been declared as an estimated parameter")
         else
             parameters.initialvalue[k] = dynare_parse_eval(p["init_val"], context)
         end
@@ -463,7 +454,7 @@ function get_basic_parameters(p::Dict{String,Any})
     if "param" in keys(p)
         name = p["param"]
     elseif "var" in keys(p)
-        name = p["var"]
+        name = "stderr $(p["var"])"      # MATLAB's name, for the messages
     elseif "var1" in keys(p)
         name = (p["var1"] => p["var2"])
     else
@@ -480,16 +471,32 @@ function get_basic_parameters(p::Dict{String,Any})
     )
 end
 
+# The priors of estimated_params (matlab/estimation/set_prior.m, Dynare 7.2): p3 and p4 as in
+# push_parameter_bounds!. With the default bounds the priors are those of Distributions.jl.
+
+prior_message_name(name) = name isa Pair ? "corr $(name[1]), $(name[2])" : name
+
 function parse_prior_distribution(::Val{1}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    α, β = beta_specification(μ, σ * σ, name = name)
+    a = isnan(p3) ? 0.0 : Float64(p3)
+    b = isnan(p4) ? 1.0 : Float64(p4)
+    pname = prior_message_name(name)
+    α, β = beta_specification(μ, σ * σ; lb = a, ub = b, name = pname)
+    # MATLAB stops later, in initial_estimation_checks.m, with the first part of this message
+    α > 0 && β > 0 || error("The initial value of the prior is -Inf: the beta prior of $pname has no density (mean $μ, standard deviation $σ, bounds $a and $b)")
     d = Beta(α, β)
+    return a == 0 && b == 1 ? d : GeneralizedPrior(d, a, b, Float64(μ), Float64(σ))
 end
 
 function parse_prior_distribution(::Val{2}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    α, θ = gamma_specification(μ, σ*σ)
+    a = isnan(p3) ? 0.0 : Float64(p3)
+    pname = prior_message_name(name)
+    α, θ = gamma_specification(μ, σ*σ; lb = a, name = pname)
+    # as for the beta prior
+    α > 0 || error("The initial value of the prior is -Inf: the expectation of the gamma prior of $pname is its lower bound $a")
     d = Gamma(α, θ)
+    return a == 0 ? d : GeneralizedPrior(d, a, Inf, Float64(μ), Float64(σ))
 end
 
 function parse_prior_distribution(::Val{3}, p)
@@ -500,26 +507,38 @@ end
 # Inverse gamma 1
 function parse_prior_distribution(::Val{4}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    α, θ = inverse_gamma_1_specification(μ, σ*σ)
+    a = isnan(p3) ? 0.0 : Float64(p3)
+    α, θ = inverse_gamma_1_specification(μ, σ*σ; lb = a, name = prior_message_name(name))
     d = InverseGamma1(α, θ)
+    # mean(d) is Γ(α - 1/2)/Γ(α) in Float64: not finite above α = 171 (a small standard deviation); the declared
+    # moments are used then
+    return a == 0 && isfinite(mean(d)) ? d : GeneralizedPrior(d, a, Inf, Float64(μ), Float64(σ))
 end
 
+# Uniform: p3 and p4, or the mean and the standard deviation if one of them is missing
+# (uniform_specification.m; the errors of check_estimated_params_priors come first)
 function parse_prior_distribution(::Val{5}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    if isnan(μ) && isnan(σ)
-        a = p3
-        b = p4
-    else
+    if isnan(p3) || isnan(p4)
         a, b = uniform_specification(μ, σ*σ)
+    else
+        a, b = p3, p4
+        a < b || error("The lower bound p3 = $a of the uniform prior of $(prior_message_name(name)) must be below its upper bound p4 = $b")
     end
     d = Uniform(a, b)
- end
+end
 
 # Inverse gamma 2
 function parse_prior_distribution(::Val{6}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
-    α, θ = inverse_gamma_2_specification(μ, σ*σ)
+    a = isnan(p3) ? 0.0 : Float64(p3)
+    pname = prior_message_name(name)
+    α, θ = inverse_gamma_2_specification(μ, σ*σ; lb = a, name = pname)
+    # MATLAB takes the logarithm of the negative scale (inverse_gamma_2_specification) and stops in
+    # initial_estimation_checks.m with the first part of this message
+    θ > 0 || error("Prior density is a complex number: the expectation $μ of the inverse gamma (type 2) prior of $pname must be positive")
     d = InverseGamma(α, θ)
+    return a == 0 ? d : GeneralizedPrior(d, a, Inf, Float64(μ), Float64(σ))
 end
 
 # Weibull: p3 (default 0) is the lower bound, a shift of the distribution; p4 is ignored
@@ -527,7 +546,7 @@ end
 function parse_prior_distribution(::Val{8}, p)
     μ, σ, p3, p4, lb, ub, name = get_basic_parameters(p)
     shift = isnan(p3) ? 0.0 : p3
-    pname = name isa Pair ? "corr $(name[1]), $(name[2])" : name
+    pname = prior_message_name(name)
     α, θ = weibull_specification(μ, σ*σ; lb = shift, name = pname)
     isnan(α) && error("Weibull prior for $pname: the shape and scale parameters can't be computed from the expectation $μ and the standard deviation $σ")
     d = shift == 0 ? Weibull(α, θ) : Weibull(α, θ) + shift

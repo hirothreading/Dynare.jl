@@ -1,0 +1,84 @@
+# Lines of estimated_params that MATLAB Dynare 7.2 rejects, or accepts and fails on later (README.md): read by
+# make_fixtures.m and by the Julia test. '=== name | what it is', then the lines of the block.
+=== ok | control
+rho, 0.6, , , BETA_PDF, 0.6, 0.1, -1, 1;
+=== beta_low | mean below p3
+b1, , , , BETA_PDF, 0.5, 0.1, 1, 2;
+=== beta_high | mean above p4
+b1, , , , BETA_PDF, 2.5, 0.1, 1, 2;
+=== beta_std | standard deviation too large for the interval
+b1, , , , BETA_PDF, 1.5, 0.6, 1, 2;
+=== beta_std_default | the same on [0, 1]
+b1, , , , BETA_PDF, 0.4, 0.6;
+=== beta_corr_default | a correlation of mean 0 on the default interval
+corr e, u, 0.1, , , BETA_PDF, 0, 0.3;
+=== beta_reversed | p3 > p4
+b1, , , , BETA_PDF, 0.5, 0.1, 1, 0;
+=== beta_equal | p3 = p4 = mean
+b1, , , , BETA_PDF, 0.5, 0.1, 0.5, 0.5;
+=== gamma_low | mean below p3
+stderr e, , , , GAMMA_PDF, 0.5, 0.1, 1;
+=== gamma_equal | mean = p3
+b1, , , , GAMMA_PDF, 1, 0.1, 1;
+=== gamma_inf | infinite standard deviation
+b1, , , , GAMMA_PDF, 1, inf;
+=== ig1_low | mean below p3
+stderr e, , , , INV_GAMMA_PDF, 0.5, 0.1, 1;
+=== ig1_equal | mean = p3
+b1, , , , INV_GAMMA_PDF, 1, 0.1, 1;
+=== ig2_low | mean below p3
+b1, , , , INV_GAMMA2_PDF, 0.5, 0.1, 1;
+=== ig2_negative | a negative mean above p3
+b1, , , , INV_GAMMA2_PDF, -0.2, 0.2, -1;
+=== weibull_low | mean below p3
+b1, , , , WEIBULL_PDF, 0.5, 0.1, 1;
+=== uniform_both | mean and standard deviation with p3 and p4
+b1, , , , UNIFORM_PDF, 0.5, 0.1, 0, 1;
+=== uniform_both2 | the same for two parameters
+b1, , , , UNIFORM_PDF, 0.5, 0.1, 0, 1;
+stderr e, , , , UNIFORM_PDF, 0.5, , 0, 1;
+=== uniform_none | p3 only, no mean
+b1, , , , UNIFORM_PDF, , , 0;
+=== uniform_inf | infinite standard deviation
+b1, , , , UNIFORM_PDF, 0.5, inf;
+=== uniform_reversed | p3 > p4
+b1, , , , UNIFORM_PDF, , , 1, 0;
+=== normal_outside | mean outside [p3, p4], no initial value
+b1, , , , NORMAL_PDF, 2, 0.1, 0, 1;
+=== normal_init | the same with an initial value inside
+b1, 0.5, , , NORMAL_PDF, 2, 0.5, 0, 1;
+=== point | zero standard deviations
+b1, , , , NORMAL_PDF, 2, 0;
+stderr e, , , , INV_GAMMA_PDF, 0.1, 0;
+=== init_outside | initial value outside the generalized support
+b1, 0.5, , , GAMMA_PDF, 2, 0.5, 1;
+=== init_at_bound | initial value on p3
+b1, 1, , , GAMMA_PDF, 2, 0.5, 1;
+=== init_at_bound_shape1 | initial value on the bound, shape 1 (finite density in Distributions.jl)
+b1, 0, , , GAMMA_PDF, 0.5, 0.5;
+=== warn_stderr | a standard deviation with p3 < 0: a warning
+stderr e, , , , GAMMA_PDF, 0.1, 0.05, -0.1;
+=== nowarn_stderr | a normal prior with p3 = 0: no warning
+stderr e, , , , NORMAL_PDF, 0.1, 0.05, 0;
+=== warn_corr | a correlation on [-2, 2]: a warning
+corr e, u, 0.1, , , BETA_PDF, 0, 0.3, -2, 2;
+=== nowarn_corr | a correlation with a normal prior within [-1, 1]: no warning
+corr e, u, 0.1, , , NORMAL_PDF, 0, 0.3, -1, 1;
+=== ig1_zero | initial value 0 of an inverse gamma prior of type 1 with p3 < 0
+b1, 0, , , INV_GAMMA_PDF, 0.5, 0.2, -0.5;
+=== ig2_zero | the same for type 2: allowed
+b1, 0, , , INV_GAMMA2_PDF, 0.5, 0.2, -0.5;
+=== init_block | estimated_params_init and estimated_params_bounds on generalized priors
+corr e, u, , , , BETA_PDF, 0, 0.3, -1, 1;
+stderr e, , , , INV_GAMMA_PDF, 0.5, 0.2, 0.1;
+end;
+estimated_params_init;
+corr e, u, 0.2;
+stderr e, 0.05;
+end;
+estimated_params_bounds;
+corr e, u, -3, 0.5;
+=== corr_gamma_p4 | a correlation with a gamma prior and p4 = 1, which MATLAB ignores except in its warning
+corr e, u, 0.1, , , GAMMA_PDF, 0.1, 0.05, 0, 1;
+=== corr_gamma | the same without p4: a warning
+corr e, u, 0.1, , , GAMMA_PDF, 0.1, 0.05;

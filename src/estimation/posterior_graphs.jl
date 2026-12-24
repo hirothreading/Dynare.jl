@@ -136,24 +136,30 @@ end
 
 MATLAB's prior description of estimated parameter `k` (`bayestopt_.pshape`, `p3`, `p4`, `p6`,
 `p7`, Dynare 7.2's set_prior.m) recovered from Dynare.jl's prior: beta (1; `p6`, `p7` the two
-shapes on [`p3`, `p4`] = [0, 1]), gamma (2; shape, scale, shift `p3` = 0), normal (3; mean, standard
+shapes on [`p3`, `p4`], by default [0, 1]), gamma (2; shape, scale), normal (3; mean, standard
 deviation; `p3`, `p4` the bounds of the prior, ±Inf when not given), inverse gamma 1 (4; `s`, `ν`),
-uniform (5; the bounds), inverse gamma 2 (6; `s`, `ν`), Weibull (8; shape, scale, the shift `p3`).
+uniform (5; the bounds), inverse gamma 2 (6; `s`, `ν`), Weibull (8; shape, scale); `p3` is the lower
+bound (by default 0) and `p4` is `Inf` for the gamma, inverse gamma and Weibull priors (MATLAB keeps a `p4`
+given there and ignores it).
 """
 function prior_hyperparameters(ep::EstimatedParameters, k::Integer)
     d = ep.prior[k]
     shift = 0.0
-    if hasproperty(d, :ρ) && hasproperty(d, :μ)      # a shifted distribution (Weibull + p3)
+    upper = 1.0                                       # of a beta prior
+    if d isa GeneralizedPrior
+        shift, upper = d.lb, d.ub
+        d = d.ρ
+    elseif hasproperty(d, :ρ) && hasproperty(d, :μ)      # a shifted distribution (Weibull + p3)
         d.σ == 1 || error("draw_prior_density: unsupported scaled prior for $(matlab_plot_name(ep, k))")
         shift = Float64(d.μ)
         d = d.ρ
     end
     if d isa Beta
         a, b = params(d)
-        return (1, 0.0, 1.0, Float64(a), Float64(b))
+        return (1, shift, upper, Float64(a), Float64(b))
     elseif d isa Gamma
         a, θ = params(d)
-        return (2, 0.0, Inf, Float64(a), Float64(θ))
+        return (2, shift, Inf, Float64(a), Float64(θ))
     elseif d isa Normal
         μ, σ = params(d)
         # the bounds of estimated_params (priors set with prior! have none)
@@ -162,13 +168,13 @@ function prior_hyperparameters(ep::EstimatedParameters, k::Integer)
         return (3, p3, p4, Float64(μ), Float64(σ))
     elseif d isa InverseGamma1
         α, θ = params(d)
-        return (4, 0.0, Inf, 2 * Float64(θ), 2 * Float64(α))
+        return (4, shift, Inf, 2 * Float64(θ), 2 * Float64(α))
     elseif d isa Uniform
         a, b = params(d)
         return (5, Float64(a), Float64(b), Float64(a), Float64(b))
     elseif d isa InverseGamma
         α, θ = params(d)
-        return (6, 0.0, Inf, 2 * Float64(θ), 2 * Float64(α))
+        return (6, shift, Inf, 2 * Float64(θ), 2 * Float64(α))
     elseif d isa Weibull
         α, θ = params(d)
         return (8, shift, Inf, Float64(α), Float64(θ))

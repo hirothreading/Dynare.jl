@@ -1,0 +1,2590 @@
+# Prior hyperparameters, bounds, densities and draws (test/parity/prior_bounds/README.md): written by make_fixtures.m
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-24
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+model,point,quantity,name,value
+pb_priors,,pshape,"stderr e",4
+pb_priors,,p1,"stderr e",0.5
+pb_priors,,p2,"stderr e",0.20000000000000001
+pb_priors,,p3,"stderr e",0.10000000000000001
+pb_priors,,p4,"stderr e",Inf
+pb_priors,,p5,"stderr e",0.38993238140351227
+pb_priors,,p6,"stderr e",0.43502512772621715
+pb_priors,,p7,"stderr e",4.1751256386310853
+pb_priors,prior,lb,"stderr e",0.10000000000000001
+pb_priors,prior,ub,"stderr e",Inf
+pb_priors,trunc1e-10,lb,"stderr e",0.19043688190098779
+pb_priors,trunc1e-10,ub,"stderr e",96.309184917941906
+pb_priors,trunc0.05,lb,"stderr e",0.31100920860303555
+pb_priors,trunc0.05,ub,"stderr e",0.84580708740867994
+pb_priors,estimation,lb,"stderr e",0.10000000000000001
+pb_priors,estimation,ub,"stderr e",Inf
+pb_priors,,start,"stderr e",0.40000000000000002
+pb_priors,,pshape,"stderr u",6
+pb_priors,,p1,"stderr u",0.5
+pb_priors,,p2,"stderr u",0.20000000000000001
+pb_priors,,p3,"stderr u",0.10000000000000001
+pb_priors,,p4,"stderr u",Inf
+pb_priors,,p5,"stderr u",0.45714285714285718
+pb_priors,,p6,"stderr u",5
+pb_priors,,p7,"stderr u",12
+pb_priors,prior,lb,"stderr u",0.10000000000000001
+pb_priors,prior,ub,"stderr u",Inf
+pb_priors,trunc1e-10,lb,"stderr u",0.16878109485919165
+pb_priors,trunc1e-10,ub,"stderr u",38.501475043248782
+pb_priors,trunc0.05,lb,"stderr u",0.33780002841246759
+pb_priors,trunc0.05,ub,"stderr u",1.0567492895142161
+pb_priors,estimation,lb,"stderr u",0.20000000000000001
+pb_priors,estimation,ub,"stderr u",3
+pb_priors,,start,"stderr u",0.5
+pb_priors,,pshape,"stderr v",2
+pb_priors,,p1,"stderr v",0.5
+pb_priors,,p2,"stderr v",0.20000000000000001
+pb_priors,,p3,"stderr v",0.10000000000000001
+pb_priors,,p4,"stderr v",Inf
+pb_priors,,p5,"stderr v",0.40000000000000002
+pb_priors,,p6,"stderr v",3.9999999999999996
+pb_priors,,p7,"stderr v",0.10000000000000002
+pb_priors,prior,lb,"stderr v",0.10000000000000001
+pb_priors,prior,ub,"stderr v",Inf
+pb_priors,trunc1e-10,lb,"stderr v",0.10070090884571796
+pb_priors,trunc1e-10,ub,"stderr v",3.2698982114487221
+pb_priors,trunc0.05,lb,"stderr v",0.23663183967498314
+pb_priors,trunc0.05,ub,"stderr v",0.87536565279327272
+pb_priors,estimation,lb,"stderr v",0.10000000000000001
+pb_priors,estimation,ub,"stderr v",2
+pb_priors,,start,"stderr v",0.5
+pb_priors,,pshape,"corr e, u",1
+pb_priors,,p1,"corr e, u",0
+pb_priors,,p2,"corr e, u",0.29999999999999999
+pb_priors,,p3,"corr e, u",-1
+pb_priors,,p4,"corr e, u",1
+pb_priors,,p5,"corr e, u",0
+pb_priors,,p6,"corr e, u",5.0555555555555554
+pb_priors,,p7,"corr e, u",5.0555555555555554
+pb_priors,prior,lb,"corr e, u",-1
+pb_priors,prior,ub,"corr e, u",1
+pb_priors,trunc1e-10,lb,"corr e, u",-0.99200996005610231
+pb_priors,trunc1e-10,ub,"corr e, u",0.99200995992498364
+pb_priors,trunc0.05,lb,"corr e, u",-0.49478171207804722
+pb_priors,trunc0.05,ub,"corr e, u",0.49478171207804689
+pb_priors,estimation,lb,"corr e, u",-1
+pb_priors,estimation,ub,"corr e, u",1
+pb_priors,,start,"corr e, u",0.10000000000000001
+pb_priors,,pshape,"corr e, v",3
+pb_priors,,p1,"corr e, v",0
+pb_priors,,p2,"corr e, v",0.29999999999999999
+pb_priors,,p3,"corr e, v",-Inf
+pb_priors,,p4,"corr e, v",Inf
+pb_priors,,p5,"corr e, v",0
+pb_priors,,p6,"corr e, v",0
+pb_priors,,p7,"corr e, v",0.29999999999999999
+pb_priors,prior,lb,"corr e, v",-Inf
+pb_priors,prior,ub,"corr e, v",Inf
+pb_priors,trunc1e-10,lb,"corr e, v",-1.9084022707212169
+pb_priors,trunc1e-10,ub,"corr e, v",1.9084022669092267
+pb_priors,trunc0.05,lb,"corr e, v",-0.49345608808544184
+pb_priors,trunc0.05,ub,"corr e, v",0.49345608808544172
+pb_priors,estimation,lb,"corr e, v",-1
+pb_priors,estimation,ub,"corr e, v",0.5
+pb_priors,,start,"corr e, v",0.20000000000000001
+pb_priors,,pshape,"corr u, v",5
+pb_priors,,p1,"corr u, v",0
+pb_priors,,p2,"corr u, v",1.1547005383792517
+pb_priors,,p3,"corr u, v",-2
+pb_priors,,p4,"corr u, v",2
+pb_priors,,p5,"corr u, v",NaN
+pb_priors,,p6,"corr u, v",-2
+pb_priors,,p7,"corr u, v",2
+pb_priors,prior,lb,"corr u, v",-2
+pb_priors,prior,ub,"corr u, v",2
+pb_priors,trunc1e-10,lb,"corr u, v",-1.9999999996
+pb_priors,trunc1e-10,ub,"corr u, v",1.9999999996
+pb_priors,trunc0.05,lb,"corr u, v",-1.8
+pb_priors,trunc0.05,ub,"corr u, v",1.8
+pb_priors,estimation,lb,"corr u, v",-1
+pb_priors,estimation,ub,"corr u, v",0.90000000000000002
+pb_priors,,start,"corr u, v",0
+pb_priors,,pshape,"b1",1
+pb_priors,,p1,"b1",0.59999999999999998
+pb_priors,,p2,"b1",0.10000000000000001
+pb_priors,,p3,"b1",0
+pb_priors,,p4,"b1",1
+pb_priors,,p5,"b1",0.60952380952380947
+pb_priors,,p6,"b1",13.799999999999997
+pb_priors,,p7,"b1",9.1999999999999993
+pb_priors,prior,lb,"b1",0
+pb_priors,prior,ub,"b1",1
+pb_priors,trunc1e-10,lb,"b1",0.078110008619657778
+pb_priors,trunc1e-10,ub,"b1",0.97996947016355029
+pb_priors,trunc0.05,lb,"b1",0.43022493245867921
+pb_priors,trunc0.05,ub,"b1",0.75966978863214651
+pb_priors,estimation,lb,"b1",0
+pb_priors,estimation,ub,"b1",1
+pb_priors,,start,"b1",0.59999999999999998
+pb_priors,,pshape,"b2",1
+pb_priors,,p1,"b2",0.20000000000000001
+pb_priors,,p2,"b2",0.29999999999999999
+pb_priors,,p3,"b2",-1
+pb_priors,,p4,"b2",1
+pb_priors,,p5,"b2",0.25217391304347792
+pb_priors,,p6,"b2",5.7999999999999998
+pb_priors,,p7,"b2",3.8666666666666671
+pb_priors,prior,lb,"b2",-1
+pb_priors,prior,ub,"b2",1
+pb_priors,trunc1e-10,lb,"b2",-0.98170225520645538
+pb_priors,trunc1e-10,ub,"b2",0.9984319696678996
+pb_priors,trunc0.05,lb,"b2",-0.31844861929739232
+pb_priors,trunc0.05,ub,"b2",0.66912433864919607
+pb_priors,estimation,lb,"b2",-0.5
+pb_priors,estimation,ub,"b2",0.94999999999999996
+pb_priors,,start,"b2",0.20000000000000001
+pb_priors,,pshape,"b3",1
+pb_priors,,p1,"b3",1.5
+pb_priors,,p2,"b3",0.20000000000000001
+pb_priors,,p3,"b3",1
+pb_priors,,p4,"b3",3
+pb_priors,,p5,"b3",1.4365079365079365
+pb_priors,,p6,"b3",4.4374999999999991
+pb_priors,,p7,"b3",13.312499999999996
+pb_priors,prior,lb,"b3",1
+pb_priors,prior,ub,"b3",3
+pb_priors,trunc1e-10,lb,"b3",1.0017800262556975
+pb_priors,trunc1e-10,ub,"b3",2.785469580623491
+pb_priors,trunc0.05,lb,"b3",1.205798977733572
+pb_priors,trunc0.05,ub,"b3",1.8597616833062478
+pb_priors,estimation,lb,"b3",1
+pb_priors,estimation,ub,"b3",3
+pb_priors,,start,"b3",1.5
+pb_priors,,pshape,"b4",1
+pb_priors,,p1,"b4",0.5
+pb_priors,,p2,"b4",0.10000000000000001
+pb_priors,,p3,"b4",0
+pb_priors,,p4,"b4",2
+pb_priors,,p5,"b4",0.4861111111111111
+pb_priors,,p6,"b4",18.499999999999996
+pb_priors,,p7,"b4",55.499999999999986
+pb_priors,prior,lb,"b4",0
+pb_priors,prior,ub,"b4",2
+pb_priors,trunc1e-10,lb,"b4",0.077782749945476459
+pb_priors,trunc1e-10,ub,"b4",1.2255643194647523
+pb_priors,trunc0.05,lb,"b4",0.34344734480077638
+pb_priors,trunc0.05,ub,"b4",0.67201274253307219
+pb_priors,estimation,lb,"b4",0
+pb_priors,estimation,ub,"b4",2
+pb_priors,,start,"b4",0.5
+pb_priors,,pshape,"b5",1
+pb_priors,,p1,"b5",0.5
+pb_priors,,p2,"b5",0.45000000000000001
+pb_priors,,p3,"b5",0
+pb_priors,,p4,"b5",1
+pb_priors,,p5,"b5",0
+pb_priors,,p6,"b5",0.11728395061728392
+pb_priors,,p7,"b5",0.11728395061728392
+pb_priors,prior,lb,"b5",0
+pb_priors,prior,ub,"b5",1
+pb_priors,trunc1e-10,lb,"b5",1.7055630741973918e-83
+pb_priors,trunc1e-10,ub,"b5",1
+pb_priors,trunc0.05,lb,"b5",2.5236730161811164e-09
+pb_priors,trunc0.05,ub,"b5",0.99999999747632695
+pb_priors,estimation,lb,"b5",0
+pb_priors,estimation,ub,"b5",1
+pb_priors,,start,"b5",0.5
+pb_priors,,pshape,"b6",1
+pb_priors,,p1,"b6",0.20000000000000001
+pb_priors,,p2,"b6",0.20000000000000001
+pb_priors,,p3,"b6",0
+pb_priors,,p4,"b6",1
+pb_priors,,p5,"b6",0
+pb_priors,,p6,"b6",0.60000000000000009
+pb_priors,,p7,"b6",2.4000000000000004
+pb_priors,prior,lb,"b6",0
+pb_priors,prior,ub,"b6",1
+pb_priors,trunc1e-10,lb,"b6",8.0739870429753523e-18
+pb_priors,trunc1e-10,ub,"b6",0.99990502145685345
+pb_priors,trunc0.05,lb,"b6",0.0025488266926408727
+pb_priors,trunc0.05,ub,"b6",0.62065931796345708
+pb_priors,estimation,lb,"b6",0
+pb_priors,estimation,ub,"b6",1
+pb_priors,,start,"b6",0.20000000000000001
+pb_priors,,pshape,"b7",1
+pb_priors,,p1,"b7",0
+pb_priors,,p2,"b7",0.57735026918962584
+pb_priors,,p3,"b7",-1
+pb_priors,,p4,"b7",1
+pb_priors,,p5,"b7",-1
+pb_priors,,p6,"b7",0.99999999999999956
+pb_priors,,p7,"b7",0.99999999999999956
+pb_priors,prior,lb,"b7",-1
+pb_priors,prior,ub,"b7",1
+pb_priors,trunc1e-10,lb,"b7",-0.99999999979999998
+pb_priors,trunc1e-10,ub,"b7",0.99999999979999998
+pb_priors,trunc0.05,lb,"b7",-0.90000000000000013
+pb_priors,trunc0.05,ub,"b7",0.89999999999999991
+pb_priors,estimation,lb,"b7",-1
+pb_priors,estimation,ub,"b7",1
+pb_priors,,start,"b7",0
+pb_priors,,pshape,"g1",2
+pb_priors,,p1,"g1",0.5
+pb_priors,,p2,"g1",0.10000000000000001
+pb_priors,,p3,"g1",0
+pb_priors,,p4,"g1",Inf
+pb_priors,,p5,"g1",0.48000000000000004
+pb_priors,,p6,"g1",24.999999999999996
+pb_priors,,p7,"g1",0.020000000000000004
+pb_priors,prior,lb,"g1",0
+pb_priors,prior,ub,"g1",Inf
+pb_priors,trunc1e-10,lb,"g1",0.097711148758771266
+pb_priors,trunc1e-10,ub,"g1",1.4184380335885891
+pb_priors,trunc0.05,lb,"g1",0.3476425168350174
+pb_priors,trunc0.05,ub,"g1",0.67504806549541219
+pb_priors,estimation,lb,"g1",0
+pb_priors,estimation,ub,"g1",Inf
+pb_priors,,start,"g1",0.5
+pb_priors,,pshape,"g2",2
+pb_priors,,p1,"g2",2
+pb_priors,,p2,"g2",0.5
+pb_priors,,p3,"g2",1
+pb_priors,,p4,"g2",Inf
+pb_priors,,p5,"g2",1.75
+pb_priors,,p6,"g2",4
+pb_priors,,p7,"g2",0.25
+pb_priors,prior,lb,"g2",1
+pb_priors,prior,ub,"g2",Inf
+pb_priors,trunc1e-10,lb,"g2",1.0017522721142949
+pb_priors,trunc1e-10,ub,"g2",8.9247455286218056
+pb_priors,trunc0.05,lb,"g2",1.3415795991874577
+pb_priors,trunc0.05,ub,"g2",2.9384141319831816
+pb_priors,estimation,lb,"g2",1.2
+pb_priors,estimation,ub,"g2",4
+pb_priors,,start,"g2",2
+pb_priors,,pshape,"g3",2
+pb_priors,,p1,"g3",0.5
+pb_priors,,p2,"g3",0.20000000000000001
+pb_priors,,p3,"g3",-1
+pb_priors,,p4,"g3",Inf
+pb_priors,,p5,"g3",0.47333333333333316
+pb_priors,,p6,"g3",56.249999999999986
+pb_priors,,p7,"g3",0.026666666666666672
+pb_priors,prior,lb,"g3",-1
+pb_priors,prior,ub,"g3",Inf
+pb_priors,trunc1e-10,lb,"g3",-0.4457368529192387
+pb_priors,trunc1e-10,ub,"g3",2.1413382413575692
+pb_priors,trunc0.05,lb,"g3",0.18687175363384978
+pb_priors,trunc0.05,ub,"g3",0.84341966055557682
+pb_priors,estimation,lb,"g3",-1
+pb_priors,estimation,ub,"g3",Inf
+pb_priors,,start,"g3",0.5
+pb_priors,,pshape,"g4",2
+pb_priors,,p1,"g4",2
+pb_priors,,p2,"g4",0.5
+pb_priors,,p3,"g4",1
+pb_priors,,p4,"g4",5
+pb_priors,,p5,"g4",1.75
+pb_priors,,p6,"g4",4
+pb_priors,,p7,"g4",0.25
+pb_priors,prior,lb,"g4",1
+pb_priors,prior,ub,"g4",Inf
+pb_priors,trunc1e-10,lb,"g4",1.0017522721142949
+pb_priors,trunc1e-10,ub,"g4",8.9247455286218056
+pb_priors,trunc0.05,lb,"g4",1.3415795991874577
+pb_priors,trunc0.05,ub,"g4",2.9384141319831816
+pb_priors,estimation,lb,"g4",1
+pb_priors,estimation,ub,"g4",Inf
+pb_priors,,start,"g4",2
+pb_priors,,pshape,"g5",2
+pb_priors,,p1,"g5",0.5
+pb_priors,,p2,"g5",0.69999999999999996
+pb_priors,,p3,"g5",0
+pb_priors,,p4,"g5",Inf
+pb_priors,,p5,"g5",0
+pb_priors,,p6,"g5",0.51020408163265318
+pb_priors,,p7,"g5",0.97999999999999987
+pb_priors,prior,lb,"g5",0
+pb_priors,prior,ub,"g5",Inf
+pb_priors,trunc1e-10,lb,"g5",1.9443408891351997e-20
+pb_priors,trunc1e-10,ub,"g5",20.541650075243577
+pb_priors,trunc0.05,lb,"g5",0.0021847136223096782
+pb_priors,trunc0.05,ub,"g5",1.9069424068800187
+pb_priors,estimation,lb,"g5",0
+pb_priors,estimation,ub,"g5",Inf
+pb_priors,,start,"g5",0.5
+pb_priors,,pshape,"g6",2
+pb_priors,,p1,"g6",1.5
+pb_priors,,p2,"g6",0.69999999999999996
+pb_priors,,p3,"g6",1
+pb_priors,,p4,"g6",Inf
+pb_priors,,p5,"g6",1
+pb_priors,,p6,"g6",0.51020408163265318
+pb_priors,,p7,"g6",0.97999999999999987
+pb_priors,prior,lb,"g6",1
+pb_priors,prior,ub,"g6",Inf
+pb_priors,trunc1e-10,lb,"g6",1
+pb_priors,trunc1e-10,ub,"g6",21.541650075243577
+pb_priors,trunc0.05,lb,"g6",1.0021847136223097
+pb_priors,trunc0.05,ub,"g6",2.9069424068800185
+pb_priors,estimation,lb,"g6",1
+pb_priors,estimation,ub,"g6",Inf
+pb_priors,,start,"g6",1.5
+pb_priors,,pshape,"g7",2
+pb_priors,,p1,"g7",0.5
+pb_priors,,p2,"g7",0.5
+pb_priors,,p3,"g7",0
+pb_priors,,p4,"g7",Inf
+pb_priors,,p5,"g7",0
+pb_priors,,p6,"g7",1
+pb_priors,,p7,"g7",0.5
+pb_priors,prior,lb,"g7",0
+pb_priors,prior,ub,"g7",Inf
+pb_priors,trunc1e-10,lb,"g7",5.0000000002499916e-11
+pb_priors,trunc1e-10,ub,"g7",11.512925423600045
+pb_priors,trunc0.05,lb,"g7",0.025646647193775275
+pb_priors,trunc0.05,ub,"g7",1.4978661367769952
+pb_priors,estimation,lb,"g7",0
+pb_priors,estimation,ub,"g7",Inf
+pb_priors,,start,"g7",0.5
+pb_priors,,pshape,"n1",3
+pb_priors,,p1,"n1",0
+pb_priors,,p2,"n1",1
+pb_priors,,p3,"n1",-Inf
+pb_priors,,p4,"n1",Inf
+pb_priors,,p5,"n1",0
+pb_priors,,p6,"n1",0
+pb_priors,,p7,"n1",1
+pb_priors,prior,lb,"n1",-Inf
+pb_priors,prior,ub,"n1",Inf
+pb_priors,trunc1e-10,lb,"n1",-6.3613409024040566
+pb_priors,trunc1e-10,ub,"n1",6.3613408896974226
+pb_priors,trunc0.05,lb,"n1",-1.6448536269514729
+pb_priors,trunc0.05,ub,"n1",1.6448536269514724
+pb_priors,estimation,lb,"n1",-Inf
+pb_priors,estimation,ub,"n1",Inf
+pb_priors,,start,"n1",0
+pb_priors,,pshape,"n2",3
+pb_priors,,p1,"n2",0.5
+pb_priors,,p2,"n2",0.40000000000000002
+pb_priors,,p3,"n2",0
+pb_priors,,p4,"n2",1
+pb_priors,,p5,"n2",0.5
+pb_priors,,p6,"n2",0.5
+pb_priors,,p7,"n2",0.40000000000000002
+pb_priors,prior,lb,"n2",0
+pb_priors,prior,ub,"n2",1
+pb_priors,trunc1e-10,lb,"n2",0
+pb_priors,trunc1e-10,ub,"n2",1
+pb_priors,trunc0.05,lb,"n2",0
+pb_priors,trunc0.05,ub,"n2",1
+pb_priors,estimation,lb,"n2",0
+pb_priors,estimation,ub,"n2",1
+pb_priors,,start,"n2",0.5
+pb_priors,,pshape,"n3",3
+pb_priors,,p1,"n3",1
+pb_priors,,p2,"n3",0.5
+pb_priors,,p3,"n3",0
+pb_priors,,p4,"n3",Inf
+pb_priors,,p5,"n3",1
+pb_priors,,p6,"n3",1
+pb_priors,,p7,"n3",0.5
+pb_priors,prior,lb,"n3",0
+pb_priors,prior,ub,"n3",Inf
+pb_priors,trunc1e-10,lb,"n3",0
+pb_priors,trunc1e-10,ub,"n3",4.1806704448487118
+pb_priors,trunc0.05,lb,"n3",0.17757318652426357
+pb_priors,trunc0.05,ub,"n3",1.8224268134757362
+pb_priors,estimation,lb,"n3",0
+pb_priors,estimation,ub,"n3",Inf
+pb_priors,,start,"n3",1
+pb_priors,,pshape,"n4",3
+pb_priors,,p1,"n4",1
+pb_priors,,p2,"n4",0.5
+pb_priors,,p3,"n4",-Inf
+pb_priors,,p4,"n4",1.5
+pb_priors,,p5,"n4",1
+pb_priors,,p6,"n4",1
+pb_priors,,p7,"n4",0.5
+pb_priors,prior,lb,"n4",-Inf
+pb_priors,prior,ub,"n4",1.5
+pb_priors,trunc1e-10,lb,"n4",-2.1806704512020283
+pb_priors,trunc1e-10,ub,"n4",1.5
+pb_priors,trunc0.05,lb,"n4",0.17757318652426357
+pb_priors,trunc0.05,ub,"n4",1.5
+pb_priors,estimation,lb,"n4",-Inf
+pb_priors,estimation,ub,"n4",1.5
+pb_priors,,start,"n4",1
+pb_priors,,pshape,"i1",4
+pb_priors,,p1,"i1",0.10000000000000001
+pb_priors,,p2,"i1",2
+pb_priors,,p3,"i1",0
+pb_priors,,p4,"i1",Inf
+pb_priors,,p5,"i1",0.04610444626129187
+pb_priors,,p6,"i1",0.0063802419324961689
+pb_priors,,p7,"i1",2.0015910827761836
+pb_priors,prior,lb,"i1",0
+pb_priors,prior,ub,"i1",Inf
+pb_priors,trunc1e-10,lb,"i1",0.011769758788137233
+pb_priors,trunc1e-10,ub,"i1",5595.7204326440196
+pb_priors,trunc0.05,lb,"i1",0.032624242231719412
+pb_priors,trunc0.05,ub,"i1",0.2490405064422325
+pb_priors,estimation,lb,"i1",0
+pb_priors,estimation,ub,"i1",Inf
+pb_priors,,start,"i1",0.10000000000000001
+pb_priors,,pshape,"i2",4
+pb_priors,,p1,"i2",0.10000000000000001
+pb_priors,,p2,"i2",Inf
+pb_priors,,p3,"i2",0
+pb_priors,,p4,"i2",Inf
+pb_priors,,p5,"i2",0.046065886596178066
+pb_priors,,p6,"i2",0.0063661977236758151
+pb_priors,,p7,"i2",2
+pb_priors,prior,lb,"i2",0
+pb_priors,prior,ub,"i2",Inf
+pb_priors,trunc1e-10,lb,"i2",0.011757560444310738
+pb_priors,trunc1e-10,ub,"i2",5641.8958353365206
+pb_priors,trunc0.05,lb,"i2",0.032596694674544499
+pb_priors,trunc0.05,ub,"i2",0.24911206802061714
+pb_priors,estimation,lb,"i2",0
+pb_priors,estimation,ub,"i2",Inf
+pb_priors,,start,"i2",0.10000000000000001
+pb_priors,,pshape,"i3",4
+pb_priors,,p1,"i3",0.5
+pb_priors,,p2,"i3",0.20000000000000001
+pb_priors,,p3,"i3",0.10000000000000001
+pb_priors,,p4,"i3",Inf
+pb_priors,,p5,"i3",0.38993238140351227
+pb_priors,,p6,"i3",0.43502512772621715
+pb_priors,,p7,"i3",4.1751256386310853
+pb_priors,prior,lb,"i3",0.10000000000000001
+pb_priors,prior,ub,"i3",Inf
+pb_priors,trunc1e-10,lb,"i3",0.19043688190098779
+pb_priors,trunc1e-10,ub,"i3",96.309184917941906
+pb_priors,trunc0.05,lb,"i3",0.31100920860303555
+pb_priors,trunc0.05,ub,"i3",0.84580708740867994
+pb_priors,estimation,lb,"i3",0.10000000000000001
+pb_priors,estimation,ub,"i3",Inf
+pb_priors,,start,"i3",0.5
+pb_priors,,pshape,"i4",4
+pb_priors,,p1,"i4",0.5
+pb_priors,,p2,"i4",0.20000000000000001
+pb_priors,,p3,"i4",-0.5
+pb_priors,,p4,"i4",Inf
+pb_priors,,p5,"i4",0.41745324979948373
+pb_priors,,p6,"i4",13.244775160932269
+pb_priors,,p7,"i4",14.735360731665644
+pb_priors,prior,lb,"i4",-0.5
+pb_priors,prior,ub,"i4",Inf
+pb_priors,trunc1e-10,lb,"i4",-0.089479109515298139
+pb_priors,trunc1e-10,ub,"i4",5.9817941923265776
+pb_priors,trunc0.05,lb,"i4",0.23301780811584616
+pb_priors,trunc0.05,ub,"i4",0.86801669155701333
+pb_priors,estimation,lb,"i4",-0.5
+pb_priors,estimation,ub,"i4",Inf
+pb_priors,,start,"i4",0.5
+pb_priors,,pshape,"i5",4
+pb_priors,,p1,"i5",1
+pb_priors,,p2,"i5",0.040000000000000001
+pb_priors,,p3,"i5",0
+pb_priors,,p4,"i5",Inf
+pb_priors,,p5,"i5",0.99603393134098628
+pb_priors,,p6,"i5",313.24979952882035
+pb_priors,,p7,"i5",314.74940048803944
+pb_priors,prior,lb,"i5",0
+pb_priors,prior,ub,"i5",Inf
+pb_priors,trunc1e-10,lb,"i5",0.79030818081015719
+pb_priors,trunc1e-10,ub,"i5",1.3176309686850896
+pb_priors,trunc0.05,lb,"i5",0.93656080368663985
+pb_priors,trunc0.05,ub,"i5",1.0679649413557872
+pb_priors,estimation,lb,"i5",0
+pb_priors,estimation,ub,"i5",Inf
+pb_priors,,start,"i5",1
+pb_priors,,pshape,"i6",4
+pb_priors,,p1,"i6",1.5
+pb_priors,,p2,"i6",0.040000000000000001
+pb_priors,,p3,"i6",0.5
+pb_priors,,p4,"i6",Inf
+pb_priors,,p5,"i6",1.4960339313409863
+pb_priors,,p6,"i6",313.24979952882035
+pb_priors,,p7,"i6",314.74940048803944
+pb_priors,prior,lb,"i6",0.5
+pb_priors,prior,ub,"i6",Inf
+pb_priors,trunc1e-10,lb,"i6",1.2903081808101571
+pb_priors,trunc1e-10,ub,"i6",1.8176309686850896
+pb_priors,trunc0.05,lb,"i6",1.43656080368664
+pb_priors,trunc0.05,ub,"i6",1.5679649413557872
+pb_priors,estimation,lb,"i6",0.5
+pb_priors,estimation,ub,"i6",Inf
+pb_priors,,start,"i6",1.5
+pb_priors,,pshape,"i7",4
+pb_priors,,p1,"i7",0.5
+pb_priors,,p2,"i7",0.20000000000000001
+pb_priors,,p3,"i7",0.10000000000000001
+pb_priors,,p4,"i7",4
+pb_priors,,p5,"i7",0.38993238140351227
+pb_priors,,p6,"i7",0.43502512772621715
+pb_priors,,p7,"i7",4.1751256386310853
+pb_priors,prior,lb,"i7",0.10000000000000001
+pb_priors,prior,ub,"i7",Inf
+pb_priors,trunc1e-10,lb,"i7",0.19043688190098779
+pb_priors,trunc1e-10,ub,"i7",96.309184917941906
+pb_priors,trunc0.05,lb,"i7",0.31100920860303555
+pb_priors,trunc0.05,ub,"i7",0.84580708740867994
+pb_priors,estimation,lb,"i7",0.10000000000000001
+pb_priors,estimation,ub,"i7",Inf
+pb_priors,,start,"i7",0.5
+pb_priors,,pshape,"i8",4
+pb_priors,,p1,"i8",1
+pb_priors,,p2,"i8",0.01
+pb_priors,,p3,"i8",0
+pb_priors,,p4,"i8",Inf
+pb_priors,,p5,"i8",0.99975013366963295
+pb_priors,,p6,"i8",5000.7499149386113
+pb_priors,,p7,"i8",5002.2498899496168
+pb_priors,prior,lb,"i8",0
+pb_priors,prior,ub,"i8",Inf
+pb_priors,trunc1e-10,lb,"i8",0.93953928015604948
+pb_priors,trunc1e-10,ub,"i8",1.0670488931005855
+pb_priors,trunc0.05,lb,"i8",0.98369498664123411
+pb_priors,trunc0.05,ub,"i8",1.0165891828717351
+pb_priors,estimation,lb,"i8",0
+pb_priors,estimation,ub,"i8",Inf
+pb_priors,,start,"i8",1
+pb_priors,,pshape,"i9",4
+pb_priors,,p1,"i9",0.5
+pb_priors,,p2,"i9",Inf
+pb_priors,,p3,"i9",0.20000000000000001
+pb_priors,,p4,"i9",Inf
+pb_priors,,p5,"i9",0.33819765978853422
+pb_priors,,p6,"i9",0.057295779513082318
+pb_priors,,p7,"i9",2
+pb_priors,prior,lb,"i9",0.20000000000000001
+pb_priors,prior,ub,"i9",Inf
+pb_priors,trunc1e-10,lb,"i9",0.23527268133293222
+pb_priors,trunc1e-10,ub,"i9",16925.88750600956
+pb_priors,trunc0.05,lb,"i9",0.29779008402363349
+pb_priors,trunc0.05,ub,"i9",0.94733620406185137
+pb_priors,estimation,lb,"i9",0.20000000000000001
+pb_priors,estimation,ub,"i9",Inf
+pb_priors,,start,"i9",0.5
+pb_priors,,pshape,"u1",5
+pb_priors,,p1,"u1",0.5
+pb_priors,,p2,"u1",0.10000000000000001
+pb_priors,,p3,"u1",0.32679491924311227
+pb_priors,,p4,"u1",0.67320508075688767
+pb_priors,,p5,"u1",NaN
+pb_priors,,p6,"u1",0.32679491924311227
+pb_priors,,p7,"u1",0.67320508075688767
+pb_priors,prior,lb,"u1",0.32679491924311227
+pb_priors,prior,ub,"u1",0.67320508075688767
+pb_priors,trunc1e-10,lb,"u1",0.32679491927775328
+pb_priors,trunc1e-10,ub,"u1",0.67320508072224661
+pb_priors,trunc0.05,lb,"u1",0.34411542731880101
+pb_priors,trunc0.05,ub,"u1",0.65588457268119893
+pb_priors,estimation,lb,"u1",0.32679491924311227
+pb_priors,estimation,ub,"u1",0.67320508075688767
+pb_priors,,start,"u1",0.5
+pb_priors,,pshape,"u2",5
+pb_priors,,p1,"u2",0.5
+pb_priors,,p2,"u2",0.86602540378443871
+pb_priors,,p3,"u2",-1
+pb_priors,,p4,"u2",2
+pb_priors,,p5,"u2",NaN
+pb_priors,,p6,"u2",-1
+pb_priors,,p7,"u2",2
+pb_priors,prior,lb,"u2",-1
+pb_priors,prior,ub,"u2",2
+pb_priors,trunc1e-10,lb,"u2",-0.99999999969999998
+pb_priors,trunc1e-10,ub,"u2",1.9999999997
+pb_priors,trunc0.05,lb,"u2",-0.84999999999999998
+pb_priors,trunc0.05,ub,"u2",1.8500000000000001
+pb_priors,estimation,lb,"u2",-1
+pb_priors,estimation,ub,"u2",2
+pb_priors,,start,"u2",0.5
+pb_priors,,pshape,"u3",5
+pb_priors,,p1,"u3",0.5
+pb_priors,,p2,"u3",0.10000000000000001
+pb_priors,,p3,"u3",0.32679491924311227
+pb_priors,,p4,"u3",0.67320508075688767
+pb_priors,,p5,"u3",NaN
+pb_priors,,p6,"u3",0.32679491924311227
+pb_priors,,p7,"u3",0.67320508075688767
+pb_priors,prior,lb,"u3",0.32679491924311227
+pb_priors,prior,ub,"u3",0.67320508075688767
+pb_priors,trunc1e-10,lb,"u3",0.32679491927775328
+pb_priors,trunc1e-10,ub,"u3",0.67320508072224661
+pb_priors,trunc0.05,lb,"u3",0.34411542731880101
+pb_priors,trunc0.05,ub,"u3",0.65588457268119893
+pb_priors,estimation,lb,"u3",0.32679491924311227
+pb_priors,estimation,ub,"u3",0.67320508075688767
+pb_priors,,start,"u3",0.5
+pb_priors,,pshape,"j1",6
+pb_priors,,p1,"j1",0.5
+pb_priors,,p2,"j1",0.20000000000000001
+pb_priors,,p3,"j1",0
+pb_priors,,p4,"j1",Inf
+pb_priors,,p5,"j1",0.39189189189189183
+pb_priors,,p6,"j1",7.2499999999999991
+pb_priors,,p7,"j1",16.5
+pb_priors,prior,lb,"j1",0
+pb_priors,prior,ub,"j1",Inf
+pb_priors,trunc1e-10,lb,"j1",0.088142855115278668
+pb_priors,trunc1e-10,ub,"j1",14.908001718723705
+pb_priors,trunc0.05,lb,"j1",0.26908851693459301
+pb_priors,trunc0.05,ub,"j1",0.87185726774466643
+pb_priors,estimation,lb,"j1",0
+pb_priors,estimation,ub,"j1",Inf
+pb_priors,,start,"j1",0.5
+pb_priors,,pshape,"j2",6
+pb_priors,,p1,"j2",0.5
+pb_priors,,p2,"j2",0.20000000000000001
+pb_priors,,p3,"j2",0.10000000000000001
+pb_priors,,p4,"j2",Inf
+pb_priors,,p5,"j2",0.45714285714285718
+pb_priors,,p6,"j2",5
+pb_priors,,p7,"j2",12
+pb_priors,prior,lb,"j2",0.10000000000000001
+pb_priors,prior,ub,"j2",Inf
+pb_priors,trunc1e-10,lb,"j2",0.16878109485919165
+pb_priors,trunc1e-10,ub,"j2",38.501475043248782
+pb_priors,trunc0.05,lb,"j2",0.33780002841246759
+pb_priors,trunc0.05,ub,"j2",1.0567492895142161
+pb_priors,estimation,lb,"j2",0.10000000000000001
+pb_priors,estimation,ub,"j2",Inf
+pb_priors,,start,"j2",0.5
+pb_priors,,pshape,"j3",6
+pb_priors,,p1,"j3",0.5
+pb_priors,,p2,"j3",0.20000000000000001
+pb_priors,,p3,"j3",-0.5
+pb_priors,,p4,"j3",Inf
+pb_priors,,p5,"j3",-0.035714285714285698
+pb_priors,,p6,"j3",25.999999999999996
+pb_priors,,p7,"j3",53.999999999999993
+pb_priors,prior,lb,"j3",-0.5
+pb_priors,prior,ub,"j3",Inf
+pb_priors,trunc1e-10,lb,"j3",-0.32465716330122957
+pb_priors,trunc1e-10,ub,"j3",1.7792572350026772
+pb_priors,trunc0.05,lb,"j3",-0.13965570239011671
+pb_priors,trunc0.05,ub,"j3",0.18212433766071134
+pb_priors,estimation,lb,"j3",-0.5
+pb_priors,estimation,ub,"j3",Inf
+pb_priors,,start,"j3",0.5
+pb_priors,,pshape,"j4",6
+pb_priors,,p1,"j4",0.5
+pb_priors,,p2,"j4",Inf
+pb_priors,,p3,"j4",0.10000000000000001
+pb_priors,,p4,"j4",3
+pb_priors,,p5,"j4",0.26666666666666666
+pb_priors,,p6,"j4",1
+pb_priors,,p7,"j4",4
+pb_priors,prior,lb,"j4",0.10000000000000001
+pb_priors,prior,ub,"j4",Inf
+pb_priors,trunc1e-10,lb,"j4",0.11898687441650005
+pb_priors,trunc1e-10,ub,"j4",35355.272392366103
+pb_priors,trunc0.05,lb,"j4",0.20539930009839996
+pb_priors,trunc0.05,ub,"j4",1.5070178816410646
+pb_priors,estimation,lb,"j4",0.10000000000000001
+pb_priors,estimation,ub,"j4",Inf
+pb_priors,,start,"j4",0.5
+pb_priors,,pshape,"w1",8
+pb_priors,,p1,"w1",1
+pb_priors,,p2,"w1",0.5
+pb_priors,,p3,"w1",0
+pb_priors,,p4,"w1",Inf
+pb_priors,,p5,"w1",0.83022883488424659
+pb_priors,,p6,"w1",2.101349094688544
+pb_priors,,p7,"w1",1.1290633895396089
+pb_priors,prior,lb,"w1",0
+pb_priors,prior,ub,"w1",Inf
+pb_priors,trunc1e-10,lb,"w1",1.9673008890444499e-05
+pb_priors,trunc1e-10,ub,"w1",5.0231483504870642
+pb_priors,trunc0.05,lb,"w1",0.27469820798005029
+pb_priors,trunc0.05,ub,"w1",1.9031754993963199
+pb_priors,estimation,lb,"w1",0
+pb_priors,estimation,ub,"w1",Inf
+pb_priors,,start,"w1",1
+pb_priors,,pshape,"w2",8
+pb_priors,,p1,"w2",2
+pb_priors,,p2,"w2",0.5
+pb_priors,,p3,"w2",1
+pb_priors,,p4,"w2",Inf
+pb_priors,,p5,"w2",1.8302288348842466
+pb_priors,,p6,"w2",2.101349094688544
+pb_priors,,p7,"w2",1.1290633895396089
+pb_priors,prior,lb,"w2",1
+pb_priors,prior,ub,"w2",Inf
+pb_priors,trunc1e-10,lb,"w2",1.0000196730088904
+pb_priors,trunc1e-10,ub,"w2",6.0231483504870642
+pb_priors,trunc0.05,lb,"w2",1.2746982079800504
+pb_priors,trunc0.05,ub,"w2",2.9031754993963199
+pb_priors,estimation,lb,"w2",1
+pb_priors,estimation,ub,"w2",Inf
+pb_priors,,start,"w2",2
+pb_priors,,pshape,"w3",8
+pb_priors,,p1,"w3",1
+pb_priors,,p2,"w3",1
+pb_priors,,p3,"w3",0
+pb_priors,,p4,"w3",Inf
+pb_priors,,p5,"w3",2.2204460492503308e-16
+pb_priors,,p6,"w3",1.0000000000000002
+pb_priors,,p7,"w3",1.0000000000000002
+pb_priors,prior,lb,"w3",0
+pb_priors,prior,ub,"w3",Inf
+pb_priors,trunc1e-10,lb,"w3",1.0000000827903764e-10
+pb_priors,trunc1e-10,ub,"w3",23.025850847200079
+pb_priors,trunc0.05,lb,"w3",0.051293294387550627
+pb_priors,trunc0.05,ub,"w3",2.99573227355399
+pb_priors,estimation,lb,"w3",0
+pb_priors,estimation,ub,"w3",Inf
+pb_priors,,start,"w3",1
+pb_priors,,pshape,"w4",8
+pb_priors,,p1,"w4",0.5
+pb_priors,,p2,"w4",0.69999999999999996
+pb_priors,,p3,"w4",0
+pb_priors,,p4,"w4",Inf
+pb_priors,,p5,"w4",0
+pb_priors,,p6,"w4",0.72738455127190738
+pb_priors,,p7,"w4",0.40913488752265187
+pb_priors,prior,lb,"w4",0
+pb_priors,prior,ub,"w4",Inf
+pb_priors,trunc1e-10,lb,"w4",7.3110610576480593e-15
+pb_priors,trunc1e-10,ub,"w4",30.522853498748926
+pb_priors,trunc0.05,lb,"w4",0.0068940194304690228
+pb_priors,trunc0.05,ub,"w4",1.8490872798054683
+pb_priors,estimation,lb,"w4",0
+pb_priors,estimation,ub,"w4",Inf
+pb_priors,,start,"w4",0.5
+pb_priors,,pshape,"w5",8
+pb_priors,,p1,"w5",2
+pb_priors,,p2,"w5",0.5
+pb_priors,,p3,"w5",1
+pb_priors,,p4,"w5",4
+pb_priors,,p5,"w5",1.8302288348842466
+pb_priors,,p6,"w5",2.101349094688544
+pb_priors,,p7,"w5",1.1290633895396089
+pb_priors,prior,lb,"w5",1
+pb_priors,prior,ub,"w5",Inf
+pb_priors,trunc1e-10,lb,"w5",1.0000196730088904
+pb_priors,trunc1e-10,ub,"w5",6.0231483504870642
+pb_priors,trunc0.05,lb,"w5",1.2746982079800504
+pb_priors,trunc0.05,ub,"w5",2.9031754993963199
+pb_priors,estimation,lb,"w5",1
+pb_priors,estimation,ub,"w5",Inf
+pb_priors,,start,"w5",2
+pb_priors,,pshape,"w6",8
+pb_priors,,p1,"w6",2
+pb_priors,,p2,"w6",1
+pb_priors,,p3,"w6",1
+pb_priors,,p4,"w6",Inf
+pb_priors,,p5,"w6",1.0000000000000002
+pb_priors,,p6,"w6",1.0000000000000002
+pb_priors,,p7,"w6",1.0000000000000002
+pb_priors,prior,lb,"w6",1
+pb_priors,prior,ub,"w6",Inf
+pb_priors,trunc1e-10,lb,"w6",1.0000000001
+pb_priors,trunc1e-10,ub,"w6",24.025850847200079
+pb_priors,trunc0.05,lb,"w6",1.0512932943875506
+pb_priors,trunc0.05,ub,"w6",3.99573227355399
+pb_priors,estimation,lb,"w6",1
+pb_priors,estimation,ub,"w6",Inf
+pb_priors,,start,"w6",2
+pb_priors,0,lpdf,"stderr e",-Inf
+pb_priors,0.10000000000000001,lpdf,"stderr e",-Inf
+pb_priors,0.25,lpdf,"stderr e",-2.3802664790682115
+pb_priors,0.38993238140351227,lpdf,"stderr e",1.2889236181954251
+pb_priors,0.40000000000000002,lpdf,"stderr e",1.2830285709081184
+pb_priors,0.54999999999999993,lpdf,"stderr e",0.52736584167037148
+pb_priors,0.69999999999999996,lpdf,"stderr e",-0.49149047569326687
+pb_priors,0.84999999999999998,lpdf,"stderr e",-1.4287738253315168
+pb_priors,0.99999999999999989,lpdf,"stderr e",-2.2541558154083683
+pb_priors,1.1500000000000001,lpdf,"stderr e",-2.9806612286930259
+pb_priors,1.3,lpdf,"stderr e",-3.6254630464390809
+pb_priors,1,curve_x,"stderr e",0.27884270895161711
+pb_priors,1,curve_f,"stderr e",0.65461103502565365
+pb_priors,50,curve_x,"stderr e",0.51449442160351488
+pb_priors,50,curve_f,"stderr e",2.139980826992252
+pb_priors,100,curve_x,"stderr e",0.75495535288096161
+pb_priors,100,curve_f,"stderr e",0.42831969442388418
+pb_priors,150,curve_x,"stderr e",0.99541628415840833
+pb_priors,150,curve_f,"stderr e",0.10747599071025395
+pb_priors,200,curve_x,"stderr e",1.235877215435855
+pb_priors,200,curve_f,"stderr e",0.034776973700717341
+pb_priors,0,lpdf,"stderr u",-Inf
+pb_priors,0.10000000000000001,lpdf,"stderr u",-Inf
+pb_priors,0.25,lpdf,"stderr u",-2.6765741240026149
+pb_priors,0.40000000000000002,lpdf,"stderr u",0.80472894541110307
+pb_priors,0.45714285714285718,lpdf,"stderr u",0.91758856873099148
+pb_priors,0.54999999999999993,lpdf,"stderr u",0.74425096643172939
+pb_priors,0.69999999999999996,lpdf,"stderr u",0.11936534815815225
+pb_priors,0.84999999999999998,lpdf,"stderr u",-0.60930617770798312
+pb_priors,0.99999999999999989,lpdf,"stderr u",-1.3300015197101094
+pb_priors,1.1500000000000001,lpdf,"stderr u",-2.0122308816755212
+pb_priors,1.3,lpdf,"stderr u",-2.6493315824281316
+pb_priors,1,curve_x,"stderr u",0.29071618550419531
+pb_priors,1,curve_f,"stderr u",0.44957673234093232
+pb_priors,50,curve_x,"stderr u",0.58856252770488171
+pb_priors,50,curve_f,"stderr u",1.8353130657312753
+pb_priors,100,curve_x,"stderr u",0.89248736668517392
+pb_priors,100,curve_f,"stderr u",0.44205508806389404
+pb_priors,150,curve_x,"stderr u",1.196412205665466
+pb_priors,150,curve_f,"stderr u",0.10923932029178469
+pb_priors,200,curve_x,"stderr u",1.5003370446457585
+pb_priors,200,curve_f,"stderr u",0.032321503940685475
+pb_priors,0,lpdf,"stderr v",-Inf
+pb_priors,0.10000000000000001,lpdf,"stderr v",-Inf
+pb_priors,0.25,lpdf,"stderr v",0.22722094809048299
+pb_priors,0.40000000000000002,lpdf,"stderr v",0.80666248977031829
+pb_priors,0.54999999999999993,lpdf,"stderr v",0.52305781409481167
+pb_priors,0.69999999999999996,lpdf,"stderr v",-0.11389596854984418
+pb_priors,0.84999999999999998,lpdf,"stderr v",-0.94446531460721506
+pb_priors,0.99999999999999989,lpdf,"stderr v",-1.8975006442253521
+pb_priors,1.1500000000000001,lpdf,"stderr v",-2.9350486047435762
+pb_priors,1.3,lpdf,"stderr v",-4.0344544268700071
+pb_priors,1,curve_x,"stderr v",0.14285524136284228
+pb_priors,1,curve_f,"stderr v",0.085456015109198605
+pb_priors,50,curve_x,"stderr v",0.45393601016305479
+pb_priors,50,curve_f,"stderr v",2.145351412859275
+pb_priors,100,curve_x,"stderr v",0.77136536608163886
+pb_priors,100,curve_f,"stderr v",0.6123825566162503
+pb_priors,150,curve_x,"stderr v",1.0887947220002232
+pb_priors,150,curve_f,"stderr v",0.081825045094840357
+pb_priors,200,curve_x,"stderr v",1.4062240779188073
+pb_priors,200,curve_f,"stderr v",0.0078893770563899877
+pb_priors,-1.1000000000000001,lpdf,"corr e, u",-Inf
+pb_priors,-1,lpdf,"corr e, u",-Inf
+pb_priors,-0.75,lpdf,"corr e, u",-3.1394473751905472
+pb_priors,-0.5,lpdf,"corr e, u",-0.95351712221909501
+pb_priors,-0.25,lpdf,"corr e, u",-0.048546053000355194
+pb_priors,0,lpdf,"corr e, u",0.21319350494646105
+pb_priors,0.25,lpdf,"corr e, u",-0.048546053000355194
+pb_priors,0.5,lpdf,"corr e, u",-0.95351712221909413
+pb_priors,0.75,lpdf,"corr e, u",-3.1394473751905476
+pb_priors,1,lpdf,"corr e, u",-Inf
+pb_priors,1.1000000000000001,lpdf,"corr e, u",-Inf
+pb_priors,1,curve_x,"corr e, u",-0.79228762704556566
+pb_priors,1,curve_f,"corr e, u",0.02250238272550379
+pb_priors,50,curve_x,"corr e, u",-0.40211583081207103
+pb_priors,50,curve_f,"corr e, u",0.6052531358925306
+pb_priors,100,curve_x,"corr e, u",-0.0039813448595254555
+pb_priors,100,curve_f,"corr e, u",1.2375445556674904
+pb_priors,150,curve_x,"corr e, u",0.39415314109302008
+pb_priors,150,curve_f,"corr e, u",0.62403425232359766
+pb_priors,200,curve_x,"corr e, u",0.79228762704556566
+pb_priors,200,curve_f,"corr e, u",0.02250238272550379
+pb_priors,-1.2,lpdf,"corr e, v",-7.7149657288787363
+pb_priors,-0.89999999999999991,lpdf,"corr e, v",-4.2149657288787363
+pb_priors,-0.59999999999999998,lpdf,"corr e, v",-1.7149657288787366
+pb_priors,-0.29999999999999999,lpdf,"corr e, v",-0.21496572887873655
+pb_priors,0,lpdf,"corr e, v",0.28503427112126345
+pb_priors,0.29999999999999999,lpdf,"corr e, v",-0.21496572887873655
+pb_priors,0.59999999999999998,lpdf,"corr e, v",-1.7149657288787366
+pb_priors,0.89999999999999991,lpdf,"corr e, v",-4.2149657288787363
+pb_priors,1.2,lpdf,"corr e, v",-7.7149657288787363
+pb_priors,1,curve_x,"corr e, v",-0.92706969185034405
+pb_priors,1,curve_f,"corr e, v",0.011223633590213299
+pb_priors,50,curve_x,"corr e, v",-0.47052280842655647
+pb_priors,50,curve_f,"corr e, v",0.38871078647646207
+pb_priors,100,curve_x,"corr e, v",-0.0046586416675896683
+pb_priors,100,curve_f,"corr e, v",1.3296472735733056
+pb_priors,150,curve_x,"corr e, v",0.46120552509137713
+pb_priors,150,curve_f,"corr e, v",0.40791725522740852
+pb_priors,200,curve_x,"corr e, v",0.92706969185034405
+pb_priors,200,curve_f,"corr e, v",0.011223633590213299
+pb_priors,-2.1000000000000001,lpdf,"corr u, v",-Inf
+pb_priors,-2,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,-1.5,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,-1,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,-0.5,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,0,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,0.5,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,1,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,1.5,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,2,lpdf,"corr u, v",-1.3862943611198906
+pb_priors,2.1000000000000001,lpdf,"corr u, v",-Inf
+pb_priors,1,curve_x,"corr u, v",-2
+pb_priors,1,curve_f,"corr u, v",0.25
+pb_priors,50,curve_x,"corr u, v",-1.0150753768844221
+pb_priors,50,curve_f,"corr u, v",0.25
+pb_priors,100,curve_x,"corr u, v",-0.010050251256281407
+pb_priors,100,curve_f,"corr u, v",0.25
+pb_priors,150,curve_x,"corr u, v",0.99497487437185927
+pb_priors,150,curve_f,"corr u, v",0.25
+pb_priors,200,curve_x,"corr u, v",2
+pb_priors,200,curve_f,"corr u, v",0.25
+pb_priors,-0.10000000000000001,lpdf,"b1",-Inf
+pb_priors,0,lpdf,"b1",-Inf
+pb_priors,0.19999999999999996,lpdf,"b1",-7.0275327092114566
+pb_priors,0.29999999999999993,lpdf,"b1",-2.9325367449480377
+pb_priors,0.39999999999999997,lpdf,"b1",-0.5142417921487592
+pb_priors,0.5,lpdf,"b1",0.84695889896269705
+pb_priors,0.59999999999999998,lpdf,"b1",1.350897705148796
+pb_priors,0.60952380952380947,lpdf,"b1",1.3548767513926805
+pb_priors,0.69999999999999996,lpdf,"b1",0.96503341283309751
+pb_priors,0.80000000000000004,lpdf,"b1",-0.65057864805996068
+pb_priors,0.90000000000000002,lpdf,"b1",-4.8267626722498047
+pb_priors,1,lpdf,"b1",-Inf
+pb_priors,1.1000000000000001,lpdf,"b1",-Inf
+pb_priors,1,curve_x,"b1",0.2889712275945101
+pb_priors,1,curve_f,"b1",0.037486357172353442
+pb_priors,50,curve_x,"b1",0.43090512362674815
+pb_priors,50,curve_f,"b1",1.0047523907968141
+pb_priors,100,curve_x,"b1",0.57573562978209303
+pb_priors,100,curve_f,"b1",3.6892242533231139
+pb_priors,150,curve_x,"b1",0.72056613593743801
+pb_priors,150,curve_f,"b1",2.1240896202148636
+pb_priors,200,curve_x,"b1",0.865396642092783
+pb_priors,200,curve_f,"b1",0.055471824594502506
+pb_priors,-1.1000000000000001,lpdf,"b2",-Inf
+pb_priors,-1,lpdf,"b2",-Inf
+pb_priors,-0.75,lpdf,"b2",-5.0768726899565957
+pb_priors,-0.5,lpdf,"b2",-2.191664838773665
+pb_priors,-0.25,lpdf,"b2",-0.76808744933047901
+pb_priors,0,lpdf,"b2",-0.026891681995999228
+pb_priors,0.25,lpdf,"b2",0.21950875661710167
+pb_priors,0.25217391304347792,lpdf,"b2",0.21952808777727562
+pb_priors,0.5,lpdf,"b2",-0.067681080681987638
+pb_priors,0.75,lpdf,"b2",-1.3147797351163257
+pb_priors,1,lpdf,"b2",-Inf
+pb_priors,1.1000000000000001,lpdf,"b2",-Inf
+pb_priors,1,curve_x,"b2",-0.68487389233149676
+pb_priors,1,curve_f,"b2",0.017003540323448221
+pb_priors,50,curve_x,"b2",-0.2963077854274454
+pb_priors,50,curve_f,"b2",0.37918828372750785
+pb_priors,100,curve_x,"b2",0.10018824202566812
+pb_priors,100,curve_f,"b2",1.1374460064889489
+pb_priors,150,curve_x,"b2",0.49668426947878164
+pb_priors,150,curve_f,"b2",0.94237147998187809
+pb_priors,200,curve_x,"b2",0.89318029693189538
+pb_priors,200,curve_f,"b2",0.034222349778972157
+pb_priors,0.90000000000000002,lpdf,"b3",-Inf
+pb_priors,1,lpdf,"b3",-Inf
+pb_priors,1.1625000000000001,lpdf,"b3",-0.72201756868043354
+pb_priors,1.325,lpdf,"b3",0.52062717667678271
+pb_priors,1.4365079365079365,lpdf,"b3",0.68640098628330115
+pb_priors,1.4874999999999998,lpdf,"b3",0.65793204156287466
+pb_priors,1.6499999999999999,lpdf,"b3",0.24740880692295342
+pb_priors,1.8125,lpdf,"b3",-0.56466674156974683
+pb_priors,1.9749999999999999,lpdf,"b3",-1.7498148859810669
+pb_priors,2.1374999999999997,lpdf,"b3",-3.3452163181622261
+pb_priors,2.2999999999999998,lpdf,"b3",-5.4564958016926601
+pb_priors,3,lpdf,"b3",-Inf
+pb_priors,3.1000000000000001,lpdf,"b3",-Inf
+pb_priors,1,curve_x,"b3",1.0729821518647231
+pb_priors,1,curve_f,"b3",0.055691256120953984
+pb_priors,50,curve_x,"b3",1.353463617146307
+pb_priors,50,curve_f,"b3",1.8188361526020442
+pb_priors,100,curve_x,"b3",1.6396691939642496
+pb_priors,100,curve_f,"b3",1.3313560539532667
+pb_priors,150,curve_x,"b3",1.9258747707821922
+pb_priors,150,curve_f,"b3",0.25894714248587153
+pb_priors,200,curve_x,"b3",2.2120803476001347
+pb_priors,200,curve_f,"b3",0.014401147902686809
+pb_priors,-0.10000000000000001,lpdf,"b4",-Inf
+pb_priors,0,lpdf,"b4",-Inf
+pb_priors,0.099999999999999978,lpdf,"b4",-13.909919445610782
+pb_priors,0.19999999999999998,lpdf,"b4",-4.7265073450417603
+pb_priors,0.29999999999999999,lpdf,"b4",-0.74600150742608662
+pb_priors,0.40000000000000002,lpdf,"b4",0.98439287148438837
+pb_priors,0.4861111111111111,lpdf,"b4",1.3813729737865899
+pb_priors,0.5,lpdf,"b4",1.3720556174854224
+pb_priors,0.59999999999999998,lpdf,"b4",0.80257136534077489
+pb_priors,0.70000000000000007,lpdf,"b4",-0.53867622006004723
+pb_priors,0.80000000000000004,lpdf,"b4",-2.5642044173386367
+pb_priors,0.90000000000000002,lpdf,"b4",-5.2451213392867402
+pb_priors,2,lpdf,"b4",-Inf
+pb_priors,2.1000000000000001,lpdf,"b4",-Inf
+pb_priors,1,curve_x,"b4",0.23474581165036973
+pb_priors,1,curve_f,"b4",0.050510894801798031
+pb_priors,50,curve_x,"b4",0.38382937257363858
+pb_priors,50,curve_f,"b4",2.2485317096237587
+pb_priors,100,curve_x,"b4",0.5359554551484027
+pb_priors,100,curve_f,"b4",3.5431415893447724
+pb_priors,150,curve_x,"b4",0.68808153772316694
+pb_priors,150,curve_f,"b4",0.71047502914279415
+pb_priors,200,curve_x,"b4",0.84020762029793117
+pb_priors,200,curve_f,"b4",0.028341115910429766
+pb_priors,-0.10000000000000001,lpdf,"b5",-Inf
+pb_priors,0,lpdf,"b5",-Inf
+pb_priors,0.125,lpdf,"b5",-0.8635279745131047
+pb_priors,0.25,lpdf,"b5",-1.3393088362709702
+pb_priors,0.375,lpdf,"b5",-1.536281230332279
+pb_priors,0.5,lpdf,"b5",-1.5932504187438383
+pb_priors,0.625,lpdf,"b5",-1.5362812303322788
+pb_priors,0.75,lpdf,"b5",-1.3393088362709702
+pb_priors,0.875,lpdf,"b5",-0.86352797451310481
+pb_priors,1,lpdf,"b5",-Inf
+pb_priors,1.1000000000000001,lpdf,"b5",-Inf
+pb_priors,1,curve_x,"b5",8.2428673550804272e-24
+pb_priors,1,curve_f,"b5",NaN
+pb_priors,50,curve_x,"b5",0.24623115577889448
+pb_priors,50,curve_f,"b5",0.26439135068998731
+pb_priors,100,curve_x,"b5",0.49748743718592964
+pb_priors,100,curve_f,"b5",0.20326837510581541
+pb_priors,150,curve_x,"b5",0.74874371859296485
+pb_priors,150,curve_f,"b5",0.2612562215848524
+pb_priors,200,curve_x,"b5",1
+pb_priors,200,curve_f,"b5",NaN
+pb_priors,-0.10000000000000001,lpdf,"b6",-Inf
+pb_priors,0,lpdf,"b6",-Inf
+pb_priors,0.125,lpdf,"b6",0.72288666703947158
+pb_priors,0.25,lpdf,"b6",0.22981684305733185
+pb_priors,0.375,lpdf,"b6",-0.18761937969747045
+pb_priors,0.5,lpdf,"b6",-0.61509318051807649
+pb_priors,0.625,lpdf,"b6",-1.1071055024762537
+pb_priors,0.75,lpdf,"b6",-1.747685276545266
+pb_priors,0.875,lpdf,"b6",-2.7797516012600925
+pb_priors,1,lpdf,"b6",-Inf
+pb_priors,1.1000000000000001,lpdf,"b6",-Inf
+pb_priors,1,curve_x,"b6",3.747625099234277e-06
+pb_priors,1,curve_f,"b6",NaN
+pb_priors,50,curve_x,"b6",0.22711154639460307
+pb_priors,50,curve_f,"b6",1.363848978542729
+pb_priors,100,curve_x,"b6",0.45885419820021928
+pb_priors,100,curve_f,"b6",0.6249834954433745
+pb_priors,150,curve_x,"b6",0.69059685000583537
+pb_priors,150,curve_f,"b6",0.24262927891419742
+pb_priors,200,curve_x,"b6",0.92233950181145163
+pb_priors,200,curve_f,"b6",0.031204867224408232
+pb_priors,-1.1000000000000001,lpdf,"b7",-Inf
+pb_priors,-1,lpdf,"b7",-Inf
+pb_priors,-0.75,lpdf,"b7",-0.69314718055994518
+pb_priors,-0.5,lpdf,"b7",-0.6931471805599454
+pb_priors,-0.25,lpdf,"b7",-0.69314718055994551
+pb_priors,0,lpdf,"b7",-0.69314718055994551
+pb_priors,0.25,lpdf,"b7",-0.69314718055994551
+pb_priors,0.5,lpdf,"b7",-0.6931471805599454
+pb_priors,0.75,lpdf,"b7",-0.69314718055994518
+pb_priors,1,lpdf,"b7",-Inf
+pb_priors,1.1000000000000001,lpdf,"b7",-Inf
+pb_priors,1,curve_x,"b7",-0.998
+pb_priors,1,curve_f,"b7",0.50000000000000111
+pb_priors,50,curve_x,"b7",-0.50652261306532664
+pb_priors,50,curve_f,"b7",0.49999999999999994
+pb_priors,100,curve_x,"b7",-0.005015075376884422
+pb_priors,100,curve_f,"b7",0.49999999999999989
+pb_priors,150,curve_x,"b7",0.4964924623115578
+pb_priors,150,curve_f,"b7",0.49999999999999994
+pb_priors,200,curve_x,"b7",0.998
+pb_priors,200,curve_f,"b7",0.50000000000000111
+pb_priors,-0.10000000000000001,lpdf,"g1",-Inf
+pb_priors,0,lpdf,"g1",-Inf
+pb_priors,0.099999999999999978,lpdf,"g1",-17.246196494265767
+pb_priors,0.19999999999999998,lpdf,"g1",-5.6106641608270742
+pb_priors,0.29999999999999999,lpdf,"g1",-0.87950156623113074
+pb_priors,0.40000000000000002,lpdf,"g1",1.0248681726116153
+pb_priors,0.48000000000000004,lpdf,"g1",1.4005855356665258
+pb_priors,0.5,lpdf,"g1",1.3803134041526448
+pb_priors,0.59999999999999998,lpdf,"g1",0.7560307672075588
+pb_priors,0.70000000000000007,lpdf,"g1",-0.54435291693824439
+pb_priors,0.80000000000000004,lpdf,"g1",-2.3395994939496987
+pb_priors,0.90000000000000002,lpdf,"g1",-4.5128066381964942
+pb_priors,1,curve_x,"g1",0.24673905271877261
+pb_priors,1,curve_f,"g1",0.054623989796467778
+pb_priors,50,curve_x,"g1",0.39937013744278105
+pb_priors,50,curve_f,"g1",2.7691481927188231
+pb_priors,100,curve_x,"g1",0.55511614226319783
+pb_priors,100,curve_f,"g1",3.1085876819349121
+pb_priors,150,curve_x,"g1",0.71086214708361462
+pb_priors,150,curve_f,"g1",0.48777369958549571
+pb_priors,200,curve_x,"g1",0.8666081519040314
+pb_priors,200,curve_f,"g1",0.023503579071754811
+pb_priors,0.90000000000000002,lpdf,"g2",-Inf
+pb_priors,1,lpdf,"g2",-Inf
+pb_priors,1.375,lpdf,"g2",-0.68906978378367123
+pb_priors,1.75,lpdf,"g2",-0.10962824210383548
+pb_priors,2.125,lpdf,"g2",-0.39323291777934255
+pb_priors,2.5,lpdf,"g2",-1.0301867004239993
+pb_priors,2.875,lpdf,"g2",-1.8607560464813702
+pb_priors,3.25,lpdf,"g2",-2.8137913760995064
+pb_priors,3.625,lpdf,"g2",-3.8513393366177322
+pb_priors,4,lpdf,"g2",-4.950745158744164
+pb_priors,1,curve_x,"g2",1.1071381034071057
+pb_priors,1,curve_f,"g2",0.034182406043679475
+pb_priors,50,curve_x,"g2",1.8848400254076365
+pb_priors,50,curve_f,"g2",0.85814056514371018
+pb_priors,100,curve_x,"g2",2.6784134152040964
+pb_priors,100,curve_f,"g2",0.2449530226465006
+pb_priors,150,curve_x,"g2",3.4719868050005562
+pb_priors,150,curve_f,"g2",0.032730018037936258
+pb_priors,200,curve_x,"g2",4.2655601947970165
+pb_priors,200,curve_f,"g2",0.0031557508225560039
+pb_priors,-1.1000000000000001,lpdf,"g3",-Inf
+pb_priors,-1,lpdf,"g3",-Inf
+pb_priors,-0.30000000000000004,lpdf,"g3",-11.41921996223714
+pb_priors,-0.10000000000000003,lpdf,"g3",-5.0340977997170846
+pb_priors,0.099999999999999978,lpdf,"g3",-1.4470418754332215
+pb_priors,0.30000000000000004,lpdf,"g3",0.28269630220670194
+pb_priors,0.47333333333333316,lpdf,"g3",0.69795995041553027
+pb_priors,0.5,lpdf,"g3",0.68901791335390783
+pb_priors,0.69999999999999996,lpdf,"g3",0.10428156156273616
+pb_priors,0.90000000000000013,lpdf,"g3",-1.2505020985973658
+pb_priors,1.1000000000000001,lpdf,"g3",-3.2208910133240778
+pb_priors,1.3,lpdf,"g3",-5.6947002674576765
+pb_priors,1,curve_x,"g3",-0.043033595351824605
+pb_priors,1,curve_f,"g3",0.02283522800457468
+pb_priors,50,curve_x,"g3",0.26172119745988937
+pb_priors,50,curve_f,"g3",1.0691564884888565
+pb_priors,100,curve_x,"g3",0.57269547583918923
+pb_priors,100,curve_f,"g3",1.7819240269807717
+pb_priors,150,curve_x,"g3",0.88366975421848926
+pb_priors,150,curve_f,"g3",0.32790323979279895
+pb_priors,200,curve_x,"g3",1.1946440325977892
+pb_priors,200,curve_f,"g3",0.01310864703458221
+pb_priors,0.90000000000000002,lpdf,"g4",-Inf
+pb_priors,1,lpdf,"g4",-Inf
+pb_priors,1.375,lpdf,"g4",-0.68906978378367123
+pb_priors,1.75,lpdf,"g4",-0.10962824210383548
+pb_priors,2.125,lpdf,"g4",-0.39323291777934255
+pb_priors,2.5,lpdf,"g4",-1.0301867004239993
+pb_priors,2.875,lpdf,"g4",-1.8607560464813702
+pb_priors,3.25,lpdf,"g4",-2.8137913760995064
+pb_priors,3.625,lpdf,"g4",-3.8513393366177322
+pb_priors,4,lpdf,"g4",-4.950745158744164
+pb_priors,5,lpdf,"g4",-8.0876989413888207
+pb_priors,5.0999999999999996,lpdf,"g4",-8.4136211036177055
+pb_priors,1,curve_x,"g4",1.1071381034071057
+pb_priors,1,curve_f,"g4",0.034182406043679475
+pb_priors,50,curve_x,"g4",1.8848400254076365
+pb_priors,50,curve_f,"g4",0.85814056514371018
+pb_priors,100,curve_x,"g4",2.6784134152040964
+pb_priors,100,curve_f,"g4",0.2449530226465006
+pb_priors,150,curve_x,"g4",3.4719868050005562
+pb_priors,150,curve_f,"g4",0.032730018037936258
+pb_priors,200,curve_x,"g4",4.2655601947970165
+pb_priors,200,curve_f,"g4",0.0031557508225560039
+pb_priors,-0.10000000000000001,lpdf,"g5",-Inf
+pb_priors,0,lpdf,"g5",-Inf
+pb_priors,0.41249999999999998,lpdf,"g5",-0.52947033940677568
+pb_priors,0.82499999999999996,lpdf,"g5",-1.2898893666198101
+pb_priors,1.2374999999999998,lpdf,"g5",-1.9094028889585026
+pb_priors,1.6499999999999999,lpdf,"g5",-2.4712267611797833
+pb_priors,2.0625,lpdf,"g5",-3.0014399291704166
+pb_priors,2.4749999999999996,lpdf,"g5",-3.5116586508654146
+pb_priors,2.8874999999999997,lpdf,"g5",-4.0080793920052962
+pb_priors,3.2999999999999998,lpdf,"g5",-4.4944008904336341
+pb_priors,1,curve_x,"g5",1.0204053074182334e-06
+pb_priors,1,curve_f,"g5",NaN
+pb_priors,50,curve_x,"g5",1.3150075139386519
+pb_priors,50,curve_f,"g5",0.13288822979551942
+pb_priors,100,curve_x,"g5",2.6568508746869628
+pb_priors,100,curve_f,"g5",0.023946146669356197
+pb_priors,150,curve_x,"g5",3.9986942354352735
+pb_priors,150,curve_f,"g5",0.0049845246106181434
+pb_priors,200,curve_x,"g5",5.3405375961835846
+pb_priors,200,curve_f,"g5",0.0011000806834754488
+pb_priors,0.90000000000000002,lpdf,"g6",-Inf
+pb_priors,1,lpdf,"g6",-Inf
+pb_priors,1.4125000000000001,lpdf,"g6",-0.5294703394067759
+pb_priors,1.825,lpdf,"g6",-1.2898893666198101
+pb_priors,2.2374999999999998,lpdf,"g6",-1.9094028889585026
+pb_priors,2.6499999999999999,lpdf,"g6",-2.4712267611797833
+pb_priors,3.0625,lpdf,"g6",-3.0014399291704166
+pb_priors,3.4749999999999996,lpdf,"g6",-3.5116586508654146
+pb_priors,3.8874999999999997,lpdf,"g6",-4.0080793920052962
+pb_priors,4.2999999999999998,lpdf,"g6",-4.4944008904336341
+pb_priors,1,curve_x,"g6",1.0000010204053074
+pb_priors,1,curve_f,"g6",NaN
+pb_priors,50,curve_x,"g6",2.3150075139386521
+pb_priors,50,curve_f,"g6",0.13288822979551937
+pb_priors,100,curve_x,"g6",3.6568508746869628
+pb_priors,100,curve_f,"g6",0.023946146669356197
+pb_priors,150,curve_x,"g6",4.9986942354352735
+pb_priors,150,curve_f,"g6",0.0049845246106181434
+pb_priors,200,curve_x,"g6",6.3405375961835846
+pb_priors,200,curve_f,"g6",0.0011000806834754488
+pb_priors,-0.10000000000000001,lpdf,"g7",-Inf
+pb_priors,0,lpdf,"g7",-Inf
+pb_priors,0.3125,lpdf,"g7",0.068147180559945286
+pb_priors,0.625,lpdf,"g7",-0.55685281944005471
+pb_priors,0.9375,lpdf,"g7",-1.1818528194400546
+pb_priors,1.25,lpdf,"g7",-1.8068528194400546
+pb_priors,1.5625,lpdf,"g7",-2.4318528194400546
+pb_priors,1.875,lpdf,"g7",-3.0568528194400546
+pb_priors,2.1875,lpdf,"g7",-3.6818528194400546
+pb_priors,2.5,lpdf,"g7",-4.3068528194400546
+pb_priors,1,curve_x,"g7",0.00050025016679176707
+pb_priors,1,curve_f,"g7",1.998
+pb_priors,50,curve_x,"g7",0.85082935608080945
+pb_priors,50,curve_f,"g7",0.36476151168347137
+pb_priors,100,curve_x,"g7",1.7185121172175624
+pb_priors,100,curve_f,"g7",0.064320488849053073
+pb_priors,150,curve_x,"g7",2.5861948783543154
+pb_priors,150,curve_f,"g7",0.011342000603866417
+pb_priors,200,curve_x,"g7",3.453877639491068
+pb_priors,200,curve_f,"g7",0.0020000000000000022
+pb_priors,-4,lpdf,"n1",-8.9189385332046722
+pb_priors,-3,lpdf,"n1",-5.4189385332046722
+pb_priors,-2,lpdf,"n1",-2.9189385332046727
+pb_priors,-1,lpdf,"n1",-1.4189385332046727
+pb_priors,0,lpdf,"n1",-0.91893853320467267
+pb_priors,1,lpdf,"n1",-1.4189385332046727
+pb_priors,2,lpdf,"n1",-2.9189385332046727
+pb_priors,3,lpdf,"n1",-5.4189385332046722
+pb_priors,4,lpdf,"n1",-8.9189385332046722
+pb_priors,1,curve_x,"n1",-3.0902323061678136
+pb_priors,1,curve_f,"n1",0.0033670900770639898
+pb_priors,50,curve_x,"n1",-1.5684093614218551
+pb_priors,50,curve_f,"n1",0.11661323594293861
+pb_priors,100,curve_x,"n1",-0.015528805558632229
+pb_priors,100,curve_f,"n1",0.39889418207199168
+pb_priors,150,curve_x,"n1",1.5373517503045906
+pb_priors,150,curve_f,"n1",0.12237517656822255
+pb_priors,200,curve_x,"n1",3.0902323061678136
+pb_priors,200,curve_f,"n1",0.0033670900770639898
+pb_priors,-0.10000000000000001,lpdf,"n2",-1.1276478013305176
+pb_priors,0,lpdf,"n2",-0.78389780133051767
+pb_priors,0.125,lpdf,"n2",-0.44210092633051767
+pb_priors,0.25,lpdf,"n2",-0.19796030133051767
+pb_priors,0.375,lpdf,"n2",-0.051475926330517674
+pb_priors,0.5,lpdf,"n2",-0.002647801330517674
+pb_priors,0.625,lpdf,"n2",-0.051475926330517674
+pb_priors,0.75,lpdf,"n2",-0.19796030133051767
+pb_priors,0.875,lpdf,"n2",-0.44210092633051767
+pb_priors,1,lpdf,"n2",-0.78389780133051767
+pb_priors,1.1000000000000001,lpdf,"n2",-1.127647801330518
+pb_priors,1,curve_x,"n2",0
+pb_priors,1,curve_f,"n2",0.45662271347255479
+pb_priors,50,curve_x,"n2",0.24623115577889448
+pb_priors,50,curve_f,"n2",0.81554921561455584
+pb_priors,100,curve_x,"n2",0.49748743718592964
+pb_priors,100,curve_f,"n2",0.9973360253273218
+pb_priors,150,curve_x,"n2",0.74874371859296485
+pb_priors,150,curve_f,"n2",0.82201034927912353
+pb_priors,200,curve_x,"n2",1
+pb_priors,200,curve_f,"n2",0.45662271347255479
+pb_priors,-0.10000000000000001,lpdf,"n3",-2.6457913526447276
+pb_priors,0,lpdf,"n3",-2.2257913526447273
+pb_priors,0.375,lpdf,"n3",-1.0070413526447273
+pb_priors,0.75,lpdf,"n3",-0.35079135264472738
+pb_priors,1,lpdf,"n3",-0.22579135264472738
+pb_priors,1.125,lpdf,"n3",-0.25704135264472738
+pb_priors,1.5,lpdf,"n3",-0.72579135264472738
+pb_priors,1.875,lpdf,"n3",-1.7570413526447273
+pb_priors,2.25,lpdf,"n3",-3.3507913526447273
+pb_priors,2.625,lpdf,"n3",-5.5070413526447277
+pb_priors,3,lpdf,"n3",-8.2257913526447268
+pb_priors,1,curve_x,"n3",0
+pb_priors,1,curve_f,"n3",0.10798193302637613
+pb_priors,50,curve_x,"n3",0.62668689196538407
+pb_priors,50,curve_f,"n3",0.60379731660026204
+pb_priors,100,curve_x,"n3",1.266163312338225
+pb_priors,100,curve_f,"n3",0.6924791357091129
+pb_priors,150,curve_x,"n3",1.9056397327110657
+pb_priors,150,curve_f,"n3",0.15471694333584268
+pb_priors,200,curve_x,"n3",2.5451161530839066
+pb_priors,200,curve_f,"n3",0.0067341801541279918
+pb_priors,-1,lpdf,"n4",-8.2257913526447268
+pb_priors,-0.6875,lpdf,"n4",-5.9211038526447277
+pb_priors,-0.375,lpdf,"n4",-4.0070413526447277
+pb_priors,-0.0625,lpdf,"n4",-2.4836038526447273
+pb_priors,0.25,lpdf,"n4",-1.3507913526447273
+pb_priors,0.5625,lpdf,"n4",-0.60860385264472738
+pb_priors,0.875,lpdf,"n4",-0.25704135264472738
+pb_priors,1,lpdf,"n4",-0.22579135264472738
+pb_priors,1.1875,lpdf,"n4",-0.29610385264472738
+pb_priors,1.5,lpdf,"n4",-0.72579135264472738
+pb_priors,1.6000000000000001,lpdf,"n4",-0.94579135264472758
+pb_priors,1,curve_x,"n4",-0.54511615308390682
+pb_priors,1,curve_f,"n4",0.0067341801541279797
+pb_priors,50,curve_x,"n4",-0.041544839007970014
+pb_priors,50,curve_f,"n4",0.091134152387585085
+pb_priors,100,curve_x,"n4",0.47230344066135332
+pb_priors,100,curve_f,"n4",0.45716144912284057
+pb_priors,150,curve_x,"n4",0.98615172033067644
+pb_priors,150,curve_f,"n4",0.79757859110029905
+pb_priors,200,curve_x,"n4",1.5
+pb_priors,200,curve_f,"n4",0.48394144903828673
+pb_priors,-0.10000000000000001,lpdf,"i1",-Inf
+pb_priors,0,lpdf,"i1",-Inf
+pb_priors,0.04610444626129187,lpdf,"i1",2.6759745177720298
+pb_priors,0.51249999999999996,lpdf,"i1",-3.064381455458256
+pb_priors,1.0249999999999999,lpdf,"i1",-5.1358166424946283
+pb_priors,1.5374999999999999,lpdf,"i1",-6.3511702047793799
+pb_priors,2.0499999999999998,lpdf,"i1",-7.2140837364188597
+pb_priors,2.5625,lpdf,"i1",-7.8835961539470878
+pb_priors,3.0749999999999997,lpdf,"i1",-8.4307024666458084
+pb_priors,3.5874999999999995,lpdf,"i1",-8.893310264138929
+pb_priors,4.0999999999999996,lpdf,"i1",-9.2940588070650545
+pb_priors,1,curve_x,"i1",0.026314490041933942
+pb_priors,1,curve_f,"i1",3.5009755141661461
+pb_priors,50,curve_x,"i1",0.15828231792283282
+pb_priors,50,curve_f,"i1",1.4149037381718188
+pb_priors,100,curve_x,"i1",0.29294336678089289
+pb_priors,100,curve_f,"i1",0.24400764146783091
+pb_priors,150,curve_x,"i1",0.42760441563895296
+pb_priors,150,curve_f,"i1",0.079971243912233134
+pb_priors,200,curve_x,"i1",0.56226546449701309
+pb_priors,200,curve_f,"i1",0.035419448495460276
+pb_priors,-0.10000000000000001,lpdf,"i2",-Inf
+pb_priors,0,lpdf,"i2",-Inf
+pb_priors,0.046065886596178066,lpdf,"i2",2.6762948786409373
+pb_priors,0.51249999999999996,lpdf,"i2",-3.0635080646536332
+pb_priors,1.0249999999999999,lpdf,"i2",-5.1338604483698633
+pb_priors,1.5374999999999999,lpdf,"i2",-6.348572595293688
+pb_priors,2.0499999999999998,lpdf,"i2",-7.2110297005587976
+pb_priors,2.5625,lpdf,"i2",-7.8801876797625185
+pb_priors,3.0749999999999997,lpdf,"i2",-8.4270042305331234
+pb_priors,3.5874999999999995,lpdf,"i2",-8.889366958560986
+pb_priors,4.0999999999999996,lpdf,"i2",-9.2899031698659087
+pb_priors,1,curve_x,"i2",0.026290704355805352
+pb_priors,1,curve_f,"i2",3.5032687779406784
+pb_priors,50,curve_x,"i2",0.15838984600985587
+pb_priors,50,curve_f,"i2",1.411219404855546
+pb_priors,100,curve_x,"i2",0.29318488851398899
+pb_priors,100,curve_f,"i2",0.24342936255772937
+pb_priors,150,curve_x,"i2",0.42797993101812215
+pb_priors,150,curve_f,"i2",0.07981098651149611
+pb_priors,200,curve_x,"i2",0.56277497352225536
+pb_priors,200,curve_f,"i2",0.035359896808108318
+pb_priors,0,lpdf,"i3",-Inf
+pb_priors,0.10000000000000001,lpdf,"i3",-Inf
+pb_priors,0.25,lpdf,"i3",-2.3802664790682115
+pb_priors,0.38993238140351227,lpdf,"i3",1.2889236181954251
+pb_priors,0.40000000000000002,lpdf,"i3",1.2830285709081184
+pb_priors,0.54999999999999993,lpdf,"i3",0.52736584167037148
+pb_priors,0.69999999999999996,lpdf,"i3",-0.49149047569326687
+pb_priors,0.84999999999999998,lpdf,"i3",-1.4287738253315168
+pb_priors,0.99999999999999989,lpdf,"i3",-2.2541558154083683
+pb_priors,1.1500000000000001,lpdf,"i3",-2.9806612286930259
+pb_priors,1.3,lpdf,"i3",-3.6254630464390809
+pb_priors,1,curve_x,"i3",0.27884270895161711
+pb_priors,1,curve_f,"i3",0.65461103502565365
+pb_priors,50,curve_x,"i3",0.51449442160351488
+pb_priors,50,curve_f,"i3",2.139980826992252
+pb_priors,100,curve_x,"i3",0.75495535288096161
+pb_priors,100,curve_f,"i3",0.42831969442388418
+pb_priors,150,curve_x,"i3",0.99541628415840833
+pb_priors,150,curve_f,"i3",0.10747599071025395
+pb_priors,200,curve_x,"i3",1.235877215435855
+pb_priors,200,curve_f,"i3",0.034776973700717341
+pb_priors,-0.59999999999999998,lpdf,"i4",-Inf
+pb_priors,-0.5,lpdf,"i4",-Inf
+pb_priors,-0.30000000000000004,lpdf,"i4",-132.89120730356797
+pb_priors,-0.10000000000000003,lpdf,"i4",-19.628361096075579
+pb_priors,0.099999999999999978,lpdf,"i4",-3.0140995151983869
+pb_priors,0.30000000000000004,lpdf,"i4",0.50715976111170846
+pb_priors,0.41745324979948373,lpdf,"i4",0.83137454283651824
+pb_priors,0.5,lpdf,"i4",0.72100850024987384
+pb_priors,0.69999999999999996,lpdf,"i4",-0.12437964880832553
+pb_priors,0.90000000000000013,lpdf,"i4",-1.3298851124163487
+pb_priors,1.1000000000000001,lpdf,"i4",-2.6391507192772612
+pb_priors,1.3,lpdf,"i4",-3.9495859088759944
+pb_priors,1,curve_x,"i4",0.16225395171459123
+pb_priors,1,curve_f,"i4",0.28039227418379919
+pb_priors,50,curve_x,"i4",0.39687725116467815
+pb_priors,50,curve_f,"i4",2.2776742542673083
+pb_priors,100,curve_x,"i4",0.63628878121578725
+pb_priors,100,curve_f,"i4",1.2261458336568869
+pb_priors,150,curve_x,"i4",0.8757003112668964
+pb_priors,150,curve_f,"i4",0.3088851781520715
+pb_priors,200,curve_x,"i4",1.1151118413180054
+pb_priors,200,curve_f,"i4",0.06464203409127009
+pb_priors,-0.10000000000000001,lpdf,"i5",-Inf
+pb_priors,0,lpdf,"i5",-Inf
+pb_priors,0.83999999999999997,lpdf,"i5",-7.995985022544005
+pb_priors,0.88,lpdf,"i5",-2.963815779553812
+pb_priors,0.91999999999999993,lpdf,"i5",0.20547281173662668
+pb_priors,0.95999999999999996,lpdf,"i5",1.8667291283591965
+pb_priors,0.99603393134098628,lpdf,"i5",2.3061752701341334
+pb_priors,1,lpdf,"i5",2.3012020409877607
+pb_priors,1.04,lpdf,"i5",1.733660950068014
+pb_priors,1.0799999999999998,lpdf,"i5",0.34509241182561823
+pb_priors,1.1199999999999999,lpdf,"i5",-1.7177738026160512
+pb_priors,1.1599999999999999,lpdf,"i5",-4.3352407571171199
+pb_priors,1,curve_x,"i5",0.91270034074776218
+pb_priors,1,curve_f,"i5",0.77796691665897177
+pb_priors,50,curve_x,"i5",0.95858245189954927
+pb_priors,50,curve_f,"i5",6.2357697648761761
+pb_priors,100,curve_x,"i5",1.0054009326666791
+pb_priors,100,curve_f,"i5",9.7638064252922447
+pb_priors,150,curve_x,"i5",1.0522194134338088
+pb_priors,150,curve_f,"i5",4.0116378479605785
+pb_priors,200,curve_x,"i5",1.0990378942009384
+pb_priors,200,curve_f,"i5",0.5709029270563466
+pb_priors,0.40000000000000002,lpdf,"i6",-Inf
+pb_priors,0.5,lpdf,"i6",-Inf
+pb_priors,1.3400000000000001,lpdf,"i6",-7.9959850225439482
+pb_priors,1.3800000000000001,lpdf,"i6",-2.9638157795537836
+pb_priors,1.4199999999999999,lpdf,"i6",0.20547281173662668
+pb_priors,1.46,lpdf,"i6",1.8667291283591965
+pb_priors,1.4960339313409863,lpdf,"i6",2.3061752701341334
+pb_priors,1.5,lpdf,"i6",2.3012020409877607
+pb_priors,1.54,lpdf,"i6",1.733660950068014
+pb_priors,1.5800000000000001,lpdf,"i6",0.34509241182558981
+pb_priors,1.6199999999999999,lpdf,"i6",-1.7177738026160512
+pb_priors,1.6599999999999999,lpdf,"i6",-4.3352407571171199
+pb_priors,1,curve_x,"i6",1.4127003407477621
+pb_priors,1,curve_f,"i6",0.77796691665894957
+pb_priors,50,curve_x,"i6",1.4585824518995492
+pb_priors,50,curve_f,"i6",6.2357697648761761
+pb_priors,100,curve_x,"i6",1.5054009326666788
+pb_priors,100,curve_f,"i6",9.7638064252919676
+pb_priors,150,curve_x,"i6",1.5522194134338088
+pb_priors,150,curve_f,"i6",4.0116378479605785
+pb_priors,200,curve_x,"i6",1.5990378942009384
+pb_priors,200,curve_f,"i6",0.5709029270563466
+pb_priors,0,lpdf,"i7",-Inf
+pb_priors,0.10000000000000001,lpdf,"i7",-Inf
+pb_priors,0.25,lpdf,"i7",-2.3802664790682115
+pb_priors,0.38993238140351227,lpdf,"i7",1.2889236181954251
+pb_priors,0.40000000000000002,lpdf,"i7",1.2830285709081184
+pb_priors,0.54999999999999993,lpdf,"i7",0.52736584167037148
+pb_priors,0.69999999999999996,lpdf,"i7",-0.49149047569326687
+pb_priors,0.84999999999999998,lpdf,"i7",-1.4287738253315168
+pb_priors,0.99999999999999989,lpdf,"i7",-2.2541558154083683
+pb_priors,1.1500000000000001,lpdf,"i7",-2.9806612286930259
+pb_priors,1.3,lpdf,"i7",-3.6254630464390809
+pb_priors,4,lpdf,"i7",-9.5884009743236014
+pb_priors,4.0999999999999996,lpdf,"i7",-9.7187177179906392
+pb_priors,1,curve_x,"i7",0.27884270895161711
+pb_priors,1,curve_f,"i7",0.65461103502565365
+pb_priors,50,curve_x,"i7",0.51449442160351488
+pb_priors,50,curve_f,"i7",2.139980826992252
+pb_priors,100,curve_x,"i7",0.75495535288096161
+pb_priors,100,curve_f,"i7",0.42831969442388418
+pb_priors,150,curve_x,"i7",0.99541628415840833
+pb_priors,150,curve_f,"i7",0.10747599071025395
+pb_priors,200,curve_x,"i7",1.235877215435855
+pb_priors,200,curve_f,"i7",0.034776973700717341
+pb_priors,-0.10000000000000001,lpdf,"i8",-Inf
+pb_priors,0,lpdf,"i8",-Inf
+pb_priors,0.95999999999999996,lpdf,"i8",-4.7765581390308398
+pb_priors,0.96999999999999997,lpdf,"i8",-0.97271731361661296
+pb_priors,0.97999999999999998,lpdf,"i8",1.6679942678565567
+pb_priors,0.98999999999999999,lpdf,"i8",3.2029128845470041
+pb_priors,0.99975013366963295,lpdf,"i8",3.686623199531823
+pb_priors,1,lpdf,"i8",3.6863108046936759
+pb_priors,1.01,lpdf,"i8",3.169583684765712
+pb_priors,1.02,lpdf,"i8",1.701424924922776
+pb_priors,1.03,lpdf,"i8",-0.67201199910323339
+pb_priors,1.04,lpdf,"i8",-3.9069622961433197
+pb_priors,1,curve_x,"i8",0.9771023144183143
+pb_priors,1,curve_f,"i8",2.7705991172250508
+pb_priors,50,curve_x,"i8",0.98855959345537459
+pb_priors,50,curve_f,"i8",21.070804088897944
+pb_priors,100,curve_x,"i8",1.0002506945135994
+pb_priors,100,curve_f,"i8",39.859867819726617
+pb_priors,150,curve_x,"i8",1.0119417955718242
+pb_priors,150,curve_f,"i8",19.249060468159794
+pb_priors,200,curve_x,"i8",1.023632896630049
+pb_priors,200,curve_f,"i8",2.5639008143620821
+pb_priors,0.10000000000000001,lpdf,"i9",-Inf
+pb_priors,0.20000000000000001,lpdf,"i9",-Inf
+pb_priors,0.33819765978853422,lpdf,"i9",1.5776825899728282
+pb_priors,0.73750000000000004,lpdf,"i9",-1.0962085701111666
+pb_priors,1.2749999999999999,lpdf,"i9",-3.1012802519579044
+pb_priors,1.8124999999999998,lpdf,"i9",-4.303903380017009
+pb_priors,2.3500000000000001,lpdf,"i9",-5.1621293286794661
+pb_priors,2.8875000000000002,lpdf,"i9",-5.8293288868271018
+pb_priors,3.4249999999999998,lpdf,"i9",-6.3750816039376117
+pb_priors,3.9624999999999999,lpdf,"i9",-6.8368028738216307
+pb_priors,4.5,lpdf,"i9",-7.2369227541197327
+pb_priors,1,curve_x,"i9",0.27887211306741605
+pb_priors,1,curve_f,"i9",1.1677562593135602
+pb_priors,50,curve_x,"i9",0.67516953802956747
+pb_priors,50,curve_f,"i9",0.4704064682851824
+pb_priors,100,curve_x,"i9",1.079554665541967
+pb_priors,100,curve_f,"i9",0.081143120852576481
+pb_priors,150,curve_x,"i9",1.4839397930543665
+pb_priors,150,curve_f,"i9",0.026603662170498709
+pb_priors,200,curve_x,"i9",1.8883249205667658
+pb_priors,200,curve_f,"i9",0.01178663226936945
+pb_priors,0.22679491924311226,lpdf,"u1",-Inf
+pb_priors,0.32679491924311227,lpdf,"u1",1.0601317681000457
+pb_priors,0.37009618943233419,lpdf,"u1",1.0601317681000457
+pb_priors,0.41339745962155611,lpdf,"u1",1.0601317681000457
+pb_priors,0.45669872981077808,lpdf,"u1",1.0601317681000457
+pb_priors,0.5,lpdf,"u1",1.0601317681000457
+pb_priors,0.54330127018922192,lpdf,"u1",1.0601317681000457
+pb_priors,0.58660254037844384,lpdf,"u1",1.0601317681000457
+pb_priors,0.62990381056766576,lpdf,"u1",1.0601317681000457
+pb_priors,0.67320508075688767,lpdf,"u1",1.0601317681000457
+pb_priors,0.77320508075688765,lpdf,"u1",-Inf
+pb_priors,1,curve_x,"u1",0.32679491924311227
+pb_priors,1,curve_f,"u1",2.8867513459481291
+pb_priors,50,curve_x,"u1",0.41209189368620269
+pb_priors,50,curve_f,"u1",2.8867513459481291
+pb_priors,100,curve_x,"u1",0.49912962270976435
+pb_priors,100,curve_f,"u1",2.8867513459481291
+pb_priors,150,curve_x,"u1",0.58616735173332601
+pb_priors,150,curve_f,"u1",2.8867513459481291
+pb_priors,200,curve_x,"u1",0.67320508075688767
+pb_priors,200,curve_f,"u1",2.8867513459481291
+pb_priors,-1.1000000000000001,lpdf,"u2",-Inf
+pb_priors,-1,lpdf,"u2",-1.0986122886681098
+pb_priors,-0.625,lpdf,"u2",-1.0986122886681098
+pb_priors,-0.25,lpdf,"u2",-1.0986122886681098
+pb_priors,0.125,lpdf,"u2",-1.0986122886681098
+pb_priors,0.5,lpdf,"u2",-1.0986122886681098
+pb_priors,0.875,lpdf,"u2",-1.0986122886681098
+pb_priors,1.25,lpdf,"u2",-1.0986122886681098
+pb_priors,1.625,lpdf,"u2",-1.0986122886681098
+pb_priors,2,lpdf,"u2",-1.0986122886681098
+pb_priors,2.1000000000000001,lpdf,"u2",-Inf
+pb_priors,1,curve_x,"u2",-1
+pb_priors,1,curve_f,"u2",0.33333333333333331
+pb_priors,50,curve_x,"u2",-0.2613065326633166
+pb_priors,50,curve_f,"u2",0.33333333333333331
+pb_priors,100,curve_x,"u2",0.49246231155778886
+pb_priors,100,curve_f,"u2",0.33333333333333331
+pb_priors,150,curve_x,"u2",1.2462311557788945
+pb_priors,150,curve_f,"u2",0.33333333333333331
+pb_priors,200,curve_x,"u2",2
+pb_priors,200,curve_f,"u2",0.33333333333333331
+pb_priors,0.22679491924311226,lpdf,"u3",-Inf
+pb_priors,0.32679491924311227,lpdf,"u3",1.0601317681000457
+pb_priors,0.37009618943233419,lpdf,"u3",1.0601317681000457
+pb_priors,0.41339745962155611,lpdf,"u3",1.0601317681000457
+pb_priors,0.45669872981077808,lpdf,"u3",1.0601317681000457
+pb_priors,0.5,lpdf,"u3",1.0601317681000457
+pb_priors,0.54330127018922192,lpdf,"u3",1.0601317681000457
+pb_priors,0.58660254037844384,lpdf,"u3",1.0601317681000457
+pb_priors,0.62990381056766576,lpdf,"u3",1.0601317681000457
+pb_priors,0.67320508075688767,lpdf,"u3",1.0601317681000457
+pb_priors,0.77320508075688765,lpdf,"u3",-Inf
+pb_priors,1,curve_x,"u3",0.32679491924311227
+pb_priors,1,curve_f,"u3",2.8867513459481291
+pb_priors,50,curve_x,"u3",0.41209189368620269
+pb_priors,50,curve_f,"u3",2.8867513459481291
+pb_priors,100,curve_x,"u3",0.49912962270976435
+pb_priors,100,curve_f,"u3",2.8867513459481291
+pb_priors,150,curve_x,"u3",0.58616735173332601
+pb_priors,150,curve_f,"u3",2.8867513459481291
+pb_priors,200,curve_x,"u3",0.67320508075688767
+pb_priors,200,curve_f,"u3",2.8867513459481291
+pb_priors,-0.10000000000000001,lpdf,"j1",-Inf
+pb_priors,0,lpdf,"j1",-Inf
+pb_priors,0.16250000000000001,lpdf,"j1",-3.9081165345534679
+pb_priors,0.32500000000000001,lpdf,"j1",0.8341181991131883
+pb_priors,0.39189189189189183,lpdf,"j1",1.0067266436883315
+pb_priors,0.48750000000000004,lpdf,"j1",0.80151466706138486
+pb_priors,0.65000000000000002,lpdf,"j1",-0.00057014414323042217
+pb_priors,0.8125,lpdf,"j1",-0.94926337841505548
+pb_priors,0.97500000000000009,lpdf,"j1",-1.8921480351693929
+pb_priors,1.1375,lpdf,"j1",-2.786906292436
+pb_priors,1.3,lpdf,"j1",-3.6237200258611861
+pb_priors,1,curve_x,"j1",0.22167270073739531
+pb_priors,1,curve_f,"j1",0.43792427579158921
+pb_priors,50,curve_x,"j1",0.45933587918381713
+pb_priors,50,curve_f,"j1",2.4498773852290441
+pb_priors,100,curve_x,"j1",0.70184932657812504
+pb_priors,100,curve_f,"j1",0.74194708626386685
+pb_priors,150,curve_x,"j1",0.94436277397243296
+pb_priors,150,curve_f,"j1",0.17952496121858907
+pb_priors,200,curve_x,"j1",1.186876221366741
+pb_priors,200,curve_f,"j1",0.047483183415136569
+pb_priors,0,lpdf,"j2",-Inf
+pb_priors,0.10000000000000001,lpdf,"j2",-Inf
+pb_priors,0.25,lpdf,"j2",-2.6765741240026149
+pb_priors,0.40000000000000002,lpdf,"j2",0.80472894541110307
+pb_priors,0.45714285714285718,lpdf,"j2",0.91758856873099148
+pb_priors,0.54999999999999993,lpdf,"j2",0.74425096643172939
+pb_priors,0.69999999999999996,lpdf,"j2",0.11936534815815225
+pb_priors,0.84999999999999998,lpdf,"j2",-0.60930617770798312
+pb_priors,0.99999999999999989,lpdf,"j2",-1.3300015197101094
+pb_priors,1.1500000000000001,lpdf,"j2",-2.0122308816755212
+pb_priors,1.3,lpdf,"j2",-2.6493315824281316
+pb_priors,1,curve_x,"j2",0.29071618550419531
+pb_priors,1,curve_f,"j2",0.44957673234093232
+pb_priors,50,curve_x,"j2",0.58856252770488171
+pb_priors,50,curve_f,"j2",1.8353130657312753
+pb_priors,100,curve_x,"j2",0.89248736668517392
+pb_priors,100,curve_f,"j2",0.44205508806389404
+pb_priors,150,curve_x,"j2",1.196412205665466
+pb_priors,150,curve_f,"j2",0.10923932029178469
+pb_priors,200,curve_x,"j2",1.5003370446457585
+pb_priors,200,curve_f,"j2",0.032321503940685475
+pb_priors,-0.59999999999999998,lpdf,"j3",-Inf
+pb_priors,-0.5,lpdf,"j3",-Inf
+pb_priors,-0.30000000000000004,lpdf,"j3",-11.943807561385711
+pb_priors,-0.10000000000000003,lpdf,"j3",1.148071382935818
+pb_priors,-0.035714285714285698,lpdf,"j3",1.47507516644216
+pb_priors,0.099999999999999978,lpdf,"j3",0.62838168924055182
+pb_priors,0.30000000000000004,lpdf,"j3",-2.010049672742646
+pb_priors,0.5,lpdf,"j3",-5.0080691095405196
+pb_priors,0.69999999999999996,lpdf,"j3",-7.9464060331045818
+pb_priors,0.90000000000000013,lpdf,"j3",-10.715006020648767
+pb_priors,1.1000000000000001,lpdf,"j3",-13.293170728421115
+pb_priors,1.3,lpdf,"j3",-15.688317949022075
+pb_priors,1,curve_x,"j3",-0.17928464452314674
+pb_priors,1,curve_f,"j3",0.49617882737434704
+pb_priors,50,curve_x,"j3",-0.063032519868552642
+pb_priors,50,curve_f,"j3",4.1476225833770082
+pb_priors,100,curve_x,"j3",0.055592097125931106
+pb_priors,100,curve_f,"j3",2.8566651209563019
+pb_priors,150,curve_x,"j3",0.17421671412041484
+pb_priors,150,curve_f,"j3",0.7772447084504932
+pb_priors,200,curve_x,"j3",0.29284133111489863
+pb_priors,200,curve_f,"j3",0.14880896601091126
+pb_priors,0,lpdf,"j4",-Inf
+pb_priors,0.10000000000000001,lpdf,"j4",-Inf
+pb_priors,0.26666666666666666,lpdf,"j4",0.98898404656427452
+pb_priors,0.46250000000000002,lpdf,"j4",0.27858770811474587
+pb_priors,0.82499999999999996,lpdf,"j4",-1.1111986611512967
+pb_priors,1.1875,lpdf,"j4",-2.0977089280045251
+pb_priors,1.55,lpdf,"j4",-2.8458126166242366
+pb_priors,1.9125000000000001,lpdf,"j4",-3.4462777533254862
+pb_priors,2.2749999999999999,lpdf,"j4",-3.9472654122130972
+pb_priors,2.6375000000000002,lpdf,"j4",-4.376876729198977
+pb_priors,3,lpdf,"j4",-4.7528403652006235
+pb_priors,3.1000000000000001,lpdf,"j4",-4.8487978937908869
+pb_priors,1,curve_x,"j4",0.17531989790217711
+pb_priors,1,curve_f,"j4",0.76596895638973117
+pb_priors,50,curve_x,"j4",0.9855294260327947
+pb_priors,50,curve_f,"j4",0.20469799885515155
+pb_priors,100,curve_x,"j4",1.8122738424926084
+pb_priors,100,curve_f,"j4",0.037187954028792963
+pb_priors,150,curve_x,"j4",2.6390182589524223
+pb_priors,150,curve_f,"j4",0.012543491523902059
+pb_priors,200,curve_x,"j4",3.4657626754122361
+pb_priors,200,curve_f,"j4",0.0056516210584158944
+pb_priors,-0.10000000000000001,lpdf,"w1",-Inf
+pb_priors,0,lpdf,"w1",-Inf
+pb_priors,0.375,lpdf,"w1",-0.69138856047350339
+pb_priors,0.75,lpdf,"w1",-0.25266970394218891
+pb_priors,0.83022883488424659,lpdf,"w1",-0.24152545501215461
+pb_priors,1.125,lpdf,"w1",-0.37523209815903824
+pb_priors,1.5,lpdf,"w1",-0.88250066918489944
+pb_priors,1.875,lpdf,"w1",-1.7234786916296421
+pb_priors,2.25,lpdf,"w1",-2.8780999273709718
+pb_priors,2.625,lpdf,"w1",-4.3374677269836273
+pb_priors,3,lpdf,"w1",-6.097590772694355
+pb_priors,1,curve_x,"w1",0.04218591169724379
+pb_priors,1,curve_f,"w1",0.049786717537702446
+pb_priors,50,curve_x,"w1",0.72920973424920366
+pb_priors,50,curve_f,"w1",0.77155480328911596
+pb_priors,100,curve_x,"w1",1.4302544511389588
+pb_priors,100,curve_f,"w1",0.46673827185241917
+pb_priors,150,curve_x,"w1",2.1312991680287139
+pb_priors,150,curve_f,"w1",0.08379627482544752
+pb_priors,200,curve_x,"w1",2.8323438849184686
+pb_priors,200,curve_f,"w1",0.0051249445306098471
+pb_priors,0.90000000000000002,lpdf,"w2",-Inf
+pb_priors,1,lpdf,"w2",-Inf
+pb_priors,1.375,lpdf,"w2",-0.69138856047350339
+pb_priors,1.75,lpdf,"w2",-0.25266970394218891
+pb_priors,1.8302288348842466,lpdf,"w2",-0.24152545501215461
+pb_priors,2.125,lpdf,"w2",-0.37523209815903824
+pb_priors,2.5,lpdf,"w2",-0.88250066918489944
+pb_priors,2.875,lpdf,"w2",-1.7234786916296421
+pb_priors,3.25,lpdf,"w2",-2.8780999273709718
+pb_priors,3.625,lpdf,"w2",-4.3374677269836273
+pb_priors,4,lpdf,"w2",-6.097590772694355
+pb_priors,1,curve_x,"w2",1.0421859116972438
+pb_priors,1,curve_f,"w2",0.049786717537702495
+pb_priors,50,curve_x,"w2",1.7292097342492037
+pb_priors,50,curve_f,"w2",0.77155480328911596
+pb_priors,100,curve_x,"w2",2.4302544511389588
+pb_priors,100,curve_f,"w2",0.46673827185241917
+pb_priors,150,curve_x,"w2",3.1312991680287139
+pb_priors,150,curve_f,"w2",0.08379627482544752
+pb_priors,200,curve_x,"w2",3.8323438849184686
+pb_priors,200,curve_f,"w2",0.0051249445306098471
+pb_priors,-0.10000000000000001,lpdf,"w3",-Inf
+pb_priors,0,lpdf,"w3",1
+pb_priors,2.2204460492503308e-16,lpdf,"w3",1
+pb_priors,0.625,lpdf,"w3",-0.62499999999999989
+pb_priors,1.25,lpdf,"w3",-1.2499999999999998
+pb_priors,1.875,lpdf,"w3",-1.8749999999999996
+pb_priors,2.5,lpdf,"w3",-2.5
+pb_priors,3.125,lpdf,"w3",-3.1249999999999996
+pb_priors,3.75,lpdf,"w3",-3.7499999999999996
+pb_priors,4.375,lpdf,"w3",-4.3750000000000009
+pb_priors,5,lpdf,"w3",-5.0000000000000009
+pb_priors,1,curve_x,"w3",0.0010005003335835361
+pb_priors,1,curve_f,"w3",0.99899999999999844
+pb_priors,50,curve_x,"w3",1.7016587121616189
+pb_priors,50,curve_f,"w3",0.18238075584173577
+pb_priors,100,curve_x,"w3",3.4370242344351238
+pb_priors,100,curve_f,"w3",0.032160244424526578
+pb_priors,150,curve_x,"w3",5.1723897567086299
+pb_priors,150,curve_f,"w3",0.0056710003019332083
+pb_priors,200,curve_x,"w3",6.907755278982135
+pb_priors,200,curve_f,"w3",0.0010000000000000011
+pb_priors,-0.10000000000000001,lpdf,"w4",-Inf
+pb_priors,0,lpdf,"w4",Inf
+pb_priors,0.41249999999999998,lpdf,"w4",-0.43279869728571629
+pb_priors,0.82499999999999996,lpdf,"w4",-1.2813142945969895
+pb_priors,1.2374999999999998,lpdf,"w4",-1.9631785441710943
+pb_priors,1.6499999999999999,lpdf,"w4",-2.5622558252565133
+pb_priors,2.0625,lpdf,"w4",-3.1090333210154184
+pb_priors,2.4749999999999996,lpdf,"w4",-3.6187027710410509
+pb_priors,2.8874999999999997,lpdf,"w4",-4.1001547564716176
+pb_priors,3.2999999999999998,lpdf,"w4",-4.5591368158561565
+pb_priors,1,curve_x,"w4",3.0746757618380432e-05
+pb_priors,1,curve_f,"w4",NaN
+pb_priors,50,curve_x,"w4",1.4359105998433113
+pb_priors,50,curve_f,"w4",0.10442967260612808
+pb_priors,100,curve_x,"w4",2.9010941234001408
+pb_priors,100,curve_f,"w4",0.016315933012124053
+pb_priors,150,curve_x,"w4",4.36627764695697
+pb_priors,150,curve_f,"w4",0.0034592414075496104
+pb_priors,200,curve_x,"w4",5.8314611705137995
+pb_priors,200,curve_f,"w4",0.00086163558788746356
+pb_priors,0.90000000000000002,lpdf,"w5",-Inf
+pb_priors,1,lpdf,"w5",-Inf
+pb_priors,1.375,lpdf,"w5",-0.69138856047350339
+pb_priors,1.75,lpdf,"w5",-0.25266970394218891
+pb_priors,1.8302288348842466,lpdf,"w5",-0.24152545501215461
+pb_priors,2.125,lpdf,"w5",-0.37523209815903824
+pb_priors,2.5,lpdf,"w5",-0.88250066918489944
+pb_priors,2.875,lpdf,"w5",-1.7234786916296421
+pb_priors,3.25,lpdf,"w5",-2.8780999273709718
+pb_priors,3.625,lpdf,"w5",-4.3374677269836273
+pb_priors,4,lpdf,"w5",-6.097590772694355
+pb_priors,4.0999999999999996,lpdf,"w5",-6.6175150783795482
+pb_priors,1,curve_x,"w5",1.0421859116972438
+pb_priors,1,curve_f,"w5",0.049786717537702495
+pb_priors,50,curve_x,"w5",1.7292097342492037
+pb_priors,50,curve_f,"w5",0.77155480328911596
+pb_priors,100,curve_x,"w5",2.4302544511389588
+pb_priors,100,curve_f,"w5",0.46673827185241917
+pb_priors,150,curve_x,"w5",3.1312991680287139
+pb_priors,150,curve_f,"w5",0.08379627482544752
+pb_priors,200,curve_x,"w5",3.8323438849184686
+pb_priors,200,curve_f,"w5",0.0051249445306098471
+pb_priors,0.90000000000000002,lpdf,"w6",-Inf
+pb_priors,1,lpdf,"w6",1
+pb_priors,1.0000000000000002,lpdf,"w6",1
+pb_priors,1.625,lpdf,"w6",-0.62499999999999989
+pb_priors,2.25,lpdf,"w6",-1.2499999999999998
+pb_priors,2.875,lpdf,"w6",-1.8749999999999996
+pb_priors,3.5,lpdf,"w6",-2.5
+pb_priors,4.125,lpdf,"w6",-3.1249999999999996
+pb_priors,4.75,lpdf,"w6",-3.7499999999999996
+pb_priors,5.375,lpdf,"w6",-4.3750000000000009
+pb_priors,6,lpdf,"w6",-5.0000000000000009
+pb_priors,1,curve_x,"w6",1.0010005003335836
+pb_priors,1,curve_f,"w6",0.99899999999999844
+pb_priors,50,curve_x,"w6",2.7016587121616187
+pb_priors,50,curve_f,"w6",0.1823807558417358
+pb_priors,100,curve_x,"w6",4.4370242344351238
+pb_priors,100,curve_f,"w6",0.032160244424526578
+pb_priors,150,curve_x,"w6",6.1723897567086299
+pb_priors,150,curve_f,"w6",0.0056710003019332083
+pb_priors,200,curve_x,"w6",7.907755278982135
+pb_priors,200,curve_f,"w6",0.0010000000000000011
+pb_priors,0.31100920860303555,draws,"stderr e",0.049230000000000003
+pb_priors,0.84580708740867994,draws,"stderr e",0.95038999999999996
+pb_priors,0.33780002841246759,draws,"stderr u",0.049270000000000001
+pb_priors,1.0567492895142161,draws,"stderr u",0.95001000000000002
+pb_priors,0.23663183967498314,draws,"stderr v",0.049910000000000003
+pb_priors,0.87536565279327272,draws,"stderr v",0.94972000000000001
+pb_priors,-0.49478171207804722,draws,"corr e, u",0.048919999999999998
+pb_priors,0.49478171207804689,draws,"corr e, u",0.94955000000000001
+pb_priors,-0.49345608808544184,draws,"corr e, v",0.050990000000000001
+pb_priors,0.49345608808544172,draws,"corr e, v",0.94972000000000001
+pb_priors,-1.8,draws,"corr u, v",0.049500000000000002
+pb_priors,1.8,draws,"corr u, v",0.94986000000000004
+pb_priors,0.43022493245867921,draws,"b1",0.051159999999999997
+pb_priors,0.75966978863214651,draws,"b1",0.94998000000000005
+pb_priors,-0.31844861929739232,draws,"b2",0.050029999999999998
+pb_priors,0.66912433864919607,draws,"b2",0.95086000000000004
+pb_priors,1.205798977733572,draws,"b3",0.049189999999999998
+pb_priors,1.8597616833062478,draws,"b3",0.95035000000000003
+pb_priors,0.34344734480077638,draws,"b4",0.050160000000000003
+pb_priors,0.67201274253307219,draws,"b4",0.95059000000000005
+pb_priors,2.5236730161811164e-09,draws,"b5",0.050369999999999998
+pb_priors,0.99999999747632695,draws,"b5",0.95113000000000003
+pb_priors,0.0025488266926408727,draws,"b6",0.049399999999999999
+pb_priors,0.62065931796345708,draws,"b6",0.94923999999999997
+pb_priors,-0.90000000000000013,draws,"b7",0.04981
+pb_priors,0.89999999999999991,draws,"b7",0.95084000000000002
+pb_priors,0.3476425168350174,draws,"g1",0.049950000000000001
+pb_priors,0.67504806549541219,draws,"g1",0.95009999999999994
+pb_priors,1.3415795991874577,draws,"g2",0.05015
+pb_priors,2.9384141319831816,draws,"g2",0.94918999999999998
+pb_priors,0.18687175363384978,draws,"g3",0.049399999999999999
+pb_priors,0.84341966055557682,draws,"g3",0.94957999999999998
+pb_priors,1.3415795991874577,draws,"g4",0.049529999999999998
+pb_priors,2.9384141319831816,draws,"g4",0.94915000000000005
+pb_priors,0.0021847136223096782,draws,"g5",0.048959999999999997
+pb_priors,1.9069424068800187,draws,"g5",0.95086999999999999
+pb_priors,1.0021847136223097,draws,"g6",0.049860000000000002
+pb_priors,2.9069424068800185,draws,"g6",0.95055999999999996
+pb_priors,0.025646647193775275,draws,"g7",0.051220000000000002
+pb_priors,1.4978661367769952,draws,"g7",0.95016999999999996
+pb_priors,-1.6448536269514729,draws,"n1",0.050130000000000001
+pb_priors,1.6448536269514724,draws,"n1",0.95045000000000002
+pb_priors,0,draws,"n2",0
+pb_priors,1,draws,"n2",1
+pb_priors,0.17757318652426357,draws,"n3",0.027040000000000002
+pb_priors,1.8224268134757362,draws,"n3",0.94864999999999999
+pb_priors,0.17757318652426357,draws,"n4",0.058819999999999997
+pb_priors,1.5,draws,"n4",1
+pb_priors,0.032624242231719412,draws,"i1",0.049570000000000003
+pb_priors,0.2490405064422325,draws,"i1",0.94840000000000002
+pb_priors,0.032596694674544499,draws,"i2",0.049410000000000003
+pb_priors,0.24911206802061714,draws,"i2",0.95071000000000006
+pb_priors,0.31100920860303555,draws,"i3",0.049520000000000002
+pb_priors,0.84580708740867994,draws,"i3",0.94984000000000002
+pb_priors,0.23301780811584616,draws,"i4",0.049140000000000003
+pb_priors,0.86801669155701333,draws,"i4",0.95020000000000004
+pb_priors,0.93656080368663985,draws,"i5",0.049750000000000003
+pb_priors,1.0679649413557872,draws,"i5",0.94969999999999999
+pb_priors,1.43656080368664,draws,"i6",0.050130000000000001
+pb_priors,1.5679649413557872,draws,"i6",0.94943999999999995
+pb_priors,0.31100920860303555,draws,"i7",0.050720000000000001
+pb_priors,0.84580708740867994,draws,"i7",0.95043
+pb_priors,0.98369498664123411,draws,"i8",0.048419999999999998
+pb_priors,1.0165891828717351,draws,"i8",0.94964999999999999
+pb_priors,0.29779008402363349,draws,"i9",0.049689999999999998
+pb_priors,0.94733620406185137,draws,"i9",0.94979000000000002
+pb_priors,0.34411542731880101,draws,"u1",0.050020000000000002
+pb_priors,0.65588457268119893,draws,"u1",0.94952000000000003
+pb_priors,-0.84999999999999998,draws,"u2",0.049660000000000003
+pb_priors,1.8500000000000001,draws,"u2",0.94908000000000003
+pb_priors,0.34411542731880101,draws,"u3",0.050650000000000001
+pb_priors,0.65588457268119893,draws,"u3",0.94955000000000001
+pb_priors,0.26908851693459301,draws,"j1",0.049540000000000001
+pb_priors,0.87185726774466643,draws,"j1",0.94955999999999996
+pb_priors,0.33780002841246759,draws,"j2",0.049279999999999997
+pb_priors,1.0567492895142161,draws,"j2",0.95050999999999997
+pb_priors,-0.13965570239011671,draws,"j3",0.050979999999999998
+pb_priors,0.18212433766071134,draws,"j3",0.94965999999999995
+pb_priors,0.20539930009839996,draws,"j4",0.050610000000000002
+pb_priors,1.5070178816410646,draws,"j4",0.95025000000000004
+pb_priors,0.27469820798005029,draws,"w1",0.050369999999999998
+pb_priors,1.9031754993963199,draws,"w1",0.95135999999999998
+pb_priors,1.2746982079800504,draws,"w2",0.049779999999999998
+pb_priors,2.9031754993963199,draws,"w2",0.95093000000000005
+pb_priors,0.051293294387550627,draws,"w3",0.050650000000000001
+pb_priors,2.99573227355399,draws,"w3",0.94999999999999996
+pb_priors,0.0068940194304690228,draws,"w4",0.049180000000000001
+pb_priors,1.8490872798054683,draws,"w4",0.94935999999999998
+pb_priors,1.2746982079800504,draws,"w5",0.049570000000000003
+pb_priors,2.9031754993963199,draws,"w5",0.95050999999999997
+pb_priors,1.0512932943875506,draws,"w6",0.04929
+pb_priors,3.99573227355399,draws,"w6",0.95001000000000002
+pb_priors,0.33262637364671932,draws,"stderr e",0.099059999999999995
+pb_priors,0.71365585474921989,draws,"stderr e",0.90078999999999998
+pb_priors,0.36955125632957064,draws,"stderr u",0.099779999999999994
+pb_priors,0.89317286802100371,draws,"stderr u",0.90012000000000003
+pb_priors,0.27447695628249114,draws,"stderr v",0.099699999999999997
+pb_priors,0.76807830682558664,draws,"stderr v",0.89893999999999996
+pb_priors,-0.39595538375380257,draws,"corr e, u",0.098540000000000003
+pb_priors,0.39595538375380235,draws,"corr e, u",0.89854999999999996
+pb_priors,-0.38446546966338019,draws,"corr e, v",0.10155
+pb_priors,0.38446546966338019,draws,"corr e, v",0.90003
+pb_priors,-1.6000000000000001,draws,"corr u, v",0.09919
+pb_priors,1.6000000000000001,draws,"corr u, v",0.90046000000000004
+pb_priors,0.46820769787154576,draws,"b1",0.10162
+pb_priors,0.72783331581157107,draws,"b1",0.89988999999999997
+pb_priors,-0.2055682522123059,draws,"b2",0.10019
+pb_priors,0.58516805600574973,draws,"b2",0.90090999999999999
+pb_priors,1.2550861128806958,draws,"b3",0.099150000000000002
+pb_priors,1.770959152489112,draws,"b3",0.90047999999999995
+pb_priors,0.37456173857953884,draws,"b4",0.09919
+pb_priors,0.63133606579457102,draws,"b4",0.89988000000000001
+pb_priors,9.3048541662173633e-07,draws,"b5",0.1003
+pb_priors,0.99999906951458339,draws,"b5",0.90158000000000005
+pb_priors,0.0081317059186482004,draws,"b6",0.099839999999999998
+pb_priors,0.50437602467088827,draws,"b6",0.89846999999999999
+pb_priors,-0.80000000000000004,draws,"b7",0.099129999999999996
+pb_priors,0.80000000000000004,draws,"b7",0.90168999999999999
+pb_priors,0.3768864839397848,draws,"g1",0.099930000000000005
+pb_priors,0.63167121005726323,draws,"g1",0.89966999999999997
+pb_priors,1.4361923907062277,draws,"g2",0.099570000000000006
+pb_priors,2.6701957670639662,draws,"g2",0.89941000000000004
+pb_priors,0.25007565320224545,draws,"g3",0.10112
+pb_priors,0.76134008138730835,draws,"g3",0.89973999999999998
+pb_priors,1.4361923907062277,draws,"g4",0.09955
+pb_priors,2.6701957670639662,draws,"g4",0.90069999999999995
+pb_priors,0.0085363943872048455,draws,"g5",0.10042
+pb_priors,1.347088370397771,draws,"g5",0.89949000000000001
+pb_priors,1.0085363943872048,draws,"g6",0.099010000000000001
+pb_priors,2.347088370397771,draws,"g6",0.89978000000000002
+pb_priors,0.052680257828913148,draws,"g7",0.1018
+pb_priors,1.151292546497023,draws,"g7",0.89963000000000004
+pb_priors,-1.2815515655446006,draws,"n1",0.099430000000000004
+pb_priors,1.2815515655446006,draws,"n1",0.90007999999999999
+pb_priors,0,draws,"n2",0
+pb_priors,1,draws,"n2",1
+pb_priors,0.3592242172276997,draws,"n3",0.078409999999999994
+pb_priors,1.6407757827723004,draws,"n3",0.89668999999999999
+pb_priors,0.3592242172276997,draws,"n4",0.11824999999999999
+pb_priors,1.5,draws,"n4",1
+pb_priors,0.037210508587252729,draws,"i1",0.098369999999999999
+pb_priors,0.17380935279200677,draws,"i1",0.89793999999999996
+pb_priors,0.037180670664321326,draws,"i2",0.10104
+pb_priors,0.17381454660651297,draws,"i2",0.90029999999999999
+pb_priors,0.33262637364671932,draws,"i3",0.099430000000000004
+pb_priors,0.71365585474921989,draws,"i3",0.89956999999999998
+pb_priors,0.27627937202078046,draws,"i4",0.099040000000000003
+pb_priors,0.75978207864902392,draws,"i4",0.90037
+pb_priors,0.94971289502519429,draws,"i5",0.09962
+pb_priors,1.0519877178934076,draws,"i5",0.90059999999999996
+pb_priors,1.4497128950251943,draws,"i6",0.099540000000000003
+pb_priors,1.5519877178934076,draws,"i6",0.89947999999999995
+pb_priors,0.33262637364671932,draws,"i7",0.10043000000000001
+pb_priors,0.71365585474921989,draws,"i7",0.90046000000000004
+pb_priors,0.9872399439995182,draws,"i8",0.098250000000000004
+pb_priors,1.0128670697530344,draws,"i8",0.90066000000000002
+pb_priors,0.311542011992964,draws,"i9",0.10024
+pb_priors,0.72144363981953896,draws,"i9",0.89868999999999999
+pb_priors,0.36143593539448982,draws,"u1",0.099529999999999993
+pb_priors,0.63856406460551018,draws,"u1",0.89976
+pb_priors,-0.69999999999999996,draws,"u2",0.099320000000000006
+pb_priors,1.7,draws,"u2",0.89919000000000004
+pb_priors,0.36143593539448982,draws,"u3",0.10031
+pb_priors,0.63856406460551018,draws,"u3",0.89964
+pb_priors,0.3001284450719825,draws,"j1",0.099239999999999995
+pb_priors,0.74759054594091134,draws,"j1",0.89954000000000001
+pb_priors,0.36955125632957064,draws,"j2",0.099979999999999999
+pb_priors,0.89317286802100371,draws,"j2",0.90146999999999999
+pb_priors,-0.11579829239804584,draws,"j3",0.10105
+pb_priors,0.13132786627995019,draws,"j3",0.89980000000000004
+pb_priors,0.22854395127787333,draws,"j4",0.10063999999999999
+pb_priors,1.0401825611029036,draws,"j4",0.89927999999999997
+pb_priors,0.38692396622009861,draws,"w1",0.10044
+pb_priors,1.6791567895680399,draws,"w1",0.90232999999999997
+pb_priors,1.3869239662200985,draws,"w2",0.098849999999999993
+pb_priors,2.6791567895680402,draws,"w2",0.89988000000000001
+pb_priors,0.10536051565782636,draws,"w3",0.10101
+pb_priors,2.3025850929940459,draws,"w3",0.90039999999999998
+pb_priors,0.018546211164274455,draws,"w4",0.099739999999999995
+pb_priors,1.2877647088269955,draws,"w4",0.90041000000000004
+pb_priors,1.3869239662200985,draws,"w5",0.099010000000000001
+pb_priors,2.6791567895680402,draws,"w5",0.90008999999999995
+pb_priors,1.1053605156578263,draws,"w6",0.098720000000000002
+pb_priors,3.3025850929940459,draws,"w6",0.89961999999999998
+pb_priors,0.34949955005426708,draws,"stderr e",0.15040000000000001
+pb_priors,0.6434856376861845,draws,"stderr e",0.85104000000000002
+pb_priors,0.39430276902018768,draws,"stderr u",0.14890999999999999
+pb_priors,0.80285574516939162,draws,"stderr u",0.84999000000000002
+pb_priors,0.30390995480558142,draws,"stderr v",0.14953
+pb_priors,0.70135368810681198,draws,"stderr v",0.84816999999999998
+pb_priors,-0.3249064244207992,draws,"corr e, u",0.14829000000000001
+pb_priors,0.32490642442079931,draws,"corr e, u",0.84972999999999999
+pb_priors,-0.31093001684813687,draws,"corr e, v",0.15160000000000001
+pb_priors,0.31093001684813687,draws,"corr e, v",0.85013000000000005
+pb_priors,-1.3999999999999999,draws,"corr u, v",0.14877000000000001
+pb_priors,1.3999999999999999,draws,"corr u, v",0.85067000000000004
+pb_priors,0.49406952986627678,draws,"b1",0.15182000000000001
+pb_priors,0.70533020914139533,draws,"b1",0.85002999999999995
+pb_priors,-0.12655043217260331,draws,"b2",0.15054999999999999
+pb_priors,0.52249862201960462,draws,"b2",0.85058
+pb_priors,1.2921322662358212,draws,"b3",0.14926
+pb_priors,1.7121387555279837,draws,"b3",0.84985999999999995
+pb_priors,0.39637540156479278,draws,"b4",0.15007999999999999
+pb_priors,0.60437603461596934,draws,"b4",0.84960999999999998
+pb_priors,2.9519530362020963e-05,draws,"b5",0.15023
+pb_priors,0.99997048046963799,draws,"b5",0.85131999999999997
+pb_priors,0.016095468478311184,draws,"b6",0.14918999999999999
+pb_priors,0.42319682348442395,draws,"b6",0.84853999999999996
+pb_priors,-0.70000000000000018,draws,"b7",0.14964
+pb_priors,0.69999999999999996,draws,"b7",0.85280999999999996
+pb_priors,0.39753929147894129,draws,"g1",0.15043999999999999
+pb_priors,0.6034599416083104,draws,"g1",0.85102999999999995
+pb_priors,1.5097748870139536,draws,"g2",0.14996999999999999
+pb_priors,2.50338422026703,draws,"g2",0.84899000000000002
+pb_priors,0.29398260394497089,draws,"g3",0.15171999999999999
+pb_priors,0.70734229580141639,draws,"g3",0.84894000000000003
+pb_priors,1.5097748870139536,draws,"g4",0.15045
+pb_priors,2.50338422026703,draws,"g4",0.85114999999999996
+pb_priors,0.019031882474147013,draws,"g5",0.15092
+pb_priors,1.0344337411278419,draws,"g5",0.84970999999999997
+pb_priors,1.0190318824741471,draws,"g6",0.14881
+pb_priors,2.0344337411278417,draws,"g6",0.84928000000000003
+pb_priors,0.081259464748887483,draws,"g7",0.15179000000000001
+pb_priors,0.94855999244294065,draws,"g7",0.84907999999999995
+pb_priors,-1.0364333894937896,draws,"n1",0.14929999999999999
+pb_priors,1.0364333894937896,draws,"n1",0.84936999999999996
+pb_priors,0.085426644202484137,draws,"n2",0.05679
+pb_priors,0.91457335579751586,draws,"n2",0.94298000000000004
+pb_priors,0.4817833052531052,draws,"n3",0.13002
+pb_priors,1.5182166947468949,draws,"n3",0.84470999999999996
+pb_priors,0.4817833052531052,draws,"n4",0.17706
+pb_priors,1.5,draws,"n4",1
+pb_priors,0.040993132978775416,draws,"i1",0.14868999999999999
+pb_priors,0.13996648471326351,draws,"i1",0.84799999999999998
+pb_priors,0.040961670913384804,draws,"i2",0.15185999999999999
+pb_priors,0.13995005940763075,draws,"i2",0.85007999999999995
+pb_priors,0.34949955005426708,draws,"i3",0.15057999999999999
+pb_priors,0.6434856376861845,draws,"i3",0.84977000000000003
+pb_priors,0.30800419252448741,draws,"i4",0.14939
+pb_priors,0.69427890180523133,draws,"i4",0.85011000000000003
+pb_priors,0.95876267046599306,draws,"i5",0.14885999999999999
+pb_priors,1.0414300325210371,draws,"i5",0.85053999999999996
+pb_priors,1.4587626704659931,draws,"i6",0.14962
+pb_priors,1.5414300325210371,draws,"i6",0.84902
+pb_priors,0.34949955005426708,draws,"i7",0.14979999999999999
+pb_priors,0.6434856376861845,draws,"i7",0.84948000000000001
+pb_priors,0.98964377778351076,draws,"i8",0.1479
+pb_priors,1.0103685676428291,draws,"i8",0.85218000000000005
+pb_priors,0.32288501274015446,draws,"i9",0.15078
+pb_priors,0.61985017822289223,draws,"i9",0.84913000000000005
+pb_priors,0.37875644347017856,draws,"u1",0.14846999999999999
+pb_priors,0.62124355652982133,draws,"u1",0.84877000000000002
+pb_priors,-0.54999999999999993,draws,"u2",0.14884
+pb_priors,1.5499999999999998,draws,"u2",0.85041
+pb_priors,0.37875644347017856,draws,"u3",0.15107000000000001
+pb_priors,0.62124355652982133,draws,"u3",0.84953999999999996
+pb_priors,0.32386650082330026,draws,"j1",0.14960999999999999
+pb_priors,0.67654496415113485,draws,"j1",0.85065000000000002
+pb_priors,0.39430276902018768,draws,"j2",0.15007999999999999
+pb_priors,0.80285574516939162,draws,"j2",0.85013000000000005
+pb_priors,-0.098487454686063736,draws,"j3",0.14984
+pb_priors,0.099842494872187548,draws,"j3",0.84965999999999997
+pb_priors,0.24826053870316797,draws,"j4",0.15090999999999999
+pb_priors,0.83180875675726063,draws,"j4",0.85031999999999996
+pb_priors,0.47555367925877201,draws,"w1",0.15132000000000001
+pb_priors,1.5312968912690812,draws,"w1",0.85389000000000004
+pb_priors,1.475553679258772,draws,"w2",0.14934
+pb_priors,2.531296891269081,draws,"w2",0.85155000000000003
+pb_priors,0.16251892949777505,draws,"w3",0.15064
+pb_priors,1.8971199848858813,draws,"w3",0.85099999999999998
+pb_priors,0.033653191143762466,draws,"w4",0.14863999999999999
+pb_priors,0.98670670118268244,draws,"w4",0.85011999999999999
+pb_priors,1.475553679258772,draws,"w5",0.14838999999999999
+pb_priors,2.531296891269081,draws,"w5",0.84911999999999999
+pb_priors,1.1625189294977751,draws,"w6",0.14849000000000001
+pb_priors,2.8971199848858813,draws,"w6",0.84965999999999997
+pb_priors,0.36447790340431507,draws,"stderr e",0.20046
+pb_priors,0.59614418055302898,draws,"stderr e",0.80247000000000002
+pb_priors,0.41621580804793756,draws,"stderr u",0.19977
+pb_priors,0.74042399727451058,draws,"stderr u",0.79957999999999996
+pb_priors,0.32967868060280836,draws,"stderr v",0.19985
+pb_priors,0.65150457151515562,draws,"stderr v",0.79823999999999995
+pb_priors,-0.26633589660021817,draws,"corr e, u",0.19925999999999999
+pb_priors,0.26633589660021784,draws,"corr e, u",0.79996
+pb_priors,-0.2524863700718743,draws,"corr e, v",0.20144999999999999
+pb_priors,0.2524863700718743,draws,"corr e, v",0.80081999999999998
+pb_priors,-1.2,draws,"corr u, v",0.20000000000000001
+pb_priors,1.2,draws,"corr u, v",0.80074999999999996
+pb_priors,0.51467851440009049,draws,"b1",0.20215
+pb_priors,0.68691173413795081,draws,"b1",0.80018999999999996
+pb_priors,-0.062669427989854865,draws,"b2",0.20000999999999999
+pb_priors,0.46948688146187467,draws,"b2",0.80025000000000002
+pb_priors,1.3237295220908589,draws,"b3",0.19825000000000001
+pb_priors,1.6662730126422658,draws,"b3",0.80073000000000005
+pb_priors,0.41417128501637013,draws,"b4",0.19947999999999999
+pb_priors,0.58325288557984978,draws,"b4",0.80088999999999999
+pb_priors,0.0003429801570686001,draws,"b5",0.20135
+pb_priors,0.99965701984293143,draws,"b5",0.80245
+pb_priors,0.026230651274381175,draws,"b6",0.19941999999999999
+pb_priors,0.35961397450099997,draws,"b6",0.79928999999999994
+pb_priors,-0.60000000000000009,draws,"b7",0.20002
+pb_priors,0.60000000000000031,draws,"b7",0.80303999999999998
+pb_priors,0.41449210673620218,draws,"g1",0.20068
+pb_priors,0.58163796579928395,draws,"g1",0.80047999999999997
+pb_priors,1.5741967015070211,draws,"g2",0.19977
+pb_priors,2.3787614287878887,draws,"g2",0.79898999999999998
+pb_priors,0.32961202681046142,draws,"g3",0.20164000000000001
+pb_priors,0.6652138836251742,draws,"g3",0.79767999999999994
+pb_priors,1.5741967015070211,draws,"g4",0.19939999999999999
+pb_priors,2.3787614287878887,draws,"g4",0.80089999999999995
+pb_priors,0.033779925561640278,draws,"g5",0.20077999999999999
+pb_priors,0.82186345574778819,draws,"g5",0.79913999999999996
+pb_priors,1.0337799255616402,draws,"g6",0.19980000000000001
+pb_priors,1.8218634557477882,draws,"g6",0.79818999999999996
+pb_priors,0.11157177565710488,draws,"g7",0.20072999999999999
+pb_priors,0.80471895621705025,draws,"g7",0.79886999999999997
+pb_priors,-0.8416212335729143,draws,"n1",0.20016
+pb_priors,0.84162123357291441,draws,"n1",0.79762999999999995
+pb_priors,0.16335150657083425,draws,"n2",0.12155000000000001
+pb_priors,0.83664849342916581,draws,"n2",0.87844999999999995
+pb_priors,0.57918938321354285,draws,"n3",0.1812
+pb_priors,1.4208106167864571,draws,"n3",0.79308000000000001
+pb_priors,0.57918938321354285,draws,"n4",0.23643
+pb_priors,1.4208106167864571,draws,"n4",0.95091000000000003
+pb_priors,0.044504898158643086,draws,"i1",0.19814999999999999
+pb_priors,0.11946167334134374,draws,"i1",0.79822000000000004
+pb_priors,0.044472131981914589,draws,"i2",0.20177
+pb_priors,0.11943535186931259,draws,"i2",0.80076999999999998
+pb_priors,0.36447790340431507,draws,"i3",0.20085
+pb_priors,0.59614418055302898,draws,"i3",0.79925000000000002
+pb_priors,0.33482760939830281,draws,"i4",0.19933999999999999
+pb_priors,0.64604485780120724,draws,"i4",0.79910000000000003
+pb_priors,0.96605870890093426,draws,"i5",0.19936000000000001
+pb_priors,1.0331637069280422,draws,"i5",0.80115999999999998
+pb_priors,1.4660587089009343,draws,"i6",0.20033000000000001
+pb_priors,1.5331637069280422,draws,"i6",0.79893000000000003
+pb_priors,0.36447790340431507,draws,"i7",0.20014999999999999
+pb_priors,0.59614418055302898,draws,"i7",0.79883000000000004
+pb_priors,0.9915612444890809,draws,"i8",0.19918
+pb_priors,1.0083901439979974,draws,"i8",0.80215999999999998
+pb_priors,0.33341639594574379,draws,"i9",0.20022000000000001
+pb_priors,0.55830605560793778,draws,"i9",0.79984999999999995
+pb_priors,0.39607695154586736,draws,"u1",0.19825000000000001
+pb_priors,0.60392304845413258,draws,"u1",0.79862
+pb_priors,-0.39999999999999991,draws,"u2",0.19946
+pb_priors,1.3999999999999999,draws,"u2",0.79954999999999998
+pb_priors,0.39607695154586736,draws,"u3",0.20102
+pb_priors,0.60392304845413258,draws,"u3",0.79898999999999998
+pb_priors,0.34457506579015773,draws,"j1",0.1988
+pb_priors,0.62626347766695711,draws,"j1",0.80022000000000004
+pb_priors,0.41621580804793756,draws,"j2",0.19966999999999999
+pb_priors,0.74042399727451058,draws,"j2",0.79998000000000002
+pb_priors,-0.083974222244942887,draws,"j3",0.19819000000000001
+pb_priors,0.076282807388139084,draws,"j3",0.79979
+pb_priors,0.26698347065712053,draws,"j4",0.20200000000000001
+pb_priors,0.70651029923811615,draws,"j4",0.80083000000000004
+pb_priors,0.55299288510167377,draws,"w1",0.20332
+pb_priors,1.4160266912272659,draws,"w1",0.80286999999999997
+pb_priors,1.5529928851016739,draws,"w2",0.19933999999999999
+pb_priors,2.4160266912272661,draws,"w2",0.80081999999999998
+pb_priors,0.22314355131420985,draws,"w3",0.20102
+pb_priors,1.6094379124341007,draws,"w3",0.80142999999999998
+pb_priors,0.052036452502609513,draws,"w4",0.19792000000000001
+pb_priors,0.78704558856570184,draws,"w4",0.79981999999999998
+pb_priors,1.5529928851016739,draws,"w5",0.19900999999999999
+pb_priors,2.4160266912272661,draws,"w5",0.79849000000000003
+pb_priors,1.2231435513142099,draws,"w6",0.19802
+pb_priors,2.6094379124341005,draws,"w6",0.79962999999999995
+pb_priors,0.37859925055327281,draws,"stderr e",0.24989
+pb_priors,0.56046340538855666,draws,"stderr e",0.75202999999999998
+pb_priors,0.43680458347884465,draws,"stderr u",0.25030000000000002
+pb_priors,0.69252807173608066,draws,"stderr u",0.74965999999999999
+pb_priors,0.35353202119000926,draws,"stderr v",0.24987999999999999
+pb_priors,0.6109427485123381,draws,"stderr v",0.74855000000000005
+pb_priors,-0.21485295759038603,draws,"corr e, u",0.24904999999999999
+pb_priors,0.21485295759038592,draws,"corr e, u",0.75019999999999998
+pb_priors,-0.20234692505882454,draws,"corr e, v",0.25270999999999999
+pb_priors,0.20234692505882454,draws,"corr e, v",0.75094000000000005
+pb_priors,-1,draws,"corr u, v",0.25054999999999999
+pb_priors,1,draws,"corr u, v",0.75016000000000005
+pb_priors,0.53235440540146606,draws,"b1",0.25163000000000002
+pb_priors,0.67076578200168935,draws,"b1",0.74950000000000006
+pb_priors,-0.0074238450281446378,draws,"b2",0.25013999999999997
+pb_priors,0.42192994806692652,draws,"b2",0.75156999999999996
+pb_priors,1.3523277550983721,draws,"b3",0.24751999999999999
+pb_priors,1.6276777206382884,draws,"b3",0.75056
+pb_priors,0.42975498991936012,draws,"b4",0.24958
+pb_priors,0.56535865280890563,draws,"b4",0.75022999999999995
+pb_priors,0.0022955334104021933,draws,"b5",0.25092999999999999
+pb_priors,0.99770446658959777,draws,"b5",0.75217000000000001
+pb_priors,0.038460529689766078,draws,"b6",0.24995999999999999
+pb_priors,0.3071063105949598,draws,"b6",0.75012999999999996
+pb_priors,-0.50000000000000011,draws,"b7",0.25063000000000002
+pb_priors,0.50000000000000022,draws,"b7",0.75321000000000005
+pb_priors,0.42942083810905946,draws,"g1",0.25137999999999999
+pb_priors,0.56333604922132374,draws,"g1",0.75134999999999996
+pb_priors,1.6338300529750234,draws,"g2",0.25040000000000001
+pb_priors,2.277356871280845,draws,"g2",0.74985999999999997
+pb_priors,0.36070056954078322,draws,"g3",0.25108000000000003
+pb_priors,0.62962376841859569,draws,"g3",0.74756
+pb_priors,1.6338300529750234,draws,"g4",0.25030000000000002
+pb_priors,2.277356871280845,draws,"g4",0.75070000000000003
+pb_priors,0.052987456210429155,draws,"g5",0.25018000000000001
+pb_priors,0.66382580833613025,draws,"g5",0.74880000000000002
+pb_priors,1.0529874562104291,draws,"g6",0.24834000000000001
+pb_priors,1.6638258083361301,draws,"g6",0.74827999999999995
+pb_priors,0.14384103622589045,draws,"g7",0.25089
+pb_priors,0.6931471805599454,draws,"g7",0.74873999999999996
+pb_priors,-0.67448975019608182,draws,"n1",0.25018000000000001
+pb_priors,0.67448975019608182,draws,"n1",0.74736000000000002
+pb_priors,0.23020409992156726,draws,"n2",0.18429000000000001
+pb_priors,0.76979590007843268,draws,"n2",0.81528
+pb_priors,0.66275512490195909,draws,"n3",0.23216999999999999
+pb_priors,1.3372448750980408,draws,"n3",0.74270000000000003
+pb_priors,0.66275512490195909,draws,"n4",0.29665000000000002
+pb_priors,1.3372448750980408,draws,"n4",0.89020999999999995
+pb_priors,0.047951715358806234,draws,"i1",0.24793999999999999
+pb_priors,0.1052201141905713,draws,"i1",0.74938000000000005
+pb_priors,0.047917851280252811,draws,"i2",0.25181999999999999
+pb_priors,0.10518859742333431,draws,"i2",0.75041999999999998
+pb_priors,0.37859925055327281,draws,"i3",0.25113000000000002
+pb_priors,0.56046340538855666,draws,"i3",0.74983
+pb_priors,0.35906621796920202,draws,"i4",0.24837999999999999
+pb_priors,0.60713192383698056,draws,"i4",0.74817999999999996
+pb_priors,0.97239244477399145,draws,"i5",0.24887000000000001
+pb_priors,1.0261582985122939,draws,"i5",0.75063999999999997
+pb_priors,1.4723924447739916,draws,"i6",0.24914
+pb_priors,1.5261582985122939,draws,"i6",0.74927999999999995
+pb_priors,0.37859925055327281,draws,"i7",0.25084000000000001
+pb_priors,0.56046340538855666,draws,"i7",0.74956999999999996
+pb_priors,0.9932112057859539,draws,"i8",0.24959999999999999
+pb_priors,1.0066979668948255,draws,"i8",0.75304000000000004
+pb_priors,0.34375355384075845,draws,"i9",0.25033
+pb_priors,0.51556579227000288,draws,"i9",0.75163000000000002
+pb_priors,0.41339745962155611,draws,"u1",0.24851000000000001
+pb_priors,0.58660254037844384,draws,"u1",0.74917
+pb_priors,-0.25,draws,"u2",0.25
+pb_priors,1.25,draws,"u2",0.74975000000000003
+pb_priors,0.41339745962155611,draws,"u3",0.25217000000000001
+pb_priors,0.58660254037844384,draws,"u3",0.75095999999999996
+pb_priors,0.36378708800752346,draws,"j1",0.24865999999999999
+pb_priors,0.58696876004297427,draws,"j1",0.75038000000000005
+pb_priors,0.43680458347884465,draws,"j2",0.24782999999999999
+pb_priors,0.69252807173608066,draws,"j2",0.75031000000000003
+pb_priors,-0.070956954232436753,draws,"j3",0.24876000000000001
+pb_priors,0.057037109814110254,draws,"j3",0.74909000000000003
+pb_priors,0.28569174339681902,draws,"j4",0.25107000000000002
+pb_priors,0.62014048285003021,draws,"j4",0.75111000000000006
+pb_priors,0.6240554422892407,draws,"w1",0.25312000000000001
+pb_priors,1.318940410780818,draws,"w1",0.75305
+pb_priors,1.6240554422892406,draws,"w2",0.24928
+pb_priors,2.3189404107808178,draws,"w2",0.75183
+pb_priors,0.28768207245178101,draws,"w3",0.25123000000000001
+pb_priors,1.3862943611198906,draws,"w3",0.75034999999999996
+pb_priors,0.073788042595678449,draws,"w4",0.24809999999999999
+pb_priors,0.64104391325043164,draws,"w4",0.74907000000000001
+pb_priors,1.6240554422892406,draws,"w5",0.24997
+pb_priors,2.3189404107808178,draws,"w5",0.74882000000000004
+pb_priors,1.287682072451781,draws,"w6",0.24976999999999999
+pb_priors,2.3862943611198908,draws,"w6",0.75004000000000004
+pb_priors,0.39240923719154752,draws,"stderr e",0.30053000000000002
+pb_priors,0.53175380839075193,draws,"stderr e",0.70123000000000002
+pb_priors,0.45685991391803393,draws,"stderr u",0.30059999999999998
+pb_priors,0.65344774440089581,draws,"stderr u",0.70064000000000004
+pb_priors,0.37637110426126474,draws,"stderr v",0.29907
+pb_priors,0.5762229096535918,draws,"stderr v",0.69918000000000002
+pb_priors,-0.16782748320132568,draws,"corr e, u",0.29897000000000001
+pb_priors,0.16782748320132623,draws,"corr e, u",0.70125999999999999
+pb_priors,-0.15732015381241227,draws,"corr e, v",0.30271999999999999
+pb_priors,0.15732015381241218,draws,"corr e, v",0.70232000000000006
+pb_priors,-0.80000000000000004,draws,"corr u, v",0.30068
+pb_priors,0.80000000000000004,draws,"corr u, v",0.70093000000000005
+pb_priors,0.54819515656897144,draws,"b1",0.30175000000000002
+pb_priors,0.65601791882356586,draws,"b1",0.69977
+pb_priors,0.042315660374860009,draws,"b2",0.29998000000000002
+pb_priors,0.37773166922329637,draws,"b2",0.70145000000000002
+pb_priors,1.3791547617075985,draws,"b3",0.29763000000000001
+pb_priors,1.5936937694664475,draws,"b3",0.69952999999999999
+pb_priors,0.443993210588087,draws,"b4",0.29971999999999999
+pb_priors,0.54947658453239745,draws,"b4",0.69974999999999998
+pb_priors,0.010791344777831082,draws,"b5",0.30079
+pb_priors,0.98920865522216883,draws,"b5",0.70237000000000005
+pb_priors,0.052783271194957959,draws,"b6",0.30041000000000001
+pb_priors,0.26242265794895719,draws,"b6",0.69969000000000003
+pb_priors,-0.40000000000000002,draws,"b7",0.30186000000000002
+pb_priors,0.40000000000000013,draws,"b7",0.70304
+pb_priors,0.44313306977323996,draws,"g1",0.30104999999999998
+pb_priors,0.54722793968411054,draws,"g1",0.70116000000000001
+pb_priors,1.6909277606531616,draws,"g2",0.30069000000000001
+pb_priors,2.1905572741339787,draws,"g2",0.70079000000000002
+pb_priors,0.38903218391366834,draws,"g3",0.30010999999999999
+pb_priors,0.5980951634045939,draws,"g3",0.69811999999999996
+pb_priors,1.6909277606531616,draws,"g4",0.30147000000000002
+pb_priors,2.1905572741339787,draws,"g4",0.70132000000000005
+pb_priors,0.076962903824457043,draws,"g5",0.30031999999999998
+pb_priors,0.5402255999212473,draws,"g5",0.69857000000000002
+pb_priors,1.076962903824457,draws,"g6",0.29835
+pb_priors,1.5402255999212473,draws,"g6",0.69876000000000005
+pb_priors,0.1783374719693662,draws,"g7",0.30009000000000002
+pb_priors,0.60198640216296784,draws,"g7",0.69823999999999997
+pb_priors,-0.52440051270804089,draws,"n1",0.29937000000000002
+pb_priors,0.52440051270804067,draws,"n1",0.69654000000000005
+pb_priors,0.29023979491678364,draws,"n2",0.24839
+pb_priors,0.70976020508321624,draws,"n2",0.75314000000000003
+pb_priors,0.73779974364597956,draws,"n3",0.28355000000000002
+pb_priors,1.2622002563540202,draws,"n3",0.69177999999999995
+pb_priors,0.73779974364597956,draws,"n4",0.35608000000000001
+pb_priors,1.2622002563540202,draws,"n4",0.83037000000000005
+pb_priors,0.051452985752210745,draws,"i1",0.29735
+pb_priors,0.094503277440158767,draws,"i1",0.70016
+pb_priors,0.051418182941577378,draws,"i2",0.30249999999999999
+pb_priors,0.094468879201504416,draws,"i2",0.70099
+pb_priors,0.39240923719154752,draws,"i3",0.30120999999999998
+pb_priors,0.53175380839075193,draws,"i3",0.70038
+pb_priors,0.38186411156995137,draws,"i4",0.29948000000000002
+pb_priors,0.57398916058162675,draws,"i4",0.69908000000000003
+pb_priors,0.97813975187865942,draws,"i5",0.29899999999999999
+pb_priors,1.019934174115769,draws,"i5",0.70086000000000004
+pb_priors,1.4781397518786594,draws,"i6",0.29975000000000002
+pb_priors,1.519934174115769,draws,"i6",0.70074000000000003
+pb_priors,0.39240923719154752,draws,"i7",0.3009
+pb_priors,0.53175380839075193,draws,"i7",0.69903000000000004
+pb_priors,0.99469682913239277,draws,"i8",0.30049999999999999
+pb_priors,1.0051823653398417,draws,"i8",0.70277999999999996
+pb_priors,0.35425454882473217,draws,"i9",0.30037999999999998
+pb_priors,0.48340663760451319,draws,"i9",0.70160999999999996
+pb_priors,0.43071796769724491,draws,"u1",0.29826999999999998
+pb_priors,0.56928203230275509,draws,"u1",0.69955999999999996
+pb_priors,-0.10000000000000009,draws,"u2",0.29999999999999999
+pb_priors,1.1000000000000001,draws,"u2",0.69942000000000004
+pb_priors,0.43071796769724491,draws,"u3",0.30214999999999997
+pb_priors,0.56928203230275509,draws,"u3",0.70174999999999998
+pb_priors,0.38228669842223822,draws,"j1",0.29912
+pb_priors,0.55440264716444176,draws,"j1",0.69962999999999997
+pb_priors,0.45685991391803393,draws,"j2",0.29838999999999999
+pb_priors,0.65344774440089581,draws,"j2",0.70040000000000002
+pb_priors,-0.058797843771093483,draws,"j3",0.29938999999999999
+pb_priors,0.040473227891587027,draws,"j3",0.69804999999999995
+pb_priors,0.304983855851782,draws,"j4",0.30098000000000003
+pb_priors,0.55564346802551468,draws,"j4",0.70279000000000003
+pb_priors,0.69127632282581741,draws,"w1",0.30223
+pb_priors,1.2333393075859249,draws,"w1",0.70343999999999995
+pb_priors,1.6912763228258174,draws,"w2",0.29993999999999998
+pb_priors,2.2333393075859247,draws,"w2",0.70189999999999997
+pb_priors,0.35667494393873261,draws,"w3",0.30058000000000001
+pb_priors,1.2039728043259361,draws,"w3",0.70050000000000001
+pb_priors,0.099159878055393863,draws,"w4",0.29865000000000003
+pb_priors,0.52807718397077918,draws,"w4",0.69816999999999996
+pb_priors,1.6912763228258174,draws,"w5",0.29937999999999998
+pb_priors,2.2333393075859247,draws,"w5",0.69977999999999996
+pb_priors,1.3566749439387327,draws,"w6",0.29952000000000001
+pb_priors,2.2039728043259359,draws,"w6",0.70130000000000003
+pb_priors,0.40627046879162265,draws,"stderr e",0.35028999999999999
+pb_priors,0.50761535020097004,draws,"stderr e",0.65117000000000003
+pb_priors,0.47690060255190903,draws,"stderr u",0.34969
+pb_priors,0.62020922423964298,draws,"stderr u",0.65076999999999996
+pb_priors,0.39876445616494716,draws,"stderr v",0.34858
+pb_priors,0.54546794345389227,draws,"stderr v",0.64907000000000004
+pb_priors,-0.12372464757587776,draws,"corr e, u",0.34971999999999998
+pb_priors,0.12372464757587842,draws,"corr e, u",0.65093000000000001
+pb_priors,-0.11559613992227027,draws,"corr e, v",0.35191
+pb_priors,0.11559613992227023,draws,"corr e, v",0.65205000000000002
+pb_priors,-0.59999999999999987,draws,"corr u, v",0.35153000000000001
+pb_priors,0.59999999999999987,draws,"corr u, v",0.65149000000000001
+pb_priors,0.56282453981963554,draws,"b1",0.35178999999999999
+pb_priors,0.64216020358669623,draws,"b1",0.65053000000000005
+pb_priors,0.088346180024286847,draws,"b2",0.34899000000000002
+pb_priors,0.33563829935933809,draws,"b2",0.65042
+pb_priors,1.4049543998873348,draws,"b3",0.34697
+pb_priors,1.5628328995411762,draws,"b3",0.64912000000000003
+pb_priors,0.45738840383198115,draws,"b4",0.35004000000000002
+pb_priors,0.5349240037897105,draws,"b4",0.64939999999999998
+pb_priors,0.039254795979040885,draws,"b5",0.35082000000000002
+pb_priors,0.9607452040209592,draws,"b5",0.65198
+pb_priors,0.069253240963956117,draws,"b6",0.35114000000000001
+pb_priors,0.22367848469259533,draws,"b6",0.65015999999999996
+pb_priors,-0.29999999999999993,draws,"b7",0.35238000000000003
+pb_priors,0.30000000000000004,draws,"b7",0.65227000000000002
+pb_priors,0.4560999760054692,draws,"g1",0.35172999999999999
+pb_priors,0.53257615455130991,draws,"g1",0.65117999999999998
+pb_priors,1.7469111404123678,draws,"g2",0.35088999999999998
+pb_priors,2.1136698586347302,draws,"g2",0.65061000000000002
+pb_priors,0.41563653052648819,draws,"g3",0.34992000000000001
+pb_priors,0.56924273624682042,draws,"g3",0.64829999999999999
+pb_priors,1.7469111404123678,draws,"g4",0.35132000000000002
+pb_priors,2.1136698586347302,draws,"g4",0.65164
+pb_priors,0.10613231188088382,draws,"g5",0.34939999999999999
+pb_priors,0.4404393612829467,draws,"g5",0.64863999999999999
+pb_priors,1.1061323118808839,draws,"g6",0.34841
+pb_priors,1.4404393612829467,draws,"g6",0.64949999999999997
+pb_priors,0.21539145804622714,draws,"g7",0.35020000000000001
+pb_priors,0.5249110622493387,draws,"g7",0.64792000000000005
+pb_priors,-0.38532046640756762,draws,"n1",0.34898000000000001
+pb_priors,0.38532046640756745,draws,"n1",0.64853000000000005
+pb_priors,0.34587181343697293,draws,"n2",0.31069999999999998
+pb_priors,0.65412818656302696,draws,"n2",0.69047999999999998
+pb_priors,0.80733976679621622,draws,"n3",0.33487
+pb_priors,1.1926602332037837,draws,"n3",0.63954999999999995
+pb_priors,0.80733976679621622,draws,"n4",0.41519
+pb_priors,1.1926602332037837,draws,"n4",0.77076999999999996
+pb_priors,0.055099529607164674,draws,"i1",0.34794000000000003
+pb_priors,0.085995875351987078,draws,"i1",0.65012999999999999
+pb_priors,0.055063929830757946,draws,"i2",0.35174
+pb_priors,0.085959885385434892,draws,"i2",0.65103
+pb_priors,0.40627046879162265,draws,"i3",0.35088000000000003
+pb_priors,0.50761535020097004,draws,"i3",0.64993999999999996
+pb_priors,0.40391378168099157,draws,"i4",0.34983999999999998
+pb_priors,0.54470303648094576,draws,"i4",0.64924000000000004
+pb_priors,0.98351634479093031,draws,"i5",0.34900999999999999
+pb_priors,1.0142223894883451,draws,"i5",0.64953000000000005
+pb_priors,1.4835163447909303,draws,"i6",0.34899999999999998
+pb_priors,1.5142223894883451,draws,"i6",0.65110000000000001
+pb_priors,0.40627046879162265,draws,"i7",0.35022999999999999
+pb_priors,0.50761535020097004,draws,"i7",0.64966000000000002
+pb_priors,0.99607679195408327,draws,"i8",0.35020000000000001
+pb_priors,1.0037813238450377,draws,"i8",0.65232999999999997
+pb_priors,0.36519178949227382,draws,"i9",0.35132000000000002
+pb_priors,0.45787965615630466,draws,"i9",0.65164999999999995
+pb_priors,0.44803847577293365,draws,"u1",0.34876000000000001
+pb_priors,0.55196152422706624,draws,"u1",0.64853000000000005
+pb_priors,0.050000000000000044,draws,"u2",0.35075000000000001
+pb_priors,0.94999999999999996,draws,"u2",0.64961000000000002
+pb_priors,0.44803847577293365,draws,"u3",0.35209000000000001
+pb_priors,0.55196152422706624,draws,"u3",0.65369999999999995
+pb_priors,0.40057288684552439,draws,"j1",0.34859000000000001
+pb_priors,0.52632148955757851,draws,"j1",0.64881999999999995
+pb_priors,0.47690060255190903,draws,"j2",0.34905999999999998
+pb_priors,0.62020922423964298,draws,"j2",0.65007000000000004
+pb_priors,-0.047115496593844841,draws,"j3",0.34888999999999998
+pb_priors,0.025702733812519418,draws,"j3",0.64898
+pb_priors,0.32534250486461069,draws,"j4",0.35025000000000001
+pb_priors,0.50484397639959833,draws,"j4",0.65285000000000004
+pb_priors,0.75625369171660983,draws,"w1",0.35093999999999997
+pb_priors,1.1554920855766744,draws,"w1",0.65290999999999999
+pb_priors,1.7562536917166098,draws,"w2",0.34991
+pb_priors,2.1554920855766744,draws,"w2",0.65244999999999997
+pb_priors,0.43078291609245456,draws,"w3",0.35049000000000002
+pb_priors,1.0498221244986776,draws,"w3",0.65049999999999997
+pb_priors,0.12854323483966476,draws,"w4",0.34870000000000001
+pb_priors,0.43741751292166436,draws,"w4",0.64849000000000001
+pb_priors,1.7562536917166098,draws,"w5",0.34871999999999997
+pb_priors,2.1554920855766744,draws,"w5",0.64995999999999998
+pb_priors,1.4307829160924546,draws,"w6",0.35021999999999998
+pb_priors,2.0498221244986778,draws,"w6",0.65098999999999996
+pb_priors,0.42047364585421121,draws,"stderr e",0.39943000000000001
+pb_priors,0.48665559617235654,draws,"stderr e",0.60024
+pb_priors,0.49733505892749452,draws,"stderr u",0.39946999999999999
+pb_priors,0.59106403995932677,draws,"stderr u",0.60055999999999998
+pb_priors,0.42113227801209585,draws,"stderr v",0.40007999999999999
+pb_priors,0.51752627338768309,draws,"stderr v",0.59933999999999998
+pb_priors,-0.081528101295180955,draws,"corr e, u",0.40139000000000002
+pb_priors,0.081528101295180289,draws,"corr e, u",0.60058999999999996
+pb_priors,-0.076004130940739933,draws,"corr e, v",0.40049000000000001
+pb_priors,0.076004130940739933,draws,"corr e, v",0.60155000000000003
+pb_priors,-0.39999999999999991,draws,"corr u, v",0.40038000000000001
+pb_priors,0.39999999999999991,draws,"corr u, v",0.60131999999999997
+pb_priors,0.57664466006364612,draws,"b1",0.40185999999999999
+pb_priors,0.62885562494795311,draws,"b1",0.60045000000000004
+pb_priors,0.13183256815852729,draws,"b2",0.39840999999999999
+pb_priors,0.29479361871396614,draws,"b2",0.59968999999999995
+pb_priors,1.4302463746293399,draws,"b3",0.39734999999999998
+pb_priors,1.5341559731660492,draws,"b3",0.59804999999999997
+pb_priors,0.47027443802984858,draws,"b4",0.40057999999999999
+pb_priors,0.52126624716210246,draws,"b4",0.59982999999999997
+pb_priors,0.11492872989687541,draws,"b5",0.40072999999999998
+pb_priors,0.88507127010312436,draws,"b5",0.60206999999999999
+pb_priors,0.087976223821653557,draws,"b6",0.40159
+pb_priors,0.18967516066050871,draws,"b6",0.60109000000000001
+pb_priors,-0.20000000000000007,draws,"b7",0.40254000000000001
+pb_priors,0.19999999999999996,draws,"b7",0.60163
+pb_priors,0.46863776155208925,draws,"g1",0.40059
+pb_priors,0.51891583874578673,draws,"g1",0.60053000000000001
+pb_priors,1.8028306950302397,draws,"g2",0.40206999999999998
+pb_priors,2.0438156834692074,draws,"g2",0.59972999999999999
+pb_priors,0.44119509271729207,draws,"g3",0.40034999999999998
+pb_priors,0.54218649700704935,draws,"g3",0.59828999999999999
+pb_priors,1.8028306950302397,draws,"g4",0.40121000000000001
+pb_priors,2.0438156834692074,draws,"g4",0.60207999999999995
+pb_priors,0.14106726354999449,draws,"g5",0.39855000000000002
+pb_priors,0.35818433335686212,draws,"g5",0.59897999999999996
+pb_priors,1.1410672635499945,draws,"g6",0.39856000000000003
+pb_priors,1.3581843333568622,draws,"g6",0.59952000000000005
+pb_priors,0.25541281188299531,draws,"g7",0.39966000000000002
+pb_priors,0.4581453659370775,draws,"g7",0.59894000000000003
+pb_priors,-0.25334710313579978,draws,"n1",0.39834999999999998
+pb_priors,0.25334710313579978,draws,"n1",0.59760999999999997
+pb_priors,0.39866115874568009,draws,"n2",0.37347000000000002
+pb_priors,0.60133884125431991,draws,"n2",0.62592000000000003
+pb_priors,0.87332644843210017,draws,"n3",0.38602999999999998
+pb_priors,1.1266735515678998,draws,"n3",0.58875999999999995
+pb_priors,0.87332644843210017,draws,"n4",0.47482999999999997
+pb_priors,1.1266735515678998,draws,"n4",0.71053999999999995
+pb_priors,0.058976021301925849,draws,"i1",0.39711999999999997
+pb_priors,0.078975272316134798,draws,"i1",0.59909000000000001
+pb_priors,0.05893976728466447,draws,"i2",0.40205999999999997
+pb_priors,0.078938474015722418,draws,"i2",0.60104999999999997
+pb_priors,0.42047364585421121,draws,"i3",0.40061000000000002
+pb_priors,0.48665559617235654,draws,"i3",0.60063
+pb_priors,0.42570549965599525,draws,"i4",0.40014
+pb_priors,0.51810767110205647,draws,"i4",0.59902999999999995
+pb_priors,0.98866399605145927,draws,"i5",0.39889000000000002
+pb_priors,1.008851478344992,draws,"i5",0.59989000000000003
+pb_priors,1.4886639960514594,draws,"i6",0.39906999999999998
+pb_priors,1.508851478344992,draws,"i6",0.60050999999999999
+pb_priors,0.42047364585421121,draws,"i7",0.40004000000000001
+pb_priors,0.48665559617235654,draws,"i7",0.59894999999999998
+pb_priors,0.99738919614747434,draws,"i8",0.40004000000000001
+pb_priors,1.002454877717337,draws,"i8",0.60160999999999998
+pb_priors,0.37681930185399337,draws,"i9",0.40133999999999997
+pb_priors,0.43681542204716728,draws,"i9",0.60165999999999997
+pb_priors,0.4653589838486224,draws,"u1",0.39889000000000002
+pb_priors,0.53464101615137749,draws,"u1",0.59880999999999995
+pb_priors,0.20000000000000018,draws,"u2",0.40067000000000003
+pb_priors,0.79999999999999982,draws,"u2",0.59945999999999999
+pb_priors,0.4653589838486224,draws,"u3",0.40164
+pb_priors,0.53464101615137749,draws,"u3",0.60311999999999999
+pb_priors,0.41902340050200371,draws,"j1",0.39877000000000001
+pb_priors,0.5013893655226026,draws,"j1",0.59869000000000006
+pb_priors,0.49733505892749452,draws,"j2",0.39926
+pb_priors,0.59106403995932677,draws,"j2",0.59985999999999995
+pb_priors,-0.035644616000615081,draws,"j3",0.39949000000000001
+pb_priors,0.012178740602468596,draws,"j3",0.59936
+pb_priors,0.34724161855535451,draws,"j4",0.40105000000000002
+pb_priors,0.46326085968024433,draws,"j4",0.60262000000000004
+pb_priors,0.82014329406450459,draws,"w1",0.40092
+pb_priors,1.0830550924053115,draws,"w1",0.60224
+pb_priors,1.8201432940645046,draws,"w2",0.39984999999999998
+pb_priors,2.0830550924053117,draws,"w2",0.60214000000000001
+pb_priors,0.51082562376599094,draws,"w3",0.40018999999999999
+pb_priors,0.91629073187415522,draws,"w3",0.60026000000000002
+pb_priors,0.16248119609380909,draws,"w4",0.39817999999999998
+pb_priors,0.36280253966283121,draws,"w4",0.59796000000000005
+pb_priors,1.8201432940645046,draws,"w5",0.39961000000000002
+pb_priors,2.0830550924053117,draws,"w5",0.59943000000000002
+pb_priors,1.5108256237659909,draws,"w6",0.40034999999999998
+pb_priors,1.9162907318741551,draws,"w6",0.60123000000000004
+pb_priors,0.4352916658066126,draws,"stderr e",0.44901999999999997
+pb_priors,0.46799035958395785,draws,"stderr e",0.54937999999999998
+pb_priors,0.5185387783206683,draws,"stderr u",0.45066000000000001
+pb_priors,0.56488817516821721,draws,"stderr u",0.54983000000000004
+pb_priors,0.44383155331405577,draws,"stderr v",0.44955000000000001
+pb_priors,0.49162545199847596,draws,"stderr v",0.54857999999999996
+pb_priors,-0.040489588207729188,draws,"corr e, u",0.45102999999999999
+pb_priors,0.040489588207728744,draws,"corr e, u",0.55089999999999995
+pb_priors,-0.037698404056522201,draws,"corr e, v",0.44995000000000002
+pb_priors,0.037698404056522243,draws,"corr e, v",0.55054999999999998
+pb_priors,-0.19999999999999996,draws,"corr u, v",0.45033000000000001
+pb_priors,0.19999999999999996,draws,"corr u, v",0.55132000000000003
+pb_priors,0.58994312685090622,draws,"b1",0.45049
+pb_priors,0.61585369411406821,draws,"b1",0.55074000000000001
+pb_priors,0.17360773071864211,draws,"b2",0.44911000000000001
+pb_priors,0.2545420670808729,draws,"b2",0.55056000000000005
+pb_priors,1.4554422296175256,draws,"b3",0.44839000000000001
+pb_priors,1.5070118113783324,draws,"b3",0.54698000000000002
+pb_priors,0.48290082083979291,draws,"b4",0.45068000000000003
+pb_priors,0.50819652180234742,draws,"b4",0.55010000000000003
+pb_priors,0.27027748081728947,draws,"b5",0.45022000000000001
+pb_priors,0.72972251918271069,draws,"b5",0.55079999999999996
+pb_priors,0.10911238729412825,draws,"b6",0.45129000000000002
+pb_priors,0.15960169881934966,draws,"b6",0.55083000000000004
+pb_priors,-0.099999999999999978,draws,"b7",0.45162999999999998
+pb_priors,0.10000000000000053,draws,"b7",0.55203000000000002
+pb_priors,0.48098612852086692,draws,"g1",0.45118000000000003
+pb_priors,0.50592292532760774,draws,"g1",0.55088000000000004
+pb_priors,1.8595788832851396,draws,"g2",0.45165
+pb_priors,1.9790636299961899,draws,"g2",0.55076000000000003
+pb_priors,0.46621533208263011,draws,"g3",0.44964999999999999
+pb_priors,0.51630633412861471,draws,"g3",0.54981999999999998
+pb_priors,1.8595788832851396,draws,"g4",0.45066000000000001
+pb_priors,1.9790636299961899,draws,"g4",0.55118999999999996
+pb_priors,0.18252822449546091,draws,"g5",0.44788
+pb_priors,0.28944979630638162,draws,"g5",0.54864000000000002
+pb_priors,1.1825282244954609,draws,"g6",0.44851999999999997
+pb_priors,1.2894497963063816,draws,"g6",0.54847000000000001
+pb_priors,0.29891850037781026,draws,"g7",0.44911000000000001
+pb_priors,0.39925384810888576,draws,"g7",0.54971999999999999
+pb_priors,-0.12566134685507402,draws,"n1",0.44774999999999998
+pb_priors,0.12566134685507416,draws,"n1",0.54757999999999996
+pb_priors,0.44973546125797037,draws,"n2",0.43707000000000001
+pb_priors,0.55026453874202963,draws,"n2",0.56237999999999999
+pb_priors,0.93716932657246299,draws,"n3",0.43609999999999999
+pb_priors,1.062830673427537,draws,"n3",0.53761999999999999
+pb_priors,0.93716932657246299,draws,"n4",0.53329000000000004
+pb_priors,1.062830673427537,draws,"n4",0.65146000000000004
+pb_priors,0.063173976851564076,draws,"i1",0.44761000000000001
+pb_priors,0.073005304376935545,draws,"i1",0.54951000000000005
+pb_priors,0.063137227990593486,draws,"i2",0.45165
+pb_priors,0.072968205935865685,draws,"i2",0.55139000000000005
+pb_priors,0.4352916658066126,draws,"i3",0.45099
+pb_priors,0.46799035958395785,draws,"i3",0.55003999999999997
+pb_priors,0.44763833290053578,draws,"i4",0.45090999999999998
+pb_priors,0.49342295187987173,draws,"i4",0.54979
+pb_priors,0.99368734347044163,draws,"i5",0.44956000000000002
+pb_priors,1.0036999579714061,draws,"i5",0.55069000000000001
+pb_priors,1.4936873434704416,draws,"i6",0.44929999999999998
+pb_priors,1.5036999579714061,draws,"i6",0.54940999999999995
+pb_priors,0.4352916658066126,draws,"i7",0.44917000000000001
+pb_priors,0.46799035958395785,draws,"i7",0.54881000000000002
+pb_priors,0.99866170867591431,draws,"i8",0.45073000000000002
+pb_priors,1.0011743029746054,draws,"i8",0.55096999999999996
+pb_priors,0.3894116839717805,draws,"i9",0.45171
+pb_priors,0.41890461780759702,draws,"i9",0.55167999999999995
+pb_priors,0.4826794919243112,draws,"u1",0.44968000000000002
+pb_priors,0.51732050807568875,draws,"u1",0.54896999999999996
+pb_priors,0.35000000000000009,draws,"u2",0.45139000000000001
+pb_priors,0.64999999999999991,draws,"u2",0.55054999999999998
+pb_priors,0.4826794919243112,draws,"u3",0.45258999999999999
+pb_priors,0.51732050807568875,draws,"u3",0.55252000000000001
+pb_priors,0.43797100508978004,draws,"j1",0.44916
+pb_priors,0.47873595668293301,draws,"j1",0.54900000000000004
+pb_priors,0.5185387783206683,draws,"j2",0.44906000000000001
+pb_priors,0.56488817516821721,draws,"j2",0.54995000000000005
+pb_priors,-0.02417415874362755,draws,"j3",0.44900000000000001
+pb_priors,-0.00046903338676734796,draws,"j3",0.54893000000000003
+pb_priors,0.37121337195737036,draws,"j4",0.45217000000000002
+pb_priors,0.42819743466236138,draws,"j4",0.55286999999999997
+pb_priors,0.88388849558526483,draws,"w1",0.45040000000000002
+pb_priors,1.0144121489447453,draws,"w1",0.55247999999999997
+pb_priors,1.8838884955852648,draws,"w2",0.45061000000000001
+pb_priors,2.0144121489447455,draws,"w2",0.55149999999999999
+pb_priors,0.59783700075562063,draws,"w3",0.45112999999999998
+pb_priors,0.79850769621777196,draws,"w3",0.55069000000000001
+pb_priors,0.20170426337383732,draws,"w4",0.44797999999999999
+pb_priors,0.30027622121587233,draws,"w4",0.54852999999999996
+pb_priors,1.8838884955852648,draws,"w5",0.45073999999999997
+pb_priors,2.0144121489447455,draws,"w5",0.55018
+pb_priors,1.5978370007556206,draws,"w6",0.45057999999999998
+pb_priors,1.798507696217772,draws,"w6",0.54974999999999996

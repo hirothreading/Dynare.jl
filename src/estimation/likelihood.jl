@@ -118,7 +118,7 @@ function logpriordensity(x, estimated_parameters)::Float64
     lpd = 0.0
     k = 1
     for (k, p) in enumerate(estimated_parameters.prior)
-        lpd += logpdf(p, x[k])
+        lpd += prior_logpdf(p, x[k])
     end
     return lpd
 end
@@ -126,7 +126,7 @@ end
 ## Parameters transformation on ℝ
 function DSGETransformation(ep::EstimatedParameters)
     tvec = []
-    for p in ep.prior
+    for (k, p) in enumerate(ep.prior)
         if typeof(p) <: Distributions.Beta
             push!(tvec, as𝕀)
         elseif typeof(p) <: Distributions.Gamma
@@ -135,8 +135,9 @@ function DSGETransformation(ep::EstimatedParameters)
             push!(tvec, asℝ₊)
         elseif typeof(p) <: InverseGamma1
             push!(tvec, asℝ₊)
-        elseif typeof(p) <: Distributions.Normal
-            push!(tvec, asℝ)
+        elseif typeof(p) <: Distributions.Normal || p isa GeneralizedPrior
+            # within the bounds p3 and p4 of estimated_params
+            push!(tvec, prior_transformation(prior_support(ep, k)...))
         elseif typeof(p) <: Distributions.Uniform
             push!(tvec, as(Real, p.a, p.b))
         elseif typeof(p) <: Distributions.Weibull
