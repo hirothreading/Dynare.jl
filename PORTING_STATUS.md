@@ -934,8 +934,11 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   (4) The advice on `use_calibration` that `dynare_estimation_1.m` prints after an error of these checks is not printed.
 - **`NaN` in a CSV data file** (fixed 2026-12-23, `get_transposed_data!`, `src/data.jl`): `estimation` read the text
   `NaN` as a number and the likelihood was NaN; it is a missing observation, as in MATLAB (an empty field already was).
-- **Diffuse filter with an indefinite matrix** (from reading, not run): `kalman_filter_d.m` also takes `log(det(Fstar))`; where
-  it is negative MATLAB's likelihood is complex (46), Dynare.jl's `kalman_filter_d_likelihood` raises a `DomainError` (info 50).
+- **Diffuse filter with an indefinite matrix** (ported 2026-12-24, `test/parity/initial_estimation_checks/test_indefinite_diffuse.jl`,
+  part e of the folder's fixtures; KalmanFilterTools `kalman_filter_d_likelihood(...; complex_likelihood)`): `kalman_filter_d.m` takes
+  `log(det(Fstar))` only in diffuse periods with `Finf = 0`, so only with missing observations; it is complex there (info 46) if
+  the period is after the presample. With `Finf` singular but not zero the univariate diffuse filter runs: 45 for a negative
+  variance. Codes, penalties and the real values agree (1313 checks, no `@test_broken`).
 - **OccBin smoother with a negative variance** (from reading, not run): `kalman_update_algo_3.m` uses `sqrt(diag(F))`, imaginary there;
   Dynare.jl's port (`src/occbin/smoother.jl`) raises a `DomainError`.
 - **Prior parameters `p3`, `p4` of `estimated_params`** (done 2026-12-24, `test/parity/prior_bounds`, `src/estimation/generalized_priors.jl`;

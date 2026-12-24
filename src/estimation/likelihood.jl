@@ -582,6 +582,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     dlik_univariate = false
     expanded = false
     H1 = Float64[]
+    # a complex likelihood of the diffuse periods (kalman_filter_d.m: Fstar with a negative determinant)
+    complex_dlik = Ref(false)
     if lik_init in (1, 2)
         kalman_algo = kalman_algo == 2 ? 2 : 1
     elseif lik_init == 3
@@ -594,7 +596,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
         if kalman_algo == 3
             dl, dv, a1, Pstar1, d1 = kalman_filter_d_likelihood(Y, Z, H, T, R, Q, zeros(ns), Pinf, Pstar, 1, nobs,
                                                                 presample, kalman_tol, options.diffuse_kalman_tol,
-                                                                pattern(); missing_observations = missing_observations)
+                                                                pattern(); missing_observations = missing_observations,
+                                                                complex_likelihood = complex_dlik)
             if dl == -Inf
                 singular_diffuse_filter = true
             else
@@ -612,6 +615,7 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
                                                                            options.diffuse_kalman_tol, pattern())
             dloglik, dlik, a, P, d = dl, dv, a1, Pstar1, d1
             dlik_univariate = true
+            complex_dlik[] = false
         end
         isnan(dloglik) && return NaN
     else
@@ -644,7 +648,7 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
             kalman_algo = kalman_algo == 1 ? 2 : 4
         else
             # dsge_likelihood.m tests NaN (45) before the imaginary part (46)
-            complex_likelihood[] && !isnan(ll) && throw(ComplexLikelihoodError())
+            (complex_likelihood[] || complex_dlik[]) && !isnan(ll) && throw(ComplexLikelihoodError())
             # minus the log density of each period: KalmanFilterTools' lik holds log det F + v'iFv
             # (with the constant ndata*log(2π) when there are missing observations)
             dv = dlik_univariate ? vec(sum(dlik; dims = 2)) : dlik
@@ -666,6 +670,7 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     ll, lik = univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern();
                                            riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start)
     isnan(ll) && return NaN
+    complex_dlik[] && throw(ComplexLikelihoodError())
     # after the multivariate diffuse filter MATLAB's [dlik; lik] is a vector over a matrix (an error
     # in MATLAB when there are diffuse periods and several observed variables): the contribution
     # of each diffuse period is put in the first column

@@ -1,0 +1,154 @@
+# Part e (README.md): the varobs and shocks blocks of each case, added to ../covariance_checks/cc_diffuse.inc (two
+# random walks z and x, two stationary variables y and c), with the diffuse filter; read by make_fixtures.m and by
+# test_indefinite_diffuse.jl. '=== name | what it is', then the lines.
+=== ok4 | positive definite (control)
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== cov4 | a covariance of e and u that implies a correlation of 2
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var e, u = 0.02;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar4_1 | a negative variance of e
+varobs y c z x;
+shocks;
+var e = -1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar4_2 | negative variances of e and u
+varobs y c z x;
+shocks;
+var e = -1;
+var u = -1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar4_w | a negative variance of w, the shock of the random walk z
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w = -0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me4_1 | a negative variance of the measurement error of y
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me4_2 | negative variances of the measurement errors of y and c
+varobs y c z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var y = -1;
+var c = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== ok2 | only the random walks observed (control)
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== cov2 | a covariance of w and v that implies a correlation of 2
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var w, v = 0.02;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar2_1 | a negative variance of w
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w = -0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== negvar2_2 | negative variances of w and v
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v = -0.05;
+var w = -0.05;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me2_1 | a negative variance of the measurement error of z
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var z = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;
+=== me2_2 | negative variances of the measurement errors of z and x
+varobs z x;
+shocks;
+var e; stderr 0.1;
+var u; stderr 0.1;
+var v; stderr 0.1;
+var w; stderr 0.1;
+var z = -1;
+var x = -1;
+end;
+estimated_params;
+rho, 0.6, 0.01, 0.99, BETA_PDF, 0.6, 0.1;
+end;

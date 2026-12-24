@@ -12,21 +12,23 @@
 % Part c (cases_occbin.txt, NKM): the same with the OccBin likelihoods (dsge_likelihood's piecewise Kalman
 %   filter, occbin.IVF_posterior), without and with missing observations; where the objective is finite, its
 %   movement when the parameters are nudged by 1e-13 (../measured_noise.jl).
-%
 % Part d (kalman_algo 0, 2 and 4 with the inversion filter, NKM): occbin.IVF_posterior at the initial values and at
 %   a point where the Blanchard-Kahn conditions fail, and the smoother of the estimation command, that of the
 %   inversion filter and the piecewise Kalman smoother (oo_.SmoothedVariables, oo_.SmoothedShocks, 20 observations).
+% Part e (cases_diffuse.txt, ../covariance_checks/cc_diffuse.inc, data ../covariance_checks/ccs_diffuse*.csv): as
+%   part b with the diffuse filter (diffuse_filter: kalman_filter_d.m, missing_observations_kalman_filter_d.m,
+%   univariate_kalman_filter_d.m, then the filters of part b).
 %
-% Output (OUT_DIR): fixtures_kalman_algo.csv (kalman_algo,smoother,quantity,name,period,value), iec_data_*.csv, iec_nkm_missing.csv (data files made from ../covariance_checks/cc_data.csv
+% Output (OUT_DIR): fixtures_kalman_algo.csv (kalman_algo,smoother,quantity,name,period,value), iec_data_*.csv, iec_nkm_missing.csv (data files made from ../covariance_checks/cc_data.csv, ccs_diffuse.csv
 % and ../occbin_nkm/nkm_data.csv by blanking observations), fixtures_checks.csv (case,quantity,text),
-% fixtures_indefinite.csv and fixtures_occbin.csv (case,data,setting,quantity,value,text). %.17g.
+% fixtures_indefinite.csv, fixtures_occbin.csv and fixtures_diffuse.csv (case,data,setting,quantity,value,text). %.17g.
 % Runs stock Dynare 7.2 (../_common/use_stock_dynare72.m).
 stock_status = use_stock_dynare72();
 fprintf('Dynare files: %s\n', stock_status);
 addpath(pwd);
 outdir = getenv('OUT_DIR');
 assert(~isempty(outdir), 'OUT_DIR is not set');
-part = getenv('PART');   % 'a', 'b', 'c', 'd' or empty (all)
+part = getenv('PART');   % 'a', 'b', 'c', 'd', 'e' or empty (all)
 global M_ options_ oo_ estim_params_ bayestopt_
 header = sprintf('# Dynare %s, MATLAB %s, %s, %s\n# Dynare files: %s\n', dynare_version(), version, computer, ...
                  char(datetime('today', 'Format', 'yyyy-MM-dd')), stock_status);
@@ -43,6 +45,11 @@ write_data('iec_data_early.csv', 'y,c,k', Yp, outdir);
 Yn = readmatrix('nkm_data.csv');
 Yn([4 15], 1) = NaN; Yn(30, 3) = NaN; Yn(50, [1 2]) = NaN;
 write_data('iec_nkm_missing.csv', 'yg,inom,pi', Yn, outdir);
+Yd = readmatrix('ccs_diffuse.csv');
+Yd(1:2, 3:4) = NaN; Yd(3, 1:2) = NaN;                        % the random walks first observed in period 3, alone
+write_data('iec_data_diffuse_start.csv', 'y,c,z,x', Yd, outdir);
+Yd(4:end, 1) = NaN;                                          % and y in the first two periods only
+write_data('iec_data_diffuse_early.csv', 'y,c,z,x', Yd, outdir);
 
 %% part a
 if isempty(part) || strcmp(part, 'a')
@@ -215,6 +222,51 @@ if isempty(part) || strcmp(part, 'd')
     end
     fclose(f);
 end
+
+%% part e
+if isempty(part) || strcmp(part, 'e')
+    f = fopen(fullfile(outdir, 'fixtures_diffuse.csv'), 'w');
+    fprintf(f, '# The likelihood of the diffuse filter at an indefinite Sigma_e or H (test/parity/initial_estimation_checks/README.md): written by make_fixtures.m\n');
+    fprintf(f, '%s', header);
+    fprintf(f, 'case,data,setting,quantity,value,text\n');
+    cases = read_cases('cases_diffuse.txt');
+    datasets = {'full', 'ccs_diffuse.csv'; 'missing', 'ccs_diffuse_missing.csv'; 'start', 'iec_data_diffuse_start.csv'; ...
+                'early', 'iec_data_diffuse_early.csv'};
+    % name, kalman_algo, riccati_tol, use_univariate_filters_if_singularity_is_detected, presample
+    settings = {'full_filter', 3, -1, true, 0; 'default', 3, 1e-6, true, 0; 'nouni', 3, 1e-6, false, 0; ...
+                'univariate', 4, 1e-6, true, 0; 'presample1', 3, 1e-6, true, 1; 'presample4', 3, 1e-6, true, 4};
+    for ic = 1:size(cases, 1)
+        for id = 1:size(datasets, 1)
+            name = sprintf('e_%s_%s', cases{ic, 1}, datasets{id, 1});
+            write_mod(name, [{'@#include "cc_diffuse.inc"'}, cases{ic, 2}]);
+            clear_globals();
+            global M_ options_ oo_ estim_params_ bayestopt_ %#ok<REDEFGL>
+            dynare(name, 'noclearall', 'nograph');
+            options_.diffuse_filter = true;
+            [dataset_, dataset_info, xparam1, ~, M0, options0, oo0, ep0, bt0, bounds] = estimation_init(datasets{id, 2}, NaN);
+            assert(options0.lik_init == 3);
+            for is = 1:size(settings, 1)
+                o = options0;
+                o.kalman_algo = settings{is, 2};
+                o.riccati_tol = settings{is, 3};
+                o.use_univariate_filters_if_singularity_is_detected = settings{is, 4};
+                o.presample = settings{is, 5};
+                evaluate(f, @dsge_likelihood, cases{ic, 1}, datasets{id, 1}, settings{is, 1}, xparam1, dataset_, dataset_info, o, M0, ep0, bt0, bounds, oo0);
+            end
+            name = sprintf('e_%s_%s_est', cases{ic, 1}, datasets{id, 1});
+            command = sprintf('estimation(datafile=''%s'', diffuse_filter, mode_compute=0, mh_replic=0, nograph, plot_priors=0);', datasets{id, 2});
+            write_mod(name, [{'@#include "cc_diffuse.inc"'}, cases{ic, 2}, {command}]);
+            clear_globals();
+            global M_ options_ oo_ estim_params_ bayestopt_ %#ok<REDEFGL>
+            [status, msg] = run_dynare(name);
+            fprintf(f, '%s,%s,estimation,command,NaN,"%s"\n', cases{ic, 1}, datasets{id, 1}, command);
+            fprintf(f, '%s,%s,estimation,status,NaN,"%s"\n', cases{ic, 1}, datasets{id, 1}, status);
+            fprintf(f, '%s,%s,estimation,message,NaN,"%s"\n', cases{ic, 1}, datasets{id, 1}, clean(msg));
+            fprintf('CASE e %s %s estimation: %s %s\n', cases{ic, 1}, datasets{id, 1}, status, clean(msg));
+        end
+    end
+    fclose(f);
+end
 fprintf('TIMING: total %.1f s\n', toc(t0));
 
 function evaluate(f, objective, cname, dname, sname, x, dataset_, dataset_info, o, M0, ep0, bt0, bounds, oo0)
@@ -263,8 +315,9 @@ end
 function write_data(name, head, Y, outdir)
 fd = fopen(name, 'w');
 fprintf(fd, '%s\n', head);
+fmt = [strjoin(repmat({'%.17g'}, 1, size(Y, 2)), ',') '\n'];
 for t = 1:size(Y, 1)
-    fprintf(fd, '%.17g,%.17g,%.17g\n', Y(t, :));
+    fprintf(fd, fmt, Y(t, :));
 end
 fclose(fd);
 copyfile(name, fullfile(outdir, name));
