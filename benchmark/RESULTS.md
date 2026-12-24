@@ -404,3 +404,22 @@ the KalmanFilterTools fork to `eee4053` (diffuse smoother). Same protocol and ma
 | IVF | mode-file point | 27.64, 27.61, 27.71 ms | 27.70, 28.03, 27.67 ms | 27.64 → 27.70 ms (+0.2 %) |
 
 No change that this protocol can measure (the rounds differ from each other by up to 2 %).
+
+### After the batch of 2026-12-24 with `lik_init` 4 and 5 (third batch)
+
+The third batch of 2026-12-24 adds `lik_init` 4 and 5 (a branch at the start of the OccBin filters and of the linear
+likelihood; the default path keeps its code), MATLAB's error 5 and the unit-root check in `newrat_objective` (after a
+failure only, and one scan of the eigenvalues in the linear objective), and moves the KalmanFilterTools fork to
+`064313f`. Same protocol and machine, busier than usual (load 2.6 to 3.2, MATLAB fixture runs had just ended): `main`
+at `bca7564` (source as `8042098`) against the branch at `c0a4f1b`, three interleaved rounds
+(`lik_init45_julia_timings_before_run<k>.csv`, `lik_init45_julia_timings_after_run<k>.csv`, `lik_init45_run_log.txt`).
+The objective values are identical to the last digit.
+
+| Filter | Point | Before: medians of the 3 rounds | After: medians of the 3 rounds | Median before → after |
+|---|---|---|---|---|
+| PKF | prior mean | 13.87, 13.41, 13.76 ms | 13.68, 13.55, 13.77 ms | 13.76 → 13.68 ms (−0.6 %) |
+| PKF | mode-file point | 15.28, 15.17, 15.63 ms | 14.85, 14.84, 15.05 ms | 15.28 → 14.85 ms (−2.8 %) |
+| IVF | prior mean | 27.52, 27.21, 28.12 ms | 27.75, 27.28, 27.43 ms | 27.52 → 27.43 ms (−0.3 %) |
+| IVF | mode-file point | 28.09, 27.98, 30.22 ms | 28.26, 27.97, 28.17 ms | 28.09 → 28.17 ms (+0.3 %) |
+
+No change that this protocol can measure (the rounds differ from each other by up to 8 % on this busier machine).

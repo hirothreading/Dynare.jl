@@ -1,0 +1,32 @@
+start Thu Dec 24 23:43:11 GMT 2026 load: 3.24 4.54 5.78
+== round 1 before load before: 3.24 4.54 5.78
+pkf prior_mean: objective -1615.0006469001, median 0.013874 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015275 s
+ivf prior_mean: objective -1610.3668706595, median 0.027522 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028091 s
+== round 1 after load before: 2.70 3.86 5.33
+pkf prior_mean: objective -1615.0006469001, median 0.013683 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014850 s
+ivf prior_mean: objective -1610.3668706595, median 0.027751 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028257 s
+== round 2 before load before: 3.06 3.56 5.00
+pkf prior_mean: objective -1615.0006469001, median 0.013412 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015165 s
+ivf prior_mean: objective -1610.3668706595, median 0.027211 s
+ivf mode_file_point: objective -1660.9588540382, median 0.027977 s
+== round 2 after load before: 2.83 3.49 4.95
+pkf prior_mean: objective -1615.0006469001, median 0.013545 s
+pkf mode_file_point: objective -1663.9453595812, median 0.014836 s
+ivf prior_mean: objective -1610.3668706595, median 0.027279 s
+ivf mode_file_point: objective -1660.9588540382, median 0.027968 s
+== round 3 before load before: 2.72 3.43 4.90
+pkf prior_mean: objective -1615.0006469001, median 0.013763 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015629 s
+ivf prior_mean: objective -1610.3668706595, median 0.028118 s
+ivf mode_file_point: objective -1660.9588540382, median 0.030218 s
+== round 3 after load before: 2.57 3.36 4.85
+pkf prior_mean: objective -1615.0006469001, median 0.013768 s
+pkf mode_file_point: objective -1663.9453595812, median 0.015052 s
+ivf prior_mean: objective -1610.3668706595, median 0.027429 s
+ivf mode_file_point: objective -1660.9588540382, median 0.028166 s
+end Thu Dec 24 23:48:26 GMT 2026 load: 3.14 3.45 4.85
