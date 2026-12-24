@@ -368,3 +368,21 @@ takes its new branch only in a period whose Cholesky decomposition fails; the ag
 reports the same bits and the same allocations as before on 488 evaluations with positive
 definite matrices (Smets and Wouters (2007) and a small model, with and without missing
 observations, both `riccati_tol` settings); the lead reran the tests, not that comparison.
+
+### After the smoother and prior changes of 2026-12-24
+
+The batch of 2026-12-24 changes the OccBin smoother's univariate update (a complex likelihood term
+where a variance is negative), the prior density (`prior_logpdf`) and the KalmanFilterTools fork
+(`beb3b3e`: smoothers with `kalman_tol`). Same protocol and machine (load 2.7 to 3.9): `main` at
+`b16b928` against the branch at `79c7039`, three interleaved rounds
+(`smoother_julia_timings_before_run<k>.csv`, `smoother_julia_timings_after_run<k>.csv`,
+`smoother_run_log.txt`). The objective values are identical to the last digit.
+
+| Filter | Point | Before: medians of the 3 rounds | After: medians of the 3 rounds | Median before → after |
+|---|---|---|---|---|
+| PKF | prior mean | 13.44, 13.39, 13.66 ms | 13.54, 13.55, 13.44 ms | 13.44 → 13.54 ms (+0.7 %) |
+| PKF | mode-file point | 14.66, 14.69, 14.82 ms | 14.63, 14.61, 14.77 ms | 14.69 → 14.63 ms (−0.4 %) |
+| IVF | prior mean | 27.01, 27.03, 26.98 ms | 26.99, 27.11, 27.33 ms | 27.01 → 27.11 ms (+0.4 %) |
+| IVF | mode-file point | 27.69, 27.70, 28.20 ms | 27.74, 27.79, 27.83 ms | 27.70 → 27.79 ms (+0.3 %) |
+
+No slowdown that this protocol can measure (the rounds differ from each other by up to 2 %).
