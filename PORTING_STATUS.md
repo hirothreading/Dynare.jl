@@ -1062,8 +1062,37 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     `filter_covariance`, `filter_decomposition`, `filter_initial_state` and `diffuse_kalman_tol` stay errors, and
     `shock_decomposition` after it is not tested. MATLAB's own error for a unit root without the option depends on an
     earlier `noprint` (a Blanchard-Kahn message without it, "Output argument 'trend_addition' ... not assigned" with it).
-  - Not compared with MATLAB: an MCMC or a full newrat search with these options (short runs in Julia only), the values of
-    the IVF smoother with `kalman_algo = 1`.
+  - **The `estimation` command from start to end** (2026-12-24, `test/parity/occbin_filter_estimation`, 283 checks, 1
+    `@test_broken`; no source changed), 120 observations: `presample = 4` and `lik_init = 2` with the PKF, `presample = 4`
+    with the inversion filter, `diffuse_filter` on NKM with a unit root. A newrat search of 2 iterations, the Hessian and
+    the Laplace approximation, the smoother after the search, and (the first two) an MCMC of 2 x 300 draws with MATLAB's
+    random numbers and the smoother at the posterior mean. Dynare.jl gives MATLAB's codes, penalties, values and terms of
+    the periods at every point that MATLAB's search visited, the same draws, the same smoothed variables in all 120 periods
+    (`presample` doesn't shorten them). The lead regenerated the four fixture sets: MATLAB repeats them bit for bit.
+    - **Points at a jump.** newrat closes in on jumps of the piecewise objective: in the search with `presample = 4`,
+      evaluations 312 to 317 lie on one to the last digits (the term of period 45 changes by 0.63 when the parameters move
+      by 1e-15). Cause: the update of a period is made from the reference regime and from the regime found before, and
+      where the two solutions differ their likelihoods are combined, `-2 log(sum(exp(-l/2)))`
+      (`+occbin/kalman_update_engine.m`, line 495); when they become the same regime the term loses up to `log(2)`. MATLAB
+      and Dynare.jl fall on different sides at 5 evaluations; MATLAB's own value changes sides at 123 of the 505 with
+      parameters moved by 1e-13. There the test asks for MATLAB's value or that of the other side of the jump (plain
+      tolerance), which is more than the measured-noise criterion asks.
+    - **Measured-noise criterion, families listed by cause** (MATLAB's movement measured at every member; the plain rule
+      stays wherever ten times the movement doesn't exceed it): everything with `lik_init = 2`; every point of the searches;
+      newrat's outer product at every point; every Hessian and Laplace approximation. The agent had listed the Hessians of
+      two prior draws only, after one missed; the lead listed them all and had MATLAB's movement measured: it exceeds a
+      tenth of the plain rule at 4 of the 12 other points too. Largest gap over bound: 0.50 (a line-search point of
+      `rw_diffuse`), 0.14 for the Hessians.
+    - **One `@test_broken`**: newrat replayed with MATLAB's values asks for MATLAB's 554 points in order and ends where
+      MATLAB ends, but 25 of them, from evaluation 246 on (one line search), differ by up to 2e-3 relative. The outer
+      product of gradients has condition number 1.4e13 there, because the finite differences straddle the jump, and
+      roundoff in its inverse gives another direction (LU in `mr_hessian`, Cholesky in MATLAB's `\`; with Cholesky the gap
+      is 8e-4, so the factorization is not the cause).
+    - Dynare.jl's own search parts from MATLAB's at evaluation 30 (4 with `lik_init = 2`), as without these options, and
+      ends elsewhere (reported, not tested): minus log posterior -1635.19 (MATLAB -1617.63) with `presample = 4`, -1656.09
+      (-1660.35) with `lik_init = 2`, -1627.16 (-1625.91) with the inversion filter, -2014.78 (-2021.00) with the unit root.
+  - Not compared with MATLAB: the values of the IVF smoother with `kalman_algo = 1`; an MCMC with the inversion filter or
+    `diffuse_filter` and these options; the smoother per posterior draw (`smoother` with `mh_replic > 0`) with these options.
   - **Bugs of Dynare 7.2 met**: (a) `missing_observations_kalman_filter.m` leaves `a0(:,t)` and `P0(:,:,t)` at zero in a
     period without observations before `first_period_occbin_update`: when nothing is observed in period `d + 1`, the
     piecewise filter restarts in `d + 2` from the steady state known exactly (the smoother, H3_Z.m, doesn't). Reproduced

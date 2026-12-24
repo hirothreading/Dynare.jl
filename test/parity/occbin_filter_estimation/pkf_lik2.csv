@@ -1,0 +1,342 @@
+# The estimation command with OccBin and an option of the filter (README.md), case pkf_lik2: written by make_fixtures.m (607 s)
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-24
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+kind,name,value
+text,include,"NKM_common.inc"
+text,data,"nkm_data.csv"
+text,setup,"likelihood_piecewise_kalman_filter"
+text,options,"lik_init=2"
+text,objective,"dsge_likelihood"
+text,option presample,"0"
+text,option lik_init,"2"
+text,option kalman_algo,"0"
+text,option diffuse_filter,"0"
+text,option qz_criterium,"1.0000009999999999"
+text,option nobs,"120"
+text,parameters,"varphip;phipi;phiy;h;rhos;rhoi;sigz;sigs;sigi"
+number,iterations,2
+number,fcount,289
+number,exitflag,0
+number,fval,-1660.3543745047516
+number,laplace,NaN
+text,smoother search smoothed,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother search updated,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother search shocks,"epsg;epsi;epss"
+number,smoother search error_flag,0
+number,smoother search warning_flag,0
+text,regime search 1,"0|1"
+text,regime search 2,"0|1"
+text,regime search 3,"0|1"
+text,regime search 4,"0|1"
+text,regime search 5,"0|1"
+text,regime search 6,"0|1"
+text,regime search 7,"0|1"
+text,regime search 8,"0|1"
+text,regime search 9,"0|1"
+text,regime search 10,"0|1"
+text,regime search 11,"0|1"
+text,regime search 12,"0|1"
+text,regime search 13,"0|1"
+text,regime search 14,"0|1"
+text,regime search 15,"0|1"
+text,regime search 16,"0|1"
+text,regime search 17,"0|1"
+text,regime search 18,"0|1"
+text,regime search 19,"0|1"
+text,regime search 20,"0|1"
+text,regime search 21,"0|1"
+text,regime search 22,"0|1"
+text,regime search 23,"0|1"
+text,regime search 24,"0|1"
+text,regime search 25,"0|1"
+text,regime search 26,"0|1"
+text,regime search 27,"0|1"
+text,regime search 28,"0|1"
+text,regime search 29,"0|1"
+text,regime search 30,"0|1"
+text,regime search 31,"0|1"
+text,regime search 32,"0|1"
+text,regime search 33,"0|1"
+text,regime search 34,"0|1"
+text,regime search 35,"0|1"
+text,regime search 36,"0|1"
+text,regime search 37,"0|1"
+text,regime search 38,"0|1"
+text,regime search 39,"0|1"
+text,regime search 40,"0|1"
+text,regime search 41,"0|1"
+text,regime search 42,"1 0|1 9"
+text,regime search 43,"1 0|1 7"
+text,regime search 44,"1 0|1 8"
+text,regime search 45,"1 0|1 7"
+text,regime search 46,"1 0|1 8"
+text,regime search 47,"1 0|1 6"
+text,regime search 48,"1 0|1 6"
+text,regime search 49,"1 0|1 6"
+text,regime search 50,"1 0|1 4"
+text,regime search 51,"1 0|1 3"
+text,regime search 52,"1 0|1 3"
+text,regime search 53,"1 0|1 2"
+text,regime search 54,"1 0|1 8"
+text,regime search 55,"1 0|1 8"
+text,regime search 56,"1 0|1 8"
+text,regime search 57,"1 0|1 8"
+text,regime search 58,"1 0|1 8"
+text,regime search 59,"1 0|1 7"
+text,regime search 60,"1 0|1 6"
+text,regime search 61,"1 0|1 6"
+text,regime search 62,"1 0|1 6"
+text,regime search 63,"1 0|1 5"
+text,regime search 64,"1 0|1 6"
+text,regime search 65,"1 0|1 6"
+text,regime search 66,"1 0|1 4"
+text,regime search 67,"1 0|1 3"
+text,regime search 68,"1 0|1 3"
+text,regime search 69,"0|1"
+text,regime search 70,"0|1"
+text,regime search 71,"0|1"
+text,regime search 72,"0|1"
+text,regime search 73,"0|1"
+text,regime search 74,"0|1"
+text,regime search 75,"0|1"
+text,regime search 76,"0|1"
+text,regime search 77,"0|1"
+text,regime search 78,"0|1"
+text,regime search 79,"0|1"
+text,regime search 80,"0|1"
+text,regime search 81,"0|1"
+text,regime search 82,"0|1"
+text,regime search 83,"0|1"
+text,regime search 84,"0|1"
+text,regime search 85,"0|1"
+text,regime search 86,"0|1"
+text,regime search 87,"0|1"
+text,regime search 88,"0|1"
+text,regime search 89,"0|1"
+text,regime search 90,"0|1"
+text,regime search 91,"0|1"
+text,regime search 92,"0|1"
+text,regime search 93,"0|1"
+text,regime search 94,"0|1"
+text,regime search 95,"0|1"
+text,regime search 96,"0|1"
+text,regime search 97,"0|1"
+text,regime search 98,"0|1"
+text,regime search 99,"0|1"
+text,regime search 100,"0|1"
+text,regime search 101,"0|1"
+text,regime search 102,"0|1"
+text,regime search 103,"0|1"
+text,regime search 104,"0|1"
+text,regime search 105,"0|1"
+text,regime search 106,"0|1"
+text,regime search 107,"0|1"
+text,regime search 108,"0|1"
+text,regime search 109,"0|1"
+text,regime search 110,"0|1"
+text,regime search 111,"0|1"
+text,regime search 112,"0|1"
+text,regime search 113,"0|1"
+text,regime search 114,"0|1"
+text,regime search 115,"0|1"
+text,regime search 116,"0|1"
+text,regime search 117,"0|1"
+text,regime search 118,"0|1"
+text,regime search 119,"0|1"
+text,regime search 120,"0|1"
+text,regime search 121,"0|1"
+text,smoother periods,"120"
+text,points,"end;prior_mean;draw_28"
+number,point end is_pd,0
+number,point end fval,-1660.3543745047516
+number,point end laplace,NaN
+number,point end fval_move,3.2376874514739029e-08
+number,point end laplace_move,NaN
+number,point prior_mean is_pd,0
+number,point prior_mean fval,-1584.0927683042512
+number,point prior_mean laplace,NaN
+number,point prior_mean fval_move,1.0044141163234599e-07
+number,point prior_mean laplace_move,NaN
+number,point draw_28 is_pd,1
+number,point draw_28 fval,-1191.1155814318172
+number,point draw_28 laplace,1149.4609478636512
+number,point draw_28 fval_move,1.6913129456952447e-06
+number,point draw_28 laplace_move,0.089922002212233565
+number,mcmc replic,300
+number,mcmc jscale,0.050000000000000003
+number,mcmc init_scale_factor,2
+number,mcmc drop,0.5
+number,mcmc presample,0
+number,mcmc lik_init,2
+number,mcmc harmonic mean,1627.0794013293309
+text,smoother mcmc smoothed,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother mcmc updated,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother mcmc shocks,"epsg;epsi;epss"
+number,smoother mcmc error_flag,0
+number,smoother mcmc warning_flag,0
+text,regime mcmc 1,"0|1"
+text,regime mcmc 2,"0|1"
+text,regime mcmc 3,"0|1"
+text,regime mcmc 4,"0|1"
+text,regime mcmc 5,"0|1"
+text,regime mcmc 6,"0|1"
+text,regime mcmc 7,"0|1"
+text,regime mcmc 8,"0|1"
+text,regime mcmc 9,"0|1"
+text,regime mcmc 10,"0|1"
+text,regime mcmc 11,"0|1"
+text,regime mcmc 12,"0|1"
+text,regime mcmc 13,"0|1"
+text,regime mcmc 14,"0|1"
+text,regime mcmc 15,"0|1"
+text,regime mcmc 16,"0|1"
+text,regime mcmc 17,"0|1"
+text,regime mcmc 18,"0|1"
+text,regime mcmc 19,"0|1"
+text,regime mcmc 20,"0|1"
+text,regime mcmc 21,"0|1"
+text,regime mcmc 22,"0|1"
+text,regime mcmc 23,"0|1"
+text,regime mcmc 24,"0|1"
+text,regime mcmc 25,"0|1"
+text,regime mcmc 26,"0|1"
+text,regime mcmc 27,"0|1"
+text,regime mcmc 28,"0|1"
+text,regime mcmc 29,"0|1"
+text,regime mcmc 30,"0|1"
+text,regime mcmc 31,"0|1"
+text,regime mcmc 32,"0|1"
+text,regime mcmc 33,"0|1"
+text,regime mcmc 34,"0|1"
+text,regime mcmc 35,"0|1"
+text,regime mcmc 36,"0|1"
+text,regime mcmc 37,"0|1"
+text,regime mcmc 38,"0|1"
+text,regime mcmc 39,"0|1"
+text,regime mcmc 40,"0|1"
+text,regime mcmc 41,"0|1"
+text,regime mcmc 42,"1 0|1 9"
+text,regime mcmc 43,"1 0|1 7"
+text,regime mcmc 44,"1 0|1 8"
+text,regime mcmc 45,"1 0|1 7"
+text,regime mcmc 46,"1 0|1 8"
+text,regime mcmc 47,"1 0|1 6"
+text,regime mcmc 48,"1 0|1 6"
+text,regime mcmc 49,"1 0|1 6"
+text,regime mcmc 50,"1 0|1 4"
+text,regime mcmc 51,"1 0|1 3"
+text,regime mcmc 52,"1 0|1 3"
+text,regime mcmc 53,"1 0|1 2"
+text,regime mcmc 54,"1 0|1 8"
+text,regime mcmc 55,"1 0|1 8"
+text,regime mcmc 56,"1 0|1 8"
+text,regime mcmc 57,"1 0|1 8"
+text,regime mcmc 58,"1 0|1 8"
+text,regime mcmc 59,"1 0|1 7"
+text,regime mcmc 60,"1 0|1 7"
+text,regime mcmc 61,"1 0|1 6"
+text,regime mcmc 62,"1 0|1 6"
+text,regime mcmc 63,"1 0|1 5"
+text,regime mcmc 64,"1 0|1 6"
+text,regime mcmc 65,"1 0|1 6"
+text,regime mcmc 66,"1 0|1 4"
+text,regime mcmc 67,"1 0|1 3"
+text,regime mcmc 68,"1 0|1 3"
+text,regime mcmc 69,"0|1"
+text,regime mcmc 70,"0|1"
+text,regime mcmc 71,"0|1"
+text,regime mcmc 72,"0|1"
+text,regime mcmc 73,"0|1"
+text,regime mcmc 74,"0|1"
+text,regime mcmc 75,"0|1"
+text,regime mcmc 76,"0|1"
+text,regime mcmc 77,"0|1"
+text,regime mcmc 78,"0|1"
+text,regime mcmc 79,"0|1"
+text,regime mcmc 80,"0|1"
+text,regime mcmc 81,"0|1"
+text,regime mcmc 82,"0|1"
+text,regime mcmc 83,"0|1"
+text,regime mcmc 84,"0|1"
+text,regime mcmc 85,"0|1"
+text,regime mcmc 86,"0|1"
+text,regime mcmc 87,"0|1"
+text,regime mcmc 88,"0|1"
+text,regime mcmc 89,"0|1"
+text,regime mcmc 90,"0|1"
+text,regime mcmc 91,"0|1"
+text,regime mcmc 92,"0|1"
+text,regime mcmc 93,"0|1"
+text,regime mcmc 94,"0|1"
+text,regime mcmc 95,"0|1"
+text,regime mcmc 96,"0|1"
+text,regime mcmc 97,"0|1"
+text,regime mcmc 98,"0|1"
+text,regime mcmc 99,"0|1"
+text,regime mcmc 100,"0|1"
+text,regime mcmc 101,"0|1"
+text,regime mcmc 102,"0|1"
+text,regime mcmc 103,"0|1"
+text,regime mcmc 104,"0|1"
+text,regime mcmc 105,"0|1"
+text,regime mcmc 106,"0|1"
+text,regime mcmc 107,"0|1"
+text,regime mcmc 108,"0|1"
+text,regime mcmc 109,"0|1"
+text,regime mcmc 110,"0|1"
+text,regime mcmc 111,"0|1"
+text,regime mcmc 112,"0|1"
+text,regime mcmc 113,"0|1"
+text,regime mcmc 114,"0|1"
+text,regime mcmc 115,"0|1"
+text,regime mcmc 116,"0|1"
+text,regime mcmc 117,"0|1"
+text,regime mcmc 118,"0|1"
+text,regime mcmc 119,"0|1"
+text,regime mcmc 120,"0|1"
+text,regime mcmc 121,"0|1"
+array,x,0;9;1
+array,bounds,9;9;2
+array,trace,27;289;12
+array,dlik,3495;289;121
+array,hh,38464;9;9
+array,variance,38545;9;9
+array,smoother_search,38626;120;51
+array,trace_move,44746;289;1
+array,dlik_move,45035;289;121
+array,smoother_search_move,80004;120;51
+array,point end x,86124;9;1
+array,point end hh,86133;9;9
+array,point end opg,86214;9;9
+array,point end gg,86295;9;1
+array,point end hh_move,86304;9;9
+array,point end opg_move,86385;9;9
+array,point end gg_move,86466;9;1
+array,point prior_mean x,86475;9;1
+array,point prior_mean hh,86484;9;9
+array,point prior_mean opg,86565;9;9
+array,point prior_mean gg,86646;9;1
+array,point prior_mean hh_move,86655;9;9
+array,point prior_mean opg_move,86736;9;9
+array,point prior_mean gg_move,86817;9;1
+array,point draw_28 x,86826;9;1
+array,point draw_28 hh,86835;9;9
+array,point draw_28 opg,86916;9;9
+array,point draw_28 gg,86997;9;1
+array,point draw_28 hh_move,87006;9;9
+array,point draw_28 opg_move,87087;9;9
+array,point draw_28 gg_move,87168;9;1
+array,mcmc_start,87177;9;1
+array,mcmc_invhess,87186;9;9
+array,mcmc_normals,87267;602;9
+array,mcmc_proposals,92685;600;11
+array,mcmc_mean,99285;9;1
+array,mcmc_variance,99294;9;9
+array,mcmc_draws1,99375;300;9
+array,mcmc_logpost1,102075;300;1
+array,mcmc_draws2,102375;300;9
+array,mcmc_logpost2,105075;300;1
+array,mcmc_smoother_point,105375;9;1
+array,smoother_mcmc,105384;120;51
+array,mcmc_move,111504;600;1
+array,smoother_mcmc_move,112104;120;51

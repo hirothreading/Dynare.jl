@@ -1,0 +1,225 @@
+# The estimation command with OccBin and an option of the filter (README.md), case ivf_presample4: written by make_fixtures.m (709 s)
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-24
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+kind,name,value
+text,include,"NKM_common.inc"
+text,data,"nkm_data.csv"
+text,setup,"likelihood_inversion_filter, smoother_inversion_filter"
+text,options,"presample=4"
+text,objective,"occbin.IVF_posterior"
+text,option presample,"4"
+text,option lik_init,"1"
+text,option kalman_algo,"0"
+text,option diffuse_filter,"0"
+text,option qz_criterium,"0.99999899999999997"
+text,option nobs,"120"
+text,parameters,"varphip;phipi;phiy;h;rhos;rhoi;sigz;sigs;sigi"
+number,iterations,2
+number,fcount,211
+number,exitflag,0
+number,fval,-1625.9095135755481
+number,laplace,NaN
+text,smoother search smoothed,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother search updated,"c;n;y;yf;yg;w;wf;pigap;inom;inomnot;mc;lam;g;s;mp;pi;x;k;u;ups;wg;xg;rk;q"
+text,smoother search shocks,"epsg;epsi;epss"
+text,regime search 1,"0|1"
+text,regime search 2,"0|1"
+text,regime search 3,"0|1"
+text,regime search 4,"0|1"
+text,regime search 5,"0|1"
+text,regime search 6,"0|1"
+text,regime search 7,"0|1"
+text,regime search 8,"0|1"
+text,regime search 9,"0|1"
+text,regime search 10,"0|1"
+text,regime search 11,"0|1"
+text,regime search 12,"0|1"
+text,regime search 13,"0|1"
+text,regime search 14,"0|1"
+text,regime search 15,"0|1"
+text,regime search 16,"0|1"
+text,regime search 17,"0|1"
+text,regime search 18,"0|1"
+text,regime search 19,"0|1"
+text,regime search 20,"0|1"
+text,regime search 21,"0|1"
+text,regime search 22,"0|1"
+text,regime search 23,"0|1"
+text,regime search 24,"0|1"
+text,regime search 25,"0|1"
+text,regime search 26,"0|1"
+text,regime search 27,"0|1"
+text,regime search 28,"0|1"
+text,regime search 29,"0|1"
+text,regime search 30,"0|1"
+text,regime search 31,"0|1"
+text,regime search 32,"0|1"
+text,regime search 33,"0|1"
+text,regime search 34,"0|1"
+text,regime search 35,"0|1"
+text,regime search 36,"0|1"
+text,regime search 37,"0|1"
+text,regime search 38,"0|1"
+text,regime search 39,"0|1"
+text,regime search 40,"0|1"
+text,regime search 41,"0|1"
+text,regime search 42,"1 0|1 8"
+text,regime search 43,"1 0|1 6"
+text,regime search 44,"1 0|1 8"
+text,regime search 45,"1 0|1 7"
+text,regime search 46,"1 0|1 7"
+text,regime search 47,"1 0|1 6"
+text,regime search 48,"1 0|1 6"
+text,regime search 49,"1 0|1 5"
+text,regime search 50,"1 0|1 4"
+text,regime search 51,"1 0|1 3"
+text,regime search 52,"1 0|1 3"
+text,regime search 53,"1 0|1 2"
+text,regime search 54,"1 0|1 7"
+text,regime search 55,"1 0|1 7"
+text,regime search 56,"1 0|1 7"
+text,regime search 57,"1 0|1 7"
+text,regime search 58,"1 0|1 7"
+text,regime search 59,"1 0|1 6"
+text,regime search 60,"1 0|1 6"
+text,regime search 61,"1 0|1 6"
+text,regime search 62,"1 0|1 5"
+text,regime search 63,"1 0|1 4"
+text,regime search 64,"1 0|1 5"
+text,regime search 65,"1 0|1 5"
+text,regime search 66,"1 0|1 4"
+text,regime search 67,"1 0|1 3"
+text,regime search 68,"1 0|1 2"
+text,regime search 69,"0|1"
+text,regime search 70,"0|1"
+text,regime search 71,"0|1"
+text,regime search 72,"0|1"
+text,regime search 73,"0|1"
+text,regime search 74,"0|1"
+text,regime search 75,"0|1"
+text,regime search 76,"0|1"
+text,regime search 77,"0|1"
+text,regime search 78,"0|1"
+text,regime search 79,"0|1"
+text,regime search 80,"0|1"
+text,regime search 81,"0|1"
+text,regime search 82,"0|1"
+text,regime search 83,"0|1"
+text,regime search 84,"0|1"
+text,regime search 85,"0|1"
+text,regime search 86,"0|1"
+text,regime search 87,"0|1"
+text,regime search 88,"0|1"
+text,regime search 89,"0|1"
+text,regime search 90,"0|1"
+text,regime search 91,"0|1"
+text,regime search 92,"0|1"
+text,regime search 93,"0|1"
+text,regime search 94,"0|1"
+text,regime search 95,"0|1"
+text,regime search 96,"0|1"
+text,regime search 97,"0|1"
+text,regime search 98,"0|1"
+text,regime search 99,"0|1"
+text,regime search 100,"0|1"
+text,regime search 101,"0|1"
+text,regime search 102,"0|1"
+text,regime search 103,"0|1"
+text,regime search 104,"0|1"
+text,regime search 105,"0|1"
+text,regime search 106,"0|1"
+text,regime search 107,"0|1"
+text,regime search 108,"0|1"
+text,regime search 109,"0|1"
+text,regime search 110,"0|1"
+text,regime search 111,"0|1"
+text,regime search 112,"0|1"
+text,regime search 113,"0|1"
+text,regime search 114,"0|1"
+text,regime search 115,"0|1"
+text,regime search 116,"0|1"
+text,regime search 117,"0|1"
+text,regime search 118,"0|1"
+text,regime search 119,"0|1"
+text,regime search 120,"0|1"
+text,smoother periods,"120"
+text,points,"end;prior_mean;mode_file_point;matlab_mode;draw_28;draw_74"
+number,point end is_pd,0
+number,point end fval,-1625.9095135755481
+number,point end laplace,NaN
+number,point end fval_move,4.398316377773881e-09
+number,point end laplace_move,NaN
+number,point prior_mean is_pd,0
+number,point prior_mean fval,-1562.7554644774759
+number,point prior_mean laplace,NaN
+number,point prior_mean fval_move,1.2140844773966819e-08
+number,point prior_mean laplace_move,NaN
+number,point mode_file_point is_pd,0
+number,point mode_file_point fval,-1611.1480529538728
+number,point mode_file_point laplace,NaN
+number,point mode_file_point fval_move,7.3794126365100965e-09
+number,point mode_file_point laplace_move,NaN
+number,point matlab_mode is_pd,0
+number,point matlab_mode fval,-1640.4062519157553
+number,point matlab_mode laplace,NaN
+number,point matlab_mode fval_move,1.638227331568487e-09
+number,point matlab_mode laplace_move,NaN
+number,point draw_28 is_pd,0
+number,point draw_28 fval,-1235.0371030425797
+number,point draw_28 laplace,NaN
+number,point draw_28 fval_move,3.9467067836085334e-08
+number,point draw_28 laplace_move,NaN
+number,point draw_74 is_pd,1
+number,point draw_74 fval,-1515.839227839871
+number,point draw_74 laplace,1479.6661415381814
+number,point draw_74 fval_move,1.5691512089688331e-08
+number,point draw_74 laplace_move,6.7550172389019281e-07
+array,x,0;9;1
+array,bounds,9;9;2
+array,trace,27;211;12
+array,hh,2559;9;9
+array,variance,2640;9;9
+array,smoother_search,2721;120;51
+array,trace_move,8841;211;1
+array,point end x,9052;9;1
+array,point end hh,9061;9;9
+array,point end opg,9142;9;9
+array,point end gg,9223;9;1
+array,point end hh_move,9232;9;9
+array,point end opg_move,9313;9;9
+array,point end gg_move,9394;9;1
+array,point prior_mean x,9403;9;1
+array,point prior_mean hh,9412;9;9
+array,point prior_mean opg,9493;9;9
+array,point prior_mean gg,9574;9;1
+array,point prior_mean hh_move,9583;9;9
+array,point prior_mean opg_move,9664;9;9
+array,point prior_mean gg_move,9745;9;1
+array,point mode_file_point x,9754;9;1
+array,point mode_file_point hh,9763;9;9
+array,point mode_file_point opg,9844;9;9
+array,point mode_file_point gg,9925;9;1
+array,point mode_file_point hh_move,9934;9;9
+array,point mode_file_point opg_move,10015;9;9
+array,point mode_file_point gg_move,10096;9;1
+array,point matlab_mode x,10105;9;1
+array,point matlab_mode hh,10114;9;9
+array,point matlab_mode opg,10195;9;9
+array,point matlab_mode gg,10276;9;1
+array,point matlab_mode hh_move,10285;9;9
+array,point matlab_mode opg_move,10366;9;9
+array,point matlab_mode gg_move,10447;9;1
+array,point draw_28 x,10456;9;1
+array,point draw_28 hh,10465;9;9
+array,point draw_28 opg,10546;9;9
+array,point draw_28 gg,10627;9;1
+array,point draw_28 hh_move,10636;9;9
+array,point draw_28 opg_move,10717;9;9
+array,point draw_28 gg_move,10798;9;1
+array,point draw_74 x,10807;9;1
+array,point draw_74 hh,10816;9;9
+array,point draw_74 opg,10897;9;9
+array,point draw_74 gg,10978;9;1
+array,point draw_74 hh_move,10987;9;9
+array,point draw_74 opg_move,11068;9;9
+array,point draw_74 gg_move,11149;9;1
