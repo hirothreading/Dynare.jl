@@ -67,7 +67,8 @@ const OCCBIN_NKM_EST_DIR = @__DIR__
             # as MATLAB does: the start and the log prior moved in their last digits): 1695.948571 on
             # the M4 (Julia 1.12), 1696.003547 and 1695.977289 on the 2013 Mac Pro (Julia 1.13, 1.10).
             # Before: 1696.158423 on the M4, and under Julia 1.10 on the Mac Pro 1692.767581, 0.78
-            # below MATLAB's end point (a @test_broken then).
+            # below MATLAB's end point (a @test_broken then). Later the same day the start became the declared
+            # prior mean, bit for bit MATLAB's: 1695.486638 on the M4, the end point of ../newrat on NKM.
             @test reached >= value(fx_mode, matlab_end, "log_posterior") - 1e-3
             # reported, not tested: the distance between the end points, in prior standard deviations
             mode_matlab = parameters(fx_mode, matlab_end)

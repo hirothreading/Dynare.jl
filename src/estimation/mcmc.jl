@@ -588,7 +588,7 @@ function mcmc_jumping_covariance(invhess, ep::EstimatedParameters, choice::Abstr
     if choice == "hessian"
         return invhess
     elseif choice == "prior_variance"
-        p2 = std.(ep.prior)
+        p2 = declared_prior_stds(ep)
         any(isinf, p2) &&
             error("estimation: Infinite prior variances detected. You cannot use the prior variances as the proposal density, if some variances are Inf.")
         return dynare_inverse_hessian(Matrix(Diagonal(1 ./ p2 .^ 2)))
@@ -885,8 +885,8 @@ function display_mh_results(context::Context, options::MHOptions)
     table[1, :] .= ["Parameter", "Prior mean", "Post. mean",
                     "$(round(Int, 100 * options.conf_sig))% HPD interval", "Prior stdev"]
     for (i, n) in enumerate(names)
-        prior = ep.prior[i]
-        table[i+1, :] .= [n, mean(prior), stats.mean[i], ClosedInterval(stats.hpd_lb[i], stats.hpd_ub[i]), std(prior)]
+        p1, p2 = declared_prior_moments(ep, i)
+        table[i+1, :] .= [n, p1, stats.mean[i], ClosedInterval(stats.hpd_lb[i], stats.hpd_ub[i]), p2]
     end
     dynare_table(table, "Posterior statistics")
 end

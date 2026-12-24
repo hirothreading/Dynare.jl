@@ -90,6 +90,31 @@ prior_mode(d::Gamma) = shape(d) < 1 ? 0.0 : (shape(d) - 1) * scale(d)
 prior_mode(d::GeneralizedPrior) = d.lb + prior_scale(d) * prior_mode(d.ρ)
 
 """
+    declared_prior_moments(ep, k) -> (p1, p2)
+
+The mean and the standard deviation of the prior of estimated parameter `k` as declared (MATLAB's
+`bayestopt_.p1`, `p2`, set_prior.m, Dynare 7.2): the numbers of the `.mod` file, or, for a uniform prior given
+by its bounds `p3`, `p4`, those of uniform_specification.m. MATLAB uses them, not the moments of the
+distribution, for the starting value, the proposal covariance `prior_variance`, `mode_check` and the tables.
+"""
+declared_prior_moments(ep::EstimatedParameters, k::Integer) = (ep.declared_mean[k], ep.declared_std[k])
+
+declared_prior_means(ep::EstimatedParameters) = first.(declared_prior_moments.(Ref(ep), 1:length(ep)))
+declared_prior_stds(ep::EstimatedParameters) = last.(declared_prior_moments.(Ref(ep), 1:length(ep)))
+
+# stores the declared moments of the prior pushed last; `p3`, `p4`: the bounds of a uniform prior given by them
+function push_declared_moments!(ep::EstimatedParameters, μ, σ, p3 = NaN, p4 = NaN)
+    if ep.prior[end] isa Uniform && !isnan(p3) && !isnan(p4)
+        # uniform_specification.m
+        μ = (p3 + p4) / 2
+        σ = (p4 - p3) / sqrt(12)
+    end
+    push!(ep.declared_mean, μ)
+    push!(ep.declared_std, σ)
+    return nothing
+end
+
+"""
     prior_support(ep, k) -> (lb, ub)
 
 The bounds of the prior of estimated parameter `k` (MATLAB's prior_bounds.m with `prior_trunc = 0`): the

@@ -105,17 +105,6 @@ function mode_check_grid(x, lb, ub, p2, ll, symmetric_plots::Bool, number_of_poi
     return matlab_union(z1, z2)
 end
 
-# the standard deviation of a prior (MATLAB's bayestopt_.p2; Inf for an inverse gamma prior with
-# an infinite standard deviation)
-function prior_standard_deviation(d)
-    v = try
-        var(d)
-    catch
-        Inf
-    end
-    return isnan(v) ? Inf : sqrt(v)
-end
-
 """
     mode_check(context, mode, observations, varobs; neighbourhood_size = 0.5,
                symmetric_plots = true, number_of_points = 20, display = true)
@@ -148,7 +137,7 @@ function mode_check(context::Context, mode::AbstractVector, observations, varobs
     logpost = Vector{Vector{Float64}}(undef, npar)
     loglik = Vector{Vector{Float64}}(undef, npar)
     for k in 1:npar
-        z = mode_check_grid(xparam[k], lb[k], ub[k], prior_standard_deviation(ep.prior[k]),
+        z = mode_check_grid(xparam[k], lb[k], ub[k], declared_prior_moments(ep, k)[2],
                             Float64(neighbourhood_size), symmetric_plots, Int(number_of_points))
         y1 = similar(z)
         y2 = similar(z)

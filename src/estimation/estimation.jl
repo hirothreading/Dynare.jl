@@ -1163,12 +1163,12 @@ function prior_draw!(pdraw, ep)
     end
 end
 
-prior_mean(ep::EstimatedParameters) = [mean(p) for p in ep.prior]
+prior_mean(ep::EstimatedParameters) = declared_prior_means(ep)
 
 function prior_variance(ep::EstimatedParameters)
     d = Vector{Float64}(undef, length(ep.prior))
-    for (i, p) in enumerate(ep.prior)
-        v = var(p)
+    for (i, σ) in enumerate(declared_prior_stds(ep))
+        v = σ^2
         d[i] = v > 1 ? 1 : v
     end 
     return Diagonal(d)
@@ -1493,14 +1493,15 @@ function get_eigenvalues(context)
     return eigenvalues
 end
 
+# as MATLAB's set_prior.m (Dynare 7.2): the declared prior mean where no initial value is given
 function get_initial_value_or_mean(; context = context, 
                                    initialvalues = context.work.estimated_parameters.initialvalue)
-    epprior = context.work.estimated_parameters.prior
+    means = declared_prior_means(context.work.estimated_parameters)
     if isempty(initialvalues)
-        return [mean(p) for p in epprior]
+        return means
     else
-        @assert length(initialvalues) == length(epprior)
-        return [ismissing(initialvalue) ? mean(prior) : initialvalue for (initialvalue, prior) in zip(initialvalues, epprior)]
+        @assert length(initialvalues) == length(means)
+        return [ismissing(initialvalue) ? μ : initialvalue for (initialvalue, μ) in zip(initialvalues, means)]
     end
 end
 

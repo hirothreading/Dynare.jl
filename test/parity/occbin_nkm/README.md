@@ -232,7 +232,8 @@ passes: the search reaches a log posterior of 1696.158423, 2.6 above MATLAB's ne
 in about 3.5 minutes. (Since 2026-12-24, with the inverse gamma hyperparameters solved as MATLAB
 does, the start and the log prior differ in their last digits and the search ends at 1695.948571
 on the M4, at 1696.003547 and 1695.977289 on the 2013 Mac Pro under Julia 1.13 and 1.10: above
-MATLAB's end point on the three, so the mark for Julia 1.10 on x86_64 is gone.) MATLAB confirms the objective there (point `julia_newrat_end` of
+MATLAB's end point on the three, so the mark for Julia 1.10 on x86_64 is gone. With the start at the declared prior mean,
+bit for bit MATLAB's, later the same day: 1695.486638 on the M4, as `../newrat` on NKM.) MATLAB confirms the objective there (point `julia_newrat_end` of
 `fixtures_points.csv`, checked by criterion 3). The test now has 5 checks, all passing.
 
 ## Smoother fixtures

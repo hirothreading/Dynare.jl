@@ -177,7 +177,7 @@ function conditional_forecast_at!(context::Context, field::Dict{String,Any}, par
         elseif parameter_set == "prior_mode"
             ([prior_mode(p) for p in ep.prior], "Prior Mode")
         elseif parameter_set == "prior_mean"
-            ([Distributions.mean(p) for p in ep.prior], "Prior Mean")
+            (prior_mean(ep), "Prior Mean")
         elseif parameter_set == "mle_mode"
             error("conditional_forecast: parameter_set = mle_mode is not supported yet (no maximum-likelihood estimation in Dynare.jl's estimation command)")
         else

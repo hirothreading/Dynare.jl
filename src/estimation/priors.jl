@@ -178,6 +178,9 @@ function prior_(s, shape, mean, stdev, domain, variance, ep)
     else
         error("Unknown prior shape")
     end 
+    push_declared_moments!(ep, ismissing(mean) ? Distributions.mean(ep.prior[end]) : mean,
+                           !ismissing(stdev) ? stdev : !ismissing(variance) ? sqrt(variance) : Distributions.std(ep.prior[end]),
+                           (shape == Uniform && !isempty(domain) ? domain : (NaN, NaN))...)
 end         
 
 #=
@@ -398,6 +401,7 @@ function parse_estimated_parameters!(context::Context, fields::Dict{String,Any})
             parse_prior_distribution(Val(p["prior_distribution"]), p),
         )
         push_parameter_bounds!(parameters, p, context)
+        push_declared_moments!(parameters, (Float64(dynare_parse_eval(p[k], context)) for k in ("mean", "std", "p3", "p4"))...)
     end
 end
 

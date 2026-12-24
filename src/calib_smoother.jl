@@ -220,7 +220,8 @@ function smoother_parameter_values(context::Context, parameter_set::AbstractStri
     isempty(ep.prior) &&
         error("$command: parameter_set = $parameter_set needs an estimated_params block")
     if parameter_set == "prior_mean"
-        return [mean(p) for p in ep.prior]
+        # the declared means (MATLAB's bayestopt_.p1)
+        return prior_mean(ep)
     elseif parameter_set == "prior_mode"
         return [prior_mode(p) for p in ep.prior]
     elseif parameter_set == "posterior_mode"

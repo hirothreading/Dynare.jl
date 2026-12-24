@@ -2,6 +2,7 @@ import Base
 using Distributions
 using LinearRationalExpectations
 using RuntimeGeneratedFunctions
+using Serialization
 using Suppressor
 using StatsFuns
 using AxisArrayTables
@@ -964,6 +965,11 @@ struct EstimatedParameters
     # prior); with the option prior_trunc, see mcmc_prior_bounds
     prior_lower_bound::Vector{Float64}
     prior_upper_bound::Vector{Float64}
+    # the mean and the standard deviation of each prior as declared in the .mod file (MATLAB's bayestopt_.p1
+    # and p2; see declared_prior_moments): those of the distribution in `prior`, computed back from its
+    # parameters, may differ from them in the last digits. Last fields: see `deserialize` below
+    declared_mean::Vector{Float64}
+    declared_std::Vector{Float64}
     function EstimatedParameters()
         index = Vector{Union{Int,Pair{Int,Int}}}(undef, 0)
         initialvalue = Vector{Union{Float64, Missing}}(undef, 0)
@@ -981,6 +987,8 @@ struct EstimatedParameters
         upper_bound = Vector{Float64}(undef, 0)
         prior_lower_bound = Vector{Float64}(undef, 0)
         prior_upper_bound = Vector{Float64}(undef, 0)
+        declared_mean = Vector{Float64}(undef, 0)
+        declared_std = Vector{Float64}(undef, 0)
         new(
             index,
             initialvalue,
@@ -998,8 +1006,26 @@ struct EstimatedParameters
             upper_bound,
             prior_lower_bound,
             prior_upper_bound,
+            declared_mean,
+            declared_std,
         )
     end
+end
+
+# A context saved (.jls) before the fields declared_mean and declared_std existed: Julia would read what
+# follows in the file into them and fail with an unrelated message. The fields are written one after the other
+# (Serialization's format of an immutable struct), so the first of the two that isn't a vector of numbers gives the old
+# file away.
+function Serialization.deserialize(s::Serialization.AbstractSerializer, ::Type{EstimatedParameters})
+    ep = EstimatedParameters()
+    for f in fieldnames(EstimatedParameters)
+        v = deserialize(s)
+        v isa fieldtype(EstimatedParameters, f) ||
+            error("This file holds a context saved by an earlier version of Dynare.jl, which this version can't read " *
+                  "(EstimatedParameters has no field $f there). Run the model again to save a new one.")
+        append!(getfield(ep, f), v)
+    end
+    return ep
 end
 
 import Base: length
