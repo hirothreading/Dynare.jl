@@ -1,0 +1,111 @@
+# Part c of make_fixtures.m: === name | description, then the case it is compared with (same model, data and
+# smoother, default options, or the case itself), then the .mod file
+=== pkf_default | default options
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty);
+=== pkf_algo1 | kalman_algo = 1
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, kalman_algo=1);
+=== pkf_algo3 | kalman_algo = 3
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, kalman_algo=3);
+=== pkf_diffuse | diffuse_filter
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== pkf_lik2 | lik_init = 2
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, lik_init=2);
+=== pkf_presample | presample
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, presample=50);
+=== pkf_redux_default | smoother_redux, default options
+pkf_redux_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoother_redux, filter_step_ahead=[1,4]);
+=== pkf_redux_lik2 | smoother_redux, lik_init = 2
+pkf_redux_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoother_redux, filter_step_ahead=[1,4], lik_init=2);
+=== ivf_default | the inversion filter smoother
+ivf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous);
+=== ivf_lik2 | lik_init = 2
+ivf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, lik_init=2);
+=== ivf_diffuse | diffuse_filter
+ivf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, diffuse_filter);
+=== ivf_presample | presample
+ivf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, presample=50);
+=== ivf_pkf_lik2 | inversion filter, then the piecewise smoother, lik_init = 2
+pkf_default
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter);
+estimation(datafile='nkm_data.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, lik_init=2);
+=== rw_lik2 | unit root, lik_init = 2
+rw_lik2
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, lik_init=2);
+=== rw_full | unit root, diffuse_filter
+rw_lik2
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== rw_late | unit root observed from period 3, diffuse_filter
+rw_late
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_late.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== rw_start | unit root alone observed in period 1, diffuse_filter
+rw_start
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_start.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== rw_me | unit root and measurement errors, diffuse_filter
+rw_me
+@#include "nkm_rw.inc"
+shocks;
+var pi; stderr 0.001;
+var ylev; stderr 0.002;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== rw_redux | unit root, smoother_redux, diffuse_filter
+rw_redux
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoother_redux, filter_step_ahead=[1,4], diffuse_filter);
+=== rw_ivf | unit root, the inversion filter smoother, diffuse_filter
+rw_ivf
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, diffuse_filter);
+=== rw_gap | unit root, nothing observed in periods 2 and 20, diffuse_filter
+rw_gap
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_gap.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);

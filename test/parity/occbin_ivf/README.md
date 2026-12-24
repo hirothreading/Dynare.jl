@@ -20,7 +20,7 @@ checked ahead, 30 iterations), as for the PKF.
 
 Not ported: two constraints, periods without any observation, measurement errors, a user
 `IVF_shock_observable_mapping` (the default is the shocks with a nonzero variance, one per
-observed variable), `presample`, the IVF smoother. MATLAB's random starting points and csolve's
+observed variable), the IVF smoother (`presample`: since 2026-12-24, `../occbin_filter_options`). MATLAB's random starting points and csolve's
 random search directions can't be reproduced (different random numbers). MATLAB stops with an
 error if the OccBin solver fails at the shocks csolve returns (its `match_function` leaves an
 output unset); Dynare.jl returns `-Inf` there.

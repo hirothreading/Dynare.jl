@@ -1,0 +1,73 @@
+# Part a of make_fixtures.m: === name | description, then the model's include file, the data file and the options
+=== default | the default options
+NKM_common.inc
+nkm_data.csv
+lik_init=1
+=== algo1 | kalman_algo = 1
+NKM_common.inc
+nkm_data.csv
+kalman_algo=1
+=== algo3 | kalman_algo = 3 (implies lik_init = 3)
+NKM_common.inc
+nkm_data.csv
+kalman_algo=3
+=== lik2 | lik_init = 2
+NKM_common.inc
+nkm_data.csv
+lik_init=2
+=== lik3 | lik_init = 3
+NKM_common.inc
+nkm_data.csv
+lik_init=3
+=== diffuse | diffuse_filter
+NKM_common.inc
+nkm_data.csv
+diffuse_filter
+=== lik4 | lik_init = 4 (not supported by Dynare.jl)
+NKM_common.inc
+nkm_data.csv
+lik_init=4
+=== lik5 | lik_init = 5 (not supported by Dynare.jl)
+NKM_common.inc
+nkm_data.csv
+lik_init=5
+=== presample4 | presample
+NKM_common.inc
+nkm_data.csv
+presample=4
+=== lik2_algo3 | contradictory
+NKM_common.inc
+nkm_data.csv
+lik_init=2, kalman_algo=3
+=== lik2_diffuse | contradictory
+NKM_common.inc
+nkm_data.csv
+lik_init=2, diffuse_filter
+=== lik3_algo1 | the diffuse filter and another filter
+NKM_common.inc
+nkm_data.csv
+lik_init=3, kalman_algo=1
+=== lik3_algo2 | the diffuse filter and the univariate filter
+NKM_common.inc
+nkm_data.csv
+lik_init=3, kalman_algo=2
+=== lik2_algo1 | both
+NKM_common.inc
+nkm_data.csv
+lik_init=2, kalman_algo=1
+=== rw_default | a unit root with the default options
+nkm_rw.inc
+occopt_rw_full.csv
+lik_init=1
+=== rw_lik2 | a unit root, lik_init = 2
+nkm_rw.inc
+occopt_rw_full.csv
+lik_init=2
+=== rw_diffuse | a unit root, diffuse_filter
+nkm_rw.inc
+occopt_rw_full.csv
+diffuse_filter
+=== rw_diffuse_presample | a unit root, diffuse_filter and presample
+nkm_rw.inc
+occopt_rw_full.csv
+diffuse_filter, presample=3

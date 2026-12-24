@@ -1,0 +1,2811 @@
+# The regimes of the smoother of the estimation command (README.md, part c): written by make_fixtures.m
+# Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-24
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+case,quantity,period,regime,start
+pkf_default,regime_history,1,0 ,1 
+pkf_default,regime_history,2,0 ,1 
+pkf_default,regime_history,3,0 ,1 
+pkf_default,regime_history,4,0 ,1 
+pkf_default,regime_history,5,0 ,1 
+pkf_default,regime_history,6,0 ,1 
+pkf_default,regime_history,7,0 ,1 
+pkf_default,regime_history,8,0 ,1 
+pkf_default,regime_history,9,0 ,1 
+pkf_default,regime_history,10,0 ,1 
+pkf_default,regime_history,11,0 ,1 
+pkf_default,regime_history,12,0 ,1 
+pkf_default,regime_history,13,0 ,1 
+pkf_default,regime_history,14,0 ,1 
+pkf_default,regime_history,15,0 ,1 
+pkf_default,regime_history,16,0 ,1 
+pkf_default,regime_history,17,0 ,1 
+pkf_default,regime_history,18,0 ,1 
+pkf_default,regime_history,19,0 ,1 
+pkf_default,regime_history,20,0 ,1 
+pkf_default,regime_history,21,0 ,1 
+pkf_default,regime_history,22,0 ,1 
+pkf_default,regime_history,23,0 ,1 
+pkf_default,regime_history,24,0 ,1 
+pkf_default,regime_history,25,0 ,1 
+pkf_default,regime_history,26,0 ,1 
+pkf_default,regime_history,27,0 ,1 
+pkf_default,regime_history,28,0 ,1 
+pkf_default,regime_history,29,0 ,1 
+pkf_default,regime_history,30,0 ,1 
+pkf_default,regime_history,31,0 ,1 
+pkf_default,regime_history,32,0 ,1 
+pkf_default,regime_history,33,0 ,1 
+pkf_default,regime_history,34,0 ,1 
+pkf_default,regime_history,35,0 ,1 
+pkf_default,regime_history,36,0 ,1 
+pkf_default,regime_history,37,0 ,1 
+pkf_default,regime_history,38,0 ,1 
+pkf_default,regime_history,39,0 ,1 
+pkf_default,regime_history,40,0 1 0 ,1 2 4 
+pkf_default,regime_history,41,1 0 ,1 6 
+pkf_default,regime_history,42,1 0 ,1 9 
+pkf_default,regime_history,43,1 0 ,1 8 
+pkf_default,regime_history,44,1 0 ,1 9 
+pkf_default,regime_history,45,1 0 ,1 8 
+pkf_default,regime_history,46,1 0 ,1 9 
+pkf_default,regime_history,47,1 0 ,1 7 
+pkf_default,regime_history,48,1 0 ,1 7 
+pkf_default,regime_history,49,1 0 ,1 7 
+pkf_default,regime_history,50,1 0 ,1 5 
+pkf_default,regime_history,51,1 0 ,1 4 
+pkf_default,regime_history,52,1 0 ,1 3 
+pkf_default,regime_history,53,1 0 ,1 3 
+pkf_default,regime_history,54,1 0 ,1 8 
+pkf_default,regime_history,55,1 0 ,1 8 
+pkf_default,regime_history,56,1 0 ,1 8 
+pkf_default,regime_history,57,1 0 ,1 8 
+pkf_default,regime_history,58,1 0 ,1 8 
+pkf_default,regime_history,59,1 0 ,1 8 
+pkf_default,regime_history,60,1 0 ,1 7 
+pkf_default,regime_history,61,1 0 ,1 7 
+pkf_default,regime_history,62,1 0 ,1 6 
+pkf_default,regime_history,63,1 0 ,1 5 
+pkf_default,regime_history,64,1 0 ,1 6 
+pkf_default,regime_history,65,1 0 ,1 6 
+pkf_default,regime_history,66,1 0 ,1 5 
+pkf_default,regime_history,67,1 0 ,1 4 
+pkf_default,regime_history,68,1 0 ,1 3 
+pkf_default,regime_history,69,0 ,1 
+pkf_default,regime_history,70,0 ,1 
+pkf_default,regime_history,71,0 ,1 
+pkf_default,regime_history,72,0 ,1 
+pkf_default,regime_history,73,0 ,1 
+pkf_default,regime_history,74,0 ,1 
+pkf_default,regime_history,75,0 ,1 
+pkf_default,regime_history,76,0 ,1 
+pkf_default,realtime_regime_history,1,0 ,1 
+pkf_default,realtime_regime_history,2,0 ,1 
+pkf_default,realtime_regime_history,3,0 ,1 
+pkf_default,realtime_regime_history,4,0 ,1 
+pkf_default,realtime_regime_history,5,0 ,1 
+pkf_default,realtime_regime_history,6,0 ,1 
+pkf_default,realtime_regime_history,7,0 ,1 
+pkf_default,realtime_regime_history,8,0 ,1 
+pkf_default,realtime_regime_history,9,0 ,1 
+pkf_default,realtime_regime_history,10,0 ,1 
+pkf_default,realtime_regime_history,11,0 ,1 
+pkf_default,realtime_regime_history,12,0 ,1 
+pkf_default,realtime_regime_history,13,0 ,1 
+pkf_default,realtime_regime_history,14,0 ,1 
+pkf_default,realtime_regime_history,15,0 ,1 
+pkf_default,realtime_regime_history,16,0 ,1 
+pkf_default,realtime_regime_history,17,0 ,1 
+pkf_default,realtime_regime_history,18,0 ,1 
+pkf_default,realtime_regime_history,19,0 ,1 
+pkf_default,realtime_regime_history,20,0 ,1 
+pkf_default,realtime_regime_history,21,0 ,1 
+pkf_default,realtime_regime_history,22,0 ,1 
+pkf_default,realtime_regime_history,23,0 ,1 
+pkf_default,realtime_regime_history,24,0 ,1 
+pkf_default,realtime_regime_history,25,0 ,1 
+pkf_default,realtime_regime_history,26,0 ,1 
+pkf_default,realtime_regime_history,27,0 ,1 
+pkf_default,realtime_regime_history,28,0 ,1 
+pkf_default,realtime_regime_history,29,0 ,1 
+pkf_default,realtime_regime_history,30,0 ,1 
+pkf_default,realtime_regime_history,31,0 ,1 
+pkf_default,realtime_regime_history,32,0 ,1 
+pkf_default,realtime_regime_history,33,0 ,1 
+pkf_default,realtime_regime_history,34,0 ,1 
+pkf_default,realtime_regime_history,35,0 ,1 
+pkf_default,realtime_regime_history,36,0 ,1 
+pkf_default,realtime_regime_history,37,0 ,1 
+pkf_default,realtime_regime_history,38,0 ,1 
+pkf_default,realtime_regime_history,39,0 ,1 
+pkf_default,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_default,realtime_regime_history,41,1 0 ,1 6 
+pkf_default,realtime_regime_history,42,1 0 ,1 9 
+pkf_default,realtime_regime_history,43,1 0 ,1 8 
+pkf_default,realtime_regime_history,44,1 0 ,1 9 
+pkf_default,realtime_regime_history,45,1 0 ,1 8 
+pkf_default,realtime_regime_history,46,1 0 ,1 9 
+pkf_default,realtime_regime_history,47,1 0 ,1 7 
+pkf_default,realtime_regime_history,48,1 0 ,1 7 
+pkf_default,realtime_regime_history,49,1 0 ,1 7 
+pkf_default,realtime_regime_history,50,1 0 ,1 5 
+pkf_default,realtime_regime_history,51,1 0 ,1 4 
+pkf_default,realtime_regime_history,52,1 0 ,1 3 
+pkf_default,realtime_regime_history,53,1 0 ,1 3 
+pkf_default,realtime_regime_history,54,1 0 ,1 8 
+pkf_default,realtime_regime_history,55,1 0 ,1 8 
+pkf_default,realtime_regime_history,56,1 0 ,1 8 
+pkf_default,realtime_regime_history,57,1 0 ,1 8 
+pkf_default,realtime_regime_history,58,1 0 ,1 8 
+pkf_default,realtime_regime_history,59,1 0 ,1 8 
+pkf_default,realtime_regime_history,60,1 0 ,1 7 
+pkf_default,realtime_regime_history,61,1 0 ,1 7 
+pkf_default,realtime_regime_history,62,1 0 ,1 6 
+pkf_default,realtime_regime_history,63,1 0 ,1 5 
+pkf_default,realtime_regime_history,64,1 0 ,1 6 
+pkf_default,realtime_regime_history,65,1 0 ,1 6 
+pkf_default,realtime_regime_history,66,1 0 ,1 5 
+pkf_default,realtime_regime_history,67,1 0 ,1 4 
+pkf_default,realtime_regime_history,68,1 0 ,1 3 
+pkf_default,realtime_regime_history,69,0 ,1 
+pkf_default,realtime_regime_history,70,0 ,1 
+pkf_default,realtime_regime_history,71,0 ,1 
+pkf_default,realtime_regime_history,72,0 ,1 
+pkf_default,realtime_regime_history,73,0 ,1 
+pkf_default,realtime_regime_history,74,0 ,1 
+pkf_default,realtime_regime_history,75,0 ,1 
+pkf_default,realtime_regime_history,76,0 ,1 
+pkf_algo1,regime_history,1,0 ,1 
+pkf_algo1,regime_history,2,0 ,1 
+pkf_algo1,regime_history,3,0 ,1 
+pkf_algo1,regime_history,4,0 ,1 
+pkf_algo1,regime_history,5,0 ,1 
+pkf_algo1,regime_history,6,0 ,1 
+pkf_algo1,regime_history,7,0 ,1 
+pkf_algo1,regime_history,8,0 ,1 
+pkf_algo1,regime_history,9,0 ,1 
+pkf_algo1,regime_history,10,0 ,1 
+pkf_algo1,regime_history,11,0 ,1 
+pkf_algo1,regime_history,12,0 ,1 
+pkf_algo1,regime_history,13,0 ,1 
+pkf_algo1,regime_history,14,0 ,1 
+pkf_algo1,regime_history,15,0 ,1 
+pkf_algo1,regime_history,16,0 ,1 
+pkf_algo1,regime_history,17,0 ,1 
+pkf_algo1,regime_history,18,0 ,1 
+pkf_algo1,regime_history,19,0 ,1 
+pkf_algo1,regime_history,20,0 ,1 
+pkf_algo1,regime_history,21,0 ,1 
+pkf_algo1,regime_history,22,0 ,1 
+pkf_algo1,regime_history,23,0 ,1 
+pkf_algo1,regime_history,24,0 ,1 
+pkf_algo1,regime_history,25,0 ,1 
+pkf_algo1,regime_history,26,0 ,1 
+pkf_algo1,regime_history,27,0 ,1 
+pkf_algo1,regime_history,28,0 ,1 
+pkf_algo1,regime_history,29,0 ,1 
+pkf_algo1,regime_history,30,0 ,1 
+pkf_algo1,regime_history,31,0 ,1 
+pkf_algo1,regime_history,32,0 ,1 
+pkf_algo1,regime_history,33,0 ,1 
+pkf_algo1,regime_history,34,0 ,1 
+pkf_algo1,regime_history,35,0 ,1 
+pkf_algo1,regime_history,36,0 ,1 
+pkf_algo1,regime_history,37,0 ,1 
+pkf_algo1,regime_history,38,0 ,1 
+pkf_algo1,regime_history,39,0 ,1 
+pkf_algo1,regime_history,40,0 1 0 ,1 2 4 
+pkf_algo1,regime_history,41,1 0 ,1 6 
+pkf_algo1,regime_history,42,1 0 ,1 9 
+pkf_algo1,regime_history,43,1 0 ,1 8 
+pkf_algo1,regime_history,44,1 0 ,1 9 
+pkf_algo1,regime_history,45,1 0 ,1 8 
+pkf_algo1,regime_history,46,1 0 ,1 9 
+pkf_algo1,regime_history,47,1 0 ,1 7 
+pkf_algo1,regime_history,48,1 0 ,1 7 
+pkf_algo1,regime_history,49,1 0 ,1 7 
+pkf_algo1,regime_history,50,1 0 ,1 5 
+pkf_algo1,regime_history,51,1 0 ,1 4 
+pkf_algo1,regime_history,52,1 0 ,1 3 
+pkf_algo1,regime_history,53,1 0 ,1 3 
+pkf_algo1,regime_history,54,1 0 ,1 8 
+pkf_algo1,regime_history,55,1 0 ,1 8 
+pkf_algo1,regime_history,56,1 0 ,1 8 
+pkf_algo1,regime_history,57,1 0 ,1 8 
+pkf_algo1,regime_history,58,1 0 ,1 8 
+pkf_algo1,regime_history,59,1 0 ,1 8 
+pkf_algo1,regime_history,60,1 0 ,1 7 
+pkf_algo1,regime_history,61,1 0 ,1 7 
+pkf_algo1,regime_history,62,1 0 ,1 6 
+pkf_algo1,regime_history,63,1 0 ,1 5 
+pkf_algo1,regime_history,64,1 0 ,1 6 
+pkf_algo1,regime_history,65,1 0 ,1 6 
+pkf_algo1,regime_history,66,1 0 ,1 5 
+pkf_algo1,regime_history,67,1 0 ,1 4 
+pkf_algo1,regime_history,68,1 0 ,1 3 
+pkf_algo1,regime_history,69,0 ,1 
+pkf_algo1,regime_history,70,0 ,1 
+pkf_algo1,regime_history,71,0 ,1 
+pkf_algo1,regime_history,72,0 ,1 
+pkf_algo1,regime_history,73,0 ,1 
+pkf_algo1,regime_history,74,0 ,1 
+pkf_algo1,regime_history,75,0 ,1 
+pkf_algo1,regime_history,76,0 ,1 
+pkf_algo1,realtime_regime_history,1,0 ,1 
+pkf_algo1,realtime_regime_history,2,0 ,1 
+pkf_algo1,realtime_regime_history,3,0 ,1 
+pkf_algo1,realtime_regime_history,4,0 ,1 
+pkf_algo1,realtime_regime_history,5,0 ,1 
+pkf_algo1,realtime_regime_history,6,0 ,1 
+pkf_algo1,realtime_regime_history,7,0 ,1 
+pkf_algo1,realtime_regime_history,8,0 ,1 
+pkf_algo1,realtime_regime_history,9,0 ,1 
+pkf_algo1,realtime_regime_history,10,0 ,1 
+pkf_algo1,realtime_regime_history,11,0 ,1 
+pkf_algo1,realtime_regime_history,12,0 ,1 
+pkf_algo1,realtime_regime_history,13,0 ,1 
+pkf_algo1,realtime_regime_history,14,0 ,1 
+pkf_algo1,realtime_regime_history,15,0 ,1 
+pkf_algo1,realtime_regime_history,16,0 ,1 
+pkf_algo1,realtime_regime_history,17,0 ,1 
+pkf_algo1,realtime_regime_history,18,0 ,1 
+pkf_algo1,realtime_regime_history,19,0 ,1 
+pkf_algo1,realtime_regime_history,20,0 ,1 
+pkf_algo1,realtime_regime_history,21,0 ,1 
+pkf_algo1,realtime_regime_history,22,0 ,1 
+pkf_algo1,realtime_regime_history,23,0 ,1 
+pkf_algo1,realtime_regime_history,24,0 ,1 
+pkf_algo1,realtime_regime_history,25,0 ,1 
+pkf_algo1,realtime_regime_history,26,0 ,1 
+pkf_algo1,realtime_regime_history,27,0 ,1 
+pkf_algo1,realtime_regime_history,28,0 ,1 
+pkf_algo1,realtime_regime_history,29,0 ,1 
+pkf_algo1,realtime_regime_history,30,0 ,1 
+pkf_algo1,realtime_regime_history,31,0 ,1 
+pkf_algo1,realtime_regime_history,32,0 ,1 
+pkf_algo1,realtime_regime_history,33,0 ,1 
+pkf_algo1,realtime_regime_history,34,0 ,1 
+pkf_algo1,realtime_regime_history,35,0 ,1 
+pkf_algo1,realtime_regime_history,36,0 ,1 
+pkf_algo1,realtime_regime_history,37,0 ,1 
+pkf_algo1,realtime_regime_history,38,0 ,1 
+pkf_algo1,realtime_regime_history,39,0 ,1 
+pkf_algo1,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_algo1,realtime_regime_history,41,1 0 ,1 6 
+pkf_algo1,realtime_regime_history,42,1 0 ,1 9 
+pkf_algo1,realtime_regime_history,43,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,44,1 0 ,1 9 
+pkf_algo1,realtime_regime_history,45,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,46,1 0 ,1 9 
+pkf_algo1,realtime_regime_history,47,1 0 ,1 7 
+pkf_algo1,realtime_regime_history,48,1 0 ,1 7 
+pkf_algo1,realtime_regime_history,49,1 0 ,1 7 
+pkf_algo1,realtime_regime_history,50,1 0 ,1 5 
+pkf_algo1,realtime_regime_history,51,1 0 ,1 4 
+pkf_algo1,realtime_regime_history,52,1 0 ,1 3 
+pkf_algo1,realtime_regime_history,53,1 0 ,1 3 
+pkf_algo1,realtime_regime_history,54,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,55,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,56,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,57,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,58,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,59,1 0 ,1 8 
+pkf_algo1,realtime_regime_history,60,1 0 ,1 7 
+pkf_algo1,realtime_regime_history,61,1 0 ,1 7 
+pkf_algo1,realtime_regime_history,62,1 0 ,1 6 
+pkf_algo1,realtime_regime_history,63,1 0 ,1 5 
+pkf_algo1,realtime_regime_history,64,1 0 ,1 6 
+pkf_algo1,realtime_regime_history,65,1 0 ,1 6 
+pkf_algo1,realtime_regime_history,66,1 0 ,1 5 
+pkf_algo1,realtime_regime_history,67,1 0 ,1 4 
+pkf_algo1,realtime_regime_history,68,1 0 ,1 3 
+pkf_algo1,realtime_regime_history,69,0 ,1 
+pkf_algo1,realtime_regime_history,70,0 ,1 
+pkf_algo1,realtime_regime_history,71,0 ,1 
+pkf_algo1,realtime_regime_history,72,0 ,1 
+pkf_algo1,realtime_regime_history,73,0 ,1 
+pkf_algo1,realtime_regime_history,74,0 ,1 
+pkf_algo1,realtime_regime_history,75,0 ,1 
+pkf_algo1,realtime_regime_history,76,0 ,1 
+pkf_algo3,regime_history,1,0 ,1 
+pkf_algo3,regime_history,2,0 ,1 
+pkf_algo3,regime_history,3,0 ,1 
+pkf_algo3,regime_history,4,0 ,1 
+pkf_algo3,regime_history,5,0 ,1 
+pkf_algo3,regime_history,6,0 ,1 
+pkf_algo3,regime_history,7,0 ,1 
+pkf_algo3,regime_history,8,0 ,1 
+pkf_algo3,regime_history,9,0 ,1 
+pkf_algo3,regime_history,10,0 ,1 
+pkf_algo3,regime_history,11,0 ,1 
+pkf_algo3,regime_history,12,0 ,1 
+pkf_algo3,regime_history,13,0 ,1 
+pkf_algo3,regime_history,14,0 ,1 
+pkf_algo3,regime_history,15,0 ,1 
+pkf_algo3,regime_history,16,0 ,1 
+pkf_algo3,regime_history,17,0 ,1 
+pkf_algo3,regime_history,18,0 ,1 
+pkf_algo3,regime_history,19,0 ,1 
+pkf_algo3,regime_history,20,0 ,1 
+pkf_algo3,regime_history,21,0 ,1 
+pkf_algo3,regime_history,22,0 ,1 
+pkf_algo3,regime_history,23,0 ,1 
+pkf_algo3,regime_history,24,0 ,1 
+pkf_algo3,regime_history,25,0 ,1 
+pkf_algo3,regime_history,26,0 ,1 
+pkf_algo3,regime_history,27,0 ,1 
+pkf_algo3,regime_history,28,0 ,1 
+pkf_algo3,regime_history,29,0 ,1 
+pkf_algo3,regime_history,30,0 ,1 
+pkf_algo3,regime_history,31,0 ,1 
+pkf_algo3,regime_history,32,0 ,1 
+pkf_algo3,regime_history,33,0 ,1 
+pkf_algo3,regime_history,34,0 ,1 
+pkf_algo3,regime_history,35,0 ,1 
+pkf_algo3,regime_history,36,0 ,1 
+pkf_algo3,regime_history,37,0 ,1 
+pkf_algo3,regime_history,38,0 ,1 
+pkf_algo3,regime_history,39,0 ,1 
+pkf_algo3,regime_history,40,0 1 0 ,1 2 4 
+pkf_algo3,regime_history,41,1 0 ,1 6 
+pkf_algo3,regime_history,42,1 0 ,1 9 
+pkf_algo3,regime_history,43,1 0 ,1 8 
+pkf_algo3,regime_history,44,1 0 ,1 9 
+pkf_algo3,regime_history,45,1 0 ,1 8 
+pkf_algo3,regime_history,46,1 0 ,1 9 
+pkf_algo3,regime_history,47,1 0 ,1 7 
+pkf_algo3,regime_history,48,1 0 ,1 7 
+pkf_algo3,regime_history,49,1 0 ,1 7 
+pkf_algo3,regime_history,50,1 0 ,1 5 
+pkf_algo3,regime_history,51,1 0 ,1 4 
+pkf_algo3,regime_history,52,1 0 ,1 3 
+pkf_algo3,regime_history,53,1 0 ,1 3 
+pkf_algo3,regime_history,54,1 0 ,1 8 
+pkf_algo3,regime_history,55,1 0 ,1 8 
+pkf_algo3,regime_history,56,1 0 ,1 8 
+pkf_algo3,regime_history,57,1 0 ,1 8 
+pkf_algo3,regime_history,58,1 0 ,1 8 
+pkf_algo3,regime_history,59,1 0 ,1 8 
+pkf_algo3,regime_history,60,1 0 ,1 7 
+pkf_algo3,regime_history,61,1 0 ,1 7 
+pkf_algo3,regime_history,62,1 0 ,1 6 
+pkf_algo3,regime_history,63,1 0 ,1 5 
+pkf_algo3,regime_history,64,1 0 ,1 6 
+pkf_algo3,regime_history,65,1 0 ,1 6 
+pkf_algo3,regime_history,66,1 0 ,1 5 
+pkf_algo3,regime_history,67,1 0 ,1 4 
+pkf_algo3,regime_history,68,1 0 ,1 3 
+pkf_algo3,regime_history,69,0 ,1 
+pkf_algo3,regime_history,70,0 ,1 
+pkf_algo3,regime_history,71,0 ,1 
+pkf_algo3,regime_history,72,0 ,1 
+pkf_algo3,regime_history,73,0 ,1 
+pkf_algo3,regime_history,74,0 ,1 
+pkf_algo3,regime_history,75,0 ,1 
+pkf_algo3,regime_history,76,0 ,1 
+pkf_algo3,realtime_regime_history,1,0 ,1 
+pkf_algo3,realtime_regime_history,2,0 ,1 
+pkf_algo3,realtime_regime_history,3,0 ,1 
+pkf_algo3,realtime_regime_history,4,0 ,1 
+pkf_algo3,realtime_regime_history,5,0 ,1 
+pkf_algo3,realtime_regime_history,6,0 ,1 
+pkf_algo3,realtime_regime_history,7,0 ,1 
+pkf_algo3,realtime_regime_history,8,0 ,1 
+pkf_algo3,realtime_regime_history,9,0 ,1 
+pkf_algo3,realtime_regime_history,10,0 ,1 
+pkf_algo3,realtime_regime_history,11,0 ,1 
+pkf_algo3,realtime_regime_history,12,0 ,1 
+pkf_algo3,realtime_regime_history,13,0 ,1 
+pkf_algo3,realtime_regime_history,14,0 ,1 
+pkf_algo3,realtime_regime_history,15,0 ,1 
+pkf_algo3,realtime_regime_history,16,0 ,1 
+pkf_algo3,realtime_regime_history,17,0 ,1 
+pkf_algo3,realtime_regime_history,18,0 ,1 
+pkf_algo3,realtime_regime_history,19,0 ,1 
+pkf_algo3,realtime_regime_history,20,0 ,1 
+pkf_algo3,realtime_regime_history,21,0 ,1 
+pkf_algo3,realtime_regime_history,22,0 ,1 
+pkf_algo3,realtime_regime_history,23,0 ,1 
+pkf_algo3,realtime_regime_history,24,0 ,1 
+pkf_algo3,realtime_regime_history,25,0 ,1 
+pkf_algo3,realtime_regime_history,26,0 ,1 
+pkf_algo3,realtime_regime_history,27,0 ,1 
+pkf_algo3,realtime_regime_history,28,0 ,1 
+pkf_algo3,realtime_regime_history,29,0 ,1 
+pkf_algo3,realtime_regime_history,30,0 ,1 
+pkf_algo3,realtime_regime_history,31,0 ,1 
+pkf_algo3,realtime_regime_history,32,0 ,1 
+pkf_algo3,realtime_regime_history,33,0 ,1 
+pkf_algo3,realtime_regime_history,34,0 ,1 
+pkf_algo3,realtime_regime_history,35,0 ,1 
+pkf_algo3,realtime_regime_history,36,0 ,1 
+pkf_algo3,realtime_regime_history,37,0 ,1 
+pkf_algo3,realtime_regime_history,38,0 ,1 
+pkf_algo3,realtime_regime_history,39,0 ,1 
+pkf_algo3,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_algo3,realtime_regime_history,41,1 0 ,1 6 
+pkf_algo3,realtime_regime_history,42,1 0 ,1 9 
+pkf_algo3,realtime_regime_history,43,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,44,1 0 ,1 9 
+pkf_algo3,realtime_regime_history,45,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,46,1 0 ,1 9 
+pkf_algo3,realtime_regime_history,47,1 0 ,1 7 
+pkf_algo3,realtime_regime_history,48,1 0 ,1 7 
+pkf_algo3,realtime_regime_history,49,1 0 ,1 7 
+pkf_algo3,realtime_regime_history,50,1 0 ,1 5 
+pkf_algo3,realtime_regime_history,51,1 0 ,1 4 
+pkf_algo3,realtime_regime_history,52,1 0 ,1 3 
+pkf_algo3,realtime_regime_history,53,1 0 ,1 3 
+pkf_algo3,realtime_regime_history,54,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,55,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,56,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,57,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,58,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,59,1 0 ,1 8 
+pkf_algo3,realtime_regime_history,60,1 0 ,1 7 
+pkf_algo3,realtime_regime_history,61,1 0 ,1 7 
+pkf_algo3,realtime_regime_history,62,1 0 ,1 6 
+pkf_algo3,realtime_regime_history,63,1 0 ,1 5 
+pkf_algo3,realtime_regime_history,64,1 0 ,1 6 
+pkf_algo3,realtime_regime_history,65,1 0 ,1 6 
+pkf_algo3,realtime_regime_history,66,1 0 ,1 5 
+pkf_algo3,realtime_regime_history,67,1 0 ,1 4 
+pkf_algo3,realtime_regime_history,68,1 0 ,1 3 
+pkf_algo3,realtime_regime_history,69,0 ,1 
+pkf_algo3,realtime_regime_history,70,0 ,1 
+pkf_algo3,realtime_regime_history,71,0 ,1 
+pkf_algo3,realtime_regime_history,72,0 ,1 
+pkf_algo3,realtime_regime_history,73,0 ,1 
+pkf_algo3,realtime_regime_history,74,0 ,1 
+pkf_algo3,realtime_regime_history,75,0 ,1 
+pkf_algo3,realtime_regime_history,76,0 ,1 
+pkf_diffuse,regime_history,1,0 ,1 
+pkf_diffuse,regime_history,2,0 ,1 
+pkf_diffuse,regime_history,3,0 ,1 
+pkf_diffuse,regime_history,4,0 ,1 
+pkf_diffuse,regime_history,5,0 ,1 
+pkf_diffuse,regime_history,6,0 ,1 
+pkf_diffuse,regime_history,7,0 ,1 
+pkf_diffuse,regime_history,8,0 ,1 
+pkf_diffuse,regime_history,9,0 ,1 
+pkf_diffuse,regime_history,10,0 ,1 
+pkf_diffuse,regime_history,11,0 ,1 
+pkf_diffuse,regime_history,12,0 ,1 
+pkf_diffuse,regime_history,13,0 ,1 
+pkf_diffuse,regime_history,14,0 ,1 
+pkf_diffuse,regime_history,15,0 ,1 
+pkf_diffuse,regime_history,16,0 ,1 
+pkf_diffuse,regime_history,17,0 ,1 
+pkf_diffuse,regime_history,18,0 ,1 
+pkf_diffuse,regime_history,19,0 ,1 
+pkf_diffuse,regime_history,20,0 ,1 
+pkf_diffuse,regime_history,21,0 ,1 
+pkf_diffuse,regime_history,22,0 ,1 
+pkf_diffuse,regime_history,23,0 ,1 
+pkf_diffuse,regime_history,24,0 ,1 
+pkf_diffuse,regime_history,25,0 ,1 
+pkf_diffuse,regime_history,26,0 ,1 
+pkf_diffuse,regime_history,27,0 ,1 
+pkf_diffuse,regime_history,28,0 ,1 
+pkf_diffuse,regime_history,29,0 ,1 
+pkf_diffuse,regime_history,30,0 ,1 
+pkf_diffuse,regime_history,31,0 ,1 
+pkf_diffuse,regime_history,32,0 ,1 
+pkf_diffuse,regime_history,33,0 ,1 
+pkf_diffuse,regime_history,34,0 ,1 
+pkf_diffuse,regime_history,35,0 ,1 
+pkf_diffuse,regime_history,36,0 ,1 
+pkf_diffuse,regime_history,37,0 ,1 
+pkf_diffuse,regime_history,38,0 ,1 
+pkf_diffuse,regime_history,39,0 ,1 
+pkf_diffuse,regime_history,40,0 1 0 ,1 2 4 
+pkf_diffuse,regime_history,41,1 0 ,1 6 
+pkf_diffuse,regime_history,42,1 0 ,1 9 
+pkf_diffuse,regime_history,43,1 0 ,1 8 
+pkf_diffuse,regime_history,44,1 0 ,1 9 
+pkf_diffuse,regime_history,45,1 0 ,1 8 
+pkf_diffuse,regime_history,46,1 0 ,1 9 
+pkf_diffuse,regime_history,47,1 0 ,1 7 
+pkf_diffuse,regime_history,48,1 0 ,1 7 
+pkf_diffuse,regime_history,49,1 0 ,1 7 
+pkf_diffuse,regime_history,50,1 0 ,1 5 
+pkf_diffuse,regime_history,51,1 0 ,1 4 
+pkf_diffuse,regime_history,52,1 0 ,1 3 
+pkf_diffuse,regime_history,53,1 0 ,1 3 
+pkf_diffuse,regime_history,54,1 0 ,1 8 
+pkf_diffuse,regime_history,55,1 0 ,1 8 
+pkf_diffuse,regime_history,56,1 0 ,1 8 
+pkf_diffuse,regime_history,57,1 0 ,1 8 
+pkf_diffuse,regime_history,58,1 0 ,1 8 
+pkf_diffuse,regime_history,59,1 0 ,1 8 
+pkf_diffuse,regime_history,60,1 0 ,1 7 
+pkf_diffuse,regime_history,61,1 0 ,1 7 
+pkf_diffuse,regime_history,62,1 0 ,1 6 
+pkf_diffuse,regime_history,63,1 0 ,1 5 
+pkf_diffuse,regime_history,64,1 0 ,1 6 
+pkf_diffuse,regime_history,65,1 0 ,1 6 
+pkf_diffuse,regime_history,66,1 0 ,1 5 
+pkf_diffuse,regime_history,67,1 0 ,1 4 
+pkf_diffuse,regime_history,68,1 0 ,1 3 
+pkf_diffuse,regime_history,69,0 ,1 
+pkf_diffuse,regime_history,70,0 ,1 
+pkf_diffuse,regime_history,71,0 ,1 
+pkf_diffuse,regime_history,72,0 ,1 
+pkf_diffuse,regime_history,73,0 ,1 
+pkf_diffuse,regime_history,74,0 ,1 
+pkf_diffuse,regime_history,75,0 ,1 
+pkf_diffuse,regime_history,76,0 ,1 
+pkf_diffuse,realtime_regime_history,1,0 ,1 
+pkf_diffuse,realtime_regime_history,2,0 ,1 
+pkf_diffuse,realtime_regime_history,3,0 ,1 
+pkf_diffuse,realtime_regime_history,4,0 ,1 
+pkf_diffuse,realtime_regime_history,5,0 ,1 
+pkf_diffuse,realtime_regime_history,6,0 ,1 
+pkf_diffuse,realtime_regime_history,7,0 ,1 
+pkf_diffuse,realtime_regime_history,8,0 ,1 
+pkf_diffuse,realtime_regime_history,9,0 ,1 
+pkf_diffuse,realtime_regime_history,10,0 ,1 
+pkf_diffuse,realtime_regime_history,11,0 ,1 
+pkf_diffuse,realtime_regime_history,12,0 ,1 
+pkf_diffuse,realtime_regime_history,13,0 ,1 
+pkf_diffuse,realtime_regime_history,14,0 ,1 
+pkf_diffuse,realtime_regime_history,15,0 ,1 
+pkf_diffuse,realtime_regime_history,16,0 ,1 
+pkf_diffuse,realtime_regime_history,17,0 ,1 
+pkf_diffuse,realtime_regime_history,18,0 ,1 
+pkf_diffuse,realtime_regime_history,19,0 ,1 
+pkf_diffuse,realtime_regime_history,20,0 ,1 
+pkf_diffuse,realtime_regime_history,21,0 ,1 
+pkf_diffuse,realtime_regime_history,22,0 ,1 
+pkf_diffuse,realtime_regime_history,23,0 ,1 
+pkf_diffuse,realtime_regime_history,24,0 ,1 
+pkf_diffuse,realtime_regime_history,25,0 ,1 
+pkf_diffuse,realtime_regime_history,26,0 ,1 
+pkf_diffuse,realtime_regime_history,27,0 ,1 
+pkf_diffuse,realtime_regime_history,28,0 ,1 
+pkf_diffuse,realtime_regime_history,29,0 ,1 
+pkf_diffuse,realtime_regime_history,30,0 ,1 
+pkf_diffuse,realtime_regime_history,31,0 ,1 
+pkf_diffuse,realtime_regime_history,32,0 ,1 
+pkf_diffuse,realtime_regime_history,33,0 ,1 
+pkf_diffuse,realtime_regime_history,34,0 ,1 
+pkf_diffuse,realtime_regime_history,35,0 ,1 
+pkf_diffuse,realtime_regime_history,36,0 ,1 
+pkf_diffuse,realtime_regime_history,37,0 ,1 
+pkf_diffuse,realtime_regime_history,38,0 ,1 
+pkf_diffuse,realtime_regime_history,39,0 ,1 
+pkf_diffuse,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_diffuse,realtime_regime_history,41,1 0 ,1 6 
+pkf_diffuse,realtime_regime_history,42,1 0 ,1 9 
+pkf_diffuse,realtime_regime_history,43,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,44,1 0 ,1 9 
+pkf_diffuse,realtime_regime_history,45,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,46,1 0 ,1 9 
+pkf_diffuse,realtime_regime_history,47,1 0 ,1 7 
+pkf_diffuse,realtime_regime_history,48,1 0 ,1 7 
+pkf_diffuse,realtime_regime_history,49,1 0 ,1 7 
+pkf_diffuse,realtime_regime_history,50,1 0 ,1 5 
+pkf_diffuse,realtime_regime_history,51,1 0 ,1 4 
+pkf_diffuse,realtime_regime_history,52,1 0 ,1 3 
+pkf_diffuse,realtime_regime_history,53,1 0 ,1 3 
+pkf_diffuse,realtime_regime_history,54,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,55,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,56,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,57,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,58,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,59,1 0 ,1 8 
+pkf_diffuse,realtime_regime_history,60,1 0 ,1 7 
+pkf_diffuse,realtime_regime_history,61,1 0 ,1 7 
+pkf_diffuse,realtime_regime_history,62,1 0 ,1 6 
+pkf_diffuse,realtime_regime_history,63,1 0 ,1 5 
+pkf_diffuse,realtime_regime_history,64,1 0 ,1 6 
+pkf_diffuse,realtime_regime_history,65,1 0 ,1 6 
+pkf_diffuse,realtime_regime_history,66,1 0 ,1 5 
+pkf_diffuse,realtime_regime_history,67,1 0 ,1 4 
+pkf_diffuse,realtime_regime_history,68,1 0 ,1 3 
+pkf_diffuse,realtime_regime_history,69,0 ,1 
+pkf_diffuse,realtime_regime_history,70,0 ,1 
+pkf_diffuse,realtime_regime_history,71,0 ,1 
+pkf_diffuse,realtime_regime_history,72,0 ,1 
+pkf_diffuse,realtime_regime_history,73,0 ,1 
+pkf_diffuse,realtime_regime_history,74,0 ,1 
+pkf_diffuse,realtime_regime_history,75,0 ,1 
+pkf_diffuse,realtime_regime_history,76,0 ,1 
+pkf_lik2,regime_history,1,0 ,1 
+pkf_lik2,regime_history,2,0 ,1 
+pkf_lik2,regime_history,3,0 ,1 
+pkf_lik2,regime_history,4,0 ,1 
+pkf_lik2,regime_history,5,0 ,1 
+pkf_lik2,regime_history,6,0 ,1 
+pkf_lik2,regime_history,7,0 ,1 
+pkf_lik2,regime_history,8,0 ,1 
+pkf_lik2,regime_history,9,0 ,1 
+pkf_lik2,regime_history,10,0 ,1 
+pkf_lik2,regime_history,11,0 ,1 
+pkf_lik2,regime_history,12,0 ,1 
+pkf_lik2,regime_history,13,0 ,1 
+pkf_lik2,regime_history,14,0 ,1 
+pkf_lik2,regime_history,15,0 ,1 
+pkf_lik2,regime_history,16,0 ,1 
+pkf_lik2,regime_history,17,0 ,1 
+pkf_lik2,regime_history,18,0 ,1 
+pkf_lik2,regime_history,19,0 ,1 
+pkf_lik2,regime_history,20,0 ,1 
+pkf_lik2,regime_history,21,0 ,1 
+pkf_lik2,regime_history,22,0 ,1 
+pkf_lik2,regime_history,23,0 ,1 
+pkf_lik2,regime_history,24,0 ,1 
+pkf_lik2,regime_history,25,0 ,1 
+pkf_lik2,regime_history,26,0 ,1 
+pkf_lik2,regime_history,27,0 ,1 
+pkf_lik2,regime_history,28,0 ,1 
+pkf_lik2,regime_history,29,0 ,1 
+pkf_lik2,regime_history,30,0 ,1 
+pkf_lik2,regime_history,31,0 ,1 
+pkf_lik2,regime_history,32,0 ,1 
+pkf_lik2,regime_history,33,0 ,1 
+pkf_lik2,regime_history,34,0 ,1 
+pkf_lik2,regime_history,35,0 ,1 
+pkf_lik2,regime_history,36,0 ,1 
+pkf_lik2,regime_history,37,0 ,1 
+pkf_lik2,regime_history,38,0 ,1 
+pkf_lik2,regime_history,39,0 ,1 
+pkf_lik2,regime_history,40,0 1 0 ,1 2 4 
+pkf_lik2,regime_history,41,1 0 ,1 6 
+pkf_lik2,regime_history,42,1 0 ,1 9 
+pkf_lik2,regime_history,43,1 0 ,1 8 
+pkf_lik2,regime_history,44,1 0 ,1 9 
+pkf_lik2,regime_history,45,1 0 ,1 8 
+pkf_lik2,regime_history,46,1 0 ,1 9 
+pkf_lik2,regime_history,47,1 0 ,1 7 
+pkf_lik2,regime_history,48,1 0 ,1 7 
+pkf_lik2,regime_history,49,1 0 ,1 7 
+pkf_lik2,regime_history,50,1 0 ,1 5 
+pkf_lik2,regime_history,51,1 0 ,1 4 
+pkf_lik2,regime_history,52,1 0 ,1 3 
+pkf_lik2,regime_history,53,1 0 ,1 3 
+pkf_lik2,regime_history,54,1 0 ,1 8 
+pkf_lik2,regime_history,55,1 0 ,1 8 
+pkf_lik2,regime_history,56,1 0 ,1 8 
+pkf_lik2,regime_history,57,1 0 ,1 8 
+pkf_lik2,regime_history,58,1 0 ,1 8 
+pkf_lik2,regime_history,59,1 0 ,1 7 
+pkf_lik2,regime_history,60,1 0 ,1 7 
+pkf_lik2,regime_history,61,1 0 ,1 7 
+pkf_lik2,regime_history,62,1 0 ,1 6 
+pkf_lik2,regime_history,63,1 0 ,1 5 
+pkf_lik2,regime_history,64,1 0 ,1 6 
+pkf_lik2,regime_history,65,1 0 ,1 6 
+pkf_lik2,regime_history,66,1 0 ,1 5 
+pkf_lik2,regime_history,67,1 0 ,1 4 
+pkf_lik2,regime_history,68,1 0 ,1 3 
+pkf_lik2,regime_history,69,0 ,1 
+pkf_lik2,regime_history,70,0 ,1 
+pkf_lik2,regime_history,71,0 ,1 
+pkf_lik2,regime_history,72,0 ,1 
+pkf_lik2,regime_history,73,0 ,1 
+pkf_lik2,regime_history,74,0 ,1 
+pkf_lik2,regime_history,75,0 ,1 
+pkf_lik2,regime_history,76,0 ,1 
+pkf_lik2,realtime_regime_history,1,0 ,1 
+pkf_lik2,realtime_regime_history,2,0 ,1 
+pkf_lik2,realtime_regime_history,3,0 ,1 
+pkf_lik2,realtime_regime_history,4,0 ,1 
+pkf_lik2,realtime_regime_history,5,0 ,1 
+pkf_lik2,realtime_regime_history,6,0 ,1 
+pkf_lik2,realtime_regime_history,7,0 ,1 
+pkf_lik2,realtime_regime_history,8,0 ,1 
+pkf_lik2,realtime_regime_history,9,0 ,1 
+pkf_lik2,realtime_regime_history,10,0 ,1 
+pkf_lik2,realtime_regime_history,11,0 ,1 
+pkf_lik2,realtime_regime_history,12,0 ,1 
+pkf_lik2,realtime_regime_history,13,0 ,1 
+pkf_lik2,realtime_regime_history,14,0 ,1 
+pkf_lik2,realtime_regime_history,15,0 ,1 
+pkf_lik2,realtime_regime_history,16,0 ,1 
+pkf_lik2,realtime_regime_history,17,0 ,1 
+pkf_lik2,realtime_regime_history,18,0 ,1 
+pkf_lik2,realtime_regime_history,19,0 ,1 
+pkf_lik2,realtime_regime_history,20,0 ,1 
+pkf_lik2,realtime_regime_history,21,0 ,1 
+pkf_lik2,realtime_regime_history,22,0 ,1 
+pkf_lik2,realtime_regime_history,23,0 ,1 
+pkf_lik2,realtime_regime_history,24,0 ,1 
+pkf_lik2,realtime_regime_history,25,0 ,1 
+pkf_lik2,realtime_regime_history,26,0 ,1 
+pkf_lik2,realtime_regime_history,27,0 ,1 
+pkf_lik2,realtime_regime_history,28,0 ,1 
+pkf_lik2,realtime_regime_history,29,0 ,1 
+pkf_lik2,realtime_regime_history,30,0 ,1 
+pkf_lik2,realtime_regime_history,31,0 ,1 
+pkf_lik2,realtime_regime_history,32,0 ,1 
+pkf_lik2,realtime_regime_history,33,0 ,1 
+pkf_lik2,realtime_regime_history,34,0 ,1 
+pkf_lik2,realtime_regime_history,35,0 ,1 
+pkf_lik2,realtime_regime_history,36,0 ,1 
+pkf_lik2,realtime_regime_history,37,0 ,1 
+pkf_lik2,realtime_regime_history,38,0 ,1 
+pkf_lik2,realtime_regime_history,39,0 ,1 
+pkf_lik2,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_lik2,realtime_regime_history,41,1 0 ,1 6 
+pkf_lik2,realtime_regime_history,42,1 0 ,1 9 
+pkf_lik2,realtime_regime_history,43,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,44,1 0 ,1 9 
+pkf_lik2,realtime_regime_history,45,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,46,1 0 ,1 9 
+pkf_lik2,realtime_regime_history,47,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,48,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,49,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,50,1 0 ,1 5 
+pkf_lik2,realtime_regime_history,51,1 0 ,1 4 
+pkf_lik2,realtime_regime_history,52,1 0 ,1 3 
+pkf_lik2,realtime_regime_history,53,1 0 ,1 3 
+pkf_lik2,realtime_regime_history,54,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,55,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,56,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,57,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,58,1 0 ,1 8 
+pkf_lik2,realtime_regime_history,59,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,60,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,61,1 0 ,1 7 
+pkf_lik2,realtime_regime_history,62,1 0 ,1 6 
+pkf_lik2,realtime_regime_history,63,1 0 ,1 5 
+pkf_lik2,realtime_regime_history,64,1 0 ,1 6 
+pkf_lik2,realtime_regime_history,65,1 0 ,1 6 
+pkf_lik2,realtime_regime_history,66,1 0 ,1 5 
+pkf_lik2,realtime_regime_history,67,1 0 ,1 4 
+pkf_lik2,realtime_regime_history,68,1 0 ,1 3 
+pkf_lik2,realtime_regime_history,69,0 ,1 
+pkf_lik2,realtime_regime_history,70,0 ,1 
+pkf_lik2,realtime_regime_history,71,0 ,1 
+pkf_lik2,realtime_regime_history,72,0 ,1 
+pkf_lik2,realtime_regime_history,73,0 ,1 
+pkf_lik2,realtime_regime_history,74,0 ,1 
+pkf_lik2,realtime_regime_history,75,0 ,1 
+pkf_lik2,realtime_regime_history,76,0 ,1 
+pkf_presample,regime_history,1,0 ,1 
+pkf_presample,regime_history,2,0 ,1 
+pkf_presample,regime_history,3,0 ,1 
+pkf_presample,regime_history,4,0 ,1 
+pkf_presample,regime_history,5,0 ,1 
+pkf_presample,regime_history,6,0 ,1 
+pkf_presample,regime_history,7,0 ,1 
+pkf_presample,regime_history,8,0 ,1 
+pkf_presample,regime_history,9,0 ,1 
+pkf_presample,regime_history,10,0 ,1 
+pkf_presample,regime_history,11,0 ,1 
+pkf_presample,regime_history,12,0 ,1 
+pkf_presample,regime_history,13,0 ,1 
+pkf_presample,regime_history,14,0 ,1 
+pkf_presample,regime_history,15,0 ,1 
+pkf_presample,regime_history,16,0 ,1 
+pkf_presample,regime_history,17,0 ,1 
+pkf_presample,regime_history,18,0 ,1 
+pkf_presample,regime_history,19,0 ,1 
+pkf_presample,regime_history,20,0 ,1 
+pkf_presample,regime_history,21,0 ,1 
+pkf_presample,regime_history,22,0 ,1 
+pkf_presample,regime_history,23,0 ,1 
+pkf_presample,regime_history,24,0 ,1 
+pkf_presample,regime_history,25,0 ,1 
+pkf_presample,regime_history,26,0 ,1 
+pkf_presample,regime_history,27,0 ,1 
+pkf_presample,regime_history,28,0 ,1 
+pkf_presample,regime_history,29,0 ,1 
+pkf_presample,regime_history,30,0 ,1 
+pkf_presample,regime_history,31,0 ,1 
+pkf_presample,regime_history,32,0 ,1 
+pkf_presample,regime_history,33,0 ,1 
+pkf_presample,regime_history,34,0 ,1 
+pkf_presample,regime_history,35,0 ,1 
+pkf_presample,regime_history,36,0 ,1 
+pkf_presample,regime_history,37,0 ,1 
+pkf_presample,regime_history,38,0 ,1 
+pkf_presample,regime_history,39,0 ,1 
+pkf_presample,regime_history,40,0 1 0 ,1 2 4 
+pkf_presample,regime_history,41,1 0 ,1 6 
+pkf_presample,regime_history,42,1 0 ,1 9 
+pkf_presample,regime_history,43,1 0 ,1 8 
+pkf_presample,regime_history,44,1 0 ,1 9 
+pkf_presample,regime_history,45,1 0 ,1 8 
+pkf_presample,regime_history,46,1 0 ,1 9 
+pkf_presample,regime_history,47,1 0 ,1 7 
+pkf_presample,regime_history,48,1 0 ,1 7 
+pkf_presample,regime_history,49,1 0 ,1 7 
+pkf_presample,regime_history,50,1 0 ,1 5 
+pkf_presample,regime_history,51,1 0 ,1 4 
+pkf_presample,regime_history,52,1 0 ,1 3 
+pkf_presample,regime_history,53,1 0 ,1 3 
+pkf_presample,regime_history,54,1 0 ,1 8 
+pkf_presample,regime_history,55,1 0 ,1 8 
+pkf_presample,regime_history,56,1 0 ,1 8 
+pkf_presample,regime_history,57,1 0 ,1 8 
+pkf_presample,regime_history,58,1 0 ,1 8 
+pkf_presample,regime_history,59,1 0 ,1 8 
+pkf_presample,regime_history,60,1 0 ,1 7 
+pkf_presample,regime_history,61,1 0 ,1 7 
+pkf_presample,regime_history,62,1 0 ,1 6 
+pkf_presample,regime_history,63,1 0 ,1 5 
+pkf_presample,regime_history,64,1 0 ,1 6 
+pkf_presample,regime_history,65,1 0 ,1 6 
+pkf_presample,regime_history,66,1 0 ,1 5 
+pkf_presample,regime_history,67,1 0 ,1 4 
+pkf_presample,regime_history,68,1 0 ,1 3 
+pkf_presample,regime_history,69,0 ,1 
+pkf_presample,regime_history,70,0 ,1 
+pkf_presample,regime_history,71,0 ,1 
+pkf_presample,regime_history,72,0 ,1 
+pkf_presample,regime_history,73,0 ,1 
+pkf_presample,regime_history,74,0 ,1 
+pkf_presample,regime_history,75,0 ,1 
+pkf_presample,regime_history,76,0 ,1 
+pkf_presample,realtime_regime_history,1,0 ,1 
+pkf_presample,realtime_regime_history,2,0 ,1 
+pkf_presample,realtime_regime_history,3,0 ,1 
+pkf_presample,realtime_regime_history,4,0 ,1 
+pkf_presample,realtime_regime_history,5,0 ,1 
+pkf_presample,realtime_regime_history,6,0 ,1 
+pkf_presample,realtime_regime_history,7,0 ,1 
+pkf_presample,realtime_regime_history,8,0 ,1 
+pkf_presample,realtime_regime_history,9,0 ,1 
+pkf_presample,realtime_regime_history,10,0 ,1 
+pkf_presample,realtime_regime_history,11,0 ,1 
+pkf_presample,realtime_regime_history,12,0 ,1 
+pkf_presample,realtime_regime_history,13,0 ,1 
+pkf_presample,realtime_regime_history,14,0 ,1 
+pkf_presample,realtime_regime_history,15,0 ,1 
+pkf_presample,realtime_regime_history,16,0 ,1 
+pkf_presample,realtime_regime_history,17,0 ,1 
+pkf_presample,realtime_regime_history,18,0 ,1 
+pkf_presample,realtime_regime_history,19,0 ,1 
+pkf_presample,realtime_regime_history,20,0 ,1 
+pkf_presample,realtime_regime_history,21,0 ,1 
+pkf_presample,realtime_regime_history,22,0 ,1 
+pkf_presample,realtime_regime_history,23,0 ,1 
+pkf_presample,realtime_regime_history,24,0 ,1 
+pkf_presample,realtime_regime_history,25,0 ,1 
+pkf_presample,realtime_regime_history,26,0 ,1 
+pkf_presample,realtime_regime_history,27,0 ,1 
+pkf_presample,realtime_regime_history,28,0 ,1 
+pkf_presample,realtime_regime_history,29,0 ,1 
+pkf_presample,realtime_regime_history,30,0 ,1 
+pkf_presample,realtime_regime_history,31,0 ,1 
+pkf_presample,realtime_regime_history,32,0 ,1 
+pkf_presample,realtime_regime_history,33,0 ,1 
+pkf_presample,realtime_regime_history,34,0 ,1 
+pkf_presample,realtime_regime_history,35,0 ,1 
+pkf_presample,realtime_regime_history,36,0 ,1 
+pkf_presample,realtime_regime_history,37,0 ,1 
+pkf_presample,realtime_regime_history,38,0 ,1 
+pkf_presample,realtime_regime_history,39,0 ,1 
+pkf_presample,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_presample,realtime_regime_history,41,1 0 ,1 6 
+pkf_presample,realtime_regime_history,42,1 0 ,1 9 
+pkf_presample,realtime_regime_history,43,1 0 ,1 8 
+pkf_presample,realtime_regime_history,44,1 0 ,1 9 
+pkf_presample,realtime_regime_history,45,1 0 ,1 8 
+pkf_presample,realtime_regime_history,46,1 0 ,1 9 
+pkf_presample,realtime_regime_history,47,1 0 ,1 7 
+pkf_presample,realtime_regime_history,48,1 0 ,1 7 
+pkf_presample,realtime_regime_history,49,1 0 ,1 7 
+pkf_presample,realtime_regime_history,50,1 0 ,1 5 
+pkf_presample,realtime_regime_history,51,1 0 ,1 4 
+pkf_presample,realtime_regime_history,52,1 0 ,1 3 
+pkf_presample,realtime_regime_history,53,1 0 ,1 3 
+pkf_presample,realtime_regime_history,54,1 0 ,1 8 
+pkf_presample,realtime_regime_history,55,1 0 ,1 8 
+pkf_presample,realtime_regime_history,56,1 0 ,1 8 
+pkf_presample,realtime_regime_history,57,1 0 ,1 8 
+pkf_presample,realtime_regime_history,58,1 0 ,1 8 
+pkf_presample,realtime_regime_history,59,1 0 ,1 8 
+pkf_presample,realtime_regime_history,60,1 0 ,1 7 
+pkf_presample,realtime_regime_history,61,1 0 ,1 7 
+pkf_presample,realtime_regime_history,62,1 0 ,1 6 
+pkf_presample,realtime_regime_history,63,1 0 ,1 5 
+pkf_presample,realtime_regime_history,64,1 0 ,1 6 
+pkf_presample,realtime_regime_history,65,1 0 ,1 6 
+pkf_presample,realtime_regime_history,66,1 0 ,1 5 
+pkf_presample,realtime_regime_history,67,1 0 ,1 4 
+pkf_presample,realtime_regime_history,68,1 0 ,1 3 
+pkf_presample,realtime_regime_history,69,0 ,1 
+pkf_presample,realtime_regime_history,70,0 ,1 
+pkf_presample,realtime_regime_history,71,0 ,1 
+pkf_presample,realtime_regime_history,72,0 ,1 
+pkf_presample,realtime_regime_history,73,0 ,1 
+pkf_presample,realtime_regime_history,74,0 ,1 
+pkf_presample,realtime_regime_history,75,0 ,1 
+pkf_presample,realtime_regime_history,76,0 ,1 
+pkf_redux_default,regime_history,1,0 ,1 
+pkf_redux_default,regime_history,2,0 ,1 
+pkf_redux_default,regime_history,3,0 ,1 
+pkf_redux_default,regime_history,4,0 ,1 
+pkf_redux_default,regime_history,5,0 ,1 
+pkf_redux_default,regime_history,6,0 ,1 
+pkf_redux_default,regime_history,7,0 ,1 
+pkf_redux_default,regime_history,8,0 ,1 
+pkf_redux_default,regime_history,9,0 ,1 
+pkf_redux_default,regime_history,10,0 ,1 
+pkf_redux_default,regime_history,11,0 ,1 
+pkf_redux_default,regime_history,12,0 ,1 
+pkf_redux_default,regime_history,13,0 ,1 
+pkf_redux_default,regime_history,14,0 ,1 
+pkf_redux_default,regime_history,15,0 ,1 
+pkf_redux_default,regime_history,16,0 ,1 
+pkf_redux_default,regime_history,17,0 ,1 
+pkf_redux_default,regime_history,18,0 ,1 
+pkf_redux_default,regime_history,19,0 ,1 
+pkf_redux_default,regime_history,20,0 ,1 
+pkf_redux_default,regime_history,21,0 ,1 
+pkf_redux_default,regime_history,22,0 ,1 
+pkf_redux_default,regime_history,23,0 ,1 
+pkf_redux_default,regime_history,24,0 ,1 
+pkf_redux_default,regime_history,25,0 ,1 
+pkf_redux_default,regime_history,26,0 ,1 
+pkf_redux_default,regime_history,27,0 ,1 
+pkf_redux_default,regime_history,28,0 ,1 
+pkf_redux_default,regime_history,29,0 ,1 
+pkf_redux_default,regime_history,30,0 ,1 
+pkf_redux_default,regime_history,31,0 ,1 
+pkf_redux_default,regime_history,32,0 ,1 
+pkf_redux_default,regime_history,33,0 ,1 
+pkf_redux_default,regime_history,34,0 ,1 
+pkf_redux_default,regime_history,35,0 ,1 
+pkf_redux_default,regime_history,36,0 ,1 
+pkf_redux_default,regime_history,37,0 ,1 
+pkf_redux_default,regime_history,38,0 ,1 
+pkf_redux_default,regime_history,39,0 ,1 
+pkf_redux_default,regime_history,40,0 1 0 ,1 2 4 
+pkf_redux_default,regime_history,41,1 0 ,1 6 
+pkf_redux_default,regime_history,42,1 0 ,1 9 
+pkf_redux_default,regime_history,43,1 0 ,1 8 
+pkf_redux_default,regime_history,44,1 0 ,1 9 
+pkf_redux_default,regime_history,45,1 0 ,1 8 
+pkf_redux_default,regime_history,46,1 0 ,1 9 
+pkf_redux_default,regime_history,47,1 0 ,1 7 
+pkf_redux_default,regime_history,48,1 0 ,1 7 
+pkf_redux_default,regime_history,49,1 0 ,1 7 
+pkf_redux_default,regime_history,50,1 0 ,1 5 
+pkf_redux_default,regime_history,51,1 0 ,1 4 
+pkf_redux_default,regime_history,52,1 0 ,1 3 
+pkf_redux_default,regime_history,53,1 0 ,1 3 
+pkf_redux_default,regime_history,54,1 0 ,1 8 
+pkf_redux_default,regime_history,55,1 0 ,1 8 
+pkf_redux_default,regime_history,56,1 0 ,1 8 
+pkf_redux_default,regime_history,57,1 0 ,1 8 
+pkf_redux_default,regime_history,58,1 0 ,1 8 
+pkf_redux_default,regime_history,59,1 0 ,1 8 
+pkf_redux_default,regime_history,60,1 0 ,1 7 
+pkf_redux_default,regime_history,61,1 0 ,1 7 
+pkf_redux_default,regime_history,62,1 0 ,1 6 
+pkf_redux_default,regime_history,63,1 0 ,1 5 
+pkf_redux_default,regime_history,64,1 0 ,1 6 
+pkf_redux_default,regime_history,65,1 0 ,1 6 
+pkf_redux_default,regime_history,66,1 0 ,1 5 
+pkf_redux_default,regime_history,67,1 0 ,1 4 
+pkf_redux_default,regime_history,68,1 0 ,1 3 
+pkf_redux_default,regime_history,69,0 ,1 
+pkf_redux_default,regime_history,70,0 ,1 
+pkf_redux_default,regime_history,71,0 ,1 
+pkf_redux_default,regime_history,72,0 ,1 
+pkf_redux_default,regime_history,73,0 ,1 
+pkf_redux_default,regime_history,74,0 ,1 
+pkf_redux_default,regime_history,75,0 ,1 
+pkf_redux_default,regime_history,76,0 ,1 
+pkf_redux_default,realtime_regime_history,1,0 ,1 
+pkf_redux_default,realtime_regime_history,2,0 ,1 
+pkf_redux_default,realtime_regime_history,3,0 ,1 
+pkf_redux_default,realtime_regime_history,4,0 ,1 
+pkf_redux_default,realtime_regime_history,5,0 ,1 
+pkf_redux_default,realtime_regime_history,6,0 ,1 
+pkf_redux_default,realtime_regime_history,7,0 ,1 
+pkf_redux_default,realtime_regime_history,8,0 ,1 
+pkf_redux_default,realtime_regime_history,9,0 ,1 
+pkf_redux_default,realtime_regime_history,10,0 ,1 
+pkf_redux_default,realtime_regime_history,11,0 ,1 
+pkf_redux_default,realtime_regime_history,12,0 ,1 
+pkf_redux_default,realtime_regime_history,13,0 ,1 
+pkf_redux_default,realtime_regime_history,14,0 ,1 
+pkf_redux_default,realtime_regime_history,15,0 ,1 
+pkf_redux_default,realtime_regime_history,16,0 ,1 
+pkf_redux_default,realtime_regime_history,17,0 ,1 
+pkf_redux_default,realtime_regime_history,18,0 ,1 
+pkf_redux_default,realtime_regime_history,19,0 ,1 
+pkf_redux_default,realtime_regime_history,20,0 ,1 
+pkf_redux_default,realtime_regime_history,21,0 ,1 
+pkf_redux_default,realtime_regime_history,22,0 ,1 
+pkf_redux_default,realtime_regime_history,23,0 ,1 
+pkf_redux_default,realtime_regime_history,24,0 ,1 
+pkf_redux_default,realtime_regime_history,25,0 ,1 
+pkf_redux_default,realtime_regime_history,26,0 ,1 
+pkf_redux_default,realtime_regime_history,27,0 ,1 
+pkf_redux_default,realtime_regime_history,28,0 ,1 
+pkf_redux_default,realtime_regime_history,29,0 ,1 
+pkf_redux_default,realtime_regime_history,30,0 ,1 
+pkf_redux_default,realtime_regime_history,31,0 ,1 
+pkf_redux_default,realtime_regime_history,32,0 ,1 
+pkf_redux_default,realtime_regime_history,33,0 ,1 
+pkf_redux_default,realtime_regime_history,34,0 ,1 
+pkf_redux_default,realtime_regime_history,35,0 ,1 
+pkf_redux_default,realtime_regime_history,36,0 ,1 
+pkf_redux_default,realtime_regime_history,37,0 ,1 
+pkf_redux_default,realtime_regime_history,38,0 ,1 
+pkf_redux_default,realtime_regime_history,39,0 ,1 
+pkf_redux_default,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_redux_default,realtime_regime_history,41,1 0 ,1 6 
+pkf_redux_default,realtime_regime_history,42,1 0 ,1 9 
+pkf_redux_default,realtime_regime_history,43,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,44,1 0 ,1 9 
+pkf_redux_default,realtime_regime_history,45,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,46,1 0 ,1 9 
+pkf_redux_default,realtime_regime_history,47,1 0 ,1 7 
+pkf_redux_default,realtime_regime_history,48,1 0 ,1 7 
+pkf_redux_default,realtime_regime_history,49,1 0 ,1 7 
+pkf_redux_default,realtime_regime_history,50,1 0 ,1 5 
+pkf_redux_default,realtime_regime_history,51,1 0 ,1 4 
+pkf_redux_default,realtime_regime_history,52,1 0 ,1 3 
+pkf_redux_default,realtime_regime_history,53,1 0 ,1 3 
+pkf_redux_default,realtime_regime_history,54,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,55,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,56,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,57,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,58,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,59,1 0 ,1 8 
+pkf_redux_default,realtime_regime_history,60,1 0 ,1 7 
+pkf_redux_default,realtime_regime_history,61,1 0 ,1 7 
+pkf_redux_default,realtime_regime_history,62,1 0 ,1 6 
+pkf_redux_default,realtime_regime_history,63,1 0 ,1 5 
+pkf_redux_default,realtime_regime_history,64,1 0 ,1 6 
+pkf_redux_default,realtime_regime_history,65,1 0 ,1 6 
+pkf_redux_default,realtime_regime_history,66,1 0 ,1 5 
+pkf_redux_default,realtime_regime_history,67,1 0 ,1 4 
+pkf_redux_default,realtime_regime_history,68,1 0 ,1 3 
+pkf_redux_default,realtime_regime_history,69,0 ,1 
+pkf_redux_default,realtime_regime_history,70,0 ,1 
+pkf_redux_default,realtime_regime_history,71,0 ,1 
+pkf_redux_default,realtime_regime_history,72,0 ,1 
+pkf_redux_default,realtime_regime_history,73,0 ,1 
+pkf_redux_default,realtime_regime_history,74,0 ,1 
+pkf_redux_default,realtime_regime_history,75,0 ,1 
+pkf_redux_default,realtime_regime_history,76,0 ,1 
+pkf_redux_lik2,regime_history,1,0 ,1 
+pkf_redux_lik2,regime_history,2,0 ,1 
+pkf_redux_lik2,regime_history,3,0 ,1 
+pkf_redux_lik2,regime_history,4,0 ,1 
+pkf_redux_lik2,regime_history,5,0 ,1 
+pkf_redux_lik2,regime_history,6,0 ,1 
+pkf_redux_lik2,regime_history,7,0 ,1 
+pkf_redux_lik2,regime_history,8,0 ,1 
+pkf_redux_lik2,regime_history,9,0 ,1 
+pkf_redux_lik2,regime_history,10,0 ,1 
+pkf_redux_lik2,regime_history,11,0 ,1 
+pkf_redux_lik2,regime_history,12,0 ,1 
+pkf_redux_lik2,regime_history,13,0 ,1 
+pkf_redux_lik2,regime_history,14,0 ,1 
+pkf_redux_lik2,regime_history,15,0 ,1 
+pkf_redux_lik2,regime_history,16,0 ,1 
+pkf_redux_lik2,regime_history,17,0 ,1 
+pkf_redux_lik2,regime_history,18,0 ,1 
+pkf_redux_lik2,regime_history,19,0 ,1 
+pkf_redux_lik2,regime_history,20,0 ,1 
+pkf_redux_lik2,regime_history,21,0 ,1 
+pkf_redux_lik2,regime_history,22,0 ,1 
+pkf_redux_lik2,regime_history,23,0 ,1 
+pkf_redux_lik2,regime_history,24,0 ,1 
+pkf_redux_lik2,regime_history,25,0 ,1 
+pkf_redux_lik2,regime_history,26,0 ,1 
+pkf_redux_lik2,regime_history,27,0 ,1 
+pkf_redux_lik2,regime_history,28,0 ,1 
+pkf_redux_lik2,regime_history,29,0 ,1 
+pkf_redux_lik2,regime_history,30,0 ,1 
+pkf_redux_lik2,regime_history,31,0 ,1 
+pkf_redux_lik2,regime_history,32,0 ,1 
+pkf_redux_lik2,regime_history,33,0 ,1 
+pkf_redux_lik2,regime_history,34,0 ,1 
+pkf_redux_lik2,regime_history,35,0 ,1 
+pkf_redux_lik2,regime_history,36,0 ,1 
+pkf_redux_lik2,regime_history,37,0 ,1 
+pkf_redux_lik2,regime_history,38,0 ,1 
+pkf_redux_lik2,regime_history,39,0 ,1 
+pkf_redux_lik2,regime_history,40,0 1 0 ,1 2 4 
+pkf_redux_lik2,regime_history,41,1 0 ,1 6 
+pkf_redux_lik2,regime_history,42,1 0 ,1 9 
+pkf_redux_lik2,regime_history,43,1 0 ,1 8 
+pkf_redux_lik2,regime_history,44,1 0 ,1 9 
+pkf_redux_lik2,regime_history,45,1 0 ,1 8 
+pkf_redux_lik2,regime_history,46,1 0 ,1 9 
+pkf_redux_lik2,regime_history,47,1 0 ,1 7 
+pkf_redux_lik2,regime_history,48,1 0 ,1 7 
+pkf_redux_lik2,regime_history,49,1 0 ,1 7 
+pkf_redux_lik2,regime_history,50,1 0 ,1 5 
+pkf_redux_lik2,regime_history,51,1 0 ,1 4 
+pkf_redux_lik2,regime_history,52,1 0 ,1 3 
+pkf_redux_lik2,regime_history,53,1 0 ,1 3 
+pkf_redux_lik2,regime_history,54,1 0 ,1 8 
+pkf_redux_lik2,regime_history,55,1 0 ,1 8 
+pkf_redux_lik2,regime_history,56,1 0 ,1 8 
+pkf_redux_lik2,regime_history,57,1 0 ,1 8 
+pkf_redux_lik2,regime_history,58,1 0 ,1 8 
+pkf_redux_lik2,regime_history,59,1 0 ,1 7 
+pkf_redux_lik2,regime_history,60,1 0 ,1 7 
+pkf_redux_lik2,regime_history,61,1 0 ,1 7 
+pkf_redux_lik2,regime_history,62,1 0 ,1 6 
+pkf_redux_lik2,regime_history,63,1 0 ,1 5 
+pkf_redux_lik2,regime_history,64,1 0 ,1 6 
+pkf_redux_lik2,regime_history,65,1 0 ,1 6 
+pkf_redux_lik2,regime_history,66,1 0 ,1 5 
+pkf_redux_lik2,regime_history,67,1 0 ,1 4 
+pkf_redux_lik2,regime_history,68,1 0 ,1 3 
+pkf_redux_lik2,regime_history,69,0 ,1 
+pkf_redux_lik2,regime_history,70,0 ,1 
+pkf_redux_lik2,regime_history,71,0 ,1 
+pkf_redux_lik2,regime_history,72,0 ,1 
+pkf_redux_lik2,regime_history,73,0 ,1 
+pkf_redux_lik2,regime_history,74,0 ,1 
+pkf_redux_lik2,regime_history,75,0 ,1 
+pkf_redux_lik2,regime_history,76,0 ,1 
+pkf_redux_lik2,realtime_regime_history,1,0 ,1 
+pkf_redux_lik2,realtime_regime_history,2,0 ,1 
+pkf_redux_lik2,realtime_regime_history,3,0 ,1 
+pkf_redux_lik2,realtime_regime_history,4,0 ,1 
+pkf_redux_lik2,realtime_regime_history,5,0 ,1 
+pkf_redux_lik2,realtime_regime_history,6,0 ,1 
+pkf_redux_lik2,realtime_regime_history,7,0 ,1 
+pkf_redux_lik2,realtime_regime_history,8,0 ,1 
+pkf_redux_lik2,realtime_regime_history,9,0 ,1 
+pkf_redux_lik2,realtime_regime_history,10,0 ,1 
+pkf_redux_lik2,realtime_regime_history,11,0 ,1 
+pkf_redux_lik2,realtime_regime_history,12,0 ,1 
+pkf_redux_lik2,realtime_regime_history,13,0 ,1 
+pkf_redux_lik2,realtime_regime_history,14,0 ,1 
+pkf_redux_lik2,realtime_regime_history,15,0 ,1 
+pkf_redux_lik2,realtime_regime_history,16,0 ,1 
+pkf_redux_lik2,realtime_regime_history,17,0 ,1 
+pkf_redux_lik2,realtime_regime_history,18,0 ,1 
+pkf_redux_lik2,realtime_regime_history,19,0 ,1 
+pkf_redux_lik2,realtime_regime_history,20,0 ,1 
+pkf_redux_lik2,realtime_regime_history,21,0 ,1 
+pkf_redux_lik2,realtime_regime_history,22,0 ,1 
+pkf_redux_lik2,realtime_regime_history,23,0 ,1 
+pkf_redux_lik2,realtime_regime_history,24,0 ,1 
+pkf_redux_lik2,realtime_regime_history,25,0 ,1 
+pkf_redux_lik2,realtime_regime_history,26,0 ,1 
+pkf_redux_lik2,realtime_regime_history,27,0 ,1 
+pkf_redux_lik2,realtime_regime_history,28,0 ,1 
+pkf_redux_lik2,realtime_regime_history,29,0 ,1 
+pkf_redux_lik2,realtime_regime_history,30,0 ,1 
+pkf_redux_lik2,realtime_regime_history,31,0 ,1 
+pkf_redux_lik2,realtime_regime_history,32,0 ,1 
+pkf_redux_lik2,realtime_regime_history,33,0 ,1 
+pkf_redux_lik2,realtime_regime_history,34,0 ,1 
+pkf_redux_lik2,realtime_regime_history,35,0 ,1 
+pkf_redux_lik2,realtime_regime_history,36,0 ,1 
+pkf_redux_lik2,realtime_regime_history,37,0 ,1 
+pkf_redux_lik2,realtime_regime_history,38,0 ,1 
+pkf_redux_lik2,realtime_regime_history,39,0 ,1 
+pkf_redux_lik2,realtime_regime_history,40,0 1 0 ,1 2 4 
+pkf_redux_lik2,realtime_regime_history,41,1 0 ,1 6 
+pkf_redux_lik2,realtime_regime_history,42,1 0 ,1 9 
+pkf_redux_lik2,realtime_regime_history,43,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,44,1 0 ,1 9 
+pkf_redux_lik2,realtime_regime_history,45,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,46,1 0 ,1 9 
+pkf_redux_lik2,realtime_regime_history,47,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,48,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,49,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,50,1 0 ,1 5 
+pkf_redux_lik2,realtime_regime_history,51,1 0 ,1 4 
+pkf_redux_lik2,realtime_regime_history,52,1 0 ,1 3 
+pkf_redux_lik2,realtime_regime_history,53,1 0 ,1 3 
+pkf_redux_lik2,realtime_regime_history,54,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,55,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,56,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,57,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,58,1 0 ,1 8 
+pkf_redux_lik2,realtime_regime_history,59,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,60,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,61,1 0 ,1 7 
+pkf_redux_lik2,realtime_regime_history,62,1 0 ,1 6 
+pkf_redux_lik2,realtime_regime_history,63,1 0 ,1 5 
+pkf_redux_lik2,realtime_regime_history,64,1 0 ,1 6 
+pkf_redux_lik2,realtime_regime_history,65,1 0 ,1 6 
+pkf_redux_lik2,realtime_regime_history,66,1 0 ,1 5 
+pkf_redux_lik2,realtime_regime_history,67,1 0 ,1 4 
+pkf_redux_lik2,realtime_regime_history,68,1 0 ,1 3 
+pkf_redux_lik2,realtime_regime_history,69,0 ,1 
+pkf_redux_lik2,realtime_regime_history,70,0 ,1 
+pkf_redux_lik2,realtime_regime_history,71,0 ,1 
+pkf_redux_lik2,realtime_regime_history,72,0 ,1 
+pkf_redux_lik2,realtime_regime_history,73,0 ,1 
+pkf_redux_lik2,realtime_regime_history,74,0 ,1 
+pkf_redux_lik2,realtime_regime_history,75,0 ,1 
+pkf_redux_lik2,realtime_regime_history,76,0 ,1 
+ivf_default,regime_history,1,0 ,1 
+ivf_default,regime_history,2,0 ,1 
+ivf_default,regime_history,3,0 ,1 
+ivf_default,regime_history,4,0 ,1 
+ivf_default,regime_history,5,0 ,1 
+ivf_default,regime_history,6,0 ,1 
+ivf_default,regime_history,7,0 ,1 
+ivf_default,regime_history,8,0 ,1 
+ivf_default,regime_history,9,0 ,1 
+ivf_default,regime_history,10,0 ,1 
+ivf_default,regime_history,11,0 ,1 
+ivf_default,regime_history,12,0 ,1 
+ivf_default,regime_history,13,0 ,1 
+ivf_default,regime_history,14,0 ,1 
+ivf_default,regime_history,15,0 ,1 
+ivf_default,regime_history,16,0 ,1 
+ivf_default,regime_history,17,0 ,1 
+ivf_default,regime_history,18,0 ,1 
+ivf_default,regime_history,19,0 ,1 
+ivf_default,regime_history,20,0 ,1 
+ivf_default,regime_history,21,0 ,1 
+ivf_default,regime_history,22,0 ,1 
+ivf_default,regime_history,23,0 ,1 
+ivf_default,regime_history,24,0 ,1 
+ivf_default,regime_history,25,0 ,1 
+ivf_default,regime_history,26,0 ,1 
+ivf_default,regime_history,27,0 ,1 
+ivf_default,regime_history,28,0 ,1 
+ivf_default,regime_history,29,0 ,1 
+ivf_default,regime_history,30,0 ,1 
+ivf_default,regime_history,31,0 ,1 
+ivf_default,regime_history,32,0 ,1 
+ivf_default,regime_history,33,0 ,1 
+ivf_default,regime_history,34,0 ,1 
+ivf_default,regime_history,35,0 ,1 
+ivf_default,regime_history,36,0 ,1 
+ivf_default,regime_history,37,0 ,1 
+ivf_default,regime_history,38,0 ,1 
+ivf_default,regime_history,39,0 ,1 
+ivf_default,regime_history,40,0 1 0 ,1 2 4 
+ivf_default,regime_history,41,1 0 ,1 6 
+ivf_default,regime_history,42,1 0 ,1 9 
+ivf_default,regime_history,43,1 0 ,1 8 
+ivf_default,regime_history,44,1 0 ,1 9 
+ivf_default,regime_history,45,1 0 ,1 8 
+ivf_default,regime_history,46,1 0 ,1 9 
+ivf_default,regime_history,47,1 0 ,1 7 
+ivf_default,regime_history,48,1 0 ,1 7 
+ivf_default,regime_history,49,1 0 ,1 7 
+ivf_default,regime_history,50,1 0 ,1 5 
+ivf_default,regime_history,51,1 0 ,1 4 
+ivf_default,regime_history,52,1 0 ,1 3 
+ivf_default,regime_history,53,1 0 ,1 3 
+ivf_default,regime_history,54,1 0 ,1 8 
+ivf_default,regime_history,55,1 0 ,1 8 
+ivf_default,regime_history,56,1 0 ,1 8 
+ivf_default,regime_history,57,1 0 ,1 8 
+ivf_default,regime_history,58,1 0 ,1 8 
+ivf_default,regime_history,59,1 0 ,1 8 
+ivf_default,regime_history,60,1 0 ,1 7 
+ivf_default,regime_history,61,1 0 ,1 7 
+ivf_default,regime_history,62,1 0 ,1 6 
+ivf_default,regime_history,63,1 0 ,1 5 
+ivf_default,regime_history,64,1 0 ,1 6 
+ivf_default,regime_history,65,1 0 ,1 6 
+ivf_default,regime_history,66,1 0 ,1 5 
+ivf_default,regime_history,67,1 0 ,1 4 
+ivf_default,regime_history,68,1 0 ,1 3 
+ivf_default,regime_history,69,0 ,1 
+ivf_default,regime_history,70,0 ,1 
+ivf_default,regime_history,71,0 ,1 
+ivf_default,regime_history,72,0 ,1 
+ivf_default,regime_history,73,0 ,1 
+ivf_default,regime_history,74,0 ,1 
+ivf_default,regime_history,75,0 ,1 
+ivf_lik2,regime_history,1,0 ,1 
+ivf_lik2,regime_history,2,0 ,1 
+ivf_lik2,regime_history,3,0 ,1 
+ivf_lik2,regime_history,4,0 ,1 
+ivf_lik2,regime_history,5,0 ,1 
+ivf_lik2,regime_history,6,0 ,1 
+ivf_lik2,regime_history,7,0 ,1 
+ivf_lik2,regime_history,8,0 ,1 
+ivf_lik2,regime_history,9,0 ,1 
+ivf_lik2,regime_history,10,0 ,1 
+ivf_lik2,regime_history,11,0 ,1 
+ivf_lik2,regime_history,12,0 ,1 
+ivf_lik2,regime_history,13,0 ,1 
+ivf_lik2,regime_history,14,0 ,1 
+ivf_lik2,regime_history,15,0 ,1 
+ivf_lik2,regime_history,16,0 ,1 
+ivf_lik2,regime_history,17,0 ,1 
+ivf_lik2,regime_history,18,0 ,1 
+ivf_lik2,regime_history,19,0 ,1 
+ivf_lik2,regime_history,20,0 ,1 
+ivf_lik2,regime_history,21,0 ,1 
+ivf_lik2,regime_history,22,0 ,1 
+ivf_lik2,regime_history,23,0 ,1 
+ivf_lik2,regime_history,24,0 ,1 
+ivf_lik2,regime_history,25,0 ,1 
+ivf_lik2,regime_history,26,0 ,1 
+ivf_lik2,regime_history,27,0 ,1 
+ivf_lik2,regime_history,28,0 ,1 
+ivf_lik2,regime_history,29,0 ,1 
+ivf_lik2,regime_history,30,0 ,1 
+ivf_lik2,regime_history,31,0 ,1 
+ivf_lik2,regime_history,32,0 ,1 
+ivf_lik2,regime_history,33,0 ,1 
+ivf_lik2,regime_history,34,0 ,1 
+ivf_lik2,regime_history,35,0 ,1 
+ivf_lik2,regime_history,36,0 ,1 
+ivf_lik2,regime_history,37,0 ,1 
+ivf_lik2,regime_history,38,0 ,1 
+ivf_lik2,regime_history,39,0 ,1 
+ivf_lik2,regime_history,40,0 1 0 ,1 2 4 
+ivf_lik2,regime_history,41,1 0 ,1 6 
+ivf_lik2,regime_history,42,1 0 ,1 9 
+ivf_lik2,regime_history,43,1 0 ,1 8 
+ivf_lik2,regime_history,44,1 0 ,1 9 
+ivf_lik2,regime_history,45,1 0 ,1 8 
+ivf_lik2,regime_history,46,1 0 ,1 9 
+ivf_lik2,regime_history,47,1 0 ,1 7 
+ivf_lik2,regime_history,48,1 0 ,1 7 
+ivf_lik2,regime_history,49,1 0 ,1 7 
+ivf_lik2,regime_history,50,1 0 ,1 5 
+ivf_lik2,regime_history,51,1 0 ,1 4 
+ivf_lik2,regime_history,52,1 0 ,1 3 
+ivf_lik2,regime_history,53,1 0 ,1 3 
+ivf_lik2,regime_history,54,1 0 ,1 8 
+ivf_lik2,regime_history,55,1 0 ,1 8 
+ivf_lik2,regime_history,56,1 0 ,1 8 
+ivf_lik2,regime_history,57,1 0 ,1 8 
+ivf_lik2,regime_history,58,1 0 ,1 8 
+ivf_lik2,regime_history,59,1 0 ,1 8 
+ivf_lik2,regime_history,60,1 0 ,1 7 
+ivf_lik2,regime_history,61,1 0 ,1 7 
+ivf_lik2,regime_history,62,1 0 ,1 6 
+ivf_lik2,regime_history,63,1 0 ,1 5 
+ivf_lik2,regime_history,64,1 0 ,1 6 
+ivf_lik2,regime_history,65,1 0 ,1 6 
+ivf_lik2,regime_history,66,1 0 ,1 5 
+ivf_lik2,regime_history,67,1 0 ,1 4 
+ivf_lik2,regime_history,68,1 0 ,1 3 
+ivf_lik2,regime_history,69,0 ,1 
+ivf_lik2,regime_history,70,0 ,1 
+ivf_lik2,regime_history,71,0 ,1 
+ivf_lik2,regime_history,72,0 ,1 
+ivf_lik2,regime_history,73,0 ,1 
+ivf_lik2,regime_history,74,0 ,1 
+ivf_lik2,regime_history,75,0 ,1 
+ivf_diffuse,regime_history,1,0 ,1 
+ivf_diffuse,regime_history,2,0 ,1 
+ivf_diffuse,regime_history,3,0 ,1 
+ivf_diffuse,regime_history,4,0 ,1 
+ivf_diffuse,regime_history,5,0 ,1 
+ivf_diffuse,regime_history,6,0 ,1 
+ivf_diffuse,regime_history,7,0 ,1 
+ivf_diffuse,regime_history,8,0 ,1 
+ivf_diffuse,regime_history,9,0 ,1 
+ivf_diffuse,regime_history,10,0 ,1 
+ivf_diffuse,regime_history,11,0 ,1 
+ivf_diffuse,regime_history,12,0 ,1 
+ivf_diffuse,regime_history,13,0 ,1 
+ivf_diffuse,regime_history,14,0 ,1 
+ivf_diffuse,regime_history,15,0 ,1 
+ivf_diffuse,regime_history,16,0 ,1 
+ivf_diffuse,regime_history,17,0 ,1 
+ivf_diffuse,regime_history,18,0 ,1 
+ivf_diffuse,regime_history,19,0 ,1 
+ivf_diffuse,regime_history,20,0 ,1 
+ivf_diffuse,regime_history,21,0 ,1 
+ivf_diffuse,regime_history,22,0 ,1 
+ivf_diffuse,regime_history,23,0 ,1 
+ivf_diffuse,regime_history,24,0 ,1 
+ivf_diffuse,regime_history,25,0 ,1 
+ivf_diffuse,regime_history,26,0 ,1 
+ivf_diffuse,regime_history,27,0 ,1 
+ivf_diffuse,regime_history,28,0 ,1 
+ivf_diffuse,regime_history,29,0 ,1 
+ivf_diffuse,regime_history,30,0 ,1 
+ivf_diffuse,regime_history,31,0 ,1 
+ivf_diffuse,regime_history,32,0 ,1 
+ivf_diffuse,regime_history,33,0 ,1 
+ivf_diffuse,regime_history,34,0 ,1 
+ivf_diffuse,regime_history,35,0 ,1 
+ivf_diffuse,regime_history,36,0 ,1 
+ivf_diffuse,regime_history,37,0 ,1 
+ivf_diffuse,regime_history,38,0 ,1 
+ivf_diffuse,regime_history,39,0 ,1 
+ivf_diffuse,regime_history,40,0 1 0 ,1 2 4 
+ivf_diffuse,regime_history,41,1 0 ,1 6 
+ivf_diffuse,regime_history,42,1 0 ,1 9 
+ivf_diffuse,regime_history,43,1 0 ,1 8 
+ivf_diffuse,regime_history,44,1 0 ,1 9 
+ivf_diffuse,regime_history,45,1 0 ,1 8 
+ivf_diffuse,regime_history,46,1 0 ,1 9 
+ivf_diffuse,regime_history,47,1 0 ,1 7 
+ivf_diffuse,regime_history,48,1 0 ,1 7 
+ivf_diffuse,regime_history,49,1 0 ,1 7 
+ivf_diffuse,regime_history,50,1 0 ,1 5 
+ivf_diffuse,regime_history,51,1 0 ,1 4 
+ivf_diffuse,regime_history,52,1 0 ,1 3 
+ivf_diffuse,regime_history,53,1 0 ,1 3 
+ivf_diffuse,regime_history,54,1 0 ,1 8 
+ivf_diffuse,regime_history,55,1 0 ,1 8 
+ivf_diffuse,regime_history,56,1 0 ,1 8 
+ivf_diffuse,regime_history,57,1 0 ,1 8 
+ivf_diffuse,regime_history,58,1 0 ,1 8 
+ivf_diffuse,regime_history,59,1 0 ,1 8 
+ivf_diffuse,regime_history,60,1 0 ,1 7 
+ivf_diffuse,regime_history,61,1 0 ,1 7 
+ivf_diffuse,regime_history,62,1 0 ,1 6 
+ivf_diffuse,regime_history,63,1 0 ,1 5 
+ivf_diffuse,regime_history,64,1 0 ,1 6 
+ivf_diffuse,regime_history,65,1 0 ,1 6 
+ivf_diffuse,regime_history,66,1 0 ,1 5 
+ivf_diffuse,regime_history,67,1 0 ,1 4 
+ivf_diffuse,regime_history,68,1 0 ,1 3 
+ivf_diffuse,regime_history,69,0 ,1 
+ivf_diffuse,regime_history,70,0 ,1 
+ivf_diffuse,regime_history,71,0 ,1 
+ivf_diffuse,regime_history,72,0 ,1 
+ivf_diffuse,regime_history,73,0 ,1 
+ivf_diffuse,regime_history,74,0 ,1 
+ivf_diffuse,regime_history,75,0 ,1 
+ivf_presample,regime_history,1,0 ,1 
+ivf_presample,regime_history,2,0 ,1 
+ivf_presample,regime_history,3,0 ,1 
+ivf_presample,regime_history,4,0 ,1 
+ivf_presample,regime_history,5,0 ,1 
+ivf_presample,regime_history,6,0 ,1 
+ivf_presample,regime_history,7,0 ,1 
+ivf_presample,regime_history,8,0 ,1 
+ivf_presample,regime_history,9,0 ,1 
+ivf_presample,regime_history,10,0 ,1 
+ivf_presample,regime_history,11,0 ,1 
+ivf_presample,regime_history,12,0 ,1 
+ivf_presample,regime_history,13,0 ,1 
+ivf_presample,regime_history,14,0 ,1 
+ivf_presample,regime_history,15,0 ,1 
+ivf_presample,regime_history,16,0 ,1 
+ivf_presample,regime_history,17,0 ,1 
+ivf_presample,regime_history,18,0 ,1 
+ivf_presample,regime_history,19,0 ,1 
+ivf_presample,regime_history,20,0 ,1 
+ivf_presample,regime_history,21,0 ,1 
+ivf_presample,regime_history,22,0 ,1 
+ivf_presample,regime_history,23,0 ,1 
+ivf_presample,regime_history,24,0 ,1 
+ivf_presample,regime_history,25,0 ,1 
+ivf_presample,regime_history,26,0 ,1 
+ivf_presample,regime_history,27,0 ,1 
+ivf_presample,regime_history,28,0 ,1 
+ivf_presample,regime_history,29,0 ,1 
+ivf_presample,regime_history,30,0 ,1 
+ivf_presample,regime_history,31,0 ,1 
+ivf_presample,regime_history,32,0 ,1 
+ivf_presample,regime_history,33,0 ,1 
+ivf_presample,regime_history,34,0 ,1 
+ivf_presample,regime_history,35,0 ,1 
+ivf_presample,regime_history,36,0 ,1 
+ivf_presample,regime_history,37,0 ,1 
+ivf_presample,regime_history,38,0 ,1 
+ivf_presample,regime_history,39,0 ,1 
+ivf_presample,regime_history,40,0 1 0 ,1 2 4 
+ivf_presample,regime_history,41,1 0 ,1 6 
+ivf_presample,regime_history,42,1 0 ,1 9 
+ivf_presample,regime_history,43,1 0 ,1 8 
+ivf_presample,regime_history,44,1 0 ,1 9 
+ivf_presample,regime_history,45,1 0 ,1 8 
+ivf_presample,regime_history,46,1 0 ,1 9 
+ivf_presample,regime_history,47,1 0 ,1 7 
+ivf_presample,regime_history,48,1 0 ,1 7 
+ivf_presample,regime_history,49,1 0 ,1 7 
+ivf_presample,regime_history,50,1 0 ,1 5 
+ivf_presample,regime_history,51,1 0 ,1 4 
+ivf_presample,regime_history,52,1 0 ,1 3 
+ivf_presample,regime_history,53,1 0 ,1 3 
+ivf_presample,regime_history,54,1 0 ,1 8 
+ivf_presample,regime_history,55,1 0 ,1 8 
+ivf_presample,regime_history,56,1 0 ,1 8 
+ivf_presample,regime_history,57,1 0 ,1 8 
+ivf_presample,regime_history,58,1 0 ,1 8 
+ivf_presample,regime_history,59,1 0 ,1 8 
+ivf_presample,regime_history,60,1 0 ,1 7 
+ivf_presample,regime_history,61,1 0 ,1 7 
+ivf_presample,regime_history,62,1 0 ,1 6 
+ivf_presample,regime_history,63,1 0 ,1 5 
+ivf_presample,regime_history,64,1 0 ,1 6 
+ivf_presample,regime_history,65,1 0 ,1 6 
+ivf_presample,regime_history,66,1 0 ,1 5 
+ivf_presample,regime_history,67,1 0 ,1 4 
+ivf_presample,regime_history,68,1 0 ,1 3 
+ivf_presample,regime_history,69,0 ,1 
+ivf_presample,regime_history,70,0 ,1 
+ivf_presample,regime_history,71,0 ,1 
+ivf_presample,regime_history,72,0 ,1 
+ivf_presample,regime_history,73,0 ,1 
+ivf_presample,regime_history,74,0 ,1 
+ivf_presample,regime_history,75,0 ,1 
+ivf_pkf_lik2,regime_history,1,0 ,1 
+ivf_pkf_lik2,regime_history,2,0 ,1 
+ivf_pkf_lik2,regime_history,3,0 ,1 
+ivf_pkf_lik2,regime_history,4,0 ,1 
+ivf_pkf_lik2,regime_history,5,0 ,1 
+ivf_pkf_lik2,regime_history,6,0 ,1 
+ivf_pkf_lik2,regime_history,7,0 ,1 
+ivf_pkf_lik2,regime_history,8,0 ,1 
+ivf_pkf_lik2,regime_history,9,0 ,1 
+ivf_pkf_lik2,regime_history,10,0 ,1 
+ivf_pkf_lik2,regime_history,11,0 ,1 
+ivf_pkf_lik2,regime_history,12,0 ,1 
+ivf_pkf_lik2,regime_history,13,0 ,1 
+ivf_pkf_lik2,regime_history,14,0 ,1 
+ivf_pkf_lik2,regime_history,15,0 ,1 
+ivf_pkf_lik2,regime_history,16,0 ,1 
+ivf_pkf_lik2,regime_history,17,0 ,1 
+ivf_pkf_lik2,regime_history,18,0 ,1 
+ivf_pkf_lik2,regime_history,19,0 ,1 
+ivf_pkf_lik2,regime_history,20,0 ,1 
+ivf_pkf_lik2,regime_history,21,0 ,1 
+ivf_pkf_lik2,regime_history,22,0 ,1 
+ivf_pkf_lik2,regime_history,23,0 ,1 
+ivf_pkf_lik2,regime_history,24,0 ,1 
+ivf_pkf_lik2,regime_history,25,0 ,1 
+ivf_pkf_lik2,regime_history,26,0 ,1 
+ivf_pkf_lik2,regime_history,27,0 ,1 
+ivf_pkf_lik2,regime_history,28,0 ,1 
+ivf_pkf_lik2,regime_history,29,0 ,1 
+ivf_pkf_lik2,regime_history,30,0 ,1 
+ivf_pkf_lik2,regime_history,31,0 ,1 
+ivf_pkf_lik2,regime_history,32,0 ,1 
+ivf_pkf_lik2,regime_history,33,0 ,1 
+ivf_pkf_lik2,regime_history,34,0 ,1 
+ivf_pkf_lik2,regime_history,35,0 ,1 
+ivf_pkf_lik2,regime_history,36,0 ,1 
+ivf_pkf_lik2,regime_history,37,0 ,1 
+ivf_pkf_lik2,regime_history,38,0 ,1 
+ivf_pkf_lik2,regime_history,39,0 ,1 
+ivf_pkf_lik2,regime_history,40,0 1 0 ,1 2 4 
+ivf_pkf_lik2,regime_history,41,1 0 ,1 6 
+ivf_pkf_lik2,regime_history,42,1 0 ,1 9 
+ivf_pkf_lik2,regime_history,43,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,44,1 0 ,1 9 
+ivf_pkf_lik2,regime_history,45,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,46,1 0 ,1 9 
+ivf_pkf_lik2,regime_history,47,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,48,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,49,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,50,1 0 ,1 5 
+ivf_pkf_lik2,regime_history,51,1 0 ,1 4 
+ivf_pkf_lik2,regime_history,52,1 0 ,1 3 
+ivf_pkf_lik2,regime_history,53,1 0 ,1 3 
+ivf_pkf_lik2,regime_history,54,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,55,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,56,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,57,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,58,1 0 ,1 8 
+ivf_pkf_lik2,regime_history,59,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,60,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,61,1 0 ,1 7 
+ivf_pkf_lik2,regime_history,62,1 0 ,1 6 
+ivf_pkf_lik2,regime_history,63,1 0 ,1 5 
+ivf_pkf_lik2,regime_history,64,1 0 ,1 6 
+ivf_pkf_lik2,regime_history,65,1 0 ,1 6 
+ivf_pkf_lik2,regime_history,66,1 0 ,1 5 
+ivf_pkf_lik2,regime_history,67,1 0 ,1 4 
+ivf_pkf_lik2,regime_history,68,1 0 ,1 3 
+ivf_pkf_lik2,regime_history,69,0 ,1 
+ivf_pkf_lik2,regime_history,70,0 ,1 
+ivf_pkf_lik2,regime_history,71,0 ,1 
+ivf_pkf_lik2,regime_history,72,0 ,1 
+ivf_pkf_lik2,regime_history,73,0 ,1 
+ivf_pkf_lik2,regime_history,74,0 ,1 
+ivf_pkf_lik2,regime_history,75,0 ,1 
+ivf_pkf_lik2,regime_history,76,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,1,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,2,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,3,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,4,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,5,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,6,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,7,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,8,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,9,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,10,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,11,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,12,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,13,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,14,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,15,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,16,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,17,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,18,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,19,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,20,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,21,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,22,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,23,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,24,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,25,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,26,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,27,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,28,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,29,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,30,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,31,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,32,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,33,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,34,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,35,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,36,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,37,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,38,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,39,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,40,0 1 0 ,1 2 4 
+ivf_pkf_lik2,realtime_regime_history,41,1 0 ,1 6 
+ivf_pkf_lik2,realtime_regime_history,42,1 0 ,1 9 
+ivf_pkf_lik2,realtime_regime_history,43,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,44,1 0 ,1 9 
+ivf_pkf_lik2,realtime_regime_history,45,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,46,1 0 ,1 9 
+ivf_pkf_lik2,realtime_regime_history,47,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,48,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,49,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,50,1 0 ,1 5 
+ivf_pkf_lik2,realtime_regime_history,51,1 0 ,1 4 
+ivf_pkf_lik2,realtime_regime_history,52,1 0 ,1 3 
+ivf_pkf_lik2,realtime_regime_history,53,1 0 ,1 3 
+ivf_pkf_lik2,realtime_regime_history,54,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,55,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,56,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,57,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,58,1 0 ,1 8 
+ivf_pkf_lik2,realtime_regime_history,59,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,60,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,61,1 0 ,1 7 
+ivf_pkf_lik2,realtime_regime_history,62,1 0 ,1 6 
+ivf_pkf_lik2,realtime_regime_history,63,1 0 ,1 5 
+ivf_pkf_lik2,realtime_regime_history,64,1 0 ,1 6 
+ivf_pkf_lik2,realtime_regime_history,65,1 0 ,1 6 
+ivf_pkf_lik2,realtime_regime_history,66,1 0 ,1 5 
+ivf_pkf_lik2,realtime_regime_history,67,1 0 ,1 4 
+ivf_pkf_lik2,realtime_regime_history,68,1 0 ,1 3 
+ivf_pkf_lik2,realtime_regime_history,69,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,70,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,71,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,72,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,73,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,74,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,75,0 ,1 
+ivf_pkf_lik2,realtime_regime_history,76,0 ,1 
+rw_lik2,regime_history,1,0 ,1 
+rw_lik2,regime_history,2,0 ,1 
+rw_lik2,regime_history,3,0 ,1 
+rw_lik2,regime_history,4,0 ,1 
+rw_lik2,regime_history,5,0 ,1 
+rw_lik2,regime_history,6,0 ,1 
+rw_lik2,regime_history,7,0 ,1 
+rw_lik2,regime_history,8,0 ,1 
+rw_lik2,regime_history,9,0 ,1 
+rw_lik2,regime_history,10,0 ,1 
+rw_lik2,regime_history,11,0 ,1 
+rw_lik2,regime_history,12,0 ,1 
+rw_lik2,regime_history,13,0 ,1 
+rw_lik2,regime_history,14,0 ,1 
+rw_lik2,regime_history,15,0 ,1 
+rw_lik2,regime_history,16,0 ,1 
+rw_lik2,regime_history,17,0 ,1 
+rw_lik2,regime_history,18,0 ,1 
+rw_lik2,regime_history,19,0 ,1 
+rw_lik2,regime_history,20,0 ,1 
+rw_lik2,regime_history,21,0 ,1 
+rw_lik2,regime_history,22,0 ,1 
+rw_lik2,regime_history,23,0 ,1 
+rw_lik2,regime_history,24,0 ,1 
+rw_lik2,regime_history,25,0 ,1 
+rw_lik2,regime_history,26,0 ,1 
+rw_lik2,regime_history,27,0 ,1 
+rw_lik2,regime_history,28,0 ,1 
+rw_lik2,regime_history,29,0 ,1 
+rw_lik2,regime_history,30,0 ,1 
+rw_lik2,regime_history,31,0 ,1 
+rw_lik2,regime_history,32,0 ,1 
+rw_lik2,regime_history,33,0 ,1 
+rw_lik2,regime_history,34,0 ,1 
+rw_lik2,regime_history,35,0 ,1 
+rw_lik2,regime_history,36,0 ,1 
+rw_lik2,regime_history,37,0 ,1 
+rw_lik2,regime_history,38,0 ,1 
+rw_lik2,regime_history,39,0 ,1 
+rw_lik2,regime_history,40,0 1 0 ,1 2 4 
+rw_lik2,regime_history,41,1 0 ,1 6 
+rw_lik2,regime_history,42,1 0 ,1 9 
+rw_lik2,regime_history,43,1 0 ,1 8 
+rw_lik2,regime_history,44,1 0 ,1 9 
+rw_lik2,regime_history,45,1 0 ,1 8 
+rw_lik2,regime_history,46,1 0 ,1 9 
+rw_lik2,regime_history,47,1 0 ,1 7 
+rw_lik2,regime_history,48,1 0 ,1 7 
+rw_lik2,regime_history,49,1 0 ,1 7 
+rw_lik2,regime_history,50,1 0 ,1 5 
+rw_lik2,regime_history,51,1 0 ,1 4 
+rw_lik2,regime_history,52,1 0 ,1 3 
+rw_lik2,regime_history,53,1 0 ,1 3 
+rw_lik2,regime_history,54,1 0 ,1 8 
+rw_lik2,regime_history,55,1 0 ,1 8 
+rw_lik2,regime_history,56,1 0 ,1 8 
+rw_lik2,regime_history,57,1 0 ,1 8 
+rw_lik2,regime_history,58,1 0 ,1 8 
+rw_lik2,regime_history,59,1 0 ,1 7 
+rw_lik2,regime_history,60,1 0 ,1 7 
+rw_lik2,regime_history,61,1 0 ,1 7 
+rw_lik2,regime_history,62,1 0 ,1 6 
+rw_lik2,regime_history,63,1 0 ,1 5 
+rw_lik2,regime_history,64,1 0 ,1 6 
+rw_lik2,regime_history,65,1 0 ,1 6 
+rw_lik2,regime_history,66,1 0 ,1 5 
+rw_lik2,regime_history,67,1 0 ,1 4 
+rw_lik2,regime_history,68,1 0 ,1 3 
+rw_lik2,regime_history,69,0 ,1 
+rw_lik2,regime_history,70,0 ,1 
+rw_lik2,regime_history,71,0 ,1 
+rw_lik2,regime_history,72,0 ,1 
+rw_lik2,regime_history,73,0 ,1 
+rw_lik2,regime_history,74,0 ,1 
+rw_lik2,regime_history,75,0 ,1 
+rw_lik2,regime_history,76,0 ,1 
+rw_lik2,realtime_regime_history,1,0 ,1 
+rw_lik2,realtime_regime_history,2,0 ,1 
+rw_lik2,realtime_regime_history,3,0 ,1 
+rw_lik2,realtime_regime_history,4,0 ,1 
+rw_lik2,realtime_regime_history,5,0 ,1 
+rw_lik2,realtime_regime_history,6,0 ,1 
+rw_lik2,realtime_regime_history,7,0 ,1 
+rw_lik2,realtime_regime_history,8,0 ,1 
+rw_lik2,realtime_regime_history,9,0 ,1 
+rw_lik2,realtime_regime_history,10,0 ,1 
+rw_lik2,realtime_regime_history,11,0 ,1 
+rw_lik2,realtime_regime_history,12,0 ,1 
+rw_lik2,realtime_regime_history,13,0 ,1 
+rw_lik2,realtime_regime_history,14,0 ,1 
+rw_lik2,realtime_regime_history,15,0 ,1 
+rw_lik2,realtime_regime_history,16,0 ,1 
+rw_lik2,realtime_regime_history,17,0 ,1 
+rw_lik2,realtime_regime_history,18,0 ,1 
+rw_lik2,realtime_regime_history,19,0 ,1 
+rw_lik2,realtime_regime_history,20,0 ,1 
+rw_lik2,realtime_regime_history,21,0 ,1 
+rw_lik2,realtime_regime_history,22,0 ,1 
+rw_lik2,realtime_regime_history,23,0 ,1 
+rw_lik2,realtime_regime_history,24,0 ,1 
+rw_lik2,realtime_regime_history,25,0 ,1 
+rw_lik2,realtime_regime_history,26,0 ,1 
+rw_lik2,realtime_regime_history,27,0 ,1 
+rw_lik2,realtime_regime_history,28,0 ,1 
+rw_lik2,realtime_regime_history,29,0 ,1 
+rw_lik2,realtime_regime_history,30,0 ,1 
+rw_lik2,realtime_regime_history,31,0 ,1 
+rw_lik2,realtime_regime_history,32,0 ,1 
+rw_lik2,realtime_regime_history,33,0 ,1 
+rw_lik2,realtime_regime_history,34,0 ,1 
+rw_lik2,realtime_regime_history,35,0 ,1 
+rw_lik2,realtime_regime_history,36,0 ,1 
+rw_lik2,realtime_regime_history,37,0 ,1 
+rw_lik2,realtime_regime_history,38,0 ,1 
+rw_lik2,realtime_regime_history,39,0 ,1 
+rw_lik2,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_lik2,realtime_regime_history,41,1 0 ,1 6 
+rw_lik2,realtime_regime_history,42,1 0 ,1 9 
+rw_lik2,realtime_regime_history,43,1 0 ,1 8 
+rw_lik2,realtime_regime_history,44,1 0 ,1 9 
+rw_lik2,realtime_regime_history,45,1 0 ,1 8 
+rw_lik2,realtime_regime_history,46,1 0 ,1 9 
+rw_lik2,realtime_regime_history,47,1 0 ,1 7 
+rw_lik2,realtime_regime_history,48,1 0 ,1 7 
+rw_lik2,realtime_regime_history,49,1 0 ,1 7 
+rw_lik2,realtime_regime_history,50,1 0 ,1 5 
+rw_lik2,realtime_regime_history,51,1 0 ,1 4 
+rw_lik2,realtime_regime_history,52,1 0 ,1 3 
+rw_lik2,realtime_regime_history,53,1 0 ,1 3 
+rw_lik2,realtime_regime_history,54,1 0 ,1 8 
+rw_lik2,realtime_regime_history,55,1 0 ,1 8 
+rw_lik2,realtime_regime_history,56,1 0 ,1 8 
+rw_lik2,realtime_regime_history,57,1 0 ,1 8 
+rw_lik2,realtime_regime_history,58,1 0 ,1 8 
+rw_lik2,realtime_regime_history,59,1 0 ,1 7 
+rw_lik2,realtime_regime_history,60,1 0 ,1 7 
+rw_lik2,realtime_regime_history,61,1 0 ,1 7 
+rw_lik2,realtime_regime_history,62,1 0 ,1 6 
+rw_lik2,realtime_regime_history,63,1 0 ,1 5 
+rw_lik2,realtime_regime_history,64,1 0 ,1 6 
+rw_lik2,realtime_regime_history,65,1 0 ,1 6 
+rw_lik2,realtime_regime_history,66,1 0 ,1 5 
+rw_lik2,realtime_regime_history,67,1 0 ,1 4 
+rw_lik2,realtime_regime_history,68,1 0 ,1 3 
+rw_lik2,realtime_regime_history,69,0 ,1 
+rw_lik2,realtime_regime_history,70,0 ,1 
+rw_lik2,realtime_regime_history,71,0 ,1 
+rw_lik2,realtime_regime_history,72,0 ,1 
+rw_lik2,realtime_regime_history,73,0 ,1 
+rw_lik2,realtime_regime_history,74,0 ,1 
+rw_lik2,realtime_regime_history,75,0 ,1 
+rw_lik2,realtime_regime_history,76,0 ,1 
+rw_full,regime_history,1,0 ,1 
+rw_full,regime_history,2,0 ,1 
+rw_full,regime_history,3,0 ,1 
+rw_full,regime_history,4,0 ,1 
+rw_full,regime_history,5,0 ,1 
+rw_full,regime_history,6,0 ,1 
+rw_full,regime_history,7,0 ,1 
+rw_full,regime_history,8,0 ,1 
+rw_full,regime_history,9,0 ,1 
+rw_full,regime_history,10,0 ,1 
+rw_full,regime_history,11,0 ,1 
+rw_full,regime_history,12,0 ,1 
+rw_full,regime_history,13,0 ,1 
+rw_full,regime_history,14,0 ,1 
+rw_full,regime_history,15,0 ,1 
+rw_full,regime_history,16,0 ,1 
+rw_full,regime_history,17,0 ,1 
+rw_full,regime_history,18,0 ,1 
+rw_full,regime_history,19,0 ,1 
+rw_full,regime_history,20,0 ,1 
+rw_full,regime_history,21,0 ,1 
+rw_full,regime_history,22,0 ,1 
+rw_full,regime_history,23,0 ,1 
+rw_full,regime_history,24,0 ,1 
+rw_full,regime_history,25,0 ,1 
+rw_full,regime_history,26,0 ,1 
+rw_full,regime_history,27,0 ,1 
+rw_full,regime_history,28,0 ,1 
+rw_full,regime_history,29,0 ,1 
+rw_full,regime_history,30,0 ,1 
+rw_full,regime_history,31,0 ,1 
+rw_full,regime_history,32,0 ,1 
+rw_full,regime_history,33,0 ,1 
+rw_full,regime_history,34,0 ,1 
+rw_full,regime_history,35,0 ,1 
+rw_full,regime_history,36,0 ,1 
+rw_full,regime_history,37,0 ,1 
+rw_full,regime_history,38,0 ,1 
+rw_full,regime_history,39,0 ,1 
+rw_full,regime_history,40,0 1 0 ,1 2 4 
+rw_full,regime_history,41,1 0 ,1 6 
+rw_full,regime_history,42,1 0 ,1 9 
+rw_full,regime_history,43,1 0 ,1 8 
+rw_full,regime_history,44,1 0 ,1 9 
+rw_full,regime_history,45,1 0 ,1 8 
+rw_full,regime_history,46,1 0 ,1 9 
+rw_full,regime_history,47,1 0 ,1 7 
+rw_full,regime_history,48,1 0 ,1 7 
+rw_full,regime_history,49,1 0 ,1 7 
+rw_full,regime_history,50,1 0 ,1 5 
+rw_full,regime_history,51,1 0 ,1 4 
+rw_full,regime_history,52,1 0 ,1 3 
+rw_full,regime_history,53,1 0 ,1 3 
+rw_full,regime_history,54,1 0 ,1 8 
+rw_full,regime_history,55,1 0 ,1 8 
+rw_full,regime_history,56,1 0 ,1 8 
+rw_full,regime_history,57,1 0 ,1 8 
+rw_full,regime_history,58,1 0 ,1 8 
+rw_full,regime_history,59,1 0 ,1 8 
+rw_full,regime_history,60,1 0 ,1 7 
+rw_full,regime_history,61,1 0 ,1 7 
+rw_full,regime_history,62,1 0 ,1 6 
+rw_full,regime_history,63,1 0 ,1 5 
+rw_full,regime_history,64,1 0 ,1 6 
+rw_full,regime_history,65,1 0 ,1 6 
+rw_full,regime_history,66,1 0 ,1 5 
+rw_full,regime_history,67,1 0 ,1 4 
+rw_full,regime_history,68,1 0 ,1 3 
+rw_full,regime_history,69,0 ,1 
+rw_full,regime_history,70,0 ,1 
+rw_full,regime_history,71,0 ,1 
+rw_full,regime_history,72,0 ,1 
+rw_full,regime_history,73,0 ,1 
+rw_full,regime_history,74,0 ,1 
+rw_full,regime_history,75,0 ,1 
+rw_full,regime_history,76,0 ,1 
+rw_full,realtime_regime_history,1,0 ,1 
+rw_full,realtime_regime_history,2,0 ,1 
+rw_full,realtime_regime_history,3,0 ,1 
+rw_full,realtime_regime_history,4,0 ,1 
+rw_full,realtime_regime_history,5,0 ,1 
+rw_full,realtime_regime_history,6,0 ,1 
+rw_full,realtime_regime_history,7,0 ,1 
+rw_full,realtime_regime_history,8,0 ,1 
+rw_full,realtime_regime_history,9,0 ,1 
+rw_full,realtime_regime_history,10,0 ,1 
+rw_full,realtime_regime_history,11,0 ,1 
+rw_full,realtime_regime_history,12,0 ,1 
+rw_full,realtime_regime_history,13,0 ,1 
+rw_full,realtime_regime_history,14,0 ,1 
+rw_full,realtime_regime_history,15,0 ,1 
+rw_full,realtime_regime_history,16,0 ,1 
+rw_full,realtime_regime_history,17,0 ,1 
+rw_full,realtime_regime_history,18,0 ,1 
+rw_full,realtime_regime_history,19,0 ,1 
+rw_full,realtime_regime_history,20,0 ,1 
+rw_full,realtime_regime_history,21,0 ,1 
+rw_full,realtime_regime_history,22,0 ,1 
+rw_full,realtime_regime_history,23,0 ,1 
+rw_full,realtime_regime_history,24,0 ,1 
+rw_full,realtime_regime_history,25,0 ,1 
+rw_full,realtime_regime_history,26,0 ,1 
+rw_full,realtime_regime_history,27,0 ,1 
+rw_full,realtime_regime_history,28,0 ,1 
+rw_full,realtime_regime_history,29,0 ,1 
+rw_full,realtime_regime_history,30,0 ,1 
+rw_full,realtime_regime_history,31,0 ,1 
+rw_full,realtime_regime_history,32,0 ,1 
+rw_full,realtime_regime_history,33,0 ,1 
+rw_full,realtime_regime_history,34,0 ,1 
+rw_full,realtime_regime_history,35,0 ,1 
+rw_full,realtime_regime_history,36,0 ,1 
+rw_full,realtime_regime_history,37,0 ,1 
+rw_full,realtime_regime_history,38,0 ,1 
+rw_full,realtime_regime_history,39,0 ,1 
+rw_full,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_full,realtime_regime_history,41,1 0 ,1 6 
+rw_full,realtime_regime_history,42,1 0 ,1 9 
+rw_full,realtime_regime_history,43,1 0 ,1 8 
+rw_full,realtime_regime_history,44,1 0 ,1 9 
+rw_full,realtime_regime_history,45,1 0 ,1 8 
+rw_full,realtime_regime_history,46,1 0 ,1 9 
+rw_full,realtime_regime_history,47,1 0 ,1 7 
+rw_full,realtime_regime_history,48,1 0 ,1 7 
+rw_full,realtime_regime_history,49,1 0 ,1 7 
+rw_full,realtime_regime_history,50,1 0 ,1 5 
+rw_full,realtime_regime_history,51,1 0 ,1 4 
+rw_full,realtime_regime_history,52,1 0 ,1 3 
+rw_full,realtime_regime_history,53,1 0 ,1 3 
+rw_full,realtime_regime_history,54,1 0 ,1 8 
+rw_full,realtime_regime_history,55,1 0 ,1 8 
+rw_full,realtime_regime_history,56,1 0 ,1 8 
+rw_full,realtime_regime_history,57,1 0 ,1 8 
+rw_full,realtime_regime_history,58,1 0 ,1 8 
+rw_full,realtime_regime_history,59,1 0 ,1 8 
+rw_full,realtime_regime_history,60,1 0 ,1 7 
+rw_full,realtime_regime_history,61,1 0 ,1 7 
+rw_full,realtime_regime_history,62,1 0 ,1 6 
+rw_full,realtime_regime_history,63,1 0 ,1 5 
+rw_full,realtime_regime_history,64,1 0 ,1 6 
+rw_full,realtime_regime_history,65,1 0 ,1 6 
+rw_full,realtime_regime_history,66,1 0 ,1 5 
+rw_full,realtime_regime_history,67,1 0 ,1 4 
+rw_full,realtime_regime_history,68,1 0 ,1 3 
+rw_full,realtime_regime_history,69,0 ,1 
+rw_full,realtime_regime_history,70,0 ,1 
+rw_full,realtime_regime_history,71,0 ,1 
+rw_full,realtime_regime_history,72,0 ,1 
+rw_full,realtime_regime_history,73,0 ,1 
+rw_full,realtime_regime_history,74,0 ,1 
+rw_full,realtime_regime_history,75,0 ,1 
+rw_full,realtime_regime_history,76,0 ,1 
+rw_late,regime_history,1,0 ,1 
+rw_late,regime_history,2,0 ,1 
+rw_late,regime_history,3,0 ,1 
+rw_late,regime_history,4,0 ,1 
+rw_late,regime_history,5,0 ,1 
+rw_late,regime_history,6,0 ,1 
+rw_late,regime_history,7,0 ,1 
+rw_late,regime_history,8,0 ,1 
+rw_late,regime_history,9,0 ,1 
+rw_late,regime_history,10,0 ,1 
+rw_late,regime_history,11,0 ,1 
+rw_late,regime_history,12,0 ,1 
+rw_late,regime_history,13,0 ,1 
+rw_late,regime_history,14,0 ,1 
+rw_late,regime_history,15,0 ,1 
+rw_late,regime_history,16,0 ,1 
+rw_late,regime_history,17,0 ,1 
+rw_late,regime_history,18,0 ,1 
+rw_late,regime_history,19,0 ,1 
+rw_late,regime_history,20,0 ,1 
+rw_late,regime_history,21,0 ,1 
+rw_late,regime_history,22,0 ,1 
+rw_late,regime_history,23,0 ,1 
+rw_late,regime_history,24,0 ,1 
+rw_late,regime_history,25,0 ,1 
+rw_late,regime_history,26,0 ,1 
+rw_late,regime_history,27,0 ,1 
+rw_late,regime_history,28,0 ,1 
+rw_late,regime_history,29,0 ,1 
+rw_late,regime_history,30,0 ,1 
+rw_late,regime_history,31,0 ,1 
+rw_late,regime_history,32,0 ,1 
+rw_late,regime_history,33,0 ,1 
+rw_late,regime_history,34,0 ,1 
+rw_late,regime_history,35,0 ,1 
+rw_late,regime_history,36,0 ,1 
+rw_late,regime_history,37,0 ,1 
+rw_late,regime_history,38,0 ,1 
+rw_late,regime_history,39,0 ,1 
+rw_late,regime_history,40,0 1 0 ,1 2 4 
+rw_late,regime_history,41,1 0 ,1 6 
+rw_late,regime_history,42,1 0 ,1 9 
+rw_late,regime_history,43,1 0 ,1 8 
+rw_late,regime_history,44,1 0 ,1 9 
+rw_late,regime_history,45,1 0 ,1 8 
+rw_late,regime_history,46,1 0 ,1 9 
+rw_late,regime_history,47,1 0 ,1 7 
+rw_late,regime_history,48,1 0 ,1 7 
+rw_late,regime_history,49,1 0 ,1 7 
+rw_late,regime_history,50,1 0 ,1 5 
+rw_late,regime_history,51,1 0 ,1 4 
+rw_late,regime_history,52,1 0 ,1 3 
+rw_late,regime_history,53,1 0 ,1 3 
+rw_late,regime_history,54,1 0 ,1 8 
+rw_late,regime_history,55,1 0 ,1 8 
+rw_late,regime_history,56,1 0 ,1 8 
+rw_late,regime_history,57,1 0 ,1 8 
+rw_late,regime_history,58,1 0 ,1 8 
+rw_late,regime_history,59,1 0 ,1 8 
+rw_late,regime_history,60,1 0 ,1 7 
+rw_late,regime_history,61,1 0 ,1 7 
+rw_late,regime_history,62,1 0 ,1 6 
+rw_late,regime_history,63,1 0 ,1 5 
+rw_late,regime_history,64,1 0 ,1 6 
+rw_late,regime_history,65,1 0 ,1 6 
+rw_late,regime_history,66,1 0 ,1 5 
+rw_late,regime_history,67,1 0 ,1 4 
+rw_late,regime_history,68,1 0 ,1 3 
+rw_late,regime_history,69,0 ,1 
+rw_late,regime_history,70,0 ,1 
+rw_late,regime_history,71,0 ,1 
+rw_late,regime_history,72,0 ,1 
+rw_late,regime_history,73,0 ,1 
+rw_late,regime_history,74,0 ,1 
+rw_late,regime_history,75,0 ,1 
+rw_late,regime_history,76,0 ,1 
+rw_late,realtime_regime_history,1,0 ,1 
+rw_late,realtime_regime_history,2,0 ,1 
+rw_late,realtime_regime_history,3,0 ,1 
+rw_late,realtime_regime_history,4,0 ,1 
+rw_late,realtime_regime_history,5,0 ,1 
+rw_late,realtime_regime_history,6,0 ,1 
+rw_late,realtime_regime_history,7,0 ,1 
+rw_late,realtime_regime_history,8,0 ,1 
+rw_late,realtime_regime_history,9,0 ,1 
+rw_late,realtime_regime_history,10,0 ,1 
+rw_late,realtime_regime_history,11,0 ,1 
+rw_late,realtime_regime_history,12,0 ,1 
+rw_late,realtime_regime_history,13,0 ,1 
+rw_late,realtime_regime_history,14,0 ,1 
+rw_late,realtime_regime_history,15,0 ,1 
+rw_late,realtime_regime_history,16,0 ,1 
+rw_late,realtime_regime_history,17,0 ,1 
+rw_late,realtime_regime_history,18,0 ,1 
+rw_late,realtime_regime_history,19,0 ,1 
+rw_late,realtime_regime_history,20,0 ,1 
+rw_late,realtime_regime_history,21,0 ,1 
+rw_late,realtime_regime_history,22,0 ,1 
+rw_late,realtime_regime_history,23,0 ,1 
+rw_late,realtime_regime_history,24,0 ,1 
+rw_late,realtime_regime_history,25,0 ,1 
+rw_late,realtime_regime_history,26,0 ,1 
+rw_late,realtime_regime_history,27,0 ,1 
+rw_late,realtime_regime_history,28,0 ,1 
+rw_late,realtime_regime_history,29,0 ,1 
+rw_late,realtime_regime_history,30,0 ,1 
+rw_late,realtime_regime_history,31,0 ,1 
+rw_late,realtime_regime_history,32,0 ,1 
+rw_late,realtime_regime_history,33,0 ,1 
+rw_late,realtime_regime_history,34,0 ,1 
+rw_late,realtime_regime_history,35,0 ,1 
+rw_late,realtime_regime_history,36,0 ,1 
+rw_late,realtime_regime_history,37,0 ,1 
+rw_late,realtime_regime_history,38,0 ,1 
+rw_late,realtime_regime_history,39,0 ,1 
+rw_late,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_late,realtime_regime_history,41,1 0 ,1 6 
+rw_late,realtime_regime_history,42,1 0 ,1 9 
+rw_late,realtime_regime_history,43,1 0 ,1 8 
+rw_late,realtime_regime_history,44,1 0 ,1 9 
+rw_late,realtime_regime_history,45,1 0 ,1 8 
+rw_late,realtime_regime_history,46,1 0 ,1 9 
+rw_late,realtime_regime_history,47,1 0 ,1 7 
+rw_late,realtime_regime_history,48,1 0 ,1 7 
+rw_late,realtime_regime_history,49,1 0 ,1 7 
+rw_late,realtime_regime_history,50,1 0 ,1 5 
+rw_late,realtime_regime_history,51,1 0 ,1 4 
+rw_late,realtime_regime_history,52,1 0 ,1 3 
+rw_late,realtime_regime_history,53,1 0 ,1 3 
+rw_late,realtime_regime_history,54,1 0 ,1 8 
+rw_late,realtime_regime_history,55,1 0 ,1 8 
+rw_late,realtime_regime_history,56,1 0 ,1 8 
+rw_late,realtime_regime_history,57,1 0 ,1 8 
+rw_late,realtime_regime_history,58,1 0 ,1 8 
+rw_late,realtime_regime_history,59,1 0 ,1 8 
+rw_late,realtime_regime_history,60,1 0 ,1 7 
+rw_late,realtime_regime_history,61,1 0 ,1 7 
+rw_late,realtime_regime_history,62,1 0 ,1 6 
+rw_late,realtime_regime_history,63,1 0 ,1 5 
+rw_late,realtime_regime_history,64,1 0 ,1 6 
+rw_late,realtime_regime_history,65,1 0 ,1 6 
+rw_late,realtime_regime_history,66,1 0 ,1 5 
+rw_late,realtime_regime_history,67,1 0 ,1 4 
+rw_late,realtime_regime_history,68,1 0 ,1 3 
+rw_late,realtime_regime_history,69,0 ,1 
+rw_late,realtime_regime_history,70,0 ,1 
+rw_late,realtime_regime_history,71,0 ,1 
+rw_late,realtime_regime_history,72,0 ,1 
+rw_late,realtime_regime_history,73,0 ,1 
+rw_late,realtime_regime_history,74,0 ,1 
+rw_late,realtime_regime_history,75,0 ,1 
+rw_late,realtime_regime_history,76,0 ,1 
+rw_start,regime_history,1,0 ,1 
+rw_start,regime_history,2,0 ,1 
+rw_start,regime_history,3,0 ,1 
+rw_start,regime_history,4,0 ,1 
+rw_start,regime_history,5,0 ,1 
+rw_start,regime_history,6,0 ,1 
+rw_start,regime_history,7,0 ,1 
+rw_start,regime_history,8,0 ,1 
+rw_start,regime_history,9,0 ,1 
+rw_start,regime_history,10,0 ,1 
+rw_start,regime_history,11,0 ,1 
+rw_start,regime_history,12,0 ,1 
+rw_start,regime_history,13,0 ,1 
+rw_start,regime_history,14,0 ,1 
+rw_start,regime_history,15,0 ,1 
+rw_start,regime_history,16,0 ,1 
+rw_start,regime_history,17,0 ,1 
+rw_start,regime_history,18,0 ,1 
+rw_start,regime_history,19,0 ,1 
+rw_start,regime_history,20,0 ,1 
+rw_start,regime_history,21,0 ,1 
+rw_start,regime_history,22,0 ,1 
+rw_start,regime_history,23,0 ,1 
+rw_start,regime_history,24,0 ,1 
+rw_start,regime_history,25,0 ,1 
+rw_start,regime_history,26,0 ,1 
+rw_start,regime_history,27,0 ,1 
+rw_start,regime_history,28,0 ,1 
+rw_start,regime_history,29,0 ,1 
+rw_start,regime_history,30,0 ,1 
+rw_start,regime_history,31,0 ,1 
+rw_start,regime_history,32,0 ,1 
+rw_start,regime_history,33,0 ,1 
+rw_start,regime_history,34,0 ,1 
+rw_start,regime_history,35,0 ,1 
+rw_start,regime_history,36,0 ,1 
+rw_start,regime_history,37,0 ,1 
+rw_start,regime_history,38,0 ,1 
+rw_start,regime_history,39,0 ,1 
+rw_start,regime_history,40,0 1 0 ,1 2 4 
+rw_start,regime_history,41,1 0 ,1 6 
+rw_start,regime_history,42,1 0 ,1 9 
+rw_start,regime_history,43,1 0 ,1 8 
+rw_start,regime_history,44,1 0 ,1 9 
+rw_start,regime_history,45,1 0 ,1 8 
+rw_start,regime_history,46,1 0 ,1 9 
+rw_start,regime_history,47,1 0 ,1 7 
+rw_start,regime_history,48,1 0 ,1 7 
+rw_start,regime_history,49,1 0 ,1 7 
+rw_start,regime_history,50,1 0 ,1 5 
+rw_start,regime_history,51,1 0 ,1 4 
+rw_start,regime_history,52,1 0 ,1 3 
+rw_start,regime_history,53,1 0 ,1 3 
+rw_start,regime_history,54,1 0 ,1 8 
+rw_start,regime_history,55,1 0 ,1 8 
+rw_start,regime_history,56,1 0 ,1 8 
+rw_start,regime_history,57,1 0 ,1 8 
+rw_start,regime_history,58,1 0 ,1 8 
+rw_start,regime_history,59,1 0 ,1 7 
+rw_start,regime_history,60,1 0 ,1 7 
+rw_start,regime_history,61,1 0 ,1 7 
+rw_start,regime_history,62,1 0 ,1 6 
+rw_start,regime_history,63,1 0 ,1 5 
+rw_start,regime_history,64,1 0 ,1 6 
+rw_start,regime_history,65,1 0 ,1 6 
+rw_start,regime_history,66,1 0 ,1 5 
+rw_start,regime_history,67,1 0 ,1 4 
+rw_start,regime_history,68,1 0 ,1 3 
+rw_start,regime_history,69,0 ,1 
+rw_start,regime_history,70,0 ,1 
+rw_start,regime_history,71,0 ,1 
+rw_start,regime_history,72,0 ,1 
+rw_start,regime_history,73,0 ,1 
+rw_start,regime_history,74,0 ,1 
+rw_start,regime_history,75,0 ,1 
+rw_start,regime_history,76,0 ,1 
+rw_start,realtime_regime_history,1,0 ,1 
+rw_start,realtime_regime_history,2,0 ,1 
+rw_start,realtime_regime_history,3,0 ,1 
+rw_start,realtime_regime_history,4,0 ,1 
+rw_start,realtime_regime_history,5,0 ,1 
+rw_start,realtime_regime_history,6,0 ,1 
+rw_start,realtime_regime_history,7,0 ,1 
+rw_start,realtime_regime_history,8,0 ,1 
+rw_start,realtime_regime_history,9,0 ,1 
+rw_start,realtime_regime_history,10,0 ,1 
+rw_start,realtime_regime_history,11,0 ,1 
+rw_start,realtime_regime_history,12,0 ,1 
+rw_start,realtime_regime_history,13,0 ,1 
+rw_start,realtime_regime_history,14,0 ,1 
+rw_start,realtime_regime_history,15,0 ,1 
+rw_start,realtime_regime_history,16,0 ,1 
+rw_start,realtime_regime_history,17,0 ,1 
+rw_start,realtime_regime_history,18,0 ,1 
+rw_start,realtime_regime_history,19,0 ,1 
+rw_start,realtime_regime_history,20,0 ,1 
+rw_start,realtime_regime_history,21,0 ,1 
+rw_start,realtime_regime_history,22,0 ,1 
+rw_start,realtime_regime_history,23,0 ,1 
+rw_start,realtime_regime_history,24,0 ,1 
+rw_start,realtime_regime_history,25,0 ,1 
+rw_start,realtime_regime_history,26,0 ,1 
+rw_start,realtime_regime_history,27,0 ,1 
+rw_start,realtime_regime_history,28,0 ,1 
+rw_start,realtime_regime_history,29,0 ,1 
+rw_start,realtime_regime_history,30,0 ,1 
+rw_start,realtime_regime_history,31,0 ,1 
+rw_start,realtime_regime_history,32,0 ,1 
+rw_start,realtime_regime_history,33,0 ,1 
+rw_start,realtime_regime_history,34,0 ,1 
+rw_start,realtime_regime_history,35,0 ,1 
+rw_start,realtime_regime_history,36,0 ,1 
+rw_start,realtime_regime_history,37,0 ,1 
+rw_start,realtime_regime_history,38,0 ,1 
+rw_start,realtime_regime_history,39,0 ,1 
+rw_start,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_start,realtime_regime_history,41,1 0 ,1 6 
+rw_start,realtime_regime_history,42,1 0 ,1 9 
+rw_start,realtime_regime_history,43,1 0 ,1 8 
+rw_start,realtime_regime_history,44,1 0 ,1 9 
+rw_start,realtime_regime_history,45,1 0 ,1 8 
+rw_start,realtime_regime_history,46,1 0 ,1 9 
+rw_start,realtime_regime_history,47,1 0 ,1 7 
+rw_start,realtime_regime_history,48,1 0 ,1 7 
+rw_start,realtime_regime_history,49,1 0 ,1 7 
+rw_start,realtime_regime_history,50,1 0 ,1 5 
+rw_start,realtime_regime_history,51,1 0 ,1 4 
+rw_start,realtime_regime_history,52,1 0 ,1 3 
+rw_start,realtime_regime_history,53,1 0 ,1 3 
+rw_start,realtime_regime_history,54,1 0 ,1 8 
+rw_start,realtime_regime_history,55,1 0 ,1 8 
+rw_start,realtime_regime_history,56,1 0 ,1 8 
+rw_start,realtime_regime_history,57,1 0 ,1 8 
+rw_start,realtime_regime_history,58,1 0 ,1 8 
+rw_start,realtime_regime_history,59,1 0 ,1 7 
+rw_start,realtime_regime_history,60,1 0 ,1 7 
+rw_start,realtime_regime_history,61,1 0 ,1 7 
+rw_start,realtime_regime_history,62,1 0 ,1 6 
+rw_start,realtime_regime_history,63,1 0 ,1 5 
+rw_start,realtime_regime_history,64,1 0 ,1 6 
+rw_start,realtime_regime_history,65,1 0 ,1 6 
+rw_start,realtime_regime_history,66,1 0 ,1 5 
+rw_start,realtime_regime_history,67,1 0 ,1 4 
+rw_start,realtime_regime_history,68,1 0 ,1 3 
+rw_start,realtime_regime_history,69,0 ,1 
+rw_start,realtime_regime_history,70,0 ,1 
+rw_start,realtime_regime_history,71,0 ,1 
+rw_start,realtime_regime_history,72,0 ,1 
+rw_start,realtime_regime_history,73,0 ,1 
+rw_start,realtime_regime_history,74,0 ,1 
+rw_start,realtime_regime_history,75,0 ,1 
+rw_start,realtime_regime_history,76,0 ,1 
+rw_me,regime_history,1,0 ,1 
+rw_me,regime_history,2,0 ,1 
+rw_me,regime_history,3,0 ,1 
+rw_me,regime_history,4,0 ,1 
+rw_me,regime_history,5,0 ,1 
+rw_me,regime_history,6,0 ,1 
+rw_me,regime_history,7,0 ,1 
+rw_me,regime_history,8,0 ,1 
+rw_me,regime_history,9,0 ,1 
+rw_me,regime_history,10,0 ,1 
+rw_me,regime_history,11,0 ,1 
+rw_me,regime_history,12,0 ,1 
+rw_me,regime_history,13,0 ,1 
+rw_me,regime_history,14,0 ,1 
+rw_me,regime_history,15,0 ,1 
+rw_me,regime_history,16,0 ,1 
+rw_me,regime_history,17,0 ,1 
+rw_me,regime_history,18,0 ,1 
+rw_me,regime_history,19,0 ,1 
+rw_me,regime_history,20,0 ,1 
+rw_me,regime_history,21,0 ,1 
+rw_me,regime_history,22,0 ,1 
+rw_me,regime_history,23,0 ,1 
+rw_me,regime_history,24,0 ,1 
+rw_me,regime_history,25,0 ,1 
+rw_me,regime_history,26,0 ,1 
+rw_me,regime_history,27,0 ,1 
+rw_me,regime_history,28,0 ,1 
+rw_me,regime_history,29,0 ,1 
+rw_me,regime_history,30,0 ,1 
+rw_me,regime_history,31,0 ,1 
+rw_me,regime_history,32,0 ,1 
+rw_me,regime_history,33,0 ,1 
+rw_me,regime_history,34,0 ,1 
+rw_me,regime_history,35,0 ,1 
+rw_me,regime_history,36,0 ,1 
+rw_me,regime_history,37,0 ,1 
+rw_me,regime_history,38,0 ,1 
+rw_me,regime_history,39,0 ,1 
+rw_me,regime_history,40,0 1 0 ,1 3 4 
+rw_me,regime_history,41,1 0 ,1 6 
+rw_me,regime_history,42,1 0 ,1 9 
+rw_me,regime_history,43,1 0 ,1 7 
+rw_me,regime_history,44,1 0 ,1 9 
+rw_me,regime_history,45,1 0 ,1 8 
+rw_me,regime_history,46,1 0 ,1 8 
+rw_me,regime_history,47,1 0 ,1 7 
+rw_me,regime_history,48,1 0 ,1 7 
+rw_me,regime_history,49,1 0 ,1 6 
+rw_me,regime_history,50,1 0 ,1 5 
+rw_me,regime_history,51,1 0 ,1 4 
+rw_me,regime_history,52,1 0 ,1 4 
+rw_me,regime_history,53,1 0 ,1 4 
+rw_me,regime_history,54,1 0 ,1 9 
+rw_me,regime_history,55,1 0 ,1 9 
+rw_me,regime_history,56,1 0 ,1 8 
+rw_me,regime_history,57,1 0 ,1 8 
+rw_me,regime_history,58,1 0 ,1 8 
+rw_me,regime_history,59,1 0 ,1 7 
+rw_me,regime_history,60,1 0 ,1 7 
+rw_me,regime_history,61,1 0 ,1 6 
+rw_me,regime_history,62,1 0 ,1 6 
+rw_me,regime_history,63,1 0 ,1 5 
+rw_me,regime_history,64,1 0 ,1 6 
+rw_me,regime_history,65,1 0 ,1 6 
+rw_me,regime_history,66,1 0 ,1 5 
+rw_me,regime_history,67,1 0 ,1 4 
+rw_me,regime_history,68,1 0 ,1 3 
+rw_me,regime_history,69,0 ,1 
+rw_me,regime_history,70,0 ,1 
+rw_me,regime_history,71,0 ,1 
+rw_me,regime_history,72,0 ,1 
+rw_me,regime_history,73,0 ,1 
+rw_me,regime_history,74,0 ,1 
+rw_me,regime_history,75,0 ,1 
+rw_me,regime_history,76,0 ,1 
+rw_me,realtime_regime_history,1,0 ,1 
+rw_me,realtime_regime_history,2,0 ,1 
+rw_me,realtime_regime_history,3,0 ,1 
+rw_me,realtime_regime_history,4,0 ,1 
+rw_me,realtime_regime_history,5,0 ,1 
+rw_me,realtime_regime_history,6,0 ,1 
+rw_me,realtime_regime_history,7,0 ,1 
+rw_me,realtime_regime_history,8,0 ,1 
+rw_me,realtime_regime_history,9,0 ,1 
+rw_me,realtime_regime_history,10,0 ,1 
+rw_me,realtime_regime_history,11,0 ,1 
+rw_me,realtime_regime_history,12,0 ,1 
+rw_me,realtime_regime_history,13,0 ,1 
+rw_me,realtime_regime_history,14,0 ,1 
+rw_me,realtime_regime_history,15,0 ,1 
+rw_me,realtime_regime_history,16,0 ,1 
+rw_me,realtime_regime_history,17,0 ,1 
+rw_me,realtime_regime_history,18,0 ,1 
+rw_me,realtime_regime_history,19,0 ,1 
+rw_me,realtime_regime_history,20,0 ,1 
+rw_me,realtime_regime_history,21,0 ,1 
+rw_me,realtime_regime_history,22,0 ,1 
+rw_me,realtime_regime_history,23,0 ,1 
+rw_me,realtime_regime_history,24,0 ,1 
+rw_me,realtime_regime_history,25,0 ,1 
+rw_me,realtime_regime_history,26,0 ,1 
+rw_me,realtime_regime_history,27,0 ,1 
+rw_me,realtime_regime_history,28,0 ,1 
+rw_me,realtime_regime_history,29,0 ,1 
+rw_me,realtime_regime_history,30,0 ,1 
+rw_me,realtime_regime_history,31,0 ,1 
+rw_me,realtime_regime_history,32,0 ,1 
+rw_me,realtime_regime_history,33,0 ,1 
+rw_me,realtime_regime_history,34,0 ,1 
+rw_me,realtime_regime_history,35,0 ,1 
+rw_me,realtime_regime_history,36,0 ,1 
+rw_me,realtime_regime_history,37,0 ,1 
+rw_me,realtime_regime_history,38,0 ,1 
+rw_me,realtime_regime_history,39,0 ,1 
+rw_me,realtime_regime_history,40,0 ,1 
+rw_me,realtime_regime_history,41,1 0 ,1 5 
+rw_me,realtime_regime_history,42,1 0 ,1 9 
+rw_me,realtime_regime_history,43,1 0 ,1 7 
+rw_me,realtime_regime_history,44,1 0 ,1 9 
+rw_me,realtime_regime_history,45,1 0 ,1 8 
+rw_me,realtime_regime_history,46,1 0 ,1 8 
+rw_me,realtime_regime_history,47,1 0 ,1 7 
+rw_me,realtime_regime_history,48,1 0 ,1 7 
+rw_me,realtime_regime_history,49,1 0 ,1 6 
+rw_me,realtime_regime_history,50,1 0 ,1 5 
+rw_me,realtime_regime_history,51,1 0 ,1 4 
+rw_me,realtime_regime_history,52,1 0 ,1 4 
+rw_me,realtime_regime_history,53,1 0 ,1 3 
+rw_me,realtime_regime_history,54,1 0 ,1 9 
+rw_me,realtime_regime_history,55,1 0 ,1 8 
+rw_me,realtime_regime_history,56,1 0 ,1 8 
+rw_me,realtime_regime_history,57,1 0 ,1 8 
+rw_me,realtime_regime_history,58,1 0 ,1 8 
+rw_me,realtime_regime_history,59,1 0 ,1 7 
+rw_me,realtime_regime_history,60,1 0 ,1 7 
+rw_me,realtime_regime_history,61,1 0 ,1 6 
+rw_me,realtime_regime_history,62,1 0 ,1 6 
+rw_me,realtime_regime_history,63,1 0 ,1 5 
+rw_me,realtime_regime_history,64,1 0 ,1 6 
+rw_me,realtime_regime_history,65,1 0 ,1 6 
+rw_me,realtime_regime_history,66,1 0 ,1 5 
+rw_me,realtime_regime_history,67,1 0 ,1 4 
+rw_me,realtime_regime_history,68,1 0 ,1 3 
+rw_me,realtime_regime_history,69,1 0 ,1 2 
+rw_me,realtime_regime_history,70,0 ,1 
+rw_me,realtime_regime_history,71,0 ,1 
+rw_me,realtime_regime_history,72,0 ,1 
+rw_me,realtime_regime_history,73,0 ,1 
+rw_me,realtime_regime_history,74,0 ,1 
+rw_me,realtime_regime_history,75,0 ,1 
+rw_me,realtime_regime_history,76,0 ,1 
+rw_redux,regime_history,1,0 ,1 
+rw_redux,regime_history,2,0 ,1 
+rw_redux,regime_history,3,0 ,1 
+rw_redux,regime_history,4,0 ,1 
+rw_redux,regime_history,5,0 ,1 
+rw_redux,regime_history,6,0 ,1 
+rw_redux,regime_history,7,0 ,1 
+rw_redux,regime_history,8,0 ,1 
+rw_redux,regime_history,9,0 ,1 
+rw_redux,regime_history,10,0 ,1 
+rw_redux,regime_history,11,0 ,1 
+rw_redux,regime_history,12,0 ,1 
+rw_redux,regime_history,13,0 ,1 
+rw_redux,regime_history,14,0 ,1 
+rw_redux,regime_history,15,0 ,1 
+rw_redux,regime_history,16,0 ,1 
+rw_redux,regime_history,17,0 ,1 
+rw_redux,regime_history,18,0 ,1 
+rw_redux,regime_history,19,0 ,1 
+rw_redux,regime_history,20,0 ,1 
+rw_redux,regime_history,21,0 ,1 
+rw_redux,regime_history,22,0 ,1 
+rw_redux,regime_history,23,0 ,1 
+rw_redux,regime_history,24,0 ,1 
+rw_redux,regime_history,25,0 ,1 
+rw_redux,regime_history,26,0 ,1 
+rw_redux,regime_history,27,0 ,1 
+rw_redux,regime_history,28,0 ,1 
+rw_redux,regime_history,29,0 ,1 
+rw_redux,regime_history,30,0 ,1 
+rw_redux,regime_history,31,0 ,1 
+rw_redux,regime_history,32,0 ,1 
+rw_redux,regime_history,33,0 ,1 
+rw_redux,regime_history,34,0 ,1 
+rw_redux,regime_history,35,0 ,1 
+rw_redux,regime_history,36,0 ,1 
+rw_redux,regime_history,37,0 ,1 
+rw_redux,regime_history,38,0 ,1 
+rw_redux,regime_history,39,0 ,1 
+rw_redux,regime_history,40,0 1 0 ,1 2 4 
+rw_redux,regime_history,41,1 0 ,1 6 
+rw_redux,regime_history,42,1 0 ,1 9 
+rw_redux,regime_history,43,1 0 ,1 8 
+rw_redux,regime_history,44,1 0 ,1 9 
+rw_redux,regime_history,45,1 0 ,1 8 
+rw_redux,regime_history,46,1 0 ,1 9 
+rw_redux,regime_history,47,1 0 ,1 7 
+rw_redux,regime_history,48,1 0 ,1 7 
+rw_redux,regime_history,49,1 0 ,1 7 
+rw_redux,regime_history,50,1 0 ,1 5 
+rw_redux,regime_history,51,1 0 ,1 4 
+rw_redux,regime_history,52,1 0 ,1 3 
+rw_redux,regime_history,53,1 0 ,1 3 
+rw_redux,regime_history,54,1 0 ,1 8 
+rw_redux,regime_history,55,1 0 ,1 8 
+rw_redux,regime_history,56,1 0 ,1 8 
+rw_redux,regime_history,57,1 0 ,1 8 
+rw_redux,regime_history,58,1 0 ,1 8 
+rw_redux,regime_history,59,1 0 ,1 8 
+rw_redux,regime_history,60,1 0 ,1 7 
+rw_redux,regime_history,61,1 0 ,1 7 
+rw_redux,regime_history,62,1 0 ,1 6 
+rw_redux,regime_history,63,1 0 ,1 5 
+rw_redux,regime_history,64,1 0 ,1 6 
+rw_redux,regime_history,65,1 0 ,1 6 
+rw_redux,regime_history,66,1 0 ,1 5 
+rw_redux,regime_history,67,1 0 ,1 4 
+rw_redux,regime_history,68,1 0 ,1 3 
+rw_redux,regime_history,69,0 ,1 
+rw_redux,regime_history,70,0 ,1 
+rw_redux,regime_history,71,0 ,1 
+rw_redux,regime_history,72,0 ,1 
+rw_redux,regime_history,73,0 ,1 
+rw_redux,regime_history,74,0 ,1 
+rw_redux,regime_history,75,0 ,1 
+rw_redux,regime_history,76,0 ,1 
+rw_redux,realtime_regime_history,1,0 ,1 
+rw_redux,realtime_regime_history,2,0 ,1 
+rw_redux,realtime_regime_history,3,0 ,1 
+rw_redux,realtime_regime_history,4,0 ,1 
+rw_redux,realtime_regime_history,5,0 ,1 
+rw_redux,realtime_regime_history,6,0 ,1 
+rw_redux,realtime_regime_history,7,0 ,1 
+rw_redux,realtime_regime_history,8,0 ,1 
+rw_redux,realtime_regime_history,9,0 ,1 
+rw_redux,realtime_regime_history,10,0 ,1 
+rw_redux,realtime_regime_history,11,0 ,1 
+rw_redux,realtime_regime_history,12,0 ,1 
+rw_redux,realtime_regime_history,13,0 ,1 
+rw_redux,realtime_regime_history,14,0 ,1 
+rw_redux,realtime_regime_history,15,0 ,1 
+rw_redux,realtime_regime_history,16,0 ,1 
+rw_redux,realtime_regime_history,17,0 ,1 
+rw_redux,realtime_regime_history,18,0 ,1 
+rw_redux,realtime_regime_history,19,0 ,1 
+rw_redux,realtime_regime_history,20,0 ,1 
+rw_redux,realtime_regime_history,21,0 ,1 
+rw_redux,realtime_regime_history,22,0 ,1 
+rw_redux,realtime_regime_history,23,0 ,1 
+rw_redux,realtime_regime_history,24,0 ,1 
+rw_redux,realtime_regime_history,25,0 ,1 
+rw_redux,realtime_regime_history,26,0 ,1 
+rw_redux,realtime_regime_history,27,0 ,1 
+rw_redux,realtime_regime_history,28,0 ,1 
+rw_redux,realtime_regime_history,29,0 ,1 
+rw_redux,realtime_regime_history,30,0 ,1 
+rw_redux,realtime_regime_history,31,0 ,1 
+rw_redux,realtime_regime_history,32,0 ,1 
+rw_redux,realtime_regime_history,33,0 ,1 
+rw_redux,realtime_regime_history,34,0 ,1 
+rw_redux,realtime_regime_history,35,0 ,1 
+rw_redux,realtime_regime_history,36,0 ,1 
+rw_redux,realtime_regime_history,37,0 ,1 
+rw_redux,realtime_regime_history,38,0 ,1 
+rw_redux,realtime_regime_history,39,0 ,1 
+rw_redux,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_redux,realtime_regime_history,41,1 0 ,1 6 
+rw_redux,realtime_regime_history,42,1 0 ,1 9 
+rw_redux,realtime_regime_history,43,1 0 ,1 8 
+rw_redux,realtime_regime_history,44,1 0 ,1 9 
+rw_redux,realtime_regime_history,45,1 0 ,1 8 
+rw_redux,realtime_regime_history,46,1 0 ,1 9 
+rw_redux,realtime_regime_history,47,1 0 ,1 7 
+rw_redux,realtime_regime_history,48,1 0 ,1 7 
+rw_redux,realtime_regime_history,49,1 0 ,1 7 
+rw_redux,realtime_regime_history,50,1 0 ,1 5 
+rw_redux,realtime_regime_history,51,1 0 ,1 4 
+rw_redux,realtime_regime_history,52,1 0 ,1 3 
+rw_redux,realtime_regime_history,53,1 0 ,1 3 
+rw_redux,realtime_regime_history,54,1 0 ,1 8 
+rw_redux,realtime_regime_history,55,1 0 ,1 8 
+rw_redux,realtime_regime_history,56,1 0 ,1 8 
+rw_redux,realtime_regime_history,57,1 0 ,1 8 
+rw_redux,realtime_regime_history,58,1 0 ,1 8 
+rw_redux,realtime_regime_history,59,1 0 ,1 8 
+rw_redux,realtime_regime_history,60,1 0 ,1 7 
+rw_redux,realtime_regime_history,61,1 0 ,1 7 
+rw_redux,realtime_regime_history,62,1 0 ,1 6 
+rw_redux,realtime_regime_history,63,1 0 ,1 5 
+rw_redux,realtime_regime_history,64,1 0 ,1 6 
+rw_redux,realtime_regime_history,65,1 0 ,1 6 
+rw_redux,realtime_regime_history,66,1 0 ,1 5 
+rw_redux,realtime_regime_history,67,1 0 ,1 4 
+rw_redux,realtime_regime_history,68,1 0 ,1 3 
+rw_redux,realtime_regime_history,69,0 ,1 
+rw_redux,realtime_regime_history,70,0 ,1 
+rw_redux,realtime_regime_history,71,0 ,1 
+rw_redux,realtime_regime_history,72,0 ,1 
+rw_redux,realtime_regime_history,73,0 ,1 
+rw_redux,realtime_regime_history,74,0 ,1 
+rw_redux,realtime_regime_history,75,0 ,1 
+rw_redux,realtime_regime_history,76,0 ,1 
+rw_ivf,regime_history,1,0 ,1 
+rw_ivf,regime_history,2,0 ,1 
+rw_ivf,regime_history,3,0 ,1 
+rw_ivf,regime_history,4,0 ,1 
+rw_ivf,regime_history,5,0 ,1 
+rw_ivf,regime_history,6,0 ,1 
+rw_ivf,regime_history,7,0 ,1 
+rw_ivf,regime_history,8,0 ,1 
+rw_ivf,regime_history,9,0 ,1 
+rw_ivf,regime_history,10,0 ,1 
+rw_ivf,regime_history,11,0 ,1 
+rw_ivf,regime_history,12,0 ,1 
+rw_ivf,regime_history,13,0 ,1 
+rw_ivf,regime_history,14,0 ,1 
+rw_ivf,regime_history,15,0 ,1 
+rw_ivf,regime_history,16,0 ,1 
+rw_ivf,regime_history,17,0 ,1 
+rw_ivf,regime_history,18,0 ,1 
+rw_ivf,regime_history,19,0 ,1 
+rw_ivf,regime_history,20,0 ,1 
+rw_ivf,regime_history,21,0 ,1 
+rw_ivf,regime_history,22,0 ,1 
+rw_ivf,regime_history,23,0 ,1 
+rw_ivf,regime_history,24,0 ,1 
+rw_ivf,regime_history,25,0 ,1 
+rw_ivf,regime_history,26,0 ,1 
+rw_ivf,regime_history,27,0 ,1 
+rw_ivf,regime_history,28,0 ,1 
+rw_ivf,regime_history,29,0 ,1 
+rw_ivf,regime_history,30,0 ,1 
+rw_ivf,regime_history,31,0 ,1 
+rw_ivf,regime_history,32,0 ,1 
+rw_ivf,regime_history,33,0 ,1 
+rw_ivf,regime_history,34,0 ,1 
+rw_ivf,regime_history,35,0 ,1 
+rw_ivf,regime_history,36,0 ,1 
+rw_ivf,regime_history,37,0 ,1 
+rw_ivf,regime_history,38,0 ,1 
+rw_ivf,regime_history,39,0 ,1 
+rw_ivf,regime_history,40,0 1 0 ,1 2 4 
+rw_ivf,regime_history,41,1 0 ,1 6 
+rw_ivf,regime_history,42,1 0 ,1 9 
+rw_ivf,regime_history,43,1 0 ,1 8 
+rw_ivf,regime_history,44,1 0 ,1 9 
+rw_ivf,regime_history,45,1 0 ,1 8 
+rw_ivf,regime_history,46,1 0 ,1 9 
+rw_ivf,regime_history,47,1 0 ,1 7 
+rw_ivf,regime_history,48,1 0 ,1 7 
+rw_ivf,regime_history,49,1 0 ,1 7 
+rw_ivf,regime_history,50,1 0 ,1 5 
+rw_ivf,regime_history,51,1 0 ,1 4 
+rw_ivf,regime_history,52,1 0 ,1 3 
+rw_ivf,regime_history,53,1 0 ,1 3 
+rw_ivf,regime_history,54,1 0 ,1 8 
+rw_ivf,regime_history,55,1 0 ,1 8 
+rw_ivf,regime_history,56,1 0 ,1 8 
+rw_ivf,regime_history,57,1 0 ,1 8 
+rw_ivf,regime_history,58,1 0 ,1 8 
+rw_ivf,regime_history,59,1 0 ,1 8 
+rw_ivf,regime_history,60,1 0 ,1 7 
+rw_ivf,regime_history,61,1 0 ,1 7 
+rw_ivf,regime_history,62,1 0 ,1 6 
+rw_ivf,regime_history,63,1 0 ,1 5 
+rw_ivf,regime_history,64,1 0 ,1 6 
+rw_ivf,regime_history,65,1 0 ,1 6 
+rw_ivf,regime_history,66,1 0 ,1 5 
+rw_ivf,regime_history,67,1 0 ,1 4 
+rw_ivf,regime_history,68,1 0 ,1 3 
+rw_ivf,regime_history,69,0 ,1 
+rw_ivf,regime_history,70,0 ,1 
+rw_ivf,regime_history,71,0 ,1 
+rw_ivf,regime_history,72,0 ,1 
+rw_ivf,regime_history,73,0 ,1 
+rw_ivf,regime_history,74,0 ,1 
+rw_ivf,regime_history,75,0 ,1 
+rw_gap,regime_history,1,0 ,1 
+rw_gap,regime_history,2,0 ,1 
+rw_gap,regime_history,3,0 ,1 
+rw_gap,regime_history,4,0 ,1 
+rw_gap,regime_history,5,0 ,1 
+rw_gap,regime_history,6,0 ,1 
+rw_gap,regime_history,7,0 ,1 
+rw_gap,regime_history,8,0 ,1 
+rw_gap,regime_history,9,0 ,1 
+rw_gap,regime_history,10,0 ,1 
+rw_gap,regime_history,11,0 ,1 
+rw_gap,regime_history,12,0 ,1 
+rw_gap,regime_history,13,0 ,1 
+rw_gap,regime_history,14,0 ,1 
+rw_gap,regime_history,15,0 ,1 
+rw_gap,regime_history,16,0 ,1 
+rw_gap,regime_history,17,0 ,1 
+rw_gap,regime_history,18,0 ,1 
+rw_gap,regime_history,19,0 ,1 
+rw_gap,regime_history,20,0 ,1 
+rw_gap,regime_history,21,0 ,1 
+rw_gap,regime_history,22,0 ,1 
+rw_gap,regime_history,23,0 ,1 
+rw_gap,regime_history,24,0 ,1 
+rw_gap,regime_history,25,0 ,1 
+rw_gap,regime_history,26,0 ,1 
+rw_gap,regime_history,27,0 ,1 
+rw_gap,regime_history,28,0 ,1 
+rw_gap,regime_history,29,0 ,1 
+rw_gap,regime_history,30,0 ,1 
+rw_gap,regime_history,31,0 ,1 
+rw_gap,regime_history,32,0 ,1 
+rw_gap,regime_history,33,0 ,1 
+rw_gap,regime_history,34,0 ,1 
+rw_gap,regime_history,35,0 ,1 
+rw_gap,regime_history,36,0 ,1 
+rw_gap,regime_history,37,0 ,1 
+rw_gap,regime_history,38,0 ,1 
+rw_gap,regime_history,39,0 ,1 
+rw_gap,regime_history,40,0 1 0 ,1 2 4 
+rw_gap,regime_history,41,1 0 ,1 6 
+rw_gap,regime_history,42,1 0 ,1 9 
+rw_gap,regime_history,43,1 0 ,1 8 
+rw_gap,regime_history,44,1 0 ,1 9 
+rw_gap,regime_history,45,1 0 ,1 8 
+rw_gap,regime_history,46,1 0 ,1 9 
+rw_gap,regime_history,47,1 0 ,1 7 
+rw_gap,regime_history,48,1 0 ,1 7 
+rw_gap,regime_history,49,1 0 ,1 7 
+rw_gap,regime_history,50,1 0 ,1 5 
+rw_gap,regime_history,51,1 0 ,1 4 
+rw_gap,regime_history,52,1 0 ,1 3 
+rw_gap,regime_history,53,1 0 ,1 3 
+rw_gap,regime_history,54,1 0 ,1 8 
+rw_gap,regime_history,55,1 0 ,1 8 
+rw_gap,regime_history,56,1 0 ,1 8 
+rw_gap,regime_history,57,1 0 ,1 8 
+rw_gap,regime_history,58,1 0 ,1 8 
+rw_gap,regime_history,59,1 0 ,1 7 
+rw_gap,regime_history,60,1 0 ,1 7 
+rw_gap,regime_history,61,1 0 ,1 7 
+rw_gap,regime_history,62,1 0 ,1 6 
+rw_gap,regime_history,63,1 0 ,1 5 
+rw_gap,regime_history,64,1 0 ,1 6 
+rw_gap,regime_history,65,1 0 ,1 6 
+rw_gap,regime_history,66,1 0 ,1 5 
+rw_gap,regime_history,67,1 0 ,1 4 
+rw_gap,regime_history,68,1 0 ,1 3 
+rw_gap,regime_history,69,0 ,1 
+rw_gap,regime_history,70,0 ,1 
+rw_gap,regime_history,71,0 ,1 
+rw_gap,regime_history,72,0 ,1 
+rw_gap,regime_history,73,0 ,1 
+rw_gap,regime_history,74,0 ,1 
+rw_gap,regime_history,75,0 ,1 
+rw_gap,regime_history,76,0 ,1 
+rw_gap,realtime_regime_history,1,0 ,1 
+rw_gap,realtime_regime_history,2,0 ,1 
+rw_gap,realtime_regime_history,3,0 ,1 
+rw_gap,realtime_regime_history,4,0 ,1 
+rw_gap,realtime_regime_history,5,0 ,1 
+rw_gap,realtime_regime_history,6,0 ,1 
+rw_gap,realtime_regime_history,7,0 ,1 
+rw_gap,realtime_regime_history,8,0 ,1 
+rw_gap,realtime_regime_history,9,0 ,1 
+rw_gap,realtime_regime_history,10,0 ,1 
+rw_gap,realtime_regime_history,11,0 ,1 
+rw_gap,realtime_regime_history,12,0 ,1 
+rw_gap,realtime_regime_history,13,0 ,1 
+rw_gap,realtime_regime_history,14,0 ,1 
+rw_gap,realtime_regime_history,15,0 ,1 
+rw_gap,realtime_regime_history,16,0 ,1 
+rw_gap,realtime_regime_history,17,0 ,1 
+rw_gap,realtime_regime_history,18,0 ,1 
+rw_gap,realtime_regime_history,19,0 ,1 
+rw_gap,realtime_regime_history,20,0 ,1 
+rw_gap,realtime_regime_history,21,0 ,1 
+rw_gap,realtime_regime_history,22,0 ,1 
+rw_gap,realtime_regime_history,23,0 ,1 
+rw_gap,realtime_regime_history,24,0 ,1 
+rw_gap,realtime_regime_history,25,0 ,1 
+rw_gap,realtime_regime_history,26,0 ,1 
+rw_gap,realtime_regime_history,27,0 ,1 
+rw_gap,realtime_regime_history,28,0 ,1 
+rw_gap,realtime_regime_history,29,0 ,1 
+rw_gap,realtime_regime_history,30,0 ,1 
+rw_gap,realtime_regime_history,31,0 ,1 
+rw_gap,realtime_regime_history,32,0 ,1 
+rw_gap,realtime_regime_history,33,0 ,1 
+rw_gap,realtime_regime_history,34,0 ,1 
+rw_gap,realtime_regime_history,35,0 ,1 
+rw_gap,realtime_regime_history,36,0 ,1 
+rw_gap,realtime_regime_history,37,0 ,1 
+rw_gap,realtime_regime_history,38,0 ,1 
+rw_gap,realtime_regime_history,39,0 ,1 
+rw_gap,realtime_regime_history,40,0 1 0 ,1 2 4 
+rw_gap,realtime_regime_history,41,1 0 ,1 6 
+rw_gap,realtime_regime_history,42,1 0 ,1 9 
+rw_gap,realtime_regime_history,43,1 0 ,1 8 
+rw_gap,realtime_regime_history,44,1 0 ,1 9 
+rw_gap,realtime_regime_history,45,1 0 ,1 8 
+rw_gap,realtime_regime_history,46,1 0 ,1 9 
+rw_gap,realtime_regime_history,47,1 0 ,1 7 
+rw_gap,realtime_regime_history,48,1 0 ,1 7 
+rw_gap,realtime_regime_history,49,1 0 ,1 7 
+rw_gap,realtime_regime_history,50,1 0 ,1 5 
+rw_gap,realtime_regime_history,51,1 0 ,1 4 
+rw_gap,realtime_regime_history,52,1 0 ,1 3 
+rw_gap,realtime_regime_history,53,1 0 ,1 3 
+rw_gap,realtime_regime_history,54,1 0 ,1 8 
+rw_gap,realtime_regime_history,55,1 0 ,1 8 
+rw_gap,realtime_regime_history,56,1 0 ,1 8 
+rw_gap,realtime_regime_history,57,1 0 ,1 8 
+rw_gap,realtime_regime_history,58,1 0 ,1 8 
+rw_gap,realtime_regime_history,59,1 0 ,1 7 
+rw_gap,realtime_regime_history,60,1 0 ,1 7 
+rw_gap,realtime_regime_history,61,1 0 ,1 7 
+rw_gap,realtime_regime_history,62,1 0 ,1 6 
+rw_gap,realtime_regime_history,63,1 0 ,1 5 
+rw_gap,realtime_regime_history,64,1 0 ,1 6 
+rw_gap,realtime_regime_history,65,1 0 ,1 6 
+rw_gap,realtime_regime_history,66,1 0 ,1 5 
+rw_gap,realtime_regime_history,67,1 0 ,1 4 
+rw_gap,realtime_regime_history,68,1 0 ,1 3 
+rw_gap,realtime_regime_history,69,0 ,1 
+rw_gap,realtime_regime_history,70,0 ,1 
+rw_gap,realtime_regime_history,71,0 ,1 
+rw_gap,realtime_regime_history,72,0 ,1 
+rw_gap,realtime_regime_history,73,0 ,1 
+rw_gap,realtime_regime_history,74,0 ,1 
+rw_gap,realtime_regime_history,75,0 ,1 
+rw_gap,realtime_regime_history,76,0 ,1 

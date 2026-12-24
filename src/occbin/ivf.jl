@@ -159,6 +159,11 @@ likelihood, 310-313: OccBin solver failure), the filtered shocks (shocks with a 
 × periods), each period's regime history and the states (endogenous variables × periods, in
 deviations from the steady state: MATLAB's `stateval`, transposed; after an error, the periods
 before it).
+
+Of the filter options of `context.work.likelihood`, MATLAB's inversion filter reads only `presample` (the shocks of
+every period are computed, the density of the first ones is left out); `lik_init`, `kalman_algo` and
+`diffuse_filter` change nothing but the Blanchard-Kahn test (`qz_criterium`): a model with unit roots needs
+`lik_init` 2 or 3.
 """
 function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false)
     set_estimated_parameters!(context, collect(θ))
@@ -175,6 +180,7 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     ws = DynamicWs(context, order = 1)
     compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params,
                          StochSimulOptions(Dict{String, Any}()); variance_decomposition = false)
+    occbin_check_unit_roots(context)
     DM = OccbinDM(context, setup.constraints)
     ys = copy(results.trends.endogenous_steady_state)
     params = copy(context.work.params)
@@ -248,6 +254,7 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
         maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
         maximum(abs.(resids)) > 0.001 && return fail(303, maximum(abs.(resids)) * 100)
     end
+    presample = context.work.likelihood.presample
     COVMAT1 = Sigma_e[err_index, err_index]
     likei = zeros(sample_length)
     # log(det(Sigma_e)) is complex where the determinant is negative (an indefinite Sigma_e): MATLAB's
@@ -271,11 +278,11 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
             C = COVMAT1[inan, inan]
             e = filtered_errs[inan, t]
             d = det(C)
-            is_complex |= d < 0
+            is_complex |= d < 0 && t > presample
             likei[t] = log(abs(d)) + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / C, e) + length(inan) * log(2π)
         end
     end
-    like = 0.5 * sum(likei)
+    like = presample == 0 ? 0.5 * sum(likei) : 0.5 * sum(view(likei, (presample + 1):sample_length))
     isinf(like) && return fail(301)
     isnan(like) && return fail(302)
     is_complex && return fail(300)

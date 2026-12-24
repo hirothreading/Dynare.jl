@@ -1,5 +1,5 @@
 # OccBin piecewise Kalman filter (PKF) likelihood. Ported from Dynare 7.2 (Dynare Team, GPL-3+):
-# estimation/dsge_likelihood.m (its OccBin set-up, lik_init = 1), the OccBin branch of
+# estimation/dsge_likelihood.m (its OccBin set-up; lik_init 2 and 3: diffuse.jl), the OccBin branch of
 # kalman/likelihood/missing_observations_kalman_filter.m, +occbin/kalman_update_engine.m
 # (multivariate), +occbin/kalman_update_algo_1.m with its local function occbin_kalman_update0,
 # and the regime-only and base-regime paths of +occbin/check_regimes.m and +occbin/dynare_resolve.m.
@@ -10,7 +10,7 @@
 # (filter.periodic_solution, MATLAB's default; test/parity/occbin_pkf_me reaches it); measurement
 # errors (test/parity/occbin_pkf_me); missing observations (test/parity/occbin_pkf_missing). Not
 # ported (they raise an error): relaxation (filter_use_relaxation), the loss-function regime guess,
-# particles. Not supported either: two constraints, lik_init other than 1, heteroskedastic shocks. See
+# particles. Not supported either: two constraints, lik_init 4 and 5, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
 """
@@ -489,7 +489,10 @@ function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
     compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params,
                          StochSimulOptions(Dict{String, Any}()); variance_decomposition = false)
     LRE_results = results.linearrationalexpectations
-    compute_variance!(LRE_results, model.Sigma_e, workspace(LinearRationalExpectations.VarianceWs, context))
+    occbin_check_unit_roots(context)
+    # the unconditional variance is the initial variance only with lik_init = 1
+    context.work.likelihood.lik_init == 1 &&
+        compute_variance!(LRE_results, model.Sigma_e, workspace(LinearRationalExpectations.VarianceWs, context))
     DM = OccbinDM(context, setup.constraints)
     ys = copy(results.trends.endogenous_steady_state)
     symboltable = context.symboltable
@@ -586,6 +589,12 @@ the local patch of dsge_likelihood.m rejects the value (`abs` above 1e7, error 5
 With `trace = true`, returns also the per-period quantities (as
 `test/parity/occbin_nkm/make_pkf_trace.m` records them in MATLAB; `nothing` for a rejected
 point).
+
+The options of the filter are those of `context.work.likelihood` ([`LikelihoodOptions`](@ref)), as MATLAB's
+`options_`: `presample` (every period is filtered, the first ones are left out of the sum and of
+`lik` in the trace), `lik_init` 1 to 3 ([`occbin_pkf_initial_state`](@ref)) and `kalman_algo` 0, 1 and 3 (the
+multivariate filter whatever its value; 3 implies `lik_init = 3`). `NaN` for a diffuse filter
+that fails (info 45).
 """
 function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMatrix; trace = false,
                                   likelihood_trap::Bool = context.work.occbin.likelihood_trap)
@@ -602,11 +611,24 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     mm = length(m.rv)
     nc = 1
     base = occbin_base_regime(nc)
-    # initial state (lik_init = 1): zero mean, unconditional variance of the reference regime
-    LRE_results = context.results.model_results[1].linearrationalexpectations
-    P = Matrix(LRE_results.endogenous_variance[m.rv, m.rv])
-    P = tril(P) + transpose(tril(P, -1))
-    a = m.T0 * zeros(mm)
+    data_index = [findall(!ismissing, view(observations, :, t)) for t in 1:last]
+    filter_options = context.work.likelihood
+    presample = filter_options.presample
+    # the diffuse periods (lik_init = 3 with unit roots), their log likelihood and its terms
+    d = 0
+    dloglik = 0.0
+    dlik = Float64[]
+    if filter_options.lik_init == 1
+        # initial state (lik_init = 1): zero mean, unconditional variance of the reference regime
+        LRE_results = context.results.model_results[1].linearrationalexpectations
+        P = Matrix(LRE_results.endogenous_variance[m.rv, m.rv])
+        P = tril(P) + transpose(tril(P, -1))
+        a = m.T0 * zeros(mm)
+    else
+        a, P, d, dloglik, dlik = occbin_pkf_initial_state(context, m, Y, observations, data_index)
+        # a diffuse filter that fails: info 45
+        isnan(dloglik) && return trace ? (NaN, (lik = Float64[],)) : NaN
+    end
     TT = repeat(m.T0, 1, 1, last + 1)
     RR = repeat(m.R0, 1, 1, last + 1)
     CC = zeros(mm, last + 1)
@@ -617,9 +639,18 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     P1 = zeros(mm, mm, last)
     vv = zeros(pp, last)
     lik = zeros(last)
-    lik_imag = 0.0
-    data_index = [findall(!ismissing, view(observations, :, t)) for t in 1:last]
-    for t in 1:last
+    lik_imag = zeros(last)
+    first_period = 1
+    if d > 0
+        # after diffuse periods, one more period with the reference regime (missing_observations_kalman_filter.m:
+        # first_period_occbin_update = max(t+1, 1))
+        ok, a, P, l = occbin_pkf_linear_period!(m, d + 1, a, P, Y, data_index, a0, a1, P0, P1, vv, filter_options.kalman_tol)
+        ok || return trace ? (-Inf, nothing) : -Inf
+        lik[d+1] = real(l)
+        lik_imag[d+1] = imag(l)
+        first_period = d + 2
+    end
+    for t in first_period:last
         a1[:, t] = a
         P1[:, :, t] = P
         if t == 1
@@ -637,7 +668,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
         end
         (res.error_flag != 0 || isinf(res.lik)) && return trace ? (-Inf, nothing) : -Inf
         lik[t] = real(res.lik)
-        lik_imag += imag(res.lik)
+        lik_imag[t] = imag(res.lik)
         regimes_[t:t+2] = res.regimes
         a0[:, t] = res.a[:, 1]
         a1[:, t] = res.a1[:, 2]
@@ -651,9 +682,17 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
         P = res.P[:, :, 2]
     end
     lik .= 0.5 .* lik
-    loglik = -sum(lik)
+    if presample == 0 && d == 0
+        loglik = -sum(lik)
+    else
+        # the periods after the presample; the diffuse periods are in dloglik
+        loglik = dloglik - sum(view(lik, (max(presample, d) + 1):last))
+        lik[1:d] = dlik
+        lik = lik[(presample + 1):last]           # dsge_likelihood.m: DLIK
+        lik_imag = lik_imag[(presample + 1):last]
+    end
     # dsge_likelihood.m: a complex likelihood (info 46), tested after NaN (45)
-    lik_imag != 0 && !isnan(loglik) && throw(ComplexLikelihoodError())
+    sum(lik_imag) != 0 && !isnan(loglik) && throw(ComplexLikelihoodError())
     # the local patch of dsge_likelihood.m (see occbin_likelihood_trapped)
     likelihood_trap && abs(loglik) > OCCBIN_LIKELIHOOD_TRAP_THRESHOLD && return trace ? (-Inf, nothing) : -Inf
     if trace

@@ -367,29 +367,17 @@ function estimation!(context, field::Dict{String, Any})
     likelihood_options = check_likelihood_options(
         LikelihoodOptions(presample = options.presample, lik_init = options.lik_init,
                           loglinear = options.loglinear, prefilter = options.prefilter,
-                          kalman_algo = options.kalman_algo, diffuse_filter = options.diffuse_filter,
+                          kalman_algo = occbin_kalman_algo(context, options), diffuse_filter = options.diffuse_filter,
                           use_univariate_filters_if_singularity_is_detected = options.use_univariate_filters_if_singularity_is_detected,
                           kalman_tol = options.kalman_tol, diffuse_kalman_tol = options.diffuse_kalman_tol,
                           # not an option of the estimation command (nor of MATLAB's): the value set
                           # in context.work.likelihood before the command is kept
                           riccati_tol = context.work.likelihood.riccati_tol))
-    # kalman_algo 2 and 4 with OccBin: MATLAB's error with the piecewise Kalman filter (in
-    # initial_estimation_checks); the inversion filter (IVF_posterior.m) ignores the option, except that
-    # kalman_algo = 4 implies lik_init = 3, hence qz_criterium = 1 + 1e-6 (select_qz_criterium_value.m) in the penalty of the
-    # Blanchard-Kahn failures (newrat_objective)
-    occbin_univariate = occbin && options.kalman_algo in (2, 4) &&
-                        options.presample == 0 && options.lik_init == 1 && !options.diffuse_filter
-    if occbin && !occbin_univariate &&
-       (options.presample != 0 || likelihood_options.lik_init != 1 || likelihood_options.kalman_algo != 0 ||
-        likelihood_options.diffuse_filter)
-        error("estimation: presample, lik_init = 2 or 3, diffuse_filter and kalman_algo are not supported yet with OccBin constraints" *
-              (context.work.occbin.inversion_filter ? " (but kalman_algo = 2 and 4)" : ""))
-    end
-    occbin_univariate && context.work.occbin.inversion_filter && likelihood_options.lik_init == 3 &&
-        !context.work.occbin.smoother.inversion_filter &&
-        options.mcmc_replic > 0 && (options.smoother || !isempty(options.filter_step_ahead)) &&
-        !(options.mode_compute == 0 && isempty(options.mode_file)) &&
-        error("estimation: the piecewise Kalman smoother after an MCMC with kalman_algo = 4 is not supported yet")
+    # OccBin: the likelihoods and the piecewise smoother take presample, lik_init and kalman_algo from
+    # context.work.likelihood (src/occbin/diffuse.jl); kalman_algo 2 and 4 are MATLAB's error with the piecewise
+    # Kalman filter (in initial_estimation_checks)
+    occbin && likelihood_options.lik_init == 3 && options.forecast > 0 &&
+        error("estimation: the forecast option with the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4) and OccBin constraints is not supported yet")
     # the diffuse filter (lik_init = 3): the likelihood and the classical smoother (MATLAB's
     # diffuse smoother in DsgeSmoother.m, diffuse_estimation_smoother) are ported; not what
     # follows, nor the smoother after an MCMC
@@ -879,10 +867,9 @@ function store_smoother_results!(context, s::SmootherResults)
     return nothing
 end
 
-# `f()` with `lik_init = 1`, `kalman_algo = 0`: the piecewise Kalman smoother after an estimation with the inversion
-# filter and kalman_algo 2 or 4 (4 implies lik_init = 3, the diffuse smoother of DsgeSmoother.m). The OccBin smoother
-# is univariate whatever kalman_algo, and for a stationary model, the only case occbin_dsge_smoother supports, the
-# diffuse part of the initial variance is zero and the rest is the unconditional variance.
+# `f()` with `lik_init = 1`, `kalman_algo = 0`: the linear smoother of the OccBin smoother (occbin_dsge_smoother) for a
+# stationary model with lik_init = 3 (the diffuse smoother of DsgeSmoother.m): the diffuse part of the initial variance
+# is zero and the rest is the unconditional variance.
 function with_stationary_initial_variance(f, context::Context)
     saved = context.work.likelihood
     names = fieldnames(LikelihoodOptions)
@@ -913,11 +900,9 @@ function occbin_estimation_smoother!(context, θ, observations, varobs, options:
             # options_.occbin.smoother.inversion_filter)
             occbin_ivf_smoother(θ, context, observations, varobs)
         else
-            with_stationary_initial_variance(context) do
-                occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
-                                     state_uncertainty = options.smoothed_state_uncertainty,
-                                     options = smoother_options, redux = options.smoother_redux)
-            end
+            occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = options.filter_step_ahead,
+                                 state_uncertainty = options.smoothed_state_uncertainty,
+                                 options = smoother_options, redux = options.smoother_redux)
         end
     catch e
         # MATLAB runs this smoother after every estimation; where Dynare.jl lacks a branch, stop

@@ -474,8 +474,8 @@ gives a warning, as in MATLAB Dynare; `optim` is ignored with
 - `presample = INTEGER`
 
 The number of observations after `first_obs` that go through the Kalman
-filter but are left out of the likelihood. Default: `0`. Not yet with
-OccBin constraints.
+filter but are left out of the likelihood. Default: `0`. Also with
+OccBin constraints (both filters).
 
 - `lik_init = INTEGER`
 
@@ -483,8 +483,9 @@ The initial variance of the state in the Kalman filter and smoother: `1`
 the unconditional variance (default; the model must be stationary), `2`
 ten times the identity matrix (MATLAB's `Harvey_scale_factor`), with a
 zero initial state, `3` the diffuse filter (also set by `diffuse_filter`
-and by `kalman_algo` 3 or 4). `4` and `5` are not supported yet, nor are
-`2` and `3` with OccBin constraints.
+and by `kalman_algo` 3 or 4). `4` and `5` are not supported yet. With
+OccBin constraints `2` and `3` work as in MATLAB Dynare; after diffuse
+periods the constraint is ignored for one more period, as there.
 
 With the diffuse filter the classical smoother at the end of the
 estimation is MATLAB Dynare's diffuse smoother (initial variances of
