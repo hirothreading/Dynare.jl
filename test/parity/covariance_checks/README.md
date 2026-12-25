@@ -183,6 +183,24 @@ arithmetic the two are the same smoother.
   6-by-1"): no fixture, Dynare.jl runs. The variances (`Smoother.State_uncertainty`) are tested on KalmanFilterTools' smoother: Dynare.jl's
   commands don't give them with the diffuse filter.
 
+## The diffuse smoother with the corrected lines
+
+`test_smoother_diffuse.jl` compares every result that MATLAB's bugs spoil (`CSD_KNOWN`) also with MATLAB with the bugs corrected,
+without exceptions. `../_common/use_fixed_diffuse_smoother72.m` writes a corrected copy of the installed file into the temporary run
+folder; it lists each corrected line with its equation. `run_matlab_smoother_diffuse_fixed.sh` runs
+`make_fixtures_smoother_diffuse_fixed.m` (`fixtures_smoother_diffuse_fixed.csv`, `fixtures_smoother_diffuse_fixed_info.csv`), stock and corrected:
+
+- set `h3_n1` (`missing_DiffuseKalmanSmootherH3_Z.m`: `N_1` multiplied by `L_i` where `Finf = 0`): the variances of `d3m_ok`, `d3m_me`,
+  `est_d3m`, `d3e_ok`, `d3e_me` with `kalman_algo` 4, and `dsum_ok`, `dsum_me`, `est_dsum` with 3 (which switches to this smoother) and
+  4. The correction moves no series.
+- set `h1` (`missing_DiffuseKalmanSmootherH1_Z.m`, `kalman_algo` 3): the four bugs described above. Every series and the variances of `d3m_ok`, `d3m_me`, `d3m_mecor`, `est_d3m`, `d3e_ok`, `d3e_me`,
+  `d3e_mecor`, `d3x_missing`. Not corrected (from reading only; no case depends on them): a diffuse period with
+  `Finf = 0` and `Fstar = 0`, where `atilde` is not set either, and one without observations, where the k-step ahead predictions
+  `aK` are not set and stay 0 (in `d3e_*` the right prediction is 0 there too: it is period 1).
+
+How it was run: MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), M4 Mac mini, 2026-12-25, about 50 s. Largest gap between
+Dynare.jl and the corrected MATLAB, both sets, every result: 3.6e-16 (same machine, Julia 1.12).
+
 ## Known differences (tested with `@test_broken`)
 
 The smoother (`CCS_KNOWN` in `test_smoother_indefinite.jl`):

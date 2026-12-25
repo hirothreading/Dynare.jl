@@ -11,6 +11,9 @@
 # to 2.3e-16. H3_Z's bug also reaches the fixtures of kalman_algo 3 where MATLAB switches to H3_Z (Finf singular,
 # code 420: the dsum cases). Where the variances of both fixtures are spoiled they are compared with the variance
 # from its definition instead (csd_definition_variance).
+# Beside that, every result that the bugs spoil is compared with MATLAB with the bugs corrected
+# (../_common/use_fixed_diffuse_smoother72.m, fixtures_smoother_diffuse_fixed.csv; README.md, "The diffuse smoother with the
+# corrected lines").
 # Tolerance: |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|) for every number, and the same NaN.
 using Dynare
 using CSV
@@ -73,6 +76,17 @@ function csd_values()
         startswith(l, "#") && continue
         f = split(l, ',')
         push!(get!(fx, String(f[1]), []), (String(f[2]), String(f[3]), parse.(Float64, f[4:end])))
+    end
+    return fx
+end
+
+# the corrected MATLAB: (set, case) => rows as csd_values, set h3_n1 (missing_DiffuseKalmanSmootherH3_Z.m) or h1 (H1_Z)
+function csd_fixed_values()
+    fx = Dict{Tuple{String, String}, Vector{Tuple{String, String, Vector{Float64}}}}()
+    for l in eachline(joinpath(CSD_DIR, "fixtures_smoother_diffuse_fixed.csv"))
+        startswith(l, "#") && continue
+        f = split(l, ',')
+        push!(get!(fx, (String(f[1]), String(f[2])), []), (String(f[3]), String(f[4]), parse.(Float64, f[5:end])))
     end
     return fx
 end
@@ -212,7 +226,15 @@ end
     fx = csd_values()
     info = Dict((r.case, r.quantity) => string(coalesce(r.text, ""))
                 for r in CSV.File(joinpath(CSD_DIR, "fixtures_smoother_diffuse_info.csv"); comment = "#", types = String))
-    largest, largest_multivariate, largest_definition = 0.0, 0.0, 0.0
+    largest, largest_multivariate, largest_definition, largest_fixed = 0.0, 0.0, 0.0, 0.0
+    fixed = csd_fixed_values()
+    fixed_info = Dict((String(r.set), String(r.case), String(r.quantity)) => Float64(r.value)
+                      for r in CSV.File(joinpath(CSD_DIR, "fixtures_smoother_diffuse_fixed_info.csv"); comment = "#"))
+    # every result of the stock fixtures marked in CSD_KNOWN is in the corrected ones (CSD_KNOWN also names results that a
+    # case doesn't have, such as measurement errors)
+    marked = [k for k in keys(CSD_KNOWN) if any(x -> x[1] == k[2], fx[k[1]])]
+    @test length(marked) == 54
+    @test issubset(marked, Set((c, x[1]) for ((_, c), rows) in fixed for x in rows))
     @testset "$name" for (name, lines) in csd_cases()
         ka4 = name * "_ka4"
         @test info[(name, "status")] == info[(ka4, "status")] == "ok"
@@ -260,6 +282,23 @@ end
             g <= CSD_TOL || @printf("  %-12s %-34s gap %.1e\n", ka4, object, g)
             @test g <= CSD_TOL
         end
+
+        # MATLAB with its bugs corrected, the same results without exception
+        for (set, c) in sort([k for k in keys(fixed) if k[2] in (name, ka4)])
+            for (object, g) in csd_gaps(c == name ? s3 : s, V, fixed[(set, c)])
+                largest_fixed = max(largest_fixed, g)
+                g <= CSD_TOL || @printf("  %-12s %-34s corrected MATLAB (%s), gap %.1e\n", c, object, set, g)
+                @test g <= CSD_TOL
+            end
+            # in MATLAB the corrected N_1 line moves no series, and it moves the variances counted here (the committed
+            # fixture of the stock run against the corrected one)
+            set == "h3_n1" || continue
+            @test fixed_info[(set, c, "series_moved")] == 0
+            stock = Dict(v => m for (o, v, m) in fx[c] if o == "Smoother.State_uncertainty")
+            moved = sum(count(csd_gap.(m, stock[v]) .> CSD_TOL) for (_, v, m) in fixed[(set, c)])
+            @test moved == fixed_info[(set, c, "variances_changed")] > 0
+        end
+
         if s !== s3
             @test s.smoothed_variables == s3.smoothed_variables && s.updated_variables == s3.updated_variables &&
                   s.smoothed_shocks == s3.smoothed_shocks
@@ -280,4 +319,5 @@ end
     @printf("  largest gap: %.1e with MATLAB's univariate smoother, %.1e with the multivariate one (known differences excluded)\n",
             largest, largest_multivariate)
     @printf("  largest gap of the variances compared with their definition: %.1e\n", largest_definition)
+    @printf("  largest gap with MATLAB with its bugs corrected (no exceptions): %.1e\n", largest_fixed)
 end

@@ -1,0 +1,14 @@
+# Runs of make_fixtures_fixed_n1.m beside those of cases_smoother.txt with diffuse_filter and smoothed_state_uncertainty:
+# === name | description, then the .mod file
+=== rw_redux_variance | rw_redux with smoothed_state_uncertainty
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, smoother_redux, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);
+=== rw_late_me | rw_late with measurement errors: Finf = 0 in periods 1 and 2
+@#include "nkm_rw.inc"
+shocks;
+var pi; stderr 0.001;
+var ylev; stderr 0.002;
+end;
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_late.csv', nobs=75, mode_file=NKM_mh_mode_saved, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1,4], smoothed_state_uncertainty, diffuse_filter);

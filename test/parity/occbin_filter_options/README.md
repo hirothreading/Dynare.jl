@@ -124,3 +124,45 @@ forecasts; all codes, penalties, flags and regimes equal but for the two below.
 
 Known differences (2 `@test_broken`): `rt_draw_63_redux`, where MATLAB stops (above); and `unit_forward.inc` with `lik_init = 1`. Dynare.jl's solver always counts with the
 criterion `1 + 1e-6`, finds an eigenvalue missing and returns code 50.
+
+# The variances with the corrected `N_1` line
+
+`test_occbin_fixed_n1.jl`; tolerance `1e-9 max(1, |MATLAB|)`. In a diffuse period, at an observation with
+`Finf <= diffuse_kalman_tol`, `kalman/missing_DiffuseKalmanSmootherH3_Z.m` (Dynare 7.2) updates `N_0` and leaves `N_1` unchanged,
+where `N_1*L_i` is right (Durbin and Koopman (2012), section 5.3: `N1_{t-1} = T'*N1_t*L_t` with `Finf = 0`; `N_1` is the covariance
+of `r1` and `r0`, and `r0` has changed). `State_uncertainty` of the diffuse periods and `Init_State_uncertainty` are wrong. The user
+decided on 2026-12-25 that Dynare.jl gives the right ones (`occbin_diffuse_backward!`). The reference is therefore Dynare 7.2 with
+that one line corrected: `../_common/use_fixed_diffuse_smoother72.m` writes a corrected copy of the installed file into the
+temporary run folder (never into the install or this repository).
+
+`run_matlab_fixed_n1.sh` (about 2 minutes) runs `make_fixtures_fixed_n1.m`: the runs of `cases_smoother.txt` with a unit root,
+`diffuse_filter` and `smoothed_state_uncertainty` (`rw_full`, `rw_late`, `rw_start`, `rw_me`, `rw_gap`) and two more
+(`cases_fixed_n1.txt`: with `smoother_redux`; `ylev` observed from period 3 and measurement errors), each with stock and with
+corrected MATLAB. No run of `cases_leftovers.txt` has `smoothed_state_uncertainty`.
+
+- `fixtures_fixed_n1.csv`: the covariance matrices of all variables in periods 0 to 6 and the variances in all periods, from
+  both; the series from the corrected run. `fixtures_fixed_n1_status.csv`: what the correction changes.
+- The correction moves no smoothed, updated or k-step ahead variable, no shock and no regime, and no variance after period 3
+  (the script stops if one after period 6 changes). The series of the corrected run and the variances of the stock run are the
+  numbers of `fixtures_smoother.csv`.
+
+| Run | elements changed (periods 0 to 6, whole matrices) | periods | largest change |
+|---|---|---|---|
+| `rw_full` | 198 | 0 to 1 | 1.5e-03 |
+| `rw_late` | 396 | 0 to 3 | 1.2e-03 |
+| `rw_start` | 0 | none | 0.0e+00 |
+| `rw_me` | 198 | 0 to 1 | 5.8e-04 |
+| `rw_gap` | 198 | 0 to 1 | 1.6e-03 |
+| `rw_redux_variance` | 86 | 0 to 1 | 1.5e-03 |
+| `rw_late_me` | 396 | 0 to 3 | 6.9e-04 |
+
+In `rw_start` the only diffuse period has the one observation `ylev`, with `Finf > 0`: nothing to correct.
+In `test_occbin_filter_options.jl` the variances of `fixtures_smoother.csv` where stock and corrected MATLAB differ by more than the
+tolerance (`ofo_wrong_variances`, selected from the fixtures, not from Dynare.jl's results) are `@test_broken`; every other one is
+compared with stock MATLAB as before.
+
+How it was run: MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), stock files and the corrected copy, M4 Mac mini,
+2026-12-25, about 2 minutes. Results (same machine, Julia 1.12): 3275 checks, largest gap with the corrected MATLAB 2.9e-15 (variances)
+and 6.1e-13 (series). `test_occbin_filter_options.jl`: 6 `@test_broken`, the variance of `ylev` in period 1 of `rw_full`, `rw_me` and
+`rw_gap` and in periods 1 to 3 of `rw_late`. Stock and corrected variances differ there by 3e-5 or more, and by at most 4e-16
+elsewhere: no point is near the tolerance.

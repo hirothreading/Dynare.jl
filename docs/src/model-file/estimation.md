@@ -491,7 +491,11 @@ unconditional variance for the stationary variables. As in MATLAB Dynare
 variance, or stops, depending on the order of the variables: prefer
 `diffuse_filter`. With
 OccBin constraints `2` and `3` work as in MATLAB Dynare; after diffuse
-periods the constraint is ignored for one more period, as there. The
+periods the constraint is ignored for one more period, as there. One
+difference: with `smoothed_state_uncertainty`, the variances of the
+diffuse periods (and of period 0) are the correct ones, while Dynare 7.2
+leaves a term of its recursion unchanged at an observation whose diffuse
+forecast error variance is zero (the smoothed series are the same). The
 `forecast` option without an MCMC then gives MATLAB Dynare's forecast,
 which is linear: it starts from the last smoothed values and ignores
 the constraint.

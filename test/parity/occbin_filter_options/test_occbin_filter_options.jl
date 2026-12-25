@@ -27,6 +27,26 @@ ofo_ill_conditioned(filter, setting) = filter == "pkf" && startswith(setting, "l
 # the same for the variances of the smoother (part c, MATLAB's movement: rows `variance_move`)
 const OFO_ILL_CONDITIONED_VARIANCES = ("pkf_lik2", "ivf_pkf_lik2", "rw_lik2")
 
+# The variances of part c that MATLAB gets wrong: missing_DiffuseKalmanSmootherH3_Z.m leaves N_1 unchanged at an
+# observation with Finf = 0 in a diffuse period. (case, variable, period) => MATLAB with that line corrected, where it
+# differs from stock MATLAB by more than the tolerance (both from fixtures_fixed_n1.csv, whatever Dynare.jl gives). Tested with
+# @test_broken here, and against the corrected MATLAB in test_occbin_fixed_n1.jl
+function ofo_wrong_variances()
+    values = Dict{NTuple{3, String}, Vector{Float64}}()
+    for l in eachline(joinpath(OFO_DIR, "fixtures_fixed_n1.csv"))
+        f = split(l, ',')
+        !startswith(l, "#") && f[3] == "variance" && (values[(f[1], f[4], f[2])] = parse.(Float64, f[5:end]))
+    end
+    wrong = Dict{Tuple{String, String, Int}, Float64}()
+    for ((case, var, variant), stock) in values
+        variant == "stock" || continue
+        for (t, (a, b)) in enumerate(zip(stock, values[(case, var, "fixed")]))
+            abs(a - b) > OFO_TOL * max(1, abs(a)) && (wrong[(case, var, t)] = b)
+        end
+    end
+    return wrong
+end
+
 ofo_fixture(file; kw...) = CSV.File(joinpath(OFO_DIR, file); comment = "#", stringtype = String, missingstring = "", kw...)
 ofo_gap(j, m) = abs(j - m) / max(1, abs(m))
 ofo_text(x) = coalesce(x, "")
@@ -166,6 +186,9 @@ end
         fs = ofo_fixture("fixtures_smoother_status.csv"; types = Dict(:value => Float64))
         vars = collect(propertynames(fx))[5:end]
         maxgap = 0.0
+        wrong = ofo_wrong_variances()
+        @test !isempty(wrong)
+        nwrong = 0
         for (name, lines) in ofo_cases("cases_smoother.txt")
             context, msg = ofo_run("c_" * name, lines[2:end])
             status = ofo_text(only(r.text for r in fs if r.case == name && r.quantity == "status"))
@@ -199,6 +222,11 @@ end
                         push!(noisy, (jl, x, moves[(r.period, v)]))
                         continue
                     end
+                    if r.quantity == "variance" && haskey(wrong, (name, String(v), r.period))
+                        nwrong += 1
+                        @test_broken ofo_gap(jl, x) <= OFO_TOL      # MATLAB's N_1 line (ofo_wrong_variances)
+                        continue
+                    end
                     gaps[r.quantity] = max(get(gaps, r.quantity, 0.0), ofo_gap(jl, x))
                 end
             end
@@ -222,6 +250,6 @@ end
                 @test c.ok
             end
         end
-        @printf("  part c: largest gap %.2e\n", maxgap)
+        @printf("  part c: largest gap %.2e; %d variances that MATLAB's N_1 line makes wrong (@test_broken)\n", maxgap, nwrong)
     end
 end

@@ -1,0 +1,39 @@
+# The OccBin smoother with diffuse periods, stock against corrected MATLAB (README.md)
+# Written by make_fixtures_fixed_n1.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-25
+# Dynare files: variant stock: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder); variant fixed: the same, Dynare 7.2 with the N_1 line of missing_DiffuseKalmanSmootherH3_Z.m corrected (use_fixed_diffuse_smoother72.m)
+case,quantity,value
+rw_full,last_period,1
+rw_full,changed,198
+rw_full,largest_change,0.0014966922892285222
+rw_full,series_moved,0
+rw_full,regimes_equal,1
+rw_late,last_period,3
+rw_late,changed,396
+rw_late,largest_change,0.0012079294928981381
+rw_late,series_moved,0
+rw_late,regimes_equal,1
+rw_start,last_period,-1
+rw_start,changed,0
+rw_start,largest_change,0
+rw_start,series_moved,0
+rw_start,regimes_equal,1
+rw_me,last_period,1
+rw_me,changed,198
+rw_me,largest_change,0.00057690339383275951
+rw_me,series_moved,0
+rw_me,regimes_equal,1
+rw_gap,last_period,1
+rw_gap,changed,198
+rw_gap,largest_change,0.0016412651101871559
+rw_gap,series_moved,0
+rw_gap,regimes_equal,1
+rw_redux_variance,last_period,1
+rw_redux_variance,changed,86
+rw_redux_variance,largest_change,0.0014966922892288986
+rw_redux_variance,series_moved,0
+rw_redux_variance,regimes_equal,1
+rw_late_me,last_period,3
+rw_late_me,changed,396
+rw_late_me,largest_change,0.00069113706679844935
+rw_late_me,series_moved,0
+rw_late_me,regimes_equal,1

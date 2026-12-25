@@ -979,10 +979,26 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   singular, code 420; cases `dsum_ok`, `dsum_me`, `est_dsum`, up to 5.0e-3): Dynare.jl's test smoother agreed with it only
   because it had the same bug, and the six checks are now `@test_broken` beside the check against the definition. No
   command gives these variances: the diffuse filter with `smoothed_state_uncertainty` raises an error without OccBin.
-  **Open (the user may decide):** `occbin_diffuse_backward!` (`src/occbin/diffuse.jl`) is a port of H3_Z and has the same
-  line, `N0` updated and `N1` not where `Finf <= diffuse_kalman_tol`, so that `estimation` with OccBin, the diffuse filter,
-  unit roots and `smoothed_state_uncertainty` gives MATLAB's (wrong) variances in a diffuse period with such an
-  observation. Left as MATLAB: `test_occbin_filter_options.jl` compares these variances with MATLAB's.
+  **`occbin_diffuse_backward!`** (`src/occbin/diffuse.jl`), a port of H3_Z, had the same line; fixed 2026-12-25 (the user's
+  decision): `N1*L_i`. **Behaviour that changes for users**: `estimation` with OccBin, the diffuse filter, unit roots and
+  `smoothed_state_uncertainty` gives the right variances of the diffuse periods and of period 0, where stock MATLAB's are
+  wrong (by up to 1.6e-3 in our runs of NKM with a random walk). No series, shock or regime moves (973,189 values of the
+  smoothers of 38 unit-root runs compared with `==` by the agent: only the variances of the four runs whose diffuse periods
+  have `Finf = 0` differ). After an MCMC with the same options the random initial state of each draw is drawn from the
+  variance of period 0, so the smoothed series of the draws change there too (by design; not tested: MATLAB draws from its
+  wrong variance). Reference: Dynare 7.2 with that line corrected, `test/parity/_common/use_fixed_diffuse_smoother72.m` (it
+  writes a corrected copy of the installed file into the temporary run folder by exact text replacement; nothing under the
+  install changes and no copy of Dynare's file is in the repository), tested in
+  `test/parity/occbin_filter_options/test_occbin_fixed_n1.jl` (7 runs, stock and corrected, 3275 checks, largest gap 2.9e-15;
+  whole covariance matrices of periods 0 to 6, variances of all periods). In `test_occbin_filter_options.jl` the variances
+  where stock and corrected MATLAB differ by more than the tolerance are `@test_broken` (6, all of `ylev`: period 1 of
+  `rw_full`, `rw_me`, `rw_gap`, periods 1 to 3 of `rw_late`; selected from the fixtures, stock against corrected).
+  **The linear diffuse smoother against corrected MATLAB** (2026-12-25): `test_smoother_diffuse.jl` now also compares every
+  result that the bugs of H1_Z and H3_Z spoil with MATLAB with those bugs corrected (set `h3_n1`: the line above; set `h1`:
+  the four of H1_Z, each with its equation in the helper): all agree (largest gap 3.6e-16), beside the 54 `@test_broken`
+  against stock MATLAB, which stay. From reading only, not corrected: where `Finf = 0` and `Fstar = 0` together H1_Z leaves
+  `atilde` at 0, and in a diffuse period without observations it doesn't set `aK` (the filtered variables of the next period
+  stay 0); no fixture depends on either.
   Also in the fork: the diffuse phase ends when no observed variable depends on what is left of `Pinf`, as MATLAB
   (`rank(Z*Pinf*Z') = 0`, `kalman_filter_d.m` and the smoothers); the state variances of all diffuse periods used `N1` for its
   transpose (`get_Valpha!`, `update_N2!`; MATLAB line 423), the variances of the measurement errors `K1` for `K0`, and the
@@ -1012,7 +1028,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `covariance_checks`, smoothers and likelihoods: 1,331,390 values compared with `==`, 53 differ, all intended (26 values of
   the state in period 0 with the diffuse filter, NaN before; 27 smoothed measurement errors of missing observations, 0
   before). The agent's comparison; the lead reran the test files.
-- **OccBin with the options of the filter** (2026-12-24, `test/parity/occbin_filter_options`: 2660 checks; leftovers the same day in `test_occbin_filter_leftovers.jl`, 640 checks and 2 `@test_broken`, see (2) and (4);
+- **OccBin with the options of the filter** (2026-12-24, `test/parity/occbin_filter_options`: 2661 checks and 6 `@test_broken`, the variances of the diffuse periods that differ from stock MATLAB's where `Finf = 0` since the fix of 2026-12-25, entry "Diffuse smoother, periods with `Finf = 0`"; leftovers the same day in `test_occbin_filter_leftovers.jl`, 640 checks and 2 `@test_broken`, see (2) and (4);
   `src/occbin/diffuse.jl`). What MATLAB 7.2 does, and Dynare.jl now:
   - `kalman_algo = 1`: the default, bit for bit. `kalman_algo = 3`, `lik_init = 3` and `diffuse_filter` are the same thing; on
     a stationary model they give the default up to rounding (another algorithm for the unconditional variance). With `d > 0`

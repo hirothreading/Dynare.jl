@@ -243,6 +243,8 @@ end
 The diffuse periods of the backward pass of matlab/kalman/missing_DiffuseKalmanSmootherH3_Z.m (Dynare 7.2):
 fills periods `D.d` to 1 of `alphahat`, `etahat` and `V`, and returns the smoothed state in period 0 and its
 variance (empty without `state_uncertainty`).
+Unlike MATLAB, `N1` is updated at an observation with `Finf = 0` too: the variances of the diffuse periods and of period 0
+are those of Dynare 7.2 with that line corrected (test/parity/occbin_filter_options/test_occbin_fixed_n1.jl).
 """
 function occbin_diffuse_backward!(m, D::OccbinDiffusePeriods, ri, Ni, ainit, data_index, TT, RR, a1, v, alphahat, etahat, V,
                                   state_uncertainty::Bool, kalman_tol, diffuse_kalman_tol)
@@ -273,7 +275,13 @@ function occbin_diffuse_backward!(m, D::OccbinDiffusePeriods, ri, Ni, ainit, dat
             elseif Fstar > kalman_tol
                 Li = I - D.Kstar[:, i, t] * Zi' / Fstar
                 r0 = Zi / Fstar * v[i, t] + Li' * r0
-                state_uncertainty && (N0 = Zi / Fstar * Zi' + Li' * N0 * Li)
+                if state_uncertainty
+                    N0 = Zi / Fstar * Zi' + Li' * N0 * Li
+                    # not in missing_DiffuseKalmanSmootherH3_Z.m, which leaves N_1 unchanged (a bug: its variances are wrong
+                    # here). N1 is the covariance of r1 and r0, and r0 has changed: the univariate form of
+                    # N1_{t-1} = T'*N1_t*L_t for Finf = 0, DK (2012), section 5.3. N2, the variance of r1, stays
+                    N1 = N1 * Li
+                end
             end
         end
         Pstar, Pinf = D.Pstar1[:, :, t], D.Pinf1[:, :, t]
