@@ -541,5 +541,33 @@ is the cause recorded as "suspected, not verified" in the mode-search section ab
 searches (697 of 1160 evaluations on NKM with the PKF), which cap its gain from 4 tasks at about 1.4. Not tested: an
 OpenBLAS built with thread-local buffers.
 
-Not measured again in this pass: the mode search and the Hessian on the Mac Pro against MATLAB (the figures of the
-mode-search section above are from 2026-12-21, with the first objective).
+**The mode search and the Hessian on the 2013 Mac Pro** (script and protocol of the mode-search section above:
+`time_newrat.jl 1,2,3,4,6,8,12 5`, Julia 1.13.2, one process with 12 Julia threads, BLAS 1 thread, at `924ab1d`; run by
+the lead on 2026-12-25 at 18:44, minutes after two test suites had ended there: 1-minute load 3.5 at the start, the
+5-minute average still 12; `macpro_julia_timings_12threads_20261225.csv`; the whole script took 492 s, 2135 s on
+2026-12-21). Every run is identical to the run with 1 task. MATLAB was not timed again: its figures are those of
+2026-12-20 above (R2025b, default threads). The searches of the two programs don't take the same path, and Dynare.jl's
+own path has changed since 2026-12-21 (NKM with the PKF: 448 evaluations in 5 iterations, 816 then), so the comparable
+figures remain the time per evaluation and the Hessian.
+
+| Model | MATLAB, 12 threads (2026-12-20) | Dynare.jl, 1 task | 2 | 4 | 12 |
+|---|---|---|---|---|---|
+| NKM, PKF: search | 161.5 s, 510 ev., 317 ms | 2.26 s, 448 ev., 5.04 ms | 1.85 s | 1.79 s, 3.99 ms | 1.77 s |
+| NKM, IVF: search | 167.7 s, 327 ev., 513 ms | 0.789 s, 349 ev., 2.26 ms | 0.713 s | 0.708 s, 2.03 ms | 0.717 s |
+| SW2007: search | 12.76 s, 896 ev., 14.2 ms | 3.79 s, 864 ev., 4.39 ms | 3.10 s | 3.01 s, 3.49 ms | 3.04 s |
+| NKM, PKF: Hessian | 30.16 s | 0.494 s | 0.329 s | 0.277 s | 0.278 s |
+| NKM, IVF: Hessian | 48.89 s | 0.222 s | 0.166 s | 0.162 s | 0.171 s |
+| SW2007: Hessian | 19.51 s | 6.05 s | 4.35 s | 4.08 s | 4.19 s |
+
+Ratios, MATLAB with its default threads over Dynare.jl (time per evaluation for the search; total time for the Hessian):
+
+| Model | Search, 1 task | Search, 4 tasks | Hessian, 1 task | Hessian, 4 tasks | Hessian, 12 tasks |
+|---|---|---|---|---|---|
+| NKM, PKF | 63x | 79x | 61x | 109x | 109x |
+| NKM, IVF | 227x | 253x | 220x | 302x | 286x |
+| SW2007 | 3.2x | 4.1x | 3.2x | 4.8x | 4.7x |
+
+Reading: with the objective this cheap, more than 3 or 4 tasks no longer help the Hessian of the OccBin models either
+(on 2026-12-21 it gained up to 12 tasks): each task now spends its time in small BLAS calls that take the allocator's
+mutex, and the copies of the context and the scheduling weigh as much as the evaluations. SW2007, whose linear
+likelihood this pass changed little, is where it was.
