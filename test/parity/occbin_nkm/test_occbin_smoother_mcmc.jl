@@ -6,7 +6,9 @@
 #   25, 50 and the posterior statistics, 1e-9 relative; regimes exactly.
 # - IVF smoother (`_ivf`): the same.
 # - PKF with smoothed_state_uncertainty (`_pkf`): each draw's smoother restarts from a random
-#   initial state (MATLAB's quirk, mirrored with Julia's RNG): a statistical comparison, below.
+#   initial state (MATLAB's quirk, mirrored with Julia's RNG): a statistical comparison, below; and since 2026-12-25 a
+#   deterministic one with MATLAB's own random numbers (fixtures_smoother_mcmc_pkf_initial.csv, from
+#   make_mcmc_initial_fixtures.m), 1e-9 relative.
 using Dynare
 using CSV
 using Dynare.Distributions: mean, var   # Statistics is not a test dependency
@@ -15,6 +17,7 @@ using Dynare.Printf: @sprintf, @printf   # Printf is not a test dependency
 using Test
 
 const OCCBIN_MCMC_DIR = @__DIR__
+include(joinpath(OCCBIN_MCMC_DIR, "..", "occbin_filter_options", "initial_state_lib.jl"))   # initial_state_z
 
 function occbin_mcmc_draws(file, context)
     fx = CSV.File(joinpath(OCCBIN_MCMC_DIR, file); comment = "#")
@@ -189,6 +192,25 @@ end
             @printf("  pkf (random initial states): %d tests, share |z| > 3: %.4f, max |z| %.2f\n", length(z), share, maximum(abs.(z)))
             @test share <= 0.02
             @test maximum(abs.(z)) < 6
+        end
+
+        @testset "PKF with smoothed_state_uncertainty (random initial states): MATLAB's random numbers" begin
+            # the run of fixtures_smoother_mcmc_pkf_*.csv: its parameter draws and the random numbers of its initial states
+            pkf_draws = occbin_mcmc_draws("fixtures_smoother_mcmc_pkf_draws.csv", context)
+            fx = isl_read(joinpath(OCCBIN_MCMC_DIR, "fixtures_smoother_mcmc_pkf_initial.csv"))
+            zm, period0 = initial_state_z(context, pkf_draws, observations, varobs, fx, "stock")
+            for (k, g) in sort(collect(period0))
+                @test g <= 1e-9
+                @printf("  pkf      period 0, %-28s gap %.1e\n", k, g)
+            end
+            ps = D.posterior_smoother(context, pkf_draws, observations, varobs; filter_step_ahead = collect(1:8),
+                                      state_uncertainty = true, initial_state_draws = zm, display = false)
+            @test all(ps.successful)
+            occbin_mcmc_perdraw_check(ps, "fixtures_smoother_mcmc_pkf_perdraw.csv", "pkf")
+            for (k, g) in sort(collect(occbin_mcmc_mean_gaps(ps, "fixtures_smoother_mcmc_pkf_mean.csv")))
+                @test g <= 1e-9
+                @printf("  pkf      %-38s gap %.1e\n", k, g)
+            end
         end
     end
 end

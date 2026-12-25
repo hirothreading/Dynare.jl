@@ -12,6 +12,7 @@ using Dynare.Printf: @printf   # Printf is not a test dependency
 using Test
 
 const OFM_DIR = @__DIR__
+include(joinpath(OFM_DIR, "..", "occbin_filter_options", "initial_state_lib.jl"))   # initial_state_z
 
 ofm_read(file) = CSV.File(joinpath(OFM_DIR, file); comment = "#", types = Dict(:quantity => String, :stat => String,
                           :name => String, :period => Int, :value => Float64), strict = true)
@@ -33,6 +34,19 @@ function ofm_context(dir, tag; nobs, horizon, ivf, me, lik_init, replic = 0)
         @#define REPLIC = $replic
         @#define SEED = 0
         """ * read(joinpath(OFM_DIR, "nkm_forecast_mcmc.mod"), String))
+    return cd(() -> dynare(mod, "stoponerror"), dir)
+end
+
+# the cases of make_fixtures_options.m (nkm_forecast_mcmc_options.mod)
+function ofm_options_context(dir, tag, rw, options; replic = 0)
+    mod = joinpath(dir, "ofm_$tag.mod")
+    write(mod, """
+        @#define RW = $(Int(rw))
+        @#define DATA = "$(rw ? "occopt_rw_full.csv" : "nkm_data.csv")"
+        @#define OPTIONS = "$options"
+        @#define REPLIC = $replic
+        @#define SEED = 0
+        """ * read(joinpath(OFM_DIR, "nkm_forecast_mcmc_options.mod"), String))
     return cd(() -> dynare(mod, "stoponerror"), dir)
 end
 
@@ -173,6 +187,78 @@ end
             # in levels: the nominal rate at or above its lower bound without shocks (inomlb = 1)
             inom = findfirst(==("inom"), ps.endogenous_names)
             @test all(>=(1 - 1e-10), filter(!isnan, ps.per_draw.mean_forecast[:, inom, :]))
+        end
+
+        # the options of the filter and random initial states (make_fixtures_options.m, checks_options.txt)
+        for f in ("nkm_rw.inc", "occopt_rw_full.csv")
+            cp(joinpath(OFM_DIR, "..", "occbin_filter_options", f), joinpath(dir, f))
+        end
+        #        case  unit root  options                             random initial states
+        cases2 = (("d8", true, "diffuse_filter", false), ("e8", true, "lik_init=5", false), ("n8", false, "lik_init=5", false),
+                  ("s8", false, "presample=10", false), ("u8", false, "smoothed_state_uncertainty", true),
+                  ("w8", true, "diffuse_filter, smoothed_state_uncertainty", true))
+        @testset "$tag: $(rw ? "unit root, " : "")$options" for (tag, rw, options, random) in cases2
+            h = 8
+            context = ofm_options_context(dir, tag, rw, options)
+            varobs = context.work.observed_variables
+            observations = D.get_transposed_data!(context, joinpath(dir, rw ? "occopt_rw_full.csv" : "nkm_data.csv"),
+                                                  D.EstimationOptions().data, varobs, D.Undated(typemin(Int)), D.Undated(typemin(Int)), 60)
+            fx = collect(ofm_read("$tag.csv"))
+            of(q, j) = [r for r in fx if r.quantity == q && r.stat == string(j)]
+            names = D.matlab_parameter_name.(D.get_parameter_names(context.work.estimated_parameters))
+            draws = [only(r.value for r in of("param", j) if r.name == n) for j in 1:10, n in names]
+            z = [reshape([r.value for r in of("z", j)], :, h) for j in 1:10]
+            z0 = nothing
+            if random
+                z0, period0 = initial_state_z(context, draws, observations, varobs, isl_read(joinpath(OFM_DIR, "$(tag)_initial.csv")), "fixed")
+                for (k, g) in sort!(collect(period0))
+                    @test g <= 1e-9
+                    @printf("  %-4s period 0, %-5s gap %.1e\n", tag, k, g)
+                end
+            end
+            ps = D.posterior_smoother(context, draws, observations, varobs; forecast = h, forecast_draws = z,
+                                      state_uncertainty = random, initial_state_draws = z0)
+            @test all(ps.successful)
+            endo = Dict(n => i for (i, n) in enumerate(ps.endogenous_names))
+            for (q, X) in (("last", ps.per_draw.smoothed[end:end, :, :]), ("mean", ps.per_draw.mean_forecast), ("point", ps.per_draw.point_forecast))
+                rows = [r for r in fx if r.quantity == q]
+                @test length(rows) == length(X)
+                gap = maximum(ofm_gap(X[r.period, endo[r.name], parse(Int, r.stat)], r.value) for r in rows)
+                @test gap <= 1e-9
+                @printf("  %-4s %-5s per draw    gap %.1e\n", tag, q, gap)
+            end
+            last_regimes = [ps.per_draw.regimes[j][60] for j in 1:10]
+            @test [r.regime[1][1] for r in last_regimes] == [only(of("binding", j)).value == 1 for j in 1:10]
+            @test [r.regimestart[1][end] - 1 for r in last_regimes] == [only(of("duration", j)).value for j in 1:10]
+            @test all(r.regime[1][1] for r in last_regimes)     # the constraint binds in the last smoothed period
+            stock = collect(ofm_read("stock_$tag.csv"))
+            for (f, m) in (("MeanForecast", ps.mean_forecast), ("PointForecast", ps.point_forecast))
+                rows = [r for r in fx if r.quantity == f]
+                @test length(rows) == 3 * h * length(endo)
+                gap = maximum(ofm_gap(ofm_stat(m, r.stat, r.period, endo[r.name]), r.value) for r in rows)
+                @test gap <= 1e-9
+                @printf("  %-4s %-15s gap %.1e\n", tag, f, gap)
+                tag == "s8" && continue
+                rows = [r for r in stock if r.quantity == f]
+                gap = maximum(ofm_gap(ofm_stat(m, r.stat, r.period, endo[r.name]), r.value) for r in rows)
+                @test_broken gap <= 1e-9      # stock 7.2: the bugs of the README
+                @printf("  %-4s %-15s gap %.1e with stock 7.2 (its bugs)\n", tag, f, gap)
+            end
+            if tag == "s8"
+                # stock 7.2 stops: from its wrong initial state the simulation with shocks of one of the draws fails
+                @test only(stock).quantity == "error"
+                @test occursin("Index in position 2 exceeds array bounds", only(stock).stat)
+            end
+        end
+
+        @testset "lik_init = 4: runs" begin
+            # no reference on an M-series Mac: Dynare 7.2's kalman_steady_state mex file doesn't load there, and MATLAB's
+            # estimation stops (checks_options.txt; ../lik_init45/README.md)
+            D.Random.seed!(20261225)
+            context = ofm_options_context(dir, "r4", false, "lik_init=4"; replic = 50)
+            ps = context.results.model_results[1].estimation.posterior_smoother
+            @test ps isa D.PosteriorSmootherResults && all(ps.successful)
+            @test size(ps.mean_forecast.mean) == (8, length(ps.endogenous_names)) && all(isfinite, ps.mean_forecast.mean) && all(isfinite, ps.point_forecast.mean)
         end
     end
 end

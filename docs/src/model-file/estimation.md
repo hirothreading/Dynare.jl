@@ -281,8 +281,10 @@ each period), in
 `PosteriorSmootherResults`). The classical smoother then does not run.
 Draws where the smoother fails are dropped, as in MATLAB. With OccBin
 and `smoothed_state_uncertainty`, the smoother of each draw restarts
-from a random initial state, as MATLAB Dynare 7.2 does. The kernel
-density estimates are not computed.
+from a random initial state, as MATLAB Dynare 7.2 does. With unit roots
+(`diffuse_filter`) that state is drawn from its correct variance, where
+Dynare 7.2's is wrong (see `lik_init`), so the draws' smoothed variables
+differ from Dynare 7.2's. The kernel density estimates are not computed.
 
 - `mh_tune_jscale [= DOUBLE]`
 

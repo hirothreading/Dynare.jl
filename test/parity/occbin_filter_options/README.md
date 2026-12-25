@@ -166,3 +166,42 @@ How it was run: MATLAB R2026a (26.1.0.3276743, Update 3), Dynare 7.2 (arm64), st
 and 6.1e-13 (series). `test_occbin_filter_options.jl`: 6 `@test_broken`, the variance of `ylev` in period 1 of `rw_full`, `rw_me` and
 `rw_gap` and in periods 1 to 3 of `rw_late`. Stock and corrected variances differ there by 3e-5 or more, and by at most 4e-16
 elsewhere: no point is near the tolerance.
+
+# After an MCMC: the random initial state
+
+`test_occbin_mcmc_initial.jl`; tolerance `1e-9 max(1, |MATLAB|)`. With `mh_replic > 0`, OccBin constraints and
+`smoothed_state_uncertainty`, `estimation/prior_posterior_statistics_core.m` (lines 273 to 326) runs the piecewise smoother of each posterior
+draw, then draws a random state in period 0 and runs the smoother again from it (`lik_init = 2`, `Harvey_scale_factor = 0`: a given
+initial state). How the state is drawn, over the state variables (`dr.state_var`):
+
+    [U, X] = svd(0.5*(V0 + V0'));  is = find(diag(X) > kalman_tol)          % kalman_tol = 1e-10
+    x0 = U(:, is)*chol(X(is, is))'*randn(rank, 1) + a0                      % X diagonal: U*sqrt(X)*z + a0; no jitter
+
+`a0` and `V0` are the smoothed state in period 0 and its variance. A failed smoother is followed by up to 9 other tries (not reached by any
+run here: one try in every draw).
+
+**Stock 7.2 with unit roots.** With the diffuse filter `V0` comes from the recursion with the wrong `N_1` line (section above). It isn't
+even a covariance matrix: its smallest eigenvalue is between -5.0e-4 and -1.0e-4 at these draws, where the largest is
+0.02 to 0.05. MATLAB doesn't notice, because the singular values of a symmetric matrix are the absolute values of its eigenvalues: it draws
+from another distribution. With the line corrected the smallest eigenvalue is 0 to 6e-19. At the same parameter draws and random
+numbers the correction moves the smoothed variables of a draw by up to 0.015 to 0.13.
+
+`run_matlab_mcmc_initial.sh` (about 5 minutes) runs `make_fixtures_mcmc_initial.m`: 4 cases, stock and corrected, 10 parameter draws each;
+`record_initial_state72.m` (what is recorded in a run-time copy of `prior_posterior_statistics_core.m`) and
+`write_initial_state72.m` are shared with `../occbin_nkm` and `../occbin_forecast_mcmc`.
+
+| Case | data | likelihood | smoother |
+|---|---|---|---|
+| `full` | `occopt_rw_full.csv` | PKF | piecewise |
+| `late` | `occopt_rw_late.csv` | PKF | piecewise |
+| `ivfl` | `occopt_rw_late.csv` | inversion filter | piecewise |
+| `ivf` | `occopt_rw_late.csv` | inversion filter | inversion filter |
+
+With the smoother of the inversion filter MATLAB drops `smoothed_state_uncertainty`: no random state, and stock and corrected runs are equal.
+With the likelihood of the inversion filter and the piecewise smoother it keeps it.
+
+**The comparison is deterministic.** The fixtures have `a0`, `V0`, `U`, the singular values, `z` and `x0` of each draw, and `posterior_smoother` takes `z`
+(`initial_state_draws`). The sign of a singular vector is arbitrary and depends on the LAPACK library, so `initial_state_lib.jl` changes the
+sign of `z[k]` where Dynare.jl's `U[:, k]` is minus MATLAB's, after comparing `a0`, `V0`, `U*sqrt(X)` (up to these signs) and `x0`
+at the plain tolerance. Then every smoothed variable, shock and regime of each draw and the posterior statistics are compared. What
+stock 7.2 gives for the posterior means and variances is `@test_broken` where the fixtures say that the correction moves them.

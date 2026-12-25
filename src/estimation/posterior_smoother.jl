@@ -101,19 +101,19 @@ function occbin_regime_duration_start(r::OccbinRegime)
 end
 
 """
-    occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+    occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng, z = nothing)
 
 The OccBin smoother of one posterior draw with `smoothed_state_uncertainty` (MATLAB:
 prior_posterior_statistics_core.m): after the smoother, a random initial state is drawn from the
 smoothed initial state and its variance (over the state variables: `U sqrt(S) z + a0`, `U S U'`
 the SVD of the symmetrized variance, singular values above `kalman_tol`, `z` standard normal
-from `rng`), and the smoother runs again from it (`lik_init = 2`, `Harvey_scale_factor = 0`), up to
-10 times, with MATLAB's fallbacks: in the first try after a failure, from the deviation of the
+from `rng`, or the columns of the matrix `z`, one for each random state drawn), and the smoother runs
+again from it (`lik_init = 2`, `Harvey_scale_factor = 0`), up to 10 times, with MATLAB's fallbacks: in the first try after a failure, from the deviation of the
 smoothed initial state taken as a level (MATLAB's code does that), then, in the first or last
 try, the smoother without a given initial state; otherwise another draw. Returns `(s, o)` of the
 last run.
 """
-function occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+function occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng, z = nothing)
     ys = context.results.model_results[1].trends.endogenous_steady_state
     states = context.models[1].i_bkwrd_b
     a0 = s.initial_state .- ys
@@ -123,7 +123,15 @@ function occbin_random_initial_state_smoother(context, observations, varobs, s, 
     is = findall(>(1e-10), F.S)
     sq = Diagonal(sqrt.(F.S[is]))
     U = F.U[:, is]
-    draw() = isempty(is) ? copy(alphahat1) : U * sq * randn(rng, length(is)) + alphahat1
+    ndraws = 0
+    function draw()
+        isempty(is) && return copy(alphahat1)
+        ndraws += 1
+        z === nothing && return U * sq * randn(rng, length(is)) + alphahat1
+        size(z, 1) == length(is) && size(z, 2) >= ndraws ||
+            throw(OccbinUnsupportedError("posterior_smoother: draw $ndraws of the initial state needs $(length(is)) numbers; the draws given are $(size(z, 1)) x $(size(z, 2))"))
+        return U * sq * z[:, ndraws] + alphahat1
+    end
     alphahat01 = draw()
     levels = copy(ys)
     run(lv) = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps, state_uncertainty = true,
@@ -155,7 +163,8 @@ end
 """
     posterior_smoother(context, draws, observations, varobs; filter_step_ahead = Int[],
                        state_uncertainty = false, conf_sig = 0.9, rng = Random.default_rng(), display = true,
-                       forecast = 0, forecast_draws = nothing, forecast_me_draws = nothing)
+                       forecast = 0, forecast_draws = nothing, forecast_me_draws = nothing,
+                       initial_state_draws = nothing)
 
 The smoother at each parameter draw (`draws`: draws × estimated parameters, Dynare.jl's order) and
 the posterior statistics of its results. Ported from matlab/estimation/prior_posterior_statistics.m,
@@ -164,7 +173,8 @@ model, or with OccBin the OccBin smoother (without the linear smoother) or, with
 `smoother_inversion_filter`, the IVF smoother. A draw where the smoother fails is dropped, with
 MATLAB's message, and the statistics are over the others. With OccBin and
 `smoothed_state_uncertainty`, the smoother of each draw restarts from a random initial state
-([`occbin_random_initial_state_smoother`](@ref), with `rng`), as MATLAB. Returns a
+([`occbin_random_initial_state_smoother`](@ref), with `rng`, or for draw `b` with the standard normal
+numbers `initial_state_draws[b]`, a matrix with a column for each random state drawn), as MATLAB. Returns a
 [`PosteriorSmootherResults`](@ref).
 
 With `forecast = h > 0` (prior_posterior_statistics_core.m and its
@@ -181,7 +191,7 @@ only, with a message (MATLAB 7.2 stops with an error); its forecasts in `per_dra
 function posterior_smoother(context::Context, draws::AbstractMatrix, observations, varobs; filter_step_ahead = Int[],
                             state_uncertainty::Bool = false, conf_sig = 0.9, rng = Random.default_rng(),
                             display::Bool = true, forecast::Integer = 0, forecast_draws = nothing,
-                            forecast_me_draws = nothing)
+                            forecast_me_draws = nothing, initial_state_draws = nothing)
     model = context.models[1]
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -240,7 +250,8 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
                 s, o = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
                                             state_uncertainty = uncertainty, options = options)
                 if uncertainty && o.error_flag == 0
-                    s, o = occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng)
+                    s, o = occbin_random_initial_state_smoother(context, observations, varobs, s, o, steps, options, rng,
+                                                                initial_state_draws === nothing ? nothing : initial_state_draws[b])
                 end
                 if o.error_flag != 0
                     failure = "OccBin smoother error $(o.error_flag)"

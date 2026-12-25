@@ -1,0 +1,5 @@
+# STOCK Dynare 7.2, forecasts per posterior draw with OccBin, case s8: NKM, nkm_data.csv, nobs = 60, forecast = 8, presample=10; nkm_forecast_mcmc_options.mod, seed 20261225, mh_replic = 50, sub_draws = 10.
+# Written by make_fixtures_options.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-25
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+quantity,stat,name,period,value
+error,"Index in position 2 exceeds array bounds. [forecast]",,0,NaN

@@ -556,7 +556,8 @@ to the Julia posterior smoother.
      **runs `DSGE_smoother` again from that random initial state** (`M_.endo_initial_state`, `lik_init = 2`, `Harvey_scale_factor = 0`), up to 10 tries
      (on failure first with the mean initial state, then, in the first or tenth try, with the original settings, otherwise another random draw).
      So the per-draw smoothed variables, shocks and regimes depend on `randn`: **they are not a function of the parameter draw alone** and cannot be
-     replayed from the draws. `nkm_pkf_smoother_mcmc_det.mod` omits the option so that the per-draw smoother is deterministic.
+     replayed from the draws. `nkm_pkf_smoother_mcmc_det.mod` omits the option so that the per-draw smoother is deterministic. (Since
+     2026-12-25 the random numbers are recorded too, see "The random initial states, deterministic" below.)
    - **IVF:** `occbin.IVF_posterior(deep, dataset_, [], options_, ...)` gives `alphahat`, `etahat`, `regime_history`; on `info(1)` it prints
      `prior_posterior_statistics: IVF smoother failed for one of the draws: <message>` and drops the draw; no updated variables (`NaN`),
      the final and the "realtime" regime history are the same; no measurement errors. `options_.smoothed_state_uncertainty`, `filter_step_ahead` and `filtered_vars` are
@@ -593,8 +594,17 @@ to the Julia posterior smoother.
 | `fixtures_smoother_mcmc_{pkf,pkf_det,ivf}_perdraw.csv` | `quantity,draw,name,period,value`: smoothed variables, shocks and regime history (`regime`, `regimestart`) of draws 1, 25 and 50 as the per-draw smoother stored them |
 
 Replay in Julia: take the 50 draws of `..._pkf_det_draws.csv`, run the OccBin smoother (linear smoother off) at each, and compare the per-draw values of draws 1, 25, 50 and the posterior
-means with `..._pkf_det_perdraw.csv` and `..._pkf_det_mean.csv` (the `pkf` run, with its random initial states, can only be compared statistically; its
+means with `..._pkf_det_perdraw.csv` and `..._pkf_det_mean.csv` (the `pkf` run, with its random initial states, needs its random numbers too, next section; its
 `Mean` fields are in `..._pkf_mean.csv`). The draws of the two PKF runs coincide (same seed, the option only changes the smoother).
+
+### The random initial states, deterministic
+
+`run_matlab_mcmc_initial.sh` (`make_mcmc_initial_fixtures.m`, about 1 minute) repeats the run of `nkm_pkf_smoother_mcmc.mod` with a run-time copy of
+`prior_posterior_statistics_core.m` that records each draw's random numbers (`../occbin_filter_options/README.md`, "After an MCMC: the random initial
+state"), checks that it gives the committed `fixtures_smoother_mcmc_pkf_*.csv` bit for bit, and writes
+`fixtures_smoother_mcmc_pkf_initial.csv`. `test_occbin_smoother_mcmc.jl` gives these numbers to `posterior_smoother` and compares draws 1, 25 and 50 and the
+posterior statistics at the plain tolerance, beside the statistical test. No unit root here, so the `N_1` line of the diffuse periods plays no part and
+the reference is stock Dynare 7.2.
 
 ## Smoother options of `occbin_setup` (`make_smoother_option_fixtures.m`)
 

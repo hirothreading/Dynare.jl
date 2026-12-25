@@ -67,5 +67,33 @@ the forecasts, with a message, and keeps it in those of the smoother.
 No draw of shocks that makes NKM's simulation fail was found, so the test provokes the failure by
 replacing the constraint function for one marked simulation.
 
-Not covered: `smoothed_state_uncertainty` (random initial states; the forecast starts from the last
-smoothed state in the same way), `lik_init` 3 (`diffuse_filter`), 4 and 5, `presample`, two constraints (the OccBin smoother refuses them).
+Not covered: `lik_init = 4` (below), two constraints (the OccBin smoother refuses them).
+
+## Options of the filter and random initial states
+
+`make_fixtures_options.m`, run with `./run_matlab_options.sh` (about 10 minutes), on `nkm_forecast_mcmc_options.mod`: the same corrections,
+recording, tolerance and machine; nobs = 60, forecast = 8, 10 parameter draws each; the constraint binds in the last smoothed period
+of every draw. Fixtures `<case>.csv` (mean, median and variance of the forecasts; each draw's last smoothed values and forecasts),
+`stock_<case>.csv`, `checks_options.txt`.
+
+| Case | Model | Option |
+| --- | --- | --- |
+| `d8` | NKM with a unit root (`../occbin_filter_options/nkm_rw.inc`) | `diffuse_filter` |
+| `e8` | NKM with a unit root | `lik_init = 5` |
+| `n8` | NKM | `lik_init = 5` (the unconditional variance, as `lik_init = 1`) |
+| `s8` | NKM | `presample = 10` (changes the likelihood, so the draws; not the smoother) |
+| `u8` | NKM | `smoothed_state_uncertainty`: random initial states |
+| `w8` | NKM with a unit root | `diffuse_filter, smoothed_state_uncertainty` |
+
+With `smoothed_state_uncertainty` the forecast starts from the smoothed path of a second smoother, run from a random initial state
+(`../occbin_filter_options/README.md`, "After an MCMC: the random initial state"). `<case>_initial.csv` has the state and variance of
+period 0, the random numbers and the initial states of each draw; the test gives the numbers to Dynare.jl. The corrected run of
+`w8` also has the `N_1` line of `missing_DiffuseKalmanSmootherH3_Z.m` corrected (the variance of period 0 is wrong in stock 7.2).
+
+Stock 7.2: the same three bugs explain its forecasts to 1.8e-15 (`checks_options.txt`). In case `s8` it stops: from its wrong initial
+state the simulation with shocks of a draw fails ("occbin.forecast: forecast simulation was only successful in 0 of 1 simulations.", then the
+error "Index in position 2 exceeds array bounds.").
+
+`lik_init = 4` has no reference on this machine: the mex file `kalman_steady_state` of the arm64 package can't be loaded
+(`../lik_init45/README.md`). MATLAB's likelihood says so and goes on with `lik_init = 1`, the MCMC runs, and the smoother of the first
+posterior draw stops with the error of the mex file (`checks_options.txt`). The test checks only that Dynare.jl runs.

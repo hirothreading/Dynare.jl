@@ -250,7 +250,16 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
   `perfect_foresight_solver`; `simul`, `perfect_foresight_with_expectation_errors_setup`/`_solver`,
   `extended_path` (`test/parity/perfect_foresight`, `test/parity/resid`).
 
-**Out of scope for now**
+**After phases 1 to 4 (the user's decision of 2026-12-25: "Please do all three, but start with 1 and 2 first")**
+1. A tidy-up batch of the loose ends of the batches of 2026-12-24/25 (`calib_smoother` after `estimation(lik_init = 4 or 5)`,
+   a forward-looking unit root with `lik_init = 1`, the comparisons with MATLAB still missing after an MCMC with OccBin, and
+   SW2007/NKM coverage for what is tested only on fs2000). Branch `followups-2026-12-29`.
+2. Speed of OccBin estimation (CLAUDE.md section 7): the objective first (PKF and inversion filter on NKM, bit-identical
+   results), then the mode search and the MCMC around it.
+3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
+   (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
+
+**Phases 5 and 6 (in scope since 2026-12-25, after the two steps above)**
 - Phase 5, optimal policy: `ramsey_policy`, `discretionary_policy`, `osr`,
   `evaluate_planner_objective`.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
@@ -985,8 +994,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   wrong (by up to 1.6e-3 in our runs of NKM with a random walk). No series, shock or regime moves (973,189 values of the
   smoothers of 38 unit-root runs compared with `==` by the agent: only the variances of the four runs whose diffuse periods
   have `Finf = 0` differ). After an MCMC with the same options the random initial state of each draw is drawn from the
-  variance of period 0, so the smoothed series of the draws change there too (by design; not tested: MATLAB draws from its
-  wrong variance). Reference: Dynare 7.2 with that line corrected, `test/parity/_common/use_fixed_diffuse_smoother72.m` (it
+  variance of period 0, so the smoothed series of the draws change there too: tested since 2026-12-25 against the corrected
+  MATLAB with the same random numbers (`test_occbin_mcmc_initial.jl`, entry "The random initial state of the smoother after
+  an MCMC"). Reference: Dynare 7.2 with that line corrected, `test/parity/_common/use_fixed_diffuse_smoother72.m` (it
   writes a corrected copy of the installed file into the temporary run folder by exact text replacement; nothing under the
   install changes and no copy of Dynare's file is in the repository), tested in
   `test/parity/occbin_filter_options/test_occbin_fixed_n1.jl` (7 runs, stock and corrected, 3275 checks, largest gap 2.9e-15;
@@ -1028,8 +1038,32 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `covariance_checks`, smoothers and likelihoods: 1,331,390 values compared with `==`, 53 differ, all intended (26 values of
   the state in period 0 with the diffuse filter, NaN before; 27 smoothed measurement errors of missing observations, 0
   before). The agent's comparison; the lead reran the test files.
-- **Forecasts per posterior draw with OccBin** (2026-12-25, the user's request; `test/parity/occbin_forecast_mcmc`, 115 checks
-  and 10 `@test_broken`; `occbin_posterior_draw_forecasts!` in `src/estimation/posterior_smoother.jl`). `estimation(mh_replic > 0,
+- **The random initial state of the smoother after an MCMC (OccBin, `smoothed_state_uncertainty`)** (2026-12-25,
+  `test/parity/occbin_filter_options/test_occbin_mcmc_initial.jl`, 124 checks and 12 `@test_broken`).
+  `prior_posterior_statistics_core.m` draws `x0 = U*sqrt(X)*randn + a0` from the singular value decomposition of the
+  symmetrized variance `V0` of the state in period 0, without the singular values at or below `kalman_tol`, no jitter;
+  Dynare.jl does the same. **With unit roots and the diffuse filter stock 7.2's `V0` (the `N_1` line) is not a covariance
+  matrix**: on NKM with a random walk its smallest eigenvalue is -5.0e-4 to -1.0e-4 (30 posterior draws in three cases), the
+  largest 0.02 to 0.05. MATLAB gives no message, as the singular values are the absolute values of the eigenvalues, and
+  draws from another distribution. With the line corrected the smallest eigenvalue is 0 to rounding. At the same parameter
+  draws and random numbers the correction moves the smoothed variables of a draw by up to 0.015 to 0.13 (largest per draw).
+  Dynare.jl against the corrected MATLAB with MATLAB's random numbers: largest gap 1.2e-12 (smoothed shocks), 4.9e-14
+  (smoothed variables), 1.1e-14 (`V0`), regimes equal. Stock 7.2's posterior means and variances are `@test_broken` (12,
+  selected from stock against corrected MATLAB). The piecewise smoother after the likelihood of the inversion filter draws
+  initial states too; with `smoother_inversion_filter` MATLAB drops the option (tested: no random state).
+  - `posterior_smoother` has a new optional argument `initial_state_draws` (for each draw a matrix of standard normal
+    numbers, a column for each random state). The sign of a singular vector depends on the LAPACK library, so the tests
+    change the sign of a number where Dynare.jl's singular vector is minus MATLAB's, after checking that the columns agree
+    otherwise (`initial_state_lib.jl`; needed for 4 of the 70 vectors of one forecast case on the M4, for none of the other
+    570).
+  - The NKM statistical test of the random initial states (`test_occbin_smoother_mcmc.jl`) has a deterministic comparison
+    beside it since 2026-12-25 (`fixtures_smoother_mcmc_pkf_initial.csv`, MATLAB's own random numbers): largest gap 1.2e-12,
+    regimes equal. The statistical test stays.
+  - Not exercised by any run: the other tries after a failed smoother (every draw needed one try). **Open, from reading:**
+    if the realtime pass of the restarted smoother fails, `occbin_dsge_smoother` raises an `OccbinUnsupportedError`, which
+    stops the posterior smoother, where MATLAB goes on with the linear smoother and its other tries.
+- **Forecasts per posterior draw with OccBin** (2026-12-25, the user's request; `test/parity/occbin_forecast_mcmc`, 211 checks
+  and 20 `@test_broken`; `occbin_posterior_draw_forecasts!` in `src/estimation/posterior_smoother.jl`). `estimation(mh_replic > 0,
   forecast = h)` with OccBin constraints: per draw, the piecewise-linear simulation from the last smoothed state (PKF or
   inversion filter), without shocks (`mean_forecast`), with one draw of shocks (`point_forecast`) and with measurement errors
   (`point_forecast_me`). **Dynare.jl differs from stock 7.2 on purpose**: three bugs of `prior_posterior_statistics_core.m`,
@@ -1056,10 +1090,16 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     point forecast depends on the signs of the singular vectors, i.e. on LAPACK (case `m8`).
   - The solver's `maxit = 30` and `check_ahead_periods = 30` are MATLAB's defaults of `options_.occbin.forecast`; these native
     options (`options_.occbin.forecast.*`, `SHOCKS0`, `frcst_regimes`, `replic`, `qmc`) are not read.
-  - Runs, but the forecasts are not compared with MATLAB (the smoothers they start from have their own parity tests):
-    `lik_init` 3 (`diffuse_filter`), 4 and 5, `presample`, `smoothed_state_uncertainty` (random initial states). Compared:
-    `lik_init` 1 and 2. Two constraints: the OccBin smoother refuses them. `loglinear`, `prefilter`, trends and
-    `maximum_lag > 1`: errors as before.
+  - Compared since 2026-12-25 with the corrected MATLAB (`make_fixtures_options.m`): `diffuse_filter` and `lik_init = 5` on
+    NKM with a unit root, `lik_init = 5` and `presample` on NKM, `smoothed_state_uncertainty` (random initial states,
+    MATLAB's random numbers) on NKM and, with the diffuse filter, with a unit root (there also the `N_1` line corrected):
+    largest gap 3.6e-14 (forecasts), 5.1e-13 (random initial states). `lik_init = 4` has no reference on the M4: MATLAB's
+    likelihood falls back on `lik_init = 1`, the MCMC runs, and the smoother of the first posterior draw stops with the
+    error of the mex file; only tested that Dynare.jl runs. Two constraints: the OccBin smoother refuses them. `loglinear`,
+    `prefilter`, trends and `maximum_lag > 1`: errors as before.
+  - With `presample = 10` (case `s8`) stock 7.2 stops: from its wrong initial state the simulation with shocks of a draw
+    fails (console: "forecast simulation was only successful in 0 of 1 simulations"; then the error "Index in position 2
+    exceeds array bounds."): a failure in ordinary use, not provoked.
   - Checked in the runs of stock 7.2: the order of the variables is right; `oo_.steady_state` is not the draw's steady state
     in the loop (up to 6.3e-2 away on NKM), and it is what stock 7.2 subtracts from the initial state, while the draw's own
     is added; `frcst_regimes` and `SHOCKS0` are empty; a `shocks(surprise)` block doesn't enter the forecast.
