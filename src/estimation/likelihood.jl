@@ -649,7 +649,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
             # test at the end is enough, and the filter then runs with the products, as it does after an exception
             l = try
                 multivariate_loglikelihood(Y, ssws.obs_idx_state, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws,
-                                           data_pattern, options, ssws.steady_state_start, complex_likelihood)
+                                           data_pattern, options, ssws.steady_state_start, complex_likelihood;
+                                           lagged_states = lagged_range(ssws))
             catch e
                 e isa InterruptException && rethrow()
                 NaN
@@ -701,19 +702,25 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     return ll + dloglik
 end
 
+# the smallest range of positions in the state vector that contains the lagged states. The states outside it are observed
+# variables that are not lagged, with zero columns in T: KalmanFilterTools leaves them out of its products. (An observed
+# variable that isn't lagged but stands between lagged ones stays in)
+lagged_range(ssws::SSWs) = isempty(ssws.lagged_state_ids) ? nothing : UnitRange(extrema(ssws.lagged_state_ids)...)
+
 # KalmanFilterTools' multivariate filter (`Z`: a matrix, or the positions of the observed states), with `data_pattern`
 # if it isn't empty (missing observations)
 function multivariate_loglikelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern::Vector{Vector{Int}},
-                                    options::LikelihoodOptions, steady_state_start, complex_likelihood)
+                                    options::LikelihoodOptions, steady_state_start, complex_likelihood;
+                                    lagged_states = nothing)
     kalman_tol, riccati_tol = options.kalman_tol, options.riccati_tol
     if isempty(data_pattern)
         return kalman_likelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws; kalman_tol = kalman_tol,
                                  riccati_tol = riccati_tol, steady_state_start = steady_state_start,
-                                 complex_likelihood = complex_likelihood)
+                                 complex_likelihood = complex_likelihood, lagged_states = lagged_states)
     end
     return kalman_likelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern; kalman_tol = kalman_tol,
                              riccati_tol = riccati_tol, steady_state_start = steady_state_start,
-                             complex_likelihood = complex_likelihood)
+                             complex_likelihood = complex_likelihood, lagged_states = lagged_states)
 end
 
 # MATLAB's DLIK(2:end): lik(presample + 1:end, :)(:)
