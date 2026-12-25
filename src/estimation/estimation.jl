@@ -67,7 +67,7 @@ Base.@kwdef struct EstimationOptions
     smoothed_state_uncertainty::Bool = false
     prior_trunc::Float64 = 0.0        # probability cut from each tail of the priors for the bounds of the parameters
     presample::Int = 0                # observations filtered but left out of the likelihood
-    lik_init::Int = 1                 # 1: unconditional variance, 2: Harvey_scale_factor * I
+    lik_init::Int = 1                 # 1: unconditional variance, 2: Harvey_scale_factor * I, 3: diffuse filter, 4: Riccati, 5: 2 on the unit roots
     prefilter::Int = 0                # 1: demeaned data (the mean of each observed variable is removed)
     optim::String = ""                # optim = (...) as the preprocessor writes it (JSON optim_opt)
     nodisplay::Bool = false           # no graphs shown (Dynare.jl shows none in estimation)

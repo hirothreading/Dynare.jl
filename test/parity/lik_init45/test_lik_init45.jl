@@ -107,9 +107,12 @@ end
 # case with that setting is listed, with MATLAB's movement (rows `variance_move`): the measured-noise criterion
 l45_ill_conditioned_variances(name) = startswith(name, "rw") && occursin("_pkf_5", name)
 
-# Zero variances (README.md): the two points where the M4 disagrees with MATLAB between NaN (info 45) and a value, @test_broken.
-# u_yzc: MATLAB NaN in its 5 runs, Dynare.jl a value. tr2: MATLAB a value, NaN in 2 of its 4 perturbed runs; Dynare.jl NaN
-const L45_KNOWN_NAN = (("u_yzc", "lik4/ccs_diffuse/prior_mean"), ("tr2", "lik4/data/draw_2"))
+# Known difference (README.md, "Where the Riccati equation has no usable solution"): Smets and Wouters (2007) without
+# measurement errors, lik_init = 4. The pencil of the Riccati equation has eigenvalues on the unit circle, which rounding
+# puts inside or outside: Dynare's mex file then finds a solution or switches to lik_init = 1, from one parameter vector to
+# the next (and from one perturbed run to the next: rows `switch_noise`). Dynare.jl always switches. Where MATLAB's base
+# run found a solution: @test_broken
+l45_unit_circle(part, name, setting) = part == "a" && name == "sw" && startswith(setting, "lik4") && !startswith(setting, "lik4s")
 
 const L45_INFO = l45_info()
 const L45_VALUES = l45_values()
@@ -151,9 +154,12 @@ function l45_check_objective(context, part, name, setting, file, Y, points, θs)
             # MATLAB gives a value too in some of its runs with the parameters moved by 1e-13 (README.md, "Zero variances")
             @test measured_noise_nan_check("$name $tag", fval, noise...).ok
             continue
-        elseif (name, tag) in L45_KNOWN_NAN && code != m[1]
-            println("  $name $tag: MATLAB info $(m[1]) (another code in $(noise[1]) of 4 perturbed runs), Julia info $code: @test_broken")
-            @test_broken code == m[1]
+        elseif l45_unit_circle(part, name, setting) && L45_INFO[(part, name, "switched_to_1:$tag")] == "0"
+            flips = get(L45_VALUES, (part, name, "switch_noise:$tag"), [NaN])[1]
+            @printf("  %s %s: MATLAB's solver finds a solution, fval %.10g (it switches to lik_init = 1 in %g of 4 perturbed runs); Dynare.jl switches, fval %.10g: @test_broken\n",
+                    name, tag, m[3], flips, fval)
+            @test code == m[1]
+            @test_broken g <= L45_TOL
             continue
         end
         move = get(L45_VALUES, (part, name, "move:$tag"), nothing)

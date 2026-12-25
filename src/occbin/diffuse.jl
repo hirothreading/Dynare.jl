@@ -1,5 +1,6 @@
 # The filter options of the OccBin likelihood and smoother that change the initial state of the piecewise
-# Kalman filter: lik_init = 2, and lik_init = 3 (diffuse_filter, kalman_algo = 3) with its diffuse periods.
+# Kalman filter: lik_init = 2, lik_init = 3 (diffuse_filter, kalman_algo = 3) with its diffuse periods, and
+# lik_init 4 and 5 (the variances of estimation/initial_variance.jl).
 # Ported from Dynare 7.2 (Dynare Team, GPL-3+): estimation/dsge_likelihood.m (section 3, "Initial condition of the
 # Kalman filter"), the periods before `first_period_occbin_update` of the OccBin branch of
 # kalman/likelihood/missing_observations_kalman_filter.m, and the diffuse periods of

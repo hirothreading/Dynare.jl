@@ -8,7 +8,7 @@
 # the PKF likelihood: occbin_kalman_update_engine_core in pkf.jl), and the default options of the
 # smoother in matlab/+occbin/set_default_options.m.
 #
-# Supported: one constraint, lik_init 1, 2 and 3 (diffuse_filter, kalman_algo = 3), measurement errors with a
+# Supported: one constraint, lik_init 1 to 5 (3: diffuse_filter, kalman_algo = 3), measurement errors with a
 # diagonal covariance, missing observations. Not supported (they raise an error): two constraints (the
 # solver has no initial regime guess for them), smoother_redux, the IVF
 # smoother (smoother_inversion_filter), heteroskedastic_filter, options of occbin_setup other

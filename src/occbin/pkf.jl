@@ -1,5 +1,5 @@
 # OccBin piecewise Kalman filter (PKF) likelihood. Ported from Dynare 7.2 (Dynare Team, GPL-3+):
-# estimation/dsge_likelihood.m (its OccBin set-up; lik_init 2 and 3: diffuse.jl), the OccBin branch of
+# estimation/dsge_likelihood.m (its OccBin set-up; lik_init 2 to 5: diffuse.jl), the OccBin branch of
 # kalman/likelihood/missing_observations_kalman_filter.m, +occbin/kalman_update_engine.m
 # (multivariate), +occbin/kalman_update_algo_1.m with its local function occbin_kalman_update0,
 # and the regime-only and base-regime paths of +occbin/check_regimes.m and +occbin/dynare_resolve.m.
@@ -10,7 +10,7 @@
 # (filter.periodic_solution, MATLAB's default; test/parity/occbin_pkf_me reaches it); measurement
 # errors (test/parity/occbin_pkf_me); missing observations (test/parity/occbin_pkf_missing). Not
 # ported (they raise an error): relaxation (filter_use_relaxation), the loss-function regime guess,
-# particles. Not supported either: two constraints, lik_init 4 and 5, heteroskedastic shocks. See
+# particles. Not supported either: two constraints, heteroskedastic shocks. See
 # test/parity/occbin_nkm/README.md for which branches MATLAB reaches on the parity model.
 
 """
