@@ -146,6 +146,18 @@ function occbin_dynare_solve(fun, x::AbstractVector, maxit, tolf; rng = Random.d
     return x, rc != 0
 end
 
+"What the inversion filter keeps of the OccBin solution of a period (`error_flag` 0, or the solver's code)."
+struct OccbinIVFSolution
+    error_flag::Int
+    states::Vector{Float64}   # the first period, in deviations from the steady state
+    R::Matrix{Float64}        # the impact of the shocks of the observed variables
+    regime::OccbinRegime
+end
+
+# whether two vectors have the same elements, bit for bit (0.0 and -0.0 differ)
+occbin_same_bits(a::AbstractVector{Float64}, b::AbstractVector{Float64}) =
+    length(a) == length(b) && all(i -> a[i] === b[i], eachindex(a, b))
+
 """
     occbin_ivf_loglikelihood(θ, context, observations; trace = false)
 
@@ -224,13 +236,28 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
     function match(err, current_obs, ids, exo)
         opts.SHOCKS = reshape(collect(Float64, err), 1, :)
-        sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts)
+        sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts; reuse_output = true)::OccbinSolution
         if sol.error_flag == 0
             resids = (sol.piecewise[1, ids] .+ ys[ids]) .- current_obs
-            return resids, sol.R[ids, exo, 1], sol
+            return resids, sol.R[ids, exo, 1], OccbinIVFSolution(0, sol.piecewise[1, :], sol.R[:, exo, 1], sol.regime_history[1])
         else
-            return fill(100.0, length(current_obs)), fill(NaN, length(ids), length(exo)), sol
+            return fill(100.0, length(current_obs)), fill(NaN, length(ids), length(exo)),
+                   OccbinIVFSolution(sol.error_flag, Float64[], zeros(0, 0), occbin_base_regime(1))
         end
+    end
+    # the evaluations of the current period: dynare_solve and csolve evaluate the same shocks up to three
+    # times (the starting point, each accepted step), and the solution is evaluated once more; `match` is
+    # a function of the shocks alone within a period, so that a repeated one is looked up (the same bits)
+    evaluated = Vector{Float64}[]
+    values = Tuple{Vector{Float64}, Matrix{Float64}, OccbinIVFSolution}[]
+    function match_once(err, current_obs, ids, exo)
+        k = findlast(e -> occbin_same_bits(e, err), evaluated)
+        if k === nothing
+            push!(evaluated, collect(Float64, err))
+            push!(values, match(err, current_obs, ids, exo))
+            return values[end]
+        end
+        return values[k]
     end
     solver = OccbinSolverOptions()
     for t in 1:sample_length
@@ -240,17 +267,19 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
         current_obs = obs[inan, t]
         opts.endo_init = copy(init_val)
         opts.exo_pos = exo
-        fun = e -> match(e, current_obs, ids, exo)[1:2]
+        empty!(evaluated)
+        empty!(values)
+        fun = e -> match_once(e, current_obs, ids, exo)[1:2]
         err, exitflag = occbin_dynare_solve(fun, zeros(length(inan)), solver.maxit, solver.solve_tolf)
         exitflag && return fail(304)
-        resids, _, sol = match(err, current_obs, ids, exo)
+        resids, _, sol = match_once(err, current_obs, ids, exo)
         sol.error_flag == 0 || return fail(sol.error_flag)
         filtered_errs[inan, t] = err
         # MATLAB: out.piecewise(1,:)' - out.ys, with out.piecewise in levels
-        init_val = (sol.piecewise[1, :] .+ ys) .- ys
+        init_val = (sol.states .+ ys) .- ys
         stateval[:, t] = init_val
-        Emat[:, inan, t] = sol.R[:, exo, 1]
-        push!(regime_history, sol.regime_history[1])
+        Emat[:, inan, t] = sol.R
+        push!(regime_history, sol.regime)
         maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
         maximum(abs.(resids)) > 0.001 && return fail(303, maximum(abs.(resids)) * 100)
     end

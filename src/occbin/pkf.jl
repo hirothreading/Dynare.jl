@@ -32,6 +32,90 @@ Base.@kwdef struct OccbinLikelihoodOptions
     max_number_of_iterations::Int = 10
 end
 
+"The arrays that one PKF update returns ([`OccbinPKFUpdate`](@ref)), reused between updates."
+struct OccbinPKFSlot
+    a::Matrix{Float64}
+    a1::Vector{Float64}
+    P::Matrix{Float64}
+    Pnext::Matrix{Float64}
+    P1::Matrix{Float64}
+    v::Vector{Float64}
+    T::Matrix{Float64}
+    R::Matrix{Float64}
+    C::Vector{Float64}
+end
+OccbinPKFSlot(mm::Int, nexo::Int, pp::Int) =
+    OccbinPKFSlot(zeros(mm, 2), zeros(mm), zeros(mm, mm), zeros(mm, mm), zeros(mm, mm), zeros(pp), zeros(mm, mm),
+                  zeros(mm, nexo), zeros(mm))
+
+"The observation equation of a period (`di`: the observed variables), and work arrays of its sizes."
+struct OccbinPKFObserved
+    di::Vector{Int}
+    ZZ::Matrix{Float64}      # Z[di, :]
+    HH::Matrix{Float64}      # H[di, di]
+    ZP::Matrix{Float64}      # length(di) × states
+    F::Matrix{Float64}
+    PZ::Matrix{Float64}      # states × length(di)
+    PZI::Matrix{Float64}
+    v::Vector{Float64}
+    iFv::Vector{Float64}
+end
+OccbinPKFObserved(Z::Matrix{Float64}, H::Matrix{Float64}, di::Vector{Int}) =
+    OccbinPKFObserved(copy(di), Z[di, :], H[di, di], zeros(length(di), size(Z, 2)), zeros(length(di), length(di)),
+                      zeros(size(Z, 2), length(di)), zeros(size(Z, 2), length(di)), zeros(length(di)), zeros(length(di)))
+
+"""
+Work arrays of the PKF likelihood (one evaluation). The first block describes the window (t-1, t) of
+the period being updated: the inputs shared by all its updates ([`occbin_pkf_window!`](@ref)).
+"""
+mutable struct OccbinPKFWork
+    a0::Vector{Float64}      # the updated state of t-1 and its variance
+    P0::Matrix{Float64}
+    a11::Vector{Float64}     # the prediction for t-1 and its variance
+    P11::Matrix{Float64}
+    T::Matrix{Float64}       # the matrices of t under the regimes guessed in t-1
+    R::Matrix{Float64}
+    C::Vector{Float64}
+    first::OccbinPKFObserved
+    second::OccbinPKFObserved
+    first_error::Int         # 325 or 326: the forecast error variance of t-1
+    L1::Matrix{Float64}
+    Zv1::Vector{Float64}     # ZZ' * iF * v of t-1
+    Y::Vector{Float64}       # the observed values of t
+    updates::Int             # number of updates of the period so far
+    slots::Vector{OccbinPKFSlot}
+    # of one update
+    T2::Matrix{Float64}      # the matrices of t under the regime found by the solver
+    R2::Matrix{Float64}
+    C2::Vector{Float64}
+    C0::Vector{Float64}      # zeros: the constant of the reference regime
+    RQ::Matrix{Float64}
+    QQ::Matrix{Float64}
+    TP::Matrix{Float64}
+    K::Matrix{Float64}
+    L::Matrix{Float64}
+    KP::Matrix{Float64}
+    QRt::Matrix{Float64}
+    r0::Vector{Float64}      # zeros
+    r::Vector{Float64}
+    r2::Vector{Float64}
+    alphahat::Vector{Float64}   # the smoothed state of t-1 and the smoothed shocks of t
+    etahat::Vector{Float64}
+    shocks::Matrix{Float64}  # inputs of the solver
+    endo_init::Vector{Float64}
+    exo_pos::Vector{Int}
+end
+function OccbinPKFWork(mm::Int, nexo::Int, n_vars::Int, Z::Matrix{Float64}, H::Matrix{Float64})
+    pp = size(Z, 1)
+    v() = zeros(mm)
+    M() = zeros(mm, mm)
+    B() = zeros(mm, nexo)
+    none = OccbinPKFObserved(Z, H, Int[])
+    return OccbinPKFWork(v(), M(), v(), M(), M(), B(), v(), none, none, 0, M(), v(), zeros(pp), 0, [OccbinPKFSlot(mm, nexo, pp) for _ in 1:4],
+                         M(), B(), v(), v(), B(), M(), M(), M(), M(), M(), zeros(nexo, mm), v(), v(), v(), v(), zeros(nexo),
+                         zeros(3, nexo), zeros(n_vars), collect(1:nexo))
+end
+
 "The linear state space and OccBin regime matrices of one parameter vector."
 struct OccbinPKFModel
     DM::OccbinDM
@@ -46,6 +130,7 @@ struct OccbinPKFModel
     Z::Matrix{Float64}
     simul::OccbinSimulOptions
     options::OccbinLikelihoodOptions
+    work::OccbinPKFWork      # work arrays of the likelihood: one task at a time
 end
 
 # minus twice the log density of a period, less a constant: complex where det(F) < 0 (an indefinite
@@ -57,90 +142,117 @@ const PKFLik = Union{Float64, ComplexF64}
 occbin_matlab_min(x::AbstractVector) = any(e -> e isa Complex, x) ? ((i = argmin(abs.(x))); (x[i], i)) : findmin(x)
 
 """
-    occbin_kalman_update0!(a, a1, P, P1, data_index, Z, v, Y, H, Q, TT, RR, CC, iF, L)
+    occbin_rank_deficient(F, dF = det(F))
 
-Ported from the local function occbin_kalman_update0 of matlab/+occbin/kalman_update_algo_1.m:
-the Kalman update of the second period of a two-period window with the matrices `TT[:, :, 2]`,
-`RR[:, :, 2]`, `CC[:, 2]`, then the smoother over the window. Updates `a`, `a1`, `P`, `P1`, `v`
-in place and returns the smoothed states, smoothed shocks, likelihood contribution and an error
-code.
+Whether `rank(F) < size(F, 1)`. `rank` counts the singular values above `n * eps * s[1]`; where the
+determinant shows that the smallest one is far above this bound (it is at least `|det(F)| / s[1]^(n-1)`),
+the singular values are not computed.
 """
-function occbin_kalman_update0!(a, a1, P, P1, data_index, Z, v, Y, H, Q, TT, RR, CC, iF, L)
-    mm = size(a, 1)
-    alphahat = fill(NaN, mm, 2)
-    etahat = fill(NaN, size(Q, 1), 2)
-    lik = Inf
-    t = 2
-    T = TT[:, :, t]
-    R = RR[:, :, t]
-    C = CC[:, t]
-    QQ = R * Q * transpose(R)
-    a1[:, t] = T * a[:, t-1] + C
-    a[:, t] = a1[:, t]
-    P1[:, :, t] = T * P[:, :, t-1] * T' + QQ
-    P[:, :, t] = P1[:, :, t]
-    di = data_index[t]
-    if isempty(di)
-        L[t] = Matrix{Float64}(I, mm, mm)
-        lik = 0.0
-    else
-        ZZ = Z[di, :]
-        v[di, t] = Y[di, t] - ZZ * a[:, t]
-        F = ZZ * P[:, :, t] * ZZ' + H[di, di]
-        any(isnan, F) && return alphahat, etahat, lik, 325
-        rank(F) < size(F, 1) && return alphahat, etahat, lik, 326
-        dF = det(F)
-        log_dF = dF < 0 ? log(complex(dF)) : log(dF)
-        iF[t] = inv(F)
-        lik = log_dF + transpose(v[di, t]) * iF[t] * v[di, t] + length(di) * log(2π)
-        PZI = P[:, :, t] * ZZ' * iF[t]
-        a[:, t] = a[:, t] + PZI * v[di, t]
-        K = PZI * ZZ
-        L[t] = I - K
-        P[:, :, t] = P[:, :, t] - K * P[:, :, t]
-    end
-    r = zeros(mm, 3)
-    for t in (2, 1)
-        di = data_index[t]
-        if isempty(di)
-            r[:, t] = L[t]' * r[:, t+1]
-        else
-            ZZ = Z[di, :]
-            r[:, t] = ZZ' * iF[t] * v[di, t] + L[t]' * r[:, t+1]
-        end
-        QRt = Q * transpose(RR[:, :, t])
-        alphahat[:, t] = a1[:, t] + P1[:, :, t] * r[:, t]
-        etahat[:, t] = QRt * r[:, t]
-        r[:, t] = TT[:, :, t]' * r[:, t]
-    end
-    return alphahat, etahat, lik, 0
+function occbin_rank_deficient(F::Matrix{Float64}, dF::Float64 = det(F))
+    n = size(F, 1)
+    scale = norm(F)^n
+    1e-280 < scale < 1e280 && abs(dF) > 1e-10 * scale && return false
+    return rank(F) < n
 end
 
-"Result of one PKF update (the outputs of kalman_update_algo_1.m that the filter uses)."
+"""
+    occbin_kalman_update0!(m, slot, T, R, C) -> (lik, error_flag)
+
+Ported from the local function occbin_kalman_update0 of matlab/+occbin/kalman_update_algo_1.m:
+the Kalman update of the second period of the window (`m.work`) with the matrices `T`, `R`, `C`, then
+the smoother over the window. Returns the likelihood contribution and an error code; the prediction
+of the state and its variance and the updated variance are in `slot` (`a1`, `P1`, `P`, and the
+forecast errors `v`), the smoothed state of the first period and the smoothed shocks of the second
+one in `m.work.alphahat` and `m.work.etahat`. (What MATLAB's function also computes and
+kalman_update_algo_1.m doesn't use is left out: the updated state, the other smoothed values.)
+"""
+function occbin_kalman_update0!(m::OccbinPKFModel, slot::OccbinPKFSlot, T::Matrix{Float64}, R::Matrix{Float64}, C::Vector{Float64})
+    w = m.work
+    Q = m.Q
+    # every product below is the same call on the same operands as in the expression beside it
+    QQ = mul!(w.QQ, mul!(w.RQ, R, Q), transpose(R))                      # R * Q * transpose(R)
+    a1 = mul!(slot.a1, T, w.a0)                                          # T * a + C
+    a1 .+= C
+    P1 = mul!(slot.P1, mul!(w.TP, T, w.P0), T')                          # T * P * T' + QQ
+    P1 .+= QQ
+    o = w.second
+    r = w.r
+    if isempty(o.di)
+        lik = 0.0
+        copyto!(slot.P, P1)
+        fill!(r, 0.0)
+    else
+        ZZ, F, v = o.ZZ, o.F, slot.v
+        mul!(v, ZZ, a1)                                                  # Y - ZZ * a
+        v .= w.Y .- v
+        mul!(F, mul!(o.ZP, ZZ, P1), ZZ')                                 # ZZ * P * ZZ' + H
+        F .+= o.HH
+        any(isnan, F) && return Inf, 325
+        dF = det(F)
+        occbin_rank_deficient(F, dF) && return Inf, 326
+        log_dF = dF < 0 ? log(complex(dF)) : log(dF)
+        iF = inv(F)
+        lik = log_dF + transpose(v) * iF * v + length(o.di) * log(2π)
+        PZI = mul!(o.PZI, mul!(o.PZ, P1, ZZ'), iF)                       # P * ZZ' * iF
+        K = mul!(w.K, PZI, ZZ)
+        L = occbin_eye_minus!(w.L, K)
+        slot.P .= P1 .- mul!(w.KP, K, P1)
+        mul!(r, ZZ', mul!(o.iFv, iF, v))                                 # ZZ' * iF * v + L' * r
+        r .+= mul!(w.r2, L', w.r0)
+    end
+    mul!(w.etahat, mul!(w.QRt, Q, transpose(R)), r)
+    r2 = mul!(w.r2, T', r)
+    # the first period
+    mul!(r, w.L1', r2)
+    isempty(w.first.di) || (r .= w.Zv1 .+ r)
+    mul!(w.alphahat, w.P11, r)
+    w.alphahat .= w.a11 .+ w.alphahat
+    return lik, 0
+end
+
+# L = I - K, with the operations of LinearAlgebra
+function occbin_eye_minus!(L::Matrix{Float64}, K::Matrix{Float64})
+    L .= .-K
+    for i in axes(L, 1)
+        L[i, i] += 1.0
+    end
+    return L
+end
+
+"""
+Result of one PKF update (the outputs of kalman_update_algo_1.m that the filter uses). The arrays
+belong to the model's work arrays: the filter copies them before the next period.
+"""
 struct OccbinPKFUpdate
     a::Matrix{Float64}            # mm × 2: the updated state at t and the prediction for t+1
-    a1::Matrix{Float64}
-    P::Array{Float64, 3}
-    P1::Array{Float64, 3}
-    v::Matrix{Float64}
-    T::Array{Float64, 3}
-    R::Array{Float64, 3}
-    C::Matrix{Float64}
+    a1::Vector{Float64}           # the prediction for t and its variance P1
+    P::Matrix{Float64}            # the variance of the updated state, and of the prediction for t+1
+    Pnext::Matrix{Float64}
+    P1::Matrix{Float64}
+    v::Vector{Float64}            # the forecast errors of the observed variables of t
+    T::Matrix{Float64}            # the matrices of t+1
+    R::Matrix{Float64}
+    C::Vector{Float64}
     regimes::Vector{OccbinRegime}
     error_flag::Int
     lik::PKFLik
 end
+OccbinPKFUpdate(s::OccbinPKFSlot, regimes, error_flag, lik) =
+    OccbinPKFUpdate(s.a, s.a1, s.P, s.Pnext, s.P1, s.v, s.T, s.R, s.C, regimes, error_flag, lik)
 
-function occbin_pkf_failed(m::OccbinPKFModel, error_flag, a, a1, P, P1, v)
-    mm = length(m.rv)
-    nexo = size(m.R0, 2)
-    return OccbinPKFUpdate(a, a1, P, P1, v, fill(NaN, mm, mm, 2), fill(NaN, mm, nexo, 2), fill(NaN, mm, 2),
-                           OccbinRegime[], error_flag, Inf)
-end
+occbin_pkf_failed(slot::OccbinPKFSlot, error_flag) = OccbinPKFUpdate(slot, OccbinRegime[], error_flag, Inf)
+
+# a copy of the options that shares the arrays: the callers replace them, they don't write into them
+occbin_copy_options(o::OccbinSimulOptions) =
+    OccbinSimulOptions(ntuple(i -> getfield(o, i), Val(fieldcount(OccbinSimulOptions)))...)
 
 function occbin_pkf_solve(m::OccbinPKFModel, opts::OccbinSimulOptions)
-    return occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts)
+    return occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts)::OccbinSolution
 end
+
+# the solution for the likelihood: its arrays are overwritten by the next call
+occbin_pkf_solve!(m::OccbinPKFModel, opts::OccbinSimulOptions) =
+    occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts; reuse_output = true)::OccbinSolution
 
 """
     occbin_backward_map_regime(regime, regimestart)
@@ -170,7 +282,7 @@ function occbin_regime_matrices(m::OccbinPKFModel, regime::OccbinRegime)
     if regime == occbin_base_regime(1)
         return m.T0, m.R0, zeros(length(rv))
     end
-    opts = deepcopy(m.simul)
+    opts = occbin_copy_options(m.simul)
     opts.piecewise_only = true
     opts.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
     opts.init_regime = [regime]
@@ -185,69 +297,91 @@ function occbin_regime_matrices(m::OccbinPKFModel, regime::OccbinRegime)
 end
 
 """
-    occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes0)
+    occbin_pkf_window!(m, a0, P0, a1, P1, v, Y, data_index)
+
+Prepares the updates of a period: copies the updated state `a0`, `P0` and the prediction `a1`, `P1` of the
+period before it into `m.work`, with that period's forecast errors `v`, the observations `Y` of the
+period and the observed variables of the two (`data_index`), and computes what the smoother needs from
+the first period of the window (the start of kalman_update_algo_1.m: it doesn't depend on the regimes).
+"""
+function occbin_pkf_window!(m::OccbinPKFModel, a0, P0, a1, P1, v, Y, data_index)
+    w = m.work
+    copyto!(w.a0, a0)
+    copyto!(w.P0, P0)
+    copyto!(w.a11, a1)
+    copyto!(w.P11, P1)
+    w.updates = 0
+    di1, di2 = data_index
+    w.first.di == di1 || (w.first = OccbinPKFObserved(m.Z, m.H, di1))
+    w.second.di == di2 || (w.second = OccbinPKFObserved(m.Z, m.H, di2))
+    resize!(w.Y, length(di2))
+    for (i, j) in enumerate(di2)
+        w.Y[i] = Y[j]
+    end
+    foreach(slot -> resize!(slot.v, length(di2)), w.slots)
+    w.first_error = 0
+    if isempty(di1)
+        copyto!(w.L1, I)
+        return nothing
+    end
+    o = w.first
+    ZZ, F = o.ZZ, o.F
+    mul!(F, mul!(o.ZP, ZZ, w.P11), ZZ')
+    F .+= o.HH
+    if any(isnan, F)
+        w.first_error = 325
+        return nothing
+    elseif occbin_rank_deficient(F)
+        w.first_error = 326
+        return nothing
+    end
+    sig = sqrt.(abs.(diag(F)))
+    S = sig * sig'
+    iF = inv(F ./ S) ./ S
+    if any(<(0), diag(F))
+        # MATLAB's sig = sqrt(diag(F)) is imaginary for a negative variance and sig' its conjugate:
+        # inv(F./(sig*sig'))./(sig*sig') then has the sign of the elements that pair a negative
+        # with a positive variance changed
+        iF .*= sign.(diag(F)) * transpose(sign.(diag(F)))
+    end
+    PZI = mul!(o.PZI, mul!(o.PZ, w.P11, ZZ'), iF)
+    occbin_eye_minus!(w.L1, mul!(w.K, PZI, ZZ))
+    for (i, j) in enumerate(di1)
+        o.v[i] = v[j]
+    end
+    mul!(w.Zv1, ZZ', mul!(o.iFv, iF, o.v))
+    return nothing
+end
+
+"""
+    occbin_kalman_update_algo_1(m, regimes0; guess_regime = false)
 
 Ported from matlab/+occbin/kalman_update_algo_1.m (Dynare 7.2): the PKF update of one period,
-on the window (t-1, t). With `regimes0 === nothing` the first pass uses the reference regime;
-otherwise it uses the matrices in `TT`, `RR`, `CC` (the regimes guessed from the previous
-period). The regime is then found by guess and verify: smoothed shocks and state feed the OccBin
-solver, whose regime gives new matrices, until the regime no longer changes.
+on the window (t-1, t) prepared by [`occbin_pkf_window!`](@ref). With `regimes0 === nothing` the first
+pass uses the reference regime; otherwise it uses the matrices `T`, `R`, `C` of `m.work` (the regimes
+guessed from the previous period). The regime is then found by guess and verify: smoothed shocks and
+state feed the OccBin solver, whose regime gives new matrices, until the regime no longer changes.
 """
-function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data_index, vin, Y,
-                                     TTin, RRin, CCin, regimes0::Union{Nothing, Vector{OccbinRegime}};
+function occbin_kalman_update_algo_1(m::OccbinPKFModel, regimes0::Union{Nothing, Vector{OccbinRegime}};
                                      guess_regime::Bool = false)
-    mm = length(m.rv)
-    nexo = size(m.R0, 2)
-    nc = 1
+    w = m.work
     rv = m.rv
-    base = occbin_base_regime(nc)
-    regimes_ = [base, base, base]
-    a = zeros(mm, 2)
-    a[:, 1] = a0
-    a1 = copy(a1in)
-    P = zeros(mm, mm, 2)
-    P[:, :, 1] = P0
-    P1 = copy(P1in)
-    v = copy(vin)
-    TT = copy(TTin)
-    RR = copy(RRin)
-    CC = copy(CCin)
     Q = m.Q
-    # first period of the window
-    iF = Vector{Matrix{Float64}}(undef, 2)
-    L = Vector{Matrix{Float64}}(undef, 2)
-    di = data_index[1]
-    if isempty(di)
-        iF[1] = zeros(0, 0)
-        L[1] = Matrix{Float64}(I, mm, mm)
-    else
-        ZZ = m.Z[di, :]
-        F = ZZ * P1[:, :, 1] * ZZ' + m.H[di, di]
-        any(isnan, F) && return occbin_pkf_failed(m, 325, a, a1, P, P1, v)
-        rank(F) < size(F, 1) && return occbin_pkf_failed(m, 326, a, a1, P, P1, v)
-        sig = sqrt.(abs.(diag(F)))
-        iF[1] = inv(F ./ (sig * sig')) ./ (sig * sig')
-        if any(<(0), diag(F))
-            # MATLAB's sig = sqrt(diag(F)) is imaginary for a negative variance and sig' its conjugate:
-            # inv(F./(sig*sig'))./(sig*sig') then has the sign of the elements that pair a negative
-            # with a positive variance changed
-            iF[1] .*= sign.(diag(F)) * transpose(sign.(diag(F)))
-        end
-        PZI = P1[:, :, 1] * ZZ' * iF[1]
-        L[1] = I - PZI * ZZ
-    end
+    # a period makes at most two updates before the brute-force guesses, which come in pairs of which the
+    # last two are compared (occbin_kalman_update_engine_core): four sets of arrays
+    w.updates += 1
+    slot = w.slots[w.updates <= 2 ? w.updates : 3 + iseven(w.updates)]
+    w.first_error != 0 && return occbin_pkf_failed(slot, w.first_error)
+    T2, R2, C2 = w.T, w.R, w.C
     if regimes0 === nothing
         # base regime for the second period (occbin.dynare_resolve with the base regime)
-        TT[:, :, 2] = m.T0
-        RR[:, :, 2] = m.R0
-        CC[:, 2] .= 0
-        regimes0 = copy(regimes_)
+        T2, R2, C2 = m.T0, m.R0, w.C0
+        base = occbin_base_regime(1)
+        regimes0 = [base, base, base]
     elseif guess_regime
         # matrices of the guessed regime, and the regimes it implies for the next two periods
+        base = occbin_base_regime(1)
         T2, R2, C2 = occbin_regime_matrices(m, regimes0[1])
-        TT[:, :, 2] = T2
-        RR[:, :, 2] = R2
-        CC[:, 2] = C2
         regimes0 = copy(regimes0)
         bindx = occbin_backward_map_regime(regimes0[1].regime[1], regimes0[1].regimestart[1])
         bindx = bindx[2:end]
@@ -259,66 +393,56 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
         length(regimes0) < 3 && push!(regimes0, base)
         regimes0[3] = OccbinRegime([r], [rs])
     end
-    alphahat, etahat, lik, error_flag =
-        occbin_kalman_update0!(a, a1, P, P1, data_index, m.Z, v, Y, m.H, Q, TT, RR, CC, iF, L)
-    error_flag != 0 && return occbin_pkf_failed(m, error_flag, a, a1, P, P1, v)
-    opts = deepcopy(m.simul)
-    opts.SHOCKS = zeros(3, nexo)
-    opts.exo_pos = collect(1:nexo)
-    opts.SHOCKS[1, :] = etahat[:, 2]
-    endo_init = zeros(length(m.ys))
-    endo_init[rv] = alphahat[:, 1]
-    opts.endo_init = endo_init
+    lik, error_flag = occbin_kalman_update0!(m, slot, T2, R2, C2)
+    error_flag != 0 && return occbin_pkf_failed(slot, error_flag)
+    opts = occbin_copy_options(m.simul)
+    opts.SHOCKS = fill!(w.shocks, 0.0)
+    opts.exo_pos = w.exo_pos
+    opts.endo_init = fill!(w.endo_init, 0.0)
+    occbin_set_solver_inputs!(w, rv)
     opts.init_regime = OccbinRegime[]
     if guess_regime
-        opts_guess = deepcopy(opts)
+        opts_guess = occbin_copy_options(opts)
         opts_guess.init_regime = regimes0
-        out = occbin_pkf_solve(m, opts_guess)
-        out.error_flag != 0 && (out = occbin_pkf_solve(m, opts))
+        out = occbin_pkf_solve!(m, opts_guess)
+        out.error_flag != 0 && (out = occbin_pkf_solve!(m, opts))
     else
-        out = occbin_pkf_solve(m, opts)
+        out = occbin_pkf_solve!(m, opts)
         if out.error_flag != 0
-            opts_retry = deepcopy(opts)
+            opts_retry = occbin_copy_options(opts)
             opts_retry.init_regime = regimes0
-            out = occbin_pkf_solve(m, opts_retry)
+            out = occbin_pkf_solve!(m, opts_retry)
         end
     end
-    out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
+    out.error_flag != 0 && return occbin_pkf_failed(slot, out.error_flag)
     regimes_ = out.regime_history
-    myregime = any(any(r) for reg in regimes_ for r in reg.regime)
-    regime_hist = [regimes0[1]]
-    lik_hist = PKFLik[lik]
     niter = 1
-    is_periodic = false
-    if myregime || regimes_[1] != regimes0[1]
+    if regimes_[1] != regimes0[1]
+        regime_hist = [regimes0[1]]
+        lik_hist = PKFLik[lik]
+        is_periodic = false
         while regimes_[1] != regimes0[1] && !is_periodic && out.error_flag == 0 &&
               niter <= m.options.max_number_of_iterations
             niter += 1
-            TT[:, :, 2] = out.T[rv, rv, 1]
-            RR[:, :, 2] = out.R[rv, :, 1]
-            CC[:, 2] = out.C[rv, 1]
+            T2, R2, C2 = occbin_solution_matrices!(w.T2, w.R2, w.C2, out, rv, 1)
             push!(regime_hist, regimes_[1])
-            alphahat, etahat, lik, error_flag =
-                occbin_kalman_update0!(a, a1, P, P1, data_index, m.Z, v, Y, m.H, Q, TT, RR, CC, iF, L)
-            error_flag != 0 && return occbin_pkf_failed(m, error_flag, a, a1, P, P1, v)
+            lik, error_flag = occbin_kalman_update0!(m, slot, T2, R2, C2)
+            error_flag != 0 && return occbin_pkf_failed(slot, error_flag)
             push!(lik_hist, lik)
-            opts.SHOCKS[1, :] = etahat[:, 2]
-            endo_init = zeros(length(m.ys))
-            endo_init[rv] = alphahat[:, 1]
-            opts.endo_init = endo_init
+            occbin_set_solver_inputs!(w, rv)
             opts.init_regime = [regimes_[1]]
             opts.periods = max(opts.periods, maximum(maximum(s) for reg in regimes_ for s in reg.regimestart))
-            out = occbin_pkf_solve(m, opts)
+            out = occbin_pkf_solve!(m, opts)
             if out.error_flag != 0
-                opts_retry = deepcopy(opts)
+                opts_retry = occbin_copy_options(opts)
                 opts_retry.init_regime = OccbinRegime[]
-                out = occbin_pkf_solve(m, opts_retry)
+                out = occbin_pkf_solve!(m, opts_retry)
             end
-            out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
+            out.error_flag != 0 && return occbin_pkf_failed(slot, out.error_flag)
             regimes0 = regimes_
             regimes_ = out.regime_history
-            k0 = findfirst(k -> regime_hist[k] == regimes_[1], 1:niter-1)
-            is_periodic = k0 !== nothing
+            k0 = occbin_find_regime(regime_hist, regimes_[1], niter - 1)
+            is_periodic = k0 > 0
             if is_periodic
                 # options_.occbin.filter.periodic_solution (true by default): project
                 # conditional on the regime of the cycle with the smallest lik (the most likely)
@@ -326,15 +450,12 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
                 opts.init_regime = [regime_hist[k0+im-1]]
                 opts.periods = max(opts.periods, maximum(maximum(s) for reg in regimes0 for s in reg.regimestart))
                 opts.maxit = 1
-                out = occbin_pkf_solve(m, opts)
-                out.error_flag != 0 && return occbin_pkf_failed(m, out.error_flag, a, a1, P, P1, v)
+                out = occbin_pkf_solve!(m, opts)
+                out.error_flag != 0 && return occbin_pkf_failed(slot, out.error_flag)
                 regimes_ = out.regime_history
-                TT[:, :, 2] = out.T[rv, rv, 1]
-                RR[:, :, 2] = out.R[rv, :, 1]
-                CC[:, 2] = out.C[rv, 1]
-                alphahat, etahat, lik, error_flag =
-                    occbin_kalman_update0!(a, a1, P, P1, data_index, m.Z, v, Y, m.H, Q, TT, RR, CC, iF, L)
-                error_flag != 0 && return occbin_pkf_failed(m, error_flag, a, a1, P, P1, v)
+                T2, R2, C2 = occbin_solution_matrices!(w.T2, w.R2, w.C2, out, rv, 1)
+                lik, error_flag = occbin_kalman_update0!(m, slot, T2, R2, C2)
+                error_flag != 0 && return occbin_pkf_failed(slot, error_flag)
             end
         end
     end
@@ -343,19 +464,51 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, a0, a1in, P0, P1in, data
         error_flag = 331
     end
     if error_flag == 0
-        ysr = transpose(m.ys[rv])
-        a = transpose((out.piecewise[1:2, rv] .+ ysr) .- ysr)
+        for (i, j) in enumerate(rv), t in 1:2
+            slot.a[i, t] = (out.piecewise[t, j] + m.ys[j]) - m.ys[j]
+        end
         regimes_ = regimes_[1:3]
     else
         lik = Inf
     end
-    T = out.T[rv, rv, 1:2]
-    R = out.R[rv, :, 1:2]
-    C = out.C[rv, 1:2]
-    QQ = R[:, :, 2] * Q * transpose(R[:, :, 2])
-    P[:, :, 1] = P[:, :, 2]
-    P[:, :, 2] = T[:, :, 2] * P[:, :, 1] * transpose(T[:, :, 2]) + QQ
-    return OccbinPKFUpdate(a, a1, P, P1, v, T, R, C, regimes_, error_flag, lik)
+    T, R, _ = occbin_solution_matrices!(slot.T, slot.R, slot.C, out, rv, 2)
+    QQ = mul!(w.QQ, mul!(w.RQ, R, Q), transpose(R))
+    mul!(slot.Pnext, mul!(w.TP, T, slot.P), transpose(T))
+    slot.Pnext .+= QQ
+    return OccbinPKFUpdate(slot, regimes_, error_flag, lik)
+end
+
+# the smoothed shocks and state of occbin_kalman_update0! as inputs of the solver
+function occbin_set_solver_inputs!(w::OccbinPKFWork, rv::Vector{Int})
+    for j in eachindex(w.etahat)
+        w.shocks[1, j] = w.etahat[j]
+    end
+    for (i, j) in enumerate(rv)
+        w.endo_init[j] = w.alphahat[i]
+    end
+    return nothing
+end
+
+# T, R, C = out.T[rv, rv, t], out.R[rv, :, t], out.C[rv, t]
+function occbin_solution_matrices!(T, R, C, out::OccbinSolution, rv::Vector{Int}, t::Int)
+    for (j, l) in enumerate(rv), (i, k) in enumerate(rv)
+        T[i, j] = out.T[k, l, t]
+    end
+    for j in axes(R, 2), (i, k) in enumerate(rv)
+        R[i, j] = out.R[k, j, t]
+    end
+    for (i, k) in enumerate(rv)
+        C[i] = out.C[k, t]
+    end
+    return T, R, C
+end
+
+# the position of `regime` among the first `n` of `regimes`, 0 if it isn't there
+function occbin_find_regime(regimes::Vector{OccbinRegime}, regime::OccbinRegime, n::Int)
+    for k in 1:n
+        regimes[k] == regime && return k
+    end
+    return 0
 end
 
 """
@@ -428,15 +581,18 @@ function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime}
                 break
             end
         end
-        if info2 == 0
+        if info2 == 0 && use !== nothing
             info0 = 0
             info1 = 0
-            if !any(use.regimes[1] == r for r in regvec)
-                push!(regvec, use.regimes[1])
+            # (a variable of its own: captured by the comparison, `use`, which this function reassigns, is
+            # boxed and the result type-unstable)
+            guessed = use.regimes[1]
+            if !any(==(guessed), regvec)
+                push!(regvec, guessed)
                 push!(likvec, use.lik)
             end
         end
-        if info2 == 0 && real(use.lik) < real(lik)
+        if info2 == 0 && use !== nothing && real(use.lik) < real(lik)
             res = use
             lik = use.lik
         end
@@ -457,17 +613,15 @@ function occbin_kalman_update_engine_core(update, regimes_::Vector{OccbinRegime}
 end
 
 """
-    occbin_kalman_update_engine(m, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC, regimes_)
+    occbin_kalman_update_engine(m, regimes_)
 
 Ported from matlab/+occbin/kalman_update_engine.m (Dynare 7.2, multivariate filter): see
-[`occbin_kalman_update_engine_core`](@ref), with the updates of kalman_update_algo_1.m.
+[`occbin_kalman_update_engine_core`](@ref), with the updates of kalman_update_algo_1.m on the window
+prepared by [`occbin_pkf_window!`](@ref).
 """
-function occbin_kalman_update_engine(m::OccbinPKFModel, t, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC,
-                                     regimes_::Vector{OccbinRegime})
-    update = (regimes0, guess) -> occbin_kalman_update_algo_1(m, a0, a1, P0, P1, data_index, v, Y, TT, RR, CC,
-                                                               regimes0; guess_regime = guess)
-    res, error_flag, lik = occbin_kalman_update_engine_core(update, regimes_)
-    return OccbinPKFUpdate(res.a, res.a1, res.P, res.P1, res.v, res.T, res.R, res.C, res.regimes, error_flag, lik)
+function occbin_kalman_update_engine(m::OccbinPKFModel, regimes_::Vector{OccbinRegime})
+    update = (regimes0, guess) -> occbin_kalman_update_algo_1(m, regimes0; guess_regime = guess)
+    return occbin_kalman_update_engine_core(update, regimes_)
 end
 
 """
@@ -521,7 +675,7 @@ function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
     simul.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
     return OccbinPKFModel(DM, setup.difference, copy(context.work.params), ys, rv,
                           DM.decrulea[rv, rv], DM.decruleb[rv, :], copy(model.Sigma_e), H, Z,
-                          simul, options)
+                          simul, options, OccbinPKFWork(length(rv), size(DM.decruleb, 2), DM.n_vars, Z, H))
 end
 
 """
@@ -629,9 +783,11 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
         # a diffuse filter that fails: info 45
         isnan(dloglik) && return trace ? (NaN, (lik = Float64[],)) : NaN
     end
-    TT = repeat(m.T0, 1, 1, last + 1)
-    RR = repeat(m.R0, 1, 1, last + 1)
-    CC = zeros(mm, last + 1)
+    # the matrices of the next period under the regimes found so far: the reference regime
+    w = m.work
+    copyto!(w.T, m.T0)
+    copyto!(w.R, m.R0)
+    fill!(w.C, 0.0)
     regimes_ = fill(base, last + 2)
     a0 = zeros(mm, last)
     a1 = zeros(mm, last)
@@ -654,32 +810,29 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
         a1[:, t] = a
         P1[:, :, t] = P
         if t == 1
-            T = TT[:, :, t+1]
-            R = RR[:, :, t+1]
-            res = occbin_kalman_update_engine(m, t, a1[:, 1], hcat(a1[:, 1], a), P1[:, :, 1],
-                                              cat(P1[:, :, 1], P1[:, :, 1], dims = 3), [Int[], data_index[1]],
-                                              hcat(zeros(pp), vv[:, 1]), hcat(fill(NaN, pp), Y[:, 1]),
-                                              cat(T, TT[:, :, 1], dims = 3), cat(R, RR[:, :, 1], dims = 3),
-                                              hcat(zeros(mm), CC[:, 1]), regimes_[t:t+1])
+            # the window (0, 1): no observation in period 0, whose updated state and prediction are those given
+            occbin_pkf_window!(m, a, P, a, P, view(vv, :, 1), view(Y, :, 1), (Int[], data_index[1]))
         else
-            res = occbin_kalman_update_engine(m, t, a0[:, t-1], a1[:, t-1:t], P0[:, :, t-1], P1[:, :, t-1:t],
-                                              data_index[t-1:t], vv[:, t-1:t], Y[:, t-1:t], TT[:, :, t-1:t],
-                                              RR[:, :, t-1:t], CC[:, t-1:t], regimes_[t:t+1])
+            occbin_pkf_window!(m, view(a0, :, t-1), view(P0, :, :, t-1), view(a1, :, t-1), view(P1, :, :, t-1),
+                               view(vv, :, t-1), view(Y, :, t), (data_index[t-1], data_index[t]))
         end
-        (res.error_flag != 0 || isinf(res.lik)) && return trace ? (-Inf, nothing) : -Inf
-        lik[t] = real(res.lik)
-        lik_imag[t] = imag(res.lik)
+        res, error_flag, l = occbin_kalman_update_engine(m, regimes_[t:t+1])
+        (error_flag != 0 || isinf(l)) && return trace ? (-Inf, nothing) : -Inf
+        lik[t] = real(l)
+        lik_imag[t] = imag(l)
         regimes_[t:t+2] = res.regimes
-        a0[:, t] = res.a[:, 1]
-        a1[:, t] = res.a1[:, 2]
-        a = res.a[:, 2]
-        vv[data_index[t], t] = res.v[data_index[t], 2]
-        TT[:, :, t:t+1] = res.T
-        RR[:, :, t:t+1] = res.R
-        CC[:, t:t+1] = res.C
-        P0[:, :, t] = res.P[:, :, 1]
-        P1[:, :, t] = res.P1[:, :, 2]
-        P = res.P[:, :, 2]
+        copyto!(a0, (t - 1) * mm + 1, res.a, 1, mm)
+        copyto!(a1, (t - 1) * mm + 1, res.a1, 1, mm)
+        copyto!(a, 1, res.a, mm + 1, mm)
+        for (i, j) in enumerate(data_index[t])
+            vv[j, t] = res.v[i]
+        end
+        copyto!(w.T, res.T)
+        copyto!(w.R, res.R)
+        copyto!(w.C, res.C)
+        copyto!(P0, (t - 1) * mm^2 + 1, res.P, 1, mm^2)
+        copyto!(P1, (t - 1) * mm^2 + 1, res.P1, 1, mm^2)
+        copyto!(P, res.Pnext)
     end
     lik .= 0.5 .* lik
     if presample == 0 && d == 0
