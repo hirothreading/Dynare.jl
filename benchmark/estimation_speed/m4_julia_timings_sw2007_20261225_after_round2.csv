@@ -1,0 +1,6 @@
+# Written by benchmark/estimation_speed/time_newrat.jl. Julia 1.12.5, arm64-apple-darwin24.0.0, apple-m4, 4 logical cores, Julia threads 4, BLAS threads 1 (libopenblas64_.dylib)
+# one warm-up run per task count excluded; total script time 41.5 s
+model,ntasks,julia_threads,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,copies_s,identical_to_first,max_rel_diff_x,abs_diff_fval,max_rel_diff_hessian,load_before
+sw2007,1,4,3,893,1544.9758003872519,5,0.791815,0.790617,0.895337,1.27985,1.27744,1.2815,0.0027035,true,0,0,0,"21:16  up 6 days, 10:24, 2 users, load averages: 2.80 3.06 3.00"
+sw2007,2,4,3,893,1544.9758003872519,5,0.593464,0.59022,0.596813,0.796912,0.788888,0.806291,0.623794,true,0,0,0,"21:16  up 6 days, 10:24, 2 users, load averages: 2.54 3.00 2.98"
+sw2007,4,4,3,893,1544.9758003872519,5,0.618447,0.615803,0.634664,0.910262,0.907637,0.913382,0.000872708,true,0,0,0,"21:16  up 6 days, 10:24, 2 users, load averages: 2.68 3.01 2.98"

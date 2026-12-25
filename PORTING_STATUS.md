@@ -273,10 +273,22 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    bit-identical on 1 and 4 threads, on the M4 and the Mac Pro (`benchmark/estimation_speed/check_bits_search.jl`, to be
    run with `check_bits.jl` before and after any further change). **What limits several tasks** (verified from call
    stacks): the mutex of OpenBLAS's buffer allocator, taken by every small BLAS call, and newrat's serial line searches.
-   **Next, in this order:** (a) KalmanFilterTools' `update_P!` restricted to the lagged states (SW2007 1.23 to 1.09 ms per
-   evaluation in the agent's trial; another `gemm` call, so the bits must be checked on the Mac Pro; a change to the fork);
-   (b) the mode search and the Hessian on the Mac Pro against MATLAB with the new objective (not re-timed since
-   2026-12-21); (c) an OpenBLAS with thread-local buffers, or another way round the allocator's mutex: a new library, the
+   **Linear likelihood: done 2026-12-25** (KalmanFilterTools fork, branch `lagged-states`, `12491c5`; Dynare.jl `2645a26`):
+   `kalman_likelihood` has the optional keyword `lagged_states`, which `filter_loglikelihood!` passes: the covariance
+   update and the gain leave out the observed variables that are not lagged (7 of the 27 states of SW2007). SW2007: one
+   evaluation about a fifth faster on both machines (M4: mode search 1.009 to 0.799 s, Hessian 1.633 to 1.280 s, one
+   task); MATLAB over Dynare.jl on the Mac Pro 3.1x to 3.8x per evaluation of the search. Bit-identical on the M4 and on
+   the Mac Pro under Julia 1.13 and 1.10 (`benchmark/estimation_speed/check_bits_filter.jl`, new, with the two other bits
+   scripts: run all three before and after a change of the filters). The package makes the old calls where the range
+   misses a nonzero column of `T`, with non-finite or huge elements, after a period whose F is not positive definite, and
+   for models with fewer than 4 states. A package test of 2026-12-24 (`test_diffuse_variance_selection.jl`) failed on the
+   Mac Pro by 1.26e-8 against a tolerance of 1e-8: its Float64 reference was the imprecise side; the reference is now
+   computed in high precision and the tolerance is 1e-9 (largest gap 5.1e-12). The mode search and the Hessian on the Mac
+   Pro against MATLAB with the new objective are in `benchmark/RESULTS.md` (fourth pass).
+   **Next:** (a) the first-order solution: LAPACK's reordering of the generalized Schur form is about 100 of the 161 µs
+   of `gges` on SW2007, and taking out the variables that stand alone in a row of the pencil leaves 23 of 32 rows; either
+   gives other last bits, so it needs a decision on comparing at a tolerance; (b) the data pattern of missing
+   observations is rebuilt at each evaluation (8 µs, nearly all of the filter's allocations); (c) an OpenBLAS with thread-local buffers, or another way round the allocator's mutex: a new library, the
    user's decision; (d) line searches evaluated ahead in parallel (tried: 9 to 16 % on NKM with the PKF only; worth
    another look after (c)); (e) `@debug` in the objectives costs 5.8 µs per call through the logger of `src/logging.jl`
    (0.5 to 1 %); (f) the two-constraint solver has no early stop.

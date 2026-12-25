@@ -571,3 +571,50 @@ Reading: with the objective this cheap, more than 3 or 4 tasks no longer help th
 (on 2026-12-21 it gained up to 12 tasks): each task now spends its time in small BLAS calls that take the allocator's
 mutex, and the copies of the context and the scheduling weigh as much as the evaluations. SW2007, whose linear
 likelihood this pass changed little, is where it was.
+
+## Linear likelihood: the Kalman filter without the zero columns of T (2026-12-25)
+
+Smets and Wouters (2007), whose time is in KalmanFilterTools' multivariate filter (about 0.98 of the 1.23 ms of an
+evaluation on the M4, the first-order solution 0.23 ms). 7 of the 27 columns of `T` are zero: observed variables that
+are not lagged. The fork of KalmanFilterTools (branch `lagged-states`, `12491c5`) has an optional keyword
+`lagged_states` of `kalman_likelihood`; with it the covariance update `T (P - K'ZP) T' + QQ` and the gain are computed
+from the lagged states only (shorter `gemm` and `potrs` calls with the same sums), and the test of the switch to the
+steady-state filter computes the whole gain only where the lagged columns pass it. Dynare.jl passes the range of the
+lagged states (`followups-2026-12-31`, `7d26747`; before: `0c1042e`, the code of `main` after the fourth pass). The
+OccBin filters don't use this code: NKM is unchanged.
+
+**The results are bit-identical** before and after: the new `benchmark/estimation_speed/check_bits_filter.jl` (11887
+lines: the log likelihood, the period of the switch, digests of the per-period terms and of the final state mean and
+variance, for SW2007 with complete and missing data at 500 points and the fs2000 and trend models of
+`test/parity/likelihood_filters`), `check_bits_search.jl` and `check_bits.jl`, on the M4 (Julia 1.12.5; the search bits
+also on 4 threads) and on the 2013 Mac Pro under Julia 1.13 and under Julia 1.10 (which ships another OpenBLAS; search
+bits for SW2007 there). The package's own tests pass on both machines (new set `lagged_states`, 3617 checks: the old
+against the new code path at random state spaces).
+
+SW2007, mode search (newrat, 3 iterations from the initial values) and Hessian (`hessian.m`, 1333 evaluations), script
+and protocol of the mode-search sections (`time_newrat.jl ... 5 sw2007`: one warm-up excluded, 5 timed runs, medians),
+before and after:
+
+| Machine | Measure | Before, 1 task | After, 1 task | Before, 2 tasks | After, 2 tasks | Before, 4 tasks | After, 4 tasks |
+|---|---|---|---|---|---|---|---|
+| M4 (Julia 1.12.5, 4 threads; medians of 3 interleaved rounds; load 2.7 to 3.2) | search, 893 ev. | 1.009 s, 1.13 ms/ev. | 0.799 s, 0.895 ms/ev. | 0.721 s | 0.593 s | 0.710 s | 0.631 s |
+| M4 | Hessian | 1.633 s | 1.280 s | 0.963 s | 0.797 s | 0.931 s | 0.914 s |
+| Mac Pro (Julia 1.13.2, 12 threads; one round each; load 1.0 before, 5.3 after) | search, 864 ev. | 3.910 s, 4.53 ms/ev. | 3.232 s, 3.74 ms/ev. | 3.075 s | 2.646 s | 3.002 s | 2.673 s |
+| Mac Pro | Hessian | 6.235 s | 5.217 s | 4.289 s | 3.713 s | 4.039 s | 3.822 s |
+
+(`m4_julia_timings_sw2007_20261225_<before|after>_round<k>.csv`, `macpro_julia_timings_sw2007_20261225_<before|after>.csv`.
+With 12 tasks on the Mac Pro: search 3.033 to 2.798 s, Hessian 4.218 to 4.280 s.) One evaluation takes about a fifth
+less time on both machines.
+
+Against MATLAB on the Mac Pro (its figures of 2026-12-20: search 12.76 s for 896 evaluations, 14.2 ms per evaluation;
+Hessian 19.51 s), MATLAB over Dynare.jl:
+
+| | 1 task | 2 tasks |
+|---|---|---|
+| Search, time per evaluation | 3.1x before, 3.8x after | 4.0x before, 4.7x after |
+| Hessian | 3.1x before, 3.7x after | 4.5x before, 5.3x after |
+
+What is left in an evaluation of SW2007 (the agent's profile on the M4, 0.95 ms): the filter 0.68 ms, nearly all of it
+inside BLAS and LAPACK on the smallest operands these formulas allow, and the first-order solution, whose generalized
+Schur form (`gges` on a 32 x 32 pencil) takes 161 µs, about 100 µs of it the reordering of the eigenvalues. Changes there
+(a smaller pencil, the symmetry of `P`) give other last bits and would have to be accepted at a tolerance.
