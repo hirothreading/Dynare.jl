@@ -423,3 +423,53 @@ The objective values are identical to the last digit.
 | IVF | mode-file point | 28.09, 27.98, 30.22 ms | 28.26, 27.97, 28.17 ms | 28.09 → 28.17 ms (+0.3 %) |
 
 No change that this protocol can measure (the rounds differ from each other by up to 8 % on this busier machine).
+
+## OccBin estimation objective: third optimisation pass (2026-12-25)
+
+One evaluation of the estimation objective on NKM, same script and protocol as the first section
+(`benchmark/occbin_nkm/time_julia.jl`: 5 warm-up calls excluded, 50 timed, median; Julia 1.12.5, 1 Julia thread, 1 BLAS
+thread; Apple M4). Three stages of the branch `followups-2026-12-29`, each built in its own clean tree and timed in three
+interleaved rounds by the lead, no agent running (1-minute load 2.7 to 4.3, higher than for the earlier passes;
+`julia_timings_perf3_<commit>_round<k>.csv`):
+- `fd35270`: before (the code of the previous entry plus the tidy-up commits of the batch);
+- `baa0499`: the same floating-point calls without the repeated evaluations and allocations (the inversion filter looked
+  up the evaluations it had already made in a period; work arrays in the solver and the PKF; the regime cache as a tree;
+  no `deepcopy` of the options; `rank` answered from the determinant where it shows full rank with a wide margin);
+- `dd22448`: the solver stops the 201-period look-ahead path after the last period in which the constraint may bind (one
+  constraint that compares a variable with a constant level, a guess that ends relaxed, `curb_retrench` off; a derived
+  bound of the rounding errors; otherwise the path is simulated in full).
+
+**The results are bit-identical**: `benchmark/occbin_nkm/check_bits.jl` (7929 lines of hexadecimal values and digests: both
+filters at the named points and 200 prior draws with every per-period output, missing data, measurement errors, the
+filter options, the unit-root model, 150 random solver calls per model with one and two constraints, the smoother) gives
+the same file for the three stages on the M4 (Julia 1.12.5) and on the 2013 Mac Pro (x86_64, Julia 1.13); the objective
+values below are equal to the last digit.
+
+| Filter | Point | `fd35270`: medians of the 3 rounds | `baa0499` | `dd22448` | Median before → after |
+|---|---|---|---|---|---|
+| PKF | prior mean | 13.62, 13.43, 13.69 ms | 9.51, 9.68, 13.36 ms | 1.650, 1.711, 1.695 ms | 13.62 → 1.695 ms |
+| PKF | mode-file point | 14.90, 14.68, 14.98 ms | 10.46, 10.66, 14.17 ms | 1.809, 1.785, 1.809 ms | 14.90 → 1.809 ms |
+| IVF | prior mean | 27.18, 27.08, 28.28 ms | 9.70, 9.71, 13.68 ms | 0.919, 0.925, 0.942 ms | 27.18 → 0.925 ms |
+| IVF | mode-file point | 27.76, 27.63, 33.27 ms | 9.94, 9.99, 15.71 ms | 0.949, 0.946, 0.958 ms | 27.76 → 0.949 ms |
+
+(The third round of `baa0499` ran during a load peak; its median over the rounds is 9.68, 10.66, 9.71 and 9.99 ms.)
+Allocations per evaluation (`@allocated`, same four points): 23.05, 24.34, 16.45, 16.78 MiB before; 2.30, 2.38, 1.74,
+1.76 MiB at `baa0499`; 2.32, 2.39, 1.76, 1.77 MiB at `dd22448`. Time to the first objective value: 9.2 s.
+
+MATLAB the same day, same machine and protocol (`test/parity/occbin_nkm/time_matlab.m`, R2026a Update 3, stock Dynare
+7.2 files, `maxNumCompThreads(1)`, load about 4; `matlab_timings_1thread_20261225.csv`), against `dd22448`:
+
+| Filter | Point | MATLAB median, 1 thread | Dynare.jl median | MATLAB / Dynare.jl |
+|---|---|---|---|---|
+| PKF | prior mean | 64.6 ms | 1.695 ms | 38 |
+| PKF | mode-file point | 61.7 ms | 1.809 ms | 34 |
+| IVF | prior mean | 99.1 ms | 0.925 ms | 107 |
+| IVF | mode-file point | 99.6 ms | 0.949 ms | 105 |
+
+(MATLAB on 2026-12-19, at a lower load: 61.8, 60.0, 94.0 and 94.3 ms.) Not measured again in this pass: the mode search,
+the Hessian and the MCMC, whose figures above were taken with the earlier objective; their times contain the objective and
+their own overhead (line searches, the sampler, copies of the context), so the ratios of this table don't carry over.
+
+Where the time goes now (the agent's profile, PKF at the mode-file point): the solver about 50 % (the path's remaining
+matrix-vector products 20 %, the bound 6 %), the PKF updates outside the solver about 23 %, the model solution and the
+regime matrices about 13 %, garbage collection about 11 %.

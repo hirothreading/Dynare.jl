@@ -255,7 +255,18 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    a forward-looking unit root with `lik_init = 1`, the comparisons with MATLAB still missing after an MCMC with OccBin, and
    SW2007/NKM coverage for what is tested only on fs2000). Branch `followups-2026-12-29`.
 2. Speed of OccBin estimation (CLAUDE.md section 7): the objective first (PKF and inversion filter on NKM, bit-identical
-   results), then the mode search and the MCMC around it.
+   results), then the mode search and the MCMC around it. **Objective: done 2026-12-25** (commits `baa0499`, `dd22448`):
+   the same floating-point calls without the repeated evaluations and allocations, and the look-ahead path of the solver
+   stopped after the last period in which the constraint may bind (`occbin_last_doubtful_period`, with a derived bound of
+   the rounding errors; one constraint that compares a variable with a constant level, a guess that ends relaxed,
+   `curb_retrench` off; otherwise in full). One evaluation on NKM, M4, 1 thread: PKF 13.6 to 1.7 ms, inversion filter 27.2
+   to 0.93 ms; MATLAB the same day 64.6 and 99.1 ms (`benchmark/RESULTS.md`, "third optimisation pass"). Results
+   bit-identical on the M4 (Julia 1.12) and the Mac Pro (Julia 1.13): `benchmark/occbin_nkm/check_bits.jl`, to be run before
+   and after any further change of these files. Internals that changed: `setup.difference` is a callable
+   `OccbinDifference`; `OccbinDM` and `OccbinPKFModel` carry work arrays and serve one task at a time (the callers already
+   give each task its own context). **Next:** the mode search and the MCMC with the new objective (not re-timed yet: their
+   own overhead now weighs more: line searches, the sampler, copies of the context, garbage collection); the
+   two-constraint solver has no early stop; what is left in an evaluation is in the benchmark entry.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
    (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
 
