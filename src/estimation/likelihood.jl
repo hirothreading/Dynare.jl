@@ -641,14 +641,29 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
         # a forecast error variance with a negative determinant after the presample: MATLAB's likelihood
         # is complex (info 46)
         complex_likelihood = Ref(false)
-        ll = if missing_observations
-            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, pattern();
-                              kalman_tol = kalman_tol, riccati_tol = riccati_tol,
-                              steady_state_start = ssws.steady_state_start, complex_likelihood = complex_likelihood)
+        data_pattern = missing_observations ? pattern() : Vector{Int}[]
+        ll = if Z === ssws.Z
+            # Z selects the observed states: given as their positions, KalmanFilterTools copies the elements that the
+            # products with Z would give (x*1 plus zeros: the same numbers) as long as the state's mean and variance
+            # are finite. A value that isn't stays (every later period's product with T has it in each element): the
+            # test at the end is enough, and the filter then runs with the products, as it does after an exception
+            l = try
+                multivariate_loglikelihood(Y, ssws.obs_idx_state, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws,
+                                           data_pattern, options, ssws.steady_state_start, complex_likelihood)
+            catch e
+                e isa InterruptException && rethrow()
+                NaN
+            end
+            if isnan(l) || !all(isfinite, a1) || !all(isfinite, P1)
+                copyto!(a1, a)
+                copyto!(P1, P)
+                l = multivariate_loglikelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, data_pattern,
+                                               options, ssws.steady_state_start, complex_likelihood)
+            end
+            l
         else
-            kalman_likelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws; kalman_tol = kalman_tol,
-                              riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start,
-                              complex_likelihood = complex_likelihood)
+            multivariate_loglikelihood(Y, Z, H, T, R, Q, a1, P1, d + 1, nobs, presample1, ws, data_pattern, options,
+                                       ssws.steady_state_start, complex_likelihood)
         end
         if ll == -Inf
             options.use_univariate_filters_if_singularity_is_detected || return -Inf
@@ -684,6 +699,21 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     dm = dlik_univariate ? dlik : hcat(dlik, zeros(length(dlik), size(lik, 2) - 1))
     store_lik!(ssws, d == 0 ? lik : vcat(dm, lik), presample)
     return ll + dloglik
+end
+
+# KalmanFilterTools' multivariate filter (`Z`: a matrix, or the positions of the observed states), with `data_pattern`
+# if it isn't empty (missing observations)
+function multivariate_loglikelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern::Vector{Vector{Int}},
+                                    options::LikelihoodOptions, steady_state_start, complex_likelihood)
+    kalman_tol, riccati_tol = options.kalman_tol, options.riccati_tol
+    if isempty(data_pattern)
+        return kalman_likelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws; kalman_tol = kalman_tol,
+                                 riccati_tol = riccati_tol, steady_state_start = steady_state_start,
+                                 complex_likelihood = complex_likelihood)
+    end
+    return kalman_likelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern; kalman_tol = kalman_tol,
+                             riccati_tol = riccati_tol, steady_state_start = steady_state_start,
+                             complex_likelihood = complex_likelihood)
 end
 
 # MATLAB's DLIK(2:end): lik(presample + 1:end, :)(:)

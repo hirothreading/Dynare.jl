@@ -67,11 +67,13 @@ struct OccbinPKFObserved
     LU::Matrix{Float64}      # the factorization of F, then its inverse
     ipiv::Vector{LinearAlgebra.BlasInt}
     sig::Vector{Float64}
+    position::Vector{Int}    # ZZ[i, position[i]] = 1, the other elements of ZZ are 0
 end
 OccbinPKFObserved(Z::Matrix{Float64}, H::Matrix{Float64}, di::Vector{Int}) =
     OccbinPKFObserved(copy(di), Z[di, :], H[di, di], zeros(length(di), size(Z, 2)), zeros(length(di), length(di)),
                       zeros(size(Z, 2), length(di)), zeros(size(Z, 2), length(di)), zeros(length(di)), zeros(length(di)),
-                      zeros(length(di), length(di)), zeros(LinearAlgebra.BlasInt, length(di)), zeros(length(di)))
+                      zeros(length(di), length(di)), zeros(LinearAlgebra.BlasInt, length(di)), zeros(length(di)),
+                      Int[only(findall(!iszero, view(Z, i, :))) for i in di])
 
 """
 Work arrays of the PKF likelihood (one evaluation). The first block describes the window (t-1, t) of
@@ -206,10 +208,23 @@ function occbin_kalman_update0!(m::OccbinPKFModel, slot::OccbinPKFSlot, T::Matri
             slot.F, slot.PZ = zeros(nobs, nobs), zeros(size(P1, 1), nobs)
         end
         ZZ, F, v = o.ZZ, slot.F, slot.v
-        mul!(v, ZZ, a1)                                                  # Y - ZZ * a
-        v .= w.Y .- v
-        mul!(F, mul!(o.ZP, ZZ, P1), ZZ')                                 # ZZ * P * ZZ' + H
-        F .+= o.HH
+        # ZZ selects elements: where the numbers are finite, the products with it are these elements (x * 1, plus
+        # zeros), copied here; `+ 0.0` gives the zero of the product where the element is -0.0
+        selects = occbin_all_finite(P1) && occbin_all_finite(a1)
+        pos = o.position
+        if selects                                                       # Y - ZZ * a, ZZ * P * ZZ' + H
+            for (j, l) in enumerate(pos)
+                v[j] = w.Y[j] - (a1[l] + 0.0)
+                for (i, k) in enumerate(pos)
+                    F[i, j] = (P1[k, l] + 0.0) + o.HH[i, j]
+                end
+            end
+        else
+            mul!(v, ZZ, a1)
+            v .= w.Y .- v
+            mul!(F, mul!(o.ZP, ZZ, P1), ZZ')
+            F .+= o.HH
+        end
         any(isnan, F) && return 325
         # det(F) and inv(F), which both factorize F unless it is triangular, with one factorization
         if istriu(F) || istril(F)
@@ -228,11 +243,18 @@ function occbin_kalman_update0!(m::OccbinPKFModel, slot::OccbinPKFSlot, T::Matri
         else
             w.lik = log(dF) + quadratic + nobs * log(2π)
         end
-        PZI = mul!(o.PZI, mul!(slot.PZ, P1, ZZ'), iF)                    # P * ZZ' * iF
-        K = mul!(w.K, PZI, ZZ)
+        if selects                                                       # P * ZZ'
+            for (j, l) in enumerate(pos), i in axes(P1, 1)
+                slot.PZ[i, j] = P1[i, l] + 0.0
+            end
+        else
+            mul!(slot.PZ, P1, ZZ')
+        end
+        PZI = mul!(o.PZI, slot.PZ, iF)                                   # P * ZZ' * iF
+        K = occbin_place_columns!(w.K, PZI, o)
         L = occbin_eye_minus!(w.L, K)
         slot.P .= P1 .- mul!(w.KP, K, P1)
-        mul!(r, ZZ', mul!(o.iFv, iF, v))                                 # ZZ' * iF * v + L' * r
+        occbin_place_rows!(r, mul!(o.iFv, iF, v), o)                     # ZZ' * iF * v + L' * r
         r .+= mul!(w.r2, L', w.r0)
     end
     mul!(w.etahat, reference ? w.QRt0 : mul!(w.QRt, Q, transpose(R)), r)
@@ -248,6 +270,32 @@ end
 # whether two matrices have the same elements, bit for bit (0.0 and -0.0 differ)
 occbin_same_bits(A::Matrix{Float64}, B::Matrix{Float64}) =
     A === B || (size(A) == size(B) && all(i -> A[i] === B[i], eachindex(A, B)))
+
+function occbin_all_finite(A::Array{Float64})
+    finite = true
+    @inbounds @simd for i in eachindex(A)
+        finite &= isfinite(A[i])
+    end
+    return finite
+end
+
+# A * ZZ and ZZ' * x, for ZZ = o.ZZ: the columns of A, the elements of x, in their places
+function occbin_place_columns!(K::Matrix{Float64}, A::Matrix{Float64}, o::OccbinPKFObserved)
+    occbin_all_finite(A) || return mul!(K, A, o.ZZ)
+    fill!(K, 0.0)
+    for (j, l) in enumerate(o.position), i in axes(A, 1)
+        K[i, l] = A[i, j] + 0.0
+    end
+    return K
+end
+function occbin_place_rows!(r::Vector{Float64}, x::Vector{Float64}, o::OccbinPKFObserved)
+    occbin_all_finite(x) || return mul!(r, o.ZZ', x)
+    fill!(r, 0.0)
+    for (j, l) in enumerate(o.position)
+        r[l] = x[j] + 0.0
+    end
+    return r
+end
 
 # (a function of its own: a closure over a variable that its function assigns twice would box it)
 occbin_negative_diagonal(F::Matrix{Float64}) = any(i -> F[i, i] < 0, axes(F, 1))
@@ -409,11 +457,11 @@ function occbin_pkf_window!(m::OccbinPKFModel, a0, P0, a1, P1, v, Y, data_index)
         iF .*= sign.(diag(F)) * transpose(sign.(diag(F)))
     end
     PZI = mul!(o.PZI, PZ, iF)
-    occbin_eye_minus!(w.L1, mul!(w.K, PZI, ZZ))
+    occbin_eye_minus!(w.L1, occbin_place_columns!(w.K, PZI, o))
     for (i, j) in enumerate(di1)
         o.v[i] = v[j]
     end
-    mul!(w.Zv1, ZZ', mul!(o.iFv, iF, o.v))
+    occbin_place_rows!(w.Zv1, mul!(o.iFv, iF, o.v), o)
     return nothing
 end
 
