@@ -346,9 +346,9 @@ function occbin_pkf_solve(m::OccbinPKFModel, opts::OccbinSimulOptions)
     return occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts)::OccbinSolution
 end
 
-# the solution for the likelihood: its arrays are overwritten by the next call
+# the solution for the likelihood, which reads the first two periods: its arrays are overwritten by the next call
 occbin_pkf_solve!(m::OccbinPKFModel, opts::OccbinSimulOptions) =
-    occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts; reuse_output = true)::OccbinSolution
+    occbin_solve_one_constraint(m.DM, m.difference, m.params, m.ys, opts; reuse_output = true, used_periods = 2)::OccbinSolution
 
 """
     occbin_backward_map_regime(regime, regimestart)

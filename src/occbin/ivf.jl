@@ -258,7 +258,8 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
     function match!(ev::OccbinIVFEvaluation, current_obs, ids, exo)
         copyto!(opts.SHOCKS, ev.err)
-        sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts; reuse_output = true)::OccbinSolution
+        sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts; reuse_output = true,
+                                          used_periods = 1)::OccbinSolution
         ev.error_flag = sol.error_flag
         if sol.error_flag == 0
             for (i, k) in enumerate(ids)

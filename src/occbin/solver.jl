@@ -51,7 +51,7 @@ follows the reference regime, without simulating it to the end ([`occbin_last_do
 `A^k[variable, states[j]]` for `k = 1..horizon`; `margin`: how far the constraint's variable can move
 from its steady state before the constraint binds (0: unknown), downwards if `below`; `rounding`: a
 bound of the rounding errors, per unit of the largest state ([`occbin_rounding_bound`](@ref));
-`deviation`: work array. It belongs to one `OccbinDM`, whose solver calls must all have the same
+`reach[k]`: the largest sum of `abs.(response[l, :])` over `l >= k`; `deviation`: work array. It belongs to one `OccbinDM`, whose solver calls must all have the same
 parameters, steady state and constraints (an `OccbinDM` is made for one parameter vector).
 """
 mutable struct OccbinRelaxedBound          # mutable: passed around without a copy
@@ -61,6 +61,7 @@ mutable struct OccbinRelaxedBound          # mutable: passed around without a co
     below::Bool
     margin::Float64
     rounding::Float64
+    reach::Vector{Float64}
     deviation::Vector{Float64}
 end
 
@@ -102,7 +103,7 @@ OccbinSolverWork(n_vars::Int, n_exo::Int) =
     OccbinSolverWork(zeros(n_vars, 0), OccbinSS[], zeros(n_exo), zeros(n_vars), Matrix{Bool}(undef, 0, 1),
                      Matrix{Bool}(undef, 0, 1), zeros(0, 1), zeros(0, 1), Bool[], Vector{Bool}[], Float64[], Bool[],
                      Float64[], zeros(0, 0), zeros(0, 0, 0), zeros(0, 0, 0), zeros(0, 0),
-                     OccbinRelaxedBound(-1, Int[], zeros(0, 0), true, 0.0, 0.0, Float64[]), occbin_base_regime(1),
+                     OccbinRelaxedBound(-1, Int[], zeros(0, 0), true, 0.0, 0.0, Float64[], Float64[]), occbin_base_regime(1),
                      OccbinRegime[], Bool[], Int[], Float64[], zeros(n_vars, n_vars), zeros(n_vars, n_vars + n_exo + 1),
                      zeros(n_vars), zeros(LinearAlgebra.BlasInt, n_vars))
 
@@ -403,16 +404,29 @@ function occbin_last_doubtful_period(bound::OccbinRelaxedBound, history::Matrix{
     deviation = bound.deviation
     response = bound.response
     largest = 0.0
+    for i in bound.states
+        largest = max(largest, abs(history[i, t]))
+    end
+    limit = -0.999 * bound.margin + bound.rounding * largest
+    # from the period on where reach[k] * largest, a bound of the deviation, stays within the limit (NaN: never),
+    # there is nothing to compute (reach doesn't increase: bisection; 1e-9: the rounding of the sums)
+    last = 0
+    while last < n
+        k = (last + n + 1) >> 1
+        if (1 + 1e-9) * bound.reach[k] * largest < -limit
+            n = k - 1
+        else
+            last = k
+        end
+    end
     fill!(view(deviation, 1:n), 0.0)
     for (j, i) in enumerate(bound.states)
         y = history[i, t]
-        largest = max(largest, abs(y))
         bound.below || (y = -y)
         @inbounds for k in 1:n
             deviation[k] += response[k, j] * y
         end
     end
-    limit = -0.999 * bound.margin + bound.rounding * largest
     for k in n:-1:1
         deviation[k] > limit || return k
     end
@@ -453,7 +467,11 @@ function occbin_relaxed_bound(A::Matrix{Float64}, variable::Int, below::Bool, le
     margin > 1e-6 * (abs(ys[variable]) + abs(level)) || (margin = 0.0)
     rounding = occbin_rounding_bound(As, response, size(A, 1), horizon)
     isfinite(rounding) || (margin = 0.0)
-    return OccbinRelaxedBound(horizon, states, response, below, margin, rounding, zeros(horizon))
+    reach = [sum(abs, view(response, k, :)) for k in 1:horizon]
+    for k in horizon-1:-1:1
+        reach[k] = max(reach[k], reach[k+1])
+    end
+    return OccbinRelaxedBound(horizon, states, response, below, margin, rounding, reach, zeros(horizon))
 end
 
 """
@@ -600,6 +618,7 @@ end
 # the path one period later, with one more column of the work array unless min_periods periods are enough
 function occbin_shift_path!(DM::OccbinDM, z::OccbinPath, T::Matrix{Float64}, min_periods::Int = typemax(Int))
     n = z.n_periods
+    min_periods <= 0 && return OccbinPath(z.history, z.first + 1, max(n - 1, 0))      # not used any more
     n > 1 || throw(BoundsError(z, (n - 1, :)))
     n > min_periods && return OccbinPath(z.history, z.first + 1, n - 1)
     last = z.first + n - 1
@@ -635,17 +654,19 @@ function occbin_constraints!(DM::OccbinDM, difference::OccbinDifference, z::Occb
 end
 
 """
-    occbin_solve_one_constraint(DM, difference, params, ys, opts; reuse_output = false)
+    occbin_solve_one_constraint(DM, difference, params, ys, opts; reuse_output = false, used_periods = typemax(Int))
 
 Ported from matlab/+occbin/solve_one_constraint.m (Dynare 7.2). Returns an `OccbinSolution`;
 `error_flag` is 0, or MATLAB's code (310: loops between two regimes, 311: no convergence within
 `maxit`, 312: the regime binds at the end of the horizon, 313: infinite loop of guesses).
 With `reuse_output = true`, `piecewise`, `T`, `R` and `C` of the solution are work arrays of `DM`,
 overwritten by the next such call (the likelihoods, which copy what they need), and `piecewise` may have
-more rows than there are periods, the rows after them being of other calls.
+more rows than there are periods, the rows after them being of other calls. With `used_periods` the caller reads
+only that many rows of `piecewise`: where the constraint is known not to bind any more, the path isn't simulated
+further, and the other rows are not set (used if only the first period has shocks).
 """
 function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference, params::Vector{Float64},
-                                     ys::Vector{Float64}, opts; reuse_output::Bool = false)
+                                     ys::Vector{Float64}, opts; reuse_output::Bool = false, used_periods::Int = typemax(Int))
     w = DM.work
     shocks_sequence = opts.SHOCKS
     n_periods = opts.periods
@@ -660,6 +681,8 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
     nperiods_0 = max(opts.check_ahead_periods, n_periods - n_shocks_periods)
     max_check = opts.max_check_ahead_periods
     error_flag = 0
+    # the periods of the path that the solution needs
+    n_used = used_periods < n_periods && all(iszero, view(shocks_sequence, 2:n_shocks_periods, :)) ? used_periods : n_periods
     # the arrays of the solution: every element is written below
     zdatapiecewise = reuse_output && size(w.piecewise, 1) >= n_periods ? w.piecewise : Matrix{Float64}(undef, n_periods, DM.n_vars)
     SS_T = occbin_sized(reuse_output ? w.T : OCCBIN_NO_MATRICES, DM.n_vars, DM.n_vars, n_shocks_periods)
@@ -741,7 +764,7 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                         occbin_relaxed_bound!(DM, difference, params, ys, nperiods_0 + 1)
                 zdatalinear, SS = occbin_mkdatap(nperiods_0, DM, regime_start[end] - 1, binding_indicator, exo_pos,
                                                  view(shocks_sequence, shock_period, :), endo_init;
-                                                 bound = bound, min_periods = n_periods - shock_period + 1)
+                                                 bound = bound, min_periods = n_used - shock_period + 1)
                 ss_first = 1
                 occbin_store_first_period!(SS_T, SS_R, SS_C, shock_period, DM, SS)
                 occbin_constraints!(DM, difference, zdatalinear, params, ys)
@@ -796,7 +819,7 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                 end
             else
                 regime_change_this_iteration = false
-                zdatalinear = occbin_shift_path!(DM, zdatalinear, DM.decrulea, n_periods - shock_period + 1)
+                zdatalinear = occbin_shift_path!(DM, zdatalinear, DM.decrulea, n_used - shock_period + 1)
                 ss_first += 1
                 occbin_store_first_period!(SS_T, SS_R, SS_C, shock_period, DM, SS, ss_first)
             end
@@ -822,16 +845,18 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
             opts.debug && println("Increase nperiods.")
             return occbin_failed(312)
         end
-        for i in eachindex(endo_init)
-            endo_init[i] = zdatalinear[1, i]
-            zdatapiecewise[shock_period, i] = endo_init[i]
+        if shock_period <= n_used
+            for i in eachindex(endo_init)
+                endo_init[i] = zdatalinear[1, i]
+                zdatapiecewise[shock_period, i] = endo_init[i]
+            end
         end
         # the indicator one period later
         n = length(binding_indicator)
         copyto!(binding_indicator, 1, binding_indicator, 2, n - 1)
         binding_indicator[n] = false
     end
-    for i in 1:DM.n_vars, t in 2:n_periods-n_shocks_periods+1
+    for i in 1:DM.n_vars, t in 2:n_used-n_shocks_periods+1
         zdatapiecewise[n_shocks_periods+t-1, i] = zdatalinear[t, i]
     end
     linear = opts.piecewise_only ? OCCBIN_NO_PATH :
