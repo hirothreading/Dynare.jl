@@ -167,13 +167,16 @@ MATLAB's message, and the statistics are over the others. With OccBin and
 ([`occbin_random_initial_state_smoother`](@ref), with `rng`), as MATLAB. Returns a
 [`PosteriorSmootherResults`](@ref).
 
-With `forecast = h > 0` (linear models; prior_posterior_statistics_core.m and its
-simulate_posterior_forecasts), at each draw the forecast over `h` periods from the last smoothed
+With `forecast = h > 0` (prior_posterior_statistics_core.m and its
+simulate_posterior_forecasts; with OccBin constraints the piecewise-linear simulations of
+[`occbin_posterior_draw_forecasts!`](@ref) instead), at each draw the forecast over `h` periods from the last smoothed
 values with the draw's first-order decision rule, without shocks (`MeanForecast`) and with shocks
 `chol(Σe)' * z` over the shocks of non-zero variance, `z` standard normal `nxs × h`
 (`PointForecast`; `forecast_draws[b]` for draw `b`, or drawn from `rng`, as MATLAB's
 `randn(nxs,1,h)`); with measurement errors, the observed variables of the point forecast plus
 `chol(H) * randn(nobs, h)` as MATLAB's code (`chol` upper; `forecast_me_draws[b]` or `rng`).
+With OccBin, a draw whose forecast simulation fails is left out of the statistics of the forecasts
+only, with a message (MATLAB 7.2 stops with an error); its forecasts in `per_draw` are `NaN`.
 """
 function posterior_smoother(context::Context, draws::AbstractMatrix, observations, varobs; filter_step_ahead = Int[],
                             state_uncertainty::Bool = false, conf_sig = 0.9, rng = Random.default_rng(),
@@ -207,14 +210,13 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
     kstep = fill(NaN, length(steps), n, T + K, B)
     unc = uncertainty ? fill(NaN, n, n, T, B) : zeros(0, 0, 0, 0)
     horizon = Int(forecast)
-    occbin && horizon > 0 && error("estimation: the forecast option after an MCMC with OccBin constraints is not supported yet")
-    nx = length(exo)
     fmean = fill(NaN, horizon, n, B)
     fpoint = fill(NaN, horizon, n, B)
     H = context.work.Sigma_m
     has_me = horizon > 0 && !isempty(H) && any(!=(0), H)
     obs_ids = [findfirst(==(String(v)), endo) for v in varobs]
     fpoint_me = has_me ? fill(NaN, horizon, length(varobs), B) : zeros(0, 0, 0)
+    forecast_ok = falses(B)   # with OccBin, the simulation can fail although the smoother succeeded
     regimes = Vector{Vector{OccbinRegime}}(undef, B)
     rt_regimes = Vector{Vector{OccbinRegime}}(undef, B)
     ok = falses(B)
@@ -276,9 +278,19 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
         end
         uncertainty && (unc[:, :, :, b] = s.state_uncertainty)
         if horizon > 0
-            posterior_draw_forecasts!(view(fmean, :, :, b), view(fpoint, :, :, b), context, s, endo, horizon,
-                                      forecast_draws === nothing ? nothing : forecast_draws[b], rng)
-            if has_me
+            z = forecast_draws === nothing ? nothing : forecast_draws[b]
+            if occbin
+                code = occbin_posterior_draw_forecasts!(view(fmean, :, :, b), view(fpoint, :, :, b), context, s, endo,
+                                                        horizon, z, rng)
+                forecast_ok[b] = code == 0
+                code == 0 || !display ||
+                    println("\nprior_posterior_statistics: the OccBin forecast of one of the draws failed with the error:\n" *
+                            estimation_error_message(code))
+            else
+                posterior_draw_forecasts!(view(fmean, :, :, b), view(fpoint, :, :, b), context, s, endo, horizon, z, rng)
+                forecast_ok[b] = true
+            end
+            if has_me && forecast_ok[b]
                 # prior_posterior_statistics_core.m: chol(H(i,i))*randn(nxs, horizon) on the observed
                 # variables with a non-zero variance, added to the point forecast
                 i_me = [i for i in axes(H, 1) if H[i, i] != 0]
@@ -293,6 +305,11 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
     end
     good = findall(ok)
     pm(A) = posterior_moments_array(selectdim(A, ndims(A), good), conf_sig)
+    # the forecasts: over the draws whose simulations succeeded (all of them without OccBin)
+    good_forecast = findall(forecast_ok)
+    horizon > 0 && !isempty(good) && isempty(good_forecast) &&
+        error("estimation: the OccBin forecast failed at every posterior draw")
+    pmf(A) = posterior_moments_array(selectdim(A, 3, good_forecast), conf_sig)
     filtered = nothing
     kmean = zeros(length(steps), n, T + K)
     ksteps = PosteriorMoments[]
@@ -329,7 +346,7 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
         (smoothed = smoothed[:, :, good], shocks = shocks[:, :, good], updated = updated[:, :, good],
          regimes = occbin ? regimes[good] : Vector{OccbinRegime}[], mean_forecast = fmean[:, :, good],
          point_forecast = fpoint[:, :, good]),
-        horizon > 0 ? pm(fmean) : nothing, horizon > 0 ? pm(fpoint) : nothing, has_me ? pm(fpoint_me) : nothing,
+        horizon > 0 ? pmf(fmean) : nothing, horizon > 0 ? pmf(fpoint) : nothing, has_me ? pmf(fpoint_me) : nothing,
         posterior_constant_trend(ys_draws[:, good], T, obs_ids, conf_sig)...,
     )
 end
@@ -395,6 +412,69 @@ function posterior_draw_forecasts!(fmean, fpoint, context::Context, s::SmootherR
     simult_!(Y, y0, dr, exo, 1, false)
     fpoint .= transpose(view(Y, :, 2:horizon+1))
     return nothing
+end
+
+"""
+    occbin_posterior_draw_forecasts!(fmean, fpoint, context, s, endo, horizon, z, rng) -> error code
+
+The forecasts of one parameter draw of a model with OccBin constraints: the piecewise-linear
+simulation over `horizon` periods from the last smoothed values of the smoother results `s`,
+without shocks (`fmean`, horizon × endogenous variables, levels) and with one draw of shocks,
+unexpected in each period (`fpoint`). Ported from the OccBin branch of
+matlab/estimation/prior_posterior_statistics_core.m and from matlab/+occbin/forecast.m (Dynare 7.2):
+the solver options are those of `occbin_setup` with `maxit = 30` and `check_ahead_periods = 30`
+(`options_.occbin.forecast`), no guess of the regimes; the shocks are `U*sqrt(S)*z`, `U S U'` the
+singular value decomposition of the covariance matrix of the shocks of non-zero variance, `z`
+standard normal, `nxs × horizon` (drawn from `rng` if `nothing`).
+
+Three bugs of Dynare 7.2's caller are not reproduced (see test/parity/occbin_forecast_mcmc/README.md):
+its horizon is always 8, whatever the `forecast` option (an error for other values); it gives the
+initial state as a deviation from the steady state where occbin.forecast expects levels (which
+subtracts the steady state once more); it adds the steady state to a path already in levels.
+
+The model must be solved at the current parameters (the draw's smoother has done it): only the
+regime matrices are computed here. Returns 0, or the solver's error code (310 to 313) with `NaN` in
+both forecasts.
+"""
+function occbin_posterior_draw_forecasts!(fmean, fpoint, context::Context, s::SmootherResults, endo, horizon, z, rng)
+    setup = context.work.occbin
+    model = context.models[1]
+    nx = model.exogenous_nbr
+    ys = copy(context.results.model_results[1].trends.endogenous_steady_state)
+    Σe = Matrix{Float64}(model.Sigma_e)
+    i_exo = [j for j in 1:nx if Σe[j, j] != 0]
+    e = z === nothing ? randn(rng, length(i_exo), horizon) : z
+    size(e) == (length(i_exo), horizon) || error("posterior_smoother: the forecast draws must be $(length(i_exo)) x $horizon")
+    opts = deepcopy(setup.simul)
+    opts.maxit = 30
+    opts.check_ahead_periods = 30
+    opts.periods = horizon
+    opts.init_regime = OccbinRegime[]
+    opts.init_binding_indicator = Matrix{Bool}(undef, 0, 0)
+    opts.piecewise_only = true
+    opts.endo_init = zeros(length(ys))
+    for (i, v) in enumerate(endo)
+        k = findfirst(==(v), s.endogenous_names)
+        k === nothing && error("estimation: forecast: no smoothed values for $v")
+        opts.endo_init[i] = s.smoothed_variables[end, k] - ys[i]
+    end
+    DM = OccbinDM(context, setup.constraints)
+    solve = length(setup.constraints) == 1 ? occbin_solve_one_constraint : occbin_solve_two_constraints
+    F = svd(Σe[i_exo, i_exo])
+    paths = ((fmean, collect(1:nx), zeros(horizon, nx)),
+             (fpoint, i_exo, Matrix(transpose(F.U * Diagonal(sqrt.(F.S)) * e))))
+    for (f, exo_pos, shocks) in paths
+        opts.exo_pos = exo_pos
+        opts.SHOCKS = shocks
+        out = solve(DM, setup.difference, context.work.params, ys, opts)
+        if out.error_flag != 0
+            fmean .= NaN     # neither forecast of a draw is kept when one of the simulations fails
+            fpoint .= NaN
+            return out.error_flag
+        end
+        f .= out.piecewise .+ transpose(ys)
+    end
+    return 0
 end
 
 """

@@ -387,8 +387,20 @@ and their posterior statistics (`mh_conf_sig`), in the
 `mean_forecast`, `point_forecast` and `point_forecast_me` fields of
 `context.results.model_results[1].estimation.posterior_smoother` (all
 endogenous variables); the smoother runs at those draws even without
-the `smoother` option. Not yet with OccBin constraints, `loglinear`,
-`prefilter`, trends or `maximum_lag > 1`.
+the `smoother` option. Not yet with `loglinear`, `prefilter`, trends or
+`maximum_lag > 1`.
+
+With OccBin constraints, the forecasts after an MCMC are piecewise-linear
+simulations from the last smoothed state of each draw (piecewise Kalman
+smoother or inversion filter), so that a constraint that binds at the end
+of the sample goes on binding as long as the solution implies; the shocks
+of the point forecast are unexpected in each period. They differ on
+purpose from MATLAB Dynare 7.2, whose results are wrong: it starts from
+the smoothed state less the steady state, adds the steady state twice to
+the forecast, and stops with an error unless `forecast = 8`. A draw whose
+simulation fails is left out of the statistics of the forecasts, with a
+message (MATLAB stops). Without an MCMC, the forecast is the linear one,
+also with OccBin constraints, as in MATLAB Dynare.
 
 - `consider_all_endogenous`
 

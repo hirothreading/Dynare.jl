@@ -567,9 +567,6 @@ function estimation_check_data_options(context::Context, options::EstimationOpti
             error("estimation: bayesian_irf and moments_varendo with $what are not supported yet")
     end
     if mcmc
-        # the forecasts per posterior draw of an OccBin model use MATLAB's occbin.forecast
-        occbin && options.forecast > 0 &&
-            error("estimation: the forecast option after an MCMC with OccBin constraints is not supported yet")
         context.models[1].maximum_lag > 1 && options.forecast > 0 &&
             error("estimation: the forecast option after an MCMC with maximum_lag > 1 is not supported yet")
         options.mh_recover && options.mcmc_replic == 0 &&
