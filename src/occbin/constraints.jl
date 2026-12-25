@@ -74,6 +74,33 @@ writes them into given matrices with at least `size(Y, 1)` rows (the solver's wo
 struct OccbinDifference{F}
     fill!::F
     nc::Int
+    thresholds::Vector{Any}   # for each constraint, its OccbinThreshold, or nothing
+end
+
+"""
+A `bind` condition that compares one endogenous variable with an expression that doesn't change over
+the periods (`inomnot <= inomlb`): the constraint binds in a period where the variable `variable` is
+below (`below = true`) or above the level `level(params, ys)`, or perhaps equal to it.
+"""
+struct OccbinThreshold{F}
+    variable::Int
+    below::Bool
+    level::F
+end
+
+# the OccbinThreshold of the comparison `lhs op rhs` (the code made by occbin_comparison), or nothing
+function occbin_threshold(op, lhs, rhs)
+    is_variable(e) = e isa Expr && e.head == :ref && e.args[1] == :Y
+    is_constant(e) = !(e isa Expr) || (!is_variable(e) && all(is_constant, e.args))
+    level(e) = @RuntimeGeneratedFunction(:(function (params::AbstractVector{Float64}, ys::AbstractVector{Float64})
+                                               return Float64($e)
+                                           end))
+    if is_variable(lhs) && is_constant(rhs)
+        return OccbinThreshold(lhs.args[3], op in (:<, :<=), level(rhs))
+    elseif is_constant(lhs) && is_variable(rhs)
+        return OccbinThreshold(rhs.args[3], op in (:>, :>=), level(lhs))
+    end
+    return nothing
 end
 
 function (d::OccbinDifference)(Y::AbstractMatrix{Float64}, params::AbstractVector{Float64}, ys::AbstractVector{Float64})
@@ -96,8 +123,10 @@ declaration order) and each output has one column per constraint. Ported from th
 """
 function make_occbin_difference(constraints::Vector{OccbinConstraint}, symboltable)
     body = Expr[]
+    thresholds = Any[]
     for (c, constraint) in enumerate(constraints)
         op, lhs, rhs = occbin_comparison(constraint.bind, symboltable)
+        push!(thresholds, occbin_threshold(op, lhs, rhs))
         push!(body, :(binding[t, $c] = $(Expr(:call, op, lhs, rhs))))
         push!(body, :(err_binding[t, $c] = abs(($lhs) - ($rhs))))
         if isempty(constraint.relax)
@@ -118,5 +147,5 @@ function make_occbin_difference(constraints::Vector{OccbinConstraint}, symboltab
             return nothing
         end
     end
-    return OccbinDifference(@RuntimeGeneratedFunction(ex.args[2]), length(constraints))
+    return OccbinDifference(@RuntimeGeneratedFunction(ex.args[2]), length(constraints), thresholds)
 end

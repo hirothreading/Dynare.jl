@@ -45,6 +45,26 @@ end
 occbin_ss_nodes(nc::Int) = Vector{Union{Nothing, OccbinSSNode}}(nothing, 2^nc)
 
 """
+What tells the solver with one constraint up to which period the constraint may bind on a path that
+follows the reference regime, without simulating it to the end ([`occbin_last_doubtful_period`](@ref)).
+`states`: the variables with a nonzero column in the decision rule `A`; `response[k, j]`:
+`A^k[variable, states[j]]` for `k = 1..horizon`; `margin`: how far the constraint's variable can move
+from its steady state before the constraint binds (0: unknown), downwards if `below`; `rounding`: a
+bound of the rounding errors, per unit of the largest state ([`occbin_rounding_bound`](@ref));
+`deviation`: work array. It belongs to one `OccbinDM`, whose solver calls must all have the same
+parameters, steady state and constraints (an `OccbinDM` is made for one parameter vector).
+"""
+mutable struct OccbinRelaxedBound          # mutable: passed around without a copy
+    horizon::Int
+    states::Vector{Int}
+    response::Matrix{Float64}
+    below::Bool
+    margin::Float64
+    rounding::Float64
+    deviation::Vector{Float64}
+end
+
+"""
 Arrays that the OccBin solver reuses from one call to the next with the same `OccbinDM`. None of them
 leaves the solver, except `relaxed`, and those of the solution (`piecewise`, `T`, `R`, `C`) with
 `reuse_output = true` ([`occbin_solve_one_constraint`](@ref)).
@@ -67,13 +87,14 @@ mutable struct OccbinSolverWork
     T::Array{Float64, 3}
     R::Array{Float64, 3}
     C::Matrix{Float64}
+    relaxed_bound::OccbinRelaxedBound       # horizon -1: not computed yet
     relaxed::OccbinRegime                   # the reference regime, shared by the regime histories
 end
 OccbinSolverWork(n_vars::Int, n_exo::Int) =
     OccbinSolverWork(zeros(n_vars, 0), OccbinSS[], zeros(n_exo), zeros(n_vars), Matrix{Bool}(undef, 0, 1),
                      Matrix{Bool}(undef, 0, 1), zeros(0, 1), zeros(0, 1), Bool[], Vector{Bool}[], Float64[], Bool[],
                      Float64[], zeros(0, 0), zeros(0, 0, 0), zeros(0, 0, 0), zeros(0, 0),
-                     occbin_base_regime(1))
+                     OccbinRelaxedBound(-1, Int[], zeros(0, 0), true, 0.0, 0.0, Float64[]), occbin_base_regime(1))
 
 struct OccbinDM
     n_vars::Int
@@ -198,7 +219,7 @@ function occbin_ss_from(lhs::Matrix{Float64}, C::Matrix{Float64}, J::Matrix{Floa
 end
 
 """
-    occbin_mkdatap(n_periods, DM, T_max, binding_indicator, exo_pos, shocks, init)
+    occbin_mkdatap(n_periods, DM, T_max, binding_indicator, exo_pos, shocks, init; bound = nothing, min_periods = 0)
 
 Ported from matlab/+occbin/mkdatap_anticipated_dyn.m (one constraint: `binding_indicator` has
 one column) and mkdatap_anticipated_2constraints_dyn.m (two constraints): the path for
@@ -206,9 +227,12 @@ one column) and mkdatap_anticipated_2constraints_dyn.m (two constraints): the pa
 shocks `shocks` (for the variables `exo_pos`) in the first period. Returns the path (an
 [`OccbinPath`](@ref) in the work arrays of `DM`, overwritten by the next call with the same `DM`) and the
 per-period solutions for periods 1:T_max (a work array too).
+With an [`OccbinRelaxedBound`](@ref) as `bound`, the path has at least `min_periods` periods and those of
+the regimes of `binding_indicator`, and stops where the constraint doesn't bind in the rest of it.
 """
 function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indicator::AbstractVecOrMat{Bool},
-                        exo_pos::Vector{Int}, shocks::AbstractVector{Float64}, init::AbstractVector{Float64})
+                        exo_pos::Vector{Int}, shocks::AbstractVector{Float64}, init::AbstractVector{Float64};
+                        bound::Union{Nothing, OccbinRelaxedBound} = nothing, min_periods::Int = 0)
     n_vars = DM.n_vars
     w = DM.work
     ss = occbin_period_solutions!(DM, T_max, binding_indicator)
@@ -236,7 +260,14 @@ function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indica
         mul!(shock_impact, DM.decruleb, errvec)
     end
     h2 .+= shock_impact
+    # column irfpos is the path's period irfpos - 1; `stop`: the last period to simulate
+    stop = n_periods + 1
+    first_check = bound === nothing ? 0 : max(T_max, min_periods, 1) + 1
     for irfpos in 2:n_periods+1
+        if irfpos == first_check
+            stop = irfpos - 1 + occbin_last_doubtful_period(bound, history, irfpos, n_periods + 2 - irfpos)
+        end
+        irfpos > stop && break
         h = view(history, :, irfpos+1)
         if irfpos <= T_max
             mul!(h, ss[irfpos].T, view(history, :, irfpos))
@@ -246,7 +277,119 @@ function occbin_mkdatap(n_periods::Int, DM::OccbinDM, T_max::Int, binding_indica
         end
     end
     # the path, periods × variables (MATLAB: zdatalinear_)
-    return OccbinPath(history, 2, n_periods + 1), ss
+    return OccbinPath(history, 2, stop), ss
+end
+
+"""
+    occbin_last_doubtful_period(bound, history, t, n)
+
+The last of the `n` periods after the one in column `t` of `history` in which the constraint may bind,
+when they follow the reference regime (0: in none of them). As `y[t+k] = A^k y[t]`, the variable of the
+constraint is `response[k, :]' * y[states]` away from its steady state, up to rounding errors of at most
+`rounding * maximum(abs, y[states])` in that product and in the simulated path; a thousandth of the
+margin (at least 1e-9 of the levels) is left for the levels, `y + ys` and `ys - level`. So, where this
+function says that the constraint doesn't bind, the simulated path shows the same. `n` for a path with
+NaN or Inf.
+"""
+function occbin_last_doubtful_period(bound::OccbinRelaxedBound, history::Matrix{Float64}, t::Int, n::Int)
+    bound.margin > 0 || return n
+    deviation = bound.deviation
+    response = bound.response
+    largest = 0.0
+    fill!(view(deviation, 1:n), 0.0)
+    for (j, i) in enumerate(bound.states)
+        y = history[i, t]
+        largest = max(largest, abs(y))
+        bound.below || (y = -y)
+        @inbounds for k in 1:n
+            deviation[k] += response[k, j] * y
+        end
+    end
+    limit = -0.999 * bound.margin + bound.rounding * largest
+    for k in n:-1:1
+        deviation[k] > limit || return k
+    end
+    return 0
+end
+
+# the OccbinRelaxedBound of DM for paths of up to `horizon` periods, or nothing if the constraint isn't a
+# comparison of one variable with a constant level
+function occbin_relaxed_bound!(DM::OccbinDM, difference::OccbinDifference, params::Vector{Float64}, ys::Vector{Float64}, horizon::Int)
+    threshold = difference.thresholds[1]
+    threshold === nothing && return nothing
+    bound = DM.work.relaxed_bound
+    bound.horizon >= horizon && return bound
+    return DM.work.relaxed_bound = occbin_relaxed_bound(DM.decrulea, threshold.variable, threshold.below,
+                                                        threshold.level(params, ys)::Float64, ys, horizon + 20)
+end
+
+function occbin_relaxed_bound(A::Matrix{Float64}, variable::Int, below::Bool, level::Float64, ys::Vector{Float64}, horizon::Int)
+    states = [j for j in axes(A, 2) if any(!iszero, view(A, :, j))]
+    As = A[states, states]
+    row = A[variable, states]              # row `variable` of A^k
+    next = similar(row)
+    response = Matrix{Float64}(undef, horizon, length(states))
+    response[1, :] = row
+    for k in 2:horizon
+        for j in eachindex(next)
+            x = 0.0
+            for l in eachindex(row)
+                x += row[l] * As[l, j]
+            end
+            next[j] = x
+            response[k, j] = x
+        end
+        row, next = next, row
+    end
+    margin = below ? ys[variable] - level : level - ys[variable]
+    # a margin of the size of the rounding of the levels proves nothing (NaN: false too)
+    margin > 1e-6 * (abs(ys[variable]) + abs(level)) || (margin = 0.0)
+    rounding = occbin_rounding_bound(As, response, size(A, 1), horizon)
+    isfinite(rounding) || (margin = 0.0)
+    return OccbinRelaxedBound(horizon, states, response, below, margin, rounding, zeros(horizon))
+end
+
+"""
+    occbin_rounding_bound(As, response, n, horizon)
+
+A bound, per unit of `y = maximum(abs, y[states])`, of the difference between the variable of the
+constraint on the path simulated with `horizon` products `y = A * y` in floating point and
+`response[k, :]' * y[states]` as computed. `As`: the rows and columns of `A` of the `states`; `n`: the size
+of `A`. Each product is off by at most `u * abs.(A) * abs.(y)`, `u = n * eps()` (twice the usual bound, for
+any order of the sums, with or without FMA). With `M` a bound of the norms of the powers of `As` up to
+`horizon` (maximum absolute row sums), `a = max(1, norm of As)` and `S` the sum over k of
+`sum(abs, response[k, :])`:
+- the states of the simulated path are at most `2M * y` (when `horizon * M * a * u` is small), so that
+  the errors of its products, each multiplied by the response of the periods left, add up to `4 M a S u * y`;
+- the errors of the products that give `response` (a row times `As`) add up to `M a S u * y`, and the
+  last product is off by `S u * y`.
+The sum, `6 M a S u`, is doubled for the rounding of `M`, `a` and `S`. `Inf` when `horizon * M * a * u`
+isn't small: nothing is known then.
+"""
+function occbin_rounding_bound(As::Matrix{Float64}, response::Matrix{Float64}, n::Int, horizon::Int)
+    isempty(As) && return 0.0
+    # A^k = (A^16)^q A^r: the largest norm of the factors
+    power = Matrix{Float64}(I, size(As))
+    next = similar(As)
+    Mr = 1.0
+    for _ in 1:15
+        mul!(next, power, As)
+        power, next = next, power
+        Mr = max(Mr, opnorm(power, Inf))
+    end
+    A16 = power * As
+    copyto!(power, I)
+    Mq = 1.0
+    for _ in 1:cld(horizon, 16)
+        mul!(next, power, A16)
+        power, next = next, power
+        Mq = max(Mq, opnorm(power, Inf))
+    end
+    M = Mr * Mq
+    a = max(1.0, opnorm(As, Inf))
+    S = sum(abs, response)
+    u = n * eps()
+    return horizon * M * a * u < 1e-3 ? 12 * M * a * S * u : Inf
 end
 
 # the first period's T, R and C (of the reference regime without a binding period), into the arrays of
@@ -477,8 +620,13 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                 regime_history[shock_period] = w.relaxed
             end
             if shock_period == 1 || any(!iszero, view(shocks_sequence, shock_period, :))
+                # the path can stop where the constraint is known to stay relaxed, if the guess is relaxed to the end
+                # (curb_retrench also looks at `relax` in the periods after); the solution needs its periods up to n_periods
+                bound = regime[end] || curb_retrench ? nothing :
+                        occbin_relaxed_bound!(DM, difference, params, ys, nperiods_0 + 1)
                 zdatalinear, SS = occbin_mkdatap(nperiods_0, DM, regime_start[end] - 1, binding_indicator, exo_pos,
-                                                 view(shocks_sequence, shock_period, :), endo_init)
+                                                 view(shocks_sequence, shock_period, :), endo_init;
+                                                 bound = bound, min_periods = n_periods - shock_period + 1)
                 ss_first = 1
                 occbin_store_first_period!(SS_T, SS_R, SS_C, shock_period, DM, SS)
                 occbin_constraints!(DM, difference, zdatalinear, params, ys)
@@ -486,6 +634,8 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                 # the constraints are checked in periods 1 to end_periods; in the periods after them, none binds
                 end_periods = !isinf(max_check) && max_check < n ? Int(max_check) : n
                 end_periods <= nperiods_0 + 1 || throw(BoundsError(zdatalinear, (1:end_periods, :)))
+                # after a path that stopped early, the guess and the constraint are relaxed
+                end_periods = min(end_periods, size(zdatalinear, 1))
                 regime_change_this_iteration, regime_violates_constraint_in_expectation[iter], max_err[iter] =
                     occbin_violations(w, binding_indicator, end_periods)
                 number_of_periods_with_violations[iter] =
