@@ -12,9 +12,24 @@ MATLAB's `rcond`: LAPACK's estimate of the reciprocal condition number of `A` in
 """
 function occbin_rcond(A::AbstractMatrix)
     all(isfinite, A) || return NaN
-    F = lu(A; check = false)
-    issuccess(F) || return 0.0
-    return LAPACK.gecon!('1', copy(F.factors), opnorm(A, 1))
+    return occbin_rcond(A, lu(A; check = false))
+end
+# from the factorization of `A` (gecon doesn't change it)
+occbin_rcond(A::AbstractMatrix, F::LU) = issuccess(F) ? LAPACK.gecon!('1', F.factors, opnorm(A, 1)) : 0.0
+
+# -(grad \ f0), with grad + delta * I where grad is badly conditioned (csolve.m); the factorization of the test is
+# that of the solution (`\` factorizes unless the matrix is triangular)
+function occbin_newton_step(grad::Matrix{Float64}, f0::Vector{Float64}, delta)
+    if all(isfinite, grad)
+        F = lu(grad; check = false)
+        if occbin_rcond(grad, F) < 1e-12
+            grad = grad + delta * I
+        elseif !(istriu(grad) || istril(grad))
+            dx = F \ f0
+            return dx .= .-dx
+        end
+    end
+    return -(grad \ f0)
 end
 
 """
@@ -33,7 +48,7 @@ function occbin_csolve(fun, x0::AbstractVector, crit, itmax; rng = Random.defaul
     x = collect(Float64, x0)
     nv = length(x)
     f0 = fun(x)[1]
-    af0 = sum(abs.(f0))
+    af0 = sum(abs, f0)
     af00 = af0
     itct = 0
     done = false
@@ -44,10 +59,7 @@ function occbin_csolve(fun, x0::AbstractVector, crit, itmax; rng = Random.defaul
             randomize = true
         else
             f0, grad = fun(x)
-            if occbin_rcond(grad) < 1e-12
-                grad = grad + delta * I
-            end
-            dx0 = -(grad \ f0)
+            dx0 = occbin_newton_step(grad, f0, delta)
             randomize = false
         end
         if randomize
@@ -62,13 +74,13 @@ function occbin_csolve(fun, x0::AbstractVector, crit, itmax; rng = Random.defaul
         shrink = true
         subDone = false
         while !subDone
-            dx = lambda * dx0
-            f = fun(x + dx)[1]
-            af = sum(abs.(f))
+            xnew = x .+ lambda .* dx0
+            f = fun(xnew)[1]
+            af = sum(abs, f)
             if af < afmin
                 afmin = af
                 fmin = f
-                xmin = x + dx
+                xmin = xnew
             end
             if (lambda > 0 && af0 - af < alpha * lambda * af0) || (lambda < 0 && af0 - af < 0)
                 if !shrink
@@ -127,7 +139,7 @@ function occbin_dynare_solve(fun, x::AbstractVector, maxit, tolf; rng = Random.d
     idx = any(!iszero, x) ? findall(!iszero, x) : collect(1:nn)
     in0 = length(idx)
     fvec, fjac = fun(x)
-    if all(isfinite, fvec) && maximum(abs.(fvec)) < tolf
+    if all(isfinite, fvec) && maximum(abs, fvec) < tolf
         return x, false
     end
     bad(fvec, fjac) = !all(isfinite, fvec) || any(isinf, fjac) || any(isnan, fjac)
@@ -146,13 +158,22 @@ function occbin_dynare_solve(fun, x::AbstractVector, maxit, tolf; rng = Random.d
     return x, rc != 0
 end
 
-"What the inversion filter keeps of the OccBin solution of a period (`error_flag` 0, or the solver's code)."
-struct OccbinIVFSolution
+"""
+An evaluation of the inversion filter at the shocks `err` of a period: the residuals of the observed variables and
+their Jacobian, and what is kept of the OccBin solution (`error_flag` 0, or the solver's code). The filter reuses
+these objects from one period to the next.
+"""
+mutable struct OccbinIVFEvaluation
+    err::Vector{Float64}
+    resids::Vector{Float64}
+    jacobian::Matrix{Float64}
     error_flag::Int
     states::Vector{Float64}   # the first period, in deviations from the steady state
     R::Matrix{Float64}        # the impact of the shocks of the observed variables
     regime::OccbinRegime
 end
+OccbinIVFEvaluation(n_vars::Int, n::Int, regime::OccbinRegime) =
+    OccbinIVFEvaluation(zeros(n), zeros(n), zeros(n, n), 0, zeros(n_vars), zeros(n_vars, n), regime)
 
 # whether two vectors have the same elements, bit for bit (0.0 and -0.0 differ)
 occbin_same_bits(a::AbstractVector{Float64}, b::AbstractVector{Float64}) =
@@ -199,7 +220,7 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     Sigma_e = model.Sigma_e
     err_index = findall(!iszero, diag(Sigma_e))
     symboltable = context.symboltable
-    varobs_id = [symboltable[name].orderintype for name in context.work.observed_variables]
+    varobs_id = Int[symboltable[name].orderintype for name in context.work.observed_variables]
     nobs_vars, sample_length = size(observations)
     length(err_index) == nobs_vars ||
         throw(OccbinUnsupportedError("OccBin inversion filter: as many shocks with a nonzero variance as observed variables are needed"))
@@ -216,7 +237,8 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
     opts.init_regime = OccbinRegime[]
     # missing observations: in each period, only the observed variables and their shocks (MATLAB:
     # IVF_core.m, `inan`); a period without any observation stops MATLAB with an error
-    observed = [findall(!ismissing, view(observations, :, t)) for t in 1:sample_length]
+    observed = any(ismissing, observations) ? [findall(!ismissing, view(observations, :, t)) for t in 1:sample_length] :
+               fill(collect(1:nobs_vars), sample_length)         # (one vector for all periods: only read)
     any(isempty, observed) &&
         throw(OccbinUnsupportedError("OccBin inversion filter: a period without observations (MATLAB's IVF stops with an error there)"))
     obs = Float64.(coalesce.(observations, NaN))
@@ -234,54 +256,78 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
                         shocks = code in (300, 301, 302) ? filtered_errs : zeros(0, 0), regimes = regime_history,
                         states = stateval)) : -Inf
     # MATLAB's match_function: residuals of the observed variables (levels) and their Jacobian
-    function match(err, current_obs, ids, exo)
-        opts.SHOCKS = reshape(collect(Float64, err), 1, :)
+    function match!(ev::OccbinIVFEvaluation, current_obs, ids, exo)
+        copyto!(opts.SHOCKS, ev.err)
         sol = occbin_solve_one_constraint(DM, setup.difference, params, ys, opts; reuse_output = true)::OccbinSolution
+        ev.error_flag = sol.error_flag
         if sol.error_flag == 0
-            resids = (sol.piecewise[1, ids] .+ ys[ids]) .- current_obs
-            return resids, sol.R[ids, exo, 1], OccbinIVFSolution(0, sol.piecewise[1, :], sol.R[:, exo, 1], sol.regime_history[1])
+            for (i, k) in enumerate(ids)
+                ev.resids[i] = (sol.piecewise[1, k] + ys[k]) - current_obs[i]
+            end
+            for (j, l) in enumerate(exo)
+                for (i, k) in enumerate(ids)
+                    ev.jacobian[i, j] = sol.R[k, l, 1]
+                end
+                for i in axes(ev.R, 1)
+                    ev.R[i, j] = sol.R[i, l, 1]
+                end
+            end
+            for i in eachindex(ev.states)
+                ev.states[i] = sol.piecewise[1, i]
+            end
+            ev.regime = sol.regime_history[1]
         else
-            return fill(100.0, length(current_obs)), fill(NaN, length(ids), length(exo)),
-                   OccbinIVFSolution(sol.error_flag, Float64[], zeros(0, 0), occbin_base_regime(1))
+            fill!(ev.resids, 100.0)
+            fill!(ev.jacobian, NaN)
         end
+        return ev
     end
-    # the evaluations of the current period: dynare_solve and csolve evaluate the same shocks up to three
-    # times (the starting point, each accepted step), and the solution is evaluated once more; `match` is
-    # a function of the shocks alone within a period, so that a repeated one is looked up (the same bits)
-    evaluated = Vector{Float64}[]
-    values = Tuple{Vector{Float64}, Matrix{Float64}, OccbinIVFSolution}[]
+    # the evaluations of the current period, the first `n_evaluated` of `evaluated`: dynare_solve and csolve evaluate
+    # the same shocks up to three times (the starting point, each accepted step), and the solution is evaluated once
+    # more; `match!` is a function of the shocks alone within a period, so that a repeated one is looked up (the same bits)
+    evaluated = OccbinIVFEvaluation[]
+    n_evaluated = Ref(0)
     function match_once(err, current_obs, ids, exo)
-        k = findlast(e -> occbin_same_bits(e, err), evaluated)
-        if k === nothing
-            push!(evaluated, collect(Float64, err))
-            push!(values, match(err, current_obs, ids, exo))
-            return values[end]
+        for k in n_evaluated[]:-1:1
+            occbin_same_bits(evaluated[k].err, err) && return evaluated[k]
         end
-        return values[k]
+        k = n_evaluated[] += 1
+        n = length(err)
+        if k > length(evaluated)
+            push!(evaluated, OccbinIVFEvaluation(DM.n_vars, n, DM.work.relaxed))
+        elseif length(evaluated[k].err) != n
+            evaluated[k] = OccbinIVFEvaluation(DM.n_vars, n, DM.work.relaxed)
+        end
+        copyto!(evaluated[k].err, err)
+        return match!(evaluated[k], current_obs, ids, exo)
     end
     solver = OccbinSolverOptions()
+    all_ids, all_exo = Vector{Int}[], Vector{Int}[]
     for t in 1:sample_length
         inan = observed[t]
-        ids = varobs_id[inan]
-        exo = err_index[inan]          # the shock mapped to each observed variable
+        # (the same vectors as long as the same variables are observed)
+        same = t > 1 && inan === observed[t-1]
+        push!(all_ids, same ? all_ids[t-1] : varobs_id[inan])
+        push!(all_exo, same ? all_exo[t-1] : err_index[inan])
+        ids, exo = all_ids[t], all_exo[t]      # exo: the shock mapped to each observed variable
         current_obs = obs[inan, t]
-        opts.endo_init = copy(init_val)
+        opts.endo_init = init_val
         opts.exo_pos = exo
-        empty!(evaluated)
-        empty!(values)
-        fun = e -> match_once(e, current_obs, ids, exo)[1:2]
+        size(opts.SHOCKS) == (1, length(inan)) || (opts.SHOCKS = zeros(1, length(inan)))
+        n_evaluated[] = 0
+        fun = e -> (ev = match_once(e, current_obs, ids, exo); (ev.resids, ev.jacobian))
         err, exitflag = occbin_dynare_solve(fun, zeros(length(inan)), solver.maxit, solver.solve_tolf)
         exitflag && return fail(304)
-        resids, _, sol = match_once(err, current_obs, ids, exo)
+        sol = match_once(err, current_obs, ids, exo)
         sol.error_flag == 0 || return fail(sol.error_flag)
         filtered_errs[inan, t] = err
         # MATLAB: out.piecewise(1,:)' - out.ys, with out.piecewise in levels
-        init_val = (sol.states .+ ys) .- ys
+        init_val .= (sol.states .+ ys) .- ys
         stateval[:, t] = init_val
         Emat[:, inan, t] = sol.R
         push!(regime_history, sol.regime)
-        maximum(abs.(err)) > 1e8 && return fail(306, maximum(abs.(err)) / 1000)
-        maximum(abs.(resids)) > 0.001 && return fail(303, maximum(abs.(resids)) * 100)
+        maximum(abs, err) > 1e8 && return fail(306, maximum(abs, err) / 1000)
+        maximum(abs, sol.resids) > 0.001 && return fail(303, maximum(abs, sol.resids) * 100)
     end
     presample = context.work.likelihood.presample
     COVMAT1 = Sigma_e[err_index, err_index]
@@ -293,8 +339,11 @@ function occbin_ivf_loglikelihood(θ, context::Context, observations::AbstractMa
         d = det(COVMAT1)
         is_complex = d < 0
         log_det_COV = log(abs(d))
+        Gmat1 = zeros(nobs_vars, nobs_vars)
         for t in 1:sample_length
-            Gmat1 = Emat[varobs_id, :, t]
+            for j in 1:nobs_vars, (i, k) in enumerate(varobs_id)
+                Gmat1[i, j] = Emat[k, j, t]
+            end
             e = filtered_errs[:, t]
             likei[t] = log_det_COV + 2 * log(abs(det(Gmat1))) + dot(transpose(e) / COVMAT1, e)
         end

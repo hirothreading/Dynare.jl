@@ -89,14 +89,24 @@ mutable struct OccbinSolverWork
     C::Matrix{Float64}
     relaxed_bound::OccbinRelaxedBound       # horizon -1: not computed yet
     relaxed::OccbinRegime                   # the reference regime, shared by the regime histories
+    regimes::Vector{OccbinRegime}           # the other regimes met, shared too (occbin_shared_regime!)
+    regime::Vector{Bool}                    # the sequence of a regime and its starts (occbin_map_regime!)
+    regime_start::Vector{Int}
+    endo_init::Vector{Float64}
+    lhs::Matrix{Float64}                    # of occbin_ss_from
+    rhs::Matrix{Float64}
+    c::Vector{Float64}
+    ipiv::Vector{LinearAlgebra.BlasInt}
 end
 OccbinSolverWork(n_vars::Int, n_exo::Int) =
     OccbinSolverWork(zeros(n_vars, 0), OccbinSS[], zeros(n_exo), zeros(n_vars), Matrix{Bool}(undef, 0, 1),
                      Matrix{Bool}(undef, 0, 1), zeros(0, 1), zeros(0, 1), Bool[], Vector{Bool}[], Float64[], Bool[],
                      Float64[], zeros(0, 0), zeros(0, 0, 0), zeros(0, 0, 0), zeros(0, 0),
-                     OccbinRelaxedBound(-1, Int[], zeros(0, 0), true, 0.0, 0.0, Float64[]), occbin_base_regime(1))
+                     OccbinRelaxedBound(-1, Int[], zeros(0, 0), true, 0.0, 0.0, Float64[]), occbin_base_regime(1),
+                     OccbinRegime[], Bool[], Int[], Float64[], zeros(n_vars, n_vars), zeros(n_vars, n_vars + n_exo + 1),
+                     zeros(n_vars), zeros(LinearAlgebra.BlasInt, n_vars))
 
-struct OccbinDM
+mutable struct OccbinDM                    # mutable: passed around without a copy
     n_vars::Int
     n_exo::Int
     base::OccbinRegimeMatrices
@@ -191,12 +201,21 @@ Ported from matlab/+occbin/map_regime.m: the sequence of regimes and the period 
 starts, and an error code (1 if the binding regime is never left or binds at the end).
 """
 function occbin_map_regime(binding_indicator::AbstractVector{Bool})
-    isempty(binding_indicator) && (binding_indicator = [false])
-    regime = [binding_indicator[1]]
-    regime_start = [1]
-    for i in 2:length(binding_indicator)
-        if binding_indicator[i] != regime[end]
-            push!(regime, binding_indicator[i])
+    regime = Bool[]
+    regime_start = Int[]
+    return regime, regime_start, occbin_map_regime!(regime, regime_start, binding_indicator)
+end
+
+# occbin_map_regime with the sequence and the starts written into given vectors; returns the error code
+function occbin_map_regime!(regime::Vector{Bool}, regime_start::Vector{Int}, binding_indicator::AbstractVector{Bool})
+    current = !isempty(binding_indicator) && binding_indicator[1]
+    push!(empty!(regime), current)
+    push!(empty!(regime_start), 1)
+    # after the last binding period and the one that follows it, nothing changes
+    for i in 2:min(occbin_last_binding(binding_indicator) + 1, length(binding_indicator))
+        if binding_indicator[i] != current
+            current = binding_indicator[i]
+            push!(regime, current)
             push!(regime_start, i)
         end
     end
@@ -207,15 +226,103 @@ function occbin_map_regime(binding_indicator::AbstractVector{Bool})
     if regime[end]
         error_flag = 1
     end
-    return regime, regime_start, error_flag
+    return error_flag
 end
 
-# temp = -(M1)\[M2 M3 M4], split into T, R, C as in the mkdatap_* files
-function occbin_ss_from(lhs::Matrix{Float64}, C::Matrix{Float64}, J::Matrix{Float64}, c::Vector{Float64})
-    temp = -(lhs \ [C J c])
-    n = size(C, 2)
-    nx = size(J, 2)
-    return OccbinSS(temp[:, 1:n], temp[:, n+1:n+nx], temp[:, n+nx+1])
+# the last period in which the constraint binds, 0 if there is none (by blocks, which the compiler vectorizes)
+function occbin_last_binding(binding_indicator::AbstractVector{Bool})
+    i = length(binding_indicator)
+    @inbounds while i >= 32
+        found = false
+        @simd for k in i-31:i
+            found |= binding_indicator[k]
+        end
+        found && break
+        i -= 32
+    end
+    @inbounds while i > 0 && !binding_indicator[i]
+        i -= 1
+    end
+    return i
+end
+
+# the OccbinRegime of a sequence and its starts (one constraint; copied): the same object each time the regime is
+# met with this OccbinDM (nothing writes into regimes)
+function occbin_shared_regime!(w::OccbinSolverWork, regime::Vector{Bool}, regime_start::Vector{Int})
+    for r in w.regimes
+        r.regimestart[1] == regime_start && r.regime[1] == regime && return r
+    end
+    length(w.regimes) >= 64 && empty!(w.regimes)
+    r = OccbinRegime([copy(regime)], [copy(regime_start)])
+    push!(w.regimes, r)
+    return r
+end
+
+# temp = -(M1)\[M2 M3 M4], split into T, R, C as in the mkdatap_* files; M1 is `w.lhs` (overwritten)
+function occbin_ss_from(w::OccbinSolverWork, C::Matrix{Float64}, J::Matrix{Float64}, c::Vector{Float64})
+    n, nx = size(C, 2), size(J, 2)
+    lhs, rhs = w.lhs, w.rhs
+    copyto!(rhs, 1, C, 1, length(C))
+    copyto!(rhs, length(C) + 1, J, 1, length(J))
+    copyto!(rhs, length(C) + length(J) + 1, c, 1, length(c))
+    # what `lhs \ rhs` calls, in place
+    if istril(lhs) || istriu(lhs)
+        copyto!(rhs, lhs \ rhs)
+    else
+        ldiv!(occbin_lu!(lhs, w.ipiv; check = true), rhs)
+    end
+    T, R, C1 = Matrix{Float64}(undef, n, n), Matrix{Float64}(undef, n, nx), Vector{Float64}(undef, n)
+    copyto!(T, 1, rhs, 1, n * n)
+    copyto!(R, 1, rhs, n * n + 1, n * nx)
+    copyto!(C1, 1, rhs, n * (n + nx) + 1, n)
+    T .= .-T
+    R .= .-R
+    C1 .= .-C1
+    return OccbinSS(T, R, C1)
+end
+
+"""
+    occbin_lu!(A, ipiv; check)
+
+`lu!(A; check)` with a given vector for the pivots: the same LAPACK call, without its allocations.
+"""
+function occbin_lu!(A::Matrix{Float64}, ipiv::Vector{LinearAlgebra.BlasInt}; check::Bool)
+    n = LinearAlgebra.checksquare(A)
+    length(ipiv) == n || throw(DimensionMismatch("occbin_lu!: $(length(ipiv)) pivots for a matrix of size $n"))
+    check && LAPACK.chkfinite(A)
+    info = Ref{LinearAlgebra.BlasInt}()
+    ccall((LinearAlgebra.BLAS.@blasfunc(dgetrf_), LinearAlgebra.libblastrampoline), Cvoid,
+          (Ref{LinearAlgebra.BlasInt}, Ref{LinearAlgebra.BlasInt}, Ptr{Float64}, Ref{LinearAlgebra.BlasInt},
+           Ptr{LinearAlgebra.BlasInt}, Ref{LinearAlgebra.BlasInt}), n, n, A, max(1, n), ipiv, info)
+    F = LU{Float64, Matrix{Float64}, Vector{LinearAlgebra.BlasInt}}(A, ipiv, info[])
+    check && LinearAlgebra.checknonsingular(info[])
+    return F
+end
+
+"""
+    occbin_inverse!(F, work)
+
+`inv!(F)` (LAPACK's `getri`) for the `LU` of [`occbin_lu!`](@ref), with a given vector for LAPACK's work array: the
+same calls, without its allocations. Returns the inverse, in the arrays of `F`.
+"""
+function occbin_inverse!(F::LU{Float64, Matrix{Float64}, Vector{LinearAlgebra.BlasInt}}, work::Vector{Float64})
+    LinearAlgebra.checknonsingular(F.info)
+    A = F.factors
+    n = size(A, 1)
+    isempty(work) && resize!(work, 1)
+    info = Ref{LinearAlgebra.BlasInt}()
+    lwork = LinearAlgebra.BlasInt(-1)
+    for i in 1:2                   # the first call returns the size of the work array
+        ccall((LinearAlgebra.BLAS.@blasfunc(dgetri_), LinearAlgebra.libblastrampoline), Cvoid,
+              (Ref{LinearAlgebra.BlasInt}, Ptr{Float64}, Ref{LinearAlgebra.BlasInt}, Ptr{LinearAlgebra.BlasInt},
+               Ptr{Float64}, Ref{LinearAlgebra.BlasInt}, Ref{LinearAlgebra.BlasInt}), n, A, max(1, n), F.ipiv, work, lwork, info)
+        info[] == 0 || throw(LinearAlgebra.LAPACKException(info[]))
+        if i == 1
+            lwork = LinearAlgebra.BlasInt(work[1])
+            length(work) < lwork && resize!(work, lwork)
+        end
+    end
+    return A
 end
 
 """
@@ -418,7 +525,8 @@ afterwards. Returns a work array of `DM`.
 """
 function occbin_period_solutions!(DM::OccbinDM, T_max::Int, binding_indicator::AbstractVecOrMat{Bool})
     nc = size(binding_indicator, 2)
-    ss = resize!(DM.work.ss, max(T_max, 0))
+    w = DM.work
+    ss = resize!(w.ss, max(T_max, 0))
     nodes = DM.ss_cache
     for i in T_max:-1:1
         k = 1
@@ -430,17 +538,19 @@ function occbin_period_solutions!(DM::OccbinDM, T_max::Int, binding_indicator::A
             solution = if i == T_max
                 # last binding period: the regime that holds at T_max, followed by the reference regime
                 M = DM.regimes[occbin_terminal_pattern(binding_indicator[T_max, :], nc)]
-                occbin_ss_from(M.A * DM.decrulea + M.B, M.C, M.J, M.D)
+                mul!(w.lhs, M.A, DM.decrulea)                             # M.A * DM.decrulea + M.B
+                w.lhs .+= M.B
+                occbin_ss_from(w, M.C, M.J, M.D)
             else
                 next = ss[i+1]
                 p = Int.(binding_indicator[i, :])
-                if any(p .== 1)
-                    M = DM.regimes[p]
-                    occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C + M.D)
-                else
-                    M = DM.base
-                    occbin_ss_from(M.B + M.A * next.T, M.C, M.J, M.A * next.C)
-                end
+                binds = any(p .== 1)
+                M = binds ? DM.regimes[p] : DM.base
+                mul!(w.lhs, M.A, next.T)                                  # M.B + M.A * next.T
+                w.lhs .= M.B .+ w.lhs
+                mul!(w.c, M.A, next.C)                                    # M.A * next.C (+ M.D)
+                binds && (w.c .+= M.D)
+                occbin_ss_from(w, M.C, M.J, w.c)
             end
             node = nodes[k] = OccbinSSNode(solution, occbin_ss_nodes(nc))
         end
@@ -501,6 +611,9 @@ function occbin_shift_path!(DM::OccbinDM, z::OccbinPath, T::Matrix{Float64}, min
     return OccbinPath(history, z.first + 1, n)
 end
 
+const OCCBIN_NO_PATH = zeros(0, 0)
+const OCCBIN_NO_MATRICES = zeros(0, 0, 0)
+
 occbin_failed(error_flag) = OccbinSolution(zeros(0, 0), zeros(0, 0), OccbinRegime[], zeros(0, 0, 0),
                                            zeros(0, 0, 0), zeros(0, 0), error_flag)
 
@@ -528,7 +641,8 @@ Ported from matlab/+occbin/solve_one_constraint.m (Dynare 7.2). Returns an `Occb
 `error_flag` is 0, or MATLAB's code (310: loops between two regimes, 311: no convergence within
 `maxit`, 312: the regime binds at the end of the horizon, 313: infinite loop of guesses).
 With `reuse_output = true`, `piecewise`, `T`, `R` and `C` of the solution are work arrays of `DM`,
-overwritten by the next such call (the likelihoods, which copy what they need).
+overwritten by the next such call (the likelihoods, which copy what they need), and `piecewise` may have
+more rows than there are periods, the rows after them being of other calls.
 """
 function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference, params::Vector{Float64},
                                      ys::Vector{Float64}, opts; reuse_output::Bool = false)
@@ -537,7 +651,8 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
     n_periods = opts.periods
     curb_retrench = opts.curb_retrench
     max_iter = opts.maxit
-    endo_init = copy(opts.endo_init)
+    init_orig = opts.endo_init
+    endo_init = copyto!(resize!(w.endo_init, length(init_orig)), init_orig)
     periodic_solution = opts.periodic_solution
     exo_pos = opts.exo_pos
     n_shocks_periods = size(shocks_sequence, 1)
@@ -545,12 +660,11 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
     nperiods_0 = max(opts.check_ahead_periods, n_periods - n_shocks_periods)
     max_check = opts.max_check_ahead_periods
     error_flag = 0
-    init_orig = opts.endo_init
     # the arrays of the solution: every element is written below
-    zdatapiecewise = occbin_sized(reuse_output ? w.piecewise : zeros(0, 0), n_periods, DM.n_vars)
-    SS_T = occbin_sized(reuse_output ? w.T : zeros(0, 0, 0), DM.n_vars, DM.n_vars, n_shocks_periods)
-    SS_R = occbin_sized(reuse_output ? w.R : zeros(0, 0, 0), DM.n_vars, DM.n_exo, n_shocks_periods)
-    SS_C = occbin_sized(reuse_output ? w.C : zeros(0, 0), DM.n_vars, n_shocks_periods)
+    zdatapiecewise = reuse_output && size(w.piecewise, 1) >= n_periods ? w.piecewise : Matrix{Float64}(undef, n_periods, DM.n_vars)
+    SS_T = occbin_sized(reuse_output ? w.T : OCCBIN_NO_MATRICES, DM.n_vars, DM.n_vars, n_shocks_periods)
+    SS_R = occbin_sized(reuse_output ? w.R : OCCBIN_NO_MATRICES, DM.n_vars, DM.n_exo, n_shocks_periods)
+    SS_C = occbin_sized(reuse_output ? w.C : OCCBIN_NO_PATH, DM.n_vars, n_shocks_periods)
     if reuse_output
         w.piecewise, w.T, w.R, w.C = zdatapiecewise, SS_T, SS_R, SS_C
     end
@@ -612,9 +726,10 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                 nperiods_0 = length(binding_indicator) - 1
             end
             occbin_set_indicator!(binding_indicator_history[iter], binding_indicator)
-            if any(binding_indicator)
-                regime, regime_start, error_code_period = occbin_map_regime(binding_indicator)
-                regime_history[shock_period] = OccbinRegime([regime], [regime_start])
+            if occbin_last_binding(binding_indicator) > 0
+                regime, regime_start = w.regime, w.regime_start
+                error_code_period = occbin_map_regime!(regime, regime_start, binding_indicator)
+                regime_history[shock_period] = occbin_shared_regime!(w, regime, regime_start)
             else
                 regime, regime_start, error_code_period = w.relaxed.regime[1], w.relaxed.regimestart[1], 0
                 regime_history[shock_period] = w.relaxed
@@ -670,8 +785,9 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
                         inx = inx[imerr]
                         occbin_set_indicator!(binding_indicator, binding_indicator_history[inx])
                         if inx < iter
-                            regime, regime_start, error_code_period = occbin_map_regime(binding_indicator)
-                            regime_history[shock_period] = OccbinRegime([regime], [regime_start])
+                            regime, regime_start = w.regime, w.regime_start
+                            error_code_period = occbin_map_regime!(regime, regime_start, binding_indicator)
+                            regime_history[shock_period] = occbin_shared_regime!(w, regime, regime_start)
                             zdatalinear, SS = occbin_mkdatap(nperiods_0, DM, regime_start[end] - 1, binding_indicator, exo_pos,
                                                              view(shocks_sequence, shock_period, :), endo_init)
                             occbin_store_first_period!(SS_T, SS_R, SS_C, shock_period, DM, SS)
@@ -718,7 +834,7 @@ function occbin_solve_one_constraint(DM::OccbinDM, difference::OccbinDifference,
     for i in 1:DM.n_vars, t in 2:n_periods-n_shocks_periods+1
         zdatapiecewise[n_shocks_periods+t-1, i] = zdatalinear[t, i]
     end
-    linear = opts.piecewise_only ? zeros(0, 0) :
+    linear = opts.piecewise_only ? OCCBIN_NO_PATH :
         occbin_mkdata(max(n_periods, n_shocks_periods), DM.decrulea, DM.decruleb, exo_pos,
                       shocks_sequence, init_orig)
     return OccbinSolution(zdatapiecewise, linear, regime_history, SS_T, SS_R, SS_C, error_flag)
@@ -768,22 +884,25 @@ function occbin_update_indicator!(binding_indicator::Vector{Bool}, w::OccbinSolv
     last_relax = 0                 # the last period with `relax`, with the indicator, and with both
     last_indicator = 0
     last_both = 0
-    for t in 1:n
-        b = t <= end_periods && binding[t, 1]
-        r = t > end_periods || relax[t, 1]
+    for t in 1:min(n, end_periods)
+        b = binding[t, 1]
+        r = relax[t, 1]
         bi = binding_indicator[t]
         new = (bi | b) & !(bi & r)
         violations += bi - new
         if curb_retrench
-            if t <= end_periods
-                r && (last_relax = t)
-                bi && (last_indicator = t)
-                r & bi && (last_both = t)
-            end
+            r && (last_relax = t)
+            bi && (last_indicator = t)
+            r & bi && (last_both = t)
             new = bi | b
         end
         binding_indicator[t] = new
     end
+    # after end_periods: false, unless curb_retrench keeps the indicator
+    for t in end_periods+1:n
+        violations += binding_indicator[t]
+    end
+    curb_retrench || fill!(view(binding_indicator, end_periods+1:n), false)
     curb_retrench && last_both > 0 && last_relax >= last_indicator && (binding_indicator[last_both] = false)
     return violations
 end
