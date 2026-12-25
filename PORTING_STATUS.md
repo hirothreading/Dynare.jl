@@ -1258,8 +1258,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
     smoother runs; the agent's comparison), and no measurable change of the OccBin objective's time (`benchmark/RESULTS.md`).
   - Not compared with MATLAB (run in Julia only): `estimation` with `mode_compute` 4 and 5, an MCMC and `filter_covariance`
     with 4 and 5. Not tested: `loglinear`, `forecast`, `bayesian_irf` with them; two unit roots. `calib_smoother` after
-    `estimation(lik_init = 4 or 5)`: ported 2026-12-25 (`test/parity/lik_init45/test_lik_init45_calib.jl`; the `lik_init = 4`
-    reference from the Mac Pro, as for the rest of the folder). MATLAB's `calib_smoother` is then the smoother of the
+    `estimation(lik_init = 4 or 5)`: ported 2026-12-25 (`test/parity/lik_init45/test_lik_init45_calib.jl`, 475 checks; fixtures
+    from the Mac Pro, where Dynare's Riccati solver loads, as for the rest of the folder). MATLAB's `calib_smoother` is then the smoother of the
     estimation (`options_.lik_init` persists), to the last bit with the same sample; linear models and OccBin (piecewise
     smoother, inversion filter), with `filter_step_ahead`, `filter_covariance`, `filter_decomposition`, `smoother_redux`,
     `kalman_algo = 2`, `filter_initial_state`, `parameter_set`; also `shock_decomposition`. `diffuse_filter` and

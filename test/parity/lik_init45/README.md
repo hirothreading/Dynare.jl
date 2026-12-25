@@ -128,8 +128,10 @@ the rows `move` and `dlik_move`; the criterion keeps the plain tolerance whereve
 `fixtures_calib_info.csv` (`case,quantity,text`) and `fixtures_calib_values.csv` (ragged rows `case,object,values`). It runs unchanged on both
 machines; on the Mac Pro, with a folder outside the checkout for the fixtures:
 `DYNARE_REF=/Applications/Dynare/7.2-x86_64 MATLAB=/Applications/MATLAB_R2025b.app/bin/matlab OUT_DIR=<folder> ./run_matlab_calib.sh`
-Both files must come from the same run; their headers name the machine and the MATLAB version. First written with MATLAB R2026a (26.1.0.3276743,
-Update 3), stock Dynare 7.2 (arm64), M4 Mac mini, 2026-12-25; with Julia 1.12 on that machine the largest gap is 1.4e-10 (shocks of `rw_pkf_4s`).
+Both files must come from the same run; their headers name the machine and the MATLAB version. **The committed files are from the 2013 Mac Pro**
+(MATLAB R2025b Update 7, stock Dynare 7.2 x86_64, 2026-12-25, the lead's run), where the mex file loads, as the other fixtures of this folder: all
+475 checks pass against them with Julia 1.12 on the M4, the 11 cases of kind `mex` included. They were first written on the M4 Mac mini (MATLAB
+R2026a, arm64), where those 11 cases hold MATLAB's error: 399 checks then, largest gap 1.4e-10 (shocks of `rw_pkf_4s`).
 
 The first line after the header, `mex,loads`, says whether Dynare's `kalman_steady_state` loads there, and the test reads it:
 
