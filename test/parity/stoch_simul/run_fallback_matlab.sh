@@ -12,7 +12,8 @@ cp "$HERE/make_fallback_fixtures.m" "$HERE"/fallback/*.mod "$HERE"/fallback/*.in
 cp "$HERE/linear/common.inc" "$TMP/common.inc"
 cp "$HERE/sw2007/common.inc" "$TMP/sw2007_ss.inc"
 cd "$TMP"
-while pgrep -x MATLAB_maca64 > /dev/null; do sleep 2; done
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; do sleep 2; done
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="$OUT_DIR" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fallback_fixtures" > "$TMP/run.log" 2>&1 < /dev/null
 status=$?

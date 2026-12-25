@@ -29,7 +29,8 @@ else
 fi
 [ -f "$OUT/run_log.csv" ] || echo "id,outcome,seconds,machine" > "$OUT/run_log.csv"
 MACHINE="$(uname -m) macOS $(sw_vers -productVersion 2>/dev/null)"
-other_matlab() { pgrep -x MATLAB_maca64 > /dev/null || pgrep -x MATLAB > /dev/null; }
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+other_matlab() { ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid || pgrep -x MATLAB > /dev/null; }
 for id in $IDS; do
   [ -d "$HERE/models/$id" ] || { echo "$id,no such model,0,$MACHINE" >> "$OUT/run_log.csv"; continue; }
   if [ "$WAIT_FOR_MATLAB" = 1 ]; then while other_matlab; do sleep 5; done; fi

@@ -13,7 +13,8 @@ cp "$HERE"/make_fixtures.m "$O"/nkm_rw.inc "$O"/occopt_rw_full.csv "$N"/NKM_comm
    "$N"/nkm_mode_file_point.csv "$N"/fixtures_mode.csv "$N"/pkf_branch_scan.csv "$HERE"/../_common/use_stock_dynare72.m "$TMP/"
 cd "$TMP"
 echo "MATLAB will run in $TMP (log: $TMP/run.log)"
-while pgrep -x MATLAB_maca64 > /dev/null; do sleep 5; done
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; do sleep 5; done
 OUT_DIR="${OUT_DIR:-$HERE}" CASE="${CASE:-}" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures" > "$TMP/run.log" 2>&1 < /dev/null
 status=$?
 grep -E "^(POINT|MCMC|NOISE|TIMING|Dynare files|make_fixtures)" "$TMP/run.log"

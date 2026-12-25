@@ -9,7 +9,8 @@ SCRIPT=${1:?usage: run_matlab.sh <script name without .m>}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
-while pgrep -x MATLAB_maca64 > /dev/null; do echo "another MATLAB session is running; waiting"; sleep 20; done
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; do echo "another MATLAB session is running; waiting"; sleep 20; done
 TMP=$(mktemp -d)
 cp "$HERE"/*.m "$HERE"/*.mod "$TMP/" 2>/dev/null
 cd "$TMP"

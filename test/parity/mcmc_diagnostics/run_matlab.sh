@@ -9,7 +9,8 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 DYNARE_REF=${DYNARE_REF:-/Applications/Dynare/7.2-arm64}
 MATLAB=${MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
-if pgrep -x MATLAB_maca64 > /dev/null; then echo "another MATLAB is running; wait" >&2; exit 2; fi
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+if ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; then echo "another MATLAB is running; wait" >&2; exit 2; fi
 TMP=$(mktemp -d)
 cp "$HERE"/make_fixtures.m "$HERE"/sw_*.mod "$HERE/../_common/fx.m" "$TMP/"
 cp "$HERE/../sw2007/sw2007_common.inc" "$HERE/../sw2007/usmodel_data.csv" "$HERE/../mode_file/sw_newrat_mode.mat" "$TMP/"

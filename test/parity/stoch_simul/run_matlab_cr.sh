@@ -16,7 +16,8 @@ for m in example1 fs2000 sw2007 nocurrent; do
   cp "$HERE/$m/common.inc" "$TMP/models/$m/"
 done
 cd "$TMP"
-while pgrep -x MATLAB_maca64 > /dev/null; do sleep 2; done
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; do sleep 2; done
 echo "running MATLAB in $TMP (log: $TMP/run.log)"
 OUT_DIR="$OUT_DIR" "$MATLAB" -batch "addpath('$DYNARE_REF/matlab'); make_fixtures_cr" > "$TMP/run.log" 2>&1 < /dev/null
 status=$?

@@ -27,7 +27,8 @@ mkdir -p "$OUT"
 IDS=${ONLY:-Caldara_et_al_2012__Caldara_et_al_2012,Kiyotaki_Moore_1997__Kiyotaki_Moore_1997,GarciaCicco_et_al_2010__GarciaCicco_et_al_2010,Andreasen_2012__Andreasen_2012_rare_disasters,Guerrieri_Iacoviello_2015__Guerrieri_Iacoviello_2015_nk}
 for id in $(echo "$IDS" | tr ',' ' '); do
   [ -d "$HERE/models/$id" ] || { echo "$id: no such model"; continue; }
-  while pgrep -x MATLAB_maca64 > /dev/null || pgrep -x MATLAB > /dev/null; do sleep 5; done
+# a working MATLAB session; the idle sessions of a MATLAB MCP server (initializeMCP, mpasessionid) do not count
+  while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid || pgrep -x MATLAB > /dev/null; do sleep 5; done
   TMP=$(mktemp -d)
   cp "$HERE/models/$id/"* "$TMP/"
   cp "$HERE/make_noise.m" "$HERE/../_common/fx.m" "$TMP/"
