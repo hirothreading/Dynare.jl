@@ -1,0 +1,16 @@
+# Runs of make_fixtures_forward.m (README.md, "A forward-looking unit root"): === name | description, then the .mod file
+=== calib | calib_smoother without an estimation
+@#include "unit_forward.inc"
+stoch_simul(order=1, irf=0, nograph, noprint, qz_criterium=0.999999);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=100, filter_step_ahead=[1:3], filter_covariance) c;
+=== calib_redux | calib_smoother(smoother_redux) without an estimation
+@#include "unit_forward.inc"
+stoch_simul(order=1, irf=0, nograph, noprint, qz_criterium=0.999999);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=100, filter_step_ahead=[1:3], smoother_redux) c;
+=== estimation | the smoother of estimation(lik_init = 1)
+@#include "unit_forward.inc"
+estimation(datafile='occopt_rw_full.csv', nobs=120, mode_compute=0, mh_replic=0, nograph, plot_priors=0, smoother, consider_all_endogenous, filter_step_ahead=[1:3], filter_covariance, smoothed_state_uncertainty);
+=== estimation_calib | calib_smoother after estimation(lik_init = 1)
+@#include "unit_forward.inc"
+estimation(datafile='occopt_rw_full.csv', nobs=120, mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=100, filter_step_ahead=[1:3], filter_covariance) c;

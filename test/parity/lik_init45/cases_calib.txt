@@ -1,0 +1,270 @@
+# Runs of make_fixtures_calib.m (README.md, "calib_smoother"): calib_smoother after estimation(lik_init = 4 or 5). === name | mex or
+# substitute (which kalman_steady_state runs: Dynare's mex file, or the script's solution of the Riccati equation), then the .mod file.
+=== zyc_5_same | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoother);
+calib_smoother(datafile='ccs_diffuse.csv') y;
+=== zyc_5 | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== zyc_5_uncertainty | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', first_obs=6, nobs=40) y;
+=== zyc_5_redux | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], smoother_redux) y;
+=== zyc_5_missing | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse_missing.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== zyc_5_initial_state | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+filter_initial_state;
+z(0) = 1;
+y(0) = 0.2;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3]) y;
+=== yzc_me_5 | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== yzc_me_5_ka2 | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], kalman_algo=2) y;
+=== yzc_mecorr_5_missing | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#define MECORR = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse_missing.csv', nobs=40, filter_step_ahead=[1:3]) y;
+=== yzc_me_5_calibration | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+rho = 0.8;
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40) y;
+=== yzc_me_5_prior_mean | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+rho = 0.8;
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, parameter_set=prior_mean) y;
+=== yzc_me_5_decomposition | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+shock_decomposition(parameter_set=calibration, nograph) y z c;
+=== yzc_me_5_diffuse | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, diffuse_filter) y;
+=== yzc_me_5_ka3 | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, kalman_algo=3) y;
+=== yzc_me_5_ka3_twice | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, kalman_algo=3) y;
+calib_smoother(datafile='ccs_diffuse.csv', nobs=30) y;
+=== yzc_me_4_same | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoother);
+calib_smoother(datafile='ccs_diffuse.csv') y;
+=== zyc_4 | mex
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== yzc_me_4 | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== yzc_me_4_redux | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], smoother_redux) y;
+=== yzc_me_4_ka2 | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], kalman_algo=2) y;
+=== yzc_mecorr_4_missing | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#define MECORR = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse_missing.csv', nobs=40, filter_step_ahead=[1:3]) y;
+=== yzc_me_4_nosolution | mex
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4);
+shocks;
+var e; stderr 0;
+var w; stderr 0;
+end;
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40) y;
+=== yzc_me_4s_same | substitute
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoother);
+calib_smoother(datafile='ccs_diffuse.csv') y;
+=== zyc_4s | substitute
+@#define ORDER = "zyc"
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== yzc_me_4s | substitute
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], filter_covariance, filter_decomposition) y;
+=== yzc_me_4s_redux | substitute
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], smoother_redux) y;
+=== yzc_me_4s_ka2 | substitute
+@#define ORDER = "yzc"
+@#define ME = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse.csv', nobs=40, filter_step_ahead=[1:3], kalman_algo=2) y;
+=== yzc_mecorr_4s_missing | substitute
+@#define ORDER = "yzc"
+@#define ME = 1
+@#define MECORR = 1
+@#include "l45_unit.inc"
+estimation(datafile='ccs_diffuse_missing.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, smoothed_state_uncertainty);
+calib_smoother(datafile='ccs_diffuse_missing.csv', nobs=40, filter_step_ahead=[1:3]) y;
+=== sw_5 | mex
+@#include "l45_sw.inc"
+estimation(datafile='usmodel_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, mode_file=usmodel_mode, smoothed_state_uncertainty);
+calib_smoother(datafile='usmodel_data.csv', nobs=100, filter_step_ahead=[1,4]) y;
+=== sw_me_4 | mex
+@#define ME = 1
+@#include "l45_sw.inc"
+estimation(datafile='usmodel_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, mode_file=usmodel_mode, smoothed_state_uncertainty);
+calib_smoother(datafile='usmodel_data.csv', nobs=100, filter_step_ahead=[1,4]) y;
+=== sw_me_4s | substitute
+@#define ME = 1
+@#include "l45_sw.inc"
+estimation(datafile='usmodel_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, mode_file=usmodel_mode, smoothed_state_uncertainty);
+calib_smoother(datafile='usmodel_data.csv', nobs=100, filter_step_ahead=[1,4]) y;
+=== nkm_pkf_5 | mex
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='nkm_data.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_5 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_5_redux | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4], smoother_redux) y;
+=== rwlate_pkf_5 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_late.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_late.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== nkm_pkf_4 | mex
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='nkm_data.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_4 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_4_redux | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4], smoother_redux) y;
+=== rwlate_pkf_4 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_late.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_late.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== nkm_pkf_4s | substitute
+@#include "NKM_common.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='nkm_data.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_4s | substitute
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== rw_pkf_4s_redux | substitute
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60, filter_step_ahead=[1,4], smoother_redux) y;
+=== rwlate_pkf_4s | substitute
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_piecewise_kalman_filter);
+estimation(datafile='occopt_rw_late.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved, smoothed_state_uncertainty);
+calib_smoother(datafile='occopt_rw_late.csv', nobs=60, filter_step_ahead=[1,4]) y;
+=== nkm_ivf_4 | mex
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved);
+calib_smoother(datafile='nkm_data.csv', nobs=60) y;
+=== nkm_ivf_5 | mex
+@#include "NKM_common.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='nkm_data.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved);
+calib_smoother(datafile='nkm_data.csv', nobs=60) y;
+=== rw_ivf_4 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=4, nobs=75, mode_file=NKM_mh_mode_saved);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60) y;
+=== rw_ivf_5 | mex
+@#include "nkm_rw.inc"
+occbin_setup(likelihood_inversion_filter, smoother_inversion_filter);
+estimation(datafile='occopt_rw_full.csv', mode_compute=0, mh_replic=0, nograph, plot_priors=0, consider_all_endogenous, lik_init=5, nobs=75, mode_file=NKM_mh_mode_saved);
+calib_smoother(datafile='occopt_rw_full.csv', nobs=60) y;

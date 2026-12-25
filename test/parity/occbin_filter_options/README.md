@@ -122,8 +122,8 @@ What MATLAB does:
 Results (M4 Mac mini, 2026-12-24): largest gap 2.9e-12 (smoothed variables and shocks at draw 63), 1e-13 or less for the
 forecasts; all codes, penalties, flags and regimes equal but for the two below.
 
-Known differences (2 `@test_broken`): `rt_draw_63_redux`, where MATLAB stops (above); and `unit_forward.inc` with `lik_init = 1`. Dynare.jl's solver always counts with the
-criterion `1 + 1e-6`, finds an eigenvalue missing and returns code 50.
+Known difference (1 `@test_broken`): `rt_draw_63_redux`, where MATLAB stops (above). `unit_forward.inc` with `lik_init = 1` agrees since
+2026-12-25 ("A forward-looking unit root" below).
 
 # The variances with the corrected `N_1` line
 
@@ -205,3 +205,18 @@ With the likelihood of the inversion filter and the piecewise smoother it keeps 
 sign of `z[k]` where Dynare.jl's `U[:, k]` is minus MATLAB's, after comparing `a0`, `V0`, `U*sqrt(X)` (up to these signs) and `x0`
 at the plain tolerance. Then every smoothed variable, shock and regime of each draw and the posterior statistics are compared. What
 stock 7.2 gives for the posterior means and variances is `@test_broken` where the fixtures say that the correction moves them.
+
+# A forward-looking unit root
+
+`test_occbin_filter_forward.jl`; tolerance `1e-9 max(1, |MATLAB|)`. In `unit_forward.inc` (`c = c(+1) + ylev`) the unit root is that of the
+forward-looking variable. With `lik_init = 1` MATLAB's estimation and smoother use `qz_criterium = 1 - 1e-6`
+(`stochastic_solver/select_qz_criterium_value.m`), count it as unstable and solve the model; `stoch_simul`, with `1 + 1e-6`, finds
+indeterminacy unless `qz_criterium` is given, as does the likelihood with `lik_init = 2` (info 4).
+
+`run_matlab_forward.sh` (less than a minute) runs `make_fixtures_forward.m`: the runs of `cases_forward.txt` (smoother of the estimation,
+`calib_smoother` with and without an estimation before it) and the objective at four values of `rho` with `lik_init` 1 and 2;
+`fixtures_forward.csv`, ragged rows `case,object,values`. MATLAB R2026a (26.1.0.3276743, Update 3), stock Dynare 7.2 (arm64), M4 Mac mini, 2026-12-25.
+
+Dynare.jl's solver uses `1 + 1e-6`. `retry_with_matlab_qz_criterium` (`src/estimation/newrat.jl`) runs it again with `1 - 1e-6` where it finds
+indeterminacy and MATLAB's conditions hold at that criterion; every other solution is the first one, bit for bit.
+The linear likelihood and the smoothers use it; the OccBin filters don't.

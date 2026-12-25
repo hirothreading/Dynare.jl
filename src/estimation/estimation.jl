@@ -396,6 +396,8 @@ function estimation!(context, field::Dict{String, Any})
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
     options.nodisplay && (GRAPH_DISPLAY[] = false)
     context.work.likelihood = likelihood_options
+    # options_.smoothed_state_uncertainty, for a calib_smoother command that follows (evaluate_smoother!)
+    context.workspaces[:smoothed_state_uncertainty] = options.smoothed_state_uncertainty
     # makedataset.m: the logarithm of the data (loglinear without logdata), then, with prefilter = 1,
     # the data less their mean (taken after the logarithm; dataset_info.descriptive.mean is the
     # constant of the observed variables in the smoother's results)

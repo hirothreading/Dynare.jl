@@ -143,11 +143,21 @@ smoother graphs.
 
 - `diffuse_filter`: the diffuse filter for models with unit roots or
   deterministic trends. Without OccBin constraints only `datafile`,
-  `first_obs` and `nobs` can be given beside it. With OccBin constraints
+  `first_obs`, `nobs` and `kalman_algo = 3` can be given beside it. With OccBin constraints
   it works as in MATLAB Dynare (as do `kalman_algo` 3 and 4, which set
   it), for the piecewise smoother and for `smoother_inversion_filter`,
   and it stays in force for later smoother commands; a model with a unit
   root needs it there.
+
+As in MATLAB Dynare, the initial variance of the state is the one that
+the `lik_init` option of a previous `estimation` command left in force
+(1, 2, 4 or 5; see `estimation`): with 4 the command stops with an error
+where the Riccati equation has no solution. `diffuse_filter`, and
+`kalman_algo` 3, replace 4 and 5 by the diffuse filter, also for the
+smoother commands that follow; `kalman_algo = 4` does so only with
+OccBin constraints, and is an error without them. The variances of
+`smoothed_state_uncertainty` are computed if the previous `estimation`
+command had that option.
 
 `loglinear`, `diffuse_kalman_tol`,
 `use_univariate_smoother_if_singularity_is_detected`,

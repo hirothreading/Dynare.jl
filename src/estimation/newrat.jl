@@ -807,8 +807,9 @@ function newrat_objective(context::Context, observations, varobs;
                 lik = trace.lik
             else
                 loglik = loglikelihood(x, context, observations, ssws)
-                # a unit root with lik_init = 1: MATLAB's error 3 (qz_criterium = 1 - 1e-6), as in the OccBin filters
-                occbin_check_unit_roots(context)
+                # a unit root with lik_init = 1: MATLAB's error 3 (qz_criterium = 1 - 1e-6), as in the OccBin filters,
+                # unless the count holds with it (retry_with_matlab_qz_criterium)
+                matlab_blanchard_kahn_holds(context) || occbin_check_unit_roots(context)
                 # MATLAB's DLIK(2:end), as the filter that ran left it (filter_loglikelihood!): one
                 # value per period after the presample for the multivariate filter, one per period
                 # and observed variable for the univariate filters
@@ -916,6 +917,38 @@ function blanchard_kahn_rcond(context::Context; qz_criterium::Float64)
     Z22 = permutedims(vsr[n1+1:end, n1+1:end])
     F = lu(Z22; check = false)
     return LinearAlgebra.issuccess(F) ? LinearAlgebra.LAPACK.gecon!('1', F.factors, opnorm(Z22, 1)) : 0.0
+end
+
+# whether, with lik_init = 1, the eigenvalues of the last solution in `context` have MATLAB's right number of explosive ones
+# at its criterion 1 - 1e-6 (select_qz_criterium_value.m)
+matlab_blanchard_kahn_holds(context::Context) = context.work.likelihood.lik_init == 1 &&
+    first(blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
+                                 context.models[1].n_fwrd + context.models[1].n_both)) == 0
+
+"""
+    retry_with_matlab_qz_criterium(solve, context, options::StochSimulOptions)
+
+`solve(options)`, the first-order solution for a likelihood or a smoother. Dynare.jl's solver counts an eigenvalue of modulus 1 as
+stable (`qz_criterium = 1 + 1e-6`), MATLAB's estimation and smoother with `lik_init = 1` as unstable (`1 - 1e-6`:
+matlab/stochastic_solver/select_qz_criterium_value.m, Dynare 7.2). Where the solver finds indeterminacy only because of that (the
+unit root is that of a forward-looking variable: `c = c(+1) + y`) and MATLAB's Blanchard-Kahn and rank conditions
+(matlab/stochastic_solver/dyn_first_order_solver.m) hold, `solve` runs again with MATLAB's criterion. In every other
+case the first run stands, or its exception.
+"""
+function retry_with_matlab_qz_criterium(solve, context::Context, options::StochSimulOptions)
+    try
+        return solve(options)
+    catch e
+        e isa UndeterminateSystemException && options.dr_algo == "GS" && matlab_blanchard_kahn_holds(context) &&
+            blanchard_kahn_rcond(context; qz_criterium = 1 - 1e-6) >= 1e-9 || rethrow()
+    end
+    o = options.LRE_options
+    LRE_options = LinearRationalExpectationsOptions(
+        cyclic_reduction = o.cyclic_reduction,
+        generalized_schur = LinearRationalExpectations.GeneralizedSchurOptions(
+            criterium = 1 - 1e-6, zero_threshold = o.generalized_schur.zero_threshold))
+    names = fieldnames(StochSimulOptions)
+    return solve(StochSimulOptions(; NamedTuple{names}(Tuple(n == :LRE_options ? LRE_options : getfield(options, n) for n in names))...))
 end
 
 """

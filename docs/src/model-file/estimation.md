@@ -500,7 +500,8 @@ zero initial state, `3` the diffuse filter (also set by `diffuse_filter`
 and by `kalman_algo` 3 or 4), `4` the solution of the Riccati equation of
 the Kalman filter (where it has none, the likelihood says so and uses `1`,
 and the smoother stops with an error), `5` ten on the unit roots and the
-unconditional variance for the stationary variables. As in MATLAB Dynare
+unconditional variance for the stationary variables. The value stays in
+force for the `calib_smoother` commands that follow. As in MATLAB Dynare
 7.2, the likelihood with `5` gives most nonstationary variables a zero
 variance, or stops, depending on the order of the variables: prefer
 `diffuse_filter`. With

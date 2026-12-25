@@ -106,3 +106,45 @@ the rows `move` and `dlik_move`; the criterion keeps the plain tolerance whereve
 - `cases_smoother.txt` (part c): the smoothers; `smoother_redux`, `kalman_algo = 2`, missing observations.
 - `fixtures_info.csv` (`part,case,quantity,text`) and `fixtures_values.csv` (ragged rows `part,case,object,values`): `objective`
   is `info(1), info(4), fval`; `dlik` the terms of the periods; `Pstar` one row per state, in MATLAB's order (`states`).
+
+# `calib_smoother` after `estimation(lik_init = 4 or 5)`
+
+`test_lik_init45_calib.jl`; the same tolerance. MATLAB keeps `options_.lik_init` after the estimation command, and `calib_smoother`
+(`kalman/evaluate_smoother.m`, then `kalman/DsgeSmoother.m`, or with OccBin constraints `+occbin/DSGE_smoother.m` or
+`+occbin/IVF_posterior.m`) uses it; so does `shock_decomposition`. What the runs show:
+
+- It is the smoother of the estimation command: with the same sample and options the smoothed variables are equal to the last bit
+  (rows `gap_with_estimation`, measured in the two linear cases `*_same`). With 5, 10 for *every* nonstationary variable: the bug of the likelihood
+  (above) is not in the smoother. With 4 and no solution of the Riccati equation, `calib_smoother` stops (it has no fallback).
+- `diffuse_filter` and `kalman_algo = 3` in `calib_smoother` turn 4 and 5 into 3, also for the next command (`*_ka3_twice`).
+- `smoothed_state_uncertainty`, which is not an option of `calib_smoother`, holds from the estimation command. So do
+  `filter_step_ahead`, `filter_covariance`, ... in MATLAB; in Dynare.jl these must be given again (as with `lik_init = 1`).
+- With the inversion filter `calib_smoother` doesn't store the regimes: `oo_.occbin.smoother.regime_history` stays that of the
+  estimation. The test compares its first periods (the filter runs forward) with Dynare.jl's, which are those of `calib_smoother`.
+- Without an OccBin constraint, Dynare.jl raises an error for `kalman_algo = 4`, and for any other option than `datafile`,
+  `first_obs`, `nobs` and `kalman_algo = 3` with the diffuse filter.
+
+`run_matlab_calib.sh` (about 5 minutes) runs `make_fixtures_calib.m` on the runs of `cases_calib.txt` and writes
+`fixtures_calib_info.csv` (`case,quantity,text`) and `fixtures_calib_values.csv` (ragged rows `case,object,values`). It runs unchanged on both
+machines; on the Mac Pro, with a folder outside the checkout for the fixtures:
+`DYNARE_REF=/Applications/Dynare/7.2-x86_64 MATLAB=/Applications/MATLAB_R2025b.app/bin/matlab OUT_DIR=<folder> ./run_matlab_calib.sh`
+Both files must come from the same run; their headers name the machine and the MATLAB version. First written with MATLAB R2026a (26.1.0.3276743,
+Update 3), stock Dynare 7.2 (arm64), M4 Mac mini, 2026-12-25; with Julia 1.12 on that machine the largest gap is 1.4e-10 (shocks of `rw_pkf_4s`).
+
+The first line after the header, `mex,loads`, says whether Dynare's `kalman_steady_state` loads there, and the test reads it:
+
+- it doesn't (the macOS arm64 package): the cases `*_4*` of kind `mex` hold MATLAB's error, and the test only checks that Dynare.jl
+  runs (finite smoothed variables and shocks);
+- it does: they hold MATLAB's numbers, which are compared at the tolerance;
+- on either machine the cases of kind `substitute` (`*_4s*`: `kalman_steady_state` replaced by the fixed point of the variance recursion, as
+  above) and those with `lik_init = 5` or the inversion filter are compared.
+
+`yzc_me_4_nosolution` has a unit root without shocks: Dynare.jl stops. If a MATLAB with the solver finds a solution there (rounding on the
+unit circle, see above), the test marks it `@test_broken`.
+
+The test also runs `calib_smoother` against the smoothers with `lik_init = 4` of `fixtures_values.csv` (Mac Pro, Dynare's own solver):
+`yzc_me_4`, `nkm_pkf_4`, `rw_pkf_4`, `nkm_ivf_4`, `rw_ivf_4`. That comparison takes for granted that MATLAB's two smoothers are the same (measured
+on the linear cases only).
+
+Ill-conditioned: as above, the variances of the OccBin smoother with `lik_init = 5` on NKM with a unit root (every case `rw*_pkf_5*`), with
+MATLAB's movement at each of them in the rows `variance_move`.

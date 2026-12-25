@@ -280,14 +280,17 @@ end
 
 Solves the model at the current parameters as MATLAB's `dynare_resolve` does in
 DsgeSmoother.m: the steady state, the first-order decision rule and, with `lik_init = 1`, the
-unconditional variance of the endogenous variables (the initial variance of the filter).
+unconditional variance of the endogenous variables (the initial variance of the filter). With `lik_init = 1`
+and a unit root that MATLAB counts as unstable: [`retry_with_matlab_qz_criterium`](@ref).
 """
 function smoother_solve!(context::Context)
     model = context.models[1]
     results = context.results.model_results[1]
     ws = DynamicWs(context, order = 1)
-    compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params,
-                         StochSimulOptions(Dict{String, Any}()); variance_decomposition = false)
+    retry_with_matlab_qz_criterium(context, StochSimulOptions(Dict{String, Any}())) do options
+        compute_stoch_simul!(context, ws, ComputeStochSimulWs(context), context.work.params, options;
+                             variance_decomposition = false)
+    end
     context.work.likelihood.lik_init == 1 &&
         compute_variance!(results.linearrationalexpectations, model.Sigma_e,
                           workspace(LinearRationalExpectations.VarianceWs, context))
@@ -379,6 +382,7 @@ function smoother_filter_moments(context::Context, observations, varobs, s, a_in
     QRt = Q * transpose(R)
     likelihood_options = context.work.likelihood
     P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance) :
+         likelihood_options.lik_init in (4, 5) ? smoother_initial_variance(context, T, R, Q, Z, H) :
          likelihood_options.harvey_scale_factor * Matrix{Float64}(I, ns, ns)
     ys = results.trends.endogenous_steady_state
     # the predicted states a_t = E(y_t | data up to t - 1), deviations from the steady state
@@ -461,6 +465,10 @@ period) at the parameters of `parameter_set`:
   [`dsge_smoother_redux`](@ref) with `smoother_redux`), started from the `filter_initial_state`
   block if there is one.
 
+The initial variance of the state is that of `context.work.likelihood.lik_init` (MATLAB's `options_.lik_init`, which the
+estimation command leaves behind): 1, 2, 4 and 5 without OccBin, 1 to 5 with it. With `store = true`, the option
+`smoothed_state_uncertainty` of the last estimation command holds too.
+
 As in MATLAB the parameters of `context` are not changed (those of `parameter_set` are used for
 the smoother only). With `store = true` (calib_smoother) the results are stored as the
 estimation smoother stores them (`results.estimation.smoother`, `results.smoother`, and the
@@ -512,6 +520,11 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
     θ === nothing || set_estimated_parameters!(context, θ)
     # MATLAB's options_.kalman_algo: that of a previous estimation if the option is not given
     kalman_algo = opts.kalman_algo == 0 ? work.likelihood.kalman_algo : opts.kalman_algo
+    # dynare_estimation_init.m: kalman_algo 3 and 4 replace lik_init 4 and 5 by 3 (calib_smoother! has done it)
+    work.likelihood.lik_init in (4, 5) && opts.kalman_algo in (3, 4) &&
+        error("$command: kalman_algo = $(opts.kalman_algo) (the diffuse filter) after an estimation with lik_init = $(work.likelihood.lik_init) is not supported yet")
+    # options_.smoothed_state_uncertainty, no option of calib_smoother: that of the last estimation command
+    state_uncertainty = store && get(context.workspaces, :smoothed_state_uncertainty, false)::Bool
     s = nothing
     occbin_results = nothing
     P = PK = decomp = nothing
@@ -524,6 +537,7 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
             else
                 # kalman_algo 2: the univariate linear smoother (the OccBin smoother is always univariate)
                 s, occbin_results = occbin_dsge_smoother(context, observations, varobs; filter_step_ahead = steps,
+                                                         state_uncertainty = state_uncertainty,
                                                          options = work.occbin.smoother, redux = opts.smoother_redux,
                                                          kalman_algo = kalman_algo)
             end
@@ -536,9 +550,10 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
                 error("$command: models with deterministic trends are not supported yet")
             smoother_solve!(context)
             LRE_results = results.linearrationalexpectations
-            work.likelihood.lik_init in (1, 2) ||
+            work.likelihood.lik_init in (1, 2, 4, 5) ||
                 error("$command: lik_init = $(work.likelihood.lik_init) is not supported yet")
-            work.likelihood.lik_init == 2 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
+            # (the unconditional variance, hence stationary_variables, is computed with lik_init = 1 only)
+            work.likelihood.lik_init != 1 || count(LRE_results.stationary_variables) == model.endogenous_nbr ||
                 error("$command: models with unit roots (diffuse filter) are not supported yet")
             if opts.prefilter == 1
                 # dynare_estimation_init.m
@@ -550,10 +565,11 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
             end
             a_initial = smoother_initial_state(context)
             s = if opts.smoother_redux
-                dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, kalman_algo = kalman_algo)
+                dsge_smoother_redux(context, observations, varobs; filter_step_ahead = steps, kalman_algo = kalman_algo,
+                                    state_uncertainty = state_uncertainty)
             else
                 dsge_smoother(context, observations, varobs; filter_step_ahead = steps, a_initial = a_initial,
-                              kalman_algo = kalman_algo)
+                              kalman_algo = kalman_algo, state_uncertainty = state_uncertainty)
             end
             if opts.filter_covariance || opts.filter_decomposition
                 m = smoother_filter_moments(context, observations, varobs, s, a_initial, nk;
@@ -633,8 +649,9 @@ period t moves the state from t - 1 to t), `results.smoother` (smoothed variable
 `calibration`), `filtered_vars`, `filter_step_ahead`, `filter_covariance`,
 `filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`, `diffuse_filter` (with OccBin
 constraints as MATLAB, [`occbin_calib_smoother_diffuse!`](@ref); without them, with unit roots or trends, only
-`datafile`, `first_obs` and `nobs` beside it); the other
-options of the manual raise an error. The variable list is checked, and all variables are stored. The
+`datafile`, `first_obs`, `nobs` and `kalman_algo = 3` beside it); the other
+options of the manual raise an error. `lik_init`, which the command doesn't have, is that of the last `estimation`
+command. The variable list is checked, and all variables are stored. The
 graphs of MATLAB's plot_classical_smoother_results.m (smoothed shocks, observed variables and their smoothed
 values; [`plot_calib_smoother_results!`](@ref)), unless an earlier command set `nograph`.
 """
@@ -656,6 +673,8 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     data = smoother_dataset(context, opts, "calib_smoother")
     varobs = context.work.observed_variables
     isempty(context.work.occbin.constraints) || occbin_calib_smoother_diffuse!(context, diffuse_filter, opts.kalman_algo)
+    isempty(context.work.occbin.constraints) &&
+        (diffuse_filter = calib_smoother_diffuse!(context, diffuse_filter, opts.kalman_algo))
     # the sample of the smoother becomes the data of the context (and persists for later
     # commands, as MATLAB's options_)
     context.work.data = AxisArrayTable(Matrix(transpose(data.Y)), data.periods, Symbol.(varobs))
@@ -666,9 +685,12 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
         # without the other options. Unlike MATLAB, unit roots don't need the diffuse_filter option
         # (MATLAB stops with a Blanchard-Kahn error without it).
         (parameter_set != "calibration" || opts.filtered_vars || !isempty(opts.filter_step_ahead) ||
-         opts.filter_covariance || opts.filter_decomposition || opts.smoother_redux || opts.kalman_algo != 0 ||
+         opts.filter_covariance || opts.filter_decomposition || opts.smoother_redux || !(opts.kalman_algo in (0, 3)) ||
          opts.prefilter != 0) &&
-            error("calib_smoother: with deterministic trends, unit roots or diffuse_filter, only the datafile, first_obs and nobs options are supported yet")
+            error("calib_smoother: with deterministic trends, unit roots or diffuse_filter, only the datafile, first_obs, nobs and kalman_algo = 3 options are supported yet")
+        # after an estimation, the solution at its parameters (without one, that of stoch_simul)
+        (context.work.likelihood.lik_init == 3 || isempty(context.results.model_results[1].trends.endogenous_steady_state)) &&
+            smoother_solve!(context)
         trend_calibsmoother!(context, data.Y; first_obs = data.first_obs)
         return nothing
     end
@@ -679,6 +701,28 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
     delete!(context.workspaces, :smoother_graphs)
     plot_calib_smoother_results!(context, data.Y; smoother = s !== nothing)
     return nothing
+end
+
+"""
+    calib_smoother_diffuse!(context, diffuse_filter, kalman_algo) -> diffuse_filter
+
+`calib_smoother` without OccBin constraints after an estimation with `lik_init` 4 or 5: whether the diffuse filter runs.
+`diffuse_filter` and `kalman_algo` 3 and 4 replace `lik_init` 4 and 5 by 3, also for the commands that follow (MATLAB's
+`options_`); so `lik_init = 3` left by such a command does. An error with deterministic or observation trends and `lik_init` 4
+or 5, which MATLAB's smoother takes and Dynare.jl doesn't. Ported from matlab/estimation/dynare_estimation_init.m (lines
+151-158), called by matlab/kalman/evaluate_smoother.m (Dynare 7.2).
+"""
+function calib_smoother_diffuse!(context::Context, diffuse_filter::Bool, kalman_algo::Int)
+    lik_init = context.work.likelihood.lik_init
+    lik_init == 3 && return true
+    lik_init in (4, 5) || return diffuse_filter
+    if diffuse_filter || kalman_algo in (3, 4)
+        occbin_calib_smoother_diffuse!(context, diffuse_filter, kalman_algo)
+        return true
+    end
+    (context.modfileinfo.has_trends || !isempty(observation_trend_coeffs(context))) &&
+        error("calib_smoother: models with trends after an estimation with lik_init = $lik_init are not supported yet (use diffuse_filter)")
+    return false
 end
 
 """

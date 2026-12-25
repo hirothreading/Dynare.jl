@@ -168,13 +168,6 @@ end
                 ok = code == m["info1"] && ofl_gap(penalty, m["info4"]) <= OFL_TOL && g <= OFL_TOL
                 ok || @printf("  %s: MATLAB info %d, %.17g, fval %.14g; Julia info %d, %.17g, fval %.14g\n", join(k, " "), m["info1"],
                               m["info4"], m["fval"], code, penalty, fval)
-                if model == "forward" && k[3] == "1"
-                    # MATLAB solves the model: its unit root counts as unstable. Dynare.jl's solver, whose criterion is
-                    # 1 + 1e-6, doesn't (README.md, "Leftovers"): 50, not the failed rank condition 5
-                    @test_broken code == m["info1"]
-                    @test code == 50
-                    continue
-                end
                 @test code == m["info1"]
                 @test ofl_gap(penalty, m["info4"]) <= OFL_TOL
                 @test g <= OFL_TOL

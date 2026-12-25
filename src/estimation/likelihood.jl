@@ -369,14 +369,17 @@ function loglikelihood(
     # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state in dynare_resolve.m)
     #compute steady state and first order solution
     compute_steady_state!(context)
-    compute_stoch_simul!(
-        context,
-        ssws.dynamicws,
-        ssws.cssws,
-        model_parameters,
-        ssws.stoch_simul_options;
-        variance_decomposition = false,
-    )
+    # (again with MATLAB's qz_criterium of lik_init = 1 where a unit root counted as stable is all that is missing: newrat.jl)
+    retry_with_matlab_qz_criterium(context, ssws.stoch_simul_options) do options
+        compute_stoch_simul!(
+            context,
+            ssws.dynamicws,
+            ssws.cssws,
+            model_parameters,
+            options;
+            variance_decomposition = false,
+        )
+    end
     LRE = LinearRationalExpectations
     LRE_results = results.linearrationalexpectations
     # the unconditional variance is the initial state variance only with lik_init = 1
