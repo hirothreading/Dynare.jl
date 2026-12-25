@@ -43,3 +43,44 @@ and the 8.
 - A period with every series missing is accepted by every filter.
 - SW2007 has no auxiliary variable (40 endogenous, 40 original): the difference of `../estimation_options3` on an
   auxiliary variable's `histval` doesn't arise here.
+
+## Command variants (second round)
+
+Variants of commands otherwise tested only on fs2000, on the same model, data and mode file. MATLAB R2026a
+(26.1.0.3276743, Update 3), Dynare 7.2 (arm64, stock files through `use_stock_dynare72`), Apple M4 Mac mini,
+2026-12-25; `./run_matlab_commands.sh` (about a minute of MATLAB). Julia test: `test_sw2007_commands.jl`. Tolerance:
+`|Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|)`, the same NaN pattern; the measured-noise criterion of
+`../measured_noise.jl` for the `calib_smoother` runs at the calibration (below).
+
+| File | What it is |
+|---|---|
+| `sw_cmd_*.mod` | The cases below. |
+| `make_fixtures_commands.m`, `run_matlab_commands.sh` | Script and launcher (`ONLY=run1,run2`, `OUT_DIR`). The script writes copies of `dyn_saveas.m` (records the figures, `../posterior_graphs2/pg2_record_figure.m`) and `+conditional_forecasts/run.m` (records the draws, `../conditional_forecast/cf_randn.m`) into the temporary folder. |
+| `commands_fixtures_values.csv`, `commands_fixtures_info.csv` | Values (`run,object,name,values`) and options, sizes, figure descriptions, errors (`run,kind,name,value`). |
+| `commands_fixtures_noise.csv` | MATLAB's own movement at every point of the `calib_smoother` runs at the calibration (4 perturbed runs; the unperturbed rerun reproduces the fixtures bit for bit). |
+| `commands_cf_draws.csv` | MATLAB's standard normal draws of `conditional_forecast`. |
+
+| Run | What it tests |
+|---|---|
+| `sw_cmd_fc_histval` | `histval`, `stoch_simul`, `forecast(periods = 12, conf_sig = 0.68)` on a variable list. |
+| `sw_cmd_est_fc_conf`, `_nosmoother` | `estimation(forecast = 8, conf_sig = 0.5)` on a variable list, with and without `smoother`. |
+| `sw_cmd_fc_me`, `_est_fc_me` | Measurement errors on `dy` and `pinfobs` (a `shocks` block): the `forecast` command (with `histval`) and `estimation(forecast = 8)`, bands with and without the errors, and the arrays, panels and limits of the forecast graphs. |
+| `sw_cmd_cs_ka2`, `_ka3`, `_ka4` | `calib_smoother` with `kalman_algo` 2, 3, 4, `filtered_vars`, `filter_step_ahead = [1:2]`. |
+| `sw_cmd_cs_covdec` | `filter_decomposition`, `filter_covariance`, `filter_step_ahead = [1:2]`. |
+| `sw_cmd_cs_window`, `_initstate` | `first_obs = 21, nobs = 100`; a `filter_initial_state` block. |
+| `sw_cmd_cs_prior_mean`, `_prior_mode` | `parameter_set`. |
+| `sw_cmd_cs_prefilter`, `_nobs_range` | MATLAB's errors (on this model `prefilter` is refused for the non-zero means). |
+| `sw_cmd_mc` | `mode_check` with `neighbourhood_size = 0.2`, `symmetric_plots = 0`, `number_of_points = 15`: grid, log posterior, log likelihood kernel, mode. |
+| `sw_cmd_sd_prior_mean` | `shock_decomposition(parameter_set = prior_mean)` without an estimation. |
+| `sw_cmd_sd_epilogue` | `with_epilogue`: not supported by Dynare.jl (`@test_broken`); without the option, the model's variables are compared with MATLAB's. |
+| `sw_cmd_cf_conf`, `_default`, `_histval`, `_calib` | `conditional_forecast` with `conf_sig = 0.5` and omitted, with `histval`, with `parameter_set = calibration` after `estimation`; `plot_conditional_forecast` (with and without `periods`) in the first two: the drawn arrays. |
+
+`plot_shock_decomposition`'s selection (realtime, vintage, `type`, `flip`, `diff`) is checked on
+`../shock_decomposition/sw_rt.mod`, without a MATLAB fixture, as that folder does on fs2000.
+
+**The calibration runs of `calib_smoother` are ill conditioned.** At the calibration of `sw2007_common.inc`
+(`crhoa = .9977`, `crhog = .9957`) MATLAB's own smoothed, updated and filtered `y` and `inve` move by up to 6e-9 when
+the parameters move by 1e-13 (values of order 1 in series that reach 26 and 37). Every point of the six runs
+(`ka2`, `ka3`, `ka4`, `covdec`, `window`, `initstate`) is compared with the measured-noise criterion, which keeps the
+plain rule wherever ten times MATLAB's movement doesn't exceed it. The runs at the prior mean and mode meet the plain
+rule with gaps of 1e-11.

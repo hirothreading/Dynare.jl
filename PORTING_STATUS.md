@@ -1052,8 +1052,22 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `use_univariate_filters_if_singularity_is_detected = 0` changes nothing on SW2007, and MATLAB's smoothers with
   `kalman_algo` 1 and 2 differ by at most 2.3e-13 there. The survey behind this list (which fs2000 tests have an SW2007 or
   NKM twin, which should stay on fs2000: `loglinear`/`logdata`, orders 2 and 3, the singular and badly scaled filter points,
-  the numerical-steady-state MCMC) is summarised in the batch report; second round to come: `forecast`, `calib_smoother`,
-  `mode_check`, shock-decomposition and conditional-forecast variants on SW2007. No fs2000 test was removed.
+  the numerical-steady-state MCMC) is summarised in the batch report; no fs2000 test was removed.
+  **Second round** (2026-12-25, `test_sw2007_commands.jl`, 536 checks and 1 `@test_broken`): `forecast` with a `histval`
+  block, `conf_sig`, with and without the smoother, with measurement errors and the arrays of its graphs (1.5e-13);
+  `calib_smoother` with `kalman_algo` 2, 3, 4, `filter_decomposition`, `filter_covariance`, a sample window,
+  `filter_initial_state`, `parameter_set = prior_mean` and `prior_mode`, and MATLAB's two errors; the `mode_check` options
+  (3.6e-13); `shock_decomposition` with `prior_mean` and the plot selection (5.3e-11); `conditional_forecast` with
+  `conf_sig`, `histval`, the calibration after an estimation, and the arrays of `plot_conditional_forecast` (2.8e-13).
+  **Ill-conditioned family, listed by cause:** `calib_smoother` at SW2007's calibration (`crhoa = .9977`,
+  `crhog = .9957`): MATLAB's own smoothed, updated and filtered series move by up to 6e-9 when parameters and shock
+  standard deviations move by 1e-13 (4 runs, the convention of the other folders; `commands_fixtures_noise.csv`). Every
+  point of the six calibration runs is listed, with MATLAB's movement measured at each; the largest gap is 2.8e-9, at most
+  0.16 of its bound. The runs at the prior mean and mode pass the plain rule (1.3e-11). **The mark:** `shock_decomposition`
+  with an `epilogue` block and `with_epilogue`: Dynare.jl raises "with_epilogue is not supported yet" (the JSON of the
+  pinned preprocessor has no epilogue block); MATLAB's values are in the fixture. Met on the way: MATLAB stores no
+  conditional decomposition for the vintage equal to `nobs`; its preprocessor rejects epilogue variables in the variable
+  list of `shock_decomposition` although they are rows of the result.
 - **The random initial state of the smoother after an MCMC (OccBin, `smoothed_state_uncertainty`)** (2026-12-25,
   `test/parity/occbin_filter_options/test_occbin_mcmc_initial.jl`, 124 checks and 12 `@test_broken`).
   `prior_posterior_statistics_core.m` draws `x0 = U*sqrt(X)*randn + a0` from the singular value decomposition of the
