@@ -170,7 +170,10 @@ published, and this fork is public.
 - On the Mac mini (16 GB): one MATLAB session and one heavy Julia process at a time, in total
   across all agents. Wait for the slot in the same shell command as the run:
   `while pgrep -x julia >/dev/null; do sleep 2; done; julia ...` and
-  `while pgrep -x MATLAB_maca64 >/dev/null; do sleep 5; done; matlab ...`. Keep each run short.
+  `while ps -axo command | grep "[M]ATLAB_maca64" | grep -qv -e initializeMCP -e mpasessionid; do sleep 5; done; matlab ...`
+  (this waits for a working MATLAB run only: the idle sessions that a MATLAB MCP server keeps open
+  don't count, and a plain `pgrep -x MATLAB_maca64` would wait for them forever; leave those
+  sessions alone). Keep each run short.
   The Mac Pro can run several. Check the load (`uptime`) before a long run, and put long runs
   (benchmarks, MCMC, scans, the full suite under other Julia versions) on the Mac Pro.
 - Pardiso needs MKL, which macOS lacks: its extension loads and raises a clear error only when
