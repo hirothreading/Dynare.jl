@@ -473,3 +473,73 @@ their own overhead (line searches, the sampler, copies of the context), so the r
 Where the time goes now (the agent's profile, PKF at the mode-file point): the solver about 50 % (the path's remaining
 matrix-vector products 20 %, the bound 6 %), the PKF updates outside the solver about 23 %, the model solution and the
 regime matrices about 13 %, garbage collection about 11 %.
+
+## OccBin estimation: fourth optimisation pass, and the MCMC again (2026-12-25)
+
+**What surrounds the objective costs nothing measurable.** With the objective of the third pass, the sampler, newrat,
+csminwel and the Hessian add 0.0 to 0.2 % to a draw or an evaluation (0.2 to 2 µs; the agent's measurement with a timer
+around the objective in the real sampler and searches). The 20.7 ms per draw of the MCMC section above was the old
+objective. So the fourth pass is the objective again, in three commits on `followups-2026-12-30`, each built in its own
+clean tree:
+- `a762a62`: before (`main` after the third pass);
+- `30ebd47`: the same floating-point calls: `det(F)` and `inv(F)` of the PKF from one LU, the products of the reference
+  regime's shock matrix once per parameter vector, the LU of the inversion filter's `rcond` reused for its Newton step, LU
+  and inverse in place with work arrays (direct `dgetrf`/`dgetri` calls);
+- `77b3886`: products with the selection matrix `Z` as copies of rows and columns (exact for finite numbers; otherwise the
+  product is made), in the PKF and, through KalmanFilterTools' vector form of `Z`, in the linear likelihood;
+- `924ab1d`: the solver simulates only the periods of the path that the likelihood reads (one for the inversion filter,
+  two for the PKF) once the bound of the third pass shows that the constraint doesn't bind any more.
+
+**The results are bit-identical** at each of the four stages, on the M4 (Julia 1.12.5) and on the 2013 Mac Pro (x86_64,
+Julia 1.13): `benchmark/occbin_nkm/check_bits.jl` (7929 lines) and the new
+`benchmark/estimation_speed/check_bits_search.jl` (every draw, log posterior and acceptance of seeded chains, every
+evaluation and step of newrat and csminwel, the Hessians, the posterior statistics, for NKM with both filters and for
+Smets and Wouters (2007): 12232 lines on the M4, 11582 on the Mac Pro, whose searches take other paths), the latter also
+identical between 1 and 4 threads.
+
+One evaluation of the objective on NKM (protocol and script of the first section; Apple M4, Julia 1.12.5, 1 Julia thread,
+1 BLAS thread; three interleaved rounds by the lead, no other Julia job, 1-minute load 3.3 to 4.0;
+`julia_timings_perf4_<commit>_round<k>.csv`):
+
+| Filter | Point | `a762a62`: medians of the 3 rounds | `30ebd47` | `77b3886` | `924ab1d` | Median before → after |
+|---|---|---|---|---|---|---|
+| PKF | prior mean | 1.695, 1.678, 1.665 ms | 1.288, 1.276, 1.273 | 1.194, 1.214, 1.198 | 1.086, 1.091, 1.089 | 1.678 → 1.089 ms |
+| PKF | mode-file point | 1.834, 1.789, 1.793 ms | 1.398, 1.408, 1.393 | 1.303, 1.306, 1.305 | 1.190, 1.199, 1.201 | 1.793 → 1.199 ms |
+| IVF | prior mean | 0.914, 0.919, 0.920 ms | 0.691, 0.693, 0.690 | 0.690, 0.697, 0.690 | 0.587, 0.583, 0.586 | 0.919 → 0.586 ms |
+| IVF | mode-file point | 0.938, 0.941, 0.945 ms | 0.723, 0.728, 0.720 | 0.725, 0.731, 0.723 | 0.618, 0.612, 0.616 | 0.941 → 0.616 ms |
+
+Allocations per evaluation (`@allocated`): 2.32, 2.39, 1.76, 1.77 MiB before; 0.68, 0.69, 0.60, 0.60 MiB after.
+Against MATLAB's medians of the same day in the section above (64.6, 61.7, 99.1 and 99.6 ms, one thread):
+
+| Filter | Point | MATLAB median, 1 thread | Dynare.jl median | MATLAB / Dynare.jl |
+|---|---|---|---|---|
+| PKF | prior mean | 64.6 ms | 1.089 ms | 59 |
+| PKF | mode-file point | 61.7 ms | 1.199 ms | 51 |
+| IVF | prior mean | 99.1 ms | 0.586 ms | 169 |
+| IVF | mode-file point | 99.6 ms | 0.616 ms | 162 |
+
+**The MCMC of the estimation command** (NKM with the PKF; scripts, settings and protocol of the MCMC section above: 2
+chains of 2000 draws, one warm-up excluded, 3 timed runs; load 2.4 to 3.5). MATLAB was timed again the same day, now on
+the stock Dynare 7.2 files (`use_stock_dynare72`; `matlab_timings_20261225.csv`):
+
+| Program | Threads | Run 1 | Run 2 | Run 3 | Median | Per draw | MATLAB / Dynare.jl |
+|---|---|---|---|---|---|---|---|
+| MATLAB R2026a, Dynare 7.2 | `maxNumCompThreads` 10, chains serial | 272.6 s | 263.6 s | 263.2 s | 263.6 s | 65.9 ms | |
+| Dynare.jl at `a762a62` | 1 Julia thread, 1 BLAS thread | 7.87 s | 7.46 s | 7.84 s | 7.84 s | 1.96 ms | 34 |
+| Dynare.jl at `924ab1d` | 1 Julia thread, 1 BLAS thread | 4.74 s | 4.64 s | 4.91 s | 4.74 s | 1.19 ms | 56 |
+| Dynare.jl at `a762a62` | 2 Julia threads (chains in parallel) | 5.45 s | 5.24 s | 5.43 s | 5.43 s | 1.36 ms | (not comparable) |
+| Dynare.jl at `924ab1d` | 2 Julia threads (chains in parallel) | 2.96 s | 2.91 s | 3.07 s | 2.96 s | 0.74 ms | (not comparable) |
+
+(`julia_timings_20261225_<commit>_<n>threads.csv`. On 2026-12-20 the same run took 82.9 s in Dynare.jl and 274.7 s in
+MATLAB; the files of that day, `julia_timings_1threads.csv`, `julia_timings_2threads.csv` and `matlab_timings.csv`, are
+in the repository since this entry.) The like-for-like comparison is the serial one, as before.
+
+**Why several tasks stop helping beyond two** (the agent's finding, from call stacks of 4 tasks; not re-measured by the
+lead): the mutex of OpenBLAS's buffer allocator (`blas_memory_alloc`, `blas_memory_free`), taken by every `gemm`, `trsm`
+or `getrf` call however small: 1948 of 1959 mutex waits on SW2007 and 2692 of 2694 on NKM with the PKF were there. This
+is the cause recorded as "suspected, not verified" in the mode-search section above. newrat adds its serial line
+searches (697 of 1160 evaluations on NKM with the PKF), which cap its gain from 4 tasks at about 1.4. Not tested: an
+OpenBLAS built with thread-local buffers.
+
+Not measured again in this pass: the mode search and the Hessian on the Mac Pro against MATLAB (the figures of the
+mode-search section above are from 2026-12-21, with the first objective).

@@ -228,7 +228,7 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    `benchmark/estimation_speed/`. Not done: speculative
    evaluation in `csminit1`; the small allocations of `occbin_kalman_update0!`; on SW2007 more
    than 4 tasks is slower than serial (the Kalman filter's small BLAS calls in
-   KalmanFilterTools/OpenBLAS contend; suspected cause, not verified).
+   KalmanFilterTools/OpenBLAS contend: verified 2026-12-25 from call stacks, the mutex of OpenBLAS's buffer allocator).
 
 **Phase 2: Track A, `stoch_simul` at order 2 and 3**
 1. (L, done 2026-12-21) IRFs at higher order (simulated, `pruning`), theoretical and simulated
@@ -264,9 +264,22 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    bit-identical on the M4 (Julia 1.12) and the Mac Pro (Julia 1.13): `benchmark/occbin_nkm/check_bits.jl`, to be run before
    and after any further change of these files. Internals that changed: `setup.difference` is a callable
    `OccbinDifference`; `OccbinDM` and `OccbinPKFModel` carry work arrays and serve one task at a time (the callers already
-   give each task its own context). **Next:** the mode search and the MCMC with the new objective (not re-timed yet: their
-   own overhead now weighs more: line searches, the sampler, copies of the context, garbage collection); the
-   two-constraint solver has no early stop; what is left in an evaluation is in the benchmark entry.
+   give each task its own context). **Mode search and MCMC: looked at 2026-12-25** (commits `30ebd47`, `77b3886`,
+   `924ab1d`): the sampler, newrat, csminwel and the Hessian add 0.0 to 0.2 % to the objective, so the objective itself was
+   made faster again with the same bits (one LU for `det` and `inv`, no repeated products, products with the selection
+   matrix `Z` as copies, only the periods of the path that the likelihood reads): one evaluation 1.68 to 1.09 ms (PKF) and
+   0.92 to 0.59 ms (inversion filter); the MCMC of 2 chains of 2000 draws on NKM 7.84 to 4.74 s on one thread, MATLAB
+   263.6 s the same day (`benchmark/RESULTS.md`, "fourth optimisation pass"). Every draw, search path and Hessian is
+   bit-identical on 1 and 4 threads, on the M4 and the Mac Pro (`benchmark/estimation_speed/check_bits_search.jl`, to be
+   run with `check_bits.jl` before and after any further change). **What limits several tasks** (verified from call
+   stacks): the mutex of OpenBLAS's buffer allocator, taken by every small BLAS call, and newrat's serial line searches.
+   **Next, in this order:** (a) KalmanFilterTools' `update_P!` restricted to the lagged states (SW2007 1.23 to 1.09 ms per
+   evaluation in the agent's trial; another `gemm` call, so the bits must be checked on the Mac Pro; a change to the fork);
+   (b) the mode search and the Hessian on the Mac Pro against MATLAB with the new objective (not re-timed since
+   2026-12-21); (c) an OpenBLAS with thread-local buffers, or another way round the allocator's mutex: a new library, the
+   user's decision; (d) line searches evaluated ahead in parallel (tried: 9 to 16 % on NKM with the PKF only; worth
+   another look after (c)); (e) `@debug` in the objectives costs 5.8 µs per call through the logger of `src/logging.jl`
+   (0.5 to 1 %); (f) the two-constraint solver has no early stop.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
    (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
 

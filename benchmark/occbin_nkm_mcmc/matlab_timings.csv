@@ -1,0 +1,5 @@
+# Written by time_matlab.m. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, maxNumCompThreads 10, 2026-12-20 03:00
+run,draws_per_chain,chains,seconds,acceptance_1,acceptance_2
+1,2000,2,274.7052,0.3515,0.3480
+2,2000,2,276.6132,0.3515,0.3480
+3,2000,2,269.8746,0.3515,0.3480

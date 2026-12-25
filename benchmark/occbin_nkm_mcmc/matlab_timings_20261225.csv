@@ -1,0 +1,6 @@
+# Written by time_matlab.m. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, maxNumCompThreads 10, 2026-12-25 17:48
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+run,draws_per_chain,chains,seconds,acceptance_1,acceptance_2
+1,2000,2,272.5654,0.3515,0.3480
+2,2000,2,263.6323,0.3515,0.3480
+3,2000,2,263.1663,0.3515,0.3480

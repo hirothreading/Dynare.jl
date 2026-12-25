@@ -8,6 +8,10 @@
 % called directly after an estimation run that set everything up; one warm-up call of 2 chains of
 % 50 draws excluded, then 3 timed calls. Writes matlab_timings.csv.
 
+% Runs stock Dynare 7.2 (../../test/parity/_common/use_stock_dynare72.m: the .orig-72 copies of the locally patched
+% files of the install, PORTING_STATUS.md, "Local patches in the Dynare 7.2 installs"); the status goes into the header.
+stock_status = use_stock_dynare72();
+fprintf('Dynare files: %s\n', stock_status);
 outdir = getenv('OUT_DIR');
 t = readtable('fixtures_mode.csv', 'CommentStyle', '#', 'TextType', 'string');
 t = t(t.point == "newrat_end" & t.quantity == "param", :);
@@ -38,6 +42,7 @@ for k = 1:n_runs
 end
 fid = fopen(fullfile(outdir, 'matlab_timings.csv'), 'w');
 fprintf(fid, '# Written by time_matlab.m. Dynare %s, MATLAB %s, %s, maxNumCompThreads %d, %s\n', dynare_version(), version, computer, maxNumCompThreads, char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
+fprintf(fid, '# Dynare files: %s\n', stock_status);
 fprintf(fid, 'run,draws_per_chain,chains,seconds,acceptance_1,acceptance_2\n');
 for k = 1:n_runs
     fprintf(fid, '%d,%d,%d,%.4f,%.4f,%.4f\n', k, options_.mh_replic, options_.mh_nblck, times(k), acc(k, 1), acc(k, 2));

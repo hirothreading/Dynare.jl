@@ -1,0 +1,5 @@
+# Written by time_julia.jl. Julia 1.12.5, arm64-apple-darwin24.0.0, Julia threads 2, BLAS threads 1
+run,draws_per_chain,chains,seconds,acceptance_1,acceptance_2
+1,2000,2,47.2656,0.3355,0.3225
+2,2000,2,46.0461,0.3260,0.3790
+3,2000,2,48.6976,0.3155,0.3140
