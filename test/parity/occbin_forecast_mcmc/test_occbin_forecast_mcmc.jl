@@ -154,14 +154,21 @@ end
             original = setup.difference
             g = findfirst(==("g"), ref.endogenous_names)
             calls = Ref(0)
-            setup.difference = function (path, params, ys)
-                binding, relax, err_b, err_r = original(path, params, ys)
-                path[1, g] > 1000 || return binding, relax, err_b, err_r
+            # (the compiled constraints write into the solver's work arrays; without a threshold the solver
+            # simulates the whole path)
+            setup.difference = D.OccbinDifference(function (binding, relax, err_b, err_r, path, params, ys)
+                original.fill!(binding, relax, err_b, err_r, path, params, ys)
+                path[1, g] > 1000 || return nothing
                 calls[] += 1
                 on = isodd(calls[])
-                b = falses(size(binding)); b[1:5, :] .= on
-                return b, .!b, one.(err_b), one.(err_r)
-            end
+                n = size(path, 1)
+                for t in 1:n
+                    binding[t, 1] = on && t <= 5
+                    relax[t, 1] = !binding[t, 1]
+                    err_b[t, 1] = err_r[t, 1] = 1.0
+                end
+                return nothing
+            end, original.nc, Any[nothing for _ in 1:original.nc])
             bad = copy(z[2]); bad[findfirst(==("epsg"), ref.exogenous_names), 1] = 1e6
             ps = D.posterior_smoother(context, draws, observations, varobs; forecast = 8, forecast_draws = [z[1], bad])
             setup.difference = original

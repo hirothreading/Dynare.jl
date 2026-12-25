@@ -315,6 +315,7 @@ function posterior_smoother(context::Context, draws::AbstractMatrix, observation
         end
     end
     good = findall(ok)
+    isempty(good) && error("estimation: the smoother failed at every posterior draw")
     pm(A) = posterior_moments_array(selectdim(A, ndims(A), good), conf_sig)
     # the forecasts: over the draws whose simulations succeeded (all of them without OccBin)
     good_forecast = findall(forecast_ok)
