@@ -265,3 +265,47 @@ published, and this fork is public.
   done, or a decision that changes the plan). Otherwise keep going: choose the sensible option,
   record the choice in `PORTING_STATUS.md`, and report it at the next milestone. The "ask the user
   before" list of section 9 still holds.
+
+## 11. The Obsidian vault: project note and board (added 2026-12-25 at the user's request)
+
+- **Where.** The user's Obsidian vault is on the Mac mini, in iCloud Drive:
+  `~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Obsidian`. This project's folder in it
+  is `dynare.jl-port/`, with two files: `Dynare.jl port.md` (a description of the port for a
+  reader who doesn't know it) and `Dynare.jl port.canvas` (the board: a map of what is done, in
+  progress and left). The vault is outside the repository and outside git, and it is not on the
+  Mac Pro. The other folders of the vault belong to other projects: don't read or change them.
+- **What they are for.** `PORTING_STATUS.md` stays the record of the port, and
+  `benchmark/RESULTS.md` the record of timings. The note and the board are the overview the user
+  reads in Obsidian: every figure in them comes from those two files, and nothing is decided or
+  recorded only there.
+- **The board is a Kanvas board.** The tool and its rules are in `~/GitHub/Kanvas`
+  (`canvas-tool.py`, `RULES.md`; read `RULES.md` before the first change of a session). **Never
+  edit the `.canvas` file directly**: every change goes through
+  `python3 ~/GitHub/Kanvas/canvas-tool.py "<path to the .canvas>" <command>`. Don't run its `init`
+  in the vault (it copies the tool's files there and installs a plugin) unless the user asks.
+- **Cards, groups, arrows.** A group is an area of the work, a card one piece of it with a task
+  ID (`OE-03`), an arrow a dependency (from what must come first). Group labels must have no
+  digits (the tool builds the task IDs from their initials). A card's first line under its title
+  says where it stands (`✅ Done`, `🚧 In progress`, `⏳ To do`, `🧭 Yours to do`), in plain words,
+  short enough to read on the card; details stay in `PORTING_STATUS.md`.
+- **Colours are states, and the user owns two of them.** Purple: proposed by an agent. Red: to do,
+  set by the user. Orange: being worked on. Cyan: finished, waiting for the user's check. Green:
+  done, set by the user only. Gray: blocked by a card that is not green (the tool sets it).
+- **What the lead may do** (only the lead touches the vault; subagents don't): read the board
+  (`status`, `list`, `ready`, `show`); propose cards and groups for new work and for follow-ups
+  it finds (`propose`, `batch`, with their dependencies); `start` a red card when work on it
+  begins, `edit` it while it is orange, `finish` it when the work is inspected, tested and
+  committed; `add-dep`; `normalize`. It never marks a card green, never changes a green card,
+  and doesn't start from a purple, gray or cyan card.
+- **A red card is not a go-ahead by itself.** It shows what the user wants next. The rules of
+  sections 9 and 10 still hold: what needs the user's yes (merging, pushing, long runs, new
+  dependencies, weakening a test) is asked in the conversation, and at a milestone report.
+- **When to update.** At each milestone report (a batch inspected and tested on the three
+  set-ups): `finish` the cards whose work is done, propose cards for what the batch left open,
+  and bring the note's sections "Where things stand today", "What remains" and the speed table
+  up to date (the note is plain Markdown and is edited directly). Tell the user in the report
+  which cards moved, so he can mark them green or send them back.
+- **Layout.** `layout`, `compact` and `merge` rewrite positions or cards and leave a `.bak` file
+  beside the canvas: run them only when the user asks or after adding many cards, always with
+  `--dry-run` first (`layout` takes a few minutes), and say that a `.bak` was written. If
+  Obsidian has the board open, the user's unsaved changes can be lost: ask him to close it first.
