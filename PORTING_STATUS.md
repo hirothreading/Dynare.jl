@@ -2196,6 +2196,14 @@ with unobserved unit roots).
 
 ## Decisions pending (for the user)
 
+- **Draft bug reports for the Dynare Team** (2026-12-25, the user's request; `upstream-reports/dynare-7.2/`, the user posts
+  them, nothing was sent): (1) `missing_DiffuseKalmanSmootherH3_Z.m`, `N_1` not updated where `Finf = 0`; (2)
+  `missing_DiffuseKalmanSmootherH1_Z.m`, four errors in the diffuse periods with `Finf = 0` or without observations; (3)
+  `prior_posterior_statistics_core.m`, forecasts per posterior draw with OccBin; (4) the macOS arm64 package's
+  `kalman_steady_state` mex file (`_sb02od_` missing). Each has a small self-contained `.mod` that shows the fault on stock
+  7.2, its output, the lines concerned and, for 1 to 3, a patch with the output after it. The lead reran the four reproducers
+  and the three patched runs on the M4 (stock files): every line quoted in the drafts was reproduced. Not checked by the lead:
+  the status in Dynare's `master` and the tracker items named in the notes (read by the agent at commit `9da5031c`).
 **Local patches in the Dynare 7.2 installs (found 2026-12-22; decided by the user the same day).** Since
 2026-12-22 the Dynare 7.2 installs of both machines carry three local patches, made outside this
 project (Mac mini 14:18, Mac Pro 16:53), each with the stock file kept beside it as

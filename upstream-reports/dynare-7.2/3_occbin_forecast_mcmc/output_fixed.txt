@@ -1,0 +1,69 @@
+# Dynare 7.2 with fix.patch. Lines printed by the reproducer (the rest of the log left out).
+
+## dynare occbin_fcast
+CHECK last smoothed values: x = 0.5, s = 0.2, i = 1; steady state: 2, 2, 2
+CHECK oo_.MeanForecast.Mean
+CHECK   h  x: Dynare     exact  i: Dynare     exact
+CHECK   1     0.8000    0.8000     1.0000    1.0000
+CHECK   2     1.0400    1.0400     1.0000    1.0000
+CHECK   3     1.2320    1.2320     1.0000    1.0000
+CHECK   4     1.3856    1.3856     1.0000    1.0000
+CHECK   5     1.5085    1.5085     1.1661    1.1661
+CHECK   6     1.6068    1.6068     1.6068    1.6068
+CHECK   7     1.6854    1.6854     1.6854    1.6854
+CHECK   8     1.7483    1.7483     1.7483    1.7483
+CHECK oo_.PointForecast.Mean (with shocks, 20 draws), x at h = 1 and h = 8: 0.8502 1.7073; expected value 0.8000 1.7483
+
+## dynare occbin_fcast -DHORIZON=12
+CHECK last smoothed values: x = 0.5, s = 0.2, i = 1; steady state: 2, 2, 2
+CHECK oo_.MeanForecast.Mean
+CHECK   h  x: Dynare     exact  i: Dynare     exact
+CHECK   1     0.8000    0.8000     1.0000    1.0000
+CHECK   2     1.0400    1.0400     1.0000    1.0000
+CHECK   3     1.2320    1.2320     1.0000    1.0000
+CHECK   4     1.3856    1.3856     1.0000    1.0000
+CHECK   5     1.5085    1.5085     1.1661    1.1661
+CHECK   6     1.6068    1.6068     1.6068    1.6068
+CHECK   7     1.6854    1.6854     1.6854    1.6854
+CHECK   8     1.7483    1.7483     1.7483    1.7483
+CHECK   9     1.7987    1.7987     1.7987    1.7987
+CHECK  10     1.8389    1.8389     1.8389    1.8389
+CHECK  11     1.8712    1.8712     1.8712    1.8712
+CHECK  12     1.8969    1.8969     1.8969    1.8969
+CHECK oo_.PointForecast.Mean (with shocks, 20 draws), x at h = 1 and h = 12: 0.8714 1.7496; expected value 0.8000 1.8969
+
+## dynare occbin_fcast -DMAXIT=2
+CHECK error: OccBin: Simulation did not converge, increase maxit or check_ahead_periods.
+CHECK   in print_info, line 33
+CHECK   in solver, line 91
+CHECK   in forecast, line 166
+CHECK   in prior_posterior_statistics_core, line 423
+CHECK   in prior_posterior_statistics, line 223
+CHECK   in dynare_estimation_1, line 575
+CHECK   in dynare_estimation, line 105
+CHECK   in driver, line 267
+CHECK   in dynare, line 300
+
+## dynare occbin_fcast -DMAXIT=2 -DXLAST=4
+occbin.forecast: forecast simulation was only successful in 0 of 1 simulations.
+CHECK error: Index in position 2 exceeds array bounds.
+CHECK   in forecast, line 159
+CHECK   in prior_posterior_statistics_core, line 449
+CHECK   in prior_posterior_statistics, line 223
+CHECK   in dynare_estimation_1, line 575
+CHECK   in dynare_estimation, line 105
+CHECK   in driver, line 267
+CHECK   in dynare, line 300
+
+## Extra check: xbar (the steady state) estimated too, prior N(2, 0.2); means of the exact forecasts of the 20 draws
+CHECK xbar estimated: 20 draws, xbar from 1.4758 to 2.4359, oo_.steady_state(1) = 2.0000
+CHECK   h  x: Dynare     exact  i: Dynare     exact   (means over the draws)
+CHECK   1     0.7861    0.7861     1.0000    1.0000
+CHECK   2     1.0149    1.0149     1.0000    1.0000
+CHECK   3     1.1980    1.1980     1.0000    1.0000
+CHECK   4     1.3445    1.3445     1.0227    1.0227
+CHECK   5     1.4616    1.4616     1.1628    1.1628
+CHECK   6     1.5554    1.5554     1.4545    1.4545
+CHECK   7     1.6304    1.6304     1.5785    1.5785
+CHECK   8     1.6904    1.6904     1.6748    1.6748
+CHECK largest gap 8.9e-16

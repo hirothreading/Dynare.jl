@@ -1,0 +1,12 @@
+--- a/matlab/kalman/missing_DiffuseKalmanSmootherH3_Z.m
++++ b/matlab/kalman/missing_DiffuseKalmanSmootherH3_Z.m
+@@ -714,7 +714,8 @@
+                 L_i=eye(mm) - Kstar(:,i,t)*Z(i,:)/Fstar(i,t);
+                 r0(:,t) = Z(i,:)'/Fstar(i,t)*v(i,t)+L_i'*r0(:,t);           % propagate r0 and keep r1 fixed
+                 if state_uncertainty_flag
+-                    N_0(:,:,t)=Z(i,:)'/Fstar(i,t)*Z(i,:)+L_i'*N_0(:,:,t)*L_i;   % propagate N_0 and keep N_1 and N_2 fixed
++                    N_0(:,:,t)=Z(i,:)'/Fstar(i,t)*Z(i,:)+L_i'*N_0(:,:,t)*L_i;   % propagate N_0 and keep N_2 fixed
++                    N_1(:,:,t)=N_1(:,:,t)*L_i;                                  % N_1 is the covariance of r1 (unchanged) and r0 (premultiplied by L_i')
+                 end
+             end
+         end

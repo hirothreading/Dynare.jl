@@ -1,0 +1,42 @@
+--- a/matlab/kalman/missing_DiffuseKalmanSmootherH1_Z.m
++++ b/matlab/kalman/missing_DiffuseKalmanSmootherH1_Z.m
+@@ -231,7 +231,7 @@
+                     Pinf(:,:,t+1)   = T*Pinf(:,:,t)*transpose(T);           % DK (2012), 5.16
+                     Lstar(:,:,t)    = T - T*Kstar(:,di,t)*ZZ;               %L^(0) in DK (2012), eq. 5.12
+                     Pstar(:,:,t+1)  = T*Pstar(:,:,t)*Lstar(:,:,t)'+QQ;      % (5.17) DK (2012)
+-                    a(:,t+1)        = T*(a(:,t)+Kstar(:,di,t)*v(di,t));       % (5.13) DK (2012)
++                    atilde(:,t)     = a(:,t)+Kstar(:,di,t)*v(di,t);           % (5.13) DK (2012); a(:,t+1)=T*atilde(:,t) is set below
+                 end
+             end
+         else
+@@ -406,7 +406,14 @@
+     for t = d:-1:1
+         di = data_index{t};
+         if isempty(di)
++            % no observations: Linf is T, and the recursions reduce to a premultiplication by T'
++            r0(:,t) = Linf(:,:,t)'*r0(:,t+1);
+             r1(:,t) = Linf(:,:,t)'*r1(:,t+1);
++            if state_uncertainty_flag
++                N(:,:,t) = Linf(:,:,t)'*N(:,:,t+1)*Linf(:,:,t);
++                N_1(:,:,t) = Linf(:,:,t)'*N_1(:,:,t+1)*Linf(:,:,t);
++                N_2(:,:,t) = Linf(:,:,t)'*N_2(:,:,t+1)*Linf(:,:,t);
++            end
+         else
+             if ~Finf_singular(1,t)
+                 r0(:,t) = Linf(:,:,t)'*r0(:,t+1);                                   % DK (2012), eq. 5.21 where L^(0) is named Linf
+@@ -424,13 +431,13 @@
+                         + L_1'*N(:,:,t+1)*L_1;                            % DK (2012), eq. 5.29
+                 end
+             else
+-                r0(:,t) = Z(di,:)'*iFstar(di,di,t)*v(di,t)-Lstar(:,:,t)'*r0(:,t+1); % DK (2003), eq. (14)
++                r0(:,t) = Z(di,:)'*iFstar(di,di,t)*v(di,t)+Lstar(:,:,t)'*r0(:,t+1); % DK (2003), eq. (14)
+                 r1(:,t) = T'*r1(:,t+1);                                             % DK (2003), eq. (14)
+                 if state_uncertainty_flag
+                     N(:,:,t)=Z(di,:)'*iFstar(di,di,t)*Z(di,:)...
+                         +Lstar(:,:,t)'*N(:,:,t+1)*Lstar(:,:,t);                     % DK (2003), eq. (14)
+                     N_1(:,:,t)=T'*N_1(:,:,t+1)*Lstar(:,:,t);                            % DK (2003), eq. (14)
+-                    N_2(:,:,t)=T'*N_2(:,:,t+1)*T';                                      % DK (2003), eq. (14)
++                    N_2(:,:,t)=T'*N_2(:,:,t+1)*T;                                       % DK (2003), eq. (14)
+                 end
+             end
+         end

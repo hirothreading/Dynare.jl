@@ -1,0 +1,7 @@
+# The same with kalman_steady_state.m (a stand-in that iterates the Riccati equation) in the current folder, ahead of the mex file.
+CHECK mex file: P = 1.05048525400276
+CHECK fixed point of the Riccati equation: P = 1.05048525400276
+Initial value of the log posterior (or likelihood): -14.922
+CHECK estimation(lik_init = 4): finished
+CHECK log posterior at rho = 0.5 from an initial variance of 1.050485: -14.922024
+CHECK log posterior at rho = 0.5 from an initial variance of 1.333333: -14.408030

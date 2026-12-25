@@ -1,0 +1,44 @@
+# Dynare 7.2 with fix.patch: dynare diffuse_multi.
+# Lines printed by the reproducer (the rest of the log left out).
+CHECK kalman_algo = 3
+CHECK smoothed
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     0.4607    0.4607     2.6635    2.6635     2.4332    2.4332
+CHECK   2     0.7679    0.7679     3.0474    3.0474     2.6635    2.6635
+CHECK   3    -0.2678   -0.2678     2.9135    2.9135     3.0474    3.0474
+CHECK   4     0.1729    0.1729     3.0000    3.0000     2.9135    2.9135
+CHECK   5     0.6598    0.6598     2.5000    2.5000     3.0000    3.0000
+CHECK   6     1.0797    1.0797     3.3350    3.3350     2.5000    2.5000
+CHECK   7     0.7398    0.7398     4.0000    4.0000     3.3350    3.3350
+CHECK   8     0.3512    0.3512     3.6000    3.6000     4.0000    4.0000
+CHECK updated
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     0.0000    0.0000     0.0000       NaN     0.0000       NaN
+CHECK   2     0.8621    0.8621     0.6897       NaN     0.2586       NaN
+CHECK   3    -0.3084   -0.3084     0.4562       NaN     0.6104       NaN
+CHECK   4    -0.1851   -0.1851     3.0000    3.0000     3.0925    3.0925
+CHECK   5     0.5773    0.5773     2.5000    2.5000     3.0000    3.0000
+CHECK   6     1.0386    1.0386     3.0193    3.0193     2.5000    2.5000
+CHECK   7     0.7911    0.7911     4.0000    4.0000     3.3233    3.3233
+CHECK   8     0.3512    0.3512     3.6000    3.6000     4.0000    4.0000
+CHECK variance of smoothed
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     1.0730    1.0730     3.3681    3.3681     4.7078    4.7078
+CHECK   2     0.2029    0.2029     2.2999    2.2999     3.3681    3.3681
+CHECK   3     0.1996    0.1996     1.2038    1.2038     2.2999    2.2999
+CHECK   4     0.8150    0.8150     0.0000    0.0000     1.2038    1.2038
+CHECK   5     0.1900    0.1900     0.0000    0.0000     0.0000    0.0000
+CHECK   6     0.1902    0.1902     0.5494    0.5494     0.0000    0.0000
+CHECK   7     0.7274    0.7274     0.0000    0.0000     0.5494    0.5494
+CHECK   8     0.2000    0.2000     0.0000    0.0000     0.0000    0.0000
+CHECK largest gap: smoothed 3.6e-15, updated 3.6e-15, variances 1.9e-15
+
+# Leave-one-out: fix.patch without one of its four changes (last line of the output of each run)
+only_atilde: largest gap: smoothed 4.6e-01, updated 3.6e-15, variances 4.7e+00
+only_r0: largest gap: smoothed 4.6e-01, updated 8.6e-01, variances 4.7e+00
+only_N2: largest gap: smoothed 5.1e-01, updated 8.6e-01, variances 4.7e+00
+only_empty: largest gap: smoothed 5.1e-01, updated 8.6e-01, variances 4.7e+00
+without_atilde: largest gap: smoothed 4.3e-01, updated 8.6e-01, variances 1.9e-15
+without_r0: largest gap: smoothed 2.0e-01, updated 3.6e-15, variances 1.9e-15
+without_N2: largest gap: smoothed 3.6e-15, updated 3.6e-15, variances 4.7e+00
+without_empty: largest gap: smoothed 4.6e-01, updated 3.6e-15, variances 4.7e+00

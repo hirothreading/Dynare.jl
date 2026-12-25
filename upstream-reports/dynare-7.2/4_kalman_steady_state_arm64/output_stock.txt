@@ -1,0 +1,10 @@
+# Stock Dynare 7.2 (macOS arm64 package): dynare riccati_arm64. Output after the preprocessor.
+CHECK mex file, error: Invalid MEX-file '<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64': dlopen(<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64, 0x0006): symbol not found in flat namespace '_sb02od_'
+CHECK fixed point of the Riccati equation: P = 1.05048525400276
+Invalid MEX-file '<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64': dlopen(<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64, 0x0006): symbol not found in flat namespace '_sb02od_'
+dsge_likelihood:: I am not able to solve the Riccati equation, so I switch to lik_init=1!
+Initial value of the log posterior (or likelihood): -14.408
+CHECK estimation(lik_init = 4), error: Invalid MEX-file '<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64': dlopen(<dynare>/mex/matlab/maca64-23.2-26.1/kalman_steady_state.mexmaca64, 0x0006): symbol not found in flat namespace '_sb02od_'
+CHECK   in DsgeSmoother, line 238
+CHECK log posterior at rho = 0.5 from an initial variance of 1.050485: -14.922024
+CHECK log posterior at rho = 0.5 from an initial variance of 1.333333: -14.408030

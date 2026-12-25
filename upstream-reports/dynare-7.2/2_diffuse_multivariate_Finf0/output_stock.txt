@@ -1,0 +1,34 @@
+# Stock Dynare 7.2: dynare diffuse_multi.
+# Lines printed by the reproducer (the rest of the log left out).
+CHECK kalman_algo = 3
+CHECK smoothed
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     0.0000    0.4607     2.8220    2.6635     2.8220    2.4332
+CHECK   2     0.9150    0.7679     3.5541    3.0474     3.0966    2.6635
+CHECK   3    -0.4414   -0.2678     2.5590    2.9135     2.7797    3.0474
+CHECK   4     0.3135    0.1729     3.0000    3.0000     2.8432    2.9135
+CHECK   5     0.6750    0.6598     2.5000    2.5000     3.0000    3.0000
+CHECK   6     1.0814    1.0797     3.3353    3.3350     2.5000    2.5000
+CHECK   7     0.7404    0.7398     4.0000    4.0000     3.3353    3.3350
+CHECK   8     0.3513    0.3512     3.6000    3.6000     4.0000    4.0000
+CHECK updated
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     0.0000    0.0000     0.0000       NaN     0.0000       NaN
+CHECK   2     0.0000    0.8621     0.0000       NaN     0.0000       NaN
+CHECK   3     0.0000   -0.3084     0.0000       NaN     0.0000       NaN
+CHECK   4     0.0000   -0.1851     3.0000    3.0000     3.0000    3.0925
+CHECK   5     0.5934    0.5773     2.5000    2.5000     3.0000    3.0000
+CHECK   6     1.0405    1.0386     3.0202    3.0193     2.5000    2.5000
+CHECK   7     0.7918    0.7911     4.0000    4.0000     3.3235    3.3233
+CHECK   8     0.3513    0.3512     3.6000    3.6000     4.0000    4.0000
+CHECK variance of smoothed
+CHECK   t  y: Dynare     exact  z: Dynare     exact  x: Dynare     exact
+CHECK   1     1.5625    1.0730     1.3906    3.3681     0.0000    4.7078
+CHECK   2     0.2029    0.2029     7.0077    2.2999     8.0759    3.3681
+CHECK   3     0.1996    0.1996     5.9115    1.2038     7.0077    2.2999
+CHECK   4     0.8150    0.8150     0.0000    0.0000     1.2038    1.2038
+CHECK   5     0.1900    0.1900     0.0000    0.0000     0.0000    0.0000
+CHECK   6     0.1902    0.1902     0.5494    0.5494     0.0000    0.0000
+CHECK   7     0.7274    0.7274     0.0000    0.0000     0.5494    0.5494
+CHECK   8     0.2000    0.2000     0.0000    0.0000     0.0000    0.0000
+CHECK largest gap: smoothed 5.1e-01, updated 8.6e-01, variances 4.7e+00

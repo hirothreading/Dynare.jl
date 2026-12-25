@@ -1,0 +1,47 @@
+# Stock Dynare 7.2. Lines printed by the reproducer (the rest of the log left out).
+
+## dynare occbin_fcast
+CHECK last smoothed values: x = 0.5, s = 0.2, i = 1; steady state: 2, 2, 2
+CHECK oo_.MeanForecast.Mean
+CHECK   h  x: Dynare     exact  i: Dynare     exact
+CHECK   1     1.2000    0.8000     3.0000    1.0000
+CHECK   2     1.7600    1.0400     3.0000    1.0000
+CHECK   3     2.2080    1.2320     3.0000    1.0000
+CHECK   4     2.5664    1.3856     3.0000    1.0000
+CHECK   5     2.8531    1.5085     3.0000    1.1661
+CHECK   6     3.0825    1.6068     3.0000    1.6068
+CHECK   7     3.2660    1.6854     3.0000    1.6854
+CHECK   8     3.4128    1.7483     3.0000    1.7483
+CHECK oo_.PointForecast.Mean (with shocks, 20 draws), x at h = 1 and h = 8: 1.2502 3.3717; expected value 0.8000 1.7483
+
+## dynare occbin_fcast -DHORIZON=12
+CHECK error: Arrays have incompatible sizes for this operation.
+CHECK   in prior_posterior_statistics_core, line 436
+CHECK   in prior_posterior_statistics, line 223
+CHECK   in dynare_estimation_1, line 575
+CHECK   in dynare_estimation, line 105
+CHECK   in driver, line 267
+CHECK   in dynare, line 300
+
+## dynare occbin_fcast -DMAXIT=2
+CHECK error: OccBin: Simulation did not converge, increase maxit or check_ahead_periods.
+CHECK   in print_info, line 33
+CHECK   in solver, line 91
+CHECK   in forecast, line 166
+CHECK   in prior_posterior_statistics_core, line 423
+CHECK   in prior_posterior_statistics, line 223
+CHECK   in dynare_estimation_1, line 575
+CHECK   in dynare_estimation, line 105
+CHECK   in driver, line 267
+CHECK   in dynare, line 300
+
+## dynare occbin_fcast -DMAXIT=2 -DXLAST=4
+occbin.forecast: forecast simulation was only successful in 0 of 1 simulations.
+CHECK error: Index in position 2 exceeds array bounds.
+CHECK   in forecast, line 159
+CHECK   in prior_posterior_statistics_core, line 447
+CHECK   in prior_posterior_statistics, line 223
+CHECK   in dynare_estimation_1, line 575
+CHECK   in dynare_estimation, line 105
+CHECK   in driver, line 267
+CHECK   in dynare, line 300

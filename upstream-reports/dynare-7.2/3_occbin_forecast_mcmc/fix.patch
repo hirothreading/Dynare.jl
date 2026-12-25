@@ -1,0 +1,46 @@
+--- a/matlab/estimation/prior_posterior_statistics_core.m
++++ b/matlab/estimation/prior_posterior_statistics_core.m
+@@ -417,10 +417,10 @@
+             if horizon
+                 yyyy = alphahat(iendo,i_last_obs);
+                 if options_.occbin.smoother.status
+-                    M_.endo_histval=yyyy(oo_.dr.inv_order_var);
++                    M_.endo_histval=yyyy(oo_.dr.inv_order_var)+oo_.steady_state; % in levels: occbin.forecast subtracts oo_.steady_state
+                     options_.occbin.forecast.replic=0;
+                     options_.occbin.simul.waitbar=false;
+-                    [~, error_flag, yf] = occbin.forecast(options_,M_,oo_.dr,oo_.steady_state,oo_.exo_steady_state,oo_.exo_det_steady_state,8);
++                    [~, error_flag, yf] = occbin.forecast(options_,M_,oo_.dr,oo_.steady_state,oo_.exo_steady_state,oo_.exo_det_steady_state,horizon);
+                 else
+                     yf = simulate_posterior_forecasts(yyyy,dr,horizon,false,M_.Sigma_e,1);
+                 end
+@@ -435,7 +435,9 @@
+                     % add trend, taking into account that last point of sample is still included in forecasts and only cut off later
+                     yf(:,IdObs) = yf(:,IdObs)+((options_.first_obs-1)+gend+(1-maxlag:horizon)')*trend_coeff';
+                 end
+-                if options_.loglinear
++                if options_.occbin.smoother.status
++                    % occbin.forecast returns levels
++                elseif options_.loglinear
+                     yf = yf+repmat(log(SteadyState'),horizon+maxlag,1);
+                 else
+                     yf = yf+repmat(SteadyState',horizon+maxlag,1);
+@@ -444,7 +446,7 @@
+                     options_.occbin.forecast.replic=1;
+                     options_.occbin.forecast.qmc=0; % make sure we draw randn
+                     options_.occbin.forecast.waitbar=false;
+-                    [~, error_flag, yf1] = occbin.forecast(options_,M_,oo_.dr,oo_.steady_state,oo_.exo_steady_state,oo_.exo_det_steady_state,8);
++                    [~, error_flag, yf1] = occbin.forecast(options_,M_,oo_.dr,oo_.steady_state,oo_.exo_steady_state,oo_.exo_det_steady_state,horizon);
+                 else
+                     yf1 = simulate_posterior_forecasts(yyyy,dr,horizon,true,M_.Sigma_e,1);
+                 end
+@@ -460,7 +462,9 @@
+                     yf1(:,IdObs,:) = yf1(:,IdObs,:)+repmat(((options_.first_obs-1)+gend+(1-maxlag:horizon)')* ...
+                         trend_coeff',[1,1,1]);
+                 end
+-                if options_.loglinear
++                if options_.occbin.smoother.status
++                    % occbin.forecast returns levels
++                elseif options_.loglinear
+                     yf1 = yf1 + repmat(log(SteadyState'),[horizon+maxlag,1,1]);
+                 else
+                     yf1 = yf1 + repmat(SteadyState',[horizon+maxlag,1,1]);
