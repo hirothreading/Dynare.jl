@@ -1038,6 +1038,22 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `covariance_checks`, smoothers and likelihoods: 1,331,390 values compared with `==`, 53 differ, all intended (26 values of
   the state in period 0 with the diffuse filter, NaN before; 27 smoothed measurement errors of missing observations, 0
   before). The agent's comparison; the lead reran the test files.
+- **SW2007 coverage of what was tested only on fs2000** (2026-12-25, the user's request; `test/parity/sw2007_coverage`, 484
+  checks and 2 `@test_broken`, largest gap 5.6e-12; tests only, no source change). On Smets and Wouters (2007) at its mode
+  file: missing observations in the linear likelihood (multivariate and univariate filter, with and without the switch to
+  the steady-state filter: with the gaps MATLAB switches in periods 187 to 193 at `riccati_tol` 1e-2 and never at 1e-3) and
+  in the smoother; `kalman_algo` 1 to 4, `diffuse_filter`, `presample`, and MATLAB's errors for `lik_init = 3` with
+  `kalman_algo` 1 and 2; `smoother2histval` with and without `outfile`, `histval_file` on Dynare.jl's and on MATLAB's file,
+  and `forecast` from them (a non-zero mean, unlike the `sw_fc` case of `test/parity/forecast`); `smoother_redux`, also with
+  missing observations. The 2 marks: the pinned preprocessor rejects `frequentist_smoother` (known); with the option set in
+  the parsed statement Dynare.jl stores no smoother, as MATLAB. **Bug of Dynare 7.2 met:** `estimation(..., smoother,
+  forecast = 4, frequentist_smoother = false)` crashes with `Unrecognized field name "SmoothedVariables".`
+  (`sw_cov_nofreq_fc.mod`); Dynare.jl raises its own error. Not shown by the values:
+  `use_univariate_filters_if_singularity_is_detected = 0` changes nothing on SW2007, and MATLAB's smoothers with
+  `kalman_algo` 1 and 2 differ by at most 2.3e-13 there. The survey behind this list (which fs2000 tests have an SW2007 or
+  NKM twin, which should stay on fs2000: `loglinear`/`logdata`, orders 2 and 3, the singular and badly scaled filter points,
+  the numerical-steady-state MCMC) is summarised in the batch report; second round to come: `forecast`, `calib_smoother`,
+  `mode_check`, shock-decomposition and conditional-forecast variants on SW2007. No fs2000 test was removed.
 - **The random initial state of the smoother after an MCMC (OccBin, `smoothed_state_uncertainty`)** (2026-12-25,
   `test/parity/occbin_filter_options/test_occbin_mcmc_initial.jl`, 124 checks and 12 `@test_broken`).
   `prior_posterior_statistics_core.m` draws `x0 = U*sqrt(X)*randn + a0` from the singular value decomposition of the
