@@ -30,6 +30,9 @@ ur_num(case, q) = parse(Float64, ur_text(case, q))
 
 ur_gap(j, m) = (j == m || (isnan(j) && isnan(m))) ? 0.0 : (isnan(j - m) || isinf(j) || isinf(m)) ? Inf :
                abs(j - m) / max(1.0, abs(m))
+# the same, with any two values that are not finite (NaN, Inf, -Inf) as equal: for results of a singular system, where
+# which of them comes out, and the sign of an infinity, depend on the signs of rounding residues
+ur_gap_nonfinite(j, m) = !isfinite(j) && !isfinite(m) ? 0.0 : ur_gap(j, m)
 
 function ur_run(case)
     mktempdir() do tmp
@@ -119,7 +122,7 @@ function ur_moment_gaps(case, ctx)
     gaps = Dict{String, Float64}()
     g = 0.0
     for (n1, _, v) in ur_rows(case, "mean")
-        g = max(g, ur_gap(tm.mean[pos(n1)], parse(Float64, v)))
+        g = max(g, (case == "ur_mcc_o2" ? ur_gap_nonfinite : ur_gap)(tm.mean[pos(n1)], parse(Float64, v)))
     end
     gaps["mean"] = g
     g = 0.0
@@ -172,16 +175,19 @@ function ur_moment_gaps(case, ctx)
 end
 
 # Known gaps (README.md; PORTING_STATUS.md, Known discrepancies):
-# - ur_mcc_o2 mean: at order 2, th_autocovariances.m solves (I - ghx(states, :)) \ Ex. MATLAB's ghx has the
-#   unit root exactly 1 on the diagonal of this upper-triangular matrix: "Matrix is singular to working
-#   precision", and the mean is NaN or -Inf for every variable. Dynare.jl's entry is 1 + 2.2e-16: the
-#   matrix is invertible, Ex at m is about -2.7e11, and the rounding residue (about 1e-15) of the stationary
-#   variables' m column turns it into about 1e-3 of their means: finite, but not meaningful either.
+# - ur_mcc_o2 mean (not a known gap any more, but compared with ur_gap_nonfinite): at order 2, th_autocovariances.m
+#   solves (I - ghx(states, :)) \ Ex. ghx has the unit root exactly 1 on the diagonal of this upper-triangular matrix:
+#   "Matrix is singular to working precision", and MATLAB's mean is NaN or -Inf for every variable. Since the
+#   first-order solver takes the rows of the pencil with one variable out first (2026-12-26), Dynare.jl's rule has
+#   MATLAB's rounding residue in the m column of the stationary variables, and its mean is NaN or an infinity for
+#   every variable too; the sign of the infinity of k and y depends on the sign of that residue (Inf on the M4 and
+#   under Julia 1.10 on the Mac Pro, MATLAB's -Inf under Julia 1.13 there). With the whole pencil
+#   (LRE_DEFLATION=0) that column is exactly zero and the means of the stationary variables are finite: this check
+#   then fails, as it did as a @test_broken before.
 # - ur_sgu2003 zero-variance variables: the interest rate r is constant (exp(r) = r_bar); MATLAB's decision
 #   rule has rounding residue in its row, Dynare.jl's exact zeros, so the autocorrelations involving r are
 #   Inf or -Inf in MATLAB and NaN (0/0) in Dynare.jl, and its conditional variance decomposition 1 and NaN.
-const UR_BROKEN = Set([("ur_mcc_o2", "mean"),
-                       ("ur_sgu2003", "autocorr of zero-variance variables"),
+const UR_BROKEN = Set([("ur_sgu2003", "autocorr of zero-variance variables"),
                        ("ur_sgu2003", "cond. var. decomp. of zero-variance variables")])
 
 const UR_CASES = ("ur_mcc", "ur_mcc_o2", "ur_mcc_prune", "ur_mcc_hp", "ur_mcc_bp", "ur_mcc_sub", "ur_mcc_sub_print",

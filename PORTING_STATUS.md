@@ -298,6 +298,32 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    speed change stays bit-identical; (ii) a way round the lock of OpenBLAS's buffer allocator may be looked for, a new
    binary dependency included; the default library is not changed without a result to show the user. Both on
    `followups-2027-01-01`.
+   **The first-order solution (i): done 2026-12-26** (LinearRationalExpectations fork, branch `deflation`, `8cc14af`;
+   Dynare.jl `8b63eeb` and the pin after it). The rows of the solver's pencil that involve a single stable state variable
+   (exogenous processes, typically) are taken out one after the other, and LAPACK's `gges` works on the rest (23 of 32
+   rows on SW2007): the first-order solution 206 to 124 µs and one evaluation 954 to 870 µs on the M4. Models with fewer
+   than two such rows (NKM, fs2000) keep the whole pencil and their bits. **Results move for the others**: decision rules
+   by at most 1.1e-11 on SW2007 and less on 18 other models of the DSGE_mod sweep (two more, Garcia-Cicco and
+   Gali-Monacelli, are ill conditioned and keep the whole pencil); the SW2007 likelihood by 2.8e-11 at points with
+   |log likelihood| < 5000, more at extreme points, where the likelihood's own rounding is as large; Dynare.jl's own
+   free-running searches end at other points (newrat on SW2007 after 3 iterations: 1543.83 for 1544.98; the old path
+   varies as much when its start is nudged by a few ulp). Every parity test passes at its tolerance. Anything but a clear
+   success is solved again on the whole pencil, whose exceptions, eigenvalues and Schur vectors are then the reported
+   ones: a Blanchard-Kahn failure, a LAPACK error, a possible 0/0 eigenvalue, a solution with a norm of `g2` above 200 (the
+   two paths then differ by more than rounding, about as the square of that norm, and neither is the better one against
+   256-bit solutions; 200 is a compromise: at most 1.1e-10 of the largest coefficient in 382 000 random models), and three
+   or more eigenvalues within 1e-3 of the stability radius (the whole pencil's verdict stands). In extreme random models
+   the two paths can still reach different verdicts (4 of 1.68 million; no real model). `check` and the rank condition of
+   the estimation objective read the Schur vectors and ask for the whole pencil. Switch: `GeneralizedSchurOptions(deflation
+   = false)`, or `LRE_DEFLATION=0` in the environment for a whole run, which reproduces the previous bits (the three bits
+   scripts, on both machines). **A check that changed:** `unit_root_moments`, `ur_mcc_o2` mean (a unit root at order 2:
+   MATLAB's mean is NaN or -Inf for every variable): Dynare.jl's is now NaN or an infinity too, where it was finite, and
+   the `@test_broken` is a test that counts any two non-finite values as equal (the sign of an infinity there depends on
+   a rounding residue and differs between Julia versions). **Found, not fixed (no fork):** FastLapackInterface keeps the
+   radius of the eigenvalue selection in one global variable, set by every `gges!` and `gees!`; the solver and
+   `extended_lyapd!` use different radii, so parallel evaluations of a model with a unit root could misclassify it (from
+   reading; not reproduced). The reordering inside `gges` is still about 30 of its 88 µs on SW2007; less would need
+   PolynomialMatrixEquations or FastLapackInterface.
    **The lock (ii): an opt-in is in place, 2026-12-26.** `benchmark/blas/` builds OpenBLAS 0.3.29 with thread-local
    buffers and a patch for the locks its allocator still takes; with `dgges` from the reference LAPACK 3.12.0 the results
    are bit-identical to Julia's library on the M4 (the three bits scripts; the full suite passes with it), the Hessian is
