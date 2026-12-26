@@ -323,7 +323,10 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    radius of the eigenvalue selection in one global variable, set by every `gges!` and `gees!`; the solver and
    `extended_lyapd!` use different radii, so parallel evaluations of a model with a unit root could misclassify it (from
    reading; not reproduced). The reordering inside `gges` is still about 30 of its 88 µs on SW2007; less would need
-   PolynomialMatrixEquations or FastLapackInterface.
+   PolynomialMatrixEquations or FastLapackInterface. Measured on both machines (`benchmark/RESULTS.md`): about 7 % off
+   the SW2007 mode search and 8 % off its Hessian on one task (Mac Pro: 4.1 and 4.0 times faster than MATLAB, from 3.8 and
+   3.7); NKM unchanged. Full suite at `b47d53c`: 89 test sets pass on the Mac mini (Julia 1.12) and on the Mac Pro under
+   Julia 1.13 and 1.10; the package's own tests pass on the three set-ups (9366 checks in the new set).
    **The lock (ii): an opt-in is in place, 2026-12-26.** `benchmark/blas/` builds OpenBLAS 0.3.29 with thread-local
    buffers and a patch for the locks its allocator still takes; with `dgges` from the reference LAPACK 3.12.0 the results
    are bit-identical to Julia's library on the M4 (the three bits scripts; the full suite passes with it), the Hessian is
