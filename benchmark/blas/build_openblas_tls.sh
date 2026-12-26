@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds OpenBLAS 0.3.29 with clang and make only (macOS, arm64 or x86_64; no Fortran compiler, no objconv), in four
+# Builds OpenBLAS (0.3.29, or the tag in OPENBLAS_TAG) with clang and make only (macOS, arm64 or x86_64; no Fortran compiler, no objconv), in four
 # versions that differ in one object file, the buffer allocator (driver/others/memory.c):
 #   libopenblas64_ctl.dylib    the allocator of the library Julia ships (one mutex): the control for the compiler and C LAPACK
 #   libopenblas64_tls.dylib    USE_TLS=1, OpenBLAS's source unchanged
@@ -23,7 +23,8 @@ esac
 FLAGS=(CC=/usr/bin/clang HOSTCC=/usr/bin/clang NOFORTRAN=1 C_LAPACK=1 TARGET=$TARGET DYNAMIC_ARCH=1 INTERFACE64=1 BINARY=64
        USE_THREAD=1 NO_AFFINITY=1 NUM_THREADS=512 NO_SHARED=1 NO_TEST=1 MAKE_NB_JOBS=$JOBS)
 cd "$SRC"
-[ "$(git describe --tags 2>/dev/null || echo v0.3.29)" = v0.3.29 ] || { echo "not v0.3.29"; exit 1; }
+TAG=${OPENBLAS_TAG:-v0.3.29}   # the version of the OpenBLAS that the Julia in use ships (BLAS.get_config()): 0.3.29 with Julia 1.12, 0.3.30 with 1.13, 0.3.23 with 1.10
+[ "$(git describe --tags 2>/dev/null || echo "$TAG")" = "$TAG" ] || { echo "not $TAG"; exit 1; }
 git checkout -q driver/others/memory.c 2>/dev/null || true
 if [ -z "${RELINK:-}" ]; then       # RELINK=1: keep the objects of an earlier run and only make the libraries again
 make "${FLAGS[@]}" clean > /dev/null 2>&1     # a second make in a built tree fails

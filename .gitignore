@@ -37,3 +37,6 @@ Manifest.toml
 
 # local clones of the sibling-package forks pinned in [sources] (not part of this repository)
 /sibling-packages/
+
+# local builds of the patched OpenBLAS (benchmark/blas/README.md)
+benchmark/blas/build/
