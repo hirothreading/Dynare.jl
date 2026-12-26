@@ -16,10 +16,11 @@ Dynare 7.2 and in Dynare.jl agrees within a stated tolerance. "It runs" is not "
 
 ## 2. Where the work stands and what to test with
 
-The completion plan agreed with the user (phases 1 to 4) is in `PORTING_STATUS.md`. Phases 1 to 4
-are done except posterior graphs and `occbin_graph`; phases 5 and 6 are out of scope. Open work,
-known discrepancies and decisions are recorded there: take the next task from it unless the user
-says otherwise. Fast OccBin estimation of piecewise-linear models remains the user's main interest.
+The completion plan agreed with the user is in `PORTING_STATUS.md`. Phases 1 to 4 are done.
+Phases 5 (optimal policy) and 6 (the rest of the manual) are in scope since 2026-12-25, with a
+Dynare 7.2 build of the preprocessor as their first step. Open work, known discrepancies and
+decisions are recorded there: take the next task from it unless the user says otherwise. Fast
+OccBin estimation of piecewise-linear models remains the user's main interest.
 
 **The reference model for OccBin estimation testing is Dynare 7.2's `NKM.mod`**
 (`tests/occbin/filter/NKM.mod` of the Dynare test suite, kept unchanged in
@@ -87,7 +88,7 @@ published, and this fork is public.
   Put fixes and extensions in the package that owns the code. Do not copy that code into
   `src/`. A change to a sibling package goes to the user's fork of it, pinned by commit in
   `[sources]` of `Project.toml` (forks exist for LinearRationalExpectations, KOrderPerturbations,
-  KalmanFilterTools and QuasiTriangular). Their local clones are in `sibling-packages/` inside
+  KalmanFilterTools, QuasiTriangular and FastLapackInterface). Their local clones are in `sibling-packages/` inside
   this checkout (ignored by git), not elsewhere in the GitHub folder. Only the lead pushes to a
   fork and changes a pin. Ask the user before forking a package that has no fork yet.
 - Follow the existing code style and data structures (`Context`, `results`,

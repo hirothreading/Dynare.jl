@@ -154,7 +154,7 @@ file).
 
 The port is **complete** when phases 1 to 4 are done: every command they list is `ported`
 (parity test passing, every option either supported or raising a clear error). Phases 5 and 6
-are out of scope unless the user asks for them. Sizes are relative: S, M, L.
+were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes are relative: S, M, L.
 
 **Phase 0: decisions (user)**
 - Preprocessor: the pinned jll predates Dynare 7.0 and no 7.2 build is registered. Build one,
@@ -338,7 +338,7 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    the patch to OpenBLAS. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
    measuring again.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
-   (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
+   (no registered 7.2 build). CLAUDE.md section 2 says so since 2026-12-26 (updated at the user's request).
 
 **Phases 5 and 6 (in scope since 2026-12-25, after the two steps above)**
 - Phase 5, optimal policy: `ramsey_policy`, `discretionary_policy`, `osr`,
