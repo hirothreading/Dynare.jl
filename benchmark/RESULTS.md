@@ -661,3 +661,39 @@ With Julia's library an evaluation takes 2.5 to 2.7 times longer when four run a
 still taken: little gain); a whole library built with clang, and Apple's Accelerate (both scale, both change the last
 digits and fail parity tests); the macOS variable `PTHREAD_MUTEX_USE_ULOCK=1` with the stock library (a small gain).
 Not measured: x86_64, Julia 1.10 and 1.13.
+
+## First-order solution: the pencil without the rows of single variables (2026-12-26)
+
+The one speed change that moves results (the user's decision of 2026-12-26: allowed for the first-order solution as long as
+every parity test against MATLAB passes at its existing tolerance). LinearRationalExpectations (fork, branch `deflation`,
+`8cc14af`) takes the rows of the generalized Schur solver's pencil that involve a single stable state variable out
+first, one after the other, and LAPACK's `gges` works on the rest: 23 of 32 rows on Smets and Wouters (2007). Models with
+fewer than two such rows keep the whole pencil and their bits: NKM (one row) and fs2000 (none). Ill-conditioned
+solutions (norm of `g2` above 200) and clusters of eigenvalues at the stability radius are solved on the whole pencil
+too, with its bits, as is anything but a clear success. `LRE_DEFLATION=0` selects the whole pencil always and reproduces
+the previous bits files on both machines.
+
+**How far the results move** (the agent's measurements on the M4): decision rules of SW2007 by 1.1e-11 of the largest
+coefficient, of 18 other models of the DSGE_mod sweep by less than 1e-11; the gaps to MATLAB stay at rounding. The
+SW2007 log likelihood at 501 points: at most 2.8e-11 where its absolute value is below 5000, up to 4.7e-7 at extreme points,
+where the likelihood moves as much when the parameters are nudged by a few ulp. Dynare.jl's own free-running searches end
+at other points (newrat on SW2007 after 3 iterations: 1543.83 for 1544.98; 894 evaluations for 893).
+
+SW2007, mode search and Hessian (script and protocol of the mode-search sections, `time_newrat.jl`, 5 timed runs, medians),
+before (`9f66269`) and after (`b47d53c`):
+
+| Machine | Measure | Before, 1 / 2 / 4 tasks | After, 1 / 2 / 4 tasks |
+|---|---|---|---|
+| M4 (Julia 1.12.5, 4 threads; medians of 3 interleaved rounds; load 2.3 to 4.0) | search | 0.797 / 0.594 / 0.632 s | 0.745 / 0.533 / 0.556 s |
+| M4 | Hessian | 1.286 / 0.807 / 0.922 s | 1.178 / 0.707 / 0.762 s |
+| Mac Pro (Julia 1.13.2, 12 threads; one round each; load 2.5 before, 3.7 after) | search | 3.246 / 2.795 / 2.808 s | 3.028 / 2.477 / 2.405 s |
+| Mac Pro | Hessian | 5.266 / 3.982 / 4.062 s | 4.818 / 3.512 / 3.229 s |
+
+(`m4_julia_timings_deflation_20261226_<before|after>_round<k>.csv`, `macpro_julia_timings_deflation_20261226_<before|after>.csv`.)
+About 7 % off the search and 8 % off the Hessian on one task, on both machines; NKM is unchanged in the same runs (M4:
+search 1.137 and 1.133 s, Hessian 0.093 s with the PKF). The first-order solution itself: 206 to 124 µs on the M4 (the
+agent's measurement). Against MATLAB on the Mac Pro (its figures of 2026-12-20: 14.2 ms per evaluation of the search, 19.51 s
+for the Hessian): the search 4.1x per evaluation on one task (3.8x before) and 5.0x on two; the Hessian 4.0x (3.7x) and 5.6x.
+
+Left in the first-order solution: about 30 of the remaining 88 µs of `gges` on SW2007 are the reordering of the
+eigenvalues; reducing it needs PolynomialMatrixEquations or FastLapackInterface, which have no fork.

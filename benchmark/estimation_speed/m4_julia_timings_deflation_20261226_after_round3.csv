@@ -1,0 +1,12 @@
+# Written by benchmark/estimation_speed/time_newrat.jl. Julia 1.12.5, arm64-apple-darwin24.0.0, apple-m4, 4 logical cores, Julia threads 4, BLAS threads 1 (libopenblas64_.dylib)
+# one warm-up run per task count excluded; total script time 63.6 s
+model,ntasks,julia_threads,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,copies_s,identical_to_first,max_rel_diff_x,abs_diff_fval,max_rel_diff_hessian,load_before
+nkm_pkf,1,4,5,1160,-1691.950955854727,5,1.13369,1.12891,1.21155,0.093163,0.08972,0.0937363,0.00261304,true,0,0,0,"6:33  up 6 days, 19:41, 2 users, load averages: 3.27 3.17 2.94"
+nkm_pkf,2,4,5,1160,-1691.950955854727,5,1.02294,0.949776,1.03125,0.0557806,0.0551706,0.0563458,0.520721,true,0,0,0,"6:33  up 6 days, 19:41, 2 users, load averages: 3.38 3.19 2.96"
+nkm_pkf,4,4,5,1160,-1691.950955854727,5,0.976999,0.94253,1.07451,0.0569129,0.055709,0.155872,0.000770458,true,0,0,0,"6:33  up 6 days, 19:41, 2 users, load averages: 3.35 3.19 2.96"
+nkm_ivf,1,4,3,304,-1683.7681240043055,5,0.161671,0.156201,0.166037,0.0531655,0.0519719,0.0552584,2.916e-06,true,0,0,0,"6:33  up 6 days, 19:42, 2 users, load averages: 3.24 3.17 2.95"
+nkm_ivf,2,4,3,304,-1683.7681240043055,5,0.130184,0.128782,0.133898,0.0313436,0.0311768,0.0316361,0.000363958,true,0,0,0,"6:33  up 6 days, 19:42, 2 users, load averages: 3.24 3.17 2.95"
+nkm_ivf,4,4,3,304,-1683.7681240043055,5,0.1312,0.12858,0.140802,0.0338902,0.0324002,0.0397925,0.000753542,true,0,0,0,"6:33  up 6 days, 19:42, 2 users, load averages: 3.54 3.23 2.97"
+sw2007,1,4,3,894,1543.8294166431499,5,0.745739,0.744249,0.846874,1.17691,1.17489,1.18229,3.125e-06,true,0,0,0,"6:33  up 6 days, 19:42, 2 users, load averages: 3.54 3.23 2.97"
+sw2007,2,4,3,894,1543.8294166431499,5,0.533339,0.532295,0.53665,0.712817,0.710341,0.714228,0.126674,true,0,0,0,"6:33  up 6 days, 19:42, 2 users, load averages: 3.50 3.24 2.98"
+sw2007,4,4,3,894,1543.8294166431499,5,0.555723,0.542699,0.566542,0.767633,0.748253,0.768187,0.000920625,true,0,0,0,"6:34  up 6 days, 19:42, 2 users, load averages: 3.54 3.25 2.98"
