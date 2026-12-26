@@ -319,10 +319,21 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    scripts, on both machines). **A check that changed:** `unit_root_moments`, `ur_mcc_o2` mean (a unit root at order 2:
    MATLAB's mean is NaN or -Inf for every variable): Dynare.jl's is now NaN or an infinity too, where it was finite, and
    the `@test_broken` is a test that counts any two non-finite values as equal (the sign of an infinity there depends on
-   a rounding residue and differs between Julia versions). **Found, not fixed (no fork):** FastLapackInterface keeps the
-   radius of the eigenvalue selection in one global variable, set by every `gges!` and `gees!`; the solver and
-   `extended_lyapd!` use different radii, so parallel evaluations of a model with a unit root could misclassify it (from
-   reading; not reproduced). The reordering inside `gges` is still about 30 of its 88 µs on SW2007; less would need
+   a rounding residue and differs between Julia versions). **The radius shared by parallel tasks: fixed 2026-12-26** (FastLapackInterface fork,
+   made with the user's yes of that day, branch `thread-criterium`, `699175c`, pinned in `[sources]`). The package kept
+   the radius of its preset eigenvalue selections in one global variable, so a `gges!` or `gees!` in one task could
+   select with the radius of another; the solver (`id`, (1+1e-6)^2) and the Lyapunov solvers of
+   LinearRationalExpectations (`ed`, 1-1e-6) use different radii. Reproduced: two threads with two radii got a wrong
+   number of selected eigenvalues in most calls; in Dynare.jl, with 4 tasks, 6 to 10 % of the likelihood evaluations of
+   a small model with an unobserved random walk gave another outcome (mostly a false Blanchard-Kahn failure), and 67 of
+   120 000 of a model with `c = c(+1) + y`, whose likelihood is finite, an exception. Only models with a root within
+   about 1e-6 of 1 were exposed (SW2007 and NKM are not). The radius is now kept per thread, written immediately before
+   the LAPACK call. Serial results are identical to the last bit (24 000 random calls; the three bits scripts on the
+   M4), with no measurable change in speed. Tests: the package's `test/schur_threads_test.jl` and Dynare.jl's
+   `test/test_parallel_unit_root.jl` (4 tasks against the serial results; effective with several threads only); both
+   fail with the old package. The argument relies on Julia's rule that finalizers don't switch tasks. Known and left in
+   that package (fixing them changes results; Dynare.jl is not affected): its Float32 `gees!`/`gges!` with a selection
+   read the eigenvalues as Float64, and `rp` is `>` in `gees!` but `>=` in `gges!` and its manual. The reordering inside `gges` is still about 30 of its 88 µs on SW2007; less would need
    PolynomialMatrixEquations or FastLapackInterface. Measured on both machines (`benchmark/RESULTS.md`): about 7 % off
    the SW2007 mode search and 8 % off its Hessian on one task (Mac Pro: 4.1 and 4.0 times faster than MATLAB, from 3.8 and
    3.7); NKM unchanged. Full suite at `b47d53c`: 89 test sets pass on the Mac mini (Julia 1.12) and on the Mac Pro under

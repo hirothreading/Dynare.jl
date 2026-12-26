@@ -1,0 +1,20 @@
+// a forward-looking model with an unobserved random walk z that no other variable loads on: one eigenvalue equal to 1
+var y x pi z;
+varexo e u w;
+parameters rho kap bet phi;
+rho = 0.8; kap = 0.1; bet = 0.99; phi = 1.5;
+model(linear);
+y = y(+1) - 0.5*(phi*pi - pi(+1)) + x;
+pi = bet*pi(+1) + kap*y + u;
+x = rho*x(-1) + e;
+z = z(-1) + w;
+end;
+initval; y=0; x=0; pi=0; z=0; end;
+shocks; var e; stderr 0.1; var u; stderr 0.1; var w; stderr 0.1; end;
+varobs y pi;
+estimated_params;
+rho, 0.8, beta_pdf, 0.7, 0.1;
+kap, 0.1, gamma_pdf, 0.1, 0.02;
+stderr e, 0.1, inv_gamma_pdf, 0.1, 2;
+stderr u, 0.1, inv_gamma_pdf, 0.1, 2;
+end;
