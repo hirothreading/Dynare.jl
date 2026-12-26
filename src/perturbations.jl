@@ -628,24 +628,43 @@ function compute_stoch_simul!(
     end
 end
 
+# columns `source_col:source_col+nc-1` of `source` to `dest` from the linear index `k`; for a sparse matrix without
+# a search for each element
+copy_columns!(dest, k, source, source_col, nc) =
+    copyto!(dest, k, source, (source_col - 1)*size(source, 1) + 1, nc*size(source, 1))
+function copy_columns!(dest::Matrix{Float64}, k, source::SparseMatrixCSC{Float64, Int}, source_col, nc)
+    n = size(source, 1)
+    rows = rowvals(source)
+    vals = nonzeros(source)
+    checkbounds(dest, k:k+nc*n-1)
+    @inbounds for c in source_col:source_col+nc-1
+        for i in k:k+n-1
+            dest[i] = 0.0
+        end
+        for p in nzrange(source, c)
+            dest[k-1+rows[p]] = vals[p]
+        end
+        k += n
+    end
+    return dest
+end
+
 function set_compressed_jacobian!(compressed_jacobian, jacobian, context)
     model = context.models[1]
     n = model.endogenous_nbr
     nx = model.exogenous_nbr
     lli = model.lead_lag_incidence
     k = 1
-    m = 1
     for i in axes(lli, 1)
         for j = 1:n
             if lli[i, j] > 0
-                copyto!(compressed_jacobian, k, jacobian, m, n)
+                copy_columns!(compressed_jacobian, k, jacobian, (i - 1)*n + j, 1)
                 k += n
             end
-            m += n
         end
     end
     # jacobian has 3*n + nx columns
-    copyto!(compressed_jacobian, k, jacobian, 3*n*n + 1, n*nx)
+    copy_columns!(compressed_jacobian, k, jacobian, 3*n + 1, nx)
     return nothing
 end
 
