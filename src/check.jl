@@ -125,7 +125,8 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
     append!(cols, 3n .+ (1:nx))
     compressed = g1[:, cols]
     n_forward = size(lli, 1) >= 3 ? count(>(0), view(lli, 3, :)) : 0
-    options = LRE.LinearRationalExpectationsOptions()
+    # the whole pencil: the rank condition reads its Schur vectors
+    options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(deflation = false))
     qz_criterium = options.generalized_schur.criterium
     lre_ws = workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS")
     lre_results = LRE.LinearRationalExpectationsResults(n, nx, m.n_states)

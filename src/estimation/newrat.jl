@@ -902,7 +902,8 @@ function blanchard_kahn_rcond(context::Context; qz_criterium::Float64)
     cols = [(i - 1) * n + j for i in axes(lli, 1) for j in 1:n if lli[i, j] > 0]
     compressed = g1[:, vcat(cols, 3n .+ (1:m.exogenous_nbr))]
     ws = LRE.LinearRationalExpectationsWs("GS", workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS").ids)
-    options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(criterium = qz_criterium))
+    options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(criterium = qz_criterium,
+                                                                                                 deflation = false))   # Z22 of the whole pencil
     try
         LRE.first_order_solver!(LRE.LinearRationalExpectationsResults(n, m.exogenous_nbr, m.n_states), compressed, options, ws)
     catch e
@@ -946,7 +947,8 @@ function retry_with_matlab_qz_criterium(solve, context::Context, options::StochS
     LRE_options = LinearRationalExpectationsOptions(
         cyclic_reduction = o.cyclic_reduction,
         generalized_schur = LinearRationalExpectations.GeneralizedSchurOptions(
-            criterium = 1 - 1e-6, zero_threshold = o.generalized_schur.zero_threshold))
+            criterium = 1 - 1e-6, zero_threshold = o.generalized_schur.zero_threshold,
+            deflation = o.generalized_schur.deflation))
     names = fieldnames(StochSimulOptions)
     return solve(StochSimulOptions(; NamedTuple{names}(Tuple(n == :LRE_options ? LRE_options : getfield(options, n) for n in names))...))
 end

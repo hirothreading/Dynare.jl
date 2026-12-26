@@ -292,6 +292,12 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    user's decision; (d) line searches evaluated ahead in parallel (tried: 9 to 16 % on NKM with the PKF only; worth
    another look after (c)); (e) `@debug` in the objectives costs 5.8 µs per call through the logger of `src/logging.jl`
    (0.5 to 1 %); (f) the two-constraint solver has no early stop.
+   **The user's decisions of 2026-12-26** ("Please proceed with these two items. The widening can be done after."):
+   (i) for the first-order solution, results may differ from the previous ones in the last digits, as long as every
+   parity test against MATLAB still passes at its existing tolerance (nothing loosened, listed or weakened); every other
+   speed change stays bit-identical; (ii) a way round the lock of OpenBLAS's buffer allocator may be looked for, a new
+   binary dependency included; the default library is not changed without a result to show the user. Both on
+   `followups-2027-01-01`.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
    (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
 
