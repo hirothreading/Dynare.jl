@@ -298,6 +298,16 @@ are out of scope unless the user asks for them. Sizes are relative: S, M, L.
    speed change stays bit-identical; (ii) a way round the lock of OpenBLAS's buffer allocator may be looked for, a new
    binary dependency included; the default library is not changed without a result to show the user. Both on
    `followups-2027-01-01`.
+   **The lock (ii): an opt-in is in place, 2026-12-26.** `benchmark/blas/` builds OpenBLAS 0.3.29 with thread-local
+   buffers and a patch for the locks its allocator still takes; with `dgges` from the reference LAPACK 3.12.0 the results
+   are bit-identical to Julia's library on the M4 (the three bits scripts; the full suite passes with it), the Hessian is
+   about twice as fast on 4 tasks (SW2007 0.761 to 0.362 s, NKM with the PKF 0.057 to 0.027 s) and chains keep scaling.
+   Selected with the environment variable `DYNARE_BLAS`, read when Dynare.jl is loaded (`src/blas_library.jl`,
+   `Dynare.forward_blas_libraries`; `test/test_blas_library.jl`); unset, nothing changes. Not checked on x86_64 nor under
+   Julia 1.10 and 1.13 (another OpenBLAS version each). **For the user:** building it on the Mac Pro; whether to make a
+   package of it (one library built with gfortran, no second library for `dgges`) or keep it a local build; reporting
+   the patch to OpenBLAS. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
+   measuring again.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
    (no registered 7.2 build). CLAUDE.md section 2 still calls them out of scope: to be updated when the user asks.
 

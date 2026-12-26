@@ -618,3 +618,46 @@ What is left in an evaluation of SW2007 (the agent's profile on the M4, 0.95 ms)
 inside BLAS and LAPACK on the smallest operands these formulas allow, and the first-order solution, whose generalized
 Schur form (`gges` on a 32 x 32 pencil) takes 161 µs, about 100 µs of it the reordering of the eigenvalues. Changes there
 (a smaller pencil, the symmetry of `P`) give other last bits and would have to be accepted at a tolerance.
+
+## Parallel tasks: an OpenBLAS without the allocator's lock (2026-12-26, opt-in)
+
+What stops chains, mode searches and Hessians from scaling beyond two tasks is the mutex of OpenBLAS's buffer allocator
+(the section on the fourth optimisation pass). `benchmark/blas/` has an OpenBLAS 0.3.29 built with thread-local buffers
+and a patch that removes the locks its allocator still takes, used for the BLAS and OpenBLAS's own LAPACK routines,
+with `dgges` from the reference LAPACK 3.12.0 and everything else from Julia's library; it is selected with the
+environment variable `DYNARE_BLAS` and is not the default (`benchmark/blas/README.md`: how it is built, what was
+checked, the caveats). **The results are bit-identical to those of Julia's library** on the M4 (Julia 1.12.5): the three
+bits scripts give the same files (the search bits also on 4 threads) and the full suite passes with it.
+
+The lead's measurement (Apple M4, Julia 1.12.5, a process with 4 Julia threads, BLAS on 1 thread; `time_newrat.jl
+1,2,4 5` and the MCMC benchmark with 2 chains on 2 threads; code of `followups-2027-01-01` with the deflated first-order
+solver; medians of 3 interleaved rounds, 1-minute load 2.1 to 3.1; `benchmark/blas/m4_*.csv`):
+
+| Model | Measure | Julia's library, 1 / 2 / 4 tasks | With the patched library, 1 / 2 / 4 tasks |
+|---|---|---|---|
+| NKM, PKF | Hessian | 0.092 / 0.055 / 0.057 s | 0.092 / 0.047 / 0.027 s |
+| NKM, PKF | newrat (1160 evaluations) | 1.132 / 1.023 / 0.963 s | 1.137 / 0.917 / 0.843 s |
+| NKM, inversion filter | Hessian | 0.054 / 0.032 / 0.033 s | 0.053 / 0.029 / 0.022 s |
+| NKM, inversion filter | newrat (304 evaluations) | 0.162 / 0.129 / 0.133 s | 0.162 / 0.126 / 0.121 s |
+| SW2007 | Hessian | 1.182 / 0.711 / 0.761 s | 1.178 / 0.617 / 0.362 s |
+| SW2007 | newrat (894 evaluations) | 0.741 / 0.532 / 0.550 s | 0.740 / 0.489 / 0.432 s |
+
+MCMC on NKM with the PKF, 2 chains of 2000 draws on 2 threads: 2.94 s with Julia's library, 2.60 s with the patched one.
+
+The agent's wider measurement the same day (4 chains of 400 draws on 1, 2 and 4 tasks, and one evaluation running in
+each of 1, 2 and 4 tasks; same machine, the libraries interleaved, load 1.9 to 3.7; not repeated by the lead):
+
+| Model | Library | MCMC, ms per draw, 1 / 2 / 4 tasks | One evaluation in each task, ms, 1 / 2 / 4 tasks |
+|---|---|---|---|
+| NKM, PKF | Julia's | 1.150 / 0.712 / 0.725 | 1.02 / 1.22 / 2.52 |
+| NKM, PKF | patched | 1.088 / 0.628 / 0.395 | 1.02 / 1.06 / 1.22 |
+| NKM, inversion filter | Julia's | 0.617 / 0.369 / 0.423 | 0.59 / 0.71 / 1.42 |
+| NKM, inversion filter | patched | 0.620 / 0.366 / 0.295 | 0.59 / 0.65 / 0.93 |
+| SW2007 | Julia's | 0.902 / 0.574 / 0.644 | 0.96 / 1.21 / 2.71 |
+| SW2007 | patched | 0.903 / 0.479 / 0.288 | 0.96 / 1.00 / 1.15 |
+
+With Julia's library an evaluation takes 2.5 to 2.7 times longer when four run at once than alone; with the patched one
+1.2 times. Other candidates that the agent measured and that are not kept: `USE_TLS=1` without the patch (the lock is
+still taken: little gain); a whole library built with clang, and Apple's Accelerate (both scale, both change the last
+digits and fail parity tests); the macOS variable `PTHREAD_MUTEX_USE_ULOCK=1` with the stock library (a small gain).
+Not measured: x86_64, Julia 1.10 and 1.13.

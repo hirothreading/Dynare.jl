@@ -24,6 +24,7 @@ using KalmanFilterTools
 using KOrderPerturbations
 
 include("logging.jl")
+include("blas_library.jl")
 include("utils.jl")
 include("dynare_functions.jl")
 include("global/types.jl")
