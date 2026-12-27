@@ -2514,6 +2514,23 @@ Decided by the user on 2026-12-22:
 - **Preprocessor: towards 7.2** (the user's direction). Step 1 is in place since 2026-12-22:
   Dynare.jl accepts the stock 7.2 binary through `DYNARE_PREPROCESSOR` ("Running with the Dynare
   7.2 preprocessor binary" under Known discrepancies). Step 2, a packaged 7.2 build, is open.
+  **Survey for step 2, 2026-12-27** (lead; source read from a clone of `git.dynare.org/Dynare/preprocessor` in the
+  scratchpad, nothing built yet):
+  - The preprocessor of Dynare 7.2 is commit `991946e9` of that repository (the submodule of Dynare's tag `7.2`; branch
+    `7.x`, which is 20 commits further). The repository has no 7.x tag for Julia: its newest is `julia-7.0.0`
+    (`e4ba4611`, the pinned build), whose base `ebe33e3d` (2025-06-27) is an ancestor of 7.2, 225 commits back.
+  - The six Julia-only commits replayed on `991946e9`: `74b55841` (threads in the build), `1f183ba1` (undefined symbols
+    in `steady_state_model`) and `e4ba4611` (`initval` after `endval`) apply as they are; `7d3a9984` (`nonstationary`)
+    and `e2025a38` (the `steady_state_model` warning) conflict in one line each, resolved by keeping 7.2's line
+    (`ENDVAL_STEADY_NOCHECK` in the token list; `'\n'` for `endl`); `801575c5` (parameter-derivative files) conflicts
+    with 7.2's new format of these files and is dropped: Dynare.jl reads none of them. The result is 16 added lines
+    in 5 files. Not compiled.
+  - The build needs meson (>= 1.3), ninja, flex, bison >= 3.2, the headers of Boost (algorithm, graph, tokenizer,
+    xpressive: no compiled Boost library) and a C++20 compiler. The Mac Pro has all but Boost (Homebrew meson 1.13,
+    ninja, bison 3.8, clang 23); the Mac mini has only flex and Apple's clang 17 (its bison is 2.3). Neither has
+    Docker, which a BinaryBuilder build of a jll for every platform needs (a Linux machine or a CI service).
+  - Phases 5 and 6 don't wait for it: the stock 7.2 binary is selectable (`DYNARE_PREPROCESSOR`), and tests that
+    depend on the binary branch on `PP_STOCK_72`.
 
 Asked by the user on 2026-12-22, the lead's recommendations, all approved by the user the same day:
 - Ill-conditioned test points: replace the platform-specific `@test_broken` marks by a
