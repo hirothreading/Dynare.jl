@@ -213,6 +213,11 @@ const OSR_REPLAY_ILL_CONDITIONED = (("basic", 1), ("covariance", 1), ("planner_l
 # listed points that fail the criterion: genuine discrepancies, @test_broken
 const OSR_SEARCH_BROKEN = ()
 const OSR_REPLAY_BROKEN = ()
+# Short searches whose number of evaluations is not MATLAB's on one set-up. On x86_64 under Julia 1.10 (OpenBLAS 0.3.23) the
+# line searches of this ill-conditioned search take 133 evaluations for MATLAB's 135, with the same number of iterations and
+# results inside the measured-noise bounds (gap 0.02 of the bound). MATLAB's own four nudged runs keep 135, so the criterion
+# doesn't cover the count: a genuine difference there. Under Julia 1.11 and later, and on arm64, the count is MATLAB's.
+const OSR_COUNTS_BROKEN = Sys.ARCH == :x86_64 && VERSION < v"1.11" ? ("taylor_steady_numerical",) : ()
 
 osr_last_run(name) = maximum(parse(Int, o[4:end]) for (o, _) in keys(OSR_FX[name]) if startswith(o, "run"))
 osr_message(e) = e isa ErrorException ? e.msg : sprint(showerror, e)
@@ -268,7 +273,7 @@ function osr_check_search(name, context)
     end
     # a short search has MATLAB's numbers of iterations and evaluations
     if only(fx[("run$(osr_last_run(name))", "nit")]) <= 10
-        @test [info.iterations, info.funcCount] == counts
+        name in OSR_COUNTS_BROKEN ? (@test_broken [info.iterations, info.funcCount] == counts) : (@test [info.iterations, info.funcCount] == counts)
         @test info.exitflag == only(fx[("osr", "exitflag")]) && info.message == OSR_INFO[(name, "optim_message")]
     end
     return nothing
