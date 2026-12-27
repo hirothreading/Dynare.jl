@@ -33,3 +33,8 @@ export DYNARE_PREPROCESSOR=$PWD/preprocessor/build/dynare-preprocessor
 
 It needs Homebrew's `meson`, `ninja`, `bison` (macOS ships 2.3; 3.2 or later is needed) and `boost` (headers only),
 with the `flex` and `clang` of the command line tools.
+
+Built and compared on the M4 Mac mini (Apple clang 17, macOS 27 SDK: 20 seconds) and on the 2013 Mac Pro (Apple clang
+17, macOS 15.5 SDK, whose libc++ has `std::jthread` only with `-fexperimental-library`, which the script adds when
+needed: one minute). On the Mac Pro Homebrew has no bottles for Intel any more and compiles Boost from source
+(about an hour).

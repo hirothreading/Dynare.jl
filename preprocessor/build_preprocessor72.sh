@@ -19,6 +19,10 @@ cd src
 git checkout -q -f "$COMMIT"
 for p in "$HERE"/patches/*.patch; do git apply "$p"; done
 rm -rf "$BUILD/obj"
+# std::jthread: the libc++ of older macOS SDKs (15.5 on the Mac Pro) has it only with -fexperimental-library
+if [ -z "${CXXFLAGS_EXTRA:-}" ] && ! printf '#include <thread>\nstd::jthread t;\n' | c++ -std=c++20 -fsyntax-only -x c++ - 2>/dev/null; then
+  CXXFLAGS_EXTRA=-fexperimental-library
+fi
 meson setup "$BUILD/obj" --buildtype=release ${CXXFLAGS_EXTRA:+-Dcpp_args="$CXXFLAGS_EXTRA"} ${CXXFLAGS_EXTRA:+-Dcpp_link_args="$CXXFLAGS_EXTRA"} > "$BUILD/setup.log" 2>&1 || { tail -30 "$BUILD/setup.log"; exit 1; }
 meson compile -C "$BUILD/obj" -j "$JOBS" > "$BUILD/compile.log" 2>&1 || { grep -m5 -B2 -A12 "error:" "$BUILD/compile.log"; exit 1; }
 cp "$BUILD/obj/src/dynare-preprocessor" "$BUILD/dynare-preprocessor"
