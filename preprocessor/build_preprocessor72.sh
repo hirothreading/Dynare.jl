@@ -8,7 +8,9 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); mkdir -p "${1:-$HERE/build}"; BUILD=$(cd "${1:-$HERE/build}" && pwd); JOBS=${2:-4}
 COMMIT=991946e9a43b5e0a8737c34d0f03a05a52fcd33e
-BREW=$(command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null | head -1)
+BREW=$(command -v brew || true)       # not on the PATH of a non-interactive ssh shell
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -z "$BREW" ] && [ -x "$b" ] && BREW=$b; done
+[ -n "$BREW" ] || { echo "Homebrew not found"; exit 1; }
 PREFIX=$("$BREW" --prefix)
 export PATH="$PREFIX/opt/bison/bin:$PREFIX/bin:$PATH" BOOST_ROOT="$PREFIX/opt/boost"
 cd "$BUILD"
