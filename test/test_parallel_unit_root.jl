@@ -7,7 +7,8 @@
 # effective (`Pkg.test(julia_args = ["--threads=4"])`); on one thread it passes trivially.
 # The model (a forward-looking model with an unobserved random walk) and the data are made for this test: the
 # comparison is Dynare.jl against itself, not against MATLAB.
-using Dynare, LinearAlgebra, Random, Test
+using Dynare, Test
+using Dynare.Random   # not a test dependency
 
 @testset "parallel likelihood evaluations of a model with a unit root" begin
     D = Dynare
