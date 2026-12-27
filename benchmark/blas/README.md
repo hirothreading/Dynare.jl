@@ -45,7 +45,8 @@ routines. A file that doesn't exist is an error. `LinearAlgebra.BLAS.get_config(
   make jobs; the patch applies unchanged). The three bits scripts give the files of Julia's library, except the sign bit
   of NaN log likelihoods (on x86_64 it depends on the compiler; the scripts now print every NaN as one value). On one
   task it is 2 to 5 % slower than Julia's library there; on 12 tasks the Hessian is 2.5 (SW2007) to 4.1 times (NKM with
-  the PKF) faster than Julia's library at its best (`benchmark/RESULTS.md`, `macpro_*.csv` here).
+  the PKF) faster than Julia's library at its best (`benchmark/RESULTS.md`, `macpro_*.csv` here). The full test suite
+  passes with it under Julia 1.13 (Dynare.jl `beafd56`: 90 test sets, the same counts as with Julia's library).
 - **Not checked**: Julia 1.10 (OpenBLAS 0.3.23: the patch applies to its source, nothing was built); Linux and Windows;
   complex routines. The tag must be that of the Julia in use (`OPENBLAS_TAG`). A whole library built this way with clang (its own C LAPACK) and Apple's Accelerate both change the
   last digits and fail parity tests: don't use them for that.

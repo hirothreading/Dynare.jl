@@ -331,7 +331,10 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    the LAPACK call. Serial results are identical to the last bit (24 000 random calls; the three bits scripts on the
    M4), with no measurable change in speed. Tests: the package's `test/schur_threads_test.jl` and Dynare.jl's
    `test/test_parallel_unit_root.jl` (4 tasks against the serial results; effective with several threads only); both
-   fail with the old package. The argument relies on Julia's rule that finalizers don't switch tasks. Known and left in
+   fail with the old package. The package's Schur tests pass on the Mac mini (Julia 1.12) and on the Mac Pro under Julia
+   1.13 and 1.10 (not run: its `Pkg.test()` environment, which needs MKL). Full suite at `beafd56`: 90 test sets pass
+   on the Mac mini and on the Mac Pro under Julia 1.13 and 1.10, with the counts of the batch before plus the new set.
+   The argument relies on Julia's rule that finalizers don't switch tasks. Known and left in
    that package (fixing them changes results; Dynare.jl is not affected): its Float32 `gees!`/`gges!` with a selection
    read the eigenvalues as Float64, and `rp` is `>` in `gees!` but `>=` in `gges!` and its manual. The reordering inside `gges` is still about 30 of its 88 µs on SW2007; less would need
    PolynomialMatrixEquations or FastLapackInterface. Measured on both machines (`benchmark/RESULTS.md`): about 7 % off
@@ -348,7 +351,8 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    three bits scripts give the files of Julia's library except the sign bit of NaN likelihoods (compiler-dependent on
    x86_64; the scripts print every NaN as one value since then); the Hessian on 12 tasks is 2.5 (SW2007) to 4.1 times
    (NKM with the PKF) faster than with Julia's library at its best task count, one task 2 to 5 % slower
-   (`benchmark/RESULTS.md`). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **For the
+   (`benchmark/RESULTS.md`); the full suite under Julia 1.13 passes with it there (`beafd56`, 90 test sets, the counts
+   of the run with Julia's library). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **For the
    user:** whether to make a package of it (one library built with gfortran, no second library for `dgges`) or keep it a local build; reporting
    the patch to OpenBLAS. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
    measuring again.
