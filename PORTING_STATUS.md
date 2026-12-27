@@ -403,6 +403,25 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
      (7.2 binary). Left: the other optimizers of Dynare's own code (8 simplex, 587 lines, deterministic; 9 CMA-ES,
      about 1760 lines, random, the only one with bounds that the examples use; 2 simulated annealing, 462 lines, random;
      101 SolvOpt, 1384 lines, deterministic), `analytic_derivation`, and `ramsey_constraints` with perfect foresight.
+  **Tests of the batch on the three set-ups** (2026-12-27, the lead's runs; "pinned" is the default preprocessor, "new" the
+  local 7.2 build):
+  - Mac mini (Julia 1.12), full suite in a clean copy at `97a19ea`: 94 test sets pass with the pinned build and with the
+    new one. With the new build the four new sets have more checks (cases the pinned build rejects): `osr` 13769 and 1
+    broken against 9563 and 1, `discretionary_policy` 17047 and 2 against 16429 and 2.
+  - Mac Pro, full suite at `130bd13` (before `osr`): 93 test sets pass under Julia 1.13 and under 1.10, with the pinned
+    build and with the new one. At `97a19ea` with the pinned build: 94 sets pass under Julia 1.13; under 1.10 every
+    file passes except one check of the `osr` test, the number of evaluations of one ill-conditioned search
+    (`taylor_steady_numerical`: 133 for MATLAB's 135, same iterations, results at 0.02 of their measured-noise bounds).
+    MATLAB's own nudged runs keep 135, so the criterion doesn't cover it: `@test_broken` on x86_64 under Julia 1.10
+    only (`d74d81b`). At `d74d81b` the `osr` test passes there in the four combinations (9563 and 1 broken under
+    1.13, 9562 and 2 under 1.10, pinned; 13769 and 1, 13768 and 2, new): the measured-noise bounds, taken from MATLAB
+    on the M4, hold on the other machine.
+  - Differences between set-ups, all known: csminwel (64 and 2 broken on the M4, 65 and 1 on the Mac Pro), newrat (60
+    and 8, 61 and 7), `stoch_simul` (one more broken check on the Mac Pro), the planner objective (835 and 6 on the
+    Mac Pro under Julia 1.13; 834 and 7 on the M4 and under 1.10), the estimation options under Julia 1.10 (872 and 4
+    for 876).
+  - LinearRationalExpectations at the new pin: the package's tests pass on the Mac mini; the three bits scripts print
+    the same lines with the old and the new pin on the M4 (7929, 12231 and 11887 lines).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
 
@@ -2803,7 +2822,8 @@ Still open:
   - *The searches are ill conditioned* (39 cases, listed by cause: every search of csminwel that makes steps): the gradient is a
     difference divided by 1e-6, so the objectives, which agree to 1e-14, give gradients that agree to about 1e-9, and the search amplifies it.
     Compared with the measured-noise criterion (`make_noise.m`; MATLAB's own optimal parameters move by 3e-10 to 6e-6 in most cases). All 39 pass
-    (largest gap 0.41 of the bound, M4).
+    (largest gap 0.41 of the bound, M4), also on the Mac Pro under Julia 1.13 and 1.10. One number of evaluations differs there
+    under Julia 1.10 (`taylor_steady_numerical`, 133 for 135): the count is outside the criterion, `@test_broken` on that set-up.
     For `basic`, `planner_costpush`, `planner_suite` (bounds larger than the parameters) and `union_long` (20 %) the criterion says
     little. With MATLAB's values Julia's csminwel makes MATLAB's search: same values, counts, exit flags and messages; seven of the 51 replays
     are ill conditioned too, by the updates of the inverse Hessian (measured with MATLAB's csminwel, its start and initial inverse Hessian nudged).
