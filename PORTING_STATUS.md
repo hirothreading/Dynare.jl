@@ -343,9 +343,13 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    are bit-identical to Julia's library on the M4 (the three bits scripts; the full suite passes with it), the Hessian is
    about twice as fast on 4 tasks (SW2007 0.761 to 0.362 s, NKM with the PKF 0.057 to 0.027 s) and chains keep scaling.
    Selected with the environment variable `DYNARE_BLAS`, read when Dynare.jl is loaded (`src/blas_library.jl`,
-   `Dynare.forward_blas_libraries`; `test/test_blas_library.jl`); unset, nothing changes. Not checked on x86_64 nor under
-   Julia 1.10 and 1.13 (another OpenBLAS version each). **For the user:** building it on the Mac Pro; whether to make a
-   package of it (one library built with gfortran, no second library for `dgges`) or keep it a local build; reporting
+   `Dynare.forward_blas_libraries`; `test/test_blas_library.jl`); unset, nothing changes. **Built and checked on the Mac Pro, 2026-12-27** (with the user's
+   yes; x86_64, Julia 1.13.2, OpenBLAS 0.3.30, in the git-ignored `benchmark/blas/build/` of the checkout there): the
+   three bits scripts give the files of Julia's library except the sign bit of NaN likelihoods (compiler-dependent on
+   x86_64; the scripts print every NaN as one value since then); the Hessian on 12 tasks is 2.5 (SW2007) to 4.1 times
+   (NKM with the PKF) faster than with Julia's library at its best task count, one task 2 to 5 % slower
+   (`benchmark/RESULTS.md`). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **For the
+   user:** whether to make a package of it (one library built with gfortran, no second library for `dgges`) or keep it a local build; reporting
    the patch to OpenBLAS. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
    measuring again.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
