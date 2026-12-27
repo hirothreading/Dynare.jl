@@ -22,6 +22,8 @@ using Test
 using Dynare.Printf: @sprintf
 include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 const PF_LMMCP = ("o52_lmmcp_no_mcp_model", "l01_lmmcp_tiny")
+# g04 (Stock_SIR_2020): its first Newton solve passes through NaN and fails on arm64 only (see the case below)
+const PF_G04_BROKEN = Sys.ARCH != :x86_64
 
 const PF_DIR = @__DIR__
 
@@ -193,12 +195,13 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 @test gap <= 1e-10
                 continue
             end
-            if case == "g04_Stock_SIR_2020"
+            if case == "g04_Stock_SIR_2020" && PF_G04_BROKEN
                 # the first solver command (Newton, no bounds) gives the second (lmmcp) its starting point. MATLAB's Newton
-                # overflows (residuals 1e10, 1e85, Inf, then NaN from iteration 10 to 20) and recovers. Dynare.jl's
+                # overflows (residuals 1e10, 1e85, Inf, then NaN from iteration 10 to 20) and recovers. On arm64 Dynare.jl's
                 # residuals are the same up to iteration 10; at 11 its LU factorization fails on the NaN in the Jacobian,
                 # the step is 0 from there on and the solve ends without a solution, so lmmcp starts from another point
-                # and fails (README.md, "The LMMCP solver")
+                # and fails (README.md, "The LMMCP solver"). On x86_64 (Julia 1.13 and 1.10) the solve goes through, as
+                # MATLAB's, and the case is compared like the others.
                 @test_broken res.status
                 continue
             end
