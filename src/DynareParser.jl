@@ -251,6 +251,9 @@ end
 function parse_statements!(context::Context, statements::Vector{Any})
     @info "$(now()): Start $(nameof(var"#self#"))"
     modfileinfo = context.modfileinfo
+    # MATLAB's driver sets options_.ramsey_policy before the first command (the instruments and the planner's discount
+    # factor only at the statement): a steady command before ramsey_policy is about the planner's problem
+    any(s -> s["statementName"] in ("ramsey_model", "ramsey_policy"), statements) && (modfileinfo.has_ramsey_model = true)
     for field in statements
         statementname = field["statementName"]
         if statementname == "calib_smoother"
@@ -286,6 +289,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             estimated_params_remove!(context, field)
         elseif statementname == "estimation"
             estimation!(context, field)
+        elseif statementname == "evaluate_planner_objective"
+            evaluate_planner_objective!(context, field)
         elseif statementname == "extended_path"
             extended_path!(context, field)
         elseif statementname == "forecast"
@@ -384,6 +389,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
             ramsey_constraints!(context, field)
         elseif statementname == "ramsey_model"
             ramsey_model!(context, field)
+        elseif statementname == "ramsey_policy"
+            ramsey_policy!(context, field)
+            modfileinfo.has_stoch_simul = true
         elseif statementname == "save_params_and_steady_state"
             save_params_and_steady_state(context, field)
         elseif statementname == "occbin_constraints"

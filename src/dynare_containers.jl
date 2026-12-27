@@ -915,6 +915,21 @@ end
 
 Base.show(io::IO, r::StochSimulResults) = show_field_value(r)
 
+"""
+    PlannerObjectiveValue
+
+What the last `evaluate_planner_objective` command computed (MATLAB's `oo_.planner_objective_value`): `unconditional`
+welfare and `conditional` welfare. For a Ramsey model solved with `stoch_simul`, `conditional` has the fields
+`zero_initial_multiplier` and `steady_initial_multiplier` (the initial Lagrange multipliers); otherwise (perfect foresight) it
+is a number. NaN before the command.
+"""
+struct PlannerObjectiveValue
+    unconditional::Float64
+    conditional::Union{Float64, @NamedTuple{zero_initial_multiplier::Float64, steady_initial_multiplier::Float64}}
+end
+
+Base.show(io::IO, v::PlannerObjectiveValue) = show_field_value(v)
+
 mutable struct ModelResults
     irfs::Dict{Symbol, AxisArrayTable}
     trends::Trends
@@ -930,15 +945,16 @@ mutable struct ModelResults
     sparsegrids::SparsegridsResults
     occbin::OccbinResults
     stoch_simul::StochSimulResults
+    planner_objective_value::PlannerObjectiveValue
 end
 
-# the constructor without the stoch_simul results (callers written before the field existed)
+# the constructor without the results of stoch_simul and evaluate_planner_objective (callers written before the fields existed)
 ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
              linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
              occbin) =
     ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
                  linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
-                 occbin, StochSimulResults())
+                 occbin, StochSimulResults(), PlannerObjectiveValue(NaN, NaN))
 
 Base.show(io::IO, r::ModelResults) = show_field_value(r)
 

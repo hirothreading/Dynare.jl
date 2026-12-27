@@ -1,0 +1,99 @@
+case,modfile,defines
+ex_o1,ramsey_ex,
+ex_o2,ramsey_ex,-DORDER=2
+ex_block_o1,ramsey_ex,-DBLOCK=1
+ex_block_o2,ramsey_ex,-DBLOCK=1 -DORDER=2
+ex_hist_o1,ramsey_ex,-DHIST=1
+ex_hist_o2,ramsey_ex,-DHIST=1 -DORDER=2
+ex_block_hist_o1,ramsey_ex,-DBLOCK=1 -DHIST=1
+ex_block_hist_o2,ramsey_ex,-DBLOCK=1 -DHIST=1 -DORDER=2
+ex_block_exolag_hist_o1,ramsey_ex,-DBLOCK=1 -DEXOLAG=1 -DHIST=1
+ex_block_exolag_hist_o2,ramsey_ex,-DBLOCK=1 -DEXOLAG=1 -DHIST=1 -DORDER=2
+ex_block_ar2_o2,ramsey_ex,-DBLOCK=1 -DAR2=1 -DORDER=2
+ex_block_aux_o1,ramsey_ex,-DBLOCK=1 -DAUX=1
+ex_block_aux_o2,ramsey_ex,-DBLOCK=1 -DAUX=1 -DORDER=2
+ex_block_aux_hist_o2,ramsey_ex,-DBLOCK=1 -DAUX=1 -DHIST=1 -DORDER=2
+ex_periods_o1,ramsey_ex,-DBLOCK=1 -DOPTS=1
+ex_periods_o2,ramsey_ex,-DBLOCK=1 -DOPTS=1 -DORDER=2
+ex_pruning_o2,ramsey_ex,-DBLOCK=1 -DOPTS=2 -DORDER=2
+ex_loglinear_o1,ramsey_ex,-DBLOCK=1 -DOPTS=3
+ex_qz_o2,ramsey_ex,-DBLOCK=1 -DOPTS=4 -DORDER=2
+ex_qz_edge_o2,ramsey_ex,-DBLOCK=1 -DOPTS=5 -DORDER=2
+ex_rw_o1,ramsey_ex,-DBLOCK=1 -DRW=1 -DHIST=1
+ex_rw_o2,ramsey_ex,-DBLOCK=1 -DRW=1 -DHIST=1 -DORDER=2
+ex_options_o1,ramsey_ex,-DBLOCK=1 -DPERIODS=1
+ex_options_o2,ramsey_ex,-DBLOCK=1 -DPERIODS=1 -DORDER=2
+policy_o1,ramsey_ex,-DPOLICY=1
+policy_o2,ramsey_ex,-DPOLICY=1 -DORDER=2
+policy_block_o1,ramsey_ex,-DPOLICY=1 -DBLOCK=1
+policy_block_o2,ramsey_ex,-DPOLICY=1 -DBLOCK=1 -DORDER=2
+policy_steady_o1,ramsey_ex,-DPOLICY=2
+policy_steady_block_o1,ramsey_ex,-DPOLICY=2 -DBLOCK=1
+histval_seq1,ramsey_ex,-DBLOCK=1 -DEXOLAG=1 -DSEQ=1
+histval_seq2,ramsey_ex,-DBLOCK=1 -DEXOLAG=1 -DSEQ=2
+histval_seq3,ramsey_ex,-DBLOCK=1 -DEXOLAG=1 -DSEQ=3
+after_shocks_o1,ramsey_ex,-DBLOCK=1 -DAFTER=1
+after_shocks_o2,ramsey_ex,-DBLOCK=1 -DAFTER=1 -DORDER=2
+after_histval_o1,ramsey_ex,-DBLOCK=1 -DAFTER=2
+after_histval_o2,ramsey_ex,-DBLOCK=1 -DAFTER=2 -DORDER=2
+after_param_o1,ramsey_ex,-DBLOCK=1 -DAFTER=3
+after_param_o2,ramsey_ex,-DBLOCK=1 -DAFTER=3 -DORDER=2
+after_exo_steady_o1,ramsey_ex,-DAFTER=4
+after_exo_steady_o2,ramsey_ex,-DAFTER=4 -DORDER=2
+after_det_o1,ramsey_ex,-DBLOCK=1 -DAFTER=5
+after_det_o2,ramsey_ex,-DBLOCK=1 -DAFTER=5 -DORDER=2
+after_twice_o1,ramsey_ex,-DBLOCK=1 -DAFTER=6
+after_twice_o2,ramsey_ex,-DBLOCK=1 -DAFTER=6 -DORDER=2
+osr_o1,nk_osr,
+osr_o2,nk_osr,-DORDER=2 -DPERIODS=0
+two_o1,two_shocks,-DORDER=1
+two_o2,two_shocks,
+two_corr_o2,two_shocks,-DCORR=1 -DDET=1
+two_hist_o1,two_shocks,-DORDER=1 -DHIST=1
+two_hist_o2,two_shocks,-DHIST=1
+two_hist_det_o1,two_shocks,-DORDER=1 -DHIST=1 -DDET=1
+two_hist_det_o2,two_shocks,-DHIST=1 -DDET=1
+two_hist2_det_o2,two_shocks,-DHIST=2 -DDET=1
+two_det_o2,two_shocks,-DDET=1
+two_det_0_1_3,two_shocks,-DDET=2
+two_det_later,two_shocks,-DDET=3
+two_det_range_wrong,two_shocks,-DDET=4
+two_det_range_right,two_shocks,-DDET=5
+two_det_range_stop,two_shocks,-DDET=6
+two_det_range_ok,two_shocks,-DDET=7
+two_mshocks,two_shocks,-DDET=8 -DXSS=1
+two_xss_o1,two_shocks,-DORDER=1 -DXSS=1
+two_xss_o2,two_shocks,-DXSS=1
+two_beta1_o1,two_shocks,-DORDER=1 -DBETA=1.02
+lq_o1,lq,-DORDER=1
+lq_o2,lq,-DORDER=2
+lq_bare,lq,
+lq_nonlinear_model,lq,-DLINEAR=0 -DORDER=2
+lq_hist_det_o1,lq,-DORDER=1 -DHIST=1 -DDET=1
+lq_hist_det_o2,lq,-DORDER=2 -DHIST=1 -DDET=1
+lq_shift_o2,lq,-DORDER=2 -DHIST=1 -DDET=1 -DSHIFT=1
+lq_hp_o2,lq,-DORDER=2 -DHP=1
+lq_rw_o1,lq,-DORDER=1 -DRW=1 -DDET=1
+lq_rw_o2,lq,-DORDER=2 -DRW=1 -DDET=1
+lq_lyapunov_fallback,lq,-DORDER=2 -DRW=2 -DBETA=0.998 -DHIST=1 -DDET=1
+lq_quartic_o2,lq,-DORDER=2 -DQUARTIC=1
+lq_quartic_o1,lq,-DORDER=1 -DQUARTIC=1
+lq_quartic_nonlinear_o2,lq,-DORDER=2 -DQUARTIC=1 -DLINEAR=0
+lq_discount1_o1,lq,-DORDER=1 -DBETA=1 -DHIST=1
+lq_discount1_o2,lq,-DORDER=2 -DBETA=1 -DHIST=1
+no_state_lq_o1,no_state,-DLQ=1 -DORDER=1 -DDET=1
+no_state_lq_o2,no_state,-DLQ=1 -DDET=1
+no_state_o1,no_state,-DORDER=1 -DDET=1
+no_state_o2,no_state,-DDET=1
+det_nk,det_nk,
+det_nk_noise,det_nk,-DNOISE=1
+det_nk_hist,det_nk,-DHIST=1
+det_nk_endval,det_nk,-DENDVAL=1
+det_growth,det_growth,
+det_growth_hist,det_growth,-DHIST=1
+gali64_1,Gali_2015_chapter_6_4,
+gali64_2,Gali_2015_chapter_6_4,-DSTAGE=2
+gali64_3,Gali_2015_chapter_6_4,-DSTAGE=3
+gali64_lq_1,Gali_2015_chapter_6_4,-DORDER=2
+gali64_lq_3,Gali_2015_chapter_6_4,-DORDER=2 -DSTAGE=3
+gali5,Gali_2008_chapter_5_commitment,

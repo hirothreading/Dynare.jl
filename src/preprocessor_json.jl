@@ -22,9 +22,10 @@
 #   in a string with a backslash that starts no JSON escape, every backslash is read as a
 #   backslash (`\beta` too), except one before a quote. A tag whose only backslashes look like
 #   JSON escapes (`"$\beta$"`) is valid JSON and is read as JSON says (a backspace): not repaired.
+# - `json_planner_options` (#626): the options of `evaluate_planner_objective`, written before its statement instead of
+#   in it (`, "options": {"ramsey.periods": 100}{"statementName": "evaluate_planner_objective"}`): moved into it.
 # Not repaired (the statements are not supported by Dynare.jl): `shock_paths` (#409),
-# `matched_irfs` (#450), `subsamples` (#621), `model_comparison` (#625),
-# `evaluate_planner_objective` with options (#626), `markov_switching` (#940); the parameter
+# `matched_irfs` (#450), `subsamples` (#621), `model_comparison` (#625), `markov_switching` (#940); the parameter
 # derivative files (#100, #104) and `dynamic.json`/`static.json` (#250) are not read by Dynare.jl.
 
 # the strings that stand for ±Inf between the repair and the walk that restores them
@@ -33,6 +34,9 @@ const JSON_MINUS_INF_SENTINEL = "\u0001Dynare.jl:-Inf\u0001"
 
 const JSON_VALID_NUMBER = r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][-+]?[0-9]+)?$"
 const JSON_TYPED_NUMBER = r"^-?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$"
+# (the quotes of a key inside a JSON string are escaped, so this can't match there)
+const JSON_PLANNER_OPTIONS =
+    r",(\s*)\"options\"\s*:\s*(\{[^{}]*\})\s*\{\s*\"statementName\"\s*:\s*\"evaluate_planner_objective\"\s*\}"
 const JSON_BARE_NAME = r"^[A-Za-z_][A-Za-z_0-9]*$"
 
 """
@@ -71,7 +75,7 @@ function parse_preprocessor_json(text::AbstractString; file::AbstractString = ""
     end
     msg = "the Dynare preprocessor wrote invalid JSON" * (isempty(file) ? "" : " in $file") *
           " that Dynare.jl can't repair (the statements shock_paths, matched_irfs, subsamples, " *
-          "model_comparison, evaluate_planner_objective with options and markov_switching are " *
+          "model_comparison and markov_switching are " *
           "known to cause it): " * first(sprint(showerror, first_error), 600)
     error(msg)
 end
@@ -83,10 +87,15 @@ Applies the repairs listed in `src/preprocessor_json.jl` to the text of a prepro
 file; `repairs` names the repairs that changed something (empty: nothing to repair).
 """
 function repair_preprocessor_json(text::String)
+    repairs = String[]
+    if occursin(JSON_PLANNER_OPTIONS, text)
+        text = replace(text, JSON_PLANNER_OPTIONS =>
+                             s"\1{\"statementName\": \"evaluate_planner_objective\", \"options\": \2}")
+        push!(repairs, "json_planner_options (#626)")
+    end
     bytes = codeunits(text)
     n = length(bytes)
     out = IOBuffer()
-    repairs = String[]
     last_key = ""          # the last string seen outside a value: the key of the next value
     i = 1
     while i <= n

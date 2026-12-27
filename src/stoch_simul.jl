@@ -769,6 +769,8 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         order == 2 && set_ghud_order2!(dr, ws.derivatives[1], context)
     end
     options.loglinear && loglinear_decision_rule!(dr, model)
+    # for evaluate_planner_objective (src/optimal_policy.jl)
+    context.workspaces[:stoch_simul_state] = StochSimulState(options, copy(results.trends.exogenous_steady_state))
     ss = results.stoch_simul
     ss.order = order
     ss.options_order = options_order

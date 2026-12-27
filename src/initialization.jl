@@ -1058,6 +1058,8 @@ function set_exogenous(
     v::Real,
     exogenous_nbr::Int64,
 )
+    # period 0 is allowed in a shocks block (evaluate_planner_objective); x starts at period 1
+    p1 = max(p1, 1)
     offset = (p1 - 1) * exogenous_nbr
     for p = p1:p2
         x[offset + i] = v

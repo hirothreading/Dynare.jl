@@ -105,11 +105,11 @@ file).
 | `plot_conditional_forecast` | command | partial |  | smoke test (a png is written) | From matlab/+conditional_forecasts/plot.m; no MATLAB fixture covers the graphs. |
 | `bvar_forecast` | command | missing |  | |  |
 | `smoother2histval` | command | ported |  | `test/parity/occbin_nkm/test_occbin_tools.jl` (histval within 5e-14; a following `stoch_simul(periods)` starts from it), `test/parity/estimation_options3` (`outfile`) | Ported from matlab/smoother2histval.m: `period`, `invars`, `outvars`; after the linear smoother, both OccBin smoothers, and an MCMC (posterior mean). `outfile` (2026-12-21) writes MATLAB's dseries `.mat` (`INIT__`, `FREQ__`, `NAMES__`, `TEX__`, `OPS__`, `TAGS__`, `DATA__`; columns named after `invars`; declaration order where MATLAB uses decision-rule order): fs2000 and NKM files within 3.4e-14 of MATLAB's, and `histval_file` reads them back. One value differs after `histval_file`: an auxiliary variable for a lead (`AUX_ENDO_LEAD_66` of fs2000) is NaN in MATLAB and 0 in Dynare.jl (`@test_broken`; no simulation uses it). |
-| `planner_objective` | command | partial |  | |  |
-| `evaluate_planner_objective` | command | missing |  | |  |
+| `planner_objective` | command | ported |  | `test/parity/planner_objective` (value, first and second derivatives at MATLAB's steady state) | 2026-12-27. The objective is read from the preprocessor's JSON (`static_model_simple`, both formats) when a command needs it (`src/optimal_policy.jl`); with `language=julia` the preprocessor writes no function for it. External functions and functions outside Dynare's arithmetic (`erf`, `gammafn`) in the objective: an error. The 7.2 binary writes the second derivatives only when a command of the file has order 2: an error at order 2 otherwise. |
+| `evaluate_planner_objective` | command | partial |  | `test/parity/planner_objective` (98 cases, 1e-9; printed text) | 2026-12-27. Orders 1 and 2, the linear-quadratic branch and perfect foresight, for Ramsey models: ported from matlab/optimal_policy/evaluate_planner_objective.m, build_two_dim_hessian.m and method 3 of matrix_solver/lyapunov_symm.m (Dynare 7.2). Results in `context.results.model_results[1].planner_objective_value`. Order 3 and above (MEX files `k_order_welfare`, `k_order_mean`, random draws): an error. `periods` and `drop` are read (they matter above order 2 only); the invalid JSON that both preprocessors write for them is repaired. Not yet: `discretionary_policy` and `osr`. Differences from MATLAB under Known discrepancies ("Planner's objective"). |
 | `ramsey_model` | command | ported |  | `test/parity/ramsey_steady` (68 cases: steady state with auxiliary variables and Lagrange multipliers, `ghx`, `ghu`; 1e-9) | 2026-12-27. The steady state as MATLAB computes it: ported from matlab/evaluate_steady_state.m (Ramsey branch), optimal_policy/dyn_ramsey_static.m, optimization/csolve.m, solve1.m, lnsrch1.m (Dynare 7.2), in `src/steady_state/SteadyState.jl` (`evaluate_ramsey_steady_state!`). `instruments` supported (`ramsey_model!`, `src/optimal_policy.jl`); `planner_discount` arrives as a parameter; another option is an error. A `<model>_steadystate.m` file is an error, as elsewhere. The objective itself is not read yet (`evaluate_planner_objective`, next step). Differences from MATLAB under Known discrepancies ("Ramsey steady state"). |
 | `ramsey_constraints` | block | partial |  | |  |
-| `ramsey_policy` | command | missing |  | |  |
+| `ramsey_policy` | command | ported |  | `test/parity/planner_objective` (`policy_*`) | 2026-12-27. Deprecated: MATLAB's warning, then `stoch_simul` with its options and variable list and `evaluate_planner_objective`, as MATLAB's driver. `instruments` supported. |
 | `discretionary_policy` | command | missing |  | |  |
 | `osr` | command | missing |  | |  |
 | `osr_params` | command | missing |  | |  |
@@ -393,9 +393,10 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   1. (done 2026-12-27, `test/parity/ramsey_steady`) The Ramsey steady state as MATLAB computes it
      (`evaluate_steady_state.m`, `dyn_ramsey_static.m`), with `instruments` and a block conditional on them. The
      objective is not read from the JSON yet: the steady state doesn't need it.
-  2. `evaluate_planner_objective` at orders 1 and 2 and under perfect foresight (order 3 and above: an error until
-     a way to port the MEX routines is decided); the JSON repair for its options.
-  3. `ramsey_policy` (the two calls), then `ramsey_constraints` with perfect foresight (`test1`).
+  2. (done 2026-12-27, `test/parity/planner_objective`) `evaluate_planner_objective` at orders 1 and 2 and under
+     perfect foresight (order 3 and above: an error until a way to port the MEX routines is decided); the JSON
+     repair for its options.
+  3. `ramsey_policy` (done 2026-12-27, same test), then `ramsey_constraints` with perfect foresight (`test1`).
   4. `discretionary_policy` (four files, 568 lines, no MEX).
   5. `osr` with `optim_weights` and `opt_algo = 4`, then with a planner objective (7.2 binary), then the other
      optimizers (CMA-ES is random: to be decided with the user).
@@ -811,7 +812,7 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   strictly first and repairs these cases only when that fails (the values are those of MATLAB's
   `driver.m`: `Inf`, `.3`, `(-0.5)` evaluated). Not repaired (the statements are unsupported):
   `shock_paths` (#409), `matched_irfs` (#450), `subsamples` (#621), `model_comparison` (#625),
-  `evaluate_planner_objective` with options (#626), `markov_switching` (#940); the error then says
+  `markov_switching` (#940) (`evaluate_planner_objective` with options, #626, is repaired since 2026-12-27); the error then says
   that the preprocessor wrote invalid JSON and names the file. `mh_jscale = .3` in a `.mod` file
   (common in published models) failed before this reader (JSON.jl 1.13.4, strict, rejects `.3`,
   `1.`, `01`, `Inf`, `(-0.5)`, `jet` and `"$\Delta$"`; checked 2026-12-22).
@@ -2674,6 +2675,48 @@ Still open:
   - Not tested: estimation, homotopy, perfect foresight, `endval` and `varexo_det` with a Ramsey model (they reach the
     new code); `resid` with a Ramsey model prints other equations than MATLAB, as before. `ModFileInfo` has a new field
     (`ramsey_instruments`): contexts serialized before this commit will probably not deserialize.
+
+- **Planner's objective** (2026-12-27; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives
+  the committed fixtures; 834 checks pass and 7 are `@test_broken` with the pinned preprocessor and with the 7.2 build):
+  - *Broken, 4 checks:* models without any lead or lag (`no_state_*`) can't be built by Dynare.jl, whatever the command
+    (`Model()` calls `assemble_lead_lag_incidence_0`, which doesn't exist; nor does `..._2`, for purely forward models).
+  - *Broken, 3 checks, the unconditional welfare at order 2 near a threshold:* MATLAB replaces the NaN moments of
+    nonstationary states by 1e7 (`options_.huge_number`), so the value jumps when a variable changes side.
+    `gali64_lq_1` and `gali64_lq_3` (Gali 2015, chapter 6.4): `th_autocovariances.m` tests `abs(ghx*u) < 1e-11` on numbers
+    that are 0 up to rounding (5.3e-12 in MATLAB, 1.02e-11 in Dynare.jl on the M4): MATLAB 330.38, Dynare.jl 6e5. The
+    same with the older first-order solver (`LRE_DEFLATION=0`). `ex_qz_edge_o2`: a root of 0.95 with `qz_criterium =
+    1.05`, exactly the limit `2 - qz_criterium`: stationary in MATLAB, a unit root in Dynare.jl. The conditional
+    values of the three cases pass. The same limits decide `stoch_simul`'s theoretical moments.
+  - *MATLAB fault, not reproduced:* `get_initial_state` uses a position in the list of the periods of all deterministic
+    shocks as the number of a shock: after a shock over several periods (`periods 1:4`) MATLAB takes another shock
+    silently, or stops. Dynare.jl uses the shocks of period 1 and warns; tested against MATLAB's values for the same
+    shocks written period by period. A period-1 shock on a `varexo_det`: an error in Dynare.jl (by MATLAB's code its
+    value goes to the `varexo` of the same number; not run). A candidate for a report to the Dynare team.
+  - `model(linear)` with an objective that is not quadratic, at order 2: MATLAB solves at order 1 and stops (no
+    `ghxx`); Dynare.jl's `stoch_simul` doesn't read the option `linear` and solves at order 2, which gives MATLAB's
+    values without the option.
+  - With `periods > 0` in `stoch_simul`, MATLAB's conditional welfare uses the first random draw of the simulation
+    (`oo_.exo_simul(1,:)`): the installed `nk_ramsey_osr.mod` depends on the seed. The tests give MATLAB's draw to Dynare.jl.
+  - MATLAB's second-order conditional welfare comes from the fixed-point Lyapunov iterations of `lyapunov_symm.m`
+    (method 3), stopped at 1e-10 and started from the solution of the previous call: ported as it is
+    (`lyapunov_symm_fixed_point!`, state in the context).
+  - `hp_filter` with a linear-quadratic model at order 2: MATLAB's unconditional welfare uses the filtered
+    variances. Reproduced.
+  - A `steady` before `ramsey_policy` fails in both programs (the preprocessor assigns the discount factor only at
+    the command). Dynare.jl sets `has_ramsey_model` before the first statement, as MATLAB's driver sets
+    `options_.ramsey_policy`.
+  - A `shocks` block with period 0 raised a `BoundsError` (`ramsey_histval.mod`): fixed; period 0 has no place in
+    `work.shocks`, which starts at period 1, and stays in the declared shocks.
+  - Manual against code: above order 3 the manual says that only the welfare with steady-state multipliers is
+    computed; the code computes both at every order above 2 (read, not run). pydynare #626: repaired; #810 and #872
+    concern `k_order_welfare` (order 3 and above), not run.
+  - The JSON writes `normcdf(x, mu, sigma)` as MATLAB does; the generated Julia files write `normcdf(mu, sigma, x)`
+    as StatsFuns does.
+  - Not tested: `osr` or other use without a Ramsey model, `estimation` before the command, `varexo_det`, perfect
+    foresight with expectation errors, `loglinear`. `ModelResults` has a new field (`planner_objective_value`):
+    contexts serialized before will probably not deserialize.
+  - For `discretionary_policy` the command still needs: the linear-quadratic branch whenever that command ran,
+    whatever the order, and MATLAB's two "with discretionary policy" lines.
 
 ## Known bugs found while porting (not yet fixed)
 

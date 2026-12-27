@@ -1,0 +1,764 @@
+# What evaluate_planner_objective prints.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+##### ex_o1
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21294641
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### ex_o2
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311115
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### ex_block_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_block_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_hist_o1
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53227412
+    - with initial Lagrange multipliers set to steady state: -25.53260730
+
+##### ex_hist_o2
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53243300
+    - with initial Lagrange multipliers set to steady state: -25.53260729
+
+##### ex_block_hist_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53227938
+    - with initial Lagrange multipliers set to steady state: -25.53261255
+
+##### ex_block_hist_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53243825
+    - with initial Lagrange multipliers set to steady state: -25.53261255
+
+##### ex_block_exolag_hist_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.36421215
+    - with initial Lagrange multipliers set to steady state: -25.36454532
+
+##### ex_block_exolag_hist_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.36437411
+    - with initial Lagrange multipliers set to steady state: -25.36454532
+
+##### ex_block_ar2_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_block_aux_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_block_aux_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_block_aux_hist_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53243825
+    - with initial Lagrange multipliers set to steady state: -25.53261255
+
+##### ex_periods_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.14066027
+    - with initial Lagrange multipliers set to steady state: -25.14099344
+
+##### ex_periods_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.14082633
+    - with initial Lagrange multipliers set to steady state: -25.14099344
+
+##### ex_pruning_o2
+evaluate_planner_objective: pruning option is not supported and will be ignored
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_qz_o2
+evaluate_planner_objective: encountered NaN moments in the endogenous variables often associated
+evaluate_planner_objective: with either non-stationary variables or singularity due e.g. including
+evaluate_planner_objective: the planner objective function (or additive parts of it) in the model.
+evaluate_planner_objective: I will replace the NaN with a large number, but tread carefully,
+evaluate_planner_objective: check your model, and watch out for strange results.
+
+Approximated value of unconditional welfare:  950475512.93130732
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_qz_edge_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_rw_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53227938
+    - with initial Lagrange multipliers set to steady state: -25.53261255
+
+##### ex_rw_o2
+evaluate_planner_objective: encountered NaN moments in the endogenous variables often associated
+evaluate_planner_objective: with either non-stationary variables or singularity due e.g. including
+evaluate_planner_objective: the planner objective function (or additive parts of it) in the model.
+evaluate_planner_objective: I will replace the NaN with a large number, but tread carefully,
+evaluate_planner_objective: check your model, and watch out for strange results.
+
+Approximated value of unconditional welfare:  954949160.11254895
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.53243825
+    - with initial Lagrange multipliers set to steady state: -25.53261255
+
+##### ex_options_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### ex_options_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### policy_o1
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21294641
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### policy_o2
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311115
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### policy_block_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### policy_block_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### histval_seq1
+
+evaluate_planner_objective: M_.det_shocks contains values for the predetermined t=0 period.
+evaluate_planner_objective: Dynare will ignore them. Use histval to set the value of lagged innovations.
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 9.07276264
+    - with initial Lagrange multipliers set to steady state: 9.07242947
+
+##### histval_seq2
+
+evaluate_planner_objective: M_.det_shocks contains values for the predetermined t=0 period.
+evaluate_planner_objective: Dynare will ignore them. Use histval to set the value of lagged innovations.
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 9.07227181
+    - with initial Lagrange multipliers set to steady state: 9.07242947
+
+##### histval_seq3
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### after_shocks_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21295165
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### after_shocks_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311638
+    - with initial Lagrange multipliers set to steady state: -25.21328482
+
+##### after_histval_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.05328778
+    - with initial Lagrange multipliers set to steady state: -25.05362095
+
+##### after_histval_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.05345545
+    - with initial Lagrange multipliers set to steady state: -25.05362095
+
+##### after_param_o1
+
+Approximated value of unconditional welfare:  -27.40078482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -27.40068487
+    - with initial Lagrange multipliers set to steady state: -27.40078482
+
+##### after_param_o2
+
+Approximated value of unconditional welfare:  -27.40078482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -27.40085438
+    - with initial Lagrange multipliers set to steady state: -27.40078482
+
+##### after_exo_steady_o1
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21294641
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### after_exo_steady_o2
+
+Approximated value of unconditional welfare:  -25.21327959
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.21311115
+    - with initial Lagrange multipliers set to steady state: -25.21327959
+
+##### after_det_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.04488442
+    - with initial Lagrange multipliers set to steady state: -25.04521759
+
+##### after_det_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.04505224
+    - with initial Lagrange multipliers set to steady state: -25.04521759
+
+##### after_twice_o1
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.05328778
+    - with initial Lagrange multipliers set to steady state: -25.05362095
+
+##### after_twice_o2
+
+Approximated value of unconditional welfare:  -25.21328482
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -25.05345545
+    - with initial Lagrange multipliers set to steady state: -25.05362095
+
+##### osr_o1
+
+Approximated value of unconditional welfare:  -51.15717757
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -51.07941558
+    - with initial Lagrange multipliers set to steady state: -51.10785031
+
+##### osr_o2
+
+Approximated value of unconditional welfare:  -51.15717757
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -51.14257797
+    - with initial Lagrange multipliers set to steady state: -51.15717757
+
+##### two_o1
+
+Approximated value of unconditional welfare:  -15.36491274
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.36491274
+    - with initial Lagrange multipliers set to steady state: -15.36491274
+
+##### two_o2
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.31490468
+    - with initial Lagrange multipliers set to steady state: -15.31490468
+
+##### two_corr_o2
+
+Approximated value of unconditional welfare:  -15.27610143
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.16283317
+    - with initial Lagrange multipliers set to steady state: -15.16283317
+
+##### two_hist_o1
+
+Approximated value of unconditional welfare:  -15.36491274
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.58329419
+    - with initial Lagrange multipliers set to steady state: -15.58329419
+
+##### two_hist_o2
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.54107904
+    - with initial Lagrange multipliers set to steady state: -15.54107904
+
+##### two_hist_det_o1
+
+Approximated value of unconditional welfare:  -15.36491274
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.43657080
+    - with initial Lagrange multipliers set to steady state: -15.43657080
+
+##### two_hist_det_o2
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.39193493
+    - with initial Lagrange multipliers set to steady state: -15.39193493
+
+##### two_hist2_det_o2
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.26400910
+    - with initial Lagrange multipliers set to steady state: -15.26400910
+
+##### two_det_o2
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.16745819
+    - with initial Lagrange multipliers set to steady state: -15.16745819
+
+##### two_det_0_1_3
+
+evaluate_planner_objective: M_.det_shocks contains values for the predetermined t=0 period.
+evaluate_planner_objective: Dynare will ignore them. Use histval to set the value of lagged innovations.
+
+evaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.
+evaluate_planner_objective: Note that they will be ignored.
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.10831460
+    - with initial Lagrange multipliers set to steady state: -15.10831460
+
+##### two_det_later
+
+evaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.
+evaluate_planner_objective: Note that they will be ignored.
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.31490468
+    - with initial Lagrange multipliers set to steady state: -15.31490468
+
+##### two_det_range_wrong
+
+evaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.
+evaluate_planner_objective: Note that they will be ignored.
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -14.84010960
+    - with initial Lagrange multipliers set to steady state: -14.84010960
+
+##### two_det_range_right
+
+evaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.
+evaluate_planner_objective: Note that they will be ignored.
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.37382006
+    - with initial Lagrange multipliers set to steady state: -15.37382006
+
+##### two_det_range_ok
+
+evaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.
+evaluate_planner_objective: Note that they will be ignored.
+
+Approximated value of unconditional welfare:  -15.28485844
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -15.16745819
+    - with initial Lagrange multipliers set to steady state: -15.16745819
+
+##### two_mshocks
+
+evaluate_planner_objective: oo_.exo_simul contains simulated values for the initial period.
+evaluate_planner_objective: Dynare will ignore them and use the provided initial condition.
+
+evaluate_planner_objective: Shock values need to be specified in level.
+
+Approximated value of unconditional welfare:  -13.39500028
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -0.88058881
+    - with initial Lagrange multipliers set to steady state: -0.88058881
+
+##### two_xss_o1
+
+Approximated value of unconditional welfare:  -13.47494944
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -13.40634908
+    - with initial Lagrange multipliers set to steady state: -13.40634908
+
+##### two_xss_o2
+
+Approximated value of unconditional welfare:  -13.39500028
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -13.35631625
+    - with initial Lagrange multipliers set to steady state: -13.35631625
+
+##### two_beta1_o1
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare:  36.58508277
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 36.58508277
+    - with initial Lagrange multipliers set to steady state: 36.58508277
+
+##### lq_o1
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### lq_o2
+
+Approximated value of unconditional welfare:  19.67583357
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.03388674
+    - with initial Lagrange multipliers set to steady state: 19.03388674
+
+##### lq_bare
+
+Approximated value of unconditional welfare:  19.67583357
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.03388674
+    - with initial Lagrange multipliers set to steady state: 19.03388674
+
+##### lq_nonlinear_model
+
+Approximated value of unconditional welfare:  19.67583357
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.03388674
+    - with initial Lagrange multipliers set to steady state: 19.03388674
+
+##### lq_hist_det_o1
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### lq_hist_det_o2
+
+Approximated value of unconditional welfare:  19.67583357
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.44470794
+    - with initial Lagrange multipliers set to steady state: 19.44470794
+
+##### lq_shift_o2
+
+Approximated value of unconditional welfare:  119.67583392
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 119.50695131
+    - with initial Lagrange multipliers set to steady state: 119.50713132
+
+##### lq_hp_o2
+
+Approximated value of unconditional welfare:  18.29470164
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.03388674
+    - with initial Lagrange multipliers set to steady state: 19.03388674
+
+##### lq_rw_o1
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### lq_rw_o2
+
+Approximated value of unconditional welfare:  19.67583357
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 19.42233341
+    - with initial Lagrange multipliers set to steady state: 19.42233341
+
+##### lq_lyapunov_fallback
+
+Approximated value of unconditional welfare:  50000222.85941554
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 1212.10202722
+    - with initial Lagrange multipliers set to steady state: 1212.10202722
+
+##### lq_quartic_o1
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### lq_quartic_nonlinear_o2
+
+Approximated value of unconditional welfare:  22.09259773
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 21.33866023
+    - with initial Lagrange multipliers set to steady state: 21.33866023
+
+##### lq_discount1_o1
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare:         NaN
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0:        NaN
+    - with initial Lagrange multipliers set to steady state:        NaN
+
+##### lq_discount1_o2
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare:         Inf
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0:        NaN
+    - with initial Lagrange multipliers set to steady state:        NaN
+
+##### no_state_lq_o1
+
+Approximated value of unconditional welfare:  -0.60000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -0.56000000
+    - with initial Lagrange multipliers set to steady state: -0.56000000
+
+##### no_state_lq_o2
+
+Approximated value of unconditional welfare:  -0.86666667
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -0.80666667
+    - with initial Lagrange multipliers set to steady state: -0.80666667
+
+##### no_state_o1
+
+Approximated value of unconditional welfare:  -0.57881173
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: -0.53677895
+    - with initial Lagrange multipliers set to steady state: -0.53677895
+
+##### det_nk
+
+Simulated value of unconditional welfare:  -25.21325530
+
+Simulated value of conditional welfare:  -25.07882771
+##### det_nk_noise
+
+Simulated value of unconditional welfare:  -25.21325006
+
+Simulated value of conditional welfare:  -24.96747204
+##### det_nk_hist
+
+Simulated value of unconditional welfare:  -25.21329035
+
+Simulated value of conditional welfare:  -25.23832806
+##### det_nk_endval
+
+Simulated value of unconditional welfare:  -23.21335492
+
+Simulated value of conditional welfare:  -23.53262044
+##### det_growth
+
+Simulated value of unconditional welfare:  125.56361432
+
+Simulated value of conditional welfare:  126.95700925
+##### det_growth_hist
+
+Simulated value of unconditional welfare:  125.52551474
+
+Simulated value of conditional welfare:  102.40682675
+##### gali64_1
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### gali64_2
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### gali64_3
+
+Approximated value of unconditional welfare:  0.00000000
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000000
+    - with initial Lagrange multipliers set to steady state: 0.00000000
+
+##### gali64_lq_1
+
+Approximated value of unconditional welfare:  330.37741997
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 316.50583710
+    - with initial Lagrange multipliers set to steady state: 316.50583710
+
+##### gali64_lq_3
+
+Approximated value of unconditional welfare:  104442291.22597431
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 0.00000187
+    - with initial Lagrange multipliers set to steady state: 0.00000187
+
+##### gali5
+
+Approximated value of unconditional welfare:  275.26485337
+
+Approximated value of conditional welfare:
+    - with initial Lagrange multipliers set to 0: 266.11743700
+    - with initial Lagrange multipliers set to steady state: 266.11743700
+

@@ -182,6 +182,28 @@ end
             @test j["model"][1]["tags"]["name"] == "\$\\Delta \\beta c\$"
         end
 
+        @testset "json_planner_options (#626): the options of evaluate_planner_objective" begin
+            # driver.m: options_.ramsey.periods = 200; options_.ramsey.drop = 20; before the call
+            text = replace(PPT_MODEL, "k = beta*(((exp(b)*c)/(exp(b(+1))*c(+1)))*(exp(b(+1))*alpha*y(+1)+(1-delta)*k));\n" => "") *
+                   "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\nplanner_objective ln(c)-theta*h;\n" *
+                   "ramsey_model(planner_discount=0.99);\nstoch_simul(order=1, irf=0);\n"
+            for (options, expected) in (("periods=200", Dict{String, Any}("ramsey.periods" => 200)),
+                                        ("drop=20", Dict{String, Any}("ramsey.drop" => 20)),
+                                        ("periods=200, drop=20", Dict{String, Any}("ramsey.periods" => 200, "ramsey.drop" => 20)))
+                st = ppt_statements(tmp, "j_planner", text * "evaluate_planner_objective($options);\n")
+                @test ppt_repairs(tmp, "j_planner") == ["json_planner_options (#626)"]
+                @test ppt_statement(st, "evaluate_planner_objective")["options"] == expected
+                @test [s["statementName"] for s in st][end-1:end] == ["stoch_simul", "evaluate_planner_objective"]
+            end
+            # twice, one of them without options; no option, nothing to repair
+            st = ppt_statements(tmp, "j_planner2", text * "evaluate_planner_objective(drop=20);\nevaluate_planner_objective;\n" *
+                                                   "evaluate_planner_objective(periods=200);\n")
+            @test [get(s, "options", nothing) for s in st if s["statementName"] == "evaluate_planner_objective"] ==
+                  [Dict{String, Any}("ramsey.drop" => 20), nothing, Dict{String, Any}("ramsey.periods" => 200)]
+            ppt_statements(tmp, "j_planner3", text * "evaluate_planner_objective;\n")
+            @test isempty(ppt_repairs(tmp, "j_planner3"))
+        end
+
         @testset "what can't be repaired: the first error, with the file" begin
             e = try Dynare.parse_preprocessor_json("""{"a": {{"b": 1}}}""", file = "x.json"); nothing catch err; err end
             @test e isa ErrorException && occursin("x.json", e.msg) && occursin("invalid JSON", e.msg)
