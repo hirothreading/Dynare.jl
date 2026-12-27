@@ -354,7 +354,7 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    (`benchmark/RESULTS.md`); the full suite under Julia 1.13 passes with it there (`beafd56`, 90 test sets, the counts
    of the run with Julia's library). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **The
    user's decisions of 2026-12-27:** make a package of it and the default, if performance is improved; and report the
-   patch to OpenBLAS (draft in `upstream-reports/openblas/`, for the user to read before it is posted; the lock sites
+   patch to OpenBLAS (posted the same day at the user's request as OpenMathLib/OpenBLAS issue 6421, text in `upstream-reports/openblas/`; the lock sites
    are unchanged in OpenBLAS's develop branch of 2026-12-26). Open for the package: one library per architecture and
    per OpenBLAS version of the supported Julia releases (0.3.23, 0.3.29, 0.3.30), where the artifacts are hosted, and
    what "the default" does on one task, where the Mac Pro build is 2 to 5 % slower. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
