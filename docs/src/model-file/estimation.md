@@ -469,9 +469,10 @@ The number of points of each grid (plus the mode). Default: `20`.
 
 `5` (newrat, the default), `4` (csminwel, Christopher Sims' optimizer as
 MATLAB Dynare ships it, with MATLAB's random perturbation of its "cliff"
-step) or `0` (no mode search: the mode comes from `mode_file`; without
-`mode_file`, no MCMC is run). After newrat or csminwel, the posterior
-covariance is the inverse of MATLAB Dynare's numerical Hessian.
+step), `8` (Dynare's own Nelder-Mead simplex) or `0` (no mode search: the
+mode comes from `mode_file`; without `mode_file`, no MCMC is run). After a
+search, the posterior covariance is the inverse of MATLAB Dynare's
+numerical Hessian.
 
 - `optim = (NAME, VALUE, ...)`
 
@@ -481,7 +482,12 @@ Options of the optimizer, as in MATLAB Dynare. With `mode_compute = 5`
 `'TolGstepRel'` raises an error. With `mode_compute = 4` (csminwel):
 `'MaxIter'`, `'TolFun'`, `'NumgradEpsilon'`, `'verbosity'`,
 `'InitialInverseHessian'` (`'eye(n)*c'` or `'c*eye(n)'`),
-`'NumgradAlgorithm'` (2 only), `'SaveFiles'` (0 only). An unknown name
+`'NumgradAlgorithm'` (2 only), `'SaveFiles'` (0 only). With
+`mode_compute = 8` (simplex): `'MaxIter'` (default 10000) and
+`'MaxFunEvals'` (default: `'MaxFunEvalFactor'`, 500, times the number of
+parameters), which hold for each of the at most three rounds of the search,
+`'TolFun'` and `'TolX'` (1e-4), `'InitialSimplexSize'` (0.05) and
+`'verbosity'`. An unknown name
 gives a warning, as in MATLAB Dynare; `optim` is ignored with
 `mode_compute = 0`.
 

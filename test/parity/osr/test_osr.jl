@@ -454,7 +454,7 @@ end
         state = Dynare.osr_state(context)
         state.maxit = nothing
         params = copy(context.work.params)
-        for (a, name) in (1 => "fmincon", 2 => "simulated annealing", 3 => "fminunc", 7 => "fminsearch", 8 => "simplex", 12 => "particleswarm",
+        for (a, name) in (1 => "fmincon", 2 => "simulated annealing", 3 => "fminunc", 7 => "fminsearch", 12 => "particleswarm",
                           101 => "SolvOpt", 102 => "simulannealbnd")
             @test_throws name command("osr.opt_algo" => a)
         end

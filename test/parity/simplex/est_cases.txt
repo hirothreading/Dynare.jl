@@ -1,0 +1,8 @@
+# The estimation cases of the simplex test (mode_compute = 8): name|model file|flags|options of the estimation command.
+# Flags: n: the evaluations are not kept (est_traces.csv).
+sw_four_all|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=8
+sw_five|sw_few||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=8
+sw_five_iter|sw_few||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=8, optim=('MaxIter',12,'InitialSimplexSize',0.1)
+sw_all_iter|sw_all||datafile='usmodel_data.csv', first_obs=1, mode_compute=8, optim=('MaxIter',40)
+sw_all_full|sw_all|n|datafile='usmodel_data.csv', first_obs=1, mode_compute=8, optim=('MaxFunEvalFactor',60)
+nkm_iter|nkm||datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=8, optim=('MaxIter',10)

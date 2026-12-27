@@ -1,9 +1,9 @@
 # Optimal simple rules: the commands osr and osr_params, the blocks optim_weights and osr_params_bounds.
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+osr/run.m, matlab/+osr/objective.m,
-# matlab/+osr/get_variance_of_endogenous_variables.m, and the csminwel branch of
-# matlab/optimization/dynare_minimize_objective.m. The optimizer is csminwel1 (src/estimation/csminwel.jl), the welfare
-# stochastic_welfare (src/optimal_policy.jl).
+# matlab/+osr/get_variance_of_endogenous_variables.m, and the csminwel and simplex branches of
+# matlab/optimization/dynare_minimize_objective.m. The optimizers are csminwel1 (src/estimation/csminwel.jl) and
+# simplex_optimization_routine (src/estimation/simplex.jl), the welfare stochastic_welfare (src/optimal_policy.jl).
 
 """
     OsrState
@@ -76,7 +76,7 @@ end
     osr_params_bounds!(context, field)
 
 The `osr_params_bounds` block: lower and upper bounds of the parameters of `osr_params` (which must come first), infinite for those
-that the block leaves out. `osr` rejects them with csminwel, which has no bounds.
+that the block leaves out. `osr` rejects them with csminwel and the simplex, which have no bounds.
 """
 function osr_params_bounds!(context::Context, field::AbstractDict)
     state = osr_state(context)
@@ -238,7 +238,6 @@ const OSR_OPTIMIZERS = Dict(
     2 => "simulated annealing",
     3 => "fminunc, of MATLAB's Optimization Toolbox",
     7 => "fminsearch, of MATLAB",
-    8 => "Dynare's simplex",
     9 => "CMA-ES",
     12 => "particleswarm, of MATLAB's Global Optimization Toolbox",
     101 => "SolvOpt",
@@ -251,42 +250,73 @@ function matlab_num2str_value(x::Real)
     return parse(Float64, Printf.format(Printf.Format("%.$(digits)g"), Float64(x)))
 end
 
-# the options of csminwel for osr: those of the csminwel branch of dynare_minimize_objective.m
-function osr_csminwel_options(state::OsrState, n::Int)
-    o = try
-        csminwel_options_from_optim(state.optim, n)
+# the options that `parse` (of the estimation command) reads in optim, with the name of this command in its messages
+function osr_optim_options(parse)
+    return try
+        parse()
     catch e
         e isa ErrorException || rethrow()
-        # the messages are those of the estimation command
         error(replace(e.msg, "estimation: optim" => "osr: optim", "estimated parameters" => "parameters of osr_params"))
     end
-    # MATLAB prints the iterations by default (options_.csminwel.verbosity = 1)
-    given = !isempty(state.optim) && any(p -> p.first == "verbosity", read_key_value_string(state.optim))
-    verbose = !state.silent_optimizer && (!given || o.verbose)
-    return CsminwelOptions(H0 = o.H0, crit = o.crit, nit = o.nit, method = o.method, epsilon = o.epsilon, verbose = verbose)
 end
 
+# MATLAB prints the iterations by default (options_.csminwel.verbosity = 1, options_.simplex.verbosity = 2); `given`: the
+# value of verbosity in optim
+function osr_verbose(state::OsrState, given::Bool)
+    in_optim = !isempty(state.optim) && any(p -> p.first == "verbosity", read_key_value_string(state.optim))
+    return !state.silent_optimizer && (!in_optim || given)
+end
+
+# the options of csminwel for osr: those of the csminwel branch of dynare_minimize_objective.m
+function osr_csminwel_options(state::OsrState, n::Int)
+    o = osr_optim_options(() -> csminwel_options_from_optim(state.optim, n))
+    return CsminwelOptions(H0 = o.H0, crit = o.crit, nit = o.nit, method = o.method, epsilon = o.epsilon, verbose = osr_verbose(state, o.verbose))
+end
+
+# the options of the simplex for osr: those of the branch 8 of dynare_minimize_objective.m
+function osr_simplex_options(state::OsrState)
+    o = osr_optim_options(() -> simplex_options_from_optim(state.optim))
+    return SimplexOptions(tolerance_x = o.tolerance_x, tolerance_f = o.tolerance_f, maxiter = o.maxiter, maxfcall = o.maxfcall,
+                          maxfcallfactor = o.maxfcallfactor, delta_factor = o.delta_factor, verbose = osr_verbose(state, o.verbose))
+end
+
+# the objective as each optimizer sees osr.objective, which always returns the exit flag 1. MATLAB's csminwel never stops with "Bad
+# initial parameter": the penalty of the first evaluation is given as a value
+function osr_csminwel_objective(f)
+    first_evaluation = true
+    return function (x)
+        fx, i1, i4, vx = f(x)
+        if first_evaluation && i1 != 0
+            fx, i1, i4 = 1e8 + i4, 0, 0.0
+        end
+        first_evaluation = false
+        return fx, i1, i4, vx
+    end
+end
+# the simplex uses the value alone: 1e8 where the model has no solution, without the penalty
+osr_simplex_objective(f) = x -> (f(x)[1], true)
+
 """
-    osr!(context, field; minimize = csminwel1, kwargs...)
+    osr!(context, field; minimize = nothing, kwargs...)
 
 The `osr` command: the values of the parameters of `osr_params` that minimize the weighted variances of `optim_weights` (order 1),
 or maximize the unconditional welfare of the `planner_objective`; then the parameters are set to them and `stoch_simul` runs
 with the same options and variables. Ported from matlab/+osr/run.m (Dynare 7.2). The results are in
 `context.results.model_results[1].osr` ([`OsrResults`](@ref)) and in those of `stoch_simul`.
 
-Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, only: the others raise an error), `optim`, `maxit` and `tolf`
-(deprecated), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
+Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, the default, or 8, Dynare's simplex: the others raise an error),
+`optim`, `maxit` and `tolf` (deprecated; with csminwel only), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
 without it, the order is that of the last `osr` or `stoch_simul`, or 2, which `optim_weights` doesn't accept.
 `analytic_derivation` and `analytic_derivation_mode` raise an error. The preprocessor turns `planner_discount` into
 the value of the parameter `optimal_policy_discount_factor`.
 
-As in MATLAB a start where the model has no solution is not an error: csminwel starts from the penalty (1e8 and more). MATLAB
+As in MATLAB a start where the model has no solution is not an error: the optimizer starts from the penalty (1e8 and more). MATLAB
 doesn't report it (its test can't succeed); here a warning does.
 
-`minimize(f, x0, options; rng)` replaces csminwel (used by the parity tests to replay MATLAB's search); the other keywords
+`minimize(f, x0, options; rng)` replaces the optimizer (used by the parity tests to replay MATLAB's search); the other keywords
 go to `stoch_simul`.
 """
-function osr!(context::Context, field::AbstractDict; minimize = csminwel1, kwargs...)
+function osr!(context::Context, field::AbstractDict; minimize = nothing, kwargs...)
     is_discretionary_policy(context) && error_with_discretionary_policy("osr")
     context.modfileinfo.has_ramsey_model && error("osr: not supported by Dynare.jl in a model with ramsey_model")
     ensure_model_functions!(context)
@@ -361,19 +391,11 @@ function osr!(context::Context, field::AbstractDict; minimize = csminwel1, kwarg
                   "the optimizer starts from a penalty and may not find a solution"
         display && @printf("\nOSR: Initial value of the objective function: %g \n\n", loss)
         check_osr_optimizer(state)
-        # osr.objective always returns the exit flag 1, so MATLAB's csminwel never stops with "Bad initial parameter": the
-        # penalty of the first evaluation is given as a value
-        first_evaluation = true
-        function csminwel_objective(x)
-            fx, i1, i4, vx = f(x)
-            if first_evaluation && i1 != 0
-                fx, i1, i4 = 1e8 + i4, 0, 0.0
-            end
-            first_evaluation = false
-            return fx, i1, i4, vx
-        end
-        csminwel_options = osr_csminwel_options(state, length(x0))
-        runtime = @elapsed (result = minimize(csminwel_objective, x0, csminwel_options; rng = state.rng))
+        optimizer, objective, optimizer_options = state.opt_algo == 8 ?
+            (simplex_optimization_routine, osr_simplex_objective(f), osr_simplex_options(state)) :
+            (csminwel1, osr_csminwel_objective(f), osr_csminwel_options(state, length(x0)))
+        minimize === nothing && (minimize = optimizer)
+        runtime = @elapsed (result = minimize(objective, x0, optimizer_options; rng = state.rng))
         results.osr = OsrResults(objective_function = result.fval,
                                  optim_params = NamedTuple{Tuple(Symbol.(names))}(Tuple(result.x)),
                                  error_indicator = 1,
@@ -403,16 +425,17 @@ end
 osr_opt_algo(v::Real) = Int(v)
 osr_opt_algo(v::AbstractString) = something(tryparse(Int, v), String(v))
 
-# the errors of run.m on opt_algo and the bounds, then those of dynare_minimize_objective.m; csminwel (4) is the only one here
+# the errors of run.m on opt_algo and the bounds, then those of dynare_minimize_objective.m; csminwel (4) and the simplex (8) are the
+# ones here
 function check_osr_optimizer(state::OsrState)
     a = state.opt_algo
     a in (5, 6, 10, 11) && error("OSR: OSR does not support opt_algo=$a.")
     state.bounds === nothing || isempty(state.bounds) || a in (1, 2, 9) || a isa String ||
         error("OSR: OSR with bounds on parameters requires a constrained optimizer, i.e. opt_algo= 1,2 or 9.")
-    a == 4 && return nothing
+    a in (4, 8) && return nothing
     a isa String &&
-        error("osr: opt_algo = $a: an optimizer given by the name of a function is not supported by Dynare.jl (only opt_algo = 4, csminwel)")
+        error("osr: opt_algo = $a: an optimizer given by the name of a function is not supported by Dynare.jl (only opt_algo = 4, csminwel, and 8, simplex)")
     a == 13 && error("Option mode_compute=13 is available only for method_of_moments estimation.")
     haskey(OSR_OPTIMIZERS, a) || error("Optimization algorithm $a is unknown!")
-    error("osr: opt_algo = $a ($(OSR_OPTIMIZERS[a])) is not supported by Dynare.jl yet (only opt_algo = 4, csminwel)")
+    error("osr: opt_algo = $a ($(OSR_OPTIMIZERS[a])) is not supported by Dynare.jl yet (only opt_algo = 4, csminwel, and 8, simplex)")
 end

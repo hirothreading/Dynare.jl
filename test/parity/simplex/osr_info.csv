@@ -1,0 +1,178 @@
+# Information on the osr runs: osr,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+osr,basic,failed,0
+osr,basic,lastwarn,
+osr,basic,run1_message,The function converged to a solution x.
+osr,basic,order,1
+osr,basic,optim_message,The function converged to a solution x.
+osr,one_param,failed,0
+osr,one_param,lastwarn,
+osr,one_param,run1_message,The function converged to a solution x.
+osr,one_param,order,1
+osr,one_param,optim_message,The function converged to a solution x.
+osr,params_order,failed,0
+osr,params_order,lastwarn,
+osr,params_order,run1_message,The function converged to a solution x.
+osr,params_order,order,1
+osr,params_order,optim_message,The function converged to a solution x.
+osr,covariance,failed,0
+osr,covariance,lastwarn,
+osr,covariance,run1_message,The function converged to a solution x.
+osr,covariance,order,1
+osr,covariance,optim_message,The function converged to a solution x.
+osr,weight_expression,failed,0
+osr,weight_expression,lastwarn,
+osr,weight_expression,run1_message,The function converged to a solution x.
+osr,weight_expression,order,1
+osr,weight_expression,optim_message,The function converged to a solution x.
+osr,suite_algo_8,failed,0
+osr,suite_algo_8,lastwarn,
+osr,suite_algo_8,run1_message,The function converged to a solution x.
+osr,suite_algo_8,run2_message,The function converged to a solution x.
+osr,suite_algo_8,run3_message,The function converged to a solution x.
+osr,suite_algo_8,run4_message,The function converged to a solution x.
+osr,suite_algo_8,order,1
+osr,suite_algo_8,optim_message,The function converged to a solution x.
+osr,two_commands,failed,0
+osr,two_commands,lastwarn,
+osr,two_commands,run1_message,Maximum number of iterations has been exceeded!
+osr,two_commands,run2_message,Maximum number of iterations has been exceeded!
+osr,two_commands,order,1
+osr,two_commands,optim_message,Maximum number of iterations has been exceeded!
+osr,after_csminwel,failed,0
+osr,after_csminwel,lastwarn,
+osr,after_csminwel,run1_message,Maximum number of iterations has been exceeded!
+osr,after_csminwel,order,1
+osr,after_csminwel,optim_message,Maximum number of iterations has been exceeded!
+osr,optim_maxiter,failed,0
+osr,optim_maxiter,lastwarn,
+osr,optim_maxiter,run1_message,Maximum number of iterations has been exceeded!
+osr,optim_maxiter,order,1
+osr,optim_maxiter,optim_message,Maximum number of iterations has been exceeded!
+osr,optim_maxfunevals,failed,0
+osr,optim_maxfunevals,lastwarn,
+osr,optim_maxfunevals,run1_message,Maximum number of objective function calls has been exceeded!
+osr,optim_maxfunevals,order,1
+osr,optim_maxfunevals,optim_message,Maximum number of objective function calls has been exceeded!
+osr,optim_factor,failed,0
+osr,optim_factor,lastwarn,
+osr,optim_factor,run1_message,Maximum number of objective function calls has been exceeded!
+osr,optim_factor,order,1
+osr,optim_factor,optim_message,Maximum number of objective function calls has been exceeded!
+osr,optim_all,failed,0
+osr,optim_all,lastwarn,
+osr,optim_all,run1_message,Maximum number of iterations has been exceeded!
+osr,optim_all,order,1
+osr,optim_all,optim_message,Maximum number of iterations has been exceeded!
+osr,optim_unknown,failed,0
+osr,optim_unknown,lastwarn,simplex: Unknown option (NumgradEpsilon)!
+osr,optim_unknown,run1_message,Maximum number of iterations has been exceeded!
+osr,optim_unknown,order,1
+osr,optim_unknown,optim_message,Maximum number of iterations has been exceeded!
+osr,not_linear,failed,0
+osr,not_linear,lastwarn,
+osr,not_linear,run1_message,Maximum number of iterations has been exceeded!
+osr,not_linear,order,1
+osr,not_linear,optim_message,Maximum number of iterations has been exceeded!
+osr,unit_root_free,failed,0
+osr,unit_root_free,lastwarn,
+osr,unit_root_free,run1_message,The function converged to a solution x.
+osr,unit_root_free,order,1
+osr,unit_root_free,optim_message,The function converged to a solution x.
+osr,unit_root_weighted,failed,0
+osr,unit_root_weighted,lastwarn,
+osr,unit_root_weighted,run1_message,The function converged to a solution x.
+osr,unit_root_weighted,order,1
+osr,unit_root_weighted,optim_message,The function converged to a solution x.
+osr,start_recovers,failed,0
+osr,start_recovers,lastwarn,
+osr,start_recovers,run1_message,The function converged to a solution x.
+osr,start_recovers,order,1
+osr,start_recovers,optim_message,The function converged to a solution x.
+osr,start_zero,failed,0
+osr,start_zero,lastwarn,
+osr,start_zero,run1_message,The function converged to a solution x.
+osr,start_zero,order,1
+osr,start_zero,optim_message,The function converged to a solution x.
+osr,start_zero_iter,failed,0
+osr,start_zero_iter,lastwarn,
+osr,start_zero_iter,run1_message,Maximum number of iterations has been exceeded!
+osr,start_zero_iter,order,1
+osr,start_zero_iter,optim_message,Maximum number of iterations has been exceeded!
+osr,taylor_weights,failed,0
+osr,taylor_weights,lastwarn,
+osr,taylor_weights,run1_message,The function converged to a solution x.
+osr,taylor_weights,order,1
+osr,taylor_weights,optim_message,The function converged to a solution x.
+osr,taylor_iter,failed,0
+osr,taylor_iter,lastwarn,
+osr,taylor_iter,run1_message,Maximum number of iterations has been exceeded!
+osr,taylor_iter,order,1
+osr,taylor_iter,optim_message,Maximum number of iterations has been exceeded!
+osr,start_recovers_iter,failed,0
+osr,start_recovers_iter,lastwarn,
+osr,start_recovers_iter,run1_message,Maximum number of iterations has been exceeded!
+osr,start_recovers_iter,order,1
+osr,start_recovers_iter,optim_message,Maximum number of iterations has been exceeded!
+osr,taylor_numerical,failed,0
+osr,taylor_numerical,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,taylor_numerical,run1_message,The function converged to a solution x.
+osr,taylor_numerical,order,1
+osr,taylor_numerical,optim_message,The function converged to a solution x.
+osr,union,failed,0
+osr,union,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,union,run1_message,Maximum number of iterations has been exceeded!
+osr,union,order,1
+osr,union,optim_message,Maximum number of iterations has been exceeded!
+osr,union_no_zero,failed,0
+osr,union_no_zero,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,union_no_zero,run1_message,Maximum number of iterations has been exceeded!
+osr,union_no_zero,order,1
+osr,union_no_zero,optim_message,Maximum number of iterations has been exceeded!
+osr,planner_suite,failed,0
+osr,planner_suite,lastwarn,
+osr,planner_suite,run1_message,The function converged to a solution x.
+osr,planner_suite,order,2
+osr,planner_suite,optim_message,The function converged to a solution x.
+osr,planner_o1,failed,0
+osr,planner_o1,lastwarn,
+osr,planner_o1,run1_message,The function converged to a solution x.
+osr,planner_o1,order,1
+osr,planner_o1,optim_message,The function converged to a solution x.
+osr,planner_o2,failed,0
+osr,planner_o2,lastwarn,
+osr,planner_o2,run1_message,The function converged to a solution x.
+osr,planner_o2,order,2
+osr,planner_o2,optim_message,The function converged to a solution x.
+osr,planner_costpush,failed,0
+osr,planner_costpush,lastwarn,
+osr,planner_costpush,run1_message,The function converged to a solution x.
+osr,planner_costpush,order,2
+osr,planner_costpush,optim_message,The function converged to a solution x.
+osr,planner_costpush_iter,failed,0
+osr,planner_costpush_iter,lastwarn,
+osr,planner_costpush_iter,run1_message,Maximum number of iterations has been exceeded!
+osr,planner_costpush_iter,order,2
+osr,planner_costpush_iter,optim_message,Maximum number of iterations has been exceeded!
+osr,planner_lq,failed,0
+osr,planner_lq,lastwarn,
+osr,planner_lq,run1_message,The function converged to a solution x.
+osr,planner_lq,order,2
+osr,planner_lq,optim_message,The function converged to a solution x.
+osr,start_no_solution,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+osr,start_no_solution,failed,1
+osr,start_no_solution,lastwarn,
+osr,start_no_solution,run1_message,The function converged to a solution x.
+osr,bounds,message,OSR: OSR with bounds on parameters requires a constrained optimizer i.e. opt_algo= 1 2 or 9.
+osr,bounds,failed,1
+osr,bounds,lastwarn,
+osr,maxit,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+osr,maxit,failed,1
+osr,maxit,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+osr,tolf,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+osr,tolf,failed,1
+osr,tolf,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+osr,maxit_before,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+osr,maxit_before,failed,1
+osr,maxit_before,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.

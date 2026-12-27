@@ -1,0 +1,662 @@
+# What simplex_optimization_routine.m prints with verbosity = 2 on the cases of replays.txt.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+=== quadratic_1
+
+Simplex initialization...
+Done!
+
+Objective function value: 40.5625
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           119         -4.9965672E+00 4.0562500E+01  4.5559067E+01  6.6914097E+00  expand-opt
+2           121         -4.9965672E+00 5.8051220E+00  1.0801689E+01  3.3457048E+00  contract outside
+3           123         -4.9965672E+00  -2.3941578E+00  2.6024093E+00  1.6728524E+00  contract inside
+4           125         -4.9965672E+00  -4.3949713E+00  6.0159586E-01  8.3642621E-01  contract inside
+5           127         -4.9965672E+00  -4.8706714E+00  1.2589573E-01  4.1821311E-01  contract inside
+6           129         -4.9965672E+00  -4.9773449E+00  1.9222315E-02  2.0910655E-01  contract inside
+7           131         -4.9978874E+00  -4.9965672E+00  1.3202303E-03  1.0455328E-01  contract inside
+8           133         -4.9999601E+00  -4.9978874E+00  2.0727318E-03  5.2276638E-02  contract inside
+9           135         -4.9999601E+00  -4.9996070E+00  3.5315415E-04  2.6138319E-02  contract inside
+10          137         -4.9999601E+00  -4.9999544E+00  5.7741437E-06  1.3069160E-02  contract inside
+11          139         -5.0000000E+00  -4.9999601E+00  3.9813661E-05  6.5345798E-03  contract inside
+12          141         -5.0000000E+00  -4.9999907E+00  9.2316473E-06  3.2672899E-03  contract inside
+13          143         -5.0000000E+00  -4.9999980E+00  1.9470278E-06  1.6336449E-03  contract inside
+14          145         -5.0000000E+00  -4.9999996E+00  3.0631497E-07  8.1682247E-04  contract inside
+15          147         -5.0000000E+00  -5.0000000E+00  1.3642252E-08  4.0841124E-04  contract inside
+16          149         -5.0000000E+00  -5.0000000E+00  3.4878808E-08  2.0420562E-04  contract inside
+17          151         -5.0000000E+00  -5.0000000E+00  7.0144202E-09  1.0210281E-04  contract inside
+18          153         -5.0000000E+00  -5.0000000E+00  9.0096464E-10  5.1051404E-05  contract inside
+19          155         -5.0000000E+00  -5.0000000E+00  2.0107915E-10  2.5525702E-05  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 11 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+22          355         -5.0000000E+00  -4.9999570E+00  4.2953626E-05  6.5627316E-03  contract outside
+
+CONVERGENCE ACHIEVED AFTER 23 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+24          355         -5.0000000E+00  -4.9999570E+00  4.2953626E-05  6.5627316E-03  contract outside
+25          555         -5.0000000E+00  -4.9999893E+00  1.0709451E-05  3.2813658E-03  contract inside
+26          755         -5.0000000E+00  -4.9999973E+00  2.6628853E-06  1.6406829E-03  contract inside
+27          955         -5.0000000E+00  -4.9999993E+00  6.5848257E-07  8.2034145E-04  contract inside
+28          115         -5.0000000E+00  -4.9999998E+00  1.6100126E-07  4.1017073E-04  contract inside
+29          135         -5.0000000E+00  -5.0000000E+00  3.8440622E-08  2.0508536E-04  contract inside
+30          155         -5.0000000E+00  -5.0000000E+00  8.7053094E-09  1.0254268E-04  contract inside
+31          175         -5.0000000E+00  -5.0000000E+00  1.7239046E-09  5.1271341E-05  contract inside
+32          195         -5.0000000E+00  -5.0000000E+00  2.0476421E-10  2.5635670E-05  contract inside
+
+CONVERGENCE ACHIEVED AFTER 33 ITERATIONS!
+
+The function converged to a solution x.
+=== steps
+
+Simplex initialization...
+Done!
+
+Objective function value: 20
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           17         4.1875000E+00 2.4187500E+01  2.0000000E+01  1.4920492E-01  expand-opt
+2           18         4.1875000E+00 2.0000000E+01  1.5812500E+01  1.4920492E-01  reflect-0
+3           20         4.1875000E+00 7.5000000E+00  3.3125000E+00  7.4602459E-02  contract outside
+4           22         4.1875000E+00 5.0625000E+00  8.7500000E-01  5.0000000E-02  contract inside
+5           24         4.1875000E+00 4.3750000E+00  1.8750000E-01  5.0000000E-02  contract inside
+6           26         4.1875000E+00 4.3125000E+00  1.2500000E-01  5.0000000E-02  contract inside
+7           27         4.1875000E+00 4.2500000E+00  6.2500000E-02  2.8885545E-02  reflect-0
+8           29         4.1250000E+00 4.1875000E+00  6.2500000E-02  3.0278614E-02  contract inside
+9           33         4.1250000E+00 4.1875000E+00  6.2500000E-02  1.5139307E-02  shrink
+10          35         4.1250000E+00 4.1250000E+00  0.0000000E+00  1.5139307E-02  contract outside
+11          39         4.1250000E+00 4.1250000E+00  0.0000000E+00  7.5696535E-03  shrink
+12          43         4.1250000E+00 4.1250000E+00  0.0000000E+00  3.7848267E-03  shrink
+13          47         4.1250000E+00 4.1250000E+00  0.0000000E+00  1.8924134E-03  shrink
+14          51         4.1250000E+00 4.1250000E+00  0.0000000E+00  9.4620668E-04  shrink
+15          55         4.1250000E+00 4.1250000E+00  0.0000000E+00  4.7310334E-04  shrink
+16          59         4.1250000E+00 4.1250000E+00  0.0000000E+00  2.3655167E-04  shrink
+17          63         4.1250000E+00 4.1250000E+00  0.0000000E+00  1.1827584E-04  shrink
+18          67         4.1250000E+00 4.1250000E+00  0.0000000E+00  5.9137918E-05  shrink
+19          71         4.1250000E+00 4.1250000E+00  0.0000000E+00  2.9568959E-05  shrink
+
+CONVERGENCE ACHIEVED AFTER 20 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+21          41         4.1250000E+00 4.5625000E+00  4.3750000E-01  5.7557476E-02  contract inside
+
+CONVERGENCE ACHIEVED AFTER 22 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+23          41         4.1250000E+00 4.5625000E+00  4.3750000E-01  5.7557476E-02  contract inside
+24          61         4.1250000E+00 4.3750000E+00  2.5000000E-01  3.2376080E-02  contract inside
+25          81         4.1250000E+00 4.2500000E+00  1.2500000E-01  3.2376080E-02  contract inside
+26          10         4.1250000E+00 4.2500000E+00  1.2500000E-01  3.2376080E-02  contract inside
+27          12         4.1250000E+00 4.1875000E+00  6.2500000E-02  1.5738372E-02  contract outside
+28          16         4.1250000E+00 4.1875000E+00  6.2500000E-02  7.8691862E-03  shrink
+29          18         4.1250000E+00 4.1250000E+00  0.0000000E+00  5.5786909E-03  contract outside
+30          22         4.1250000E+00 4.1250000E+00  0.0000000E+00  2.7893454E-03  shrink
+31          26         4.1250000E+00 4.1250000E+00  0.0000000E+00  1.3946727E-03  shrink
+32          30         4.1250000E+00 4.1250000E+00  0.0000000E+00  6.9733636E-04  shrink
+33          34         4.1250000E+00 4.1250000E+00  0.0000000E+00  3.4866818E-04  shrink
+34          38         4.1250000E+00 4.1250000E+00  0.0000000E+00  1.7433409E-04  shrink
+35          42         4.1250000E+00 4.1250000E+00  0.0000000E+00  8.7167045E-05  shrink
+36          46         4.1250000E+00 4.1250000E+00  0.0000000E+00  4.3583523E-05  shrink
+
+CONVERGENCE ACHIEVED AFTER 37 ITERATIONS!
+
+The function converged to a solution x.
+=== mckinnon
+
+Simplex initialization...
+Done!
+
+Objective function value: 2.94
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           89         2.4309643E+00 3.0456000E+00  6.1463574E-01  2.5869275E-01  expand-opt
+2           94         2.2581423E+00 2.9400000E+00  6.8185774E-01  3.8296672E-01  expand-opt
+3           96         2.2581423E+00 2.4615075E+00  2.0336526E-01  2.2255185E-01  contract inside
+4           98         2.2581423E+00 2.4309643E+00  1.7282200E-01  1.4234442E-01  contract inside
+5           126        1.9878478E+00 2.3490631E+00  3.6121528E-01  2.4541034E-01  expand-opt
+6           128        1.9878478E+00 2.2581423E+00  2.7029445E-01  1.4847165E-01  contract inside
+7           156        1.4820411E+00 2.1706959E+00  6.8865480E-01  1.9365418E-01  expand-opt
+8           158        1.4820411E+00 1.9878478E+00  5.0580675E-01  1.8508659E-01  contract inside
+9           238        2.7815448E-01 1.9042965E+00  1.6261421E+00  1.1147828E+00  expand-opt
+10          240         -3.2186079E-02 1.4820411E+00  1.5142271E+00  1.1147828E+00  reflect-1
+11          242         -3.2186079E-02 4.3927624E-01  4.7146232E-01  5.9316606E-01  contract inside
+12          244         -3.2186079E-02 2.7815448E-01  3.1034056E-01  3.3235771E-01  contract inside
+13          246         -7.0550652E-02 1.8570424E-01  2.5625489E-01  1.8925898E-01  reflect-1
+14          248         -2.0543368E-01  -3.2186079E-02  1.7324760E-01  3.3235771E-01  reflect-1
+15          249         -2.0543368E-01  -7.0550652E-02  1.3488302E-01  3.3235771E-01  reflect-0
+16          251         -2.2867623E-01  -8.3560539E-02  1.4511569E-01  3.3235771E-01  reflect-1
+17          253         -2.2867623E-01  -2.0097188E-01  2.7704350E-02  1.4309874E-01  contract outside
+18          255         -2.3689452E-01  -2.0543368E-01  3.1460840E-02  2.0195354E-01  reflect-1
+19          257         -2.3796447E-01  -2.2867623E-01  9.2882471E-03  1.2203776E-01  contract inside
+20          259         -2.4926301E-01  -2.3689452E-01  1.2368498E-02  1.2095572E-01  contract inside
+21          261         -2.4926301E-01  -2.3796447E-01  1.1298539E-02  7.0737842E-02  contract inside
+22          263         -2.4926301E-01  -2.4416076E-01  5.1022524E-03  7.0737842E-02  contract inside
+23          264         -2.4926301E-01  -2.4423089E-01  5.0321181E-03  3.8204426E-02  reflect-0
+24          266         -2.4926301E-01  -2.4572941E-01  3.5336026E-03  3.2533416E-02  contract inside
+25          267         -2.4926301E-01  -2.4707903E-01  2.1839834E-03  4.3502275E-02  reflect-0
+26          269         -2.4946954E-01  -2.4797899E-01  1.4905447E-03  3.2533416E-02  reflect-1
+27          271         -2.4992809E-01  -2.4926301E-01  6.6508023E-04  2.9884491E-02  contract outside
+28          273         -2.4992809E-01  -2.4946954E-01  4.5855381E-04  2.9884491E-02  contract inside
+29          275         -2.4992809E-01  -2.4979891E-01  1.2918760E-04  1.6478911E-02  contract inside
+30          277         -2.4992809E-01  -2.4988061E-01  4.7480540E-05  1.6478911E-02  contract inside
+31          279         -2.4995091E-01  -2.4990727E-01  4.3639589E-05  1.0037720E-02  contract inside
+32          281         -2.4998126E-01  -2.4992809E-01  5.3168458E-05  7.1930580E-03  reflect-1
+33          282         -2.4998126E-01  -2.4995091E-01  3.0350395E-05  1.0037720E-02  reflect-0
+34          284         -2.4998126E-01  -2.4995557E-01  2.5688953E-05  1.0037720E-02  contract inside
+35          286         -2.4998525E-01  -2.4997767E-01  7.5809329E-06  6.5453497E-03  contract inside
+36          288         -2.4998709E-01  -2.4998126E-01  5.8329891E-06  6.1059590E-03  reflect-1
+37          290         -2.4998882E-01  -2.4998525E-01  3.5735653E-06  6.5453497E-03  reflect-1
+38          292         -2.4999517E-01  -2.4998709E-01  8.0769928E-06  4.6893169E-03  contract inside
+39          294         -2.4999842E-01  -2.4998882E-01  9.5985834E-06  3.7366830E-03  contract inside
+40          296         -2.4999842E-01  -2.4999517E-01  3.2505224E-06  1.8806503E-03  contract outside
+41          298         -2.4999842E-01  -2.4999655E-01  1.8749000E-06  8.2586167E-04  contract inside
+42          300         -2.4999844E-01  -2.4999761E-01  8.2294901E-07  1.2837155E-03  reflect-1
+43          308         -2.4999974E-01  -2.4999842E-01  1.3213730E-06  9.8184011E-04  expand-opt
+44          309         -2.4999974E-01  -2.4999844E-01  1.3076828E-06  1.2837155E-03  reflect-0
+45          311         -2.4999974E-01  -2.4999923E-01  5.1301030E-07  1.2837155E-03  contract inside
+46          313         -2.4999974E-01  -2.4999939E-01  3.4874421E-07  8.4481998E-04  contract inside
+47          315         -2.4999974E-01  -2.4999971E-01  3.2202244E-08  8.4481998E-04  contract inside
+48          317         -2.4999986E-01  -2.4999974E-01  1.2121416E-07  5.7669236E-04  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 21 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+51          417         -2.4999986E-01  -2.4983038E-01  1.6947555E-04  1.3122277E-02  contract inside
+52          617         -2.4999986E-01  -2.4995817E-01  4.1692722E-05  6.5611387E-03  contract inside
+53          817         -2.4999986E-01  -2.4998977E-01  1.0087717E-05  3.2805693E-03  contract inside
+54          107         -2.4999986E-01  -2.4999750E-01  2.3568174E-06  1.6402847E-03  contract inside
+55          127         -2.4999986E-01  -2.4999935E-01  5.0926813E-07  8.2014233E-04  contract inside
+56          147         -2.4999986E-01  -2.4999977E-01  8.9968651E-08  4.1007117E-04  contract inside
+57          167         -2.4999986E-01  -2.4999984E-01  1.4152881E-08  2.0503558E-04  contract inside
+58          187         -2.4999987E-01  -2.4999985E-01  1.3788043E-08  2.0503558E-04  reflect-1
+59          207         -2.4999987E-01  -2.4999986E-01  1.3428861E-08  2.0503558E-04  reflect-1
+60          227         -2.4999988E-01  -2.4999987E-01  1.3064022E-08  2.0503558E-04  reflect-1
+61          247         -2.4999988E-01  -2.4999987E-01  1.2704840E-08  2.0503558E-04  reflect-1
+62          267         -2.4999989E-01  -2.4999988E-01  1.2340001E-08  2.0503558E-04  reflect-1
+63          287         -2.4999990E-01  -2.4999988E-01  1.1980819E-08  2.0503558E-04  reflect-1
+64          307         -2.4999990E-01  -2.4999989E-01  1.1615981E-08  2.0503558E-04  reflect-1
+65          327         -2.4999991E-01  -2.4999990E-01  1.1256799E-08  2.0503558E-04  reflect-1
+66          347         -2.4999991E-01  -2.4999990E-01  1.0891960E-08  2.0503558E-04  reflect-1
+67          367         -2.4999992E-01  -2.4999991E-01  1.0532778E-08  2.0503558E-04  reflect-1
+68          387         -2.4999992E-01  -2.4999991E-01  1.0167939E-08  2.0503558E-04  reflect-1
+69          407         -2.4999993E-01  -2.4999992E-01  9.8087571E-09  2.0503558E-04  reflect-1
+70          427         -2.4999993E-01  -2.4999992E-01  9.4439185E-09  2.0503558E-04  reflect-1
+71          447         -2.4999994E-01  -2.4999993E-01  9.0847364E-09  2.0503558E-04  reflect-1
+
+NO SIGNIFICANT IMPROVEMENT AFTER 21 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+74          447         -2.4999994E-01  -2.4983046E-01  1.6947347E-04  1.3122277E-02  contract inside
+75          647         -2.4999994E-01  -2.4995825E-01  4.1689588E-05  6.5611387E-03  contract inside
+76          847         -2.4999994E-01  -2.4998985E-01  1.0084056E-05  3.2805693E-03  contract inside
+77          107         -2.4999994E-01  -2.4999758E-01  2.3528914E-06  1.6402847E-03  contract inside
+78          127         -2.4999994E-01  -2.4999943E-01  5.0520958E-07  8.2014233E-04  contract inside
+79          147         -2.4999994E-01  -2.4999985E-01  8.5843804E-08  4.1007117E-04  contract inside
+80          167         -2.4999994E-01  -2.4999993E-01  5.6619487E-09  2.0503558E-04  contract inside
+81          187         -2.4999994E-01  -2.4999993E-01  5.5159928E-09  2.0503558E-04  reflect-1
+82          207         -2.4999994E-01  -2.4999994E-01  5.3722997E-09  2.0503558E-04  reflect-1
+83          227         -2.4999995E-01  -2.4999994E-01  5.2263437E-09  2.0503558E-04  reflect-1
+84          247         -2.4999995E-01  -2.4999994E-01  5.0826506E-09  2.0503558E-04  reflect-1
+85          267         -2.4999995E-01  -2.4999995E-01  4.9366947E-09  2.0503558E-04  reflect-1
+86          287         -2.4999995E-01  -2.4999995E-01  4.7930017E-09  2.0503558E-04  reflect-1
+87          307         -2.4999995E-01  -2.4999995E-01  4.6470456E-09  2.0503558E-04  reflect-1
+88          327         -2.4999996E-01  -2.4999995E-01  4.5033526E-09  2.0503558E-04  reflect-1
+89          347         -2.4999996E-01  -2.4999995E-01  4.3573967E-09  2.0503558E-04  reflect-1
+90          367         -2.4999996E-01  -2.4999996E-01  4.2137036E-09  2.0503558E-04  reflect-1
+91          387         -2.4999996E-01  -2.4999996E-01  4.0677477E-09  2.0503558E-04  reflect-1
+92          407         -2.4999996E-01  -2.4999996E-01  3.9240546E-09  2.0503558E-04  reflect-1
+93          427         -2.4999997E-01  -2.4999996E-01  3.7780986E-09  2.0503558E-04  reflect-1
+94          447         -2.4999997E-01  -2.4999996E-01  3.6344056E-09  2.0503558E-04  reflect-1
+
+NO SIGNIFICANT IMPROVEMENT AFTER 21 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+96          487         -2.4999997E-01  -2.4984637E-01  1.5359325E-04  1.2497407E-02  contract inside
+97          507         -2.4999997E-01  -2.4996222E-01  3.7750861E-05  6.2487035E-03  contract inside
+98          527         -2.4999997E-01  -2.4999085E-01  9.1143885E-06  3.1243518E-03  contract inside
+99          547         -2.4999997E-01  -2.4999785E-01  2.1173328E-06  1.5621759E-03  contract inside
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+100         567         -2.4999997E-01  -2.4999952E-01  4.4910011E-07  7.8108794E-04  contract inside
+101         587         -2.4999997E-01  -2.4999990E-01  7.2557546E-08  3.9054397E-04  contract inside
+102         607         -2.4999997E-01  -2.4999997E-01  3.4749011E-09  1.9527198E-04  contract inside
+103         627         -2.4999997E-01  -2.4999997E-01  3.4219391E-09  1.9527198E-04  reflect-1
+104         647         -2.4999998E-01  -2.4999997E-01  9.4046215E-09  9.7635992E-05  contract inside
+105         667         -2.4999998E-01  -2.4999997E-01  9.3522753E-09  9.7635992E-05  reflect-1
+
+CONVERGENCE ACHIEVED AFTER 106 ITERATIONS!
+
+The function converged to a solution x.
+=== wall_big
+
+Simplex initialization...
+Done!
+
+Objective function value: 5.2951
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           4          5.2951000E+00 5.9274750E+00  6.3237500E-01  1.0000000E-01  reflect-0
+2           145        1.5490170E-02 5.8436715E+00  5.8281813E+00  1.5875304E+00  expand-opt
+3           146        1.5490170E-02 5.2951000E+00  5.2796098E+00  1.4875304E+00  reflect-0
+4           148        1.5490170E-02 1.2924198E+00  1.2769297E+00  7.1876519E-01  contract inside
+5           150        1.5490170E-02 3.1361300E-01  2.9812283E-01  3.3438259E-01  contract inside
+6           152        1.5490170E-02 7.9842911E-02  6.4352742E-02  1.4219130E-01  contract inside
+7           154        1.5490170E-02 2.8415642E-02  1.2925473E-02  1.0000000E-01  contract inside
+8           156        1.5490170E-02 2.6866195E-02  1.1376025E-02  7.2317346E-02  contract inside
+9           158        1.5490170E-02 1.7118655E-02  1.6284851E-03  5.1904890E-02  contract outside
+10          160        1.5135816E-02 1.5996318E-02  8.6050261E-04  3.5571467E-02  contract inside
+11          162        1.4774283E-02 1.5490170E-02  7.1588715E-04  2.8130911E-02  contract inside
+12          164        1.4622999E-02 1.5135816E-02  5.1281699E-04  1.9645873E-02  contract inside
+13          166        1.4609317E-02 1.4774283E-02  1.6496536E-04  1.2874265E-02  contract outside
+14          168        1.4579912E-02 1.4622999E-02  4.3086290E-05  1.0591080E-02  contract inside
+15          170        1.4565164E-02 1.4609317E-02  4.4153018E-05  5.8485631E-03  contract inside
+16          172        1.4565164E-02 1.4579912E-02  1.4748373E-05  5.1111993E-03  contract outside
+17          174        1.4559958E-02 1.4566588E-02  6.6295371E-06  3.4236229E-03  contract inside
+18          176        1.4556958E-02 1.4565164E-02  8.2064932E-06  3.0843486E-03  contract inside
+19          178        1.4555397E-02 1.4559958E-02  4.5614837E-06  1.7995896E-03  contract inside
+20          180        1.4555397E-02 1.4556958E-02  1.5610289E-06  1.4573557E-03  contract inside
+21          181        1.4555397E-02 1.4556288E-02  8.9111018E-07  1.2626539E-03  reflect-0
+22          183        1.4554863E-02 1.4555740E-02  8.7689674E-07  7.7735330E-04  contract inside
+23          184        1.4554863E-02 1.4555397E-02  5.3346480E-07  7.7455287E-04  reflect-0
+24          186        1.4554863E-02 1.4555374E-02  5.1054366E-07  7.7455287E-04  contract inside
+25          188        1.4554863E-02 1.4554926E-02  6.3030043E-08  5.2584286E-04  contract outside
+26          190        1.4554806E-02 1.4554875E-02  6.8354096E-08  2.6469786E-04  contract inside
+27          192        1.4554806E-02 1.4554863E-02  5.6930286E-08  2.6469786E-04  contract inside
+28          194        1.4554806E-02 1.4554816E-02  9.7822967E-09  1.9497054E-04  contract inside
+29          196        1.4554805E-02 1.4554808E-02  3.4886773E-09  1.9497054E-04  reflect-1
+30          198        1.4554795E-02 1.4554806E-02  1.1183930E-08  1.0095501E-04  contract inside
+31          200        1.4554795E-02 1.4554805E-02  9.9422838E-09  1.0095501E-04  contract inside
+32          202        1.4554795E-02 1.4554798E-02  3.0423787E-09  6.8776772E-05  contract outside
+33          204        1.4554795E-02 1.4554796E-02  4.9690146E-10  3.4664654E-05  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 21 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+36          404        1.4554795E-02 1.4902275E-02  3.4747997E-04  1.2944859E-02  contract inside
+
+CONVERGENCE ACHIEVED AFTER 37 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+38          404        1.4554795E-02 1.4902275E-02  3.4747997E-04  1.2944859E-02  contract inside
+39          604        1.4554795E-02 1.4687506E-02  1.3271128E-04  1.1507549E-02  contract inside
+40          804        1.4554795E-02 1.4660470E-02  1.0567482E-04  6.4724294E-03  contract outside
+41          104        1.4554795E-02 1.4606422E-02  5.1626846E-05  4.8543221E-03  contract outside
+42          124        1.4554795E-02 1.4571163E-02  1.6367971E-05  4.0456226E-03  contract outside
+43          144        1.4554795E-02 1.4567504E-02  1.2709084E-05  2.4667060E-03  contract inside
+44          164        1.4554795E-02 1.4561152E-02  6.3572076E-06  2.4667060E-03  contract outside
+45          184        1.4554795E-02 1.4556887E-02  2.0917403E-06  9.6224009E-04  contract outside
+46          204        1.4554795E-02 1.4556284E-02  1.4884753E-06  7.7586983E-04  contract inside
+47          224        1.4554795E-02 1.4555578E-02  7.8255687E-07  6.0165466E-04  contract outside
+48          244        1.4554795E-02 1.4555054E-02  2.5880928E-07  5.2073783E-04  contract outside
+49          264        1.4554795E-02 1.4554984E-02  1.8853556E-07  3.1385703E-04  contract inside
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+50          274        1.4554795E-02 1.4554891E-02  9.5533949E-08  3.1385703E-04  reflect-0
+51          294        1.4554795E-02 1.4554887E-02  9.1645287E-08  2.2166387E-04  contract inside
+52          314        1.4554795E-02 1.4554824E-02  2.8750841E-08  1.8190466E-04  contract outside
+53          334        1.4554795E-02 1.4554819E-02  2.3516938E-08  1.1257138E-04  contract inside
+54          344        1.4554795E-02 1.4554805E-02  9.8920713E-09  1.1257138E-04  reflect-0
+55          364        1.4554795E-02 1.4554804E-02  8.6486331E-09  8.0650575E-05  contract inside
+56          384        1.4554795E-02 1.4554797E-02  1.9932225E-09  6.2809483E-05  contract inside
+
+CONVERGENCE ACHIEVED AFTER 57 ITERATIONS!
+
+The function converged to a solution x.
+=== start_inf
+
+Simplex initialization...
+Done!
+
+Objective function value: Inf
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           7                                                  5.0000000E-02  shrink
+2           11                                                 2.5000000E-02  shrink
+3           15                                                 1.2500000E-02  shrink
+4           19                                                 6.2500000E-03  shrink
+5           23                                                 3.1250000E-03  shrink
+6           27                                                 1.5625000E-03  shrink
+7           31                                                 7.8125000E-04  shrink
+8           35                                                 3.9062500E-04  shrink
+9           39                                                 1.9531250E-04  shrink
+10          43                                                 9.7656250E-05  shrink
+11          47                                                 4.8828125E-05  shrink
+12          51                                                 2.4414063E-05  shrink
+13          55                                                 1.2207031E-05  shrink
+14          59                                                 6.1035156E-06  shrink
+15          63                                                 3.0517578E-06  shrink
+Maximum number of objective function calls has been exceeded!
+=== jump
+
+Simplex initialization...
+Done!
+
+Objective function value: -0.945
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           4           -9.9000000E-01  -9.4500000E-01  4.5000000E-02  4.5000000E-02  reflect-1
+2           6           -9.9000000E-01  -9.6750000E-01  2.2500000E-02  2.2500000E-02  contract inside
+3           8           -9.9000000E-01  -9.7875000E-01  1.1250000E-02  1.1250000E-02  contract inside
+4           10          -9.9000000E-01  -9.8437500E-01  5.6250000E-03  5.6250000E-03  contract inside
+5           12          -9.9562500E-01  -9.9000000E-01  5.6250000E-03  5.6250000E-03  reflect-1
+6           14          -9.9562500E-01  -9.9281250E-01  2.8125000E-03  2.8125000E-03  contract inside
+7           16          -9.9843750E-01  -9.9562500E-01  2.8125000E-03  2.8125000E-03  reflect-1
+8           18          -9.9843750E-01  -9.9703125E-01  1.4062500E-03  1.4062500E-03  contract inside
+9           20          -9.9984375E-01  -9.9843750E-01  1.4062500E-03  1.4062500E-03  reflect-1
+10          22          -9.9984375E-01  -9.9914063E-01  7.0312500E-04  7.0312500E-04  contract inside
+11          24          -9.9984375E-01  -9.9949219E-01  3.5156250E-04  3.5156250E-04  contract inside
+12          26          -9.9984375E-01  -9.9966797E-01  1.7578125E-04  1.7578125E-04  contract inside
+13          28          -9.9984375E-01  -9.9975586E-01  8.7890625E-05  8.7890625E-05  contract inside
+14          30          -9.9993164E-01  -9.9984375E-01  8.7890625E-05  8.7890625E-05  reflect-1
+
+CONVERGENCE ACHIEVED AFTER 15 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+16          30          -9.9993164E-01  -9.7368344E-01  2.6248206E-02  2.6248206E-02  contract outside
+
+CONVERGENCE ACHIEVED AFTER 17 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+18          30          -9.9993164E-01  -9.7368344E-01  2.6248206E-02  2.6248206E-02  contract outside
+19          50          -9.9993164E-01  -9.8680754E-01  1.3124103E-02  1.3124103E-02  contract inside
+20          70          -9.9993164E-01  -9.9336959E-01  6.5620514E-03  6.5620514E-03  contract inside
+21          90          -9.9993164E-01  -9.9665061E-01  3.2810257E-03  3.2810257E-03  contract inside
+22          11          -9.9993164E-01  -9.9829113E-01  1.6405128E-03  1.6405128E-03  contract inside
+23          13          -9.9993164E-01  -9.9911138E-01  8.2025642E-04  8.2025642E-04  contract inside
+24          15          -9.9993164E-01  -9.9952151E-01  4.1012821E-04  4.1012821E-04  contract inside
+25          17          -9.9993164E-01  -9.9972658E-01  2.0506411E-04  2.0506411E-04  contract inside
+26          19          -9.9993164E-01  -9.9982911E-01  1.0253205E-04  1.0253205E-04  contract inside
+27          21          -9.9993164E-01  -9.9988037E-01  5.1266026E-05  5.1266026E-05  contract inside
+28          23          -9.9998291E-01  -9.9993164E-01  5.1266026E-05  5.1266026E-05  reflect-1
+
+NO SIGNIFICANT IMPROVEMENT AFTER 11 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+30          26          -9.9998291E-01  -9.7498333E-01  2.4999573E-02  2.4999573E-02  contract outside
+
+CONVERGENCE ACHIEVED AFTER 31 ITERATIONS!
+
+The function converged to a solution x.
+=== steep
+
+Simplex initialization...
+Done!
+
+Objective function value: 550000
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           4          1.0000000E+05 5.5000000E+05  4.5000000E+05  4.5000000E-02  reflect-1
+2           6          1.0000000E+05 1.2500000E+05  2.5000000E+04  2.2500000E-02  contract outside
+3           8          1.2500000E+04 1.0000000E+05  8.7500000E+04  1.1250000E-02  contract inside
+4           10         1.2500000E+04 4.3750000E+04  3.1250000E+04  5.6250000E-03  contract inside
+5           12         1.2500000E+04 1.5625000E+04  3.1250000E+03  2.8125000E-03  contract inside
+6           14         1.5625000E+03 1.2500000E+04  1.0937500E+04  1.4062500E-03  contract inside
+7           16         1.5625000E+03 5.4687500E+03  3.9062500E+03  7.0312500E-04  contract inside
+8           18         1.5625000E+03 1.9531250E+03  3.9062500E+02  3.5156250E-04  contract inside
+9           20         1.9531250E+02 1.5625000E+03  1.3671875E+03  1.7578125E-04  contract inside
+10          22         1.9531250E+02 6.8359375E+02  4.8828125E+02  8.7890625E-05  contract inside
+11          24         1.9531250E+02 2.4414062E+02  4.8828125E+01  4.3945313E-05  contract inside
+
+CONVERGENCE NOT ACHIEVED AFTER 12 ITERATIONS! IMPROVING TOO SLOWLY!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+13          34         1.9531250E+02 2.6230981E+05  2.6211450E+05  2.6250513E-02  contract outside
+
+CONVERGENCE NOT ACHIEVED AFTER 14 ITERATIONS! IMPROVING TOO SLOWLY!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+15          34         1.9531250E+02 2.6230981E+05  2.6211450E+05  2.6250513E-02  contract outside
+
+CONVERGENCE NOT ACHIEVED AFTER 16 ITERATIONS! IMPROVING TOO SLOWLY!
+
+The function converged to a solution x.
+=== flat
+
+Simplex initialization...
+Done!
+
+Objective function value: 7.0225e-08
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           72         1.3897747E-12 7.0225000E-08  7.0223610E-08  2.6382111E-01  expand-opt
+2           74         1.3897747E-12 1.7090769E-08  1.7089380E-08  1.3191056E-01  contract outside
+3           76         1.3897747E-12 4.1959809E-09  4.1945911E-09  6.5955278E-02  contract inside
+4           78         1.3897747E-12 1.0111606E-09  1.0097709E-09  3.2977639E-02  contract inside
+5           80         1.3897747E-12 2.3439403E-10  2.3300426E-10  1.6488820E-02  contract inside
+6           82         1.3897747E-12 4.9921611E-11  4.8531836E-11  8.2444098E-03  contract inside
+7           84         1.3897747E-12 8.6631197E-12  7.2733450E-12  4.1222049E-03  contract inside
+8           86         7.7830395E-13 1.3897747E-12  6.1147080E-13  2.0611024E-03  contract inside
+9           88         2.2003527E-14 7.7830395E-13  7.5630042E-13  1.0305512E-03  contract inside
+10          90         2.2003527E-14 1.3464478E-13  1.1264126E-13  5.1527561E-04  contract inside
+11          92         1.1946916E-14 2.2003527E-14  1.0056611E-14  2.5763781E-04  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 11 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+14          32         1.1946916E-14 6.8348611E-10  6.8347416E-10  2.6252869E-02  contract outside
+15          52         1.1946916E-14 1.6944574E-10  1.6943380E-10  1.3126435E-02  contract inside
+16          72         1.1946916E-14 4.1653023E-11  4.1641076E-11  6.5632173E-03  contract inside
+17          92         1.1946916E-14 1.0063530E-11  1.0051583E-11  3.2816086E-03  contract inside
+18          11         1.1946916E-14 2.3454995E-12  2.3335526E-12  1.6408043E-03  contract inside
+19          13         1.1946916E-14 5.0566351E-13  4.9371660E-13  8.2040216E-04  contract inside
+20          15         1.1946916E-14 9.0540288E-14  7.8593373E-14  4.1020108E-04  contract inside
+21          17         9.1773704E-15 1.1946916E-14  2.7695454E-15  2.0510054E-04  contract inside
+22          19         4.5585149E-17 9.1773704E-15  9.1317852E-15  1.0255027E-04  contract inside
+23          21         4.5585149E-17 1.9823383E-15  1.9367531E-15  5.1275135E-05  contract inside
+24          23         4.5585149E-17 3.5667684E-16  3.1109169E-16  2.5637568E-05  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 11 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+27          33         4.5585149E-17 6.8871738E-10  6.8871734E-10  2.6250177E-02  contract outside
+28          53         4.5585149E-17 1.7209076E-10  1.7209072E-10  1.3125089E-02  contract inside
+29          73         4.5585149E-17 4.2978417E-11  4.2978371E-11  6.5625443E-03  contract inside
+30          93         4.5585149E-17 1.0722484E-11  1.0722439E-11  3.2812722E-03  contract inside
+31          11         4.5585149E-17 2.6695782E-12  2.6695326E-12  1.6406361E-03  contract inside
+32          13         4.5585149E-17 6.6189022E-13  6.6184464E-13  8.2031804E-04  contract inside
+33          15         4.5585149E-17 1.6273748E-13  1.6269190E-13  4.1015902E-04  contract inside
+34          17         4.5585149E-17 3.9333929E-14  3.9288344E-14  2.0507951E-04  contract inside
+35          19         4.5585149E-17 9.1753558E-15  9.1297706E-15  1.0253975E-04  contract inside
+36          21         4.5585149E-17 1.9818701E-15  1.9362850E-15  5.1269877E-05  contract inside
+37          23         4.5585149E-17 3.5657755E-16  3.1099240E-16  2.5634939E-05  contract inside
+
+NO SIGNIFICANT IMPROVEMENT AFTER 11 ITERATIONS!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+
+MAXIMUM NUMBER OF SIMPLEX REINITIALIZATION EXCEEDED (1)!
+
+39          26         4.5585149E-17 6.2467090E-10  6.2467085E-10  2.5000169E-02  contract outside
+40          28         4.5585149E-17 1.5608336E-10  1.5608332E-10  1.2500084E-02  contract inside
+41          30         4.5585149E-17 3.8978677E-11  3.8978631E-11  6.2500422E-03  contract inside
+42          32         4.5585149E-17 9.7236042E-12  9.7235586E-12  3.1250211E-03  contract inside
+43          34         4.5585149E-17 2.4203857E-12  2.4203401E-12  1.5625105E-03  contract inside
+44          36         4.5585149E-17 5.9985582E-13  5.9981024E-13  7.8125527E-04  contract inside
+45          38         4.5585149E-17 1.4736075E-13  1.4731517E-13  3.9062764E-04  contract inside
+46          40         4.5585149E-17 3.5555681E-14  3.5510096E-14  1.9531382E-04  contract inside
+47          42         4.5585149E-17 8.2637612E-15  8.2181760E-15  9.7656909E-05  contract inside
+48          44         4.5585149E-17 1.7704552E-15  1.7248700E-15  4.8828455E-05  contract inside
+49          46         4.5585149E-17 3.1196567E-16  2.6638052E-16  2.4414227E-05  contract inside
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+50          48         2.9761784E-17 4.5585149E-17  1.5823365E-17  1.2207114E-05  contract inside
+51          50         4.2006040E-19 2.9761784E-17  2.9341723E-17  6.1035568E-06  contract inside
+52          52         4.2006040E-19 5.7775706E-18  5.3575102E-18  3.0517784E-06  contract inside
+53          54         4.2006040E-19 7.7047760E-19  3.5041720E-19  1.5258892E-06  contract inside
+54          56         1.3184536E-20 4.2006040E-19  4.0687587E-19  7.6294460E-07  contract inside
+55          58         1.3184536E-20 7.1101353E-20  5.7916817E-20  3.8147230E-07  contract inside
+56          60         5.7626649E-21 1.3184536E-20  7.4218706E-21  1.9073615E-07  contract inside
+57          62         3.7853038E-22 5.7626649E-21  5.3841345E-21  9.5368075E-08  contract inside
+58          64         3.7853038E-22 7.9683018E-22  4.1829981E-22  4.7684038E-08  contract inside
+59          66         1.9238414E-23 3.7853038E-22  3.5929196E-22  2.3842019E-08  contract inside
+60          68         1.9238414E-23 5.6773931E-23  3.7535516E-23  1.1921009E-08  contract inside
+61          70         2.4785562E-24 1.9238414E-23  1.6759858E-23  5.9605048E-09  contract inside
+62          72         1.9765806E-24 2.4785562E-24  5.0197561E-25  2.9802523E-09  contract inside
+63          74         7.0924975E-27 1.9765806E-24  1.9694881E-24  1.4901261E-09  contract inside
+64          76         7.0924975E-27 4.3671749E-25  4.2962500E-25  7.4506301E-10  contract inside
+65          78         7.0924975E-27 8.3125241E-26  7.6032744E-26  3.7253145E-10  contract inside
+66          80         7.0924975E-27 1.0413960E-26  3.3214629E-27  1.8626578E-10  contract inside
+67          82         7.9494683E-29 7.0924975E-27  7.0130028E-27  9.3132946E-11  contract inside
+68          84         7.9494683E-29 1.4175639E-27  1.3380692E-27  4.6566528E-11  contract inside
+
+CONVERGENCE ACHIEVED AFTER 69 ITERATIONS!
+
+The function converged to a solution x.
+=== maxiter_7
+
+Simplex initialization...
+Done!
+
+Objective function value: 20.05
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           20         4.1718824E+00 2.4200000E+01  2.0028118E+01  1.5833745E-01  expand-opt
+2           21         4.1718824E+00 2.0050000E+01  1.5878118E+01  1.5833745E-01  reflect-0
+3           23         4.1718824E+00 8.8049689E+00  4.6330865E+00  7.9168726E-02  contract outside
+4           25         4.1718824E+00 4.8162056E+00  6.4432318E-01  5.0000000E-02  contract outside
+5           27         4.1718824E+00 4.4810131E+00  3.0913073E-01  5.0000000E-02  contract inside
+6           29         4.1718824E+00 4.2855398E+00  1.1365737E-01  2.9188314E-02  contract inside
+
+MAXIMUM NUMBER OF ITERATIONS EXCEEDED (7)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+8           49         4.1718824E+00 4.5676735E+00  3.9579112E-01  5.7276132E-02  contract inside
+9           69         4.1718824E+00 4.4212711E+00  2.4938872E-01  3.2217824E-02  contract inside
+10          89         4.1718824E+00 4.2531936E+00  8.1311175E-02  3.2217824E-02  contract inside
+11          10         4.1718824E+00 4.2438657E+00  7.1983258E-02  1.9912405E-02  contract inside
+12          12         4.1718824E+00 4.2094201E+00  3.7537672E-02  1.9912405E-02  contract outside
+13          16         4.1147134E+00 4.1913028E+00  7.6589425E-02  3.6486126E-02  expand-opt
+
+MAXIMUM NUMBER OF ITERATIONS EXCEEDED (7)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+15          46         4.1147134E+00 4.5821113E+00  4.6739794E-01  5.5745294E-02  contract inside
+16          66         4.1147134E+00 4.2814112E+00  1.6669788E-01  3.1356728E-02  contract inside
+17          86         4.1147134E+00 4.2221221E+00  1.0740879E-01  3.1356728E-02  contract inside
+18          10         4.1147134E+00 4.1569066E+00  4.2193296E-02  1.5114153E-02  contract outside
+19          14         4.0422153E+00 4.1321053E+00  8.9890019E-02  3.6815847E-02  expand-opt
+20          15         4.0422153E+00 4.1147134E+00  7.2498028E-02  3.6815847E-02  reflect-0
+
+MAXIMUM NUMBER OF ITERATIONS EXCEEDED (7)!
+
+Maximum number of iterations has been exceeded!
+=== maxfcall_20
+
+Simplex initialization...
+Done!
+
+Objective function value: 20.05
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+1           20         4.1718824E+00 2.4200000E+01  2.0028118E+01  1.5833745E-01  expand-opt
+
+MAXIMUM NUMBER OF OBJECTIVE FUNCTION CALLS EXCEEDED (20)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+3           40         4.1718824E+00 4.5676735E+00  3.9579112E-01  5.7276132E-02  contract inside
+4           60         4.1718824E+00 4.4212711E+00  2.4938872E-01  3.2217824E-02  contract inside
+5           80         4.1718824E+00 4.2531936E+00  8.1311175E-02  3.2217824E-02  contract inside
+6           10         4.1718824E+00 4.2438657E+00  7.1983258E-02  1.9912405E-02  contract inside
+7           12         4.1718824E+00 4.2094201E+00  3.7537672E-02  1.9912405E-02  contract outside
+8           16         4.1147134E+00 4.1913028E+00  7.6589425E-02  3.6486126E-02  expand-opt
+9           20         4.0797372E+00 4.1718824E+00  9.2145190E-02  5.8830983E-02  expand-opt
+
+MAXIMUM NUMBER OF OBJECTIVE FUNCTION CALLS EXCEEDED (20)!
+
+(Re)Start with a lager simplex based on the best current values for the control variables.
+
+#Iter.      #FnCalls.   Best Value      Worst Value     Norm(f)        Norm(x)        Move
+11          40         4.0797372E+00 4.4126819E+00  3.3294466E-01  5.4187505E-02  contract inside
+12          60         4.0797372E+00 4.3076328E+00  2.2789562E-01  5.4187505E-02  contract inside
+13          80         4.0797372E+00 4.1475999E+00  6.7862652E-02  3.2173831E-02  contract inside
+14          90         4.0797372E+00 4.1267571E+00  4.7019904E-02  3.2173831E-02  reflect-0
+15          13         3.9962322E+00 4.1039229E+00  1.0769061E-01  5.8945845E-02  expand-opt
+16          15         3.9962322E+00 4.0797372E+00  8.3504965E-02  4.7092329E-02  contract inside
+17          19         3.8936737E+00 4.0425637E+00  1.4889007E-01  7.4091041E-02  expand-opt
+18          23         3.7722965E+00 3.9962322E+00  2.2393577E-01  1.3291294E-01  expand-opt
+Maximum number of objective function calls has been exceeded!

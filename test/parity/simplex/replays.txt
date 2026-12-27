@@ -1,0 +1,48 @@
+# The replays of the simplex routine on analytic objectives: name|objective (simplex_objective.m, SX_OBJECTIVES in test_simplex.jl)|start|flags|options
+# Flags: o: what the routine prints is kept (replay_output.txt). The options are fields of MATLAB's options_.simplex, on top of its defaults.
+rosenbrock|rosenbrock|-1.2 1||
+rosenbrock_tight|rosenbrock|-1.2 1||tolerance.f=1e-12;tolerance.x=1e-9
+rosenbrock_5|rosenbrock|0.3 -0.4 0.5 0.6 -0.7||tolerance.f=1e-8
+rosenbrock_far|rosenbrock|-40 25 3||
+quadratic_1|quadratic|7|o|
+quadratic_1_long|quadratic|0.001||tolerance.f=1e-10;tolerance.x=1e-10
+quadratic_3|quadratic|2 -1 30||
+quadratic_10_calls|quadratic|1 -2 3 -4 5 -6 7 -8 9 -10||maxfcallfactor=30
+zeros|quadratic|0 1 0||
+zeros_all|rosenbrock|0 0||
+steps|steps|-1.2 1|o|
+steps_4|steps|1.5 -0.5 0.5 1.25||tolerance.f=1e-3
+mckinnon|mckinnon|0.5 0.8|o|
+wall_inf|wall_inf|0.99 2||
+wall_inf_zero|wall_inf|0.99 0||
+wall_big|wall_big|0.99 2|o|
+start_big|wall_big|1.05 2||
+start_inf|start_inf|1.05 2|o|maxfcall=60
+nan_region|nan_region|0.99 2||
+jump|jump|0.9|o|
+steep|steep|0.9|o|tolerance.x=0.01
+steep_2|steep|0.9 3||tolerance.x=0.03
+jump_2|jump|0.9 3||
+flat|flat|0.7|o|tolerance.x=1e-10
+flat_2|flat|0.7 -0.4||tolerance.x=1e-12
+flat_limit|flat|0.7 -0.4||tolerance.x=1e-12;max_no_improvements=3
+maxiter_1|rosenbrock|-1.2 1||maxiter=1
+maxiter_2|rosenbrock|-1.2 1||maxiter=2
+maxiter_7|rosenbrock|-1.2 1|o|maxiter=7
+maxiter_half|rosenbrock|-1.2 1||maxiter=7.5
+maxfcall_3|rosenbrock|-1.2 1||maxfcall=3
+maxfcall_20|rosenbrock|-1.2 1|o|maxfcall=20
+maxfcall_21|rosenbrock|-1.2 1||maxfcall=21
+maxfcall_22|rosenbrock|-1.2 1||maxfcall=22
+maxfcall_23|rosenbrock|-1.2 1||maxfcall=23
+both_limits|rosenbrock|-1.2 1||maxfcall=20;maxiter=7
+size_large|rosenbrock|-1.2 1||delta_factor=0.8
+size_negative|quadratic|2 -1 30||delta_factor=-0.1
+coefficients|rosenbrock|-1.2 1||reflection_parameter.value=0.9;expansion_parameter.value=1.8;expansion_parameter.optim=1;contraction_parameter.value=0.4;shrink_parameter.value=0.7
+plain_expansion|rosenbrock|-1.2 1||expansion_parameter.value=2
+random_reflection|rosenbrock|-1.2 1||reflection_parameter.random=1;maxfcall=400
+random_expansion|rosenbrock|-1.2 1||expansion_parameter.random=1;maxfcall=400
+random_shrink|steps|-1.2 1||shrink_parameter.random=1;maxfcall=400
+random_all|steps|-1.2 1||reflection_parameter.random=1;expansion_parameter.random=1;expansion_parameter.optim=1;contraction_parameter.random=1;shrink_parameter.random=1;maxfcall=400
+random_contraction_not_drawn|rosenbrock|-1.2 1||expansion_parameter.random=0;contraction_parameter.random=1;maxfcall=400
+random_contraction_drawn|rosenbrock|-1.2 1||expansion_parameter.random=1;contraction_parameter.random=0;maxfcall=400
