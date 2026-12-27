@@ -157,7 +157,13 @@ end
 context = @dynare "models/initialization/neoclassical1" "stoponerror"
 context = @dynare "models/initialization/neoclassical5" "stoponerror"
 using PATHSolver
+# `lmmcp` is MATLAB's LMMCP solver since 2026-12-27 (src/perfectforesight/lmmcp.jl): it stops within 1e-8 of a bound, so
+# investment is not exactly 0 in the periods of the constraint (-7.5e-9 at most, MATLAB Dynare 7.2's values to 1e-15, checked by a
+# MATLAB run; the parity tests of lmmcp are in parity/perfect_foresight and parity/ramsey_constraints). The check that the
+# investment is exactly at its bound holds for PATH, which `lmmcp` used to be: the same model with solve_algo = 11.
 context = @dynare "models/irreversible/irbc2a" "stoponerror"
+@test Dynare.deterministic_simulation(context).status
+context = @dynare "models/irreversible/irbc2a_path" "stoponerror"
 @test all(Matrix(simulation("i"))[10:50] .≈ 0)
 
 # Last, because it fails (BASELINE.md, Error A: the preprocessor does not accept its native

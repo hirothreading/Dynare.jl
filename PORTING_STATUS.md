@@ -2975,6 +2975,11 @@ Still open:
     that state is the partial simulation: the second call then reports success for a part of the shocks (`nk_max_twice`: 66 %), as
     MATLAB.
   - `tolf`, `tolx`, `maxit` have no effect with `lmmcp` (MATLAB passes them to no one). Reproduced.
+  - *An older check changed its solver, not its assertion* (`test/runtests.jl`, `test/models/irreversible/irbc2a.mod`): it asserts that
+    investment is exactly 0 in the periods of the irreversibility constraint. That held because `lmmcp` was PATH; MATLAB's LMMCP
+    stops within 1e-8 of the bound (-7.5e-9 at most there, and Dynare.jl's path is MATLAB Dynare 7.2's to 1e-15: the lead's MATLAB
+    run on the stock files, not a fixture). The assertion now runs on the same model with PATH asked for (`irbc2a_path.mod`,
+    `stack_solve_algo=7, solve_algo=11`), where it holds; `irbc2a.mod` itself must still solve.
   - `lmmcp` stays on for later simulations (`options_.lmmcp.status`). Reproduced (not for `extended_path`). The other solver options
     that persist in MATLAB (`stack_solve_algo`, `solve_algo`, `maxit`, ...) still don't in Dynare.jl.
   - The lines `options_.stack_solve_algo = 7; options_.solve_algo = 10;` of a `.mod` file (Dynare's `test1.mod` has them) are read for
