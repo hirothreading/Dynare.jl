@@ -352,9 +352,12 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
    x86_64; the scripts print every NaN as one value since then); the Hessian on 12 tasks is 2.5 (SW2007) to 4.1 times
    (NKM with the PKF) faster than with Julia's library at its best task count, one task 2 to 5 % slower
    (`benchmark/RESULTS.md`); the full suite under Julia 1.13 passes with it there (`beafd56`, 90 test sets, the counts
-   of the run with Julia's library). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **For the
-   user:** whether to make a package of it (one library built with gfortran, no second library for `dgges`) or keep it a local build; reporting
-   the patch to OpenBLAS. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
+   of the run with Julia's library). Not checked under Julia 1.10 (OpenBLAS 0.3.23; the patch applies to its source). **The
+   user's decisions of 2026-12-27:** make a package of it and the default, if performance is improved; and report the
+   patch to OpenBLAS (draft in `upstream-reports/openblas/`, for the user to read before it is posted; the lock sites
+   are unchanged in OpenBLAS's develop branch of 2026-12-26). Open for the package: one library per architecture and
+   per OpenBLAS version of the supported Julia releases (0.3.23, 0.3.29, 0.3.30), where the artifacts are hosted, and
+   what "the default" does on one task, where the Mac Pro build is 2 to 5 % slower. With the lock gone, `MODE_SEARCH_MAX_TASKS = 4` and line searches evaluated ahead are worth
    measuring again.
 3. Widening the port: phases 5 and 6 below are now in scope, after 1 and 2, with the open preprocessor question
    (no registered 7.2 build). CLAUDE.md section 2 says so since 2026-12-26 (updated at the user's request).

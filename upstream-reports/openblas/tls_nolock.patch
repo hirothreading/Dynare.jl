@@ -1,0 +1,50 @@
+--- a/driver/others/memory.c	2026-12-26 01:54:29
++++ b/driver/others/memory.c	2026-12-26 01:54:29
+@@ -594,12 +594,7 @@
+ /* Returns a pointer to the start of the per-thread memory allocation data */
+ static __inline struct alloc_t ** get_memory_table(void) {
+ #if defined(SMP)
+-LOCK_COMMAND(&key_lock);
+-lsk=local_storage_key;
+-UNLOCK_COMMAND(&key_lock);
+-  if (!lsk) {
+-    blas_memory_init();
+-  }
++  /* no lock: the key is created before memory_initialized is set, which blas_memory_alloc has read with a fence */
+ #  if defined(OS_WINDOWS)
+   struct alloc_t ** local_memory_table = (struct alloc_t **)TlsGetValue(local_storage_key);
+ #  else
+@@ -608,14 +603,7 @@
+ #else
+   static struct alloc_t ** local_memory_table = NULL;
+ #endif /* defined(SMP) */
+-#if defined (SMP)
+-LOCK_COMMAND(&key_lock);
+-lsk=local_storage_key;
+-UNLOCK_COMMAND(&key_lock);
+-  if (lsk && !local_memory_table) {
+-#else
+  if (!local_memory_table) {
+-#endif /* defined(SMP) */
+     local_memory_table = (struct alloc_t **)malloc(sizeof(struct alloc_t *) * NUM_BUFFERS);
+     memset(local_memory_table, 0, sizeof(struct alloc_t *) * NUM_BUFFERS);
+ #if defined(SMP)
+@@ -1194,9 +1182,8 @@
+ 
+ #if defined(SMP) && !defined(USE_OPENMP)
+ int mi;
+-LOCK_COMMAND(&alloc_lock);
+ mi=memory_initialized;
+-UNLOCK_COMMAND(&alloc_lock);
++__atomic_thread_fence(__ATOMIC_ACQUIRE);
+   if (!LIKELY_ONE(mi)) {
+ #else
+   if (!LIKELY_ONE(memory_initialized)) {
+@@ -1226,6 +1213,7 @@
+ #endif
+ #endif
+ 
++      __atomic_thread_fence(__ATOMIC_RELEASE);
+       memory_initialized = 1;
+ 
+ #if defined(SMP) && !defined(USE_OPENMP)
