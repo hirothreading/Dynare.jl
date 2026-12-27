@@ -1,0 +1,4 @@
+# The osr cases of the cmaes parity test: name|commands added at the end of osr_example.mod
+osr_one_param|optim_weights; inflation 1; y 1; end; osr_params gammac0; osr_params_bounds; gammac0, 0, 5; end; osr(order=1,irf=0,opt_algo=9,silent_optimizer);
+osr_bounds|optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr_params_bounds; gamma_inf_, 0, 2.5; end; osr(order=1,irf=0,opt_algo=9,silent_optimizer);
+osr_wide_bounds|optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0; osr_params_bounds; gammax0, -50, 50; gammac0, -50, 50; end; osr(order=1,irf=0,opt_algo=9,silent_optimizer);

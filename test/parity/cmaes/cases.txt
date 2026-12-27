@@ -1,0 +1,55 @@
+# Cases of the cmaes parity test: name|objective|start|lower bounds|upper bounds|optim|other options of Dynare
+# objective: the kind of cmaes_objective.m and test_cmaes.jl. Vectors: numbers separated by spaces (inf allowed); no bounds: empty.
+# optim: the option as the preprocessor writes it. Other options: silent (silent_optimizer).
+quadratic_1|quadratic|2||||
+quadratic_1_bounds|quadratic|2|0|5||
+quadratic_2|quadratic|1 -1||||
+quadratic_3_bounds|quadratic|1 -1 2|-4 -4 -4|4 4 4||
+quadratic_6_free|quadratic|1 -1 2 0 0.5 -0.5||||
+quadratic_8|quadratic|1 1 1 1 1 1 1 1|-5 -5 -5 -5 -5 -5 -5 -5|5 5 5 5 5 5 5 5||
+correlated_4|correlated|1 -1 2 0|-3 -3 -3 -3|3 3 3 3||
+ellipsoid_3|ellipsoid|2 2 2|-5 -5 -5|5 5 5||
+ellipsoid_5|ellipsoid|1 1 1 1 1|-3 -3 -3 -3 -3|3 3 3 3 3||
+rosenbrock_2|rosenbrock|-1.2 1|-3 -3|3 3||
+rosenbrock_4|rosenbrock|-1.2 1 -1.2 1|-3 -3 -3 -3|3 3 3 3||
+rastrigin_2|rastrigin|2.2 -1.7|-5 -5|5 5||
+large_value|large_value|0.1 0.1|-2 -2|2 2||
+nan_region|nan_region|0.1 0.1|-2 -2|2 2||
+inf_region|inf_region|0.1 0.1|-2 -2|2 2||
+nan_start|nan_region|1.5 1.5|-2 -2|2 2||
+inf_start|inf_region|1.5 1.5|-2 -2|2 2||
+large_value_start|large_value|1.5 1.5|-2 -2|2 2||
+flat|flat|1 1|-2 -2|2 2||
+flat_free|flat|1 1 1||||
+start_on_bound|quadratic|0 4|0 -4|3 4||
+start_near_bound|quadratic|1e-9 3.999999|0 -4|3 4||
+start_outside|quadratic|-1 7|0 -4|3 4||
+optimum_outside|quadratic|2 2 2|1 1 -4|5 5 4||
+optimum_on_bound|quadratic|2 2|0.5 -4|5 4||
+optimum_outside_corr|correlated|2 2 2 2|1 1 -4 0.7|5 5 4 5||
+one_sided_low|quadratic|2 2|1 -inf|inf inf||
+one_sided_up|quadratic|-2 -2|-inf -inf|inf 0.2||
+one_sided_mixed|correlated|-2 -2 1|-inf -3 0.9|0.1 3 inf||
+scales|quadratic|0.5 0.5 0.5|0 0 -1e8|1 1e-1 1e8||
+scales_wide|quadratic|0.5 5e-9 0.5|0 0 -1e4|1 1e-8 1e4||
+unbounded_objective|linear|1 1||||
+minus_infinity|minus_infinity|1 1|-2 -2|2 2||
+rough_2|rough|1 -1|-4 -4|4 4||
+rough_tight|rough|1 -1|-4 -4|4 4|''TolFun'',0,''TolX'',0|
+stagnation|irregular|1 -1|-4 -4|4 4|''TolFun'',0,''TolX'',0|
+huge_start|quadratic|1e15||||
+maxiter|rosenbrock|-1.2 1|-3 -3|3 3|''MaxIter'',7|
+maxfunevals|rosenbrock|-1.2 1|-3 -3|3 3|''MaxFunEvals'',50|
+tolfun|rosenbrock|-1.2 1|-3 -3|3 3|''TolFun'',1e-2|
+tolx|rosenbrock|-1.2 1|-3 -3|3 3|''TolX'',1e-2|
+tolfun_zero|quadratic|1 -1|-4 -4|4 4|''TolFun'',0|
+tolerances_zero|quadratic|1 -1|-4 -4|4 4|''TolFun'',0,''TolX'',0|
+tolerances_zero_corr|correlated_zero|1 -1 2|-4 -4 -4|4 4 4|''TolFun'',0,''TolX'',0|
+ellipsoid_extreme|ellipsoid_extreme|1 1|-4 -4|4 4|''TolFun'',0,''TolX'',0|
+absolute|absolute|1.5 -1|-4 -4|4 4|''TolFun'',0,''TolX'',0|
+several_options|quadratic|1 -1|-4 -4|4 4|''MaxIter'',30,''MaxFunEvals'',1000,''TolFun'',1e-12,''TolX'',1e-12|
+option_twice|quadratic|1 -1|-4 -4|4 4|''MaxIter'',30,''MaxIter'',5|
+unknown_option|quadratic|1 -1|-4 -4|4 4|''SaveVariables'',1,''MaxIter'',3|
+verbosity_savefiles|quadratic|1 -1|-4 -4|4 4|''verbosity'',0,''SaveFiles'',0|
+savefiles_one|quadratic|1 -1|-4 -4|4 4|''SaveFiles'',1,''verbosity'',1,''MaxIter'',12|
+silent|quadratic|1 -1|-4 -4|4 4|''MaxIter'',12|silent

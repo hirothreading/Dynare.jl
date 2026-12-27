@@ -87,6 +87,7 @@ include("occbin/ivf.jl")
 include("occbin/smoother.jl")
 include("occbin/graph.jl")
 include("estimation/estimation.jl")
+include("estimation/cmaes.jl")
 include("estimation/mcmc_diagnostics.jl")
 include("estimation/posterior_graphs.jl")
 export covariance, mode_compute!, output_MCMCChains, plot_MCMCChains, plot_priors 
