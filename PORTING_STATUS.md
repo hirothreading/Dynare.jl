@@ -2568,8 +2568,34 @@ Decided by the user on 2026-12-22:
     xpressive: no compiled Boost library) and a C++20 compiler. The Mac Pro has all but Boost (Homebrew meson 1.13,
     ninja, bison 3.8, clang 23); the Mac mini has only flex and Apple's clang 17 (its bison is 2.3). Neither has
     Docker, which a BinaryBuilder build of a jll for every platform needs (a Linux machine or a CI service).
-  - Phases 5 and 6 don't wait for it: the stock 7.2 binary is selectable (`DYNARE_PREPROCESSOR`), and tests that
-    depend on the binary branch on `PP_STOCK_72`.
+  - Phases 5 and 6 don't wait for it: the stock 7.2 binary is selectable (`DYNARE_PREPROCESSOR`).
+  **Step 2, a local build: done 2026-12-27** (with the user's yes for the installs and the builds). `preprocessor/`
+  holds the build script and the five replayed commits as patches (`preprocessor/README.md`); the binary is
+  `preprocessor/build/dynare-preprocessor` (ignored by git), used only when `DYNARE_PREPROCESSOR` names it: the pin
+  and the default are unchanged.
+  - Built on the Mac mini (Apple clang 17, 20 seconds) and on the Mac Pro (one minute; its SDK's libc++ needs
+    `-fexperimental-library` for `std::jthread`, which the script adds). Installed with Homebrew for it: meson, ninja,
+    bison and boost on the Mac mini (with Python 3.15 and OpenSSL 4 as dependencies: `python3` of Homebrew is now 3.15),
+    boost on the Mac Pro (compiled from source: Homebrew has no bottles for Intel any more).
+  - All 1122 `.mod` files under `test/` through the three binaries on the Mac mini (`language=julia json=compute
+    notmpterms`): the stock 7.2 binary accepts 924, the new build these and the six files with Julia-only syntax
+    (930), the pinned build 907. On the 924, `model/json` and `model/julia` of the new build are byte-identical to the
+    stock binary's. The new build rejects one file that the pinned build accepts (`s17_solver_without_setup`, which
+    MATLAB rejects too) and accepts 24 that the pinned build rejects (7.2 options).
+  - Different from the stock binary, in what Dynare.jl doesn't read: the bytecode files, and for 59 models the block
+    decomposition that the preprocessor prints (for example 7 feedback variables against 5): the stock binary is
+    built with GCC, this one with clang, and the heuristic depends on the standard library's containers. A MATLAB
+    Dynare run with `block` would get other blocks from this build. The warning about variables that
+    `steady_state_model` leaves out is not printed (patch 0004).
+  - The tests that depend on the binary probe two properties with `Dynare.preprocessor_accepts` instead of
+    assuming one (`test/parity/preprocessor_binary.jl`: `PP_72`, the options of Dynare 7.2; `PP_JULIA_SYNTAX`).
+  - Full suite at `3072131` with the pinned build and with the new one, on the Mac mini (Julia 1.12) and on the Mac Pro
+    under Julia 1.13 and 1.10: 90 test sets pass in the six runs. With the pinned build the counts are those of the
+    batch before (plus 7 checks of the preprocessor set); with the new build 24 checks that are `@test_broken` for
+    the pinned build pass (perfect foresight 10 to 2 and 13 to 0, Smets and Wouters coverage 2 to 0, the diffuse
+    smoother set 2 to 1), and `stoch_simul` has 3 more checks (`dr = aim`).
+  - Open: a package of it for every platform (a jll through BinaryBuilder needs a Linux machine or a CI service), and
+    whether it becomes the default.
 
 Asked by the user on 2026-12-22, the lead's recommendations, all approved by the user the same day:
 - Ill-conditioned test points: replace the platform-specific `@test_broken` marks by a
