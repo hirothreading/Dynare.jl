@@ -106,15 +106,15 @@ file).
 | `bvar_forecast` | command | missing |  | |  |
 | `smoother2histval` | command | ported |  | `test/parity/occbin_nkm/test_occbin_tools.jl` (histval within 5e-14; a following `stoch_simul(periods)` starts from it), `test/parity/estimation_options3` (`outfile`) | Ported from matlab/smoother2histval.m: `period`, `invars`, `outvars`; after the linear smoother, both OccBin smoothers, and an MCMC (posterior mean). `outfile` (2026-12-21) writes MATLAB's dseries `.mat` (`INIT__`, `FREQ__`, `NAMES__`, `TEX__`, `OPS__`, `TAGS__`, `DATA__`; columns named after `invars`; declaration order where MATLAB uses decision-rule order): fs2000 and NKM files within 3.4e-14 of MATLAB's, and `histval_file` reads them back. One value differs after `histval_file`: an auxiliary variable for a lead (`AUX_ENDO_LEAD_66` of fs2000) is NaN in MATLAB and 0 in Dynare.jl (`@test_broken`; no simulation uses it). |
 | `planner_objective` | command | ported |  | `test/parity/planner_objective` (value, first and second derivatives at MATLAB's steady state) | 2026-12-27. The objective is read from the preprocessor's JSON (`static_model_simple`, both formats) when a command needs it (`src/optimal_policy.jl`); with `language=julia` the preprocessor writes no function for it. External functions and functions outside Dynare's arithmetic (`erf`, `gammafn`) in the objective: an error. The 7.2 binary writes the second derivatives only when a command of the file has order 2: an error at order 2 otherwise. |
-| `evaluate_planner_objective` | command | partial |  | `test/parity/planner_objective` (98 cases, 1e-9; printed text) | 2026-12-27. Orders 1 and 2, the linear-quadratic branch and perfect foresight, for Ramsey models: ported from matlab/optimal_policy/evaluate_planner_objective.m, build_two_dim_hessian.m and method 3 of matrix_solver/lyapunov_symm.m (Dynare 7.2). Results in `context.results.model_results[1].planner_objective_value`. Order 3 and above (MEX files `k_order_welfare`, `k_order_mean`, random draws): an error. `periods` and `drop` are read (they matter above order 2 only); the invalid JSON that both preprocessors write for them is repaired. After `discretionary_policy`: `test/parity/discretionary_policy`. Not yet: `osr`. Differences from MATLAB under Known discrepancies ("Planner's objective"). |
+| `evaluate_planner_objective` | command | partial |  | `test/parity/planner_objective` (98 cases, 1e-9; printed text) | 2026-12-27. Orders 1 and 2, the linear-quadratic branch and perfect foresight, for Ramsey models: ported from matlab/optimal_policy/evaluate_planner_objective.m, build_two_dim_hessian.m and method 3 of matrix_solver/lyapunov_symm.m (Dynare 7.2). Results in `context.results.model_results[1].planner_objective_value`. Order 3 and above (MEX files `k_order_welfare`, `k_order_mean`, random draws): an error. `periods` and `drop` are read (they matter above order 2 only); the invalid JSON that both preprocessors write for them is repaired. After `discretionary_policy`: `test/parity/discretionary_policy`. After `osr`: `test/parity/osr`. Differences from MATLAB under Known discrepancies ("Planner's objective"). |
 | `ramsey_model` | command | ported |  | `test/parity/ramsey_steady` (68 cases: steady state with auxiliary variables and Lagrange multipliers, `ghx`, `ghu`; 1e-9) | 2026-12-27. The steady state as MATLAB computes it: ported from matlab/evaluate_steady_state.m (Ramsey branch), optimal_policy/dyn_ramsey_static.m, optimization/csolve.m, solve1.m, lnsrch1.m (Dynare 7.2), in `src/steady_state/SteadyState.jl` (`evaluate_ramsey_steady_state!`). `instruments` supported (`ramsey_model!`, `src/optimal_policy.jl`); `planner_discount` arrives as a parameter; another option is an error. A `<model>_steadystate.m` file is an error, as elsewhere. The objective itself is not read yet (`evaluate_planner_objective`, next step). Differences from MATLAB under Known discrepancies ("Ramsey steady state"). |
 | `ramsey_constraints` | block | partial |  | |  |
 | `ramsey_policy` | command | ported |  | `test/parity/planner_objective` (`policy_*`) | 2026-12-27. Deprecated: MATLAB's warning, then `stoch_simul` with its options and variable list and `evaluate_planner_objective`, as MATLAB's driver. `instruments` supported. |
 | `discretionary_policy` | command | ported |  | `test/parity/discretionary_policy` (91 cases and 98 random problems of the solver, 1e-9: steady state, `ghx`, `ghu`, moments, IRFs, a simulation with MATLAB's draws, welfare, printed text, error messages) | 2026-12-27. Ported from matlab/discretionary_policy/discretionary_policy.m, discretionary_policy_initialization.m, discretionary_policy_1.m and discretionary_policy_engine.m (Dynare 7.2) in `src/discretionary_policy.jl`; the results are those of `stoch_simul`, then `evaluate_planner_objective`. Options: those of `stoch_simul`, `instruments`, `planner_discount`, `discretionary_tol`, `maxit`. Estimation under discretion, `check`, perfect foresight, OccBin, `calib_smoother`, the shock decompositions, `extended_path` and `varexo_det` raise an error. Differences from MATLAB under Known discrepancies ("Discretionary policy"). |
-| `osr` | command | missing |  | |  |
-| `osr_params` | command | missing |  | |  |
-| `optim_weights` | block | missing |  | |  |
-| `osr_params_bounds` | block | missing |  | |  |
+| `osr` | command | partial |  | `test/parity/osr` (77 cases: the objective at 1e-9 at all of MATLAB's evaluations and at fixed points, everything at MATLAB's optimum, csminwel replayed, error messages; the ends of the searches with the measured-noise criterion) | 2026-12-27. Ported from matlab/+osr/run.m, objective.m, get_variance_of_endogenous_variables.m and the csminwel branch of optimization/dynare_minimize_objective.m (Dynare 7.2) in `src/osr.jl`. Both forms: `optim_weights` (order 1) and `planner_objective` (orders 1 and 2; Dynare 7.2's preprocessor only). `opt_algo = 4` (csminwel, the default) only: the others raise an error that names them. Options: those of `stoch_simul`, `optim`, `maxit`, `tolf`, `silent_optimizer`, `huge_number`, `planner_discount`. `analytic_derivation`, `analytic_derivation_mode`, order 3 and above with a planner objective, `varexo_det`, `ramsey_model` and `discretionary_policy` in the same file: errors. Results in `context.results.model_results[1].osr`. |
+| `osr_params` | command | ported |  | `test/parity/osr` | 2026-12-27. |
+| `optim_weights` | block | ported |  | `test/parity/osr` | 2026-12-27. The weight of a pair goes to one element of the matrix, as in MATLAB. |
+| `osr_params_bounds` | block | partial |  | `test/parity/osr` (errors) | 2026-12-27. Read and stored; `osr` stops, because csminwel has no bounds (MATLAB's message). Needs `opt_algo` 1, 2 or 9, none of which is ported. |
 | `sensitivity` | command | missing |  | |  |
 | `irf_calibration` | block | missing |  | |  |
 | `moment_calibration` | block | missing |  | |  |
@@ -399,8 +399,10 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   3. `ramsey_policy` (done 2026-12-27, same test), then `ramsey_constraints` with perfect foresight (`test1`).
   4. (done 2026-12-27, `test/parity/discretionary_policy`) `discretionary_policy` (four files, 568 lines, no MEX)
      without estimation under discretion.
-  5. `osr` with `optim_weights` and `opt_algo = 4`, then with a planner objective (7.2 binary), then the other
-     optimizers (CMA-ES is random: to be decided with the user).
+  5. (done 2026-12-27 for `opt_algo = 4`, `test/parity/osr`) `osr` with `optim_weights` and with a planner objective
+     (7.2 binary). Left: the other optimizers of Dynare's own code (8 simplex, 587 lines, deterministic; 9 CMA-ES,
+     about 1760 lines, random, the only one with bounds that the examples use; 2 simulated annealing, 462 lines, random;
+     101 SolvOpt, 1384 lines, deterministic), `analytic_derivation`, and `ramsey_constraints` with perfect foresight.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
 
@@ -2794,6 +2796,49 @@ Still open:
   right in most runs, wrong in some (the agent measured 16 of 300 solutions of one model). Models where every dynamic
   variable appears at the current period were not affected. Test in the package (`test/static_not_current_test.jl`:
   it fails on the old code); the package's tests pass on the Mac mini.
+
+- **Optimal simple rules** (2026-12-27; agent's port, inspected by the lead: the two MATLAB scripts rerun by the lead give
+  the committed fixtures and noise measurements; 9563 checks pass and 1 is `@test_broken` with the pinned preprocessor,
+  13769 and 1 with the 7.2 build, which accepts 16 more cases):
+  - *The searches are ill conditioned* (39 cases, listed by cause: every search of csminwel that makes steps): the gradient is a
+    difference divided by 1e-6, so the objectives, which agree to 1e-14, give gradients that agree to about 1e-9, and the search amplifies it.
+    Compared with the measured-noise criterion (`make_noise.m`; MATLAB's own optimal parameters move by 3e-10 to 6e-6 in most cases). All 39 pass
+    (largest gap 0.41 of the bound, M4).
+    For `basic`, `planner_costpush`, `planner_suite` (bounds larger than the parameters) and `union_long` (20 %) the criterion says
+    little. With MATLAB's values Julia's csminwel makes MATLAB's search: same values, counts, exit flags and messages; seven of the 51 replays
+    are ill conditioned too, by the updates of the inverse Hessian (measured with MATLAB's csminwel, its start and initial inverse Hessian nudged).
+  - ***MATLAB's finite loss for a nonstationary variable is a fault**, not reproduced:* `get_variance_of_endogenous_variables.m` takes a
+    variable for stationary when any of its loadings on the unit-root vectors is zero (`any`, where `all` is meant). With two unit roots or more a
+    random walk with a weight gets a finite variance, although it is infinite, and `osr` minimizes a number without meaning (MATLAB's own
+    `stoch_simul` then gives NaN for it). Dynare.jl gives the penalty of an infinite loss, as MATLAB with one unit root. Not in
+    pydynare's list. A candidate for a report.
+  - *MATLAB fault (pydynare #90, confirmed):* `run.m` tests `info~=0` on a vector of four elements of which one is zero, so a
+    start without solution is not reported. Both programs go on from the penalty 1e8; Dynare.jl warns. The search leaves such a region only when
+    a step of its line search lands on a point with a solution, because the penalty of a new point is added to the value of the current one.
+  - *MATLAB's test "some variables don't appear as current"* (`~M_.lead_lag_incidence(...) > 0`) is true only if no variable at all
+    is current: it can't fire in a model that can be written. Ported as it is (tested: `not_current` runs in both).
+  - pydynare #977 ("Bad initial parameter.") can't happen in `osr`: `osr.objective` always returns the exit flag 1. #18 (analytic
+    gradient) and #19 (`numgrad3_`) are in branches that Dynare.jl rejects. #22, #25, #26 and #975 concern optimizers not ported
+    (#26, the wrong prefix of a warning, #22 and #975 seen in the source; #975 means that `opt_algo = 101` can't optimize one
+    parameter); #20, #21, #23 and #24 optimizers that `osr` rejects.
+  - The options of `osr` hold for the next `osr` commands, as in MATLAB (`opt_algo`, `optim`, `maxit`, `tolf`, `silent_optimizer`,
+    `huge_number`, and `order`, also from an earlier `stoch_simul`). The options of `stoch_simul` (`irf`, ...) don't (known). `optim` of an
+    `estimation` command in the same file isn't passed on to `osr` (it is in MATLAB, by the code; not run).
+  - csminwel's random numbers go on from one `osr` command to the next, as MATLAB's stream does (tested: `two_draws`); draws made by other commands in between
+    are not followed.
+  - The penalty of a point where the numerical solver finds no steady state in complex numbers isn't MATLAB's (one point, broken).
+  - `ModelResults` has a new field (`osr`), and `DynareSteadyStateError` too.
+  - Preprocessors: the pinned build rejects `osr` with a `planner_objective`; it doesn't add `optimal_policy_discount_factor` with
+    `optim_weights`. Both reject `loglinear` as an option of `osr`, a pair given twice in `optim_weights`, `osr` without `osr_params` or
+    without an objective, and `osr_params_bounds` before `osr_params`.
+  - Manual against code:
+    - the manual's own example (`osr y;` in a linear model with `optim_weights`) stops: "OSR without planner_objective only supports
+      order=1", because the default order is 2 (`order_default`);
+    - `opt_algo = 11` is rejected too (the manual excludes 5, 6 and 10);
+    - `osr_params_bounds` can't be used with 5, which the manual lists;
+    - "accepts the same options as `stoch_simul`": not `loglinear`;
+    - `tolf` is rounded to five significant digits (`num2str`), and `maxit` and `tolf` override the same keys of `optim`;
+    - "unit roots in y are not allowed" doesn't concern the variables without a weight; a weighted one gives no error, only the penalty.
 
 ## Known bugs found while porting (not yet fixed)
 

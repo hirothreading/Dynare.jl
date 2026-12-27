@@ -1,0 +1,363 @@
+# Information on the osr runs: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+basic,failed,0
+basic,run1_message,normal step
+basic,order,1
+basic,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+basic,var_list,y inflation r dummy_var
+basic,optim_message,normal step
+one_param,failed,0
+one_param,run1_message,normal step
+one_param,order,1
+one_param,osr_params,gammac0
+one_param,var_list,y inflation r dummy_var
+one_param,optim_message,normal step
+one_param_tight,failed,0
+one_param_tight,run1_message,normal step
+one_param_tight,order,1
+one_param_tight,osr_params,gammac0
+one_param_tight,var_list,y inflation r dummy_var
+one_param_tight,optim_message,normal step
+params_order,failed,0
+params_order,run1_message,normal step
+params_order,order,1
+params_order,osr_params,gamma_inf_ gammax0
+params_order,var_list,y inflation
+params_order,optim_message,normal step
+covariance,failed,0
+covariance,run1_message,normal step
+covariance,order,1
+covariance,osr_params,gammax0 gammac0
+covariance,var_list,y inflation r dummy_var
+covariance,optim_message,normal step
+covariance_only,failed,0
+covariance_only,run1_message,warning: iteration count termination
+covariance_only,order,1
+covariance_only,osr_params,gammax0 gammac0
+covariance_only,var_list,y inflation r dummy_var
+covariance_only,optim_message,warning: iteration count termination
+covariance_twice,failed,1
+covariance_twice,message,Dynare: preprocessing failed
+weight_expression,failed,0
+weight_expression,run1_message,warning: iteration count termination
+weight_expression,order,1
+weight_expression,osr_params,gammax0 gammac0
+weight_expression,var_list,y inflation r dummy_var
+weight_expression,optim_message,warning: iteration count termination
+suite_correctness,failed,0
+suite_correctness,run1_message,smallest step still improving too slow, reversed gradient
+suite_correctness,run2_message,smallest step still improving too slow, reversed gradient
+suite_correctness,run3_message,normal step
+suite_correctness,run4_message,normal step
+suite_correctness,order,1
+suite_correctness,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+suite_correctness,var_list,y inflation r dummy_var
+suite_correctness,optim_message,normal step
+suite_algo_4,failed,0
+suite_algo_4,run1_message,smallest step still improving too slow, reversed gradient
+suite_algo_4,run2_message,smallest step still improving too slow, reversed gradient
+suite_algo_4,order,1
+suite_algo_4,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+suite_algo_4,var_list,y inflation r dummy_var
+suite_algo_4,optim_message,smallest step still improving too slow, reversed gradient
+two_draws,failed,0
+two_draws,run1_message,normal step
+two_draws,run2_message,normal step
+two_draws,run3_message,normal step
+two_draws,order,1
+two_draws,osr_params,gammac0
+two_draws,var_list,y inflation r dummy_var
+two_draws,optim_message,normal step
+two_commands,failed,0
+two_commands,run1_message,warning: iteration count termination
+two_commands,run2_message,warning: iteration count termination
+two_commands,order,1
+two_commands,osr_params,gammac0
+two_commands,var_list,y inflation r dummy_var
+two_commands,optim_message,warning: iteration count termination
+maxit,failed,0
+maxit,run1_message,warning: iteration count termination
+maxit,order,1
+maxit,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+maxit,var_list,y inflation r dummy_var
+maxit,optim_message,warning: iteration count termination
+maxit_optim,failed,0
+maxit_optim,run1_message,warning: iteration count termination
+maxit_optim,order,1
+maxit_optim,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+maxit_optim,var_list,y inflation r dummy_var
+maxit_optim,optim_message,warning: iteration count termination
+tolf,failed,0
+tolf,run1_message,normal step
+tolf,order,1
+tolf,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+tolf,var_list,y inflation r dummy_var
+tolf,optim_message,normal step
+optim_iter2,failed,0
+optim_iter2,run1_message,warning: iteration count termination
+optim_iter2,order,1
+optim_iter2,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+optim_iter2,var_list,y inflation r dummy_var
+optim_iter2,optim_message,warning: iteration count termination
+optim_options,failed,0
+optim_options,run1_message,warning: iteration count termination
+optim_options,order,1
+optim_options,osr_params,gammax0 gammac0
+optim_options,var_list,y inflation r dummy_var
+optim_options,optim_message,warning: iteration count termination
+not_linear,failed,0
+not_linear,run1_message,warning: iteration count termination
+not_linear,order,1
+not_linear,osr_params,gammax0 gammac0
+not_linear,var_list,y inflation r dummy_var
+not_linear,optim_message,warning: iteration count termination
+stoch_simul_before,failed,0
+stoch_simul_before,run1_message,warning: iteration count termination
+stoch_simul_before,order,1
+stoch_simul_before,osr_params,gammax0 gammac0
+stoch_simul_before,var_list,y inflation r dummy_var
+stoch_simul_before,optim_message,warning: iteration count termination
+stoch_simul_after,failed,0
+stoch_simul_after,run1_message,warning: iteration count termination
+stoch_simul_after,order,1
+stoch_simul_after,osr_params,gammax0 gammac0
+stoch_simul_after,var_list,y
+stoch_simul_after,optim_message,warning: iteration count termination
+stoch_simul_options,failed,0
+stoch_simul_options,run1_message,warning: iteration count termination
+stoch_simul_options,order,1
+stoch_simul_options,osr_params,gammax0 gammac0
+stoch_simul_options,var_list,inflation y
+stoch_simul_options,optim_message,warning: iteration count termination
+unit_root_free,failed,0
+unit_root_free,run1_message,warning: iteration count termination
+unit_root_free,order,1
+unit_root_free,osr_params,gammax0 gammac0
+unit_root_free,var_list,y inflation r dummy_var
+unit_root_free,optim_message,warning: iteration count termination
+unit_root_weighted,failed,0
+unit_root_weighted,run1_message,zero gradient
+unit_root_weighted,order,1
+unit_root_weighted,osr_params,gammax0 gammac0
+unit_root_weighted,var_list,y inflation r dummy_var
+unit_root_weighted,optim_message,zero gradient
+unit_root_covariance,failed,0
+unit_root_covariance,run1_message,zero gradient
+unit_root_covariance,order,1
+unit_root_covariance,osr_params,gammax0 gammac0
+unit_root_covariance,var_list,y inflation r dummy_var
+unit_root_covariance,optim_message,zero gradient
+unit_root_zero_weight,failed,0
+unit_root_zero_weight,run1_message,warning: iteration count termination
+unit_root_zero_weight,order,1
+unit_root_zero_weight,osr_params,gammax0 gammac0
+unit_root_zero_weight,var_list,y inflation r dummy_var
+unit_root_zero_weight,optim_message,warning: iteration count termination
+two_unit_roots_free,failed,0
+two_unit_roots_free,run1_message,warning: iteration count termination
+two_unit_roots_free,order,1
+two_unit_roots_free,osr_params,gammax0 gammac0
+two_unit_roots_free,var_list,y inflation r dummy_var dummy2
+two_unit_roots_free,optim_message,warning: iteration count termination
+two_unit_roots_weighted,failed,0
+two_unit_roots_weighted,run1_message,warning: iteration count termination
+two_unit_roots_weighted,order,1
+two_unit_roots_weighted,osr_params,gammax0 gammac0
+two_unit_roots_weighted,var_list,y inflation r dummy_var dummy2
+two_unit_roots_weighted,optim_message,warning: iteration count termination
+qz_criterium,failed,0
+qz_criterium,run1_message,zero gradient
+qz_criterium,order,1
+qz_criterium,osr_params,gammax0 gammac0
+qz_criterium,var_list,y inflation r dummy_var
+qz_criterium,optim_message,zero gradient
+not_current,failed,0
+not_current,run1_message,warning: iteration count termination
+not_current,order,1
+not_current,osr_params,gammax0 gammac0
+not_current,var_list,y inflation r dummy_var z w
+not_current,optim_message,warning: iteration count termination
+start_no_solution,failed,1
+start_no_solution,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+start_no_solution,run1_message,smallest step still improving too slow, reversed gradient
+start_recovers,failed,0
+start_recovers,run1_message,normal step
+start_recovers,order,1
+start_recovers,osr_params,phi_y
+start_recovers,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+start_recovers,optim_message,normal step
+start_no_solution_2,failed,1
+start_no_solution_2,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+start_no_solution_2,run1_message,smallest step still improving too slow, reversed gradient
+union,failed,0
+union,run1_message,warning: iteration count termination
+union,order,1
+union,osr_params,ruleR_U_y ruleR_U_pi ruleR_U_debt ruleG_A_y ruleG_A_tt ruleG_A_debt ruleG_B_y ruleG_B_tt ruleG_B_debt ruleT_A_y ruleT_A_tt ruleT_A_debt ruleT_B_y ruleT_B_tt ruleT_B_debt
+union,var_list,p_U_Hat pi_U_Hat r_Hat r_Gap r_Eff realrate_U_Hat realrate_U_Eff realrate_U_Gap c_U_Gap c_U_Eff c_U_Hat g_U_Gap g_U_Eff g_U_Hat y_U_Gap y_U_Eff y_U_Hat l_U_Gap l_U_Eff l_U_Hat a_U_Hat p_A_Hat pc_A_Hat tt_A_Hat tt_A_Gap tt_A_Eff pi_A_Hat pic_A_Hat c_A_Gap c_A_Eff c_A_Hat g_A_Gap g_A_Eff g_A_Hat realrate_A_Hat l_A_Gap l_A_Eff l_A_Hat muW_A_Hat y_A_Gap y_A_Eff y_A_Hat a_A_Hat mc_A_Hat tau_A_Hat tau_A_Gap tau_A_Eff Kdebt_A p_B_Hat pc_B_Hat tt_B_Hat tt_B_Gap tt_B_Eff pi_B_Hat pic_B_Hat c_B_Gap c_B_Eff c_B_Hat g_B_Gap g_B_Eff g_B_Hat realrate_B_Hat l_B_Gap l_B_Eff l_B_Hat muW_B_Hat y_B_Gap y_B_Eff y_B_Hat a_B_Hat mc_B_Hat tau_B_Hat tau_B_Gap tau_B_Eff Kdebt_B
+union,optim_message,warning: iteration count termination
+union_long,failed,0
+union_long,run1_message,normal step
+union_long,order,1
+union_long,osr_params,ruleR_U_y ruleR_U_pi ruleR_U_debt ruleG_A_y ruleG_A_tt ruleG_A_debt ruleG_B_y ruleG_B_tt ruleG_B_debt ruleT_A_y ruleT_A_tt ruleT_A_debt ruleT_B_y ruleT_B_tt ruleT_B_debt
+union_long,var_list,p_U_Hat pi_U_Hat r_Hat r_Gap r_Eff realrate_U_Hat realrate_U_Eff realrate_U_Gap c_U_Gap c_U_Eff c_U_Hat g_U_Gap g_U_Eff g_U_Hat y_U_Gap y_U_Eff y_U_Hat l_U_Gap l_U_Eff l_U_Hat a_U_Hat p_A_Hat pc_A_Hat tt_A_Hat tt_A_Gap tt_A_Eff pi_A_Hat pic_A_Hat c_A_Gap c_A_Eff c_A_Hat g_A_Gap g_A_Eff g_A_Hat realrate_A_Hat l_A_Gap l_A_Eff l_A_Hat muW_A_Hat y_A_Gap y_A_Eff y_A_Hat a_A_Hat mc_A_Hat tau_A_Hat tau_A_Gap tau_A_Eff Kdebt_A p_B_Hat pc_B_Hat tt_B_Hat tt_B_Gap tt_B_Eff pi_B_Hat pic_B_Hat c_B_Gap c_B_Eff c_B_Hat g_B_Gap g_B_Eff g_B_Hat realrate_B_Hat l_B_Gap l_B_Eff l_B_Hat muW_B_Hat y_B_Gap y_B_Eff y_B_Hat a_B_Hat mc_B_Hat tau_B_Hat tau_B_Gap tau_B_Eff Kdebt_B
+union_long,optim_message,normal step
+taylor_weights,failed,0
+taylor_weights,run1_message,normal step
+taylor_weights,order,1
+taylor_weights,osr_params,alpha phi_y
+taylor_weights,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+taylor_weights,optim_message,normal step
+taylor_weights_numerical,failed,0
+taylor_weights_numerical,run1_message,normal step
+taylor_weights_numerical,order,1
+taylor_weights_numerical,osr_params,alpha phi_y
+taylor_weights_numerical,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+taylor_weights_numerical,optim_message,normal step
+taylor_steady_numerical,failed,0
+taylor_steady_numerical,run1_message,back and forth on step length never finished
+taylor_steady_numerical,order,1
+taylor_steady_numerical,osr_params,pi_star alpha
+taylor_steady_numerical,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+taylor_steady_numerical,optim_message,back and forth on step length never finished
+taylor_bad_block,failed,0
+taylor_bad_block,run1_message,warning: possible inaccuracy in H matrix
+taylor_bad_block,order,1
+taylor_bad_block,osr_params,pi_star alpha
+taylor_bad_block,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+taylor_bad_block,optim_message,warning: possible inaccuracy in H matrix
+planner_suite,failed,0
+planner_suite,run1_message,zero gradient
+planner_suite,order,2
+planner_suite,osr_params,alpha
+planner_suite,var_list,pi_ann log_h R_ann log_C Z r_real
+planner_suite,optim_message,zero gradient
+planner_o1,failed,0
+planner_o1,run1_message,normal step
+planner_o1,order,1
+planner_o1,osr_params,pi_star
+planner_o1,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap
+planner_o1,optim_message,normal step
+planner_o2,failed,0
+planner_o2,run1_message,warning: iteration count termination
+planner_o2,order,2
+planner_o2,osr_params,pi_star alpha
+planner_o2,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap
+planner_o2,optim_message,warning: iteration count termination
+planner_costpush,failed,0
+planner_costpush,run1_message,normal step
+planner_costpush,order,2
+planner_costpush,osr_params,alpha phi_y
+planner_costpush,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_costpush,optim_message,normal step
+planner_costpush_iter3,failed,0
+planner_costpush_iter3,run1_message,warning: iteration count termination
+planner_costpush_iter3,order,2
+planner_costpush_iter3,osr_params,alpha phi_y
+planner_costpush_iter3,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_costpush_iter3,optim_message,warning: iteration count termination
+planner_numerical,failed,0
+planner_numerical,run1_message,warning: iteration count termination
+planner_numerical,order,2
+planner_numerical,osr_params,alpha phi_y
+planner_numerical,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_numerical,optim_message,warning: iteration count termination
+planner_twice,failed,0
+planner_twice,run1_message,warning: iteration count termination
+planner_twice,run2_message,warning: iteration count termination
+planner_twice,order,2
+planner_twice,osr_params,phi_y
+planner_twice,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_twice,optim_message,warning: iteration count termination
+planner_lq,failed,0
+planner_lq,run1_message,normal step
+planner_lq,order,2
+planner_lq,osr_params,gammax0 gammac0
+planner_lq,var_list,y inflation r dummy_var
+planner_lq,optim_message,normal step
+planner_lq_unit_root,failed,0
+planner_lq_unit_root,run1_message,warning: iteration count termination
+planner_lq_unit_root,order,2
+planner_lq_unit_root,osr_params,gammax0 gammac0
+planner_lq_unit_root,var_list,y inflation r dummy_var
+planner_lq_unit_root,optim_message,warning: iteration count termination
+planner_huge_number,failed,0
+planner_huge_number,run1_message,warning: iteration count termination
+planner_huge_number,order,2
+planner_huge_number,osr_params,gammax0 gammac0
+planner_huge_number,var_list,y inflation r dummy_var
+planner_huge_number,optim_message,warning: iteration count termination
+planner_no_discount,failed,0
+planner_no_discount,run1_message,zero gradient
+planner_no_discount,order,2
+planner_no_discount,osr_params,alpha
+planner_no_discount,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_no_discount,optim_message,zero gradient
+planner_complex,failed,0
+planner_complex,run1_message,zero gradient
+planner_complex,order,2
+planner_complex,osr_params,alpha
+planner_complex,var_list,C pi h Z R log_C log_h pi_ann R_ann r_real y_nat y_gap u
+planner_complex,optim_message,zero gradient
+planner_start_no_solution,failed,1
+planner_start_no_solution,message,Blanchard & Kahn conditions are not satisfied: indeterminacy.
+planner_start_no_solution,run1_message,zero gradient
+installed_example_algo_9,failed,0
+installed_example_algo_9,order,2
+installed_example_algo_9,osr_params,alpha
+installed_example_algo_9,var_list,pi_ann log_h R_ann log_C Z r_real
+installed_example_algo_9,optim_message,tolfun tolhistfun
+bounds_algo_4,failed,1
+bounds_algo_4,message,OSR: OSR with bounds on parameters requires a constrained optimizer i.e. opt_algo= 1 2 or 9.
+bounds_algo_9,failed,0
+bounds_algo_9,order,1
+bounds_algo_9,osr_params,gammax0 gammac0 gamma_y_ gamma_inf_
+bounds_algo_9,var_list,y inflation r dummy_var
+bounds_algo_9,optim_message,tolfun
+bounds_algo_8,failed,1
+bounds_algo_8,message,OSR: OSR with bounds on parameters requires a constrained optimizer i.e. opt_algo= 1 2 or 9.
+algo_5,failed,1
+algo_5,message,OSR: OSR does not support opt_algo=5.
+algo_6,failed,1
+algo_6,message,OSR: OSR does not support opt_algo=6.
+algo_10,failed,1
+algo_10,message,OSR: OSR does not support opt_algo=10.
+algo_11,failed,1
+algo_11,message,OSR: OSR does not support opt_algo=11.
+algo_13,failed,1
+algo_13,message,Option mode_compute=13 is available only for method_of_moments estimation.
+algo_14,failed,1
+algo_14,message,Optimization algorithm 14 is unknown!
+algo_name,failed,1
+algo_name,message,No minimizer with the provided name detected.
+maxit_algo_8,failed,1
+maxit_algo_8,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+loglinear,failed,1
+loglinear,message,Dynare: preprocessing failed
+order_2,failed,1
+order_2,message,OSR: OSR without planner_objective only supports order=1.
+order_default,failed,1
+order_default,message,OSR: OSR without planner_objective only supports order=1.
+order_from_stoch_simul,failed,1
+order_from_stoch_simul,message,OSR: OSR without planner_objective only supports order=1.
+infinite_weight,failed,1
+infinite_weight,message,OSR: At least one of the optim_weights is infinite.
+nan_parameter,failed,1
+nan_parameter,message,OSR: At least one of the initial parameter values for osr_params is NaN
+nan_other_parameter,failed,1
+nan_other_parameter,message,The steady state has NaNs or Inf.
+nan_other_parameter,run1_message,zero gradient
+backward,failed,1
+backward,message,OSR: Backward or static model: no point in using OSR
+no_shock,failed,1
+no_shock,message,Index in position 1 exceeds array bounds.
+planner_analytic,failed,1
+planner_analytic,message,OSR: analytic_derivation is only available at order=1 with optim_weights.
+no_params,failed,1
+no_params,message,Dynare: preprocessing failed
+no_weights,failed,1
+no_weights,message,Dynare: preprocessing failed
+weights_and_objective,failed,1
+weights_and_objective,message,Dynare: preprocessing failed
+bounds_before_params,failed,1
+bounds_before_params,message,Dynare: preprocessing failed

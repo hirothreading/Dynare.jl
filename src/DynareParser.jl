@@ -368,6 +368,15 @@ function parse_statements!(context::Context, statements::Vector{Any})
             end
         elseif statementname == "observation_trends"
             observation_trends!(context, field)
+        elseif statementname == "optim_weights"
+            optim_weights!(context, field)
+        elseif statementname == "osr"
+            osr!(context, field)
+            modfileinfo.has_stoch_simul = true
+        elseif statementname == "osr_params"
+            osr_params!(context, field)
+        elseif statementname == "osr_params_bounds"
+            osr_params_bounds!(context, field)
         elseif statementname == "param_init"
             # implicit parameter initialization in the *.mod file
             param_init!(context, field)

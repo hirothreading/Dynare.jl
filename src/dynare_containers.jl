@@ -938,6 +938,23 @@ end
 
 Base.show(io::IO, v::PlannerObjectiveValue) = show_field_value(v)
 
+"""
+    OsrResults
+
+What the last `osr` command computed (MATLAB's `oo_.osr`): `objective_function`, the value of the objective at the optimum;
+`optim_params`, the optimal values of the parameters of `osr_params`, by name; `error_indicator`, 0 when the `stoch_simul` that ends
+the command has run, 1 otherwise; `optimization_info`: `iterations`, `funcCount` (evaluations of the objective), `exitflag` and
+`message` of the optimizer, and its `runtime` in seconds.
+"""
+Base.@kwdef mutable struct OsrResults
+    objective_function::Float64 = NaN
+    optim_params::NamedTuple = (;)
+    error_indicator::Int = 1
+    optimization_info::NamedTuple = (;)
+end
+
+Base.show(io::IO, r::OsrResults) = show_field_value(r)
+
 mutable struct ModelResults
     irfs::Dict{Symbol, AxisArrayTable}
     trends::Trends
@@ -954,15 +971,16 @@ mutable struct ModelResults
     occbin::OccbinResults
     stoch_simul::StochSimulResults
     planner_objective_value::PlannerObjectiveValue
+    osr::OsrResults
 end
 
-# the constructor without the results of stoch_simul and evaluate_planner_objective (callers written before the fields existed)
+# the constructor without the results of stoch_simul, evaluate_planner_objective and osr (callers written before the fields existed)
 ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
              linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
              occbin) =
     ModelResults(irfs, trends, stationary_variables, estimation, filter, forecast, initial_smoother,
                  linearrationalexpectations, simulations, smoother, solution_derivatives, sparsegrids,
-                 occbin, StochSimulResults(), PlannerObjectiveValue(NaN, NaN))
+                 occbin, StochSimulResults(), PlannerObjectiveValue(NaN, NaN), OsrResults())
 
 Base.show(io::IO, r::ModelResults) = show_field_value(r)
 

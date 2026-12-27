@@ -1,0 +1,418 @@
+# Optimal simple rules: the commands osr and osr_params, the blocks optim_weights and osr_params_bounds.
+#
+# Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+osr/run.m, matlab/+osr/objective.m,
+# matlab/+osr/get_variance_of_endogenous_variables.m, and the csminwel branch of
+# matlab/optimization/dynare_minimize_objective.m. The optimizer is csminwel1 (src/estimation/csminwel.jl), the welfare
+# stochastic_welfare (src/optimal_policy.jl).
+
+"""
+    OsrState
+
+What the statements of `osr` share (`context.workspaces[:osr]`), MATLAB's `M_.osr` and the options that stay in `options_` from
+one command to the next: the indices of the parameters of `osr_params` (`parameters`), their `bounds` (`nothing` without an
+`osr_params_bounds` block), the `weights` of `optim_weights` (as given: not made symmetric) and the variables of the block
+(`variables`), `opt_algo`, `maxit`, `tolf`, `optim` (MATLAB's `options_.optim_opt`), `silent_optimizer`. `rng` is the source of
+csminwel's random numbers, which MATLAB takes from its global stream: a second command goes on where the first one stopped.
+"""
+Base.@kwdef mutable struct OsrState
+    parameters::Vector{Int} = Int[]
+    bounds::Union{Nothing, Matrix{Float64}} = nothing
+    weights::Matrix{Float64} = zeros(0, 0)
+    variables::Vector{Int} = Int[]
+    opt_algo::Union{Int, String} = 4
+    maxit::Union{Nothing, Int} = nothing
+    tolf::Union{Nothing, Float64} = nothing
+    optim::String = ""
+    silent_optimizer::Bool = false
+    rng::MatlabTwister = MatlabTwister(0)
+end
+
+osr_state(context::Context) = get!(() -> OsrState(), context.workspaces, :osr)::OsrState
+
+# a number of the JSON, which writes them as expressions (and the infinite ones as MATLAB does)
+osr_number(context::Context, s::AbstractString) =
+    Float64(dynare_parse_eval(replace(String(s), r"\binf\b"i => "Inf", r"\bnan\b"i => "NaN"), context))
+osr_number(context::Context, x::Real) = Float64(x)
+
+function osr_symbol(context::Context, name::AbstractString, type::SymbolType, statement)
+    symbol = get(context.symboltable, name, nothing)
+    (symbol !== nothing && symbol.symboltype == type) ||
+        error("$statement: $name is not $(type == Parameter ? "a parameter" : "an endogenous variable")")
+    return symbol.orderintype
+end
+
+"""
+    osr_params!(context, field)
+
+The `osr_params` command: the parameters that `osr` chooses. It replaces those of an earlier one.
+"""
+function osr_params!(context::Context, field::AbstractDict)
+    osr_state(context).parameters = Int[osr_symbol(context, p, Parameter, "osr_params") for p in field["symbol_list"]]
+    return nothing
+end
+
+"""
+    optim_weights!(context, field)
+
+The `optim_weights` block: the weights of the variances (`name value`) and covariances (`name1, name2 value`) in the objective
+of `osr`. It replaces those of an earlier block. As in MATLAB (`M_.osr.variable_weights`), the weight of a pair goes to one of
+the two symmetric elements only.
+"""
+function optim_weights!(context::Context, field::AbstractDict)
+    state = osr_state(context)
+    n = context.models[1].endogenous_nbr
+    state.weights = zeros(n, n)
+    state.variables = Int[]
+    for w in field["weights"]
+        names = haskey(w, "name") ? (w["name"], w["name"]) : (w["name1"], w["name2"])
+        i, j = (osr_symbol(context, v, Endogenous, "optim_weights") for v in names)
+        state.weights[i, j] = osr_number(context, w["value"])
+        append!(state.variables, (i, j))
+    end
+    return nothing
+end
+
+"""
+    osr_params_bounds!(context, field)
+
+The `osr_params_bounds` block: lower and upper bounds of the parameters of `osr_params` (which must come first), infinite for those
+that the block leaves out. `osr` rejects them with csminwel, which has no bounds.
+"""
+function osr_params_bounds!(context::Context, field::AbstractDict)
+    state = osr_state(context)
+    bounds = repeat([-Inf Inf], length(state.parameters))
+    for b in field["bounds"]
+        # MATLAB ignores a parameter that isn't in osr_params
+        k = findfirst(==(osr_symbol(context, b["parameter"], Parameter, "osr_params_bounds")), state.parameters)
+        k === nothing && (@warn "osr_params_bounds: $(b["parameter"]) is not in osr_params: its bounds are ignored"; continue)
+        bounds[k, :] = [osr_number(context, x) for x in b["bounds"]]
+    end
+    state.bounds = bounds
+    return nothing
+end
+
+#############################################################################################
+# The objective
+#############################################################################################
+
+"""
+    osr_variance(dr, Σ, ivar; qz_criterium) -> vx
+
+The covariance matrix of the variables `ivar` (positions in the order of the decision rule) at order 1, `Inf` in the rows and
+columns of the nonstationary ones. Ported from matlab/+osr/get_variance_of_endogenous_variables.m (Dynare 7.2).
+
+Difference from MATLAB: there a variable is stationary when *any* of its loadings on the unit-root vectors is zero, so that with
+two unit roots or more a variable that depends on one of them gets a finite variance. Here all its loadings must be zero, as in the
+theoretical moments of `stoch_simul`.
+"""
+function osr_variance(dr::StochSimulDecisionRule, Σ::AbstractMatrix{Float64}, ivar::Vector{Int}; qz_criterium::Float64 = 1 + 1e-6)
+    srows = dr.nstatic .+ (1:dr.nspred)
+    A = dr.ghx[srows, :]
+    B = dr.ghu[srows, :]
+    Q = B*Σ*B'
+    ghx = dr.ghx[ivar, :]
+    ghu = dr.ghu[ivar, :]
+    if dr.nspred == 1
+        # lyapunov_symm.m solves a scalar equation without a test for a unit root
+        V = Q ./ (1 - A[1, 1]*A[1, 1])
+        stationary = collect(eachindex(ivar))
+    else
+        V, U = lyapunov_symmetric_unit_roots(A, Q; qz_criterium = qz_criterium)
+        stationary = size(U, 2) == 0 ? collect(eachindex(ivar)) :
+                     findall(r -> all(x -> abs(x) < SCHUR_VEC_TOL, r), eachrow(ghx*U))
+    end
+    vx = fill(Inf, length(ivar), length(ivar))
+    gx, gu = ghx[stationary, :], ghu[stationary, :]
+    vx[stationary, stationary] = gx*V*gx' + gu*Σ*gu'
+    return vx
+end
+
+# the error code and the penalty of osr.objective for an exception of the solution of the model (resol.m), or nothing for an
+# exception that isn't a failure of the model at this point
+function osr_failure(e, context::Context, options::StochSimulOptions)
+    finite(x) = isfinite(x) ? x : 0.1
+    if e isa DynareSteadyStateError
+        # evaluate_steady_state_file.m tests the residuals above the tolerance before the NaN ones
+        info = e.info == 22 && steadystate_flag(context) == 2 && any(r -> abs(r) > current_solve_tolf(context), e.residuals) ? 19 : e.info
+        info == 20 && isnan(e.info2) && (info = 22)
+        info in (19, 20, 21) && return info, finite(e.info2)
+        info == 23 && return info, 0.0   # MATLAB's info(2) is computed from the parameters before the block: real
+        return info, 0.1
+    elseif e isa UnstableSystemException || e isa UndeterminateSystemException
+        qz_criterium = options.LRE_options.generalized_schur.criterium
+        model = context.models[1]
+        code, p = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
+                                         model.n_fwrd + model.n_both; qz_criterium = qz_criterium)
+        code != 0 && return code, finite(p)
+        rc = blanchard_kahn_rcond(context; qz_criterium = qz_criterium)
+        return 5, rc > 0 ? finite(-log(rc)) : 0.1
+    elseif e isa LRE.QZZeroEigenvalueException
+        return 7, 0.1
+    elseif e isa ComplexJacobianError
+        return 6, finite(e.info2)
+    elseif e isa ComplexPlannerObjectiveError
+        return 176, 0.1
+    elseif e isa LinearAlgebra.LAPACKException || e isa LinearAlgebra.SingularException || e isa DomainError ||
+           (e isa ArgumentError && occursin(r"NaN|Inf", e.msg))
+        # NaN or Inf in the derivatives of the model
+        return 8, 0.1
+    elseif e isa ErrorException && startswith(e.msg, "Cycle reduction")
+        return 400, 0.1
+    end
+    return nothing
+end
+
+"""
+    osr_objective(context, options; order = options.order) -> f
+
+The objective of `osr`: `f(x) -> (loss, info1, info4, vx)`, with the outputs of matlab/+osr/objective.m (Dynare 7.2) at the values
+`x` of the parameters of `osr_params`. With `optim_weights` the loss is the weighted sum of the variances and covariances `vx` of the
+variables of the block at order 1; with a `planner_objective` it is minus the unconditional welfare
+([`stochastic_welfare`](@ref)) at `order`. Where the model has no solution, or the loss is infinite (code 174), NaN (175)
+or complex (176), the loss is 1e8, `info1` MATLAB's error code and `info4` its penalty, which csminwel adds to the value it
+came from. `options`: the options of `stoch_simul`.
+
+Every evaluation starts from the parameters and the steady state that `context` has when `f` is made, as MATLAB's. An evaluation
+changes them: [`osr!`](@ref) sets them again at the end.
+"""
+function osr_objective(context::Context, options::StochSimulOptions; order::Int = options.order)
+    state = osr_state(context)
+    model = context.models[1]
+    params = context.work.params
+    results = context.results.model_results[1]
+    planner = haskey(context.workspaces, :planner_objective)
+    params0 = copy(params)
+    start = mode_search_steady_state_start(context)
+    ws = StochSimulWs(context, order).dynamicws
+    css_ws = ComputeStochSimulWs(context)
+    qz_criterium = options.LRE_options.generalized_schur.criterium
+    variables = sort(unique(state.variables))
+    # the zero weights don't count, even for an infinite variance (MATLAB: a sparse matrix)
+    weights = planner ? zeros(0, 0) : state.weights[variables, variables]
+    weighted = findall(!iszero, weights)
+    empty_vx = zeros(0, 0)
+    failure(info1, info4) = (1e8, info1, info4, empty_vx)
+    first_evaluation = true
+    return function (x::AbstractVector{Float64})
+        copyto!(params, params0)
+        params[state.parameters] = x
+        reset_steady_state_start!(context, start)
+        # the messages of the welfare: once
+        io = first_evaluation ? stdout : devnull
+        first_evaluation = false
+        vx = empty_vx
+        loss = try
+            compute_stoch_simul!(context, ws, css_ws, params, options; variance_decomposition = false)
+            G = order == 1 || length(results.solution_derivatives) < 2 ? [results.linearrationalexpectations.g1] :
+                results.solution_derivatives
+            dr = StochSimulDecisionRule(model, G, length(G), copy(results.trends.endogenous_steady_state))
+            if options.loglinear
+                nonpositive = filter(<(1e-16), dr.ys)
+                isempty(nonpositive) || return failure(26, sum(abs2, nonpositive))
+                loglinear_decision_rule!(dr, model)
+            end
+            if planner
+                -stochastic_welfare(context, dr, order, options, planner_discount_factor(context; io = io), nothing; io = io).unconditional
+            else
+                vx = osr_variance(dr, model.Sigma_e, dr.inv_order_var[variables]; qz_criterium = qz_criterium)
+                sum(k -> weights[k]*vx[k], weighted; init = 0.0)
+            end
+        catch e
+            info = osr_failure(e, context, options)
+            info === nothing && rethrow()
+            return failure(info...)
+        end
+        isinf(loss) && return (1e8, 174, 0.1, vx)
+        isnan(loss) && return (1e8, 175, 0.1, vx)
+        return (loss, 0, 0.0, vx)
+    end
+end
+
+#############################################################################################
+# The command
+#############################################################################################
+
+# the optimizers of dynare_minimize_objective.m that Dynare.jl's osr doesn't have
+const OSR_OPTIMIZERS = Dict(
+    1 => "fmincon, of MATLAB's Optimization Toolbox",
+    2 => "simulated annealing",
+    3 => "fminunc, of MATLAB's Optimization Toolbox",
+    7 => "fminsearch, of MATLAB",
+    8 => "Dynare's simplex",
+    9 => "CMA-ES",
+    12 => "particleswarm, of MATLAB's Global Optimization Toolbox",
+    101 => "SolvOpt",
+    102 => "simulannealbnd, of MATLAB's Global Optimization Toolbox")
+
+# the value of a number after MATLAB's num2str, through which run.m passes maxit and tolf
+function matlab_num2str_value(x::Real)
+    (isinteger(x) || !isfinite(x)) && return Float64(x)
+    digits = clamp(floor(Int, log10(abs(x))) + 5, 5, 16)
+    return parse(Float64, Printf.format(Printf.Format("%.$(digits)g"), Float64(x)))
+end
+
+# the options of csminwel for osr: those of the csminwel branch of dynare_minimize_objective.m
+function osr_csminwel_options(state::OsrState, n::Int)
+    o = try
+        csminwel_options_from_optim(state.optim, n)
+    catch e
+        e isa ErrorException || rethrow()
+        # the messages are those of the estimation command
+        error(replace(e.msg, "estimation: optim" => "osr: optim", "estimated parameters" => "parameters of osr_params"))
+    end
+    # MATLAB prints the iterations by default (options_.csminwel.verbosity = 1)
+    given = !isempty(state.optim) && any(p -> p.first == "verbosity", read_key_value_string(state.optim))
+    verbose = !state.silent_optimizer && (!given || o.verbose)
+    return CsminwelOptions(H0 = o.H0, crit = o.crit, nit = o.nit, method = o.method, epsilon = o.epsilon, verbose = verbose)
+end
+
+"""
+    osr!(context, field; minimize = csminwel1, kwargs...)
+
+The `osr` command: the values of the parameters of `osr_params` that minimize the weighted variances of `optim_weights` (order 1),
+or maximize the unconditional welfare of the `planner_objective`; then the parameters are set to them and `stoch_simul` runs
+with the same options and variables. Ported from matlab/+osr/run.m (Dynare 7.2). The results are in
+`context.results.model_results[1].osr` ([`OsrResults`](@ref)) and in those of `stoch_simul`.
+
+Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, only: the others raise an error), `optim`, `maxit` and `tolf`
+(deprecated), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
+without it, the order is that of the last `osr` or `stoch_simul`, or 2, which `optim_weights` doesn't accept.
+`analytic_derivation` and `analytic_derivation_mode` raise an error. The preprocessor turns `planner_discount` into
+the value of the parameter `optimal_policy_discount_factor`.
+
+As in MATLAB a start where the model has no solution is not an error: csminwel starts from the penalty (1e8 and more). MATLAB
+doesn't report it (its test can't succeed); here a warning does.
+
+`minimize(f, x0, options; rng)` replaces csminwel (used by the parity tests to replay MATLAB's search); the other keywords
+go to `stoch_simul`.
+"""
+function osr!(context::Context, field::AbstractDict; minimize = csminwel1, kwargs...)
+    is_discretionary_policy(context) && error_with_discretionary_policy("osr")
+    context.modfileinfo.has_ramsey_model && error("osr: not supported by Dynare.jl in a model with ramsey_model")
+    ensure_model_functions!(context)
+    model = context.models[1]
+    params = context.work.params
+    results = context.results.model_results[1]
+    state = osr_state(context)
+    options = persistent_noprint!(context, get(field, "options", Dict{String, Any}()))
+    display = !current_noprint(context)
+    planner = haskey(context.workspaces, :planner_objective)
+    model.exogenous_deterministic_nbr > 0 && error("osr: varexo_det is not supported by Dynare.jl")
+
+    # the options of osr; the others are those of stoch_simul
+    analytic = pop!(options, "analytic_derivation", false) in (true, 1)
+    mode = pop!(options, "analytic_derivation_mode", nothing)
+    haskey(options, "osr.opt_algo") && (state.opt_algo = osr_opt_algo(pop!(options, "osr.opt_algo")))
+    haskey(options, "osr.maxit") && (state.maxit = Int(pop!(options, "osr.maxit")))
+    haskey(options, "osr.tolf") && (state.tolf = Float64(pop!(options, "osr.tolf")))
+    haskey(options, "optim_opt") && (state.optim = String(pop!(options, "optim_opt")))
+    haskey(options, "silent_optimizer") && (state.silent_optimizer = pop!(options, "silent_optimizer") in (true, 1))
+    haskey(options, "huge_number") && (context.workspaces[:huge_number] = Float64(pop!(options, "huge_number")))
+    last_order = results.stoch_simul.options_order
+    order = Int(get!(options, "order", last_order > 0 ? last_order : 2))
+    ss_options = StochSimulOptions(options; symbol_list = get(field, "symbol_list", String[]))
+    check_stoch_simul_options(ss_options)
+
+    # the tests of run.m, in its order
+    if !planner
+        order == 1 || error("OSR: OSR without planner_objective only supports order=1.")
+        isempty(state.weights) && error("osr: there is neither an optim_weights block nor a planner_objective")
+        any(isinf, state.weights) && error("OSR: At least one of the optim_weights is infinite.")
+    elseif analytic
+        error("OSR: analytic_derivation is only available at order=1 with optim_weights.")
+    end
+    analytic && error("osr: the option analytic_derivation is not supported by Dynare.jl yet")
+    mode === nothing || error("osr: the option analytic_derivation_mode is not supported by Dynare.jl yet")
+    planner && ss_options.loglinear && error("osr: the option loglinear is not supported by Dynare.jl with a planner_objective")
+    isempty(state.parameters) && error("osr: there is no osr_params")
+    # with a planner_objective the welfare has this limit
+    planner && order > 2 &&
+        error("osr: order = $order is not supported by Dynare.jl yet with a planner_objective (evaluate_planner_objective needs order 1 or 2)")
+    display && println("\nOPTIMAL SIMPLE RULE")
+    # MATLAB: `~M_.lead_lag_incidence(M_.maximum_lag+1,:) > 0`, true only when no variable at all is current
+    all(iszero, view(model.lead_lag_incidence, model.maximum_endo_lag + 1, :)) &&
+        error("OSR: Error in model specification: some variables don't appear as current")
+    model.maximum_lead == 0 && error("OSR: Backward or static model: no point in using OSR")
+    model.exogenous_nbr == 0 &&
+        error("stoch_simul: does not support having no varexo in the model. As a workaround you could define a dummy exogenous variable.")
+    any(isnan, params[state.parameters]) &&
+        error("OSR: At least one of the initial parameter values for osr_params is NaN")
+    if state.maxit !== nothing || state.tolf !== nothing
+        @warn "OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead."
+        state.opt_algo == 4 ||
+            error("OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.")
+        # after the keys of optim, so that these values count
+        given = isempty(state.optim) ? String[] : [state.optim]
+        state.maxit === nothing || push!(given, "'MaxIter',$(state.maxit)")
+        state.tolf === nothing || push!(given, "'TolFun',$(matlab_num2str_value(state.tolf))")
+        state.optim = join(given, ",")
+    end
+
+    params0 = copy(params)
+    start = mode_search_steady_state_start(context)
+    x0 = params[state.parameters]
+    names = get_parameter(context.symboltable)[state.parameters]
+    f = osr_objective(context, ss_options; order = order)
+    result = nothing
+    try
+        loss, info1, info4 = f(x0)
+        info1 == 0 ||
+            @warn "osr: the objective can't be computed at the initial values of the parameters (MATLAB Dynare's error code $info1): " *
+                  "the optimizer starts from a penalty and may not find a solution"
+        display && @printf("\nOSR: Initial value of the objective function: %g \n\n", loss)
+        check_osr_optimizer(state)
+        # osr.objective always returns the exit flag 1, so MATLAB's csminwel never stops with "Bad initial parameter": the
+        # penalty of the first evaluation is given as a value
+        first_evaluation = true
+        function csminwel_objective(x)
+            fx, i1, i4, vx = f(x)
+            if first_evaluation && i1 != 0
+                fx, i1, i4 = 1e8 + i4, 0, 0.0
+            end
+            first_evaluation = false
+            return fx, i1, i4, vx
+        end
+        csminwel_options = osr_csminwel_options(state, length(x0))
+        runtime = @elapsed (result = minimize(csminwel_objective, x0, csminwel_options; rng = state.rng))
+        results.osr = OsrResults(objective_function = result.fval,
+                                 optim_params = NamedTuple{Tuple(Symbol.(names))}(Tuple(result.x)),
+                                 error_indicator = 1,
+                                 optimization_info = (runtime = runtime, iterations = result.iterations, funcCount = result.fcount,
+                                                      exitflag = result.retcode, message = result.message))
+    finally
+        copyto!(params, params0)
+        reset_steady_state_start!(context, start)
+    end
+    # the optimum, not the last point tried
+    params[state.parameters] = result.x
+    if display
+        data = Matrix{Any}(undef, length(x0) + 1, 2)
+        data[1, :] = ["Variables", "Value"]
+        for (i, (p, v)) in enumerate(zip(names, result.x))
+            data[i + 1, :] = [p, v]
+        end
+        println()
+        dynare_table(data, "OPTIMAL VALUE OF THE PARAMETERS")
+        @printf("\nObjective function : %16.6g\n\n", result.fval)
+    end
+    stoch_simul!(context, Dict{String, Any}("options" => options, "symbol_list" => get(field, "symbol_list", String[])); kwargs...)
+    results.osr.error_indicator = 0
+    return results.osr
+end
+
+osr_opt_algo(v::Real) = Int(v)
+osr_opt_algo(v::AbstractString) = something(tryparse(Int, v), String(v))
+
+# the errors of run.m on opt_algo and the bounds, then those of dynare_minimize_objective.m; csminwel (4) is the only one here
+function check_osr_optimizer(state::OsrState)
+    a = state.opt_algo
+    a in (5, 6, 10, 11) && error("OSR: OSR does not support opt_algo=$a.")
+    state.bounds === nothing || isempty(state.bounds) || a in (1, 2, 9) || a isa String ||
+        error("OSR: OSR with bounds on parameters requires a constrained optimizer, i.e. opt_algo= 1,2 or 9.")
+    a == 4 && return nothing
+    a isa String &&
+        error("osr: opt_algo = $a: an optimizer given by the name of a function is not supported by Dynare.jl (only opt_algo = 4, csminwel)")
+    a == 13 && error("Option mode_compute=13 is available only for method_of_moments estimation.")
+    haskey(OSR_OPTIMIZERS, a) || error("Optimization algorithm $a is unknown!")
+    error("osr: opt_algo = $a ($(OSR_OPTIMIZERS[a])) is not supported by Dynare.jl yet (only opt_algo = 4, csminwel)")
+end

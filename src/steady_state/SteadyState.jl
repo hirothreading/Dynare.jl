@@ -21,14 +21,18 @@ Raised when the steady state can't be computed or when the values given by a
 `steady_state_model` block don't solve the static model. `info` is MATLAB Dynare's
 `print_info` code (19: the block doesn't give the steady state, 20: the nonlinear solver
 failed, 22: NaN or Inf, 24: a parameter became NaN), `residuals` the static residuals at the
-values reached (empty when they couldn't be evaluated) and `names` the equation labels.
+values reached (empty when they couldn't be evaluated) and `names` the equation labels. `info2`
+is MATLAB's `info(2)`, a penalty for the optimizers: the sum of the squares of the residuals (19, 20) or of the imaginary parts
+of the steady state (21), NaN when there is none.
 """
 struct DynareSteadyStateError <: Exception
     message::String
     info::Int
     residuals::Vector{Float64}
     names::Vector{String}
+    info2::Float64
 end
+DynareSteadyStateError(message, info, residuals, names) = DynareSteadyStateError(message, info, residuals, names, NaN)
 
 function Base.showerror(io::IO, e::DynareSteadyStateError)
     print(io, e.message)
@@ -851,7 +855,7 @@ function evaluate_steady_state_file!(context::Context, ys::Vector{Float64},
                                          equation_labels(context)))
         elseif maximum(abs, r; init = 0.0) > tolf
             throw(DynareSteadyStateError("The steadystate file did not compute the steady state", 19, steady_error_residuals(r),
-                                         equation_labels(context)))
+                                         equation_labels(context), sum(abs2, r)))
         end
     end
     return ys
@@ -886,14 +890,14 @@ function complex_steady_state_file!(context::Context, ys::Vector{Float64}, ysc::
                                          equation_labels(context)))
         elseif maximum(abs, r; init = 0.0) > tolf
             throw(DynareSteadyStateError("The steadystate file did not compute the steady state", 19, steady_error_residuals(r),
-                                         equation_labels(context)))
+                                         equation_labels(context), sum(abs2, r)))
         end
     end
     imag_ssr = sum(z -> imag(z)^2, ysc)
     ys .= real.(ysc)
     imag_ssr < 1e-7 ||
         throw(DynareSteadyStateError(@sprintf("The steady state is complex (the sum of square residuals of imaginary parts of the steady state is %5.4f)", imag_ssr),
-                                     21, Float64[], String[]))
+                                     21, Float64[], String[], imag_ssr))
     return ys
 end
 
@@ -972,10 +976,10 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
     if errorflag
         ssr = sum(abs2, r)
         throw(DynareSteadyStateError(@sprintf("Impossible to find the steady state (the sum of squared residuals of the static equations is %5.4f). Either the model doesn't have a steady state, there are an infinity of steady states, or the guess values are too far from the solution", ssr),
-                                     20, steady_error_residuals(r), equation_labels(context)))
+                                     20, steady_error_residuals(r), equation_labels(context), ssr))
     elseif imag_ssr >= 1e-7
         throw(DynareSteadyStateError(@sprintf("The steady state is complex (the sum of square residuals of imaginary parts of the steady state is %5.4f)", imag_ssr),
-                                     21, steady_error_residuals(r), equation_labels(context)))
+                                     21, steady_error_residuals(r), equation_labels(context), imag_ssr))
     elseif !all(isfinite, ys1)
         throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, steady_error_residuals(r), equation_labels(context)))
     end

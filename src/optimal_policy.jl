@@ -133,6 +133,17 @@ function read_planner_objective(json::AbstractDict, symboltable::SymbolTable, n:
 end
 
 """
+    ComplexPlannerObjectiveError
+
+The planner's objective (or a derivative) is a complex number at the values of the variables. MATLAB goes on with complex numbers
+in `evaluate_planner_objective`; in `osr` it is a point to avoid (error code 176 of `osr.objective`).
+"""
+struct ComplexPlannerObjectiveError <: Exception end
+Base.showerror(io::IO, ::ComplexPlannerObjectiveError) =
+    print(io, "evaluate_planner_objective: the planner's objective is a complex number at the values of the variables " *
+              "(the logarithm or a power of a negative number)")
+
+"""
     planner_objective_derivatives(objective, y, params, order) -> U, Uy, Uyy
 
 The value of the planner's objective at `y` (all endogenous variables), its gradient (`1 x n`) for `order >= 1` and its
@@ -148,8 +159,7 @@ function planner_objective_derivatives(o::PlannerObjective, y::AbstractVector{Fl
     end
     function value(ex)
         v = DFunctions.mnarrow(objective_evaluate(ex, y, params, T))
-        v isa Real || error("evaluate_planner_objective: the planner's objective is a complex number at the values of the variables " *
-                            "(the logarithm or a power of a negative number)")
+        v isa Real || throw(ComplexPlannerObjectiveError())
         return Float64(v)
     end
     U = value(o.value)
@@ -221,10 +231,12 @@ function matlab_row_mrdivide(a::AbstractMatrix{Float64}, b::AbstractMatrix{Float
     return reshape(matlab_mldivide(Matrix(transpose(b)), vec(a)), 1, :)
 end
 
-# MATLAB's options_.lyapunov_fixed_point_tol and options_.huge_number (default_option_values.m; no command that
-# Dynare.jl supports with these routines changes them)
+# MATLAB's options_.lyapunov_fixed_point_tol and options_.huge_number (default_option_values.m; of the commands that
+# Dynare.jl supports with these routines, osr has the option huge_number)
 const LYAPUNOV_FIXED_POINT_TOL = 1e-10
 const HUGE_NUMBER = 1e7
+# options_.huge_number as the option of the last osr command left it
+current_huge_number(context::Context) = get(context.workspaces, :huge_number, HUGE_NUMBER)::Float64
 
 """
     lyapunov_symm_fixed_point!(state, a, b; qz_criterium, tol) -> X
@@ -235,7 +247,8 @@ has the same size (`state[:X]`; otherwise from `b`), and after a failure to conv
 (`state[:method]`).
 """
 function lyapunov_symm_fixed_point!(state::Dict{Symbol, Any}, a::Matrix{Float64}, b::Matrix{Float64};
-                                    qz_criterium::Float64 = 1 + 1e-6, tol::Float64 = LYAPUNOV_FIXED_POINT_TOL)
+                                    qz_criterium::Float64 = 1 + 1e-6, tol::Float64 = LYAPUNOV_FIXED_POINT_TOL,
+                                    io::IO = stdout)
     if get(state, :method, 3) == 3
         X = get(state, :X, zeros(0, 0))::Matrix{Float64}
         if isempty(X) || size(X) != size(b)
@@ -255,7 +268,7 @@ function lyapunov_symm_fixed_point!(state::Dict{Symbol, Any}, a::Matrix{Float64}
         end
         state[:X] = X
         it < maxit && (state[:method] = 3; return X)
-        println("lyapunov_symm:: convergence not achieved in solution of Lyapunov equation after $it iterations, switching method from 3 to 0")
+        println(io, "lyapunov_symm:: convergence not achieved in solution of Lyapunov equation after $it iterations, switching method from 3 to 0")
         state[:method] = 0
     end
     return lyapunov_symmetric(a, b; qz_criterium = qz_criterium)
@@ -327,7 +340,8 @@ end
 
 # E(y) - ys and the variance of the states, as evaluate_planner_objective.m takes them from disp_th_moments.m, with
 # options_.huge_number for the moments of nonstationary variables (NaN)
-function planner_state_moments(context::Context, dr::StochSimulDecisionRule, options::StochSimulOptions, linear_quadratic::Bool)
+function planner_state_moments(context::Context, dr::StochSimulDecisionRule, options::StochSimulOptions, linear_quadratic::Bool;
+                               io::IO = stdout)
     options.one_sided_hp_filter > 0 &&
         error("disp_th_moments:: theoretical moments incompatible with one-sided HP filter. Use simulated moments instead")
     !linear_quadratic && (options.hp_filter > 0 || options.bandpass_filter) &&
@@ -339,14 +353,14 @@ function planner_state_moments(context::Context, dr::StochSimulDecisionRule, opt
     m = copy(moments.mean)
     v = copy(moments.var)
     if !linear_quadratic && (any(isnan, m) || any(isnan, v))
-        print("evaluate_planner_objective: encountered NaN moments in the endogenous variables often associated\n",
+        print(io, "evaluate_planner_objective: encountered NaN moments in the endogenous variables often associated\n",
               "evaluate_planner_objective: with either non-stationary variables or singularity due e.g. including\n",
               "evaluate_planner_objective: the planner objective function (or additive parts of it) in the model.\n",
               "evaluate_planner_objective: I will replace the NaN with a large number, but tread carefully,\n",
               "evaluate_planner_objective: check your model, and watch out for strange results.\n")
     end
-    m[isnan.(m)] .= HUGE_NUMBER
-    v[isnan.(v)] .= HUGE_NUMBER
+    m[isnan.(m)] .= current_huge_number(context)
+    v[isnan.(v)] .= current_huge_number(context)
     return m - dr.ys[states], vec(v)
 end
 
@@ -374,12 +388,7 @@ function evaluate_planner_objective(context::Context = context)
     params = context.work.params
     ramsey = context.modfileinfo.has_ramsey_model
     objective = planner_objective(context)
-    haskey(context.symboltable, "optimal_policy_discount_factor") ||
-        error("evaluate_planner_objective: the model has no planner's discount factor (parameter optimal_policy_discount_factor)")
-    # get_optimal_policy_discount_factor.m
-    beta = params[context.symboltable["optimal_policy_discount_factor"].orderintype]
-    beta >= 1 &&
-        println("evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.")
+    beta = planner_discount_factor(context)
 
     simulation = deterministic_simulation(context)
     if ramsey && simulation !== nothing && simulation.status
@@ -399,17 +408,43 @@ function evaluate_planner_objective(context::Context = context)
     haskey(context.workspaces, :stoch_simul_state) ||
         error("evaluate_planner_objective requires decision rules to have previously been computed (e.g. by stoch_simul or discretionary_policy)")
     state = context.workspaces[:stoch_simul_state]::StochSimulState
-    options = state.options
+    # MATLAB's oo_.exo_simul(1, :): the first shocks of the simulation, else the steady state of stoch_simul
+    exo_first = isempty(ss.exo_simul) ? state.exogenous_steady_state : ss.exo_simul[1, :]
+    return stochastic_welfare(context, ss.dr, ss.options_order, state.options, beta, exo_first)
+end
+
+# get_optimal_policy_discount_factor.m
+function planner_discount_factor(context::Context; io::IO = stdout)
+    haskey(context.symboltable, "optimal_policy_discount_factor") ||
+        error("evaluate_planner_objective: the model has no planner's discount factor (parameter optimal_policy_discount_factor)")
+    beta = context.work.params[context.symboltable["optimal_policy_discount_factor"].orderintype]
+    beta >= 1 &&
+        println(io, "evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.")
+    return beta
+end
+
+"""
+    stochastic_welfare(context, dr, options_order, options, beta, exo_first; io = stdout) -> PlannerObjectiveValue
+
+The stochastic branches of [`evaluate_planner_objective`](@ref) for the decision rule `dr`, computed with the options `options`;
+`options_order` is the order asked for (MATLAB's `options_.order`), `beta` the planner's discount factor, `exo_first` the shocks of
+period 1 without deterministic shocks. The messages go to `io`. With `exo_first = nothing` (the `osr` command, which needs
+the unconditional welfare only) the conditional welfare is NaN, but the Lyapunov equation of its second-order terms is solved,
+because the solution is the start of the next one, as in MATLAB.
+"""
+function stochastic_welfare(context::Context, dr::StochSimulDecisionRule, options_order::Int, options::StochSimulOptions,
+                            beta::Float64, exo_first::Union{Nothing, Vector{Float64}}; io::IO = stdout)
+    model = context.models[1]
+    params = context.work.params
+    ramsey = context.modfileinfo.has_ramsey_model
+    objective = planner_objective(context)
     discretion = is_discretionary_policy(context)
     # the linear-quadratic formulas need the second derivatives of the objective
-    order = discretion ? 2 : ss.options_order
+    order = discretion ? 2 : options_order
     order > 2 &&
         error("evaluate_planner_objective: order = $order is not supported by Dynare.jl yet (MATLAB Dynare 7.2 uses the MEX files " *
               "k_order_welfare and k_order_mean): use stoch_simul(order = 1) or stoch_simul(order = 2)")
-    dr = ss.dr
     linear_quadratic = discretion || (order == 2 && hessian_eq_zero(model))
-    # MATLAB's oo_.exo_simul(1, :): the first shocks of the simulation, else the steady state of stoch_simul
-    exo_first = isempty(ss.exo_simul) ? state.exogenous_steady_state : ss.exo_simul[1, :]
 
     n = model.endogenous_nbr
     srows = dr.nstatic .+ (1:dr.nspred)
@@ -425,6 +460,7 @@ function evaluate_planner_objective(context::Context = context)
     Wy = matlab_row_mrdivide(Uy*gy, I - beta*Gy)
     Wu = Uy*gu + beta*Wy*Gu
     if order == 1
+        exo_first === nothing && return PlannerObjectiveValue(Wbar, NaN)
         yhat_steady, yhat_zero, u = planner_initial_state(context, dr, exo_first)
         W1(yhat) = Wbar + only(Wy*yhat) + only(Wu*u)
         return planner_objective_value(ramsey, Wbar, W1(yhat_steady), W1(yhat_zero))
@@ -436,7 +472,7 @@ function evaluate_planner_objective(context::Context = context)
     Uyygugu = AkBC(Uyy, gu, gu)
     Uyygugy = AkBC(Uyy, gu, gy)
     !linear_quadratic && options.pruning &&
-        println("evaluate_planner_objective: pruning option is not supported and will be ignored")
+        println(io, "evaluate_planner_objective: pruning option is not supported and will be ignored")
     # the terms with the second derivatives of the policy functions, absent from the linear-quadratic formulas
     if linear_quadratic
         Ugyy, Ugyu, Uguu, Ugss = zeros(1, ns*ns), zeros(1, length(Uyygugy)), zeros(1, length(Uyygugu)), 0.0
@@ -452,7 +488,7 @@ function evaluate_planner_objective(context::Context = context)
     # unconditional welfare
     EU = U + 0.5*(only((Uyygugu + Uguu)*Euu) + Ugss)
     if ns > 0
-        Eyhat, Eyhatyhat = planner_state_moments(context, dr, options, linear_quadratic)
+        Eyhat, Eyhatyhat = planner_state_moments(context, dr, options, linear_quadratic; io = io)
         EU += only(Uy*gy*Eyhat) + 0.5*only((Uyygygy + Ugyy)*Eyhatyhat)
     end
     EW = EU/(1 - beta)
@@ -461,7 +497,8 @@ function evaluate_planner_objective(context::Context = context)
     lyapunov_state = get!(() -> Dict{Symbol, Any}(), context.workspaces, :lyapunov_symm_fixed_point)
     qz_criterium = options.LRE_options.generalized_schur.criterium
     Wyy = reshape(lyapunov_symm_fixed_point!(lyapunov_state, Matrix(sqrt(beta)*Gy'), Matrix(reshape(Wyy_constant, ns, ns));
-                                             qz_criterium = qz_criterium), 1, ns*ns)
+                                             qz_criterium = qz_criterium, io = io), 1, ns*ns)
+    exo_first === nothing && return PlannerObjectiveValue(EW, NaN)
     Wuu = Uyygugu + beta*AkBC(Wyy, Gu, Gu)
     Wyu = Uyygugy + beta*AkBC(Wyy, Gu, Gy)
     Wss_constant = 0.0
