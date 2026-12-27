@@ -9,7 +9,7 @@
 # DYNARE_PREPROCESSOR set, it is assumed to be Dynare 7.2's).
 using Dynare
 using Test
-include(joinpath(@__DIR__, "parity", "preprocessor_binary.jl"))   # PP_STOCK_72
+include(joinpath(@__DIR__, "parity", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 
 const PPT_MODEL = """
 var y c k a h b;
@@ -190,9 +190,25 @@ end
             @test Dynare.parse_preprocessor_json(s) == Dict{String, Any}("name" => "Inf", "rhs" => "a*.5 + Inf", "x" => 1.5e-3)
         end
 
+        @testset "preprocessor_accepts: the two properties that tell the binaries apart" begin
+            @test Dynare.preprocessor_accepts(PP_PROBE)
+            @test !Dynare.preprocessor_accepts("model; y = ; end;\n")
+            skew = PP_PROBE * "shocks; var e; stderr 0.01; skew e = 0.2; end;\n"
+            nonstationary = PP_PROBE * "shocks; var e; stderr 0.01; end;\nstoch_simul(order = 1, nonstationary);\n"
+            @test Dynare.preprocessor_accepts(skew) == PP_72
+            @test Dynare.preprocessor_accepts(nonstationary) == PP_JULIA_SYNTAX
+            withenv("DYNARE_PREPROCESSOR" => nothing) do
+                # the pinned build (julia-7.0.0): older than Dynare 7.0, with the Julia-only syntax
+                @test !Dynare.preprocessor_accepts(skew)
+                @test Dynare.preprocessor_accepts(nonstationary)
+            end
+            # a binary accepts at least one of the two (the build of preprocessor/ both)
+            @test PP_72 || PP_JULIA_SYNTAX
+        end
+
         @testset "skew in a shocks block" begin
             text = PPT_MODEL * "shocks; var e; stderr 0.01; skew e = 0.2; var u; stderr 0.01; end;\n"
-            if PP_STOCK_72
+            if PP_72
                 # the 7.2 preprocessor writes the skewness list: Dynare.jl's error
                 e = try ppt_dynare(tmp, "j_skew", text); nothing catch err; err end
                 @test e !== nothing && occursin("skew is not supported by Dynare.jl", sprint(showerror, e))
@@ -227,7 +243,7 @@ end
             end
             text = PPT_MODEL * "shocks; var e; stderr 0.01; var u; stderr 0.01; end;\n" *
                    "estimated_params; alpha, .3, normal_pdf, .3, .05; end;\nestimated_params_bounds; skew e, -0.5, 0.5; end;\n"
-            if PP_STOCK_72
+            if PP_72
                 # (the #863 trigger: the bound (-0.5) is repaired, then the error)
                 e = try ppt_dynare(tmp, "j_skew_bounds", text); nothing catch err; err end
                 @test e !== nothing && occursin("estimated_params_bounds: skew e is not supported by Dynare.jl", sprint(showerror, e))
@@ -241,7 +257,7 @@ end
             text = PPT_MODEL * "endval; y = 1.08068253095672; c = 0.80359242014163; h = 0.29175631001732; k = 11.08360443260358; end;\n" *
                    "initval; a = 0; end;\n"
             ctx = redirect_stderr(() -> ppt_dynare(tmp, "j_order", text), devnull)
-            if PP_STOCK_72
+            if !PP_JULIA_SYNTAX
                 @test ctx == []
                 @test occursin("an 'initval' block cannot appear after an 'endval' block", pp_last_error_message())
             else

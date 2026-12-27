@@ -1,0 +1,30 @@
+From: MichelJuillard
+Date: Wed, 11 Jan 2023 20:35:55 +0100
+Subject: [PATCH 3/5] allow undefined symbols in steady_state_models
+
+(cherry picked from commit 1f183ba127035a56e9441b2d8fe1135aaa07c37d)
+---
+ src/ModelEquationBlock.cc | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelEquationBlock.cc b/src/ModelEquationBlock.cc
+index e579c2d0..b394b3f6 100644
+--- a/src/ModelEquationBlock.cc
++++ b/src/ModelEquationBlock.cc
+@@ -167,6 +167,7 @@ SteadyStateModel::checkPass(ModFileStructure& mod_file_struct, WarningConsolidat
+           warnings << "WARNING: in the 'steady_state_model' block, variable '"
+                    << symbol_table.getName(symb_id) << "' is declared twice" << '\n';
+ 
++      /* Don't do the check for Julia
+       // Check that expression has no undefined symbol
+       if (!mod_file_struct.ramsey_model_present)
+         {
+@@ -185,7 +186,7 @@ SteadyStateModel::checkPass(ModFileStructure& mod_file_struct, WarningConsolidat
+                 exit(EXIT_FAILURE);
+               }
+         }
+-
++      */
+       so_far_defined.insert(symb_ids.begin(), symb_ids.end());
+     }
+ 

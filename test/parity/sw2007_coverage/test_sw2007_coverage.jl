@@ -6,7 +6,7 @@
 using Dynare
 using Dynare.Printf: @printf
 using Test
-include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 
 const SWC_DIR = @__DIR__
 const SWC_TOL = 1e-9
@@ -335,7 +335,7 @@ end
         @test haskey(SWC_INFO, ("sw_cov_nofreq_fc", "error", "dynare"))
         for run in ("sw_cov_nofreq", "sw_cov_nofreq_fc")
             src = read(joinpath(tmp, run * ".mod"), String)
-            if PP_STOCK_72
+            if PP_72
                 write(joinpath(tmp, "jl_" * run * ".mod"), src)
                 msg = swc_error_message(() -> (context = swc_dynare(tmp, "jl_" * run)))
                 if run == "sw_cov_nofreq"

@@ -40,3 +40,6 @@ Manifest.toml
 
 # local builds of the patched OpenBLAS (benchmark/blas/README.md)
 benchmark/blas/build/
+
+# local builds of the 7.2 preprocessor (preprocessor/README.md)
+preprocessor/build/

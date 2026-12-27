@@ -91,6 +91,23 @@ returns an empty vector); `nothing` if the last call's preprocessing succeeded.
 """
 last_preprocessor_error() = LAST_PREPROCESSOR_ERROR[]
 
+"""
+    preprocessor_accepts(text) -> Bool
+
+Whether the preprocessor binary in use (see [`preprocessor_path`](@ref)) preprocesses a `.mod`
+file with this text without an error. It runs the binary on a file in a temporary folder, with
+the arguments of `dynare`. For telling the binaries apart (the pinned build, the one of Dynare
+7.2, the build of `preprocessor/`), which accept different options and syntax.
+"""
+function preprocessor_accepts(text::AbstractString)
+    mktempdir() do folder
+        write(joinpath(folder, "probe.mod"), text)
+        args = ["probe.mod", "language=julia", "json=compute", "notmpterms"]
+        cmd = external_preprocessor() ? `$(preprocessor_path()) $args` : `$(dynare_preprocessor()) $args`
+        success(pipeline(Cmd(ignorestatus(cmd); dir = folder), stdout = devnull, stderr = devnull))
+    end
+end
+
 function dynare_preprocess(modfilename::String, args::Vector{Any})
     dynare_args = [basename(modfilename), "language=julia", "json=compute"]
     offset = 0

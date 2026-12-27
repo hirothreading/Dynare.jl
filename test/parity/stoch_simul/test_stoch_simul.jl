@@ -10,7 +10,7 @@ using LinearAlgebra
 import Dynare.Random
 using Dynare.Printf: @printf   # Printf is not a test dependency
 using Test
-include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 
 const SS_DIR = @__DIR__
 const SS_TOL = 1e-9
@@ -401,7 +401,7 @@ const SS_SIMULT_TAGS = (("o1", 1, false, "o1"), ("o2", 2, false, "o2"), ("o2p", 
                     # syntax error, which dynare() prints without raising (Known discrepancies);
                     # the option aim_solver raises an error (testset "options"). The 7.2
                     # preprocessor (DYNARE_PREPROCESSOR) accepts it: Dynare.jl's error
-                    if PP_STOCK_72
+                    if PP_72
                         msg = ss_error_message(() -> ss_run(model, "d_o1_aim"))
                         @test msg !== nothing && occursin("dr = aim is not available in Dynare.jl", msg)
                     end

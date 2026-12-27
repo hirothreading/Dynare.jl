@@ -5,7 +5,7 @@
 using Dynare
 using Dynare.Printf: @printf
 using Test
-include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 
 const TM_DIR = @__DIR__
 const TM_TOL = 1e-9     # |Julia - MATLAB| <= 1e-9 * max(1, |MATLAB|)
@@ -176,7 +176,7 @@ end
 
     @testset "trend1_jl_orig: trend1.mod (Dynare.jl syntax) with a steady_state_model block" begin
         context = tm_run("trend1_jl_orig.mod")
-        if PP_STOCK_72
+        if !PP_JULIA_SYNTAX
             # stoch_simul(nonstationary) is Julia-only syntax (DynarePreprocessor_jll's own commit
             # 7d3a9984): the 7.2 preprocessor (DYNARE_PREPROCESSOR) rejects it, with its message
             @test_broken context isa Dynare.Context
@@ -189,7 +189,7 @@ end
 
     @testset "calib1_jl_orig: calib1.mod (Dynare.jl syntax, no diffuse_filter) with a steady_state_model block" begin
         context = tm_run("calib1_jl_orig.mod")
-        if PP_STOCK_72
+        if !PP_JULIA_SYNTAX
             # stoch_simul(nonstationary): Julia-only syntax, rejected by the 7.2 preprocessor
             @test_broken context isa Dynare.Context
             @test occursin("syntax error", pp_last_error_message()) && occursin("DYNARE_PREPROCESSOR", pp_last_error_message())

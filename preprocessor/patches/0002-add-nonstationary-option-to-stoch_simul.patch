@@ -1,0 +1,52 @@
+From: MichelJuillard
+Date: Wed, 11 Jan 2023 20:34:58 +0100
+Subject: [PATCH 2/5] add nonstationary option to stoch_simul
+
+(cherry picked from commit 7d3a998496dd5b7a6a286e6fbf316156ddbf8d75)
+---
+ src/DynareBison.yy | 5 +++++
+ src/DynareFlex.ll  | 1 +
+ 2 files changed, 6 insertions(+)
+
+diff --git a/src/DynareBison.yy b/src/DynareBison.yy
+index 519d062a..3265c75f 100644
+--- a/src/DynareBison.yy
++++ b/src/DynareBison.yy
+@@ -229,6 +229,7 @@ str_tolower(string s)
+ %token MAX_NROWS SQUEEZE_SHOCK_DECOMPOSITION WITH_EPILOGUE MODEL_REMOVE MODEL_REPLACE MODEL_OPTIONS
+ %token VAR_REMOVE ESTIMATED_PARAMS_REMOVE BLOCK_STATIC BLOCK_DYNAMIC INCIDENCE RESID NON_ZERO LEARNT_IN PLUS_EQUAL TIMES_EQUAL
+ %token FSOLVE_OPTIONS
++%token NONSTATIONARY
+ %token ENDVAL_STEADY ENDVAL_STEADY_NOCHECK STEADY_SOLVE_ALGO STEADY_MAXIT STEADY_TOLF STEADY_TOLX STEADY_MARKOWITZ
+ %token HOMOTOPY_MAX_COMPLETION_SHARE HOMOTOPY_MIN_STEP_SIZE HOMOTOPY_INITIAL_STEP_SIZE HOMOTOPY_STEP_SIZE_INCREASE_SUCCESS_COUNT
+ %token HOMOTOPY_LINEARIZATION_FALLBACK HOMOTOPY_MARGINAL_LINEARIZATION_FALLBACK HOMOTOPY_EXCLUDE_VAREXO FROM_INITVAL_TO_ENDVAL
+@@ -2055,6 +2056,7 @@ stoch_simul_primary_options : o_solve_algo
+                             | o_irf_plot_threshold
+                             | o_dr_display_tol
+                             | o_tex
++                            | o_nonstationary
+                             ;
+ 
+ stoch_simul_options : stoch_simul_primary_options
+@@ -5042,6 +5044,9 @@ o_occbin_write_regimes_simul : SIMUL { driver.option_str("write_regimes.type", "
+ // Some options to "occbin_graph"
+ o_occbin_graph_noconstant : NOCONSTANT { driver.option_num("graph.steady_state", "false"); };
+ 
++// options used by DynareJulila
++o_nonstationary : NONSTATIONARY { driver.option_num("nonstationary", "true"); };
++
+ range : symbol ':' symbol
+         { $$ = $1 + ':' + $3; }
+ 
+diff --git a/src/DynareFlex.ll b/src/DynareFlex.ll
+index 3829c022..f5f62b32 100644
+--- a/src/DynareFlex.ll
++++ b/src/DynareFlex.ll
+@@ -821,6 +821,7 @@ DATE -?[0-9]+([ya]|m([1-9]|1[0-2])|q[1-4]|[sh][12])
+ <DYNARE_STATEMENT>block_diagonal_lu_nlu {return token::BLOCK_DIAGONAL_LU_NLU;}
+ <DYNARE_STATEMENT>block_diagonal_lu_relu {return token::BLOCK_DIAGONAL_LU_RELU;}
+ <DYNARE_STATEMENT>check_jacobian_singularity {return token::CHECK_JACOBIAN_SINGULARITY;}
++<DYNARE_STATEMENT>nonstationary {return token::NONSTATIONARY;}
+ 
+ <DYNARE_STATEMENT>truncation_horizon {return token::TRUNCATION_HORIZON;}
+ 

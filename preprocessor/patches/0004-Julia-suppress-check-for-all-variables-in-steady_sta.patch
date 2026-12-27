@@ -1,0 +1,34 @@
+From: MichelJuillard
+Date: Sat, 16 Dec 2023 15:43:17 +0100
+Subject: [PATCH 4/5] Julia: suppress check for all variables in
+ steady_state_model
+
+(cherry picked from commit e2025a383abef73a07eef18cb04018c1a05d92e7)
+---
+ src/ModelEquationBlock.cc | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/ModelEquationBlock.cc b/src/ModelEquationBlock.cc
+index b394b3f6..9ea7a2d7 100644
+--- a/src/ModelEquationBlock.cc
++++ b/src/ModelEquationBlock.cc
+@@ -190,9 +190,11 @@ SteadyStateModel::checkPass(ModFileStructure& mod_file_struct, WarningConsolidat
+       so_far_defined.insert(symb_ids.begin(), symb_ids.end());
+     }
+ 
++  // Don't do the check for Julia: steady state block maybe incomplete
+   /* Check that all original endogous are defined (except the instruments of a
+      Ramsey model, since the steady_state_block should give the steady state
+      *conditional* to those instruments) */
++  /*
+   set<int> should_be_defined = symbol_table.getOrigEndogenous();
+   if (mod_file_struct.ramsey_model_present)
+     for (const auto& s : mod_file_struct.instruments.getSymbols())
+@@ -201,6 +203,7 @@ SteadyStateModel::checkPass(ModFileStructure& mod_file_struct, WarningConsolidat
+     if (!so_far_defined.contains(v))
+       warnings << "WARNING: in the 'steady_state_model' block, variable '"
+                << symbol_table.getName(v) << "' is not assigned a value" << '\n';
++  */
+ }
+ 
+ void

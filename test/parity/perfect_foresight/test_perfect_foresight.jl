@@ -18,7 +18,7 @@ using Dynare
 using CSV
 using Test
 using Dynare.Printf: @sprintf
-include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_STOCK_72
+include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
 # lmmcp cases (l01, g04, o52) need PATHSolver (a test dependency; absent from the main environment)
 const PF_HAS_PATH = try
     @eval using PATHSolver
@@ -170,7 +170,7 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 continue
             end
             if case in PF_PREPROCESSOR_70
-                if !PP_STOCK_72
+                if !PP_72
                     @test err == "preprocessing failed"
                     @test_broken err === nothing   # the 7.0 preprocessor rejects an option of 7.2
                     continue

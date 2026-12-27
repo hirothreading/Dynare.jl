@@ -1,0 +1,24 @@
+From: =?UTF-8?q?S=C3=A9bastien=20Villemot?=
+Date: Wed, 2 Jul 2025 18:17:05 +0200
+Subject: [PATCH 1/5] Build system: add threads dependency
+
+(cherry picked from commit 74b55841d5ae8d8a614965e77d41cd0b2a5c1657)
+---
+ src/meson.build | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/meson.build b/src/meson.build
+index aa361a56..66c3ea25 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -73,7 +73,9 @@ else
+   preprocessor_link_args = []
+ endif
+ 
++thread_dep = dependency('threads')
++
+ executable('dynare-preprocessor', preprocessor_src, flex_src, flexlexer_h, bison_src,
+-           include_directories : preprocessor_incdir, dependencies : boost_dep,
++           include_directories : preprocessor_incdir, dependencies : [boost_dep, thread_dep],
+            link_args : preprocessor_link_args,
+            install : true)

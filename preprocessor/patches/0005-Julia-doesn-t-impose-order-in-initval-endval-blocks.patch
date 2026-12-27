@@ -1,0 +1,27 @@
+From: MichelJuillard
+Date: Sat, 16 Dec 2023 17:23:43 +0100
+Subject: [PATCH 5/5] Julia doesn't impose order in initval/endval blocks
+
+(cherry picked from commit e4ba46115a6d896b1cdec043bd5612628f7c43a5)
+---
+ src/NumericalInitialization.cc | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/NumericalInitialization.cc b/src/NumericalInitialization.cc
+index 9abb9be1..4d0ee64a 100644
+--- a/src/NumericalInitialization.cc
++++ b/src/NumericalInitialization.cc
+@@ -186,11 +186,13 @@ void
+ InitValStatement::checkPass([[maybe_unused]] ModFileStructure& mod_file_struct,
+                             [[maybe_unused]] WarningConsolidation& warnings)
+ {
++  /* Julia: doesn't impose the order in intival and endval blocks
+   if (mod_file_struct.endval_present)
+     {
+       cerr << "ERROR: an 'initval' block cannot appear after an 'endval' block" << '\n'; // See #104
+       exit(EXIT_FAILURE);
+     }
++  */
+ 
+   set<int> exogs = getUninitializedVariables(SymbolType::exogenous);
+   set<int> endogs = getUninitializedVariables(SymbolType::endogenous);

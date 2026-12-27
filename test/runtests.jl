@@ -137,9 +137,9 @@ sim_a = Dynare.simulation("a")
 trends = context.results.model_results[1].trends
 @test Dynare.simulation(1, lastperiod=101)[101, :] ≈ transpose(vcat(trends.endogenous_steady_state, trends.exogenous_steady_state))
 
-include("parity/preprocessor_binary.jl")   # PP_STOCK_72
+include("parity/preprocessor_binary.jl")   # PP_72, PP_JULIA_SYNTAX
 context = @dynare "models/example1pf/example1pf_endval" "stoponerror"
-if PP_STOCK_72
+if !PP_JULIA_SYNTAX
     # initval after endval: syntax of DynarePreprocessor_jll only (commit e4ba4611 of its tag
     # julia-7.0.0); the Dynare 7.2 preprocessor (DYNARE_PREPROCESSOR) rejects it
     @test_broken context isa Dynare.Context
