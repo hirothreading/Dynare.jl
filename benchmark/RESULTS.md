@@ -697,3 +697,39 @@ for the Hessian): the search 4.1x per evaluation on one task (3.8x before) and 5
 
 Left in the first-order solution: about 30 of the remaining 88 µs of `gges` on SW2007 are the reordering of the
 eigenvalues; reducing it needs PolynomialMatrixEquations or FastLapackInterface, which have no fork.
+
+## Parallel tasks on the Mac Pro: the OpenBLAS without the allocator's lock (2026-12-27, opt-in)
+
+The patched library of the section of 2026-12-26, built on the Mac Pro for the first time (x86_64, with the user's yes):
+OpenBLAS 0.3.30, the version of Julia 1.13.2 there (`OPENBLAS_TAG=v0.3.30 benchmark/blas/build_openblas_tls.sh`, 31 minutes
+with 8 make jobs; the patch applies unchanged), with `dgges` from LAPACK_jll 3.12.0, selected with `DYNARE_BLAS`.
+
+**Results:** the files of the three bits scripts are the same as with Julia's library (search on 1 and on 4 threads 11,560
+lines, objective 7,929, filter 11,887), except the sign bit of the NaN of 183 log likelihoods of the filter file that are
+NaN with both (on x86_64 the sign of a NaN depends on the compiler of the library; the scripts print every NaN as one
+value since then).
+
+**Timings:** `time_newrat.jl 1,2,4,12 5` in a process with 12 Julia threads, and the MCMC benchmark with 2 chains on 2
+threads; medians of 3 interleaved rounds (Julia's library, then the patched one), Dynare.jl `ebee8f2`, load 1.2 to 3.2 from
+other work on the machine (higher in the patched rounds).
+
+| Model | Measure | Tasks | Julia's library | With `DYNARE_BLAS` |
+|---|---|---|---|---|
+| NKM, PKF | Hessian (91 evaluations) | 1 / 2 / 4 / 12 | 0.500 / 0.333 / 0.276 / 0.281 s | 0.519 / 0.276 / 0.153 / 0.068 s |
+| NKM, PKF | newrat, 5 iterations (448 evaluations) | 1 / 2 / 4 / 12 | 2.261 / 1.868 / 1.792 / 1.785 s | 2.381 / 1.757 / 1.615 / 1.489 s |
+| NKM, PKF | MCMC, 2 chains of 2000 draws | 2 | 15.57 s | 13.25 s |
+| NKM, inversion filter | Hessian | 1 / 2 / 4 / 12 | 0.224 / 0.169 / 0.161 / 0.171 s | 0.227 / 0.143 / 0.109 / 0.109 s |
+| NKM, inversion filter | newrat, 3 iterations (349 evaluations) | 1 / 2 / 4 / 12 | 0.797 / 0.722 / 0.715 / 0.720 s | 0.813 / 0.697 / 0.660 / 0.653 s |
+| SW2007 | Hessian (1333 evaluations) | 1 / 2 / 4 / 12 | 4.612 / 3.341 / 3.173 / 3.377 s | 4.698 / 2.640 / 1.697 / 1.341 s |
+| SW2007 | newrat, 3 iterations (864 evaluations) | 1 / 2 / 4 / 12 | 2.853 / 2.383 / 2.325 / 2.373 s | 2.921 / 2.094 / 1.816 / 1.701 s |
+
+(`benchmark/blas/macpro_newrat_<stock|patched>_round<k>.csv`, `macpro_mcmc_2threads_<stock|patched>_round<k>.csv`.)
+- With Julia's library nothing is gained beyond 2 to 4 tasks; with the patched one the Hessian keeps scaling: on 12 tasks
+  4.1 times faster for NKM with the PKF and 2.5 times for SW2007 than Julia's library at its best.
+- On one task the patched library is 2 to 5 % slower here (clang against gcc, and thread-local buffers); on the M4 one
+  task was unchanged.
+- newrat gains less: its line searches are serial.
+
+Against MATLAB on the Mac Pro (its Hessians of 2026-12-20 with its default threads: 30.16 s NKM with the PKF, 48.89 s with
+the inversion filter, 19.51 s SW2007), the Hessian on 12 tasks: 444, 449 and 14.5 times faster with the patched library
+(109, 304 and 6.1 times with Julia's library at its best task count).

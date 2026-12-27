@@ -1,0 +1,15 @@
+# Written by benchmark/estimation_speed/time_newrat.jl. Julia 1.13.2, x86_64-apple-darwin24.6.0, ivybridge, 24 logical cores, Julia threads 12, BLAS threads 1 (libopenblas64_.0.3.30.dylib)
+# one warm-up run per task count excluded; total script time 529.9 s
+model,ntasks,julia_threads,iterations,fcount,fval,reps,newrat_median_s,newrat_min_s,newrat_max_s,hessian_median_s,hessian_min_s,hessian_max_s,copies_s,identical_to_first,max_rel_diff_x,abs_diff_fval,max_rel_diff_hessian,load_before
+nkm_pkf,1,12,5,448,-1694.4733805203275,5,2.29255,2.26399,2.35531,0.503028,0.495741,0.507598,0.00872356,true,0,0,0,"0:10  up 49 days, 10:58, 2 users, load averages: 4.04 2.64 2.68"
+nkm_pkf,2,12,5,448,-1694.4733805203275,5,1.8773,1.87136,1.95599,0.343512,0.336047,0.34753,2.03102,true,0,0,0,"0:10  up 49 days, 10:58, 2 users, load averages: 3.08 2.53 2.64"
+nkm_pkf,4,12,5,448,-1694.4733805203275,5,1.80879,1.79136,1.80899,0.280742,0.278563,0.381752,0.00255402,true,0,0,0,"0:10  up 49 days, 10:59, 2 users, load averages: 2.84 2.49 2.62"
+nkm_pkf,12,12,5,448,-1694.4733805203275,5,1.79706,1.76384,1.8772,0.278884,0.274926,0.379134,0.00818554,true,0,0,0,"0:10  up 49 days, 10:59, 2 users, load averages: 2.71 2.48 2.62"
+nkm_ivf,1,12,3,349,-1683.0708650311662,5,0.81437,0.804999,0.818211,0.225682,0.224517,0.232459,6.236e-06,true,0,0,0,"0:11  up 49 days, 10:59, 2 users, load averages: 3.16 2.58 2.65"
+nkm_ivf,2,12,3,349,-1683.0708650311662,5,0.738909,0.721571,0.818303,0.169307,0.166701,0.171625,0.000912882,true,0,0,0,"0:11  up 49 days, 10:59, 2 users, load averages: 2.98 2.56 2.64"
+nkm_ivf,4,12,3,349,-1683.0708650311662,5,0.722185,0.718082,0.794604,0.163346,0.162413,0.170214,0.00232045,true,0,0,0,"0:11  up 49 days, 10:59, 2 users, load averages: 2.99 2.57 2.64"
+nkm_ivf,12,12,3,349,-1683.0708650311662,5,0.733104,0.719551,0.815864,0.171448,0.166397,0.173749,0.00773582,true,0,0,0,"0:11  up 49 days, 10:59, 2 users, load averages: 3.47 2.68 2.68"
+sw2007,1,12,3,864,1543.1689106230092,5,2.87105,2.86621,2.88784,4.61151,4.59679,4.61523,7.164e-06,true,0,0,0,"0:11  up 49 days, 11 hrs, 2 users, load averages: 2.92 2.59 2.65"
+sw2007,2,12,3,864,1543.1689106230092,5,2.38556,2.38397,2.40985,3.34075,3.31169,3.4244,0.367437,true,0,0,0,"0:12  up 49 days, 11 hrs, 2 users, load averages: 2.31 2.47 2.60"
+sw2007,4,12,3,864,1543.1689106230092,5,2.32649,2.31947,2.33468,3.20903,3.19619,3.22702,0.00278774,true,0,0,0,"0:12  up 49 days, 11:01, 2 users, load averages: 2.21 2.43 2.58"
+sw2007,12,12,3,864,1543.1689106230092,5,2.37265,2.36778,2.41507,3.37714,3.36953,3.38333,0.0113955,true,0,0,0,"0:13  up 49 days, 11:01, 2 users, load averages: 3.31 2.64 2.65"

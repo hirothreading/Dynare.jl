@@ -24,8 +24,9 @@ This folder holds what removes it without changing a result. Nothing here is use
 
 ## How to use it
 ```
-git clone --depth 1 --branch v0.3.29 https://github.com/OpenMathLib/OpenBLAS <src>
-benchmark/blas/build_openblas_tls.sh <src> <out>          # about 4 minutes with 4 make jobs
+git clone --depth 1 --branch v0.3.29 https://github.com/OpenMathLib/OpenBLAS <src>   # the tag of the Julia in use: BLAS.get_config()
+OPENBLAS_TAG=v0.3.29 benchmark/blas/build_openblas_tls.sh <src> <out>   # 4 minutes on the M4 (4 jobs), 31 on the Mac Pro (8 jobs)
+# benchmark/blas/build/ is ignored by git: a place for <src> and <out>
 julia --project=<an environment of its own> -e 'using Pkg; Pkg.add(name = "LAPACK_jll", version = "3.12.0"); using LAPACK_jll; println(LAPACK_jll.liblapack_path)'
 export DYNARE_BLAS="<out>/libopenblas64_blas.dylib:<that liblapack path>#dgges"
 ```
@@ -40,9 +41,13 @@ routines. A file that doesn't exist is an error. `LinearAlgebra.BLAS.get_config(
   test sets, the counts of the run without it). The lead's runs of 2026-12-26; the build script gave byte-identical
   libraries twice.
 - 60,000 random BLAS and LAPACK jobs on 8 Julia threads matched the serial run (the agent's `stress.jl`).
-- **Not checked**: x86_64 (the script has never run on an Intel Mac); Julia 1.10 and 1.13, which ship other versions of
-  OpenBLAS (the script refuses another tag: the patch and the comparison of bits belong to 0.3.29); Linux and Windows;
-  complex routines. A whole library built this way with clang (its own C LAPACK) and Apple's Accelerate both change the
+- **Mac Pro (x86_64, Julia 1.13.2, OpenBLAS 0.3.30), 2026-12-27**: built with `OPENBLAS_TAG=v0.3.30` (31 minutes with 8
+  make jobs; the patch applies unchanged). The three bits scripts give the files of Julia's library, except the sign bit
+  of NaN log likelihoods (on x86_64 it depends on the compiler; the scripts now print every NaN as one value). On one
+  task it is 2 to 5 % slower than Julia's library there; on 12 tasks the Hessian is 2.5 (SW2007) to 4.1 times (NKM with
+  the PKF) faster than Julia's library at its best (`benchmark/RESULTS.md`, `macpro_*.csv` here).
+- **Not checked**: Julia 1.10 (OpenBLAS 0.3.23: the patch applies to its source, nothing was built); Linux and Windows;
+  complex routines. The tag must be that of the Julia in use (`OPENBLAS_TAG`). A whole library built this way with clang (its own C LAPACK) and Apple's Accelerate both change the
   last digits and fail parity tests: don't use them for that.
 
 ## What it gives (same machine; `time_newrat.jl 1,2,4 5` in a process with 4 Julia threads and the MCMC benchmark with 2 chains on 2 threads; medians of 3 interleaved rounds, load 2.1 to 3.1)
