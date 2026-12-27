@@ -2880,6 +2880,8 @@ Still open:
     generations for MATLAB's 86; `scales`; `ellipsoid_extreme`; `osr_one_param` in the returned point only, 1.6e-8). For these cases the
     numbers of generations and evaluations go through the criterion too (MATLAB's own move by 4 or 5 generations; for `scales_wide`
     the bound, 40 generations, asserts little), and the generations after the end of the shortest nudged run are not compared.
+    On the Mac Pro (x86_64, Julia 1.13 and 1.10) the generations of `scales_wide` fail the criterion (one entry of 1230 at 2.0 times its
+    bound): `@test_broken` there; its end and the seven other cases meet it on both machines.
   - ***MATLAB faults**, all in Dynare's own code:*
     - equal bounds for one parameter among several: the loop of `dynare_minimize_objective.m` on `H0` never ends (run alone in MATLAB
       with a limit of 1e6 steps). Dynare.jl: an error;
