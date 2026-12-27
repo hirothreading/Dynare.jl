@@ -6,7 +6,8 @@
 # FNV-1a digests, as benchmark/occbin_nkm/check_bits.jl.
 include(joinpath(@__DIR__, "check_bits_common.jl"))
 const OUT = open(ENV["OUT"], "w")
-hx(x::Real) = string(reinterpret(UInt64, Float64(x)), base = 16, pad = 16)
+# every NaN as one value: its sign and payload aren't a result (x86 gives another sign with another compiler of the library)
+hx(x::Real) = string(isnan(x) ? 0x7ff8000000000000 : reinterpret(UInt64, Float64(x)), base = 16, pad = 16)
 mutable struct Fnv; h::UInt64; end
 add!(f::Fnv, u::UInt64) = (f.h = (f.h ⊻ u) * 0x00000100000001b3; f.h = f.h ⊻ (f.h >> 29); nothing)
 add!(f::Fnv, x::Float64) = add!(f, reinterpret(UInt64, x))

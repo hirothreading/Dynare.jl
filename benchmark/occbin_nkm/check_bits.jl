@@ -9,7 +9,8 @@ BLAS.set_num_threads(1)
 const D = Dynare
 const PAR = ARGS[1]
 const OUT = open(ARGS[2], "w")
-hx(x::Float64) = string(reinterpret(UInt64, x), base = 16, pad = 16)
+# every NaN as one value: its sign and payload aren't a result (x86 gives another sign with another compiler of the library)
+hx(x::Float64) = string(isnan(x) ? 0x7ff8000000000000 : reinterpret(UInt64, x), base = 16, pad = 16)
 hx(x::Real) = hx(Float64(x))
 mutable struct Fnv; h::UInt64; end
 add!(f::Fnv, u::UInt64) = (f.h = (f.h ⊻ u) * 0x00000100000001b3; f.h = f.h ⊻ (f.h >> 29); nothing)

@@ -12,7 +12,8 @@ const LFDIR = joinpath(PAR, "likelihood_filters")
 const OUT = open(ENV["OUT"], "w")
 const NPOINTS = parse(Int, get(ENV, "NPOINTS", "500"))
 const LAGGED = get(ENV, "LAGGED", "0") == "1"
-hx(x::Real) = string(reinterpret(UInt64, Float64(x)), base = 16, pad = 16)
+# every NaN as one value: its sign and payload aren't a result (x86 gives another sign with another compiler of the library)
+hx(x::Real) = string(isnan(x) ? 0x7ff8000000000000 : reinterpret(UInt64, Float64(x)), base = 16, pad = 16)
 function dg(x::AbstractArray)
     h = 0xcbf29ce484222325
     for e in x
