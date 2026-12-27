@@ -2982,6 +2982,8 @@ Still open:
   20) and recovers. Dynare.jl's residuals are the same up to iteration 10 (measured); at 11 its LU fails on the NaN in the Jacobian,
   the step is 0, and the solve fails; `lmmcp` then fails from that point. Not a matter of LMMCP (hidden until now by PATH's licence
   error).
+  That is on arm64. On x86_64 (Mac Pro, Julia 1.13 and 1.10) the solve goes through and the simulation succeeds as MATLAB's, with
+  its status and counts, but the path is 3.6e-4 from MATLAB's, above the 3e-4 of its class: `@test_broken` there on the path only.
 
 ## Known bugs found while porting (not yet fixed)
 
