@@ -74,7 +74,7 @@ PathSolver = "PATHSolver"
 FastLapackInterface = {url = "https://github.com/hirothreading/FastLapackInterface.jl", rev = "699175c575ac1c5ebb12471d92a4bb3e29261134"}
 KOrderPerturbations = {url = "https://github.com/hirothreading/KOrderPerturbations.jl", rev = "e7622ccf8b2e71e049ef77b6dad03541cebf946c"}
 KalmanFilterTools = {url = "https://github.com/hirothreading/KalmanFilterTools.jl", rev = "12491c5f357d7679cdf7d39219f08d416c306440"}
-LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "8cc14af85719588e7e4187d5b008189d86b5082d"}
+LinearRationalExpectations = {url = "https://github.com/hirothreading/LinearRationalExpectations.jl", rev = "88fe59facc11a14995533543033015d6a429d4b5"}
 QuasiTriangular = {url = "https://github.com/hirothreading/QuasiTriangular.jl", rev = "51a57ad5174429341677768f227dde2508339bac"}
 
 [compat]

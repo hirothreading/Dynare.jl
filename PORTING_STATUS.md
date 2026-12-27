@@ -2786,6 +2786,15 @@ Still open:
     the point before. Not tested: `endval`, `mshocks`, `forecast` after the command, filters other than `hp_filter`;
     the text of `resid` and of the printed steady state against MATLAB's.
 
+- **First-order solution of the static variables: a matrix used without a value (fixed 2026-12-27).** Found by the
+  agent that ported `osr`, confirmed and fixed by the lead in the LinearRationalExpectations fork (`88fe59f`, pinned).
+  `add_static!` filled only the columns of the dynamic variables present at the current period of a workspace matrix
+  allocated without a value (code of 2022, not of the port). In a model with a static variable and a dynamic variable
+  that appears only with a lag and a lead, the rows of `ghx` of the static variables depended on what was in memory:
+  right in most runs, wrong in some (the agent measured 16 of 300 solutions of one model). Models where every dynamic
+  variable appears at the current period were not affected. Test in the package (`test/static_not_current_test.jl`:
+  it fails on the old code); the package's tests pass on the Mac mini.
+
 ## Known bugs found while porting (not yet fixed)
 
 - (Fixed 2026-12-22) **The generated model functions belonged to the last `.mod` file run.**
