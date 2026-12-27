@@ -362,6 +362,39 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
 **Phases 5 and 6 (in scope since 2026-12-25, after the two steps above)**
 - Phase 5, optimal policy: `ramsey_policy`, `discretionary_policy`, `osr`,
   `evaluate_planner_objective`.
+  **Survey of 2026-12-27** (agent's survey, spot-checked by the lead; MATLAB runs on the stock files, Mac mini):
+  - *Today.* `planner_objective!` is an empty function and `ramsey_model` sets a flag (`instruments` ignored);
+    `ramsey_policy`, `discretionary_policy`, `osr`, `optim_weights`, `evaluate_planner_objective` are unrecognized
+    statements. `ramsey_constraints` never arrives as a statement: both binaries turn it into a
+    `complementarity_condition` on the first-order condition, so `ramsey_constraints!` is dead code.
+  - *The Ramsey model itself is the preprocessor's work* (multipliers `MULT_i`, the first-order conditions first), and
+    MATLAB solves it as an ordinary model: on `cgg_ramsey` Dynare.jl's `ghx` and `ghu` are within 3e-15 and 1.1e-14 of
+    MATLAB's. What fails is the steady state: `nk_ramsey_1`, `nk_ramsey_2`, the installed `nk_ramsey_steady_file` and
+    `test1` (ramsey_constraints) stop there. MATLAB checks a steady-state file on the original equations, then always
+    calls `dyn_ramsey_static.m` (solves for the instruments or the original variables, multipliers from `-A\y`);
+    Dynare.jl minimises the residual norm with LBFGS and ignores the instruments.
+  - *With `language=julia` the preprocessor writes no function for the objective or for the multipliers' Jacobian*
+    (MATLAB gets `+objective/static_*.m` and `ramsey_multipliers_static_g1.m`): the objective is only in the JSON of
+    `planner_objective`, as expression strings, and the 7.2 binary leaves its Hessian empty for a model solved at
+    order 1 (the pinned build writes it).
+  - *Binaries.* The pinned build rejects `osr` with a `planner_objective` (7.2 accepts it); for `osr` with
+    `optim_weights` 7.2 adds the parameter `optimal_policy_discount_factor` before each `osr`. Both write invalid JSON
+    for `evaluate_planner_objective(periods = ..., drop = ...)` (not repaired yet).
+  - *Dependencies.* `discretionary_policy` and `osr` with a planner objective both call `evaluate_planner_objective`
+    (`osr` at every step of the optimizer); `ramsey_policy` is `stoch_simul` followed by it. Above order 2 the welfare
+    comes from the MEX files `k_order_welfare` and `k_order_mean` with random draws: no `.m` to port from. The bounded
+    `osr` examples use `opt_algo = 9` (CMA-ES), which Dynare.jl lacks.
+  - *MATLAB values seen* (not fixtures): welfare of `nk_ramsey_osr` -51.15717757 unconditional; `dennis_1` 100.22591725;
+    `Gali_discretion` 56.65722380; `ramsey_histval` not run (its helper file was not copied).
+  **Order of work** (lead, 2026-12-27; each step with its parity test):
+  1. The Ramsey steady state as MATLAB computes it (`evaluate_steady_state.m`, `dyn_ramsey_static.m`), with
+     `instruments` and a steady-state file or block conditional on them; the objective read from the JSON.
+  2. `evaluate_planner_objective` at orders 1 and 2 and under perfect foresight (order 3 and above: an error until
+     a way to port the MEX routines is decided); the JSON repair for its options.
+  3. `ramsey_policy` (the two calls), then `ramsey_constraints` with perfect foresight (`test1`).
+  4. `discretionary_policy` (four files, 568 lines, no MEX).
+  5. `osr` with `optim_weights` and `opt_algo = 4`, then with a planner objective (7.2 binary), then the other
+     optimizers (CMA-ES is random: to be decided with the user).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
 
@@ -732,7 +765,8 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `test/` preprocessed with both, `language=julia json=compute notmpterms`, as Dynare.jl calls it).
   - The generated Julia model functions (`model/julia/*.jl`) are byte-identical wherever both
     binaries write them (841 models).
-  - Files: the 7.2 binary writes no `DynamicParamsDerivs.jl`, `StaticParamsDerivs.jl`,
+  - Files: the 7.2 binary writes no `DynamicParamsDerivs.jl`, `StaticParamsDerivs.jl` (except for a model with
+    `osr(analytic_derivation)`, where it writes both, with other contents than the pinned build: seen 2026-12-27),
     `params_derivs.json`, `static_params_derivs.json` (Dynare.jl reads none of them). For
     `extended_path` without `hybrid` (16 test cases accepted by both), the pinned build writes the
     second derivatives (`SparseDynamicG2!.jl`, `dynamic_g2_sparse_indices`) and 7.2 doesn't; the
