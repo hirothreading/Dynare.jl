@@ -3,8 +3,9 @@ using Random
 
 # Steady state: the `steady` command and the steady-state computations used by the other
 # commands. Ported from matlab/steady.m, matlab/evaluate_steady_state.m,
-# matlab/evaluate_steady_state_file.m, matlab/optimization/dynare_solve.m and
-# matlab/optimization/trust_region.m (Dynare 7.2), Copyright (C) Dynare Team, GPL-3.
+# matlab/evaluate_steady_state_file.m, matlab/optimization/dynare_solve.m,
+# matlab/optimization/trust_region.m, and for ramsey_model matlab/optimal_policy/dyn_ramsey_static.m and
+# matlab/optimization/csolve.m, solve1.m and lnsrch1.m (Dynare 7.2), Copyright (C) Dynare Team, GPL-3.
 
 struct DynareSteadyStateComputationFailed <: Exception end
 Base.showerror(io::IO, e::DynareSteadyStateComputationFailed) = print(io, """
@@ -450,7 +451,7 @@ end
 
 `solve_algo` 2 and 4 of `dynare_solve.m` (Dynare 7.2): the system is split into blocks
 (`block_decomposition` of the Jacobian at the start, MATLAB's `dmperm`), solved one after the
-other with `trust_region.m` (4) or Newton with line search (2); if the residuals still exceed
+other with `trust_region.m` (4) or Newton with line search (2; `solver = :solve1`: `solve1.m`); if the residuals still exceed
 `tolf`, the solver runs on the whole system. Returns `(x, errorflag)`.
 """
 function block_solve!(f!, j!, x::Vector{Float64}, fjac::Matrix{Float64}, solver::Symbol;
@@ -459,6 +460,8 @@ function block_solve!(f!, j!, x::Vector{Float64}, fjac::Matrix{Float64}, solver:
     blocks = all(isfinite, fjac) ? block_decomposition(fjac .!= 0) : nothing
     fullsolve(y) = solver == :trust_region ?
         trust_region_solve!(f!, j!, y, tolf = tolf, tolx = tolx, maxit = maxit)[1:2] :
+        solver == :solve1 ?
+        solve1!(f!, j!, y, tolf = tolf, tolx = tolx, maxit = maxit) :
         newton_solve!(f!, j!, y, tolf = tolf, tolx = tolx, maxit = maxit, linesearch = true)[1:2]
     blocks === nothing && return fullsolve(x)
     rfull = zeros(n)
@@ -469,6 +472,8 @@ function block_solve!(f!, j!, x::Vector{Float64}, fjac::Matrix{Float64}, solver:
         xb = x[vars]
         if solver == :trust_region
             xb, errorflag, _ = trust_region_solve!(fb!, jb!, xb, tolf = tolf, tolx = tolx, maxit = maxit)
+        elseif solver == :solve1
+            xb, errorflag = solve1!(fb!, jb!, xb, tolf = tolf, tolx = tolx, maxit = maxit)
         else
             xb, errorflag, _ = newton_solve!(fb!, jb!, xb, tolf = tolf, tolx = tolx, maxit = maxit, linesearch = true)
         end
@@ -573,10 +578,14 @@ MATLAB's `solve_randomize_initial_guess` does (Julia's generator with a fixed se
 differ from MATLAB's). Returns `(x, errorflag)`. With `complex_model` (a
 [`StaticComplexModel`](@ref)), Newton's method of solve_algo 6, 7, 8 continues in complex
 arithmetic as MATLAB's, and `x` is a `Vector{ComplexF64}` when its last iterate is complex.
+`numerical_jacobian = true` is MATLAB's `options_.jacobian_flag = false` (the Ramsey steady state; `j!`
+computes finite differences): the Jacobian at the start is not tested, solve_algo 1, 2 and 12 run
+[`solve1!`](@ref), and 7, 8, 13 and 14 raise an error, as in MATLAB.
 """
 function dynare_solve!(f!, j!, x::Vector{Float64}; solve_algo = 4, maxit = 50,
                        tolf = DEFAULT_SOLVE_TOLF, tolx = DEFAULT_SOLVE_TOLX,
-                       randomize_initial_guess = true, complex_model = nothing)
+                       randomize_initial_guess = true, complex_model = nothing,
+                       numerical_jacobian = false)
     n = length(x)
     fvec = zeros(n)
     fjac = zeros(n, n)
@@ -584,7 +593,16 @@ function dynare_solve!(f!, j!, x::Vector{Float64}; solve_algo = 4, maxit = 50,
     if okf && maximum(abs, fvec; init = 0.0) < tolf
         return (x, false)
     end
+    if numerical_jacobian
+        # MATLAB's jacobian_flag = false (dynare_solve.m, newton_solve.m)
+        solve_algo in (13, 14) &&
+            error("DYNARE_SOLVE: option solve_algo=$solve_algo needs computed Jacobian (it is not available for the steady state of a ramsey_model, in MATLAB either)")
+        solve_algo in (7, 8) &&
+            error("DYNARE_SOLVE: option solve_algo=$solve_algo needs a sparse Jacobian (it is not available for the steady state of a ramsey_model, in MATLAB either)")
+    end
     okj = okf && safe_jacobian!(j!, fjac, x)
+    # only the residuals of the start values are tested when the Jacobian is numerical
+    numerical_jacobian && (okj = okf)
     if randomize_initial_guess && !(okf && okj)
         idx = any(!iszero, x) ? findall(!iszero, x) : collect(1:n)
         in0 = length(idx)
@@ -595,17 +613,20 @@ function dynare_solve!(f!, j!, x::Vector{Float64}; solve_algo = 4, maxit = 50,
             while wrong && tentative <= in0 * 10
                 tentative += 1
                 x[idx] .= draw()
-                wrong = !(safe_residuals!(f!, fvec, x) && safe_jacobian!(j!, fjac, x))
+                wrong = !(safe_residuals!(f!, fvec, x) && (safe_jacobian!(j!, fjac, x) || numerical_jacobian))
             end
             wrong || break
         end
+        numerical_jacobian && wrong && return (x, true)
     end
     if solve_algo in (0, 9)
         x, errorflag, _ = trust_region_solve!(f!, j!, x, tolf = tolf, tolx = tolx, maxit = maxit)
     elseif solve_algo in (4, 13, 14)
         x, errorflag = block_solve!(f!, j!, x, fjac, :trust_region, tolf = tolf, tolx = tolx, maxit = maxit)
     elseif solve_algo == 2
-        x, errorflag = block_solve!(f!, j!, x, fjac, :newton, tolf = tolf, tolx = tolx, maxit = maxit)
+        x, errorflag = block_solve!(f!, j!, x, fjac, numerical_jacobian ? :solve1 : :newton, tolf = tolf, tolx = tolx, maxit = maxit)
+    elseif solve_algo in (1, 12) && numerical_jacobian
+        x, errorflag = solve1!(f!, j!, x, tolf = tolf, tolx = tolx, maxit = maxit)
     elseif solve_algo in (1, 12)
         x, errorflag, _ = newton_solve!(f!, j!, x, tolf = tolf, tolx = tolx, maxit = maxit, linesearch = true)
     elseif solve_algo in (6, 7, 8)
@@ -904,7 +925,8 @@ end
 """
     evaluate_steady_state!(context, ys, exogenous, params; check_flag, tolf, tolx, maxit, solve_algo)
 
-Port of `matlab/evaluate_steady_state.m` (Dynare 7.2) for non-Ramsey models: with a
+Port of `matlab/evaluate_steady_state.m` (Dynare 7.2): with `ramsey_model`,
+[`evaluate_ramsey_steady_state!`](@ref); with a
 `steady_state_model` block, `evaluate_steady_state_file!`; with an external MATLAB file, an
 error; otherwise the numerical solution of the static model from `ys` (`dynare_solve`).
 Returns the steady state (a new vector); `params` is updated by a block that sets parameters.
@@ -916,6 +938,9 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
     ensure_model_functions!(context)
     ys1 = Vector{Float64}(ys)
     xs = Vector{Float64}(exogenous)
+    context.modfileinfo.has_ramsey_model &&
+        return evaluate_ramsey_steady_state!(context, ys1, xs, params, check_flag = check_flag, tolf = tolf,
+                                             tolx = tolx, solve_algo = solve_algo)
     flag = steadystate_flag(context)
     if flag == 2
         if !check_flag || block_is_complete(context)
@@ -1105,16 +1130,16 @@ function steadystate!(; context::Context=context,
     return nothing
 end
 
-# the steady state for the `steady` command: Ramsey models keep the former Dynare.jl path
+# the steady state for the `steady` command
 function steady_state_command_value(context::Context, ys::Vector{Float64}, xs::Vector{Float64};
                                     check_flag = true, tolf = DEFAULT_SOLVE_TOLF,
                                     tolx = DEFAULT_SOLVE_TOLX, maxit = 50, solve_algo = 4)
     ensure_model_functions!(context)
-    if context.modfileinfo.has_ramsey_model && !check_steadystate_model(context)
-        trends = context.results.model_results[1].trends
-        trends.exogenous_steady_state .= xs
-        solve_ramsey_steady_state!(context, ys, tolf = tolf)
-        return Vector{Float64}(trends.endogenous_steady_state)
+    if context.modfileinfo.has_ramsey_model
+        warn_unused_ramsey_options(context, maxit, tolx, solve_algo)
+        # the steady state of the steady command is a new start (compute_steady_state!)
+        delete!(context.workspaces, :ramsey_start)
+        delete!(context.workspaces, :ramsey_terminal_start)
     end
     if context.models[1].exogenous_deterministic_nbr > 0
         context.modfileinfo.has_endval &&
@@ -1125,6 +1150,19 @@ function steady_state_command_value(context::Context, ys::Vector{Float64}, xs::V
     return evaluate_steady_state!(context, ys, xs, context.work.params,
                                   check_flag = check_flag, tolf = tolf, tolx = tolx,
                                   maxit = maxit, solve_algo = solve_algo)
+end
+
+# options of steady that MATLAB reads into options_ but doesn't use for a ramsey_model
+function warn_unused_ramsey_options(context::Context, maxit, tolx, solve_algo)
+    maxit == 50 ||
+        @warn "steady: the option maxit has no effect with ramsey_model, as in MATLAB Dynare (the limit is $RAMSEY_MAXIT iterations)"
+    if steadystate_flag(context) == 2 && length(context.modfileinfo.ramsey_instruments) == 1
+        solve_algo == 4 ||
+            @warn "steady: the option solve_algo has no effect with ramsey_model, a steady_state_model block and one instrument, as in MATLAB Dynare (csolve is used)"
+        tolx == DEFAULT_SOLVE_TOLX ||
+            @warn "steady: the option tolx has no effect with ramsey_model, a steady_state_model block and one instrument, as in MATLAB Dynare (csolve is used)"
+    end
+    return nothing
 end
 
 function steady_!(context, field::Dict{String, Any})
@@ -1285,16 +1323,27 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
     isempty(trends.endogenous_steady_state) && (trends.endogenous_steady_state = zeros(endogenous_nbr))
     isempty(trends.exogenous_steady_state) && (trends.exogenous_steady_state = zeros(exogenous_nbr))
     use_nonlinearsolve = !isnothing(method) || !isnothing(nonlinear_solve_algo)
-    function one_side(ys, xs)
+    function one_side(ys, xs, key)
         x0 = Vector{Float64}(ys)
-        if check_steadystate_model(context) || (steadystate_flag(context) == 2 && !modfileinfo.has_ramsey_model)
+        if modfileinfo.has_ramsey_model
+            # with the options of the last steady command, which stay in MATLAB's options_
+            o = get(context.workspaces, :steady_options, nothing)
+            # MATLAB starts from oo_.steady_state, which stoch_simul and the likelihood don't change; here the
+            # result replaces it: if the current value is the last result, start where that one started
+            # (the solver's last iterate depends on it)
+            last = get(context.workspaces, key, nothing)
+            last !== nothing && last.result == x0 && (x0 = copy(last.start))
+            start = copy(x0)
+            y = evaluate_steady_state!(context, x0, Vector{Float64}(xs), context.work.params,
+                                          check_flag = !(nocheck || current_steady_nocheck(context)),
+                                          tolf = o === nothing ? tolf : o.tolf, tolx = o === nothing ? tolx : o.tolx,
+                                          solve_algo = o === nothing ? solve_algo : o.solve_algo)
+            context.workspaces[key] = (start = start, result = copy(y))
+            return y
+        elseif steadystate_flag(context) == 2
             return evaluate_steady_state!(context, x0, Vector{Float64}(xs), context.work.params,
                                           check_flag = !(nocheck || current_steady_nocheck(context)),
                                           tolf = tolf, tolx = tolx, maxit = maxit, solve_algo = solve_algo)
-        elseif modfileinfo.has_ramsey_model
-            trends.exogenous_steady_state .= xs
-            solve_ramsey_steady_state!(context, x0, tolf = tolf)
-            return Vector{Float64}(trends.endogenous_steady_state)
         elseif steadystate_flag(context) == 1
             external_steadystate_file_error(context)
         elseif nocheck
@@ -1312,7 +1361,8 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
     end
     # the static functions take the deterministic exogenous variables (varexo_det) after the others
     trends.endogenous_steady_state = one_side(trends.endogenous_steady_state,
-                                              exogenous_with_det(context, trends.exogenous_steady_state))
+                                              exogenous_with_det(context, trends.exogenous_steady_state),
+                                              :ramsey_start)
     if modfileinfo.has_endval
         isempty(trends.endogenous_terminal_steady_state) &&
             (trends.endogenous_terminal_steady_state = copy(trends.endogenous_steady_state))
@@ -1321,7 +1371,8 @@ function compute_steady_state!(context::Context; maxit = 50, linear_solve_algo =
         model.exogenous_deterministic_nbr == 0 ||
             error("varexo_det with an endval block is not supported yet")
         trends.endogenous_terminal_steady_state =
-            one_side(trends.endogenous_terminal_steady_state, trends.exogenous_terminal_steady_state)
+            one_side(trends.endogenous_terminal_steady_state, trends.exogenous_terminal_steady_state,
+                     :ramsey_terminal_start)
     end
     return nothing
 end
@@ -1423,71 +1474,670 @@ function solve_steady_state_!(context::Context,
                                     tolx = tolx)
 end
 
-"""
-    solve_ramsey_steady_state!(context::Context, x0::AbstractVector{Float64}; tolf = cbrt(eps()) )
+#
+# Steady state of a model with ramsey_model
+#
 
-Solve numerically for the steady state of a Ramsey problem
 """
-function solve_ramsey_steady_state!(context::Context, x0::AbstractVector{Float64}; tolf = cbrt(eps()))
-    ensure_model_functions!(context)
-    ws = StaticWs(context)
-    model = context.models[1]
-    work = context.work
-    params = work.params
-    endogenous = zeros(model.endogenous_nbr)
-    results = context.results.model_results[1]
-    endogenous_steady_state = results.trends.endogenous_steady_state
-    exogenous = results.trends.exogenous_steady_state
-    orig_endo_nbr = model.original_endogenous_nbr
-    mult_indices =
-        orig_endo_nbr .+ findall(a -> a["type"] == 6, context.models[1].auxiliary_variables)
-    mult_nbr = length(mult_indices)
-    mult = zeros(mult_nbr)
-    orig_endo_aux_nbr = mult_indices[1] - 1
-    unknown_variable_indices =
-        setdiff!(collect(1:model.original_endogenous_nbr), work.analytical_steadystate_variables)
-    unknown_variable_nbr = length(unknown_variable_indices)
-    M = zeros(orig_endo_nbr, mult_nbr)
-    U1 = zeros(orig_endo_nbr)
-    residuals = zeros(model.endogenous_nbr)
-    x00 = zeros(unknown_variable_nbr)
-    x00 .= view(x0, unknown_variable_indices)
+    csolve(f, x; crit, itmax) -> (x, rc)
 
-    f! = make_static_ramsey_residuals(ws.temporary_values,
-                                      endogenous,
-                                      exogenous,
-                                      work.params,
-                                      U1,
-                                      M,
-                                      mult_indices,
-                                      unknown_variable_indices,
-                                      orig_endo_nbr,
-                                      ws)
-    
-    if f!(x00) <  tolf
-        copy!(results.trends.endogenous_steady_state, endogenous)
-        return
-    end 
-    if unknown_variable_nbr == 0 
-        @debug "Steady state computation failed"
-        throw(DynareSteadyStateComputationFailed())
-    else
-        result = Optim.optimize(f!, x00, LBFGS(), Optim.Options(f_tol=1e-6))
-        if Optim.converged(result) && abs(Optim.minimum(result)) < tolf
-            view(endogenous, unknown_variable_indices) .= Optim.minimizer(result)
-            context.modfileinfo.has_auxiliary_variables &&
-                DFunctions.static_auxiliary_variables!(endogenous, exogenous, params)
-            context.modfileinfo.has_steadystate_file &&
-                DFunctions.steady_state!(endogenous, exogenous, params)
-            # get Lagrange multipliers
-            f!(Optim.minimizer(result))
-            results.trends.endogenous_steady_state .= endogenous
+Sims's `csolve` with a numerical gradient. Ported from matlab/optimization/csolve.m (Dynare 7.2),
+Copyright (C) 1993-2007 Christopher Sims, 2007-2023 Dynare Team, GPL-3. `f` returns a vector as
+long as `x`. Stops when `sum(abs(f)) < crit`, tested only after an iteration, so a start that already
+solves the system still moves by one step, as in MATLAB. `rc`: 0 normal solution; 1, 3 no solution
+despite very small steps; 2 the same with a step that was only shrunk; 4 `itmax` iterations. The
+random search (every other iteration without progress) uses Julia's generator with a fixed seed: its
+draws are not MATLAB's.
+"""
+function csolve(f, x::Vector{Float64}; crit::Float64, itmax::Int)
+    delta = 1e-6
+    alpha = 1e-3
+    nv = length(x)
+    rng = nothing
+    f0 = f(x)
+    length(f0) == nv || error("csolve: $nv unknown(s) but $(length(f0)) equation(s)")
+    af0 = sum(abs, f0)
+    af00 = af0
+    itct = 0
+    rc = 0
+    grad = zeros(nv, nv)
+    while true
+        if itct > 3 && af00 - af0 < crit * max(1.0, af0) && isodd(itct)
+            rng === nothing && (rng = MersenneTwister(1))
+            dx0 = norm(x) ./ randn(rng, nv)
         else
-            @debug "Steady state computation failed with\n $result"
-            throw(DynareSteadyStateComputationFailed())
+            for i in 1:nv
+                xi = copy(x)
+                xi[i] += delta
+                grad[:, i] .= (f(xi) .- f0) ./ delta
+            end
+            matlab_rcond(grad) < 1e-12 && (grad[diagind(grad)] .+= delta)
+            dx0 = -(lu(grad; check = false) \ f0)
         end
+        lambda = 1.0
+        fmin = f0
+        xmin = x
+        afmin = af0
+        dxsize = norm(dx0)
+        factor = 0.6
+        shrink = true
+        while true
+            xl = x .+ lambda .* dx0
+            fl = f(xl)
+            af = sum(abs, fl)
+            if af < afmin
+                afmin = af
+                fmin = fl
+                xmin = xl
+            end
+            if (lambda > 0 && af0 - af < alpha * lambda * af0) || (lambda < 0 && af0 - af < 0)
+                if !shrink
+                    factor = factor^0.6
+                    shrink = true
+                end
+                if abs(lambda * (1 - factor)) * dxsize > 0.1 * delta
+                    lambda = factor * lambda
+                elseif lambda > 0 && factor == 0.6
+                    lambda = -0.3
+                else
+                    rc = lambda > 0 ? (factor == 0.6 ? 2 : 1) : 3
+                    break
+                end
+            elseif lambda > 0 && af - af0 > (1 - alpha) * lambda * af0
+                if shrink
+                    factor = factor^0.6
+                    shrink = false
+                end
+                lambda = lambda / factor
+            else
+                rc = 0
+                break
+            end
+        end
+        itct += 1
+        x = xmin
+        f0 = fmin
+        af00 = af0
+        af0 = afmin
+        itct >= itmax && return (x, 4)
+        af0 < crit && return (x, 0)
     end
 end
+
+# MATLAB's rcond: the reciprocal condition number in 1-norm (LAPACK's estimate), 0 for a singular
+# matrix, NaN with a NaN
+function matlab_rcond(A::AbstractMatrix{Float64})
+    any(isnan, A) && return NaN
+    all(isfinite, A) || return 0.0
+    F = lu(A; check = false)
+    return issuccess(F) ? LinearAlgebra.LAPACK.gecon!('1', F.factors, opnorm(A, 1)) : 0.0
+end
+
+"""
+    solve1!(f!, j!, x; tolf, tolx, maxit) -> (x, errorflag)
+
+Newton's method with the line search of `lnsrch1.m`, for the numerical Jacobian of the Ramsey steady
+state. Ported from matlab/optimization/solve1.m and lnsrch1.m (Dynare 7.2), Copyright (C) Dynare
+Team, GPL-3. (`newton_solve!`, used for the static model, halves the step instead: the iterates, and
+so the point where the iteration stops, are not MATLAB's.)
+"""
+function solve1!(f!, j!, x::Vector{Float64}; tolf, tolx, maxit)
+    n = length(x)
+    fvec = zeros(n)
+    fjac = zeros(n, n)
+    safe_residuals!(f!, fvec, x) || return (x, true)
+    f = 0.5 * dot(fvec, fvec)
+    maximum(abs, fvec; init = 0.0) < tolf * tolf && return (x, false)
+    stpmax = 100 * max(norm(x), n)
+    for _ in 1:maxit
+        safe_jacobian!(j!, fjac, x) || return (x, true)
+        g = transpose(fjac) * fvec
+        if matlab_rcond(fjac) < sqrt(eps())
+            fjac2 = transpose(fjac) * fjac
+            temp = maximum(sum(abs, fjac2; dims = 1))
+            temp > 0 || return (x, true)
+            p = -((fjac2 + sqrt(n * eps()) * temp * I) \ (transpose(fjac) * fvec))
+        else
+            p = -(fjac \ fvec)
+        end
+        xold = copy(x)
+        # lnsrch1.m
+        summ = norm(p)
+        isfinite(summ) || return (x, true)     # an error in MATLAB
+        summ > stpmax && (p .*= stpmax / summ)
+        fold = f
+        slope = dot(g, p)
+        alamin = min(tolx / maximum(abs.(p) ./ max.(abs.(xold), 1.0)), 0.1)
+        alam = 1.0
+        alam2 = f2 = fold2 = 0.0
+        failed = false
+        while true
+            if alam < alamin
+                failed = true
+                break
+            end
+            x .= xold .+ alam .* p
+            safe_residuals!(f!, fvec, x)
+            f = 0.5 * dot(fvec, fvec)
+            if any(isnan, fvec)
+                alam /= 2
+                alam2 = alam
+                f2 = f
+                fold2 = fold
+            elseif f <= fold + 1e-4 * alam * slope
+                break
+            else
+                if alam == 1
+                    tmplam = -slope / (2 * (f - fold - slope))
+                else
+                    rhs1 = f - fold - alam * slope
+                    rhs2 = f2 - fold2 - alam2 * slope
+                    a = (rhs1 / alam^2 - rhs2 / alam2^2) / (alam - alam2)
+                    b = (-alam2 * rhs1 / alam^2 + alam * rhs2 / alam2^2) / (alam - alam2)
+                    if a == 0
+                        tmplam = -slope / (2 * b)
+                    else
+                        disc = b^2 - 3 * a * slope
+                        disc < 0 && return (x, true)     # "Roundoff problem in nlsearch": an error in MATLAB
+                        tmplam = (-b + sqrt(disc)) / (3 * a)
+                    end
+                    # NaN after a NaN residual (alam2 == alam): MATLAB's max([NaN; 0.1*alam]) is 0.1*alam
+                    isnan(tmplam) && (tmplam = 0.0)
+                    tmplam = min(tmplam, 0.5 * alam)
+                end
+                alam2 = alam
+                f2 = f
+                fold2 = fold
+                alam = max(tmplam, 0.1 * alam)
+            end
+        end
+        if failed
+            den = max(f, 0.5 * n)
+            test = maximum(abs.(g) .* max.(abs.(x), 1.0)) / den
+            # solve1.m: returns if it isn't at a minimum, or if x doesn't move; iterates otherwise
+            (test >= tolx || maximum(abs.(x .- xold) ./ max.(abs.(x), 1.0)) < tolx) && return (x, true)
+        elseif maximum(abs, fvec) < tolf
+            return (x, false)
+        end
+    end
+    return (x, true)
+end
+
+"""
+    RamseyStatic(context, exogenous)
+
+What `evaluate_steady_state.m` and `dyn_ramsey_static.m` know of a model with `ramsey_model`. The
+preprocessor puts the declared endogenous variables first (`orig_endo_nbr`), then the auxiliary
+variables made before the first-order conditions (an `EXPECTATION`, ...), then the multipliers (auxiliary
+variables of type 6), then the other auxiliary variables; the equations are the first-order conditions,
+one for each variable that comes before the multipliers (`foc_nbr`, MATLAB's
+`M_.ramsey_orig_endo_nbr`), the equations of the model (`eq_nbr`, MATLAB's `M_.ramsey_orig_eq_nbr`,
+as many as multipliers), and the definitions of the other auxiliary variables.
+"""
+struct RamseyStatic
+    ws::StaticWs
+    xs::Vector{Float64}
+    endo_nbr::Int
+    orig_endo_nbr::Int
+    foc_nbr::Int
+    eq_nbr::Int
+    set_auxiliaries::Bool        # auxiliary variables other than the multipliers
+    has_block::Bool
+    instruments::Vector{Int}
+end
+
+function RamseyStatic(context::Context, xs::Vector{Float64})
+    m = context.models[1]
+    multipliers = sort!(Int[a["endo_index"] for a in m.auxiliary_variables if a["type"] == 6])
+    isempty(multipliers) && error("ramsey_model: the preprocessor added no Lagrange multiplier")
+    multipliers == first(multipliers):last(multipliers) ||
+        error("ramsey_model: the Lagrange multipliers are not next to each other in the list of variables")
+    instruments = Int[context.symboltable[v].orderintype for v in context.modfileinfo.ramsey_instruments]
+    return RamseyStatic(StaticWs(context), xs, m.endogenous_nbr, m.original_endogenous_nbr,
+                        first(multipliers) - 1, length(multipliers),
+                        length(m.auxiliary_variables) > length(multipliers),
+                        steadystate_flag(context) == 2, instruments)
+end
+
+# number of variables that the equations leave free: the instruments of the planner
+free_nbr(rs::RamseyStatic) = rs.foc_nbr - rs.eq_nbr
+
+# f() in real arithmetic; if it raises a DomainError, g() in MATLAB's complex arithmetic; nothing if
+# that fails too
+function real_or_complex(f, g)
+    try
+        return f()
+    catch e
+        e isa DomainError || rethrow()
+    end
+    try
+        return g()
+    catch e
+        DFunctions.fallback_failure(e) || rethrow()
+        return nothing
+    end
+end
+
+# <model>.set_auxiliary_variables
+function ramsey_auxiliaries(rs::RamseyStatic, y::AbstractVector, params::Vector{Float64})
+    rs.set_auxiliaries || return y
+    complex_version() = narrow_array(DFunctions.complex_static_auxiliary_variables!(Vector{ComplexF64}(y), rs.xs, params))
+    y1 = y isa Vector{Float64} ?
+        real_or_complex(() -> (z = copy(y); DFunctions.static_auxiliary_variables!(z, rs.xs, params); z), complex_version) :
+        complex_version()
+    return y1 === nothing ? fill(NaN, length(y)) : y1
+end
+
+# residuals of the static model; with `jacobian`, its Jacobian too (sparse)
+function ramsey_static_model(rs::RamseyStatic, y::AbstractVector, params::Vector{Float64}; jacobian = true)
+    T = rs.ws.temporary_values
+    P = rs.ws.derivatives[1]
+    cm = StaticComplexModel(length(T), rs.xs, params, P)
+    function real_version()
+        r = zeros(rs.endo_nbr)
+        DFunctions.static!(T, r, y, rs.xs, params)
+        jacobian || return r, P
+        DFunctions.static_derivatives!(T, P, y, rs.xs, params)
+        return r, P
+    end
+    complex_version() = (narrow_array(complex_residuals(cm, y)), jacobian ? narrow_array(complex_jacobian(cm, y)) : P)
+    v = y isa Vector{Float64} ? real_or_complex(real_version, complex_version) : complex_version()
+    return v === nothing ? (fill(NaN, rs.endo_nbr), fill(NaN, rs.endo_nbr, rs.endo_nbr)) : v
+end
+
+"""
+    ramsey_block(rs, ys, params) -> (ys, params, info)
+
+The `steady_state_model` block at `ys` (the variables that it doesn't assign, the instruments first
+of all, keep their value), on copies. Ported from matlab/evaluate_steady_state_file.m (Dynare 7.2)
+without the residual check, which has no effect with `ramsey_model`. `info` is 0, 23 (the block gives a complex
+parameter) or 24 (it makes a parameter NaN): the parameters are then the ones before the block. The
+values can be complex (`Vector{ComplexF64}`), as in MATLAB.
+"""
+function ramsey_block(rs::RamseyStatic, ys::Vector{Float64}, params::Vector{Float64})
+    function real_version()
+        y = copy(ys)
+        p = copy(params)
+        DFunctions.steady_state!(y, rs.xs, p)
+        return y, p
+    end
+    function complex_version()
+        y = Vector{ComplexF64}(ys)
+        p = Vector{ComplexF64}(params)
+        DFunctions.complex_steady_state!(y, rs.xs, p)
+        return narrow_array(y), narrow_array(p)
+    end
+    v = try
+        real_or_complex(real_version, complex_version)
+    catch e
+        e isa InterruptException && rethrow()
+        throw(DynareSteadyStateError("The steadystate file did not compute the steady state " *
+                                     "(the steady_state_model block raised: $(first(sprint(showerror, e), 300)))", 19,
+                                     Float64[], String[]))
+    end
+    v === nothing && return fill(NaN, length(ys)), params, 0
+    y, p = v
+    updated = any(i -> abs(p[i] - params[i]) > 1e-12 || isnan(p[i]) != isnan(params[i]), eachindex(params))
+    updated || return y, params, 0
+    any(i -> isnan(p[i]) && !isnan(params[i]), eachindex(params)) && return y, params, 24
+    p isa Vector{Float64} || return y, params, 23
+    return y, p, 0
+end
+
+"""
+    ramsey_concentrated(rs, x, params, foc_order)
+
+The part of `dyn_ramsey_static_1` (matlab/optimal_policy/dyn_ramsey_static.m, Dynare 7.2) that follows
+the steady-state file: given the declared variables `x`, the multipliers are the least-squares solution
+of the first-order conditions, which are linear in them (`mult = -A\\y`). Returns
+
+- `residuals`: the static residuals with the multipliers at zero;
+- `foc`: `y + A*mult`, the first-order conditions at these multipliers;
+- `r1`: what the solver sees of them: their norm if the model leaves one variable free, otherwise the last row
+  of the R factor of `[A y]'`, on the last `free_nbr(rs)` first-order conditions of `foc_order`;
+- `steady_state`: all the variables;
+- `A`.
+
+`A` is MATLAB's `ramsey_multipliers_static_g1` (which the preprocessor doesn't write for Julia): the
+derivatives of the first-order conditions with respect to the multipliers, also through the auxiliary
+variables that stand for a lead or a lag of a multiplier.
+"""
+function ramsey_concentrated(rs::RamseyStatic, x::AbstractVector{<:Real}, params::Vector{Float64},
+                             foc_order::Union{Nothing,Vector{Int}} = nothing)
+    nfoc = rs.foc_nbr
+    neq = rs.eq_nbr
+    multipliers = nfoc .+ (1:neq)
+    xx = zeros(rs.endo_nbr)
+    xx[1:rs.orig_endo_nbr] .= view(x, 1:rs.orig_endo_nbr)
+    xx = ramsey_auxiliaries(rs, xx, params)
+    residuals, J = ramsey_static_model(rs, xx, params)
+    A = Matrix(J[1:nfoc, multipliers])
+    others = nfoc+neq+1:rs.endo_nbr
+    # the columns of the auxiliary variables that appear in the first-order conditions
+    Jo = Matrix(J[1:nfoc, others])
+    if any(!iszero, Jo)
+        # the auxiliary variables are linear in the multipliers, which are zero in xx
+        for j in 1:neq
+            x1 = xx isa Vector{Float64} ? copy(xx) : Vector{ComplexF64}(xx)
+            x1[multipliers[j]] = 1
+            x1 = ramsey_auxiliaries(rs, x1, params)
+            for (k, i) in enumerate(others)
+                (isequal(x1[i], xx[i]) || isnan(x1[i])) && continue
+                d = x1[i] - xx[i]
+                eltype(A) <: Real && d isa Complex && (A = Matrix{ComplexF64}(A))
+                A[:, j] .+= view(Jo, :, k) .* d
+            end
+        end
+    end
+    y = residuals[1:nfoc]
+    if !(all(isfinite, A) && all(isfinite, y))
+        nans = fill(NaN, nfoc)
+        ss = ramsey_auxiliaries(rs, vcat(xx[1:nfoc], fill(NaN, neq), zeros(length(others))), params)
+        return (residuals = residuals, foc = nans, r1 = fill(NaN, free_nbr(rs)), steady_state = ss, A = A)
+    end
+    V = promote_type(eltype(A), eltype(y))
+    # as MATLAB, the sparse QR factorisation of SuiteSparse (a basic solution if A is not of full rank)
+    mult = -(qr(sparse(Matrix{V}(A))) \ Vector{V}(y))
+    foc = y .+ A * mult
+    nfree = free_nbr(rs)
+    if nfree == 1
+        r1 = [norm(foc)]
+    elseif nfree <= 0
+        r1 = Float64[]
+    else
+        r1 = ramsey_qr_residual(Matrix{V}(A), Vector{V}(y), nfree, foc_order)
+    end
+    ss = ramsey_auxiliaries(rs, vcat(xx[1:nfoc], mult, zeros(length(others))), params)
+    return (residuals = residuals, foc = foc, r1 = r1, steady_state = narrow_array(ss), A = A)
+end
+
+# [~,r] = qr([A y]'); r(end, size(A,1)+(1-inst_nbr:0))' of dyn_ramsey_static.m
+function ramsey_qr_residual(A::Matrix, y::Vector, nfree::Int, foc_order::Union{Nothing,Vector{Int}})
+    B = [A y]
+    foc_order === nothing || (B = B[foc_order, :])
+    S = sparse(Matrix(B'))
+    F = qr(S; ordering = SparseArrays.SPQR.ORDERING_FIXED)
+    m, n = size(S)
+    Rf = F.R
+    r1 = zeros(eltype(B), nfree)
+    if size(Rf, 1) == m
+        for (k, c) in enumerate(n-nfree+1:n)
+            # (pcol is empty when no column was moved)
+            j = isempty(F.pcol) ? c : findfirst(==(c), F.pcol)
+            j === nothing || (r1[k] = Rf[m, j])
+        end
+    end
+    return narrow_array(r1)
+end
+
+"""
+    ramsey_residuals(rs, x, ys_init, params, foc_order) -> (residuals, steady_state)
+
+Ported from `dyn_ramsey_static_1` in matlab/optimal_policy/dyn_ramsey_static.m (Dynare 7.2). With a
+`steady_state_model` block `x` holds the instruments, and the residuals are the ones of the first-order
+conditions (`r1` of [`ramsey_concentrated`](@ref)); without one `x` holds the declared variables, and the model's
+equations come first. A block that gives complex values or bad parameters gives MATLAB's penalty.
+"""
+function ramsey_residuals(rs::RamseyStatic, x::Vector{Float64}, ys_init::Vector{Float64},
+                          params::Vector{Float64}, foc_order::Union{Nothing,Vector{Int}} = nothing)
+    if rs.has_block
+        ys = copy(ys_init)
+        ys[rs.instruments] .= x
+        z, params, info = ramsey_block(rs, ys, params)
+        z = view(z, 1:rs.orig_endo_nbr)
+        penalty = any(v -> !iszero(imag(v)), z) ? sum(v -> abs(imag(v)), z) :
+                  info != 0 ? sum(abs, z) : nothing
+        penalty === nothing ||
+            return fill(1.0 + penalty, free_nbr(rs)), fill(NaN, rs.endo_nbr)
+        c = ramsey_concentrated(rs, real.(z), params, foc_order)
+        return c.r1, c.steady_state
+    end
+    c = ramsey_concentrated(rs, x, params, foc_order)
+    return vcat(c.residuals[rs.foc_nbr .+ (1:rs.orig_endo_nbr-free_nbr(rs))], c.r1), c.steady_state
+end
+
+const RAMSEY_MAXIT = 500     # options_.ramsey.maxit (default_option_values.m)
+
+const RAMSEY_STEADY_STATE_MESSAGES = Dict(
+    81 => "Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state, there are an infinity of steady states, or the guess values are too far from the solution",
+    82 => "Ramsey: The steady state computation resulted in NaN in the static first order conditions for optimal policy",
+    83 => "Ramsey: The steady state computation resulted in NaN in the auxiliary equations for optimal policy",
+    84 => "Ramsey: The steady state file computation for the Ramsey problem resulted in NaNs at the initial values of the instruments",
+    85 => "Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.",
+    87 => "Ramsey: The maximum number of iterations has been reached (the limit is $RAMSEY_MAXIT with ramsey_model; the option maxit of steady does not change it).")
+
+# MATLAB's info codes of evaluate_steady_state.m (texts of get_error_message.m, Dynare 7.2)
+function ramsey_steady_state_error(context::Context, info::Int, residuals = Float64[])
+    r = isempty(residuals) ? Float64[] : steady_error_residuals(residuals)
+    return DynareSteadyStateError(RAMSEY_STEADY_STATE_MESSAGES[info], info, r,
+                                  isempty(r) ? String[] : equation_labels(context))
+end
+
+"""
+    evaluate_ramsey_steady_state!(context, ys, exogenous, params; check_flag, tolf, tolx, solve_algo)
+
+The steady state of a model with `ramsey_model`: declared variables, auxiliary variables and Lagrange
+multipliers. Ported from the Ramsey branch of matlab/evaluate_steady_state.m and from
+matlab/optimal_policy/dyn_ramsey_static.m (Dynare 7.2), Copyright (C) Dynare Team, GPL-3.
+
+- With a `steady_state_model` block, the block is evaluated at the start values of the instruments
+  (`ramsey_model(instruments = (...))`) and must solve the equations of the model (infos 84 and 85); then
+  the first-order conditions are solved for the instruments, with [`csolve`](@ref) if there is one and with
+  [`dynare_solve!`](@ref) (`solve_algo`) otherwise.
+- Without a block, start values that solve the whole static model (`norm(residuals) < tolf`) are kept;
+  otherwise the declared variables are solved for with `dynare_solve!`.
+
+The multipliers come from the first-order conditions, which are linear in them. All static residuals are then
+checked against `tolf` (infos 81, 82, 83). The solvers use at most 500 iterations (`options_.ramsey.maxit`): the option
+`maxit` of `steady` has no effect, in MATLAB either. Jacobians are numerical, with MATLAB's steps: the
+solvers stop at residuals of `tolf` (6e-6), so the steady state agrees with MATLAB's to more digits only if
+the iterates do. MATLAB's info 86 (complex values of the block) can't occur: `evaluate_steady_state.m` tests
+the multipliers instead of the variables of the block, so such a block ends with info 85.
+
+Two differences from MATLAB, where MATLAB stops with an error:
+- a model with several free variables: `dyn_ramsey_static.m` takes the last row of an R factor without
+  pivoting, which is a constant if the first conditions (in the order of declaration) don't
+  determine the multipliers. After a failure the search is made again with the conditions
+  reordered, so that they do.
+- a block without `instruments` that doesn't assign every declared variable (Dynare.jl's partial blocks,
+  see `solve_partial_block!`): the other variables are solved numerically, unless `check_flag` is false.
+"""
+function evaluate_ramsey_steady_state!(context::Context, ys::Vector{Float64}, xs::Vector{Float64},
+                                       params::Vector{Float64}; check_flag = true,
+                                       tolf = DEFAULT_SOLVE_TOLF, tolx = DEFAULT_SOLVE_TOLX,
+                                       solve_algo = 4)
+    steadystate_flag(context) == 1 && external_steadystate_file_error(context)
+    rs = RamseyStatic(context, xs)
+    discount = context.symboltable["optimal_policy_discount_factor"].orderintype
+    isfinite(params[discount]) ||
+        @warn "steady: the planner_discount is NaN or Inf. That will cause problems."
+    solve(y0) = ramsey_steady_state(context, rs, y0, params; tolf = tolf, tolx = tolx, solve_algo = solve_algo)
+    y, p = if check_flag && rs.has_block && isempty(rs.instruments) && !block_is_complete(context)
+        try
+            solve(ys)
+        catch e
+            e isa DynareSteadyStateError || rethrow()
+            y0 = ramsey_partial_block_start(context, rs, ys, params)
+            y0 === nothing && rethrow()
+            solve(y0)
+        end
+    else
+        solve(ys)
+    end
+    copyto!(params, p)
+    return y
+end
+
+function ramsey_steady_state(context::Context, rs::RamseyStatic, ys_init::Vector{Float64},
+                             params::Vector{Float64}; tolf, tolx, solve_algo)
+    original_equations = rs.foc_nbr .+ (1:rs.eq_nbr)
+    if rs.has_block
+        # does the block solve the model conditional on the instruments? (evaluate_steady_state.m, 78-145)
+        y, p, _ = ramsey_block(rs, ys_init, params)
+        r, _ = ramsey_static_model(rs, y, p; jacobian = false)
+        # (the first-order conditions, whose multipliers are not computed yet, are not reported)
+        shown = zeros(eltype(r), length(r))
+        shown[original_equations] .= view(r, original_equations)
+        any(isnan, shown) && throw(ramsey_steady_state_error(context, 84, shown))
+        maximum(abs, shown) > tolf && throw(ramsey_steady_state_error(context, 85, shown))
+        ys_init = copy(ys_init)
+        x0 = ys_init[rs.instruments]
+    else
+        ys_init = ramsey_auxiliaries(rs, ys_init, params)
+        ys_init isa Vector{Float64} || (ys_init = DFunctions.real_or_nan!(zeros(rs.endo_nbr), ys_init))
+        # check_static_model
+        r, _ = ramsey_static_model(rs, ys_init, params; jacobian = false)
+        norm(r) < tolf && return ramsey_check(context, rs, ys_init, params, tolf)
+        x0 = ys_init[1:rs.orig_endo_nbr]
+    end
+    x, info = ramsey_search(rs, x0, ys_init, params, nothing; tolf = tolf, tolx = tolx, solve_algo = solve_algo)
+    if info == 81 && free_nbr(rs) > 1
+        foc_order = ramsey_foc_order(rs, x0, ys_init, params)
+        if foc_order !== nothing
+            x, info = ramsey_search(rs, x0, ys_init, params, foc_order; tolf = tolf, tolx = tolx, solve_algo = solve_algo)
+        end
+    end
+    info == 0 || throw(ramsey_steady_state_error(context, info))
+    _, y = ramsey_residuals(rs, x, ys_init, params)
+    if rs.has_block
+        # the parameters that the block sets
+        ys_init[rs.instruments] .= x
+        _, params, _ = ramsey_block(rs, ys_init, params)
+    end
+    return ramsey_check(context, rs, y, params, tolf)
+end
+
+# the solver of dyn_ramsey_static.m: returns the solution and 0, or the info code 81 or 87
+function ramsey_search(rs::RamseyStatic, x0::Vector{Float64}, ys_init::Vector{Float64}, params::Vector{Float64},
+                       foc_order; tolf, tolx, solve_algo)
+    f(x) = ramsey_residuals(rs, x, ys_init, params, foc_order)[1]
+    r0 = f(x0)
+    # a block without instruments: nothing to solve for, the final check decides
+    isempty(x0) && return x0, (all(isfinite, r0) ? 0 : 81)
+    single = rs.has_block && length(x0) == 1
+    if length(r0) != length(x0)
+        # MATLAB fails here too (with an index or size error, or info 81), unless the start is a solution
+        !single && all(isfinite, r0) && maximum(abs, r0; init = 0.0) < tolf && return x0, 0
+        throw(DynareSteadyStateError(RAMSEY_STEADY_STATE_MESSAGES[81] *
+                                     " (ramsey_model declares $(length(x0)) instrument(s), but the equations leave " *
+                                     "$(free_nbr(rs)) variable(s) free, and the start values of the instruments are not the solution)",
+                                     81, Float64[], String[]))
+    end
+    if single
+        x, rc = csolve(f, x0; crit = tolf, itmax = RAMSEY_MAXIT)
+        return x, (rc == 1 || rc == 3 ? 81 : rc == 4 ? 87 : 0)
+    end
+    f!(r, x) = DFunctions.real_or_nan!(r, f(x))
+    x, errorflag = dynare_solve!(f!, numerical_jacobian(f!, length(x0)), copy(x0); solve_algo = solve_algo,
+                                 maxit = RAMSEY_MAXIT, tolf = tolf, tolx = tolx, numerical_jacobian = true)
+    return x, (errorflag ? 81 : 0)
+end
+
+# the Jacobian by finite differences of trust_region.m, solve1.m, newton_solve.m and dynare_solve.m
+# (jacobian_flag = false; options_.gstep(1) = 1e-2)
+function numerical_jacobian(f!, n::Int)
+    f0 = zeros(n)
+    f1 = zeros(n)
+    function j!(J, x)
+        f!(f0, x)
+        for j in 1:n
+            dh = max(abs(x[j]), 1e-2) * eps()^(1/3)
+            xdh = copy(x)
+            xdh[j] += dh
+            f!(f1, xdh)
+            J[:, j] .= (f1 .- f0) ./ dh
+        end
+        return J
+    end
+    return j!
+end
+
+# an order of the first-order conditions in which the first ones determine the multipliers at the start
+# values (QR with column pivoting of A'); nothing if they can't be evaluated
+function ramsey_foc_order(rs::RamseyStatic, x0::Vector{Float64}, ys_init::Vector{Float64}, params::Vector{Float64})
+    z = x0
+    if rs.has_block
+        ys = copy(ys_init)
+        ys[rs.instruments] .= x0
+        z, params, info = ramsey_block(rs, ys, params)
+        (z isa Vector{Float64} && info == 0) || return nothing
+    end
+    A = ramsey_concentrated(rs, z, params).A
+    all(isfinite, A) || return nothing
+    return Vector{Int}(qr(Matrix(A'), ColumnNorm()).p)
+end
+
+# the final checks of evaluate_steady_state.m (lines 202-266 and 473-488)
+function ramsey_check(context::Context, rs::RamseyStatic, y::AbstractVector, params::Vector{Float64}, tolf)
+    r, _ = ramsey_static_model(rs, y, params; jacobian = false)
+    any(isnan, view(r, rs.foc_nbr+1:rs.endo_nbr)) && throw(ramsey_steady_state_error(context, 82, r))
+    any(isnan, view(r, 1:rs.foc_nbr)) && throw(ramsey_steady_state_error(context, 83, r))
+    maximum(abs, r) > tolf && throw(ramsey_steady_state_error(context, 81, r))
+    if !(y isa Vector{Float64})
+        imag_ssr = sum(z -> imag(z)^2, y)
+        imag_ssr < 1e-7 ||
+            throw(DynareSteadyStateError(@sprintf("The steady state is complex (the sum of square residuals of imaginary parts of the steady state is %5.4f)", imag_ssr),
+                                         21, Float64[], String[]))
+        y = real.(y)
+    end
+    any(isnan, y) && throw(DynareSteadyStateError("The steady state has NaNs or Inf", 22, Float64[], String[]))
+    return y, copy(params)
+end
+
+"""
+    ramsey_partial_block_start(context, rs, ys, params)
+
+Start values at which a `steady_state_model` block that doesn't assign every declared variable solves
+the Ramsey problem (a Dynare.jl feature, as `solve_partial_block!` for the other models; MATLAB
+stops with info 85): the unassigned variables minimise the residuals of the equations and of the
+first-order conditions, the multipliers being concentrated out (Levenberg-Marquardt). `nothing` if no point
+is found; the result is then checked as MATLAB checks a complete block.
+"""
+function ramsey_partial_block_start(context::Context, rs::RamseyStatic, ys::Vector{Float64}, params::Vector{Float64})
+    U = setdiff(1:rs.orig_endo_nbr, context.work.analytical_steadystate_variables)
+    m = rs.eq_nbr + rs.foc_nbr
+    function residuals(xu)
+        y = copy(ys)
+        y[U] .= xu
+        z, p, info = ramsey_block(rs, y, params)
+        (z isa Vector{Float64} && info == 0) || return fill(NaN, m)
+        c = ramsey_concentrated(rs, z, p)
+        return DFunctions.real_or_nan!(zeros(m), vcat(c.residuals[rs.foc_nbr .+ (1:rs.eq_nbr)], c.foc))
+    end
+    x = ys[U]
+    r = residuals(x)
+    all(isfinite, r) || return nothing
+    J = zeros(m, length(U))
+    lambda = 1e-6
+    for _ in 1:RAMSEY_MAXIT
+        for k in eachindex(U)
+            h = cbrt(eps()) * max(1.0, abs(x[k]))
+            e = [i == k ? h : 0.0 for i in eachindex(U)]
+            J[:, k] .= (residuals(x .+ e) .- residuals(x .- e)) ./ (2h)
+        end
+        all(isfinite, J) || break
+        JtJ = transpose(J) * J
+        g = transpose(J) * r
+        accepted = false
+        while lambda < 1e12
+            dx = -((JtJ + lambda * Diagonal(max.(diag(JtJ), 1e-12))) \ g)
+            r1 = residuals(x .+ dx)
+            if all(isfinite, r1) && sum(abs2, r1) < sum(abs2, r)
+                x = x .+ dx
+                r = r1
+                lambda = max(lambda / 10, 1e-12)
+                accepted = true
+                break
+            end
+            lambda *= 10
+        end
+        (accepted && norm(r) > 1e-14) || break
+    end
+    y = copy(ys)
+    y[U] .= x
+    return y
+end
+
 function make_static_residuals(temp_val::AbstractVector{T},
                                exogenous::AbstractVector{T},
                                params::AbstractVector{T}) where T <: Real
@@ -1517,42 +2167,6 @@ function make_static_jacobian(temp_val::AbstractVector{T},
     return f!
 end
     
-function make_static_ramsey_residuals(temp_val::AbstractVector{T},
-                                      endogenous::AbstractVector{T},
-                                      exogenous::AbstractVector{T},
-                                      params::AbstractVector{T},
-                                      U1::AbstractVector{T},
-                                      M::AbstractMatrix{T},
-                                      mult_indices::AbstractVector{N},
-                                      unknown_variable_indices::AbstractVector{N},
-                                      orig_endo_nbr::N,
-                                      ws::StaticWs
-                                      ) where {T <: Real, N <: Integer}
-
-    function f!(x::AbstractVector{Float64})
-        view(endogenous, unknown_variable_indices) .= x
-        view(endogenous, mult_indices) .= 0
-        # Lagrange multipliers are kept to zero
-        context.modfileinfo.has_auxiliary_variables &&
-            DFunctions.static_auxiliary_variables!(endogenous, exogenous, params)
-        context.modfileinfo.has_steadystate_file &&
-            DFunctions.steady_state!(endogenous, exogenous, params)
-        residuals = get_static_residuals!(ws, params, endogenous, exogenous)
-        U1 .= view(residuals, 1:orig_endo_nbr)
-        A = get_static_jacobian!(ws, params, endogenous, exogenous, context.models[1])
-        M .= view(A, 1:orig_endo_nbr, mult_indices)
-        mult = view(endogenous, mult_indices)
-        mult .= -M \ U1
-        view(residuals, 1:orig_endo_nbr) .= U1 .+ M * mult
-        res1 = sum(x-> x*x, residuals)
-        res2 = norm(residuals)
-
-        return res2
-    end
-
-    return f!
-end
-
 function make_partial_static_residuals(temp_val::AbstractVector{T},
     exogenous::AbstractVector{T},
     params::AbstractVector{T},

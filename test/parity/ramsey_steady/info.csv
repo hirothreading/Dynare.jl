@@ -1,0 +1,293 @@
+# Information on the Ramsey steady-state runs: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+ex_initval,failed,0
+ex_initval,sizes,5 4 5 9
+ex_initval,maxit,50 500
+ex_initval,states,r a MULT_2 MULT_3
+ex_initval_far,failed,0
+ex_initval_far,sizes,5 4 5 9
+ex_initval_far,maxit,50 500
+ex_initval_far,states,r a MULT_2 MULT_3
+ex_initval_simul_only,failed,0
+ex_initval_simul_only,sizes,5 4 5 9
+ex_initval_simul_only,maxit,50 500
+ex_initval_simul_only,states,r a MULT_2 MULT_3
+ex_initval_ar2,failed,0
+ex_initval_ar2,sizes,5 4 5 11
+ex_initval_ar2,maxit,50 500
+ex_initval_ar2,states,r a MULT_2 MULT_3 AUX_ENDO_LAG_4_1
+ex_initval_exolag,failed,0
+ex_initval_exolag,sizes,5 4 5 10
+ex_initval_exolag,maxit,50 500
+ex_initval_exolag,states,r a MULT_2 MULT_3 AUX_EXO_LAG_5_0
+ex_initval_aux,failed,0
+ex_initval_aux,sizes,11 10 10 30
+ex_initval_aux,maxit,50 500
+ex_initval_aux,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_28_1 AUX_ENDO_LAG_22_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+ex_initval_aux_far,failed,0
+ex_initval_aux_far,sizes,11 10 10 30
+ex_initval_aux_far,maxit,50 500
+ex_initval_aux_far,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_28_1 AUX_ENDO_LAG_22_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+ex_block,failed,0
+ex_block,sizes,5 4 5 9
+ex_block,maxit,50 500
+ex_block,states,r a MULT_2 MULT_3
+ex_block_steady_only,failed,0
+ex_block_steady_only,sizes,5 4 5 9
+ex_block_steady_only,maxit,50 500
+ex_block_far,failed,0
+ex_block_far,sizes,5 4 5 9
+ex_block_far,maxit,50 500
+ex_block_far,states,r a MULT_2 MULT_3
+ex_block_ar2,failed,0
+ex_block_ar2,sizes,5 4 5 11
+ex_block_ar2,maxit,50 500
+ex_block_ar2,states,r a MULT_2 MULT_3 AUX_ENDO_LAG_4_1
+ex_block_exolag,failed,0
+ex_block_exolag,sizes,5 4 5 10
+ex_block_exolag,maxit,50 500
+ex_block_exolag,states,r a MULT_2 MULT_3 AUX_EXO_LAG_5_0
+ex_block_aux,failed,0
+ex_block_aux,sizes,11 10 10 30
+ex_block_aux,maxit,50 500
+ex_block_aux,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_66_1 AUX_ENDO_LAG_60_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+ex_block_aux_simul_only,failed,0
+ex_block_aux_simul_only,sizes,11 10 10 30
+ex_block_aux_simul_only,maxit,50 500
+ex_block_aux_simul_only,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_66_1 AUX_ENDO_LAG_60_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+ex_block_aux_simul_twice,failed,0
+ex_block_aux_simul_twice,sizes,11 10 10 30
+ex_block_aux_simul_twice,maxit,50 500
+ex_block_aux_simul_twice,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_66_1 AUX_ENDO_LAG_60_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+ex_block_aux_only_simul_twice,failed,0
+ex_block_aux_only_simul_twice,sizes,11 10 10 30
+ex_block_aux_only_simul_twice,maxit,50 500
+ex_block_aux_only_simul_twice,states,r a AUX_EXPECT_LAG_1_21 MULT_2 MULT_3 MULT_4 MULT_10 AUX_ENDO_LAG_66_1 AUX_ENDO_LAG_60_1 AUX_ENDO_LAG_1_1 AUX_EXO_LAG_10_0 AUX_EXO_LAG_10_1 c
+osr_block,failed,0
+osr_block,sizes,12 11 12 23
+osr_block,maxit,50 500
+osr_block,states,Z R MULT_1 MULT_2 MULT_9 C
+osr_block_far,failed,0
+osr_block_far,sizes,12 11 12 23
+osr_block_far,maxit,50 500
+osr_block_far,states,Z R MULT_1 MULT_2 MULT_9 C
+osr_block_far_steady_only,failed,0
+osr_block_far_steady_only,sizes,12 11 12 23
+osr_block_far_steady_only,maxit,50 500
+osr_block_orig,failed,0
+osr_block_orig,sizes,12 11 12 23
+osr_block_orig,maxit,50 500
+osr_block_orig,states,Z R MULT_1 MULT_2 MULT_9 C
+osr_block_param,failed,0
+osr_block_param,sizes,12 11 12 23
+osr_block_param,maxit,50 500
+osr_block_param,states,Z R MULT_1 MULT_2 MULT_9 C
+growth2_block,failed,0
+growth2_block,sizes,5 3 5 8
+growth2_block,maxit,50 500
+growth2_block,states,k z
+growth2_block_steady_only,failed,0
+growth2_block_steady_only,sizes,5 3 5 8
+growth2_block_steady_only,maxit,50 500
+growth2_block_far,failed,0
+growth2_block_far,sizes,5 3 5 8
+growth2_block_far,maxit,50 500
+growth2_block_far,states,k z
+growth2_initval,failed,0
+growth2_initval,sizes,5 3 5 8
+growth2_initval,maxit,50 500
+growth2_initval,states,k z
+neo_growth_start,failed,0
+neo_growth_start,sizes,4 3 4 7
+neo_growth_start,maxit,50 500
+neo_growth_start,states,k z
+nk_complete_block,failed,0
+nk_complete_block,sizes,5 4 5 9
+nk_complete_block,maxit,50 500
+nk_complete_block,states,r a MULT_2 MULT_3 c
+nk_initval_c11,failed,0
+nk_initval_c11,sizes,5 4 5 9
+nk_initval_c11,maxit,50 500
+nk_initval_c11,states,r a MULT_2 MULT_3 c
+cgg,failed,0
+cgg,sizes,3 2 3 5
+cgg,maxit,50 500
+cgg,states,y pie MULT_1 MULT_2
+constraints_model,failed,0
+constraints_model,sizes,3 2 3 5
+constraints_model,maxit,50 500
+opt_algo0,failed,0
+opt_algo0,sizes,5 4 5 9
+opt_algo0,maxit,50 500
+opt_algo0,states,r a MULT_2 MULT_3
+opt_algo1,failed,0
+opt_algo1,sizes,5 4 5 9
+opt_algo1,maxit,50 500
+opt_algo1,states,r a MULT_2 MULT_3
+opt_algo2,failed,0
+opt_algo2,sizes,5 4 5 9
+opt_algo2,maxit,50 500
+opt_algo2,states,r a MULT_2 MULT_3
+opt_algo6,failed,1
+opt_algo6,sizes,5 4 5 9
+opt_algo6,maxit,50 500
+opt_algo6,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+opt_algo6,info,81
+opt_algo7,failed,1
+opt_algo7,sizes,5 4 5 9
+opt_algo7,maxit,50 500
+opt_algo7,message,First argument must be sparse.
+opt_algo7,info,NaN
+opt_algo8,failed,1
+opt_algo8,sizes,5 4 5 9
+opt_algo8,maxit,50 500
+opt_algo8,message,First argument must be sparse.
+opt_algo8,info,NaN
+opt_algo9,failed,0
+opt_algo9,sizes,5 4 5 9
+opt_algo9,maxit,50 500
+opt_algo9,states,r a MULT_2 MULT_3
+opt_algo12,failed,0
+opt_algo12,sizes,5 4 5 9
+opt_algo12,maxit,50 500
+opt_algo12,states,r a MULT_2 MULT_3
+opt_algo13,failed,1
+opt_algo13,sizes,5 4 5 9
+opt_algo13,maxit,50 500
+opt_algo13,message,DYNARE_SOLVE: option solve_algo=13 needs computed Jacobian
+opt_algo13,info,NaN
+opt_algo14,failed,1
+opt_algo14,sizes,5 4 5 9
+opt_algo14,maxit,50 500
+opt_algo14,message,DYNARE_SOLVE: option solve_algo=13 needs computed Jacobian
+opt_algo14,info,NaN
+opt_growth2_algo1,failed,0
+opt_growth2_algo1,sizes,5 3 5 8
+opt_growth2_algo1,maxit,50 500
+opt_growth2_algo1,states,k z
+opt_growth2_algo2,failed,0
+opt_growth2_algo2,sizes,5 3 5 8
+opt_growth2_algo2,maxit,50 500
+opt_growth2_algo2,states,k z
+opt_growth2_algo6,failed,1
+opt_growth2_algo6,sizes,5 3 5 8
+opt_growth2_algo6,maxit,50 500
+opt_growth2_algo6,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+opt_growth2_algo6,info,81
+opt_growth2_algo9,failed,0
+opt_growth2_algo9,sizes,5 3 5 8
+opt_growth2_algo9,maxit,50 500
+opt_growth2_algo9,states,k z
+opt_block_algo13,failed,0
+opt_block_algo13,sizes,5 4 5 9
+opt_block_algo13,maxit,50 500
+opt_block_algo13,states,r a MULT_2 MULT_3
+opt_maxit1,failed,0
+opt_maxit1,sizes,5 4 5 9
+opt_maxit1,maxit,1 500
+opt_maxit1,states,r a MULT_2 MULT_3
+opt_tolf,failed,1
+opt_tolf,sizes,5 4 5 9
+opt_tolf,maxit,50 500
+opt_tolf,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+opt_tolf,info,81
+opt_tolf_loose,failed,0
+opt_tolf_loose,sizes,5 4 5 9
+opt_tolf_loose,maxit,50 500
+opt_tolf_loose,states,r a MULT_2 MULT_3
+opt_block_tolf,failed,0
+opt_block_tolf,sizes,5 4 5 9
+opt_block_tolf,maxit,50 500
+opt_block_tolf,states,r a MULT_2 MULT_3
+opt_block_tolf_loose,failed,0
+opt_block_tolf_loose,sizes,5 4 5 9
+opt_block_tolf_loose,maxit,50 500
+opt_block_tolf_loose,states,r a MULT_2 MULT_3
+opt_tolx_large,failed,1
+opt_tolx_large,sizes,5 4 5 9
+opt_tolx_large,maxit,50 500
+opt_tolx_large,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+opt_tolx_large,info,81
+opt_growth2_initval_tight,failed,0
+opt_growth2_initval_tight,sizes,5 3 5 8
+opt_growth2_initval_tight,maxit,50 500
+opt_growth2_initval_tight,states,k z
+opt_growth2_tight,failed,0
+opt_growth2_tight,sizes,5 3 5 8
+opt_growth2_tight,maxit,50 500
+opt_growth2_tight,states,k z
+opt_block_nocheck,failed,0
+opt_block_nocheck,sizes,5 4 5 9
+opt_block_nocheck,maxit,50 500
+opt_block_nocheck,states,r a MULT_2 MULT_3
+fail_block_orig_far,failed,1
+fail_block_orig_far,sizes,12 11 12 23
+fail_block_orig_far,maxit,50 500
+fail_block_orig_far,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_block_orig_far,info,85
+fail_block_wrong,failed,1
+fail_block_wrong,sizes,12 11 12 23
+fail_block_wrong,maxit,50 500
+fail_block_wrong,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_block_wrong,info,85
+fail_block_nan,failed,1
+fail_block_nan,sizes,12 11 12 23
+fail_block_nan,maxit,50 500
+fail_block_nan,message,Ramsey: The steady state file computation for the Ramsey problem resulted in NaNs at the initial values of the instruments
+fail_block_nan,info,84
+fail_block_complex,failed,1
+fail_block_complex,sizes,12 11 12 23
+fail_block_complex,maxit,50 500
+fail_block_complex,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_block_complex,info,85
+fail_discount_nan,failed,1
+fail_discount_nan,sizes,12 11 12 23
+fail_discount_nan,maxit,50 500
+fail_discount_nan,message,Ramsey: The maximum number of iterations has been reached. Try increasing maxit.
+fail_discount_nan,info,87
+fail_partial_block_1,failed,1
+fail_partial_block_1,sizes,5 4 5 9
+fail_partial_block_1,maxit,50 500
+fail_partial_block_1,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_partial_block_1,info,85
+fail_partial_block_1_nocheck,failed,1
+fail_partial_block_1_nocheck,sizes,5 4 5 9
+fail_partial_block_1_nocheck,maxit,50 500
+fail_partial_block_1_nocheck,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_partial_block_1_nocheck,info,85
+fail_partial_block_3,failed,1
+fail_partial_block_3,sizes,5 4 5 9
+fail_partial_block_3,maxit,50 500
+fail_partial_block_3,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_partial_block_3,info,85
+fail_partial_block_3_nocheck,failed,1
+fail_partial_block_3_nocheck,sizes,5 4 5 9
+fail_partial_block_3_nocheck,maxit,50 500
+fail_partial_block_3_nocheck,message,Ramsey: The steady state file does not solve the static first order conditions conditional on the instruments.
+fail_partial_block_3_nocheck,info,85
+fail_two_instruments_one_free,failed,1
+fail_two_instruments_one_free,sizes,4 3 4 7
+fail_two_instruments_one_free,maxit,50 500
+fail_two_instruments_one_free,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+fail_two_instruments_one_free,info,81
+fail_nosol_initval,failed,1
+fail_nosol_initval,sizes,2 1 2 3
+fail_nosol_initval,maxit,50 500
+fail_nosol_initval,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+fail_nosol_initval,info,81
+fail_nosol_block,failed,1
+fail_nosol_block,sizes,2 1 2 3
+fail_nosol_block,maxit,50 500
+fail_nosol_block,message,Ramsey: The maximum number of iterations has been reached. Try increasing maxit.
+fail_nosol_block,info,87
+fail_growth2_order,failed,1
+fail_growth2_order,sizes,5 3 5 8
+fail_growth2_order,maxit,50 500
+fail_growth2_order,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+fail_growth2_order,info,81
+fail_growth2_order_initval,failed,1
+fail_growth2_order_initval,sizes,5 3 5 8
+fail_growth2_order_initval,maxit,50 500
+fail_growth2_order_initval,message,Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state there are an infinity of steady states or the guess values are too far from the solution
+fail_growth2_order_initval,info,81

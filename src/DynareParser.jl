@@ -383,7 +383,7 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "ramsey_constraints"
             ramsey_constraints!(context, field)
         elseif statementname == "ramsey_model"
-            modfileinfo.has_ramsey_model = true
+            ramsey_model!(context, field)
         elseif statementname == "save_params_and_steady_state"
             save_params_and_steady_state(context, field)
         elseif statementname == "occbin_constraints"

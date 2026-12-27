@@ -52,9 +52,9 @@ file).
 | `mshocks` | block | ported |  | `perfect_foresight` s03 | `relative_to_initval` supported (untested). |
 | `heteroskedastic_shocks` | block | missing |  | |  |
 | `dsample` | command | ported |  | `test/parity/small_commands/test_small_commands.jl` | From matlab/dsample.m, dyn2vec.m (`src/small_commands.jl`). Only `dyn2vec` uses the sample, as in MATLAB. |
-| `steady` | command | ported |  | `test/parity/steady_check` (48 cases) | MATLAB 7.2 `steady.m`/`evaluate_steady_state.m`: a complete `steady_state_model` block (values used, residual check max-abs vs tolf, no solver; `nocheck` skips the check), parameters set by the block, numerical solver (`trust_region.m` port; block decomposition for solve_algo 2/4/13/14), homotopy modes 1–3 and `homotopy_force_continue`. Options: all of the manual; `solve_algo` 3, 5, 10, 11 and `fsolve_options` raise an error; `markowitz` accepted (no effect, as MATLAB without bytecode). External `<model>_steadystate.m`: clear error (convert to a `steady_state_model` block). Failure: `DynareSteadyStateError` with the residuals. a06–a08 (solve_algo 6–8 from example3ss's initval): MATLAB's Newton goes through complex values to the trivial root; Dynare.jl follows it in MATLAB's complex arithmetic (2026-12-22) and the cases are tested. `nocheck` persists after `steady(nocheck)`, as MATLAB's `options_.steadystate.nocheck` (stochastic_solver/resol.m): later evaluations of a `steady_state_model` block, in `stoch_simul` and the smoother, don't check it either (`test/parity/trend_models`, 2026-12-21). `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
+| `steady` | command | ported |  | `test/parity/steady_check` (48 cases) | MATLAB 7.2 `steady.m`/`evaluate_steady_state.m`: a complete `steady_state_model` block (values used, residual check max-abs vs tolf, no solver; `nocheck` skips the check), parameters set by the block, numerical solver (`trust_region.m` port; block decomposition for solve_algo 2/4/13/14), homotopy modes 1–3 and `homotopy_force_continue`. Options: all of the manual; `solve_algo` 3, 5, 10, 11 and `fsolve_options` raise an error; `markowitz` accepted (no effect, as MATLAB without bytecode). External `<model>_steadystate.m`: clear error (convert to a `steady_state_model` block). Failure: `DynareSteadyStateError` with the residuals. a06–a08 (solve_algo 6–8 from example3ss's initval): MATLAB's Newton goes through complex values to the trivial root; Dynare.jl follows it in MATLAB's complex arithmetic (2026-12-22) and the cases are tested. `nocheck` persists after `steady(nocheck)`, as MATLAB's `options_.steadystate.nocheck` (stochastic_solver/resol.m): later evaluations of a `steady_state_model` block, in `stoch_simul` and the smoother, don't check it either (`test/parity/trend_models`, 2026-12-21). `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). With `ramsey_model`: `evaluate_ramsey_steady_state!`, tested by `test/parity/ramsey_steady` (the options `maxit` and `nocheck` have no effect on that path, as in MATLAB; a warning for `maxit`). |
 | `homotopy_setup` | block | partial |  | | JSON statement name: `homotopy`. |
-| `steady_state_model` | block | ported |  | `test/parity/steady_check` (b01, b03-b07, p01-p06), `test/parity/resid`, `test/test_steadystate.jl` | Complete blocks and blocks that set parameters as MATLAB 7.2. **Deliberate difference, partial blocks** (a block that does not assign every endogenous variable): Dynare.jl solves the unassigned variables numerically from their `initval` values, re-evaluating the block at each iterate (a documented Dynare.jl feature, `solve_partial_block!`); MATLAB 7.2 raises an error (fixtures b03, p03), so those two cases are compared with MATLAB's steady state of the same model from the complete-block cases (b01, p04). With `nocheck` a partial block behaves as in MATLAB (block values, the others at `initval`, no solve; p01, p05). |
+| `steady_state_model` | block | ported |  | `test/parity/steady_check` (b01, b03-b07, p01-p06), `test/parity/resid`, `test/test_steadystate.jl` | Complete blocks and blocks that set parameters as MATLAB 7.2. **Deliberate difference, partial blocks** (a block that does not assign every endogenous variable): Dynare.jl solves the unassigned variables numerically from their `initval` values, re-evaluating the block at each iterate (a documented Dynare.jl feature, `solve_partial_block!`); MATLAB 7.2 raises an error (fixtures b03, p03), so those two cases are compared with MATLAB's steady state of the same model from the complete-block cases (b01, p04). With `nocheck` a partial block behaves as in MATLAB (block values, the others at `initval`, no solve; p01, p05). With `ramsey_model` the block is conditional on `instruments`; without `instruments` a partial block is solved numerically, as for other models (MATLAB: info 85). |
 | `check` | command | ported |  | `test/parity/steady_check` (eigenvalues of 30 cases, counts, rank) | `dynare_check!` (`src/check.jl`): eigenvalues from LinearRationalExpectations' `first_order_solver!`, rank condition from its Schur vectors; printed as MATLAB; `Dynare.check_results(context)`. Option `solve_algo` supported, `qz_zero_threshold` raises an error. Eigenvalues of modulus >= 1e6 (Inf in MATLAB) are only counted. `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
 | `model_diagnostics` | command | missing |  | |  |
 | `model_info` | command | missing |  | |  |
@@ -107,7 +107,7 @@ file).
 | `smoother2histval` | command | ported |  | `test/parity/occbin_nkm/test_occbin_tools.jl` (histval within 5e-14; a following `stoch_simul(periods)` starts from it), `test/parity/estimation_options3` (`outfile`) | Ported from matlab/smoother2histval.m: `period`, `invars`, `outvars`; after the linear smoother, both OccBin smoothers, and an MCMC (posterior mean). `outfile` (2026-12-21) writes MATLAB's dseries `.mat` (`INIT__`, `FREQ__`, `NAMES__`, `TEX__`, `OPS__`, `TAGS__`, `DATA__`; columns named after `invars`; declaration order where MATLAB uses decision-rule order): fs2000 and NKM files within 3.4e-14 of MATLAB's, and `histval_file` reads them back. One value differs after `histval_file`: an auxiliary variable for a lead (`AUX_ENDO_LEAD_66` of fs2000) is NaN in MATLAB and 0 in Dynare.jl (`@test_broken`; no simulation uses it). |
 | `planner_objective` | command | partial |  | |  |
 | `evaluate_planner_objective` | command | missing |  | |  |
-| `ramsey_model` | command | partial |  | |  |
+| `ramsey_model` | command | ported |  | `test/parity/ramsey_steady` (68 cases: steady state with auxiliary variables and Lagrange multipliers, `ghx`, `ghu`; 1e-9) | 2026-12-27. The steady state as MATLAB computes it: ported from matlab/evaluate_steady_state.m (Ramsey branch), optimal_policy/dyn_ramsey_static.m, optimization/csolve.m, solve1.m, lnsrch1.m (Dynare 7.2), in `src/steady_state/SteadyState.jl` (`evaluate_ramsey_steady_state!`). `instruments` supported (`ramsey_model!`, `src/optimal_policy.jl`); `planner_discount` arrives as a parameter; another option is an error. A `<model>_steadystate.m` file is an error, as elsewhere. The objective itself is not read yet (`evaluate_planner_objective`, next step). Differences from MATLAB under Known discrepancies ("Ramsey steady state"). |
 | `ramsey_constraints` | block | partial |  | |  |
 | `ramsey_policy` | command | missing |  | |  |
 | `discretionary_policy` | command | missing |  | |  |
@@ -390,8 +390,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   - *MATLAB values seen* (not fixtures): welfare of `nk_ramsey_osr` -51.15717757 unconditional; `dennis_1` 100.22591725;
     `Gali_discretion` 56.65722380; `ramsey_histval` not run (its helper file was not copied).
   **Order of work** (lead, 2026-12-27; each step with its parity test):
-  1. The Ramsey steady state as MATLAB computes it (`evaluate_steady_state.m`, `dyn_ramsey_static.m`), with
-     `instruments` and a steady-state file or block conditional on them; the objective read from the JSON.
+  1. (done 2026-12-27, `test/parity/ramsey_steady`) The Ramsey steady state as MATLAB computes it
+     (`evaluate_steady_state.m`, `dyn_ramsey_static.m`), with `instruments` and a block conditional on them. The
+     objective is not read from the JSON yet: the steady state doesn't need it.
   2. `evaluate_planner_objective` at orders 1 and 2 and under perfect foresight (order 3 and above: an error until
      a way to port the MEX routines is decided); the JSON repair for its options.
   3. `ramsey_policy` (the two calls), then `ramsey_constraints` with perfect foresight (`test1`).
@@ -2643,6 +2644,36 @@ Still open:
   and no 7.2 build is registered. The stock 7.2 binary can be selected with
   `DYNARE_PREPROCESSOR` (2026-12-22); a packaged 7.2 build that keeps the Julia-only syntax is
   still to be made (it needs a Linux build machine or a tag from the Dynare team).
+
+- **Ramsey steady state** (2026-12-27; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives
+  the committed fixtures, the tests pass with the pinned preprocessor and with the 7.2 build):
+  - *Dynare.jl solves where MATLAB stops, in two cases* (both tested against the MATLAB steady state of the same model
+    written so that MATLAB solves it). (a) With several free variables `dyn_ramsey_static.m` (lines 152-154) takes
+    as residual the last row of an R factor without pivoting: if the first first-order conditions, in the order of
+    declaration, don't determine the multipliers, it is a constant and MATLAB stops with info 81 (`growth2.mod` with
+    `var c k n y z`; it works with `var z c k n y`). Dynare.jl tries MATLAB's residual, then searches again with the
+    conditions reordered. (b) A `steady_state_model` block without `instruments` that leaves variables out: MATLAB
+    stops with info 85; Dynare.jl solves for the others numerically, as it does for other models and as it did
+    before (`test/models/nk_ramsey/nk_ramsey_3.mod`). A candidate for a report to the Dynare team: (a).
+  - `solve_algo = 0` is `fsolve` of the Optimization Toolbox in MATLAB and `trust_region.m` in Dynare.jl: the steady
+    state is 5.4e-9 apart on the one case (`@test_broken`, 3 checks).
+  - MATLAB's solvers stop at residuals of 6e-6, so its Ramsey steady state depends on the start (`c` moves by 3e-7
+    between two starts of `ramsey_ex.mod`), and `stoch_simul` computes it again: the port reproduces MATLAB's iterations
+    (finite-difference Jacobians with MATLAB's steps, `solve1.m`, `csolve.m`) and remembers the start of the last
+    solve (`context.workspaces[:ramsey_start]`), so that a second `stoch_simul` gives MATLAB's value.
+  - The random branches (a start with non-finite residuals, `csolve`'s random search) use Julia's draws, not MATLAB's.
+    `solve_algo = 6` stops at complex residuals where MATLAB goes on (both tested cases fail in both); `solve_algo = 3`
+    is still an error.
+  - The installed `examples/optimal_policy/nk_ramsey_osr.mod`: the formula for `C` in its block lacks the factor `phi`,
+    so the block solves the model only at `pi = 1`; from another start of `R` MATLAB stops with info 85, and Dynare.jl too.
+  - pydynare #323 confirmed in MATLAB (a block with complex values gives info 85, never 86: `evaluate_steady_state.m`
+    line 111 tests the multipliers); Dynare.jl gives 85. #321 confirmed: a fault of Dynare's own test file
+    (`neo_growth_ramsey_foresight.mod` looks for a results file in the wrong folder), nothing to port.
+  - Manual against code: the manual doesn't say that `maxit` and `nocheck` of `steady` have no effect with
+    `ramsey_model`; `get_error_message.m` advises "Try increasing maxit" for info 87, which cannot help.
+  - Not tested: estimation, homotopy, perfect foresight, `endval` and `varexo_det` with a Ramsey model (they reach the
+    new code); `resid` with a Ramsey model prints other equations than MATLAB, as before. `ModFileInfo` has a new field
+    (`ramsey_instruments`): contexts serialized before this commit will probably not deserialize.
 
 ## Known bugs found while porting (not yet fixed)
 

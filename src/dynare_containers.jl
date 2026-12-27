@@ -39,6 +39,7 @@ mutable struct ModFileInfo
     has_trends::Bool
     initval_is_reset::Bool
     modfilepath::String
+    ramsey_instruments::Vector{String}
    
     function ModFileInfo(modfilepath_arg::String)
         endval_is_reset = false
@@ -63,6 +64,7 @@ mutable struct ModFileInfo
         has_trends = false
         initval_is_reset = false
         modfilepath = modfilepath_arg
+        ramsey_instruments = String[]
         new(
             endval_is_reset,
             has_auxiliary_variables,
@@ -86,6 +88,7 @@ mutable struct ModFileInfo
             has_trends,
             initval_is_reset,
             modfilepath,
+            ramsey_instruments,
         )
     end
 end

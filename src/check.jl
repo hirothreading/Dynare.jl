@@ -67,13 +67,8 @@ function dynare_check!(context::Context, field::Dict{String,Any} = Dict{String,A
         # the model's functions take the deterministic exogenous variables after the others
         xs = exogenous_with_det(context, xs)
     end
-    if context.modfileinfo.has_ramsey_model && !check_steadystate_model(context)
-        ys = steady_state_command_value(context, ys, xs, check_flag = !nocheck, tolf = tolf,
-                                        solve_algo = solve_algo)
-    else
-        ys = evaluate_steady_state!(context, ys, xs, context.work.params, check_flag = !nocheck,
-                                    tolf = tolf, solve_algo = solve_algo)
-    end
+    ys = evaluate_steady_state!(context, ys, xs, context.work.params, check_flag = !nocheck,
+                                tolf = tolf, solve_algo = solve_algo)
     res = check_eigenvalues(context, ys, xs)
     context.workspaces[:check] = res
     display && display_check(res)
