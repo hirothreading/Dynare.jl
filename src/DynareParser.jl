@@ -47,7 +47,8 @@ function get_model(
     static_g1_sparse_rowval::Vector{Int},
     static_g1_sparse_colptr::Vector{Int},
     dynamic_tmp_nbr::Vector{Int},
-    static_tmp_nbr::Vector{Int}
+    static_tmp_nbr::Vector{Int};
+    discretionary_policy::Bool = false
 )
     model_info = get_model_info(dynare_model_info)
     NNZDerivatives = Vector{Int}(undef, length(model_info.NNZDerivatives))
@@ -99,7 +100,8 @@ function get_model(
         static_g1_sparse_rowval,
         static_g1_sparse_colptr,
         dynamic_tmp_nbr,
-        static_tmp_nbr
+        static_tmp_nbr;
+        discretionary_policy = discretionary_policy
     )
     return model
 end
@@ -174,6 +176,8 @@ function make_context(modeljson, modfilename, commandlineoptions)
     modfileinfo = ModFileInfo(modfilename)
     check_function_files!(modfileinfo, modfilename)
     modfileinfo.has_steadystate_file = modeljson["steady_state_model"]
+    # a model with fewer equations than variables (src/discretionary_policy.jl)
+    discretion = any(s -> s["statementName"] == "discretionary_policy", get(modeljson, "statements", []))
     @debug "$(now()): get model"
     dynamic_g2_sparse_indices = Vector{Vector{Int}}(get(modeljson,
                                                         "dynamic_g2_sparse_indices",
@@ -197,7 +201,8 @@ function make_context(modeljson, modfilename, commandlineoptions)
         Vector{Int}(modeljson["static_g1_sparse_rowval"]),
         Vector{Int}(modeljson["static_g1_sparse_colptr"]),
         Vector{Int}(modeljson["dynamic_tmp_nbr"]),
-        Vector{Int}(modeljson["static_tmp_nbr"]),
+        Vector{Int}(modeljson["static_tmp_nbr"]);
+        discretionary_policy = discretion,
     )
     varobs = get_varobs(modeljson)
     @debug "$(now()): make_container"
@@ -214,6 +219,7 @@ function make_context(modeljson, modfilename, commandlineoptions)
         commandlineoptions,
     )
     get_mcps!(context.models[1].mcps, modeljson["model"])
+    discretion && (context.workspaces[:discretionary_policy] = DiscretionaryPolicyState(eq_nbr = length(modeljson["model"])))
     return context
 end
 
@@ -256,6 +262,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
     any(s -> s["statementName"] in ("ramsey_model", "ramsey_policy"), statements) && (modfileinfo.has_ramsey_model = true)
     for field in statements
         statementname = field["statementName"]
+        is_discretionary_policy(context) && statementname in NOT_WITH_DISCRETIONARY_POLICY &&
+            error_with_discretionary_policy(statementname)
         if statementname == "calib_smoother"
             calib_smoother!(context, field)
             modfileinfo.has_calib_smoother = true
@@ -269,6 +277,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "deterministic_trends"
             deterministic_trends!(context, field)
             modfileinfo.has_trends = true
+        elseif statementname == "discretionary_policy"
+            discretionary_policy!(context, field)
+            modfileinfo.has_stoch_simul = true
         elseif statementname == "dsample"
             dsample!(context, field)
         elseif statementname == "endval" && haskey(field, "learnt_in")

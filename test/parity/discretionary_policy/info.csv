@@ -1,0 +1,468 @@
+# Information on the discretionary_policy runs: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+dennis,failed,0
+dennis,order,2
+dennis,eq_nbr,4
+dennis,endo_nbr,5
+dennis,instruments,i
+dennis,var_list,y i pi pi_c q
+initialization,loglinear,discretionary_policy is not compatible with `loglinear` option set to 1
+initialization,unknown_instrument,discretionary_policy_initialization:: instrument nope not found
+initialization,order2_gap,0
+initialization,order2_order_after,2
+dennis_resid,failed,0
+dennis_resid,order,2
+dennis_resid,eq_nbr,4
+dennis_resid,endo_nbr,5
+dennis_resid,instruments,i
+dennis_resid,var_list,y i pi pi_c q
+dennis_steady,failed,0
+dennis_steady,order,2
+dennis_steady,eq_nbr,4
+dennis_steady,endo_nbr,5
+dennis_steady,instruments,i
+dennis_steady,var_list,y i pi pi_c q
+dennis_steady_start,failed,0
+dennis_steady_start,order,2
+dennis_steady_start,eq_nbr,4
+dennis_steady_start,endo_nbr,5
+dennis_steady_start,instruments,i
+dennis_steady_start,var_list,y i pi pi_c q
+dennis_check,failed,1
+dennis_check,message,Index in position 1 exceeds array bounds. Index must not exceed 4.
+dennis_pd_number,failed,0
+dennis_pd_number,order,2
+dennis_pd_number,eq_nbr,4
+dennis_pd_number,endo_nbr,5
+dennis_pd_number,instruments,i
+dennis_pd_number,var_list,y i pi pi_c q
+dennis_pd_none,failed,0
+dennis_pd_none,order,2
+dennis_pd_none,eq_nbr,4
+dennis_pd_none,endo_nbr,5
+dennis_pd_none,instruments,i
+dennis_pd_none,var_list,y i pi pi_c q
+dennis_tol,failed,0
+dennis_tol,order,2
+dennis_tol,eq_nbr,4
+dennis_tol,endo_nbr,5
+dennis_tol,instruments,i
+dennis_tol,var_list,y i pi pi_c q
+dennis_tol_loose,failed,0
+dennis_tol_loose,order,2
+dennis_tol_loose,eq_nbr,4
+dennis_tol_loose,endo_nbr,5
+dennis_tol_loose,instruments,i
+dennis_tol_loose,var_list,y i pi pi_c q
+dennis_twice,failed,0
+dennis_twice,order,2
+dennis_twice,eq_nbr,4
+dennis_twice,endo_nbr,5
+dennis_twice,instruments,i
+dennis_twice,var_list,y i pi pi_c q
+dennis_twice_irf,failed,0
+dennis_twice_irf,order,2
+dennis_twice_irf,eq_nbr,4
+dennis_twice_irf,endo_nbr,5
+dennis_twice_irf,instruments,i
+dennis_twice_irf,var_list,y i pi pi_c q
+dennis_twice_loose,failed,0
+dennis_twice_loose,order,2
+dennis_twice_loose,eq_nbr,4
+dennis_twice_loose,endo_nbr,5
+dennis_twice_loose,instruments,i
+dennis_twice_loose,var_list,y i pi pi_c q
+dennis_twice_changed,failed,0
+dennis_twice_changed,order,2
+dennis_twice_changed,eq_nbr,4
+dennis_twice_changed,endo_nbr,5
+dennis_twice_changed,instruments,i
+dennis_twice_changed,var_list,y i pi pi_c q
+dennis_twice_pd,failed,0
+dennis_twice_pd,order,2
+dennis_twice_pd,eq_nbr,4
+dennis_twice_pd,endo_nbr,5
+dennis_twice_pd,instruments,i
+dennis_twice_pd,var_list,y i pi pi_c q
+dennis_twice_bare,failed,1
+dennis_twice_bare,message,Dynare: preprocessing failed
+dennis_lag,failed,0
+dennis_lag,order,2
+dennis_lag,eq_nbr,4
+dennis_lag,endo_nbr,5
+dennis_lag,instruments,i
+dennis_lag,var_list,y i pi pi_c q
+dennis_lag_hist,failed,0
+dennis_lag_hist,order,2
+dennis_lag_hist,eq_nbr,4
+dennis_lag_hist,endo_nbr,5
+dennis_lag_hist,instruments,i
+dennis_lag_hist,var_list,y i pi pi_c q
+dennis_long,failed,0
+dennis_long,order,2
+dennis_long,eq_nbr,8
+dennis_long,endo_nbr,9
+dennis_long,instruments,i
+dennis_long,var_list,y i pi pi_c q
+dennis_long_lag,failed,0
+dennis_long_lag,order,2
+dennis_long_lag,eq_nbr,8
+dennis_long_lag,endo_nbr,9
+dennis_long_lag,instruments,i
+dennis_long_lag,var_list,y i pi pi_c q
+dennis_corr,failed,0
+dennis_corr,order,2
+dennis_corr,eq_nbr,4
+dennis_corr,endo_nbr,5
+dennis_corr,instruments,i
+dennis_corr,var_list,y i pi pi_c q
+dennis_rw,failed,0
+dennis_rw,order,2
+dennis_rw,eq_nbr,5
+dennis_rw,endo_nbr,6
+dennis_rw,instruments,i
+dennis_rw,var_list,y i pi pi_c q w
+dennis_hist,failed,0
+dennis_hist,order,2
+dennis_hist,eq_nbr,4
+dennis_hist,endo_nbr,5
+dennis_hist,instruments,i
+dennis_hist,var_list,y i pi pi_c q
+dennis_det,failed,0
+dennis_det,order,2
+dennis_det,eq_nbr,4
+dennis_det,endo_nbr,5
+dennis_det,instruments,i
+dennis_det,var_list,y i pi pi_c q
+dennis_hist_det,failed,0
+dennis_hist_det,order,2
+dennis_hist_det,eq_nbr,4
+dennis_hist_det,endo_nbr,5
+dennis_hist_det,instruments,i
+dennis_hist_det,var_list,y i pi pi_c q
+dennis_exoss,failed,0
+dennis_exoss,order,2
+dennis_exoss,eq_nbr,4
+dennis_exoss,endo_nbr,5
+dennis_exoss,instruments,i
+dennis_exoss,var_list,y i pi pi_c q
+dennis_periods,failed,0
+dennis_periods,order,2
+dennis_periods,eq_nbr,4
+dennis_periods,endo_nbr,5
+dennis_periods,instruments,i
+dennis_periods,var_list,y i pi pi_c q
+dennis_evaluate,failed,0
+dennis_evaluate,order,2
+dennis_evaluate,eq_nbr,4
+dennis_evaluate,endo_nbr,5
+dennis_evaluate,instruments,i
+dennis_evaluate,var_list,y i pi pi_c q
+dennis_evaluate_changed,failed,0
+dennis_evaluate_changed,order,2
+dennis_evaluate_changed,eq_nbr,4
+dennis_evaluate_changed,endo_nbr,5
+dennis_evaluate_changed,instruments,i
+dennis_evaluate_changed,var_list,y i pi pi_c q
+dennis_stoch_simul,failed,0
+dennis_stoch_simul,order,1
+dennis_stoch_simul,eq_nbr,4
+dennis_stoch_simul,endo_nbr,5
+dennis_stoch_simul,instruments,i
+dennis_stoch_simul,var_list,y i
+dennis_bare_stoch_simul,failed,0
+dennis_bare_stoch_simul,order,2
+dennis_bare_stoch_simul,eq_nbr,4
+dennis_bare_stoch_simul,endo_nbr,5
+dennis_bare_stoch_simul,instruments,i
+dennis_bare_stoch_simul,var_list,y i
+dennis_opts,failed,0
+dennis_opts,order,2
+dennis_opts,eq_nbr,4
+dennis_opts,endo_nbr,5
+dennis_opts,instruments,i
+dennis_opts,var_list,pi y q
+dennis_hp,failed,0
+dennis_hp,order,2
+dennis_hp,eq_nbr,4
+dennis_hp,endo_nbr,5
+dennis_hp,instruments,i
+dennis_hp,var_list,y i pi pi_c q
+dennis_relative_irf,failed,0
+dennis_relative_irf,order,2
+dennis_relative_irf,eq_nbr,4
+dennis_relative_irf,endo_nbr,5
+dennis_relative_irf,instruments,i
+dennis_relative_irf,var_list,y i pi pi_c q
+dennis_noprint,failed,0
+dennis_noprint,order,2
+dennis_noprint,eq_nbr,4
+dennis_noprint,endo_nbr,5
+dennis_noprint,instruments,i
+dennis_noprint,var_list,y i pi pi_c q
+dennis_order2,failed,1
+dennis_order2,message,Dynare: preprocessing failed
+dennis_qz,failed,0
+dennis_qz,order,2
+dennis_qz,eq_nbr,5
+dennis_qz,endo_nbr,6
+dennis_qz,instruments,i
+dennis_qz,var_list,y i pi pi_c q w
+dennis_loglinear,failed,1
+dennis_loglinear,message,Dynare: preprocessing failed
+dennis_maxit,failed,1
+dennis_maxit,message,Discretionary policy: maximum number of iterations has been reached. Procedure failed.
+dennis_maxit_edge,failed,0
+dennis_maxit_edge,order,2
+dennis_maxit_edge,eq_nbr,4
+dennis_maxit_edge,endo_nbr,5
+dennis_maxit_edge,instruments,i
+dennis_maxit_edge,var_list,y i pi pi_c q
+dennis_constant,failed,1
+dennis_constant,message,discretionary_policy: the model must be written in deviation form and not have constant terms or an analytical steady state meeds to be provided.
+dennis_linear_objective,failed,1
+dennis_linear_objective,message,discretionary_policy: the objective function must have zero first order derivatives.
+dennis_no_free,failed,1
+dennis_no_free,message,discretionary_policy:: There are no available instruments because the model has as many equations as variables.
+dennis_many_instruments,failed,1
+dennis_many_instruments,message,discretionary_policy:: There are more declared instruments than omitted equations.
+dennis_shock_instrument,failed,1
+dennis_shock_instrument,message,Dynare: preprocessing failed
+dennis_explosive,failed,1
+dennis_explosive,message,Discretionary policy: some eigenvalues greater than options_.qz_criterium. Model potentially unstable.
+dennis_infinite_weight,failed,1
+dennis_infinite_weight,message,Output argument "H" (and possibly others) not assigned a value in the execution with "discretionary_policy_engine" function.
+dennis_few_instruments,failed,1
+dennis_few_instruments,message,discretionary_policy:: There are fewer declared instruments than omitted equations.
+dennis_nan_weight,failed,1
+dennis_nan_weight,message,discretionary_policy: the derivatives of the objective function contain NaN.
+dennis_no_instruments,failed,1
+dennis_no_instruments,message,Dynare: preprocessing failed
+two_ordered,failed,0
+two_ordered,order,2
+two_ordered,eq_nbr,3
+two_ordered,endo_nbr,5
+two_ordered,instruments,r s
+two_ordered,var_list,r x s pi z
+two_reversed,failed,0
+two_reversed,order,2
+two_reversed,eq_nbr,3
+two_reversed,endo_nbr,5
+two_reversed,instruments,s r
+two_reversed,var_list,r x s pi z
+two_lag1,failed,0
+two_lag1,order,2
+two_lag1,eq_nbr,3
+two_lag1,endo_nbr,5
+two_lag1,instruments,s r
+two_lag1,var_list,r x s pi z
+two_lag2,failed,0
+two_lag2,order,2
+two_lag2,eq_nbr,3
+two_lag2,endo_nbr,5
+two_lag2,instruments,s r
+two_lag2,var_list,r x s pi z
+two_lag2_ordered,failed,0
+two_lag2_ordered,order,2
+two_lag2_ordered,eq_nbr,3
+two_lag2_ordered,endo_nbr,5
+two_lag2_ordered,instruments,r s
+two_lag2_ordered,var_list,r x s pi z
+two_lag12,failed,0
+two_lag12,order,2
+two_lag12,eq_nbr,3
+two_lag12,endo_nbr,5
+two_lag12,instruments,s r
+two_lag12,var_list,r x s pi z
+two_idle,failed,1
+two_idle,message,Discretionary policy: maximum number of iterations has been reached. Procedure failed.
+one_eq,failed,0
+one_eq,order,2
+one_eq,eq_nbr,1
+one_eq,endo_nbr,3
+one_eq,instruments,s r
+one_eq,var_list,r x s
+one_eq_static,failed,0
+one_eq_static,order,2
+one_eq_static,eq_nbr,1
+one_eq_static,endo_nbr,3
+one_eq_static,instruments,s r
+one_eq_static,var_list,r x s
+one_eq_backward,failed,0
+one_eq_backward,order,2
+one_eq_backward,eq_nbr,1
+one_eq_backward,endo_nbr,3
+one_eq_backward,instruments,s r
+one_eq_backward,var_list,r x s
+one_eq_lag1_first,failed,0
+one_eq_lag1_first,order,2
+one_eq_lag1_first,eq_nbr,1
+one_eq_lag1_first,endo_nbr,3
+one_eq_lag1_first,instruments,r s
+one_eq_lag1_first,var_list,r x s
+one_eq_lag1_second,failed,0
+one_eq_lag1_second,order,2
+one_eq_lag1_second,eq_nbr,1
+one_eq_lag1_second,endo_nbr,3
+one_eq_lag1_second,instruments,s r
+one_eq_lag1_second,var_list,r x s
+one_eq_lag2_first,failed,0
+one_eq_lag2_first,order,2
+one_eq_lag2_first,eq_nbr,1
+one_eq_lag2_first,endo_nbr,3
+one_eq_lag2_first,instruments,s r
+one_eq_lag2_first,var_list,r x s
+one_eq_lag2_second,failed,0
+one_eq_lag2_second,order,2
+one_eq_lag2_second,eq_nbr,1
+one_eq_lag2_second,endo_nbr,3
+one_eq_lag2_second,instruments,r s
+one_eq_lag2_second,var_list,r x s
+one_eq_lag12,failed,0
+one_eq_lag12,order,2
+one_eq_lag12,eq_nbr,1
+one_eq_lag12,endo_nbr,3
+one_eq_lag12,instruments,s r
+one_eq_lag12,var_list,r x s
+one_eq_lag1_extra,failed,0
+one_eq_lag1_extra,order,2
+one_eq_lag1_extra,eq_nbr,2
+one_eq_lag1_extra,endo_nbr,4
+one_eq_lag1_extra,instruments,s r
+one_eq_lag1_extra,var_list,r x s v
+one_eq_lag2_extra,failed,0
+one_eq_lag2_extra,order,2
+one_eq_lag2_extra,eq_nbr,2
+one_eq_lag2_extra,endo_nbr,4
+one_eq_lag2_extra,instruments,s r
+one_eq_lag2_extra,var_list,r x s v
+one_eq_lag12_extra,failed,0
+one_eq_lag12_extra,order,2
+one_eq_lag12_extra,eq_nbr,2
+one_eq_lag12_extra,endo_nbr,4
+one_eq_lag12_extra,instruments,s r
+one_eq_lag12_extra,var_list,r x s v
+nonlinear,failed,0
+nonlinear,order,2
+nonlinear,eq_nbr,6
+nonlinear,endo_nbr,7
+nonlinear,instruments,R
+nonlinear,var_list,Y P R A yh ph
+nonlinear,evaluate_message,Unrecognized field name "ghxx".
+nonlinear_part,failed,0
+nonlinear_part,order,2
+nonlinear_part,eq_nbr,6
+nonlinear_part,endo_nbr,7
+nonlinear_part,instruments,R
+nonlinear_part,var_list,Y P R A yh ph
+nonlinear_part,evaluate_message,Unrecognized field name "ghxx".
+nonlinear_part_initval,failed,0
+nonlinear_part_initval,order,2
+nonlinear_part_initval,eq_nbr,6
+nonlinear_part_initval,endo_nbr,7
+nonlinear_part_initval,instruments,R
+nonlinear_part_initval,var_list,Y P R A yh ph
+nonlinear_part_initval,evaluate_message,Unrecognized field name "ghxx".
+nonlinear_part_wrong,failed,1
+nonlinear_part_wrong,message,The steadystate file did not compute the steady state
+nonlinear_no_block,failed,1
+nonlinear_no_block,message,discretionary_policy: the model must be written in deviation form and not have constant terms or an analytical steady state meeds to be provided.
+nonlinear_wrong,failed,1
+nonlinear_wrong,message,The steadystate file did not compute the steady state
+nonlinear_wrong_nocheck,failed,1
+nonlinear_wrong_nocheck,message,discretionary_policy: the model must be written in deviation form and not have constant terms or an analytical steady state meeds to be provided.
+nonlinear_order1,failed,0
+nonlinear_order1,order,1
+nonlinear_order1,eq_nbr,6
+nonlinear_order1,endo_nbr,7
+nonlinear_order1,instruments,R
+nonlinear_order1,var_list,Y P R A yh ph
+nonlinear_order1_evaluate,failed,0
+nonlinear_order1_evaluate,order,1
+nonlinear_order1_evaluate,eq_nbr,6
+nonlinear_order1_evaluate,endo_nbr,7
+nonlinear_order1_evaluate,instruments,R
+nonlinear_order1_evaluate,var_list,Y P R A yh ph
+nonlinear_stoch_simul,failed,1
+nonlinear_stoch_simul,message,Unrecognized field name "ghs2".
+nonlinear_evaluate,failed,1
+nonlinear_evaluate,message,Unrecognized field name "ghxx".
+nk_forward,failed,0
+nk_forward,order,2
+nk_forward,eq_nbr,2
+nk_forward,endo_nbr,3
+nk_forward,instruments,R
+nk_forward,var_list,pi x R
+nk_forward_stoch_simul,failed,0
+nk_forward_stoch_simul,order,1
+nk_forward_stoch_simul,eq_nbr,2
+nk_forward_stoch_simul,endo_nbr,3
+nk_forward_stoch_simul,instruments,R
+nk_forward_stoch_simul,var_list,pi x R
+gali_discretion_1,failed,0
+gali_discretion_1,order,2
+gali_discretion_1,eq_nbr,8
+gali_discretion_1,endo_nbr,9
+gali_discretion_1,instruments,i
+gali_discretion_1,var_list,y_gap pi p u
+gali_discretion_2,failed,0
+gali_discretion_2,order,2
+gali_discretion_2,eq_nbr,8
+gali_discretion_2,endo_nbr,9
+gali_discretion_2,instruments,i
+gali_discretion_2,var_list,y_gap pi p u
+gali3,failed,0
+gali3,order,2
+gali3,eq_nbr,23
+gali3,endo_nbr,24
+gali3,instruments,i
+gali3,var_list,y_gap pi_ann y n w_real p yhat
+gali3_nonlinear,failed,0
+gali3_nonlinear,order,1
+gali3_nonlinear,eq_nbr,28
+gali3_nonlinear,endo_nbr,29
+gali3_nonlinear,instruments,R
+gali3_nonlinear,var_list,y_hat pi_ann log_y log_N log_W_real log_P
+gali3_nonlinear_latex,failed,0
+gali3_nonlinear_latex,order,1
+gali3_nonlinear_latex,eq_nbr,28
+gali3_nonlinear_latex,endo_nbr,29
+gali3_nonlinear_latex,instruments,R
+gali3_nonlinear_latex,var_list,y_hat pi_ann log_y log_N log_W_real log_P
+gali3_nonlinear_steady,failed,0
+gali3_nonlinear_steady,order,1
+gali3_nonlinear_steady,eq_nbr,28
+gali3_nonlinear_steady,endo_nbr,29
+gali3_nonlinear_steady,instruments,R
+gali3_nonlinear_steady,var_list,y_hat pi_ann log_y log_N log_W_real log_P
+gali3_nonlinear_stoch_simul,failed,0
+gali3_nonlinear_stoch_simul,order,1
+gali3_nonlinear_stoch_simul,eq_nbr,28
+gali3_nonlinear_stoch_simul,endo_nbr,29
+gali3_nonlinear_stoch_simul,instruments,R
+gali3_nonlinear_stoch_simul,var_list,y_hat pi_ann log_P R
+gali08_1,failed,0
+gali08_1,order,2
+gali08_1,eq_nbr,18
+gali08_1,endo_nbr,19
+gali08_1,instruments,i
+gali08_1,var_list,x pi p u
+gali08_2,failed,0
+gali08_2,order,2
+gali08_2,eq_nbr,18
+gali08_2,endo_nbr,19
+gali08_2,instruments,i
+gali08_2,var_list,x pi p u
+gali15_1,failed,0
+gali15_1,order,2
+gali15_1,eq_nbr,17
+gali15_1,endo_nbr,18
+gali15_1,instruments,i
+gali15_1,var_list,x pi p u
+gali15_2,failed,0
+gali15_2,order,2
+gali15_2,eq_nbr,17
+gali15_2,endo_nbr,18
+gali15_2,instruments,i
+gali15_2,var_list,x pi p u

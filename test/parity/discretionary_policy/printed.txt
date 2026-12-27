@@ -1,0 +1,339 @@
+# What evaluate_planner_objective prints after discretionary_policy.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+##### dennis
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_resid
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_steady
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_steady_start
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_pd_number
+
+Approximated value of unconditional welfare with discretionary policy:  33.40895635
+
+Approximated value of conditional welfare with discretionary policy: 32.28078980
+##### dennis_pd_none
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN
+##### dennis_tol
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591730
+
+Approximated value of conditional welfare with discretionary policy: 99.09535486
+##### dennis_tol_loose
+
+Approximated value of unconditional welfare with discretionary policy:  100.22409506
+
+Approximated value of conditional welfare with discretionary policy: 99.09343515
+##### dennis_twice
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN
+##### dennis_twice_irf
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591729
+
+Approximated value of conditional welfare with discretionary policy: 99.09535485
+##### dennis_twice_loose
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN
+##### dennis_twice_changed
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN
+##### dennis_twice_pd
+
+Approximated value of unconditional welfare with discretionary policy:  10.02351355
+
+Approximated value of conditional welfare with discretionary policy: 8.90374444
+##### dennis_lag
+
+Approximated value of unconditional welfare with discretionary policy:  91.85609437
+
+Approximated value of conditional welfare with discretionary policy: 90.78631260
+##### dennis_lag_hist
+
+Approximated value of unconditional welfare with discretionary policy:  91.85609437
+
+Approximated value of conditional welfare with discretionary policy: 90.80360436
+##### dennis_long
+
+Approximated value of unconditional welfare with discretionary policy:  117.27149293
+
+Approximated value of conditional welfare with discretionary policy: 115.89701974
+##### dennis_long_lag
+
+Approximated value of unconditional welfare with discretionary policy:  122.86578780
+
+Approximated value of conditional welfare with discretionary policy: 121.39435354
+##### dennis_corr
+
+Approximated value of unconditional welfare with discretionary policy:  80.83890452
+
+Approximated value of conditional welfare with discretionary policy: 79.85703889
+##### dennis_rw
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_hist
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.12015413
+##### dennis_det
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.39914649
+##### dennis_hist_det
+
+Approximated value of unconditional welfare with discretionary policy:  80.83890452
+
+Approximated value of conditional welfare with discretionary policy: 79.97296282
+##### dennis_exoss
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.30803396
+##### dennis_periods
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 100.10265249
+##### dennis_evaluate
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_evaluate_changed
+
+Approximated value of unconditional welfare with discretionary policy:  157.53428242
+
+Approximated value of conditional welfare with discretionary policy: 155.67090756
+##### dennis_stoch_simul
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591729
+
+Approximated value of conditional welfare with discretionary policy: 99.09535485
+##### dennis_bare_stoch_simul
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591729
+
+Approximated value of conditional welfare with discretionary policy: 99.09535485
+##### dennis_opts
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_hp
+
+Approximated value of unconditional welfare with discretionary policy:  98.95895228
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_relative_irf
+
+Approximated value of unconditional welfare with discretionary policy:  80.83890452
+
+Approximated value of conditional welfare with discretionary policy: 79.85703889
+##### dennis_noprint
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_qz
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### dennis_maxit_edge
+
+Approximated value of unconditional welfare with discretionary policy:  100.22591725
+
+Approximated value of conditional welfare with discretionary policy: 99.09535481
+##### two_ordered
+
+Approximated value of unconditional welfare with discretionary policy:  39.16574694
+
+Approximated value of conditional welfare with discretionary policy: 38.08450349
+##### two_reversed
+
+Approximated value of unconditional welfare with discretionary policy:  39.16574694
+
+Approximated value of conditional welfare with discretionary policy: 38.08450349
+##### two_lag1
+
+Approximated value of unconditional welfare with discretionary policy:  118.96104477
+
+Approximated value of conditional welfare with discretionary policy: 115.06131511
+##### two_lag2
+
+Approximated value of unconditional welfare with discretionary policy:  31.28180008
+
+Approximated value of conditional welfare with discretionary policy: 30.49696011
+##### two_lag2_ordered
+
+Approximated value of unconditional welfare with discretionary policy:  31.28180008
+
+Approximated value of conditional welfare with discretionary policy: 30.49696011
+##### two_lag12
+
+Approximated value of unconditional welfare with discretionary policy:  50.09966812
+
+Approximated value of conditional welfare with discretionary policy: 48.72183722
+##### one_eq
+
+Approximated value of unconditional welfare with discretionary policy:  10.06643496
+
+Approximated value of conditional welfare with discretionary policy: 9.86295021
+##### one_eq_static
+
+Approximated value of unconditional welfare with discretionary policy:  9.67630854
+
+Approximated value of conditional welfare with discretionary policy: 9.48278237
+##### one_eq_backward
+
+Approximated value of unconditional welfare with discretionary policy:  9.79148093
+
+Approximated value of conditional welfare with discretionary policy: 9.59343709
+##### one_eq_lag1_first
+
+Approximated value of unconditional welfare with discretionary policy:  12.36804397
+
+Approximated value of conditional welfare with discretionary policy: 12.08355178
+##### one_eq_lag1_second
+
+Approximated value of unconditional welfare with discretionary policy:  10.06643496
+
+Approximated value of conditional welfare with discretionary policy: 9.86295021
+##### one_eq_lag2_first
+
+Approximated value of unconditional welfare with discretionary policy:  9.80428789
+
+Approximated value of conditional welfare with discretionary policy: 9.60797350
+##### one_eq_lag2_second
+
+Approximated value of unconditional welfare with discretionary policy:  10.06643496
+
+Approximated value of conditional welfare with discretionary policy: 9.86295021
+##### one_eq_lag12
+
+Approximated value of unconditional welfare with discretionary policy:  9.80428789
+
+Approximated value of conditional welfare with discretionary policy: 9.60797350
+##### one_eq_lag1_extra
+
+Approximated value of unconditional welfare with discretionary policy:  12.36804397
+
+Approximated value of conditional welfare with discretionary policy: 12.08355178
+##### one_eq_lag2_extra
+
+Approximated value of unconditional welfare with discretionary policy:  9.80428789
+
+Approximated value of conditional welfare with discretionary policy: 9.60797350
+##### one_eq_lag12_extra
+
+Approximated value of unconditional welfare with discretionary policy:  11.29729027
+
+Approximated value of conditional welfare with discretionary policy: 11.05615918
+##### nonlinear_order1
+
+Approximated value of unconditional welfare with discretionary policy:  0.00707162
+
+Approximated value of conditional welfare with discretionary policy: 0.00694328
+##### nonlinear_order1_evaluate
+
+Approximated value of unconditional welfare with discretionary policy:  0.00707162
+
+Approximated value of conditional welfare with discretionary policy: 0.00694328
+##### nk_forward
+
+Approximated value of unconditional welfare with discretionary policy:  0.00905764
+
+Approximated value of conditional welfare with discretionary policy: 0.00896707
+##### nk_forward_stoch_simul
+
+Approximated value of unconditional welfare with discretionary policy:  0.00905764
+
+Approximated value of conditional welfare with discretionary policy: 0.00896707
+##### gali_discretion_1
+
+Approximated value of unconditional welfare with discretionary policy:  56.65722380
+
+Approximated value of conditional welfare with discretionary policy: 56.09065156
+##### gali_discretion_2
+
+Approximated value of unconditional welfare with discretionary policy:  56.65722380
+
+Approximated value of conditional welfare with discretionary policy: 56.65722380
+##### gali3
+
+Approximated value of unconditional welfare with discretionary policy:  7.56853359
+
+Approximated value of conditional welfare with discretionary policy: 7.18647737
+##### gali3_nonlinear
+
+Approximated value of unconditional welfare with discretionary policy:  7.56853362
+
+Approximated value of conditional welfare with discretionary policy: 7.18647740
+##### gali3_nonlinear_latex
+
+Approximated value of unconditional welfare with discretionary policy:  7.56853362
+
+Approximated value of conditional welfare with discretionary policy: 7.18647740
+##### gali3_nonlinear_steady
+
+Approximated value of unconditional welfare with discretionary policy:  7.56853362
+
+Approximated value of conditional welfare with discretionary policy: 7.18647740
+##### gali3_nonlinear_stoch_simul
+
+Approximated value of unconditional welfare with discretionary policy:  7.56853362
+
+Approximated value of conditional welfare with discretionary policy: 7.18647740
+##### gali08_1
+
+Approximated value of unconditional welfare with discretionary policy:  56.65722380
+
+Approximated value of conditional welfare with discretionary policy: 56.09065156
+##### gali08_2
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN
+##### gali15_1
+
+Approximated value of unconditional welfare with discretionary policy:  39.29273084
+
+Approximated value of conditional welfare with discretionary policy: 38.89980354
+##### gali15_2
+evaluate_planner_objective: the planner discount factor is not strictly smaller than 1. Unconditional welfare will not be finite.
+
+Approximated value of unconditional welfare with discretionary policy:         Inf
+
+Approximated value of conditional welfare with discretionary policy:        NaN

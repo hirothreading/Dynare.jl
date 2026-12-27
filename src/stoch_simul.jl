@@ -737,7 +737,19 @@ function stoch_simul_core!(context::Context, ws::DynamicWs, options::StochSimulO
         model.maximum_endo_lead == 0 && error("var_exo_det not implemented for purely backwards models")
     end
     css_ws = ComputeStochSimulWs(context)
-    if decision_rule === nothing
+    if is_discretionary_policy(context)
+        # stoch_simul.m, options_.discretionary_policy (src/discretionary_policy.jl)
+        decision_rule === nothing || error("stoch_simul: the keyword decision_rule can't be used with discretionary_policy")
+        options_order = options.order
+        if options.order > 1
+            # MATLAB's own test of the order there can't fail: it goes on and stops later without ghxx
+            hessian_eq_zero(model) || error("discretionary_policy: only linear-quadratic problems can be solved")
+            @warn "stoch_simul: using order = 1 because Hessian is equal to zero"
+            options = stoch_simul_options(options; order = 1)
+        end
+        dr = discretionary_policy_solution!(context, ws, options)
+        order = 1
+    elseif decision_rule === nothing
         korder_check_order(options.order)
         compute_stoch_simul!(context, ws, css_ws, work.params, options; variance_decomposition = true)
         order = options.order

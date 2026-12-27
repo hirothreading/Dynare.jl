@@ -680,6 +680,7 @@ function compute_first_order_solution!(
     options::StochSimulOptions;
     variance_decomposition::Bool = true,
 )
+    is_discretionary_policy(context) && error_with_discretionary_policy("The first-order solution of the model")
     ensure_model_functions!(context)
 
     results = context.results.model_results[1]

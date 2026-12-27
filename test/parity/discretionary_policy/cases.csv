@@ -1,0 +1,92 @@
+case,modfile,defines
+dennis,dennis,
+dennis_resid,dennis,-DRESID=1
+dennis_steady,dennis,-DSTEADY=1
+dennis_steady_start,dennis,-DSTEADY=2
+dennis_check,dennis,-DCHECK=1
+dennis_pd_number,dennis,-DPD=2
+dennis_pd_none,dennis,-DPD=0
+dennis_tol,dennis,-DTOL=1
+dennis_tol_loose,dennis,-DTOL=2
+dennis_twice,dennis,-DCALLS=2
+dennis_twice_irf,dennis,-DCALLS=6
+dennis_twice_loose,dennis,-DCALLS=2 -DTOL=2
+dennis_twice_changed,dennis,-DCALLS=3 -DTOL=2 -DLAG=1
+dennis_twice_pd,dennis,-DCALLS=4
+dennis_twice_bare,dennis,-DCALLS=5
+dennis_lag,dennis,-DLAG=1
+dennis_lag_hist,dennis,-DLAG=1 -DHIST=1
+dennis_long,dennis,-DLONG=1 -DTOL=1
+dennis_long_lag,dennis,-DLONG=1 -DLAG=1
+dennis_corr,dennis,-DCORR=1
+dennis_rw,dennis,-DRW=1
+dennis_hist,dennis,-DHIST=1
+dennis_det,dennis,-DDET=1
+dennis_hist_det,dennis,-DDET=1 -DHIST=1 -DCORR=1
+dennis_exoss,dennis,-DEXOSS=1
+dennis_periods,dennis,-DPERIODS=60 -DIRF=0
+dennis_evaluate,dennis,-DAFTER=1
+dennis_evaluate_changed,dennis,-DAFTER=3
+dennis_stoch_simul,dennis,-DAFTER=2
+dennis_bare_stoch_simul,dennis,-DAFTER=4
+dennis_opts,dennis,-DOPTS=1
+dennis_hp,dennis,-DOPTS=2
+dennis_relative_irf,dennis,-DOPTS=3 -DCORR=1
+dennis_noprint,dennis,-DOPTS=4
+dennis_order2,dennis,-DOPTS=5
+dennis_qz,dennis,-DOPTS=7 -DBAD=6
+dennis_loglinear,dennis,-DOPTS=6
+dennis_maxit,dennis,-DMAXIT=10
+dennis_maxit_edge,dennis,-DMAXIT=11
+dennis_constant,dennis,-DBAD=1
+dennis_linear_objective,dennis,-DBAD=2
+dennis_no_free,dennis,-DBAD=3
+dennis_many_instruments,dennis,-DBAD=4
+dennis_shock_instrument,dennis,-DBAD=5
+dennis_explosive,dennis,-DBAD=6
+dennis_infinite_weight,dennis,-DBAD=7
+dennis_few_instruments,dennis,-DBAD=8
+dennis_nan_weight,dennis,-DBAD=9
+dennis_no_instruments,dennis,-DBAD=10
+two_ordered,instruments,-DORDERED=1
+two_reversed,instruments,
+two_lag1,instruments,-DLAGS=1
+two_lag2,instruments,-DLAGS=2
+two_lag2_ordered,instruments,-DLAGS=2 -DORDERED=1
+two_lag12,instruments,-DLAGS=3
+two_idle,instruments,-DIDLE=1
+one_eq,instruments,-DONE=1
+one_eq_static,instruments,-DONE=2
+one_eq_backward,instruments,-DONE=3
+one_eq_lag1_first,instruments,-DONE=1 -DLAGS=1 -DORDERED=1
+one_eq_lag1_second,instruments,-DONE=1 -DLAGS=1
+one_eq_lag2_first,instruments,-DONE=1 -DLAGS=2
+one_eq_lag2_second,instruments,-DONE=1 -DLAGS=2 -DORDERED=1
+one_eq_lag12,instruments,-DONE=1 -DLAGS=3
+one_eq_lag1_extra,instruments,-DONE=1 -DLAGS=1 -DEXTRA=1
+one_eq_lag2_extra,instruments,-DONE=1 -DLAGS=2 -DEXTRA=1
+one_eq_lag12_extra,instruments,-DONE=1 -DLAGS=3 -DEXTRA=1
+nonlinear,nonlinear,
+nonlinear_part,nonlinear,-DPART=1
+nonlinear_part_initval,nonlinear,-DPART=2
+nonlinear_part_wrong,nonlinear,-DPART=3
+nonlinear_no_block,nonlinear,-DBLOCK=0
+nonlinear_wrong,nonlinear,-DBLOCK=2
+nonlinear_wrong_nocheck,nonlinear,-DBLOCK=3
+nonlinear_order1,nonlinear,-DORDER=1
+nonlinear_order1_evaluate,nonlinear,-DORDER=1 -DAFTER=1
+nonlinear_stoch_simul,nonlinear,-DAFTER=2
+nonlinear_evaluate,nonlinear,-DAFTER=1
+nk_forward,NK_discretion_forward,
+nk_forward_stoch_simul,NK_discretion_forward,-DAFTER=1
+gali_discretion_1,Gali_discretion,-DCALLS=1
+gali_discretion_2,Gali_discretion,
+gali3,Gali_2015_chapter_3,
+gali3_nonlinear,Gali_2015_chapter_3_nonlinear,
+gali3_nonlinear_latex,Gali_2015_chapter_3_nonlinear,-DLATEX=1
+gali3_nonlinear_steady,Gali_2015_chapter_3_nonlinear,-DSTEADY=1
+gali3_nonlinear_stoch_simul,Gali_2015_chapter_3_nonlinear,-DAFTER=2
+gali08_1,Gali_2008_chapter_5_discretion,-DCALLS=1
+gali08_2,Gali_2008_chapter_5_discretion,
+gali15_1,Gali_2015_chapter_5_discretion,-DCALLS=1
+gali15_2,Gali_2015_chapter_5_discretion,

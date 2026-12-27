@@ -16,12 +16,13 @@ struct DynamicWs
         tmp_nbr::Int,
         colptr::AbstractVector{Int},
         rowval::AbstractVector{Int};
-        order = 1
+        order = 1,
+        equation_nbr::Int = endogenous_nbr   # fewer with discretionary_policy
     )
         dynamic_variables = Vector{Float64}(undef, 3*endogenous_nbr)
         exogenous_variables = Vector{Float64}(undef, exogenous_nbr)
-        residuals = Vector{Float64}(undef, endogenous_nbr)
-        derivatives = [SparseMatrixCSC(endogenous_nbr,
+        residuals = Vector{Float64}(undef, equation_nbr)
+        derivatives = [SparseMatrixCSC(equation_nbr,
                                        (3*endogenous_nbr + exogenous_nbr),
                                        colptr,
                                        rowval,
@@ -143,7 +144,8 @@ function DynamicWs(context::Context; order = 1)
                      tmp_nbr,
                      m.dynamic_g1_sparse_colptr,
                      m.dynamic_g1_sparse_rowval,
-                     order = order)
+                     order = order,
+                     equation_nbr = equation_nbr(context))
 end
 
 """
@@ -172,10 +174,11 @@ struct StaticWs
         tmp_nbr::Int,
         colptr::AbstractVector{Int},
         rowval::AbstractVector{Int};
-        order = 1
+        order = 1,
+        equation_nbr::Int = endogenous_nbr   # fewer with discretionary_policy
     )
-        residuals = Vector{Float64}(undef, endogenous_nbr)
-        derivatives = [SparseMatrixCSC(endogenous_nbr,
+        residuals = Vector{Float64}(undef, equation_nbr)
+        derivatives = [SparseMatrixCSC(equation_nbr,
                                        endogenous_nbr^i,
                                        colptr,
                                        rowval,
@@ -193,7 +196,8 @@ function StaticWs(context::Context; order = 1)
                     tmp_nbr,
                     m.static_g1_sparse_colptr,
                     m.static_g1_sparse_rowval,
-                    order = order)
+                    order = order,
+                    equation_nbr = equation_nbr(context))
 end
 
 function get_exogenous_matrix(x::Vector{Float64}, exogenous_nbr::Int)

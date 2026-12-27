@@ -50,7 +50,8 @@ function display_static_residuals(context::Context, z::AbstractVector{<:Number})
     non_zero = get(context.workspaces, :steady_non_zero, false)::Bool ||
         (haskey(context.workspaces, :steady_options) && (context.workspaces[:steady_options]::SteadyOptions).non_zero)
     tol = current_solve_tolf(context) / 100
-    n = m.original_endogenous_nbr
+    # M_.discretionary_orig_eq_nbr under discretion: the instruments have no equation
+    n = m.original_endogenous_nbr - (m.endogenous_nbr - equation_nbr(context))
     labels = equation_labels(context)[1:n]
     width_number = length(string(m.endogenous_nbr))
     width_label = maximum(length, labels; init = 0)

@@ -358,11 +358,15 @@ printing them. Ported from matlab/optimal_policy/evaluate_planner_objective.m (D
 - after a successful perfect foresight simulation of a `ramsey_model`: backward recursion on the simulated path;
 - after `stoch_simul(order = 1)`: first-order approximation;
 - after `stoch_simul(order = 2)`: second-order approximation, or the linear-quadratic one when the Hessian of the model is
-  zero (`M_.hessian_eq_zero`).
+  zero (`M_.hessian_eq_zero`);
+- in a model with `discretionary_policy`: the linear-quadratic one, whatever the order.
 At order 3 and above MATLAB uses the MEX files k_order_welfare and k_order_mean with random draws: an error here.
 
 As in MATLAB the values depend on the state left by the commands before: the decision rule of the last `stoch_simul`,
 but the parameters, the covariance matrix of the shocks, `histval` and the deterministic shocks of the moment.
+
+Difference from MATLAB: `evaluate_planner_objective` after a `discretionary_policy` without `order = 1`, for a nonlinear model,
+stops there (`options_.order` is 2 again, and the test for the second-order formulas comes before the one for discretion).
 """
 function evaluate_planner_objective(context::Context = context)
     model = context.models[1]
@@ -396,12 +400,14 @@ function evaluate_planner_objective(context::Context = context)
         error("evaluate_planner_objective requires decision rules to have previously been computed (e.g. by stoch_simul or discretionary_policy)")
     state = context.workspaces[:stoch_simul_state]::StochSimulState
     options = state.options
-    order = ss.options_order
+    discretion = is_discretionary_policy(context)
+    # the linear-quadratic formulas need the second derivatives of the objective
+    order = discretion ? 2 : ss.options_order
     order > 2 &&
         error("evaluate_planner_objective: order = $order is not supported by Dynare.jl yet (MATLAB Dynare 7.2 uses the MEX files " *
               "k_order_welfare and k_order_mean): use stoch_simul(order = 1) or stoch_simul(order = 2)")
     dr = ss.dr
-    linear_quadratic = order == 2 && hessian_eq_zero(model)
+    linear_quadratic = discretion || (order == 2 && hessian_eq_zero(model))
     # MATLAB's oo_.exo_simul(1, :): the first shocks of the simulation, else the steady state of stoch_simul
     exo_first = isempty(ss.exo_simul) ? state.exogenous_steady_state : ss.exo_simul[1, :]
 
@@ -508,6 +514,9 @@ function display_planner_objective_value(value::PlannerObjectiveValue, context::
     elseif context.modfileinfo.has_ramsey_model
         @printf("\nSimulated value of unconditional welfare:  %10.8f\n", value.unconditional)
         @printf("\nSimulated value of conditional welfare:  %10.8f\n", w)
+    elseif is_discretionary_policy(context)
+        @printf("\nApproximated value of unconditional welfare with discretionary policy:  %10.8f\n", value.unconditional)
+        @printf("\nApproximated value of conditional welfare with discretionary policy: %10.8f\n", w)
     else
         @printf("\nApproximated value of unconditional welfare:  %10.8f\n", value.unconditional)
         @printf("\nApproximated value of conditional welfare: %10.8f\n", w)

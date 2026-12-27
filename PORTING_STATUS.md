@@ -106,11 +106,11 @@ file).
 | `bvar_forecast` | command | missing |  | |  |
 | `smoother2histval` | command | ported |  | `test/parity/occbin_nkm/test_occbin_tools.jl` (histval within 5e-14; a following `stoch_simul(periods)` starts from it), `test/parity/estimation_options3` (`outfile`) | Ported from matlab/smoother2histval.m: `period`, `invars`, `outvars`; after the linear smoother, both OccBin smoothers, and an MCMC (posterior mean). `outfile` (2026-12-21) writes MATLAB's dseries `.mat` (`INIT__`, `FREQ__`, `NAMES__`, `TEX__`, `OPS__`, `TAGS__`, `DATA__`; columns named after `invars`; declaration order where MATLAB uses decision-rule order): fs2000 and NKM files within 3.4e-14 of MATLAB's, and `histval_file` reads them back. One value differs after `histval_file`: an auxiliary variable for a lead (`AUX_ENDO_LEAD_66` of fs2000) is NaN in MATLAB and 0 in Dynare.jl (`@test_broken`; no simulation uses it). |
 | `planner_objective` | command | ported |  | `test/parity/planner_objective` (value, first and second derivatives at MATLAB's steady state) | 2026-12-27. The objective is read from the preprocessor's JSON (`static_model_simple`, both formats) when a command needs it (`src/optimal_policy.jl`); with `language=julia` the preprocessor writes no function for it. External functions and functions outside Dynare's arithmetic (`erf`, `gammafn`) in the objective: an error. The 7.2 binary writes the second derivatives only when a command of the file has order 2: an error at order 2 otherwise. |
-| `evaluate_planner_objective` | command | partial |  | `test/parity/planner_objective` (98 cases, 1e-9; printed text) | 2026-12-27. Orders 1 and 2, the linear-quadratic branch and perfect foresight, for Ramsey models: ported from matlab/optimal_policy/evaluate_planner_objective.m, build_two_dim_hessian.m and method 3 of matrix_solver/lyapunov_symm.m (Dynare 7.2). Results in `context.results.model_results[1].planner_objective_value`. Order 3 and above (MEX files `k_order_welfare`, `k_order_mean`, random draws): an error. `periods` and `drop` are read (they matter above order 2 only); the invalid JSON that both preprocessors write for them is repaired. Not yet: `discretionary_policy` and `osr`. Differences from MATLAB under Known discrepancies ("Planner's objective"). |
+| `evaluate_planner_objective` | command | partial |  | `test/parity/planner_objective` (98 cases, 1e-9; printed text) | 2026-12-27. Orders 1 and 2, the linear-quadratic branch and perfect foresight, for Ramsey models: ported from matlab/optimal_policy/evaluate_planner_objective.m, build_two_dim_hessian.m and method 3 of matrix_solver/lyapunov_symm.m (Dynare 7.2). Results in `context.results.model_results[1].planner_objective_value`. Order 3 and above (MEX files `k_order_welfare`, `k_order_mean`, random draws): an error. `periods` and `drop` are read (they matter above order 2 only); the invalid JSON that both preprocessors write for them is repaired. After `discretionary_policy`: `test/parity/discretionary_policy`. Not yet: `osr`. Differences from MATLAB under Known discrepancies ("Planner's objective"). |
 | `ramsey_model` | command | ported |  | `test/parity/ramsey_steady` (68 cases: steady state with auxiliary variables and Lagrange multipliers, `ghx`, `ghu`; 1e-9) | 2026-12-27. The steady state as MATLAB computes it: ported from matlab/evaluate_steady_state.m (Ramsey branch), optimal_policy/dyn_ramsey_static.m, optimization/csolve.m, solve1.m, lnsrch1.m (Dynare 7.2), in `src/steady_state/SteadyState.jl` (`evaluate_ramsey_steady_state!`). `instruments` supported (`ramsey_model!`, `src/optimal_policy.jl`); `planner_discount` arrives as a parameter; another option is an error. A `<model>_steadystate.m` file is an error, as elsewhere. The objective itself is not read yet (`evaluate_planner_objective`, next step). Differences from MATLAB under Known discrepancies ("Ramsey steady state"). |
 | `ramsey_constraints` | block | partial |  | |  |
 | `ramsey_policy` | command | ported |  | `test/parity/planner_objective` (`policy_*`) | 2026-12-27. Deprecated: MATLAB's warning, then `stoch_simul` with its options and variable list and `evaluate_planner_objective`, as MATLAB's driver. `instruments` supported. |
-| `discretionary_policy` | command | missing |  | |  |
+| `discretionary_policy` | command | ported |  | `test/parity/discretionary_policy` (91 cases and 98 random problems of the solver, 1e-9: steady state, `ghx`, `ghu`, moments, IRFs, a simulation with MATLAB's draws, welfare, printed text, error messages) | 2026-12-27. Ported from matlab/discretionary_policy/discretionary_policy.m, discretionary_policy_initialization.m, discretionary_policy_1.m and discretionary_policy_engine.m (Dynare 7.2) in `src/discretionary_policy.jl`; the results are those of `stoch_simul`, then `evaluate_planner_objective`. Options: those of `stoch_simul`, `instruments`, `planner_discount`, `discretionary_tol`, `maxit`. Estimation under discretion, `check`, perfect foresight, OccBin, `calib_smoother`, the shock decompositions, `extended_path` and `varexo_det` raise an error. Differences from MATLAB under Known discrepancies ("Discretionary policy"). |
 | `osr` | command | missing |  | |  |
 | `osr_params` | command | missing |  | |  |
 | `optim_weights` | block | missing |  | |  |
@@ -397,7 +397,8 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
      perfect foresight (order 3 and above: an error until a way to port the MEX routines is decided); the JSON
      repair for its options.
   3. `ramsey_policy` (done 2026-12-27, same test), then `ramsey_constraints` with perfect foresight (`test1`).
-  4. `discretionary_policy` (four files, 568 lines, no MEX).
+  4. (done 2026-12-27, `test/parity/discretionary_policy`) `discretionary_policy` (four files, 568 lines, no MEX)
+     without estimation under discretion.
   5. `osr` with `optim_weights` and `opt_algo = 4`, then with a planner objective (7.2 binary), then the other
      optimizers (CMA-ES is random: to be decided with the user).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
@@ -2741,8 +2742,46 @@ Still open:
   - Not tested: `osr` or other use without a Ramsey model, `estimation` before the command, `varexo_det`, perfect
     foresight with expectation errors, `loglinear`. `ModelResults` has a new field (`planner_objective_value`):
     contexts serialized before will probably not deserialize.
-  - For `discretionary_policy` the command still needs: the linear-quadratic branch whenever that command ran,
-    whatever the order, and MATLAB's two "with discretionary policy" lines.
+
+- **Discretionary policy** (2026-12-27; agent's port, inspected by the lead: the two MATLAB scripts rerun by the lead
+  give the committed fixtures; 16429 checks pass and 2 are `@test_broken` with the pinned preprocessor, 17047 and 2 with
+  the 7.2 build, which has one more case):
+  - *MATLAB fault, not reproduced (pydynare #324, confirmed):* with one equation and several instruments the engine
+    takes the first instrument for the lagged one: another rule, without a message. Dynare.jl gives the intended rule,
+    tested against MATLAB on the same model with a second equation that changes nothing. A candidate for a report.
+  - *MATLAB fault, not reproduced:* `evaluate_planner_objective` after a `discretionary_policy` without `order = 1`, for
+    a nonlinear model, stops ("Unrecognized field name "ghxx""): `discretionary_policy.m` restores `options_.order`,
+    and the test for the second-order formulas comes before the one for discretion. Dynare.jl uses the
+    linear-quadratic formulas. A candidate for a report.
+  - *MATLAB fault, reproduced so that the iterations match:* where the doubling algorithm diverges, the fallback
+    `SylvesterHessenbergSchur` is called with `beta*H1'` but solves `v = d + g'*v*h`: it uses `H1` in the place of
+    `H1'` (checked by running MATLAB's own routine: residual 1.6e-15 with `g'`, 0.15 with `g`). It changes the path of
+    the iterations, and the result only if `qz_criterium` accepts an explosive rule. Reached in 34 of the 98 random
+    problems. Not in pydynare's list. A candidate for a report.
+  - #320 confirmed: when both Sylvester solvers fail MATLAB stops on an unset output; Dynare.jl has its own message.
+    #322 confirmed: the test of the order in `stoch_simul.m` can't fail; the preprocessor rejects `order > 1` and
+    `loglinear` before.
+  - *Broken, 1 check:* a random problem whose iterations neither converge nor diverge (`plain_13`): rounding
+    differences grow from 1e-16 to 1e-2 in 2000 iterations, then MATLAB meets a NaN (info 63) and Dynare.jl reaches
+    `maxit` (info 61). Another machine may give MATLAB's code by chance.
+  - *Broken, 1 check:* the options `irf`, `periods`, ... of a first command hold for the next ones in MATLAB
+    (`options_`), not in Dynare.jl, where `stoch_simul!` builds its options anew for each command (`dennis_twice_irf`:
+    10 periods against the default 40). `discretionary_tol`, `maxit` and the start of the iterations do hold.
+  - `steady` without a block: the static model has fewer equations than variables. Dynare.jl keeps the start values
+    if they solve it, or takes zero, or stops; MATLAB may return another solution of the underdetermined system.
+  - `maxit`: MATLAB tests it before the convergence, so a rule found at iteration `k` needs `maxit >= k`. A second
+    command without `planner_discount` sets the discount factor back to 1 (the DSGE_mod files do this): the welfare is
+    then Inf or NaN, in both programs.
+  - Preprocessors: the pinned build rejects `planner_discount_latex_name`; nothing else differs on the 91 cases.
+  - Manual against code: `loglinear` is a syntax error and `order > 1` is rejected, although the manual gives "the same
+    options as `ramsey_policy`"; the objective must have zero first derivatives at zero, not at the steady state; it
+    isn't said that `instruments` is required, nor that a second command starts from the first solution.
+  - `Model()` builds a model without lags (purely forward or static) only when the file has `discretionary_policy`
+    (as a model with a lag that no variable has); for the other commands such models stay unsupported.
+  - Not done: estimation under discretion (`dennis_1_estim*.mod`): it needs the solver in the likelihood's path, the
+    infos 61 to 66 as penalties, and a decision on MATLAB's `persistent` start, which makes the likelihood depend on
+    the point before. Not tested: `endval`, `mshocks`, `forecast` after the command, filters other than `hp_filter`;
+    the text of `resid` and of the printed steady state against MATLAB's.
 
 ## Known bugs found while porting (not yet fixed)
 

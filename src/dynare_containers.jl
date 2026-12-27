@@ -429,7 +429,8 @@ function Model(
     static_g1_sparse_rowval::Vector{Int},
     static_g1_sparse_colptr::Vector{Int},
     dynamic_tmp_nbr::Vector{Int},
-    static_tmp_nbr::Vector{Int}
+    static_tmp_nbr::Vector{Int};
+    discretionary_policy::Bool = false
 )
     i_static = Vector{Int}(undef, 0)
     p_static = similar(i_static)
@@ -477,8 +478,14 @@ function Model(
     forward_indices_d = similar(i_static)
     backward_indices_d = similar(i_static)
     current_dynamic_indices_d = similar(i_static)
-    if maximum_endo_lag == 1
-        if maximum_endo_lead == 1
+    # a purely forward or static model under discretion: as a model with a lag and a lead that no variable has (the first-order
+    # solvers of the other commands are not tested on such models, which stay unsupported there)
+    padded = discretionary_policy && maximum_endo_lag == 0
+    if padded
+        lead_lag_incidence = [vcat(0, v, zeros(Int, 1 - maximum_endo_lead)) for v in lead_lag_incidence]
+    end
+    if maximum_endo_lag == 1 || padded
+        if maximum_endo_lead == 1 || padded
             # backward and forward
             lead_lag_incidence_matrix = zeros(Int, 3, endogenous_nbr)
             (max_lead_lag_incidence, n_bkwrd, n_both, n_current, n_fwrd, n_static) =
@@ -558,6 +565,7 @@ function Model(
         # static
         assemble_lead_lag_incidence_0()
     end
+    padded && (lead_lag_incidence_matrix = lead_lag_incidence_matrix[2:2+maximum_endo_lead, :])
     n_bkwrd = length(i_bkwrd)
     n_fwrd = length(i_fwrd)
     n_both = length(i_both)

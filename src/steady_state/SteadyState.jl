@@ -738,7 +738,7 @@ function static_residuals(context::Context, endogenous::AbstractVector{<:Real},
     y = Vector{Float64}(endogenous)
     xs = Vector{Float64}(exogenous)
     p = Vector{Float64}(params)
-    r = zeros(context.models[1].endogenous_nbr)
+    r = zeros(equation_nbr(context))
     try
         DFunctions.static!(ws.temporary_values, r, y, xs, p)
     catch e
@@ -943,7 +943,8 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
                                              tolx = tolx, solve_algo = solve_algo)
     flag = steadystate_flag(context)
     if flag == 2
-        if !check_flag || block_is_complete(context)
+        # (with discretionary_policy the model has fewer equations than variables: nothing to solve for, MATLAB's behaviour)
+        if !check_flag || block_is_complete(context) || is_discretionary_policy(context)
             return evaluate_steady_state_file!(context, ys1, xs, params, check_flag = check_flag, tolf = tolf)
         else
             # Dynare.jl feature (MATLAB raises an error): partial block, the other variables
@@ -953,6 +954,7 @@ function evaluate_steady_state!(context::Context, ys::AbstractVector{<:Real},
     elseif flag == 1
         external_steadystate_file_error(context)
     end
+    is_discretionary_policy(context) && return discretionary_policy_steady_state(context, ys1, xs, params, tolf)
     f!, j! = static_residual_function(context, xs, params)
     # Newton's method of newton_solve.m (solve_algo 6, 7, 8) continues in MATLAB's complex arithmetic
     cm = solve_algo in (6, 7, 8) ? StaticComplexModel(context, xs, params) : nothing
