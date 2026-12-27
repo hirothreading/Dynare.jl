@@ -2712,8 +2712,11 @@ Still open:
     `gali64_lq_1` and `gali64_lq_3` (Gali 2015, chapter 6.4): `th_autocovariances.m` tests `abs(ghx*u) < 1e-11` on numbers
     that are 0 up to rounding (5.3e-12 in MATLAB, 1.02e-11 in Dynare.jl on the M4): MATLAB 330.38, Dynare.jl 6e5. The
     same with the older first-order solver (`LRE_DEFLATION=0`). `ex_qz_edge_o2`: a root of 0.95 with `qz_criterium =
-    1.05`, exactly the limit `2 - qz_criterium`: stationary in MATLAB, a unit root in Dynare.jl. The conditional
-    values of the three cases pass. The same limits decide `stoch_simul`'s theoretical moments.
+    1.05`, exactly the limit `2 - qz_criterium`: stationary in MATLAB, a unit root in Dynare.jl on the M4 (Julia
+    1.12) and on the Mac Pro under Julia 1.10; under Julia 1.13 on the Mac Pro the rounding falls as in MATLAB and the
+    check passes (the test branches on the platform). There the two Gali cases are 4.5e-7 and 5.9e-9 from MATLAB
+    (1.1e-7 and 0.07 under Julia 1.10): the value is ill conditioned even when no variable changes side. The
+    conditional values of the three cases pass everywhere. The same limits decide `stoch_simul`'s theoretical moments.
   - *MATLAB fault, not reproduced:* `get_initial_state` uses a position in the list of the periods of all deterministic
     shocks as the number of a shock: after a shock over several periods (`periods 1:4`) MATLAB takes another shock
     silently, or stops. Dynare.jl uses the shocks of period 1 and warns; tested against MATLAB's values for the same

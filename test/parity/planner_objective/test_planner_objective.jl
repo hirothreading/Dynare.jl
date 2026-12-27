@@ -101,10 +101,14 @@ function po_check(case; ref = case)
         fields = po_names(ref, "welfare")
         if case in PO_THRESHOLD
             fields = filter(!=("unconditional"), fields)
-            # a genuine discrepancy (CLAUDE.md section 5), seen on the M4 and recorded in PORTING_STATUS.md
+            # a genuine discrepancy (CLAUDE.md section 5), recorded in PORTING_STATUS.md
             u = po_welfare_gap(r.planner_objective_value, ref; fields = ["unconditional"])
             println("  $case: unconditional welfare, gap $u")
-            @test_broken u <= PO_TOL
+            if case in PO_THRESHOLD_AS_MATLAB
+                @test u <= PO_TOL
+            else
+                @test_broken u <= PO_TOL
+            end
         end
         gap = po_welfare_gap(r.planner_objective_value, ref; fields)
         params = [context.work.params[st[v].orderintype] for v in po_names(ref, "param")]
@@ -174,6 +178,10 @@ const PO_NOT_SUPPORTED = ("no_state_lq_o1", "no_state_lq_o2", "no_state_o1", "no
 # numbers that should be 0 is 5e-12 in MATLAB (nothing nonstationary) and 1.02e-11 in Dynare.jl on the M4 (README.md)
 # ex_qz_edge_o2: the root 0.95 is the limit 2 - qz_criterium itself
 const PO_THRESHOLD = ("gali64_lq_1", "gali64_lq_3", "ex_qz_edge_o2")
+# where the rounding falls as in MATLAB: ex_qz_edge_o2 on the Mac Pro (x86_64) under Julia 1.13 (measured 2026-12-27: gap 0
+# there; 3.8e7 on the M4 under Julia 1.12 and on the Mac Pro under Julia 1.10). The two Gali cases miss everywhere, by
+# 5.9e-9 to 1837 (the value is ill conditioned even when no variable changes side).
+const PO_THRESHOLD_AS_MATLAB = Sys.ARCH == :x86_64 && VERSION >= v"1.11" ? ("ex_qz_edge_o2",) : ()
 
 @testset verbose = true "evaluate_planner_objective and ramsey_policy (MATLAB Dynare 7.2)" begin
     @testset "welfare values" begin
