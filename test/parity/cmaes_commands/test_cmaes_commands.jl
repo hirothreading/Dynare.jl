@@ -4,7 +4,7 @@
 using Dynare
 using Dynare.Printf: @printf
 using LinearAlgebra
-using Random
+using Dynare.Random
 using Test
 include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, pp_last_error_message
 include(joinpath(@__DIR__, "..", "measured_noise.jl"))        # the criterion for ill-conditioned points

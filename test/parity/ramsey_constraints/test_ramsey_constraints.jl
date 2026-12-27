@@ -3,7 +3,7 @@
 # written by make_fixtures.m (run_matlab.sh). What each case is for: README.md. The .mod files run through dynare() in a
 # temporary folder.
 using Dynare
-using SparseArrays
+using Dynare.SparseArrays
 using Dynare.Printf: @printf
 using Test
 include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72
