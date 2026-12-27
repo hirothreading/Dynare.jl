@@ -1172,6 +1172,11 @@ function warn_unused_ramsey_options(context::Context, maxit, tolx, solve_algo)
 end
 
 function steady_!(context, field::Dict{String, Any})
+    # MATLAB's line options_.solve_algo = ...; in the .mod file (set_solver_option!) holds for steady too
+    if haskey(get(context.workspaces, :native_solver_options, Dict{String,Any}()), "solve_algo") &&
+       !haskey(get(field, "options", Dict{String,Any}()), "solve_algo")
+        error("steady: after a line options_.solve_algo = ...; give the option solve_algo to steady (Dynare.jl reads that line for the perfect foresight solver only)")
+    end
     options = SteadyOptions(persistent_noprint!(context, get(field, "options", Dict{String,Any}())))
     # MATLAB's steady writes its options into options_ for the rest of the run
     context.workspaces[:steady_options] = options

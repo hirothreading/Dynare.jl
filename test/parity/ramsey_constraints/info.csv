@@ -1,0 +1,386 @@
+# Information on the ramsey_constraints runs: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+zlb_original,failed,0
+zlb_original,reordering,1 2 3 4 5
+zlb_original,status,1
+zlb_original,homotopy_iterations,1
+zlb_original,homotopy_completion_share,1
+zlb_lmmcp,failed,0
+zlb_lmmcp,reordering,1 2 3 4 5
+zlb_lmmcp,status,1
+zlb_lmmcp,homotopy_iterations,1
+zlb_lmmcp,homotopy_completion_share,1
+zlb_algo10,failed,0
+zlb_algo10,reordering,1 2 3 4 5
+zlb_algo10,status,1
+zlb_algo10,homotopy_iterations,1
+zlb_algo10,homotopy_completion_share,1
+zlb_path,failed,1
+zlb_path,message,PATH can't be provided with Dynare. You need to install it yourself and add its location to MATLAB/Octave path before running Dynare
+zlb_path,reordering,1 2 3 4 5
+zlb_newton,failed,0
+zlb_newton,reordering,1 2 3 4 5
+zlb_newton,status,1
+zlb_newton,homotopy_iterations,1
+zlb_newton,homotopy_completion_share,1
+zlb_none,failed,0
+zlb_none,reordering,1 2 3 4 5
+zlb_none,status,1
+zlb_none,homotopy_iterations,1
+zlb_none,homotopy_completion_share,1
+zlb_first,failed,0
+zlb_first,reordering,1 2 3 4 5
+zlb_first,status,1
+zlb_first,homotopy_iterations,1
+zlb_first,homotopy_completion_share,1
+zlb_equation,failed,0
+zlb_equation,reordering,4 2 3 1 5
+zlb_equation,status,1
+zlb_equation,homotopy_iterations,1
+zlb_equation,homotopy_completion_share,1
+zlb_tag,failed,0
+zlb_tag,reordering,4 2 3 1 5
+zlb_tag,status,1
+zlb_tag,homotopy_iterations,1
+zlb_tag,homotopy_completion_share,1
+zlb_both,failed,0
+zlb_both,reordering,4 2 3 1 5
+zlb_both,status,1
+zlb_both,homotopy_iterations,1
+zlb_both,homotopy_completion_share,1
+zlb_twice_i,failed,1
+zlb_twice_i,message,Dynare: preprocessing failed
+zlb_10,failed,0
+zlb_10,reordering,1 2 3 4 5
+zlb_10,status,1
+zlb_10,homotopy_iterations,1
+zlb_10,homotopy_completion_share,1
+zlb_upper,failed,0
+zlb_upper,reordering,1 2 3 4 5
+zlb_upper,status,1
+zlb_upper,homotopy_iterations,1
+zlb_upper,homotopy_completion_share,1
+zlb_upper_10,failed,0
+zlb_upper_10,reordering,1 2 3 4 5
+zlb_upper_10,status,1
+zlb_upper_10,homotopy_iterations,1
+zlb_upper_10,homotopy_completion_share,1
+zlb_two,failed,0
+zlb_two,reordering,1 2 3 4 5
+zlb_two,status,1
+zlb_two,homotopy_iterations,1
+zlb_two,homotopy_completion_share,1
+zlb_two_10,failed,0
+zlb_two_10,reordering,1 2 3 4 5
+zlb_two_10,status,1
+zlb_two_10,homotopy_iterations,1
+zlb_two_10,homotopy_completion_share,1
+zlb_param,failed,0
+zlb_param,reordering,1 2 3 4 5
+zlb_param,status,1
+zlb_param,homotopy_iterations,1
+zlb_param,homotopy_completion_share,1
+zlb_y,failed,0
+zlb_y,reordering,1 2 3 4 5
+zlb_y,status,1
+zlb_y,homotopy_iterations,1
+zlb_y,homotopy_completion_share,1
+zlb_i_pi,failed,0
+zlb_i_pi,reordering,1 2 3 4 5
+zlb_i_pi,status,1
+zlb_i_pi,homotopy_iterations,1
+zlb_i_pi,homotopy_completion_share,1
+zlb_far,failed,0
+zlb_far,reordering,1 2 3 4 5
+zlb_far,status,1
+zlb_far,homotopy_iterations,1
+zlb_far,homotopy_completion_share,1
+zlb_i_y,failed,0
+zlb_i_y,reordering,1 2 3 4 5
+zlb_i_y,status,1
+zlb_i_y,homotopy_iterations,1
+zlb_i_y,homotopy_completion_share,1
+zlb_three,failed,0
+zlb_three,reordering,1 2 3 4 5
+zlb_three,status,1
+zlb_three,homotopy_iterations,1
+zlb_three,homotopy_completion_share,1
+zlb_three_10,failed,0
+zlb_three_10,reordering,1 2 3 4 5
+zlb_three_10,status,1
+zlb_three_10,homotopy_iterations,1
+zlb_three_10,homotopy_completion_share,1
+zlb_two_lines,failed,1
+zlb_two_lines,message,Dynare: preprocessing failed
+zlb_not_constant,failed,1
+zlb_not_constant,message,Dynare: preprocessing failed
+zlb_complex_low,failed,0
+zlb_complex_low,reordering,1 2 3 4 5
+zlb_complex_low,status,0
+zlb_complex_low,homotopy_iterations,10
+zlb_complex_low,homotopy_completion_share,0
+zlb_complex_high,failed,0
+zlb_complex_high,reordering,1 2 3 4 5
+zlb_complex_high,status,0
+zlb_complex_high,homotopy_iterations,10
+zlb_complex_high,homotopy_completion_share,0
+zlb_minus_inf,failed,0
+zlb_minus_inf,reordering,1 2 3 4 5
+zlb_minus_inf,status,1
+zlb_minus_inf,homotopy_iterations,1
+zlb_minus_inf,homotopy_completion_share,1
+zlb_terminal,failed,0
+zlb_terminal,reordering,1 2 3 4 5
+zlb_terminal,status,1
+zlb_terminal,homotopy_iterations,1
+zlb_terminal,homotopy_completion_share,1
+zlb_empty,failed,0
+zlb_empty,reordering,1 2 3 4 5
+zlb_empty,status,0
+zlb_empty,homotopy_iterations,10
+zlb_empty,homotopy_completion_share,0
+zlb_at_steady,failed,0
+zlb_at_steady,reordering,1 2 3 4 5
+zlb_at_steady,status,1
+zlb_at_steady,homotopy_iterations,1
+zlb_at_steady,homotopy_completion_share,1
+zlb_nan,failed,0
+zlb_nan,reordering,1 2 3 4 5
+zlb_nan,status,1
+zlb_nan,homotopy_iterations,1
+zlb_nan,homotopy_completion_share,1
+zlb_shock,failed,0
+zlb_shock,reordering,1 2 3 4 5
+zlb_shock,status,1
+zlb_shock,homotopy_iterations,1
+zlb_shock,homotopy_completion_share,1
+zlb_shock_10,failed,0
+zlb_shock_10,reordering,1 2 3 4 5
+zlb_shock_10,status,1
+zlb_shock_10,homotopy_iterations,1
+zlb_shock_10,homotopy_completion_share,1
+zlb_negative_target,failed,0
+zlb_negative_target,reordering,1 2 3 4 5
+zlb_negative_target,status,1
+zlb_negative_target,homotopy_iterations,1
+zlb_negative_target,homotopy_completion_share,1
+zlb_change,failed,0
+zlb_change,reordering,1 2 3 4 5
+zlb_change,status,1
+zlb_change,homotopy_iterations,1
+zlb_change,homotopy_completion_share,1
+zlb_welfare,failed,0
+zlb_welfare,reordering,1 2 3 4 5
+zlb_welfare,status,1
+zlb_welfare,homotopy_iterations,1
+zlb_welfare,homotopy_completion_share,1
+zlb_change_persistent,failed,0
+zlb_change_persistent,reordering,1 2 3 4 5
+zlb_change_persistent,status,1
+zlb_change_persistent,homotopy_iterations,1
+zlb_change_persistent,homotopy_completion_share,1
+zlb_linear_model,failed,1
+zlb_linear_model,message,Dynare: preprocessing failed
+zlb_linear_no_bound,failed,1
+zlb_linear_no_bound,message,Unrecognized field name "lb".
+zlb_linear_no_bound,reordering,1 2 3 4 5
+zlb_linear_no_bound_newton,failed,0
+zlb_linear_no_bound_newton,reordering,1 2 3 4 5
+zlb_linear_no_bound_newton,status,1
+zlb_linear_no_bound_newton,homotopy_iterations,1
+zlb_linear_no_bound_newton,homotopy_completion_share,1
+zlb_linear_approximation,failed,1
+zlb_linear_approximation,message,Unrecognized field name "lb".
+zlb_linear_approximation,reordering,1 2 3 4 5
+zlb_terminal_period,failed,1
+zlb_terminal_period,message,perfect_foresight_solver: option endogenous_terminal_period is only available with stack_solve_algo option equal to 0
+zlb_terminal_period,reordering,1 2 3 4 5
+zlb_stoch_simul,failed,0
+zlb_stoch_simul,reordering,1 2 3 4 5
+zlb_ramsey_policy,failed,0
+zlb_ramsey_policy,reordering,1 2 3 4 5
+zlb_discretionary_policy,failed,1
+zlb_discretionary_policy,message,Dynare: preprocessing failed
+zlb_osr,failed,1
+zlb_osr,message,Dynare: preprocessing failed
+zlb_stoch_simul_none,failed,0
+zlb_stoch_simul_none,reordering,1 2 3 4 5
+nk_zlb,failed,0
+nk_zlb,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_zlb,status,1
+nk_zlb,homotopy_iterations,1
+nk_zlb,homotopy_completion_share,1
+nk_zlb_welfare,failed,0
+nk_zlb_welfare,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_zlb_welfare,status,1
+nk_zlb_welfare,homotopy_iterations,1
+nk_zlb_welfare,homotopy_completion_share,1
+nk_algo10,failed,0
+nk_algo10,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_algo10,status,1
+nk_algo10,homotopy_iterations,1
+nk_algo10,homotopy_completion_share,1
+nk_newton,failed,0
+nk_newton,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_newton,status,1
+nk_newton,homotopy_iterations,1
+nk_newton,homotopy_completion_share,1
+nk_none,failed,0
+nk_none,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_none,status,1
+nk_none,homotopy_iterations,1
+nk_none,homotopy_completion_share,1
+nk_param,failed,0
+nk_param,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_param,status,1
+nk_param,homotopy_iterations,1
+nk_param,homotopy_completion_share,1
+nk_r_n,failed,0
+nk_r_n,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_r_n,status,1
+nk_r_n,homotopy_iterations,1
+nk_r_n,homotopy_completion_share,1
+nk_two,failed,0
+nk_two,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_two,status,1
+nk_two,homotopy_iterations,1
+nk_two,homotopy_completion_share,1
+nk_c,failed,0
+nk_c,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_c,status,1
+nk_c,homotopy_iterations,1
+nk_c,homotopy_completion_share,1
+nk_far,failed,0
+nk_far,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_far,status,1
+nk_far,homotopy_iterations,1
+nk_far,homotopy_completion_share,1
+nk_big,failed,0
+nk_big,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_big,status,1
+nk_big,homotopy_iterations,1
+nk_big,homotopy_completion_share,1
+nk_hist,failed,0
+nk_hist,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_hist,status,1
+nk_hist,homotopy_iterations,1
+nk_hist,homotopy_completion_share,1
+nk_10,failed,0
+nk_10,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_10,status,1
+nk_10,homotopy_iterations,1
+nk_10,homotopy_completion_share,1
+nk_endval,failed,0
+nk_endval,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_endval,status,1
+nk_endval,homotopy_iterations,1
+nk_endval,homotopy_completion_share,1
+nk_endval_binds,failed,0
+nk_endval_binds,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_endval_binds,status,0
+nk_endval_binds,homotopy_iterations,13
+nk_endval_binds,homotopy_completion_share,0.62890625
+nk_errors,failed,0
+nk_errors,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_errors,status,1
+nk_errors,homotopy_iterations,1
+nk_errors,homotopy_completion_share,1
+growth_param,failed,0
+growth_param,reordering,1 2 3 4 5 6 7 8 9
+growth_param,status,1
+growth_param,homotopy_iterations,1
+growth_param,homotopy_completion_share,1
+growth_param_welfare,failed,0
+growth_param_welfare,reordering,1 2 3 4 5 6 7 8 9
+growth_param_welfare,status,1
+growth_param_welfare,homotopy_iterations,1
+growth_param_welfare,homotopy_completion_share,1
+growth_low,failed,0
+growth_low,reordering,1 2 3 4 5 6 7 8 9
+growth_low,status,1
+growth_low,homotopy_iterations,1
+growth_low,homotopy_completion_share,1
+growth_c,failed,0
+growth_c,reordering,1 2 3 4 5 6 7 8 9
+growth_c,status,1
+growth_c,homotopy_iterations,1
+growth_c,homotopy_completion_share,1
+growth_hist,failed,0
+growth_hist,reordering,1 2 3 4 5 6 7 8 9
+growth_hist,status,1
+growth_hist,homotopy_iterations,1
+growth_hist,homotopy_completion_share,1
+growth_newton,failed,0
+growth_newton,reordering,1 2 3 4 5 6 7 8 9
+growth_newton,status,1
+growth_newton,homotopy_iterations,1
+growth_newton,homotopy_completion_share,1
+growth_none,failed,0
+growth_none,reordering,1 2 3 4 5 6 7 8 9
+growth_none,status,1
+growth_none,homotopy_iterations,1
+growth_none,homotopy_completion_share,1
+nk_max,failed,0
+nk_max,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_max,status,0
+nk_max,homotopy_iterations,14
+nk_max,homotopy_completion_share,0.6640625
+nk_max_two,failed,0
+nk_max_two,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_max_two,status,1
+nk_max_two,homotopy_iterations,3
+nk_max_two,homotopy_completion_share,1
+nk_max_far,failed,0
+nk_max_far,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_max_far,status,1
+nk_max_far,homotopy_iterations,1
+nk_max_far,homotopy_completion_share,1
+nk_max_welfare,failed,1
+nk_max_welfare,message,evaluate_planner_objective requires decision rules to have previously been computed (e.g. by stoch_simul or discretionary_policy)
+nk_max_welfare,reordering,1 2 3 4 5 6 7 8 9 10 11
+growth_max,failed,0
+growth_max,reordering,1 2 3 4 5 6 7 8 9
+growth_max,status,0
+growth_max,homotopy_iterations,14
+growth_max,homotopy_completion_share,0.10546875
+growth_max_c,failed,0
+growth_max_c,reordering,1 2 3 4 5 6 7 8 9
+growth_max_c,status,0
+growth_max_c,homotopy_iterations,10
+growth_max_c,homotopy_completion_share,0
+nk_newton_first,failed,0
+nk_newton_first,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_newton_first,status,1
+nk_newton_first,homotopy_iterations,1
+nk_newton_first,homotopy_completion_share,1
+nk_twice,failed,0
+nk_twice,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_twice,status,1
+nk_twice,homotopy_iterations,1
+nk_twice,homotopy_completion_share,1
+nk_max_twice,failed,0
+nk_max_twice,reordering,1 2 3 4 5 6 7 8 9 10 11
+nk_max_twice,status,1
+nk_max_twice,homotopy_iterations,1
+nk_max_twice,homotopy_completion_share,1
+cross,failed,0
+cross,reordering,3 1 2
+cross,status,1
+cross,homotopy_iterations,1
+cross,homotopy_completion_share,1
+cross_newton,failed,0
+cross_newton,reordering,3 1 2
+cross_newton,status,1
+cross_newton,homotopy_iterations,1
+cross_newton,homotopy_completion_share,1
+backward,failed,0
+backward,reordering,1
+backward,status,1
+backward,homotopy_iterations,1
+backward,homotopy_completion_share,1
+forward,failed,0
+forward,reordering,1
+forward,status,1
+forward,homotopy_iterations,1
+forward,homotopy_completion_share,1

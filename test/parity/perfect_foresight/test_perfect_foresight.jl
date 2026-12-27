@@ -11,21 +11,17 @@
 #   - status and homotopy completion share exactly; Newton iteration counts exactly where
 #     Dynare.jl runs MATLAB's algorithm (`sim1.m`, `sim1_lbj.m` without homotopy); the largest
 #     residual (`oo_.deterministic_simulation.error`) at 1e-8 absolute (the accuracy of the tight
-#     paths) where the iteration counts agree; homotopy iteration counts exactly; lmmcp (l01): the
-#     largest residual, with the residuals of the variables at a bound set to 0, at 1e-8 absolute.
+#     paths) where the iteration counts agree; homotopy iteration counts exactly;
+#   - lmmcp (l01, o52, x21): Dynare.jl runs MATLAB's LMMCP solver since 2026-12-27 (src/perfectforesight/lmmcp.jl):
+#     paths and the largest residual at 1e-9 (relative above 1). Before, they needed PATHSolver: skipped without it, and
+#     o52 and g04 were beyond its free licence (`@test_broken`). g04 now stops earlier, in its first, Newton solve.
 # Cases that can't match are @test_broken with the reason.
 using Dynare
 using CSV
 using Test
 using Dynare.Printf: @sprintf
 include(joinpath(@__DIR__, "..", "preprocessor_binary.jl"))   # PP_72, PP_JULIA_SYNTAX
-# lmmcp cases (l01, g04, o52) need PATHSolver (a test dependency; absent from the main environment)
-const PF_HAS_PATH = try
-    @eval using PATHSolver
-    true
-catch
-    false
-end
+const PF_LMMCP = ("o52_lmmcp_no_mcp_model", "l01_lmmcp_tiny")
 
 const PF_DIR = @__DIR__
 
@@ -80,14 +76,15 @@ function pf_matlab_path(case)
     return d, order
 end
 
-function pf_path_gap(ctx, res, case)
+function pf_path_gap(ctx, res, case; relative = false)
     d, order = pf_matlab_path(case)
     gap = 0.0
     aux = 0
     for v in order
         startswith(v, "AUX_") && (aux += 1)
         i = pf_index(ctx, v, aux)
-        gap = max(gap, maximum(abs.(res.endo_simul[i, :] .- d[v])))
+        scale = relative ? max.(1, abs.(d[v])) : 1
+        gap = max(gap, maximum(abs.(res.endo_simul[i, :] .- d[v]) ./ scale))
     end
     return gap
 end
@@ -119,17 +116,6 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 continue
             end
             ctx, err = pf_run(case, row.model)
-            if !PF_HAS_PATH && case in ("o52_lmmcp_no_mcp_model", "l01_lmmcp_tiny", "g04_Stock_SIR_2020")
-                @test err !== nothing && occursin("PATHSolver", err)
-                continue
-            end
-            if case in ("o52_lmmcp_no_mcp_model", "g04_Stock_SIR_2020") && err !== nothing &&
-                    occursin("license", err)
-                # 600 and 54x? unknowns: beyond the free PATH license (300 variables); MATLAB uses
-                # its own LMMCP solver
-                @test_broken err === nothing
-                continue
-            end
             if row.group == "x"
                 @test err === nothing
                 err === nothing || continue
@@ -207,9 +193,19 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 @test gap <= 1e-10
                 continue
             end
+            if case == "g04_Stock_SIR_2020"
+                # the first solver command (Newton, no bounds) gives the second (lmmcp) its starting point. MATLAB's Newton
+                # overflows (residuals 1e10, 1e85, Inf, then NaN from iteration 10 to 20) and recovers. Dynare.jl's
+                # residuals are the same up to iteration 10; at 11 its LU factorization fails on the NaN in the Jacobian,
+                # the step is 0 from there on and the solve ends without a solution, so lmmcp starts from another point
+                # and fails (README.md, "The LMMCP solver")
+                @test_broken res.status
+                continue
+            end
             @test res.status == (row.det_sim_status == 1)
             tight = startswith(case, "t_") || case in ("g01_Ramsey_Cass_Koopmans", "g03_Solow_nonstationary")
             tol = tight ? 1e-8 : 3e-4
+            jdiff = 0.0
             if row.paths_stored == 1 && row.det_sim_status == 1
                 gap = pf_path_gap(ctx, res, case)
                 pf_record!("path " * (tight ? "(1e-8)" : "(3e-4)"), gap)
@@ -217,7 +213,6 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                 gap > tol && println("$case: path gap $gap")
             elseif row.det_sim_status == 1 && !isnan(row.max_abs_diff_vs_s01)
                 # MATLAB's largest difference from s01 against Julia's
-                jdiff = 0.0
                 for (v, p) in s01_path
                     i = ctx.symboltable[v].orderintype
                     jdiff = max(jdiff, maximum(abs.(res.endo_simul[i, :] .- p)))
@@ -235,13 +230,17 @@ pf_record!(k, g) = (PF_GAPS[k] = max(get(PF_GAPS, k, 0.0), g))
                     @test egap <= 1e-8
                 end
             end
-            if row.group == "l" && row.det_sim_status == 1
-                # lmmcp (PYDYNARE_TRIAGE #230): oo_.deterministic_simulation.error is the largest
-                # residual with the residuals of the variables at a bound set to 0
-                # (solve_stacked_problem.m, dynare_solve.m); the class of the error above (1e-8 absolute)
-                egap = abs(res.error - row.det_sim_error)
-                pf_record!("lmmcp error (absolute)", egap)
-                @test egap <= 1e-8
+            if case in PF_LMMCP
+                # the same solver as MATLAB's: the path (relative above 1) and oo_.deterministic_simulation.error, the
+                # largest residual with the residuals of the variables at a bound set to 0
+                @test row.det_sim_status == 1
+                egap = abs(res.error - row.det_sim_error) / max(1, abs(row.det_sim_error))
+                # o52: the path isn't stored, only its largest difference from s01 (jdiff above)
+                pgap = row.paths_stored == 1 ? pf_path_gap(ctx, res, case; relative = true) : abs(jdiff - row.max_abs_diff_vs_s01)
+                pf_record!("lmmcp path (1e-9)", pgap)
+                pf_record!("lmmcp error (1e-9)", egap)
+                @test pgap <= 1e-9
+                @test egap <= 1e-9
             end
             if !isnan(row.homotopy_iterations)
                 @test res.homotopy_completion_share == row.homotopy_completion_share
@@ -321,10 +320,9 @@ end
 #
 # Tolerances:
 #   - extended path: the paths of the periods MATLAB computed, |Julia - MATLAB| <= 1e-9*max(1,|MATLAB|)
-#     where Dynare.jl runs the same trust-region iterations (EP_TIGHT); the solver-limited class of this
+#     where Dynare.jl runs the same iterations (trust region; LMMCP for x21); the solver-limited class of this
 #     file (3e-4 absolute) for the cases on pf_rbc.mod (x02, x27: a degenerate solution with A = 0, see
-#     README) and the lmmcp case (MATLAB's LMMCP solver against PATH); the status (and the period of a
-#     failure) exactly;
+#     README); the status (and the period of a failure) exactly;
 #   - expectation errors: oo_.pfwee exactly (NaN where MATLAB has NaN); paths 3e-4 (default tolf) or
 #     1e-8 (tolf = 1e-10: e09, e15).
 const PF4_CASES = pf_read("cases_p4.csv")
@@ -381,11 +379,11 @@ end
 const PF4_ERRORS = Dict("x25_ep_order1_nodes4" => "preprocessing failed",
                         "e08_constant_length_last_period" => "constant_simulation_length and last_simulation_period",
                         "e12_dates_without_first_period" => "specified using a date but neither first_simulation_period")
-# the solver-limited class (3e-4): x21, lmmcp (MATLAB's LMMCP solver against PATH); x27, order 1 on
+# the solver-limited class (3e-4): x27, order 1 on
 # pf_rbc.mod (degenerate paths with A = 0 and h = 0 in every period, README surprise 10 and "Phase 4
 # cases": at h < 0, h^(1-alpha) times A = 0 stays real in MATLAB, while Julia's ^ throws a
 # DomainError and the trust region rejects the step; gap measured 5.7e-7 absolute)
-const PF4_EP_LOOSE = ("x21_ep_lmmcp_order0", "x27_ep_order1_pf_rbc")
+const PF4_EP_LOOSE = ("x27_ep_order1_pf_rbc",)
 const PF4_TIGHT = ("e09_tight", "e15_tight_dates_constant")
 
 function pf4_ep_check(ctx, case, row, o)
@@ -436,11 +434,6 @@ end
     for row in PF4_CASES
         case = row.case
         @testset "$case" begin
-            if case == "x21_ep_lmmcp_order0" && !PF_HAS_PATH
-                ctx, err, tmp = pf4_run(case)
-                @test err !== nothing && occursin("PATH", err)
-                continue
-            end
             if case in ("x22_ep_lmmcp_order1", "x28_ep_one_variable_order1") && row.run_status == "error"
                 # MATLAB fails on a model with one endogenous variable at order >= 1 ("Dimensions of arrays
                 # being concatenated are not consistent", README); Dynare.jl runs it (x22: lmmcp ignored at

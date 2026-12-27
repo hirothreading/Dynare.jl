@@ -204,6 +204,7 @@ end
 include("conditional_simulation.jl")
 
 include("deterministic_simulation.jl")
+include("lmmcp.jl")
 
 """
     perfect_foresight!(; periods, context = context, display = true,

@@ -293,8 +293,8 @@ solver-accurate), `ep_lmmcp.mod` (`pf_lmmcp.mod` with a stochastic shock).
 
 Extended path: `|Julia - MATLAB| <= 1e-9 max(1, |MATLAB|)` on the columns MATLAB computed (Dynare.jl
 runs the same trust-region iterations on the same stacked system), the status and the period of a
-failure exactly; `x21` (MATLAB's LMMCP solver against PATH) in the solver-limited class of this
-file (3e-4 absolute), and `x27` (order 1 on the degenerate pf_rbc model: gap measured 5.7e-7 absolute).
+failure exactly; `x21` (LMMCP, the same solver on both sides since 2026-12-27) too; the solver-limited class of this
+file (3e-4 absolute) for `x27` (order 1 on the degenerate pf_rbc model: gap measured 5.7e-7 absolute).
 The old `x01`-`x03` (pf_rbc) are now `@test_broken` (gap 0.37 on `k` for x01 and x03; x02 fails in
 period 3): on that model MATLAB's steps reach `h < 0`, where `h^(1-alpha)` is complex but multiplied
 by `A = 0`, so MATLAB's residuals stay real, while Julia's `^` raises a `DomainError` and the step is
@@ -368,8 +368,8 @@ lists `relative_to_initval` among the options of `mshocks(learnt_in=...)`.
 Phase 4 testset: 243 pass, 13 broken (the 12 `x` cases whose `.mod` the 7.0 preprocessor rejects,
 tested through the stripped `.mod`, and e07). Largest gaps: extended path 1.8e-14 relative (all the
 tight `x` cases, failure periods equal), x27 5.7e-7 absolute, `Sigma_e` 0, `oo_.pfwee` 0, pfwee paths
-2.7e-12 (default `tolf`) and 1.8e-11 (`tolf=1e-10`). x21 (lmmcp, order 0) needs PATHSolver, absent
-from the main environment: only the "PATH needed" error is tested under `--project=..`.
+2.7e-12 (default `tolf`) and 1.8e-11 (`tolf=1e-10`). x21 (lmmcp, order 0):
+see "The LMMCP solver" at the end.
 Timings printed by the test (Julia's first call, compilation included, against MATLAB's run of the
 whole `.mod` including preprocessing; not a benchmark): x10 (order 2, 81 paths) 13.4 s against 24.9 s,
 x19 (order 3, 125 paths) 23 s against 44 s, x24 (order 2, 625 paths) 1.9 s against 4.8 s; but x29
@@ -435,3 +435,20 @@ nine error cases give MATLAB's message.
   the variables at a bound set to 0 (`solve_stacked_problem.m:115`, `dynare_solve.m:306-308`). Dynare.jl
   reported the residual of the binding equation (0.019); it now reports 2.6e-18 (PATH's solution),
   MATLAB 6.6e-9 (LMMCP's): within the 1e-8 class of the error. `status` is PATH's status.
+
+## The LMMCP solver (2026-12-27)
+
+Dynare.jl now solves `lmmcp` problems with a port of MATLAB's own solver (`matlab/lmmcp/lmmcp.m`, in
+`src/perfectforesight/lmmcp.jl`), not with PATH: `l01`, `o52` and `x21` no longer need PATHSolver, `o52` (more unknowns than
+PATH's free licence allows) is no longer `@test_broken`, and the three are compared at 1e-9 (they were at 3e-4, and
+`l01`'s `error` at 1e-8). What the bullet on `l01` above says of PATH's solution and status is history. PATH is still there,
+as in MATLAB: `stack_solve_algo=7, solve_algo=11` (`test/parity/ramsey_constraints`, case `zlb_path`). The bounds and their
+many cases: `test/parity/ramsey_constraints`.
+
+`g04` stays `@test_broken`, for another reason, which PATH's licence error hid. Its first command,
+`perfect_foresight_solver(tolf=1e-8)`, is a Newton solve without bounds. MATLAB's log: residuals 2.6, 8e-7, 7.6e10, 1.5e85, Inf
+(iterations 5 to 9), NaN (10 to 20), 0.18, 1.1e-16: it overflows and comes back. Dynare.jl's residuals
+are the same up to iteration 10 (measured). There the Jacobian gets NaN entries and at iteration 11 Dynare.jl's sparse LU fails, so the step
+is 0 from then on and the solve ends without a solution; MATLAB's `A\b` presumably still returns some finite numbers
+(`lin_solve.m` sets the others to 0). The second command (`lmmcp`), which starts from the paths that the first one left (in Dynare.jl too since
+2026-12-27), has nothing to do in MATLAB, and fails in Dynare.jl from the point it gets.

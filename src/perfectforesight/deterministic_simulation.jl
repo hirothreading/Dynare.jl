@@ -206,6 +206,7 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     setup = PerfectForesightSetup72(periods, first_period, endo_simul, exo_simul, ss, xss,
                                     initial_ss, initial_xss, endval_steady, endval_steady_nocheck)
     context.workspaces[:perfect_foresight_setup] = setup
+    delete!(context.workspaces, :perfect_foresight_state)
     work.perfect_foresight_setup["periods"] = periods
     work.perfect_foresight_setup["datafile"] = datafile
     return setup
@@ -283,8 +284,8 @@ Read the options of `perfect_foresight_solver` (JSON keys of the preprocessor). 
 `maxit`, `tolf`, `tolx`, `noprint`/`print`, `stack_solve_algo` 0, 1, 6, 7, 8, 9, 10 (9 and 10:
 direct sparse solve in place of PARDISO, the same Newton iterates as 0), `solve_algo` (with
 `stack_solve_algo=7` and purely backward, forward or static models), `robust_lin_solve`,
-`allow_nonfinite_values`, `check_jacobian_singularity`, every homotopy option, `lmmcp` (needs
-PATHSolver), `endogenous_terminal_period`, `linear_approximation`, the `steady_*` options;
+`allow_nonfinite_values`, `check_jacobian_singularity`, every homotopy option, `lmmcp` (the same as
+`stack_solve_algo=7` with `solve_algo=10`; `solve_algo=11` is PATH and needs PATHSolver), `endogenous_terminal_period`, `linear_approximation`, the `steady_*` options;
 `markowitz` and `minimal_solving_periods` are accepted with no effect (MATLAB uses them only with
 `bytecode`). The options of `stack_solve_algo` 2 and 3 (GMRES, BiCGStab: `preconditioner`,
 `iter_tol`, `iter_maxit`, `gmres_restart`, `block_diagonal_lu_*`) raise an error, as do 2, 3, 4
@@ -718,7 +719,7 @@ end
         -> (success, maxerror, iterations)
 
 `perfect_foresight_solver_core.m`: chooses the algorithm from the model (purely backward,
-forward, static) and `stack_solve_algo`; `lmmcp` uses the PATH solver.
+forward, static) and `stack_solve_algo`; `lmmcp` uses the LMMCP solver (`pf_lmmcp!`).
 """
 function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Float64},
                          steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
@@ -726,8 +727,17 @@ function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Fl
     ensure_model_functions!(context)
     sm = StackedModel(context)
     m = context.models[1]
-    if o.lmmcp
-        return pf_lmmcp!(context, sm, endo, exo, steadystate, periods, o)
+    # MATLAB: the option lmmcp is stack_solve_algo = 7 with solve_algo = 10
+    mcp_algo = o.lmmcp ? 10 : o.stack_solve_algo == 7 ? o.solve_algo : 0
+    if o.lmmcp && o.endogenous_terminal_period
+        error("perfect_foresight_solver: option endogenous_terminal_period is only available with stack_solve_algo option equal to 0")
+    end
+    if mcp_algo == 10 || mcp_algo == 11
+        if o.linear_approximation
+            error("perfect_foresight_solver: since you are requesting an MCP solver, you should not use the linear_approximation option")
+        end
+        mcp_algo == 10 && return pf_lmmcp!(context, sm, endo, exo, steadystate, periods)
+        return pf_path!(context, sm, endo, exo, steadystate, periods, o)
     end
     if o.linear_approximation && (m.maximum_endo_lead == 0 || m.maximum_endo_lag == 0)
         error("perfect_foresight_solver: option linear_approximation is not available with purely backward, purely forward or static models")
@@ -758,96 +768,6 @@ function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Fl
     end
     success, err, iter = sim1!(sm, endo, exo, steadystate, periods, o)
     return success, err, iter
-end
-
-"""
-    pf_lmmcp!(context, sm, endo, exo, steadystate, periods, o) -> (success, maxerror, missing)
-
-`lmmcp` option: the mixed complementarity problem solved by PATH (the PATH solver of the former
-Dynare.jl code, `mcp_perfectforesight_core!`; MATLAB uses its own LMMCP solver, `solve_algo = 10`,
-so the paths agree only to the solvers' accuracy). As `solve_stacked_problem.m` and
-`dynare_solve.m` (`solve_algo == 10`) report them (Dynare 7.2):
-- `success` is the solver's status: PATH's `MCP_Solved` (MATLAB: LMMCP's `errorcode == 1`). A PATH
-  failure other than a licence error gives `success = false` (and the homotopy steps of
-  `perfect_foresight_solver`), as a failed LMMCP does in MATLAB; the path is then left at the
-  starting values (MATLAB keeps LMMCP's last iterate);
-- `maxerror` is the largest absolute residual of the stacked system in the order the MCP solver
-  sees it (each bounded variable paired with its equation), where the residual of a bounded
-  variable is set to 0 in the periods where the variable is at a bound (within `eps`): there the
-  complementarity condition, not the equation, holds. MATLAB zeroes these residuals in
-  `dynare_solve.m` (correct indexing) and again in `solve_stacked_problem.m:115`, whose logical
-  column index is wrong with several bounded variables (Dynare issue reported by pydynare,
-  DYNARE_BUGS #230): it can only zero further residuals of bounded equations; Dynare.jl does the
-  first (correct) masking only.
-Ported from matlab/perfect-foresight-models/solve_stacked_problem.m and
-matlab/optimization/dynare_solve.m (Dynare 7.2).
-"""
-function pf_lmmcp!(context::Context, sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
-                   steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72)
-    if isnothing(Base.get_extension(Dynare, :PathSolver))
-        error("You must load PATH with 'using PATHSolver'")
-    end
-    m = context.models[1]
-    ml = sm.ml
-    n = sm.n
-    nsims = length(context.results.model_results[1].simulations)
-    dynamic_ws = DynamicWs(m.endogenous_nbr, m.exogenous_nbr, sum(m.dynamic_tmp_nbr[1:2]),
-                           m.dynamic_g1_sparse_colptr, m.dynamic_g1_sparse_rowval)
-    trends = context.results.model_results[1].trends
-    saved_ss = trends.endogenous_steady_state
-    pfws = PerfectForesightWs(context, periods)
-    solved = true
-    try
-        # the exogenous paths of the setup (row-major vector of the simulation periods)
-        pfws.x .= vec(transpose(exo[ml .+ (1:periods), :]))
-        initial_values = ml > 0 ? endo[:, ml] : endo[:, 1]
-        terminal_values = sm.mlead > 0 ? endo[:, ml+periods+1] : endo[:, ml+periods]
-        guess_values = vec(endo[:, ml .+ (1:periods)])
-        trends.endogenous_steady_state = steadystate
-        mcp_perfectforesight_core!(PathNLS(), pfws, context, periods, guess_values,
-                                   initial_values, terminal_values, dynamic_ws,
-                                   maxit = o.maxit, tolf = o.tolf, tolx = o.tolx)
-    catch e
-        # PATH's status other than MCP_Solved (solve_path! of ext/PathSolver.jl); the licence
-        # error stays an error
-        (e isa ErrorException && startswith(e.msg, "PATH MCP solver failed")) || rethrow()
-        solved = false
-    finally
-        trends.endogenous_steady_state = saved_ss
-    end
-    sims = context.results.model_results[1].simulations
-    if length(sims) > nsims
-        data = Matrix(sims[end].data)
-        pop!(sims)
-        solved && (endo[:, ml .+ (1:periods)] .= transpose(data[2:periods+1, 1:n]))
-    end
-    err = lmmcp_maxerror(sm, endo, exo, steadystate, periods, pfws, m.mcps)
-    return solved && all(isfinite, view(endo, :, ml .+ (1:periods))), err, missing
-end
-
-# the largest absolute residual of the MCP (solve_stacked_problem.m, dynare_solve.m): residuals in
-# the solver's order (each bounded variable's row holds its equation, the swaps of get_residuals!),
-# 0 for a bounded variable at a bound (|distance| <= eps)
-function lmmcp_maxerror(sm::StackedModel, endo, exo, steadystate, periods, pfws, mcps)
-    n = sm.n
-    res = zeros(n * periods)
-    stacked_residuals!(res, sm, endo, exo, steadystate, periods)
-    lb, ub = pfws.lb, pfws.ub
-    length(lb) == n * periods || return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
-    for t in 1:periods
-        off = (t - 1) * n
-        for p in mcps
-            i, j = p[1] + off, p[2] + off
-            res[i], res[j] = res[j], res[i]
-        end
-        for v in 1:n
-            k = off + v
-            (isfinite(lb[k]) || isfinite(ub[k])) || continue
-            y = endo[v, sm.ml + t]
-            (y <= lb[k] + eps() || y >= ub[k] - eps()) && (res[k] = 0.0)
-        end
-    end
-    return any(isnan, res) ? NaN : maximum(abs, res; init = 0.0)
 end
 
 #
@@ -992,7 +912,8 @@ end
 on the stacked system with MATLAB's homotopy on the share of the shocks when the direct solve
 fails. The results are in `deterministic_simulation(context)` and, as before, in
 `context.results.model_results[1].simulations`. A failed simulation prints "Failed to solve
-perfect foresight model" and records `status = false`, as MATLAB.
+perfect foresight model" and records `status = false`, as MATLAB. A second `perfect_foresight_solver` without a new
+`perfect_foresight_setup` starts from the paths that the first one left (in MATLAB, `oo_.endo_simul` and `oo_.exo_simul`).
 """
 function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
     field = merge(field, Dict{String,Any}("options" => persistent_noprint!(context, get(field, "options", Dict{String,Any}()))))
@@ -1001,10 +922,12 @@ function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
         options = PerfectForesightOptions(context, field)
         return _perfect_foresight!(context, options)
     end
-    o = pf_solver_options(get(field, "options", Dict{String,Any}()))
+    o = pf_solver_options(persistent_solver_options!(context, get(field, "options", Dict{String,Any}())))
     haskey(context.workspaces, :perfect_foresight_setup) ||
         error("PERFECT_FORESIGHT_SOLVER: 'oo_.endo_simul' has wrong size. Did you run 'perfect_foresight_setup' ?")
-    setup = context.workspaces[:perfect_foresight_setup]::PerfectForesightSetup72
+    # after an earlier perfect_foresight_solver on the same setup, the state it left
+    setup = get(context.workspaces, :perfect_foresight_state,
+                context.workspaces[:perfect_foresight_setup])::PerfectForesightSetup72
     return perfect_foresight_solver_72!(context, setup, o)
 end
 
@@ -1110,6 +1033,12 @@ function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightS
                                              steady_state)
     if store
         context.workspaces[:deterministic_simulation] = results
+        # MATLAB's oo_.endo_simul, exo_simul, steady_state and exo_steady_state, from which another
+        # perfect_foresight_solver starts (the last solution is its guess; after a failure, the partial simulation)
+        context.workspaces[:perfect_foresight_state] =
+            PerfectForesightSetup72(periods, setup.first_simulation_period, copy(endo_simul), copy(exo_simul), copy(steady_state),
+                                    copy(status ? setup.exo_steady_state : st.exo_steady_state), setup.initial_steady_state,
+                                    setup.initial_exo_steady_state, setup.endval_steady, setup.endval_steady_nocheck)
         if status && recompute
             trends = context.results.model_results[1].trends
             if context.modfileinfo.has_endval
@@ -1405,7 +1334,7 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
     options = persistent_noprint!(context, get(field, "options", Dict{String,Any}()))
     constant_length = get(options, "pfwee.constant_simulation_length", false) == true
     delete!(options, "pfwee.constant_simulation_length")
-    o = pf_solver_options(options)
+    o = pf_solver_options(persistent_solver_options!(context, options))
     haskey(context.workspaces, :pfwee) ||
         error("perfect_foresight_with_expectation_errors_solver: run perfect_foresight_with_expectation_errors_setup first")
     pfwee = context.workspaces[:pfwee]::PfweeSetup

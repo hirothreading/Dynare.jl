@@ -775,7 +775,7 @@ shocks of period `t` known in its first period; the first period of the solution
 * `order = 0`: the exogenous variables are at their steady state after the first period (MATLAB
   sets the first period of every exogenous variable to the shock, so a variable with zero variance
   and a non-zero steady state is 0 in that period, as here). Solved as MATLAB does
-  (`stack_solve_algo = 7`, `solve_algo = 9`; with `lmmcp`, the PATH solver). When a period fails,
+  (`stack_solve_algo = 7`, `solve_algo = 9`; with `lmmcp`, `solve_algo = 10`). When a period fails,
   MATLAB's `extended_path_homotopy` (see [`extended_path_homotopy!`](@ref)).
 * `order >= 1` (stochastic extended path): the expectations of the next `order` periods are
   integrated over the shocks with the nodes and weights of `integration` (see

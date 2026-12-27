@@ -1,0 +1,85 @@
+case,modfile,defines
+zlb_original,zlb,-DS=3
+zlb_lmmcp,zlb,
+zlb_algo10,zlb,-DS=1
+zlb_path,zlb,-DS=4
+zlb_newton,zlb,-DS=2
+zlb_none,zlb,-DC=0
+zlb_first,zlb,-DFIRST=1
+zlb_equation,zlb,-DC=0 -DMCP=1
+zlb_tag,zlb,-DC=0 -DMCP=2
+zlb_both,zlb,-DC=5 -DMCP=1
+zlb_twice_i,zlb,-DC=1 -DMCP=1
+zlb_10,zlb,-DPERIODS=10
+zlb_upper,zlb,-DC=2
+zlb_upper_10,zlb,-DC=2 -DPERIODS=10
+zlb_two,zlb,-DC=3
+zlb_two_10,zlb,-DC=3 -DPERIODS=10
+zlb_param,zlb,-DC=4
+zlb_y,zlb,-DC=5
+zlb_i_pi,zlb,-DC=6
+zlb_far,zlb,-DC=7
+zlb_i_y,zlb,-DC=8
+zlb_three,zlb,-DC=9
+zlb_three_10,zlb,-DC=9 -DPERIODS=10
+zlb_two_lines,zlb,-DC=10
+zlb_not_constant,zlb,-DC=11
+zlb_complex_low,zlb,-DC=12
+zlb_complex_high,zlb,-DC=13
+zlb_minus_inf,zlb,-DC=14
+zlb_terminal,zlb,-DC=15
+zlb_empty,zlb,-DC=16
+zlb_at_steady,zlb,-DC=17
+zlb_nan,zlb,-DC=18
+zlb_shock,zlb,-DHIST=0 -DSHOCK=1
+zlb_shock_10,zlb,-DHIST=0 -DSHOCK=1 -DPERIODS=10
+zlb_negative_target,zlb,-DPIBAR=-1.0
+zlb_change,zlb,-DC=8 -DCMD=3
+zlb_welfare,zlb,-DDISCOUNT=0.98 -DWELFARE=1 -DINIT=1
+zlb_change_persistent,zlb,-DC=8 -DCMD=3 -DS=7
+zlb_linear_model,zlb,-DLINEAR=1
+zlb_linear_no_bound,zlb,-DLINEAR=1 -DC=0 -DINIT=1
+zlb_linear_no_bound_newton,zlb,-DLINEAR=1 -DC=0 -DS=2 -DINIT=1
+zlb_linear_approximation,zlb,-DS=5 -DINIT=1
+zlb_terminal_period,zlb,-DS=6
+zlb_stoch_simul,zlb,-DCMD=1 -DHIST=0
+zlb_ramsey_policy,zlb,-DCMD=2 -DHIST=0 -DDISCOUNT=0.98 -DINIT=1
+zlb_discretionary_policy,zlb,-DCMD=4 -DHIST=0
+zlb_osr,zlb,-DCMD=5 -DHIST=0
+zlb_stoch_simul_none,zlb,-DCMD=1 -DHIST=0 -DC=0
+nk_zlb,nk,
+nk_zlb_welfare,nk,-DWELFARE=1
+nk_algo10,nk,-DS=1
+nk_newton,nk,-DS=2
+nk_none,nk,-DC=0
+nk_param,nk,-DC=2
+nk_r_n,nk,-DC=3
+nk_two,nk,-DC=4
+nk_c,nk,-DC=5
+nk_far,nk,-DC=6
+nk_big,nk,-DSHOCK=2
+nk_hist,nk,-DHIST=1 -DC=3
+nk_10,nk,-DPERIODS=10
+nk_endval,nk,-DENDVAL=1 -DSHOCK=0
+nk_endval_binds,nk,-DENDVAL=1 -DSHOCK=0 -DC=7
+nk_errors,nk,-DERRORS=1
+growth_param,growth,
+growth_param_welfare,growth,-DWELFARE=1
+growth_low,growth,-DC=2
+growth_c,growth,-DC=3 -DE=6
+growth_hist,growth,-DHIST=1 -DE=0
+growth_newton,growth,-DS=2
+growth_none,growth,-DC=0
+nk_max,nk,-DUTILITY=1
+nk_max_two,nk,-DUTILITY=1 -DC=4
+nk_max_far,nk,-DUTILITY=1 -DC=6
+nk_max_welfare,nk,-DUTILITY=1 -DWELFARE=1
+growth_max,growth,-DUTILITY=1
+growth_max_c,growth,-DUTILITY=1 -DC=3 -DE=6
+nk_newton_first,nk,-DS=3
+nk_twice,nk,-DS=4
+nk_max_twice,nk,-DUTILITY=1 -DS=4
+cross,cross,
+cross_newton,cross,-DS=2
+backward,backward,
+forward,forward,

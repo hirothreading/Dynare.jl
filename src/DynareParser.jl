@@ -345,6 +345,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             elseif startswith(lstrip(field["string"]), "options_.noprint")
                 # MATLAB's `options_.noprint = <value>;` (src/small_commands.jl)
                 set_noprint!(context, field["string"])
+            elseif occursin(SOLVER_OPTION_LINE, field["string"])
+                # MATLAB's `options_.stack_solve_algo = <value>;` and `options_.solve_algo = <value>;`
+                # (src/perfectforesight/lmmcp.jl)
+                set_solver_option!(context, field["string"])
             elseif is_graph_native_statement(field["string"])
                 # trace_plot, mh_autocorrelation_function, generate_trace_plots and their options
                 # (src/estimation/posterior_graphs.jl)
@@ -405,8 +409,6 @@ function parse_statements!(context::Context, statements::Vector{Any})
             realtime_shock_decomposition!(context, field)
         elseif statementname == "resid"
             resid!(context, field)
-        elseif statementname == "ramsey_constraints"
-            ramsey_constraints!(context, field)
         elseif statementname == "ramsey_model"
             ramsey_model!(context, field)
         elseif statementname == "ramsey_policy"
@@ -676,14 +678,6 @@ function get_mcps!(mcps::Vector{Tuple{Int,Int,String,String}},
             haskey(cc, "upper_bound") &&
                 push!(mcps, (haskey(cc, "lower_bound") ? iv : i, iv, "<", string(cc["upper_bound"])))
         end
-    end
-end
-
-function ramsey_constraints!(context, field)
-    for c in field["ramsey_model_constraints"]
-        p1, p2, p3 = split(c["constraint"], limit = 3)
-        eq = context.symboltable[p1].orderintype
-        push!(context.models[1].mcps, (eq, eq, p2, p3))
     end
 end
 
