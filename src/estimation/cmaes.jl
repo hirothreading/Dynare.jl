@@ -416,3 +416,40 @@ function cmaes(f, x0::AbstractVector{<:Real}, bounds::Union{Nothing, AbstractMat
     retcode = "tolfun" in stopflag || "tolx" in stopflag ? 1 : all(==("warnconditioncov"), stopflag) ? 2 : -1
     return CmaesResult(best_f, best_x, countiter, evals + 1, retcode, join(stopflag, " "))
 end
+
+# the options of the command estimation: the generations are printed only with 'verbosity' in optim, as with its other optimizers
+# (MATLAB prints them by default)
+function estimation_cmaes_options(optim::AbstractString)
+    asked = !isempty(optim) && any(p -> p.first == "verbosity" && p.second != 0, read_key_value_string(optim))
+    return cmaes_options_from_optim(optim; silent_optimizer = !asked)
+end
+
+"""
+    posterior_mode_cmaes!(context, initialvalue, observations, varobs; options = CmaesOptions(), rng = Random.default_rng(),
+                          trace = nothing, ntasks = mode_search_default_ntasks())
+
+The posterior mode search of `estimation` with `mode_compute = 9`: CMA-ES ([`cmaes`](@ref)) from `initialvalue`, on the parameters in
+MATLAB's order (as newrat), within the bounds that MATLAB gives it ([`mode_search_bounds`](@ref)). The value is `Inf` where there is no solution
+(dsge_likelihood.m), without a penalty. The search is serial. The mode, its standard deviations and covariance (the inverse of MATLAB's
+hessian.m Hessian, which matlab/estimation/dynare_estimation_1.m computes after it as after csminwel, Dynare 7.2) and the Laplace
+approximation are stored as for newrat, the Hessian evaluated by `ntasks` parallel tasks.
+
+`rng` is the source of the draws (see [`cmaes`](@ref)): by default Julia's default generator, which every run of a `.mod` file seeds and
+`set_dynare_seed` changes, so that the same file gives the same mode. MATLAB's draws can't be reproduced.
+"""
+function posterior_mode_cmaes!(context, initialvalue, observations, varobs; options = CmaesOptions(), rng = Random.default_rng(),
+                               trace = nothing, ntasks::Integer = mode_search_default_ntasks())
+    start = mode_search_steady_state_start(context)
+    f = newrat_objective(context, observations, varobs; steady_state_start = start)
+    perm = matlab_parameter_order(context.work.estimated_parameters)
+    iperm = invperm(perm)
+    f_matlab_order = x -> f(x[iperm])
+    bounds = hcat(mode_search_bounds(context)...)[perm, :]
+    _, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
+    return with_one_blas_thread(ntasks > 1) do
+        res = cmaes(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options; rng = rng, trace = trace)
+        mode = res.x[iperm]
+        (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
+                                           steady_state_start = start)...)
+    end
+end

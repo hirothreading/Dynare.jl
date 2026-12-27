@@ -145,14 +145,16 @@ function osr_state_gaps(case, v)
     return gaps
 end
 
-# the statements of the file again, each osr with MATLAB's optimum in the place of the search
+# the statements of the file again, each osr with MATLAB's optimum in the place of the search (of a search by CMA-ES only the
+# optimum of the last command is in the fixtures)
 function osr_at_matlab_optimum!(context, statements, case)
     run = 0
     osr_quiet() do
         for statement in statements
             if statement["statementName"] == "osr"
                 run += 1
-                x = OSR_FX[case][("run$run", "x")]
+                x = case in OSR_CMAES ? [only(OSR_FX[case][("optim_param", p)]) for p in split(OSR_INFO[(case, "osr_params")])] :
+                    OSR_FX[case][("run$run", "x")]
                 at_optimum(f, x0, options; rng) = Dynare.CsminwelResult(f(x)[1], x, Float64[], zeros(0, 0), 0, 1, 0, "MATLAB's optimum")
                 Dynare.osr!(context, statement; minimize = at_optimum)
             else
@@ -182,8 +184,8 @@ end
 # cases that the preprocessor of Dynare 7.2 accepts and the pinned one doesn't
 const OSR_RUN_CASES = [c for c in OSR_CASE_LIST if PP_72 || !occursin('7', c.flags)]
 osr_failed(name) = OSR_INFO[(name, "failed")] == "1"
-# optimizers that Dynare.jl doesn't have: MATLAB runs, Dynare.jl stops
-const OSR_NO_OPTIMIZER = ("installed_example_algo_9", "bounds_algo_9")
+# CMA-ES: its searches with MATLAB's draws are in ../cmaes_commands. Here only its results, with the draws of Dynare.jl
+const OSR_CMAES = ("installed_example_algo_9", "bounds_algo_9")
 # two unit roots: MATLAB gives a finite variance to a nonstationary variable (README.md, "Differences from MATLAB")
 const OSR_MATLAB_FAULT = "two_unit_roots_weighted"
 # (case, point) where MATLAB's penalty isn't reproduced: the numerical solver stops at another point without solution, in
@@ -359,7 +361,7 @@ end
             (case, run) in OSR_REPLAY_BROKEN ? (@test_broken c.ok) : (@test c.ok)
         end
     end
-    @testset "$(case.name)" for case in filter(c -> !(osr_failed(c.name) || c.name in OSR_NO_OPTIMIZER || c.name == OSR_MATLAB_FAULT), OSR_RUN_CASES)
+    @testset "$(case.name)" for case in filter(c -> !(osr_failed(c.name) || c.name in OSR_CMAES || c.name == OSR_MATLAB_FAULT), OSR_RUN_CASES)
         name = case.name
         outcome = osr_run(case) do context, statements
             osr_check_search(name, context)
@@ -441,12 +443,28 @@ end
             end
         end
     end
-    @testset "optimizers and options that Dynare.jl doesn't have" begin
-        for name in OSR_NO_OPTIMIZER
-            osr_case(name) in OSR_RUN_CASES || continue
-            e = osr_run(osr_case(name))
-            @test e isa ErrorException && occursin("opt_algo = 9 (CMA-ES) is not supported", e.msg)
+    @testset "CMA-ES with osr_params_bounds: $name" for name in OSR_CMAES
+        osr_case(name) in OSR_RUN_CASES || continue
+        outcome = osr_run(osr_case(name)) do context, statements
+            r = osr_results(context).osr
+            fval = only(OSR_FX[name][("osr", "objective_function")])
+            # other draws than MATLAB's: the same end within the stopping rule (values of the last generations within 1e-7 of each other;
+            # the bound of ../cmaes)
+            @printf("  %-26s search with the draws of Dynare.jl: objective %.10g (MATLAB %.10g)\n", name, r.objective_function, fval)
+            @test abs(r.objective_function - fval) <= 1e-6 && r.optimization_info.exitflag == 1
+            # the bound that MATLAB's optimum is at
+            bound, p = name == "bounds_algo_9" ? (2.5, :gamma_inf_) : (100.0, :alpha)
+            @test only(OSR_FX[name][("optim_param", String(p))]) == bound && r.optim_params[p] == bound
+            osr_at_matlab_optimum!(context, statements, name)
+            gaps = osr_state_gaps(name, osr_values(context))
+            worst = argmax(gaps)
+            @printf("  %-26s at MATLAB's optimum: largest gap %.1e (%s)\n", "", gaps[worst], worst)
+            @test gaps[worst] <= OSR_TOL
+            return context
         end
+        @test outcome isa Dynare.Context
+    end
+    @testset "optimizers and options that Dynare.jl doesn't have" begin
         context = osr_run(osr_case("maxit"))
         command(options...; symbols = String[]) = osr_quiet() do
             Dynare.osr!(context, Dict{String, Any}("options" => Dict{String, Any}("order" => 1, "irf" => 0, options...), "symbol_list" => symbols))

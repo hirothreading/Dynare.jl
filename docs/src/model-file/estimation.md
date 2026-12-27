@@ -469,7 +469,10 @@ The number of points of each grid (plus the mode). Default: `20`.
 
 `5` (newrat, the default), `4` (csminwel, Christopher Sims' optimizer as
 MATLAB Dynare ships it, with MATLAB's random perturbation of its "cliff"
-step), `8` (Dynare's own Nelder-Mead simplex) or `0` (no mode search: the
+step), `8` (Dynare's own Nelder-Mead simplex), `9` (CMA-ES, an evolution
+strategy that searches at random within the bounds of the parameters; its
+draws are not MATLAB's, so it ends at the same mode only up to its
+tolerances) or `0` (no mode search: the
 mode comes from `mode_file`; without `mode_file`, no MCMC is run). After a
 search, the posterior covariance is the inverse of MATLAB Dynare's
 numerical Hessian.
@@ -487,6 +490,10 @@ Options of the optimizer, as in MATLAB Dynare. With `mode_compute = 5`
 `'MaxFunEvals'` (default: `'MaxFunEvalFactor'`, 500, times the number of
 parameters), which hold for each of the at most three rounds of the search,
 `'TolFun'` and `'TolX'` (1e-4), `'InitialSimplexSize'` (0.05) and
+`'verbosity'`. With `mode_compute = 9` (CMA-ES): `'MaxIter'` (generations),
+`'MaxFunEvals'` (tested at the end of a generation), `'TolFun'` and `'TolX'`
+(1e-7), `'verbosity'`, `'SaveFiles'` (no effect: no file is written) and
+`'CMAESResume'` (0 only). The generations are printed only with
 `'verbosity'`. An unknown name
 gives a warning, as in MATLAB Dynare; `optim` is ignored with
 `mode_compute = 0`.

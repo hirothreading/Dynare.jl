@@ -1,0 +1,78 @@
+# Information on the runs of osr with opt_algo = 9: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-27
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+installed_example,failed,0
+installed_example,lastwarn,
+installed_example,optim_message,tolfun tolhistfun
+suite_param_bounds,failed,0
+suite_param_bounds,lastwarn,Initial point was out of bounds corrected
+suite_param_bounds,optim_message,tolfun
+suite_algo_9,failed,0
+suite_algo_9,lastwarn,
+suite_algo_9,optim_message,tolfun
+basic_iter,failed,0
+basic_iter,lastwarn,
+basic_iter,optim_message,maxiter
+one_param,failed,0
+one_param,lastwarn,
+one_param,optim_message,tolfun
+two_params,failed,0
+two_params,lastwarn,
+two_params,optim_message,tolfun
+binds,failed,0
+binds,lastwarn,
+binds,optim_message,tolhistfun
+start_outside,failed,0
+start_outside,lastwarn,Initial point was out of bounds corrected
+start_outside,optim_message,maxiter
+stale_bounds,failed,0
+stale_bounds,lastwarn,Initial point was out of bounds corrected
+stale_bounds,optim_message,maxiter
+optim_evals,failed,0
+optim_evals,lastwarn,
+optim_evals,optim_message,maxfunevals
+optim_tolerances,failed,0
+optim_tolerances,lastwarn,
+optim_tolerances,optim_message,tolfun
+optim_unknown,failed,0
+optim_unknown,lastwarn,cmaes: Unknown option (NumgradEpsilon)!
+optim_unknown,optim_message,maxiter
+not_linear,failed,0
+not_linear,lastwarn,
+not_linear,optim_message,maxiter
+unit_root_weighted,failed,0
+unit_root_weighted,lastwarn,
+unit_root_weighted,optim_message,equalfunvals
+taylor_no_solution,failed,0
+taylor_no_solution,lastwarn,
+taylor_no_solution,optim_message,tolfun
+taylor_numerical,failed,0
+taylor_numerical,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+taylor_numerical,optim_message,maxiter
+planner_o1,failed,0
+planner_o1,lastwarn,
+planner_o1,optim_message,tolx
+planner_costpush,failed,0
+planner_costpush,lastwarn,
+planner_costpush,optim_message,tolfun
+planner_iter,failed,0
+planner_iter,lastwarn,
+planner_iter,optim_message,maxiter
+start_no_solution,failed,1
+start_no_solution,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+start_no_solution,lastwarn,
+maxit,failed,1
+maxit,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+maxit,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+tolf,failed,1
+tolf,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+tolf,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+maxit_before,failed,1
+maxit_before,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+maxit_before,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+bounds_then_csminwel,failed,1
+bounds_then_csminwel,message,OSR: OSR with bounds on parameters requires a constrained optimizer i.e. opt_algo= 1 2 or 9.
+bounds_then_csminwel,lastwarn,
+inverted_bounds,failed,1
+inverted_bounds,message,Initial search volume (SIGMA) must be greater than zero
+inverted_bounds,lastwarn,

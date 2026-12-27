@@ -1,0 +1,8 @@
+# The estimation cases (mode_compute = 9): name|model file (of this folder or ../simplex)|options of the estimation command.
+sw_four_iter|sw_four|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9, optim=('MaxIter',10)
+sw_four_evals|sw_four|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9, optim=('MaxFunEvals',60,'TolFun',1e-5,'TolX',1e-5)
+sw_four_trunc|sw_four|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9, prior_trunc=0.001, optim=('MaxIter',12)
+sw_four_all|sw_four|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9
+sw_five_all|sw_few|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9
+sw_open_iter|sw_open|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=9, optim=('MaxIter',15)
+nkm_iter|nkm|datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=9, prior_trunc=0.2, optim=('MaxIter',4)

@@ -240,19 +240,15 @@ const CMAES_WARNINGS = ["out of bounds" => r"out of bounds", "Non-finite fitness
         end
     end
     @testset "$(case.name)" for case in CMAES_OSR_CASES
-        # the objective of osr (Dynare.osr_objective) at the start of the command. osr itself stops at opt_algo = 9 for now: the blocks
-        # and commands before it are read from the JSON of the file and applied to the model
+        # the objective of osr (Dynare.osr_objective) at the start of the command: the blocks and commands before it are read from the JSON
+        # of the file and applied to the model (the command itself: ../cmaes_commands)
         mktempdir() do tmp
             model = read(joinpath(CMAES_DIR, "osr_example.mod"), String)
             write(joinpath(tmp, "model.mod"), model * "\nstoch_simul(order=1,irf=0);\n")
             write(joinpath(tmp, "commands.mod"), model * "\n" * case.commands * "\n")
             cd(tmp) do
                 context = redirect_stdout(() -> dynare("model.mod", "stoponerror"), devnull)
-                try
-                    redirect_stdout(() -> dynare("commands.mod", "stoponerror"), devnull)
-                catch e
-                    e isa ErrorException && occursin("opt_algo = 9", e.msg) || rethrow()
-                end
+                redirect_stdout(() -> dynare("commands.mod", "stoponerror"), devnull)
                 for statement in Dynare.parseJSON("commands")["statements"]
                     statement["statementName"] in ("optim_weights", "osr_params", "osr_params_bounds") &&
                         Dynare.parse_statements!(context, Any[statement])

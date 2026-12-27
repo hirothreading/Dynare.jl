@@ -333,7 +333,8 @@ function translate_estimation_options(options)
     return new_options
 end
 
-function estimation!(context, field::Dict{String, Any})
+# cmaes_rng: the source of the draws of mode_compute = 9 (posterior_mode_cmaes!); the parity tests give MATLAB's
+function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.default_rng())
     occbin_fast_kalman_filter_check(context, field["options"])
     opt = translate_estimation_options(field["options"])
     # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
@@ -409,14 +410,15 @@ function estimation!(context, field::Dict{String, Any})
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
     forecast_var_list = String.(get(field, "symbol_list", String[]))
     initial_parameter_values = get_initial_value_or_mean(context = context)
-    options.mode_compute in (0, 4, 5, 8) ||
-        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel), 5 (newrat) and 8 (simplex))")
+    options.mode_compute in (0, 4, 5, 8, 9) ||
+        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel), 5 (newrat), 8 (simplex) and 9 (CMA-ES))")
     # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
     # mode_compute = 0
     newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim) : NewratOptions()
     csminwel_options = options.mode_compute == 4 ?
         csminwel_options_from_optim(options.optim, length(context.work.estimated_parameters)) : CsminwelOptions()
     simplex_options = options.mode_compute == 8 ? simplex_options_from_optim(options.optim) : SimplexOptions()
+    cmaes_options = options.mode_compute == 9 ? estimation_cmaes_options(options.optim) : CmaesOptions()
     mode_file_covariance = nothing
     if !isempty(options.mode_file)
         # as MATLAB's dynare_estimation_init.m: the mode file gives the mode (mode_compute = 0) or
@@ -460,7 +462,7 @@ function estimation!(context, field::Dict{String, Any})
         return nothing
     end
     mode = mode_covariance = nothing
-    if options.mode_compute in (4, 5, 8)
+    if options.mode_compute in (4, 5, 8, 9)
         if options.mode_compute == 5
             (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations,
                                                                          varobs; options = newrat_options)
@@ -470,6 +472,11 @@ function estimation!(context, field::Dict{String, Any})
             (res, mode, tstdh, mode_covariance) = posterior_mode_simplex!(context, initial_parameter_values, observations,
                                                                           varobs; options = simplex_options)
             options.display && println("simplex: $(res.message) ($(res.iterations) iterations, " *
+                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
+        elseif options.mode_compute == 9
+            (res, mode, tstdh, mode_covariance) = posterior_mode_cmaes!(context, initial_parameter_values, observations,
+                                                                        varobs; options = cmaes_options, rng = cmaes_rng)
+            options.display && println("cmaes: $(res.message) ($(res.iterations) iterations, " *
                                        "$(res.fcount) evaluations; minus log posterior $(res.fval))")
         else
             (res, mode, tstdh, mode_covariance) = posterior_mode_csminwel!(context, initial_parameter_values, observations,

@@ -1,9 +1,10 @@
 # Optimal simple rules: the commands osr and osr_params, the blocks optim_weights and osr_params_bounds.
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+osr/run.m, matlab/+osr/objective.m,
-# matlab/+osr/get_variance_of_endogenous_variables.m, and the csminwel and simplex branches of
-# matlab/optimization/dynare_minimize_objective.m. The optimizers are csminwel1 (src/estimation/csminwel.jl) and
-# simplex_optimization_routine (src/estimation/simplex.jl), the welfare stochastic_welfare (src/optimal_policy.jl).
+# matlab/+osr/get_variance_of_endogenous_variables.m, and the csminwel, simplex and CMA-ES branches (4, 8 and 9) of
+# matlab/optimization/dynare_minimize_objective.m. The optimizers are csminwel1 (src/estimation/csminwel.jl),
+# simplex_optimization_routine (src/estimation/simplex.jl) and cmaes (src/estimation/cmaes.jl), the welfare
+# stochastic_welfare (src/optimal_policy.jl).
 
 """
     OsrState
@@ -12,7 +13,8 @@ What the statements of `osr` share (`context.workspaces[:osr]`), MATLAB's `M_.os
 one command to the next: the indices of the parameters of `osr_params` (`parameters`), their `bounds` (`nothing` without an
 `osr_params_bounds` block), the `weights` of `optim_weights` (as given: not made symmetric) and the variables of the block
 (`variables`), `opt_algo`, `maxit`, `tolf`, `optim` (MATLAB's `options_.optim_opt`), `silent_optimizer`. `rng` is the source of
-csminwel's random numbers, which MATLAB takes from its global stream: a second command goes on where the first one stopped.
+csminwel's random numbers, which MATLAB takes from its global stream: a second command goes on where the first one stopped (the draws of
+CMA-ES come from Julia's default generator, see [`osr!`](@ref)).
 """
 Base.@kwdef mutable struct OsrState
     parameters::Vector{Int} = Int[]
@@ -76,7 +78,8 @@ end
     osr_params_bounds!(context, field)
 
 The `osr_params_bounds` block: lower and upper bounds of the parameters of `osr_params` (which must come first), infinite for those
-that the block leaves out. `osr` rejects them with csminwel and the simplex, which have no bounds.
+that the block leaves out. Only `opt_algo = 9` (CMA-ES) uses them; `osr` rejects them with csminwel and the simplex, which have no
+bounds. As in MATLAB they stay, by position, when a later `osr_params` names other parameters.
 """
 function osr_params_bounds!(context::Context, field::AbstractDict)
     state = osr_state(context)
@@ -238,7 +241,6 @@ const OSR_OPTIMIZERS = Dict(
     2 => "simulated annealing",
     3 => "fminunc, of MATLAB's Optimization Toolbox",
     7 => "fminsearch, of MATLAB",
-    9 => "CMA-ES",
     12 => "particleswarm, of MATLAB's Global Optimization Toolbox",
     101 => "SolvOpt",
     102 => "simulannealbnd, of MATLAB's Global Optimization Toolbox")
@@ -280,6 +282,11 @@ function osr_simplex_options(state::OsrState)
                           maxfcallfactor = o.maxfcallfactor, delta_factor = o.delta_factor, verbose = osr_verbose(state, o.verbose))
 end
 
+# the options of CMA-ES for osr: those of the branch 9 of dynare_minimize_objective.m
+osr_cmaes_options(state::OsrState) = cmaes_options_from_optim(state.optim; silent_optimizer = state.silent_optimizer, command = "osr")
+# CMA-ES with the bounds of osr_params_bounds, called as the other optimizers
+osr_cmaes(bounds) = (f, x0, options; rng) -> cmaes(f, x0, bounds, options; rng = rng)
+
 # the objective as each optimizer sees osr.objective, which always returns the exit flag 1. MATLAB's csminwel never stops with "Bad
 # initial parameter": the penalty of the first evaluation is given as a value
 function osr_csminwel_objective(f)
@@ -293,19 +300,20 @@ function osr_csminwel_objective(f)
         return fx, i1, i4, vx
     end
 end
-# the simplex uses the value alone: 1e8 where the model has no solution, without the penalty
+# the simplex uses the value alone: 1e8 where the model has no solution, without the penalty (so does CMA-ES, which takes the
+# first output of the objective)
 osr_simplex_objective(f) = x -> (f(x)[1], true)
 
 """
-    osr!(context, field; minimize = nothing, kwargs...)
+    osr!(context, field; minimize = nothing, cmaes_rng = Random.default_rng(), kwargs...)
 
 The `osr` command: the values of the parameters of `osr_params` that minimize the weighted variances of `optim_weights` (order 1),
 or maximize the unconditional welfare of the `planner_objective`; then the parameters are set to them and `stoch_simul` runs
 with the same options and variables. Ported from matlab/+osr/run.m (Dynare 7.2). The results are in
 `context.results.model_results[1].osr` ([`OsrResults`](@ref)) and in those of `stoch_simul`.
 
-Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, the default, or 8, Dynare's simplex: the others raise an error),
-`optim`, `maxit` and `tolf` (deprecated; with csminwel only), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
+Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, the default, 8, Dynare's simplex, or 9, CMA-ES, the only one that
+accepts an `osr_params_bounds` block: the others raise an error), `optim`, `maxit` and `tolf` (deprecated; with csminwel only), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
 without it, the order is that of the last `osr` or `stoch_simul`, or 2, which `optim_weights` doesn't accept.
 `analytic_derivation` and `analytic_derivation_mode` raise an error. The preprocessor turns `planner_discount` into
 the value of the parameter `optimal_policy_discount_factor`.
@@ -313,10 +321,14 @@ the value of the parameter `optimal_policy_discount_factor`.
 As in MATLAB a start where the model has no solution is not an error: the optimizer starts from the penalty (1e8 and more). MATLAB
 doesn't report it (its test can't succeed); here a warning does.
 
-`minimize(f, x0, options; rng)` replaces the optimizer (used by the parity tests to replay MATLAB's search); the other keywords
-go to `stoch_simul`.
+CMA-ES minimizes the loss itself (1e8 without a solution, no penalty). Its random draws come from `cmaes_rng`, by default Julia's
+default generator, which every run of a `.mod` file seeds and `set_dynare_seed` changes: the same file gives the same result. They are
+not MATLAB's (its `randn` can't be reproduced), and a csminwel search later in the same file doesn't see that MATLAB's stream moved.
+
+`minimize(f, x0, options; rng)` replaces the optimizer (used by the parity tests to replay MATLAB's search; they give CMA-ES MATLAB's
+draws with `cmaes_rng`); the other keywords go to `stoch_simul`.
 """
-function osr!(context::Context, field::AbstractDict; minimize = nothing, kwargs...)
+function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_rng = Random.default_rng(), kwargs...)
     is_discretionary_policy(context) && error_with_discretionary_policy("osr")
     context.modfileinfo.has_ramsey_model && error("osr: not supported by Dynare.jl in a model with ramsey_model")
     ensure_model_functions!(context)
@@ -391,11 +403,12 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, kwargs.
                   "the optimizer starts from a penalty and may not find a solution"
         display && @printf("\nOSR: Initial value of the objective function: %g \n\n", loss)
         check_osr_optimizer(state)
-        optimizer, objective, optimizer_options = state.opt_algo == 8 ?
-            (simplex_optimization_routine, osr_simplex_objective(f), osr_simplex_options(state)) :
-            (csminwel1, osr_csminwel_objective(f), osr_csminwel_options(state, length(x0)))
+        optimizer, objective, optimizer_options, rng =
+            state.opt_algo == 9 ? (osr_cmaes(state.bounds), f, osr_cmaes_options(state), cmaes_rng) :
+            state.opt_algo == 8 ? (simplex_optimization_routine, osr_simplex_objective(f), osr_simplex_options(state), state.rng) :
+            (csminwel1, osr_csminwel_objective(f), osr_csminwel_options(state, length(x0)), state.rng)
         minimize === nothing && (minimize = optimizer)
-        runtime = @elapsed (result = minimize(objective, x0, optimizer_options; rng = state.rng))
+        runtime = @elapsed (result = minimize(objective, x0, optimizer_options; rng = rng))
         results.osr = OsrResults(objective_function = result.fval,
                                  optim_params = NamedTuple{Tuple(Symbol.(names))}(Tuple(result.x)),
                                  error_indicator = 1,
@@ -425,17 +438,17 @@ end
 osr_opt_algo(v::Real) = Int(v)
 osr_opt_algo(v::AbstractString) = something(tryparse(Int, v), String(v))
 
-# the errors of run.m on opt_algo and the bounds, then those of dynare_minimize_objective.m; csminwel (4) and the simplex (8) are the
-# ones here
+# the errors of run.m on opt_algo and the bounds, then those of dynare_minimize_objective.m; csminwel (4), the simplex (8) and
+# CMA-ES (9) are the ones here
 function check_osr_optimizer(state::OsrState)
     a = state.opt_algo
     a in (5, 6, 10, 11) && error("OSR: OSR does not support opt_algo=$a.")
     state.bounds === nothing || isempty(state.bounds) || a in (1, 2, 9) || a isa String ||
         error("OSR: OSR with bounds on parameters requires a constrained optimizer, i.e. opt_algo= 1,2 or 9.")
-    a in (4, 8) && return nothing
+    a in (4, 8, 9) && return nothing
     a isa String &&
-        error("osr: opt_algo = $a: an optimizer given by the name of a function is not supported by Dynare.jl (only opt_algo = 4, csminwel, and 8, simplex)")
+        error("osr: opt_algo = $a: an optimizer given by the name of a function is not supported by Dynare.jl (only opt_algo = 4, csminwel, 8, simplex, and 9, CMA-ES)")
     a == 13 && error("Option mode_compute=13 is available only for method_of_moments estimation.")
     haskey(OSR_OPTIMIZERS, a) || error("Optimization algorithm $a is unknown!")
-    error("osr: opt_algo = $a ($(OSR_OPTIMIZERS[a])) is not supported by Dynare.jl yet (only opt_algo = 4, csminwel, and 8, simplex)")
+    error("osr: opt_algo = $a ($(OSR_OPTIMIZERS[a])) is not supported by Dynare.jl yet (only opt_algo = 4, csminwel, 8, simplex, and 9, CMA-ES)")
 end

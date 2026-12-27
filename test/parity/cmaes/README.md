@@ -2,7 +2,7 @@
 
 `src/estimation/cmaes.jl` against MATLAB Dynare 7.2's `matlab/optimization/cmaes.m`, called as the case 9 of
 `matlab/optimization/dynare_minimize_objective.m` calls it (its initial standard deviations, options and exit flag). The function only: `osr`
-and `estimation` don't use it yet.
+with `opt_algo = 9` and `estimation` with `mode_compute = 9` are in `../cmaes_commands`.
 
 ## Files
 

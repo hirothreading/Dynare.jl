@@ -39,7 +39,8 @@ The cases with a `planner_objective` need the preprocessor of Dynare 7.2 (`DYNAR
 | `start_no_solution*`, `start_recovers` | a start where the model has no solution: the search starts from the penalty, and stays there or leaves |
 | `taylor_*` | a nonlinear model: with a `steady_state_model` block, a numerical steady state, a parameter that changes it, a block that is wrong away from the start |
 | `planner_*` | `planner_objective`: orders 1 and 2, linear-quadratic (`planner_lq*`), `huge_number`, no discount (infinite welfare), a complex objective, a start without solution, two commands, then `evaluate_planner_objective` |
-| `installed_example_algo_9`, `bounds_*`, `algo_*` | the other optimizers and `osr_params_bounds`: errors in Dynare.jl |
+| `installed_example_algo_9`, `bounds_algo_9` | CMA-ES with `osr_params_bounds`: the end of a search with the draws of Dynare.jl, and all the results at MATLAB's optimum (MATLAB's draws replayed: `../cmaes_commands`) |
+| `bounds_algo_4`, `bounds_algo_8`, `algo_*` | bounds with an optimizer that has none, the optimizers that `osr` rejects: errors |
 | `order_*`, `infinite_weight`, `nan_*`, `backward`, `no_shock`, `maxit_algo_8`, `loglinear`, `no_params`, `no_weights`, `weights_and_objective`, `bounds_before_params`, `planner_analytic` | what MATLAB, or its preprocessor, rejects |
 
 ## Measured noise of the searches and the replays
@@ -91,4 +92,3 @@ cases the bound of the parameters is below 3e-4 of their value.
 - `no_shock`: a model without `varexo` stops with the message of `stoch_simul`; MATLAB with an index out of bounds.
 - `nan_other_parameter`: both stop at the end, Dynare.jl because the solver of the steady state failed, MATLAB because the
   steady state has NaN.
-- `installed_example_algo_9`, `bounds_algo_9`: MATLAB runs CMA-ES, Dynare.jl stops.
