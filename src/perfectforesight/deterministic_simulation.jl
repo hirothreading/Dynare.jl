@@ -25,6 +25,22 @@ mutable struct PerfectForesightSetup72
     initial_exo_steady_state::Vector{Float64}
     endval_steady::Bool
     endval_steady_nocheck::Bool
+    controlled_paths::ControlledPaths    # empty without a perfect_foresight_controlled_paths block
+end
+PerfectForesightSetup72(args::Vararg{Any,10}) = PerfectForesightSetup72(args..., ControlledPeriod[])
+
+"""
+    PartialSimulation72
+
+A simulation of a share of the shocks (MATLAB's `oo_.deterministic_simulation.sim1` and `sim2`), from which the linearization
+fallbacks of the homotopy extrapolate.
+"""
+struct PartialSimulation72
+    endo_simul::Matrix{Float64}
+    exo_simul::Matrix{Float64}
+    steady_state::Vector{Float64}
+    exo_steady_state::Vector{Float64}
+    homotopy_completion_share::Float64
 end
 
 """
@@ -36,7 +52,10 @@ the solution was found), `error` (largest absolute residual of the stacked syste
 `stack_solve_algo=7`, purely backward/forward/static models, `linear_approximation`),
 `homotopy_iterations`, `homotopy_completion_share`, `homotopy_linearization` and
 `homotopy_marginal_linearization`, with the simulated `endo_simul` and `exo_simul` (same layout
-as `PerfectForesightSetup72`) and the `steady_state` used as terminal condition.
+as `PerfectForesightSetup72`) and the `steady_state` used as terminal condition;
+`controlled_paths_by_period` (one `ControlledPeriod` per period, empty without controlled paths; after
+the expectation-errors solver, that of the last problem solved); `sim1` and `sim2`, the partial
+simulations of the two linearization fallbacks (`nothing` when they weren't used).
 """
 mutable struct DeterministicSimulationResults
     status::Bool
@@ -49,6 +68,9 @@ mutable struct DeterministicSimulationResults
     endo_simul::Matrix{Float64}
     exo_simul::Matrix{Float64}
     steady_state::Vector{Float64}
+    controlled_paths_by_period::ControlledPaths
+    sim1::Union{Nothing,PartialSimulation72}
+    sim2::Union{Nothing,PartialSimulation72}
 end
 
 """
@@ -63,6 +85,13 @@ deterministic_simulation(context::Context = context) =
 const PF_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_period",
                           "simul.last_simulation_period", "simul.endval_steady",
                           "simul.endval_steady_nocheck")
+
+# a period of the preprocessor's JSON: an integer or a date, annual ones (dates('2001Y')) included, which parse_dynare_date
+# doesn't read
+function simulation_date(s)
+    m = s isa AbstractString ? match(r"^(?:dates\(')?(-?\d+)[YyAa]1?(?:'\))?$", s) : nothing
+    return isnothing(m) ? parse_dynare_date(s) : YearSE(parse(Int, m.captures[1]))
+end
 
 # number of periods from d1 to d2 (dates of the same frequency)
 date_difference(d2, d1) = date_index(d2) - date_index(d1)
@@ -90,9 +119,9 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     # earlier initval_file (histvalf_initvalf.m)
     periods = Int(get(options, "periods", get(context.workspaces, :initval_file_periods, 0)))
     first_period = haskey(options, "simul.first_simulation_period") ?
-        parse_dynare_date(options["simul.first_simulation_period"]) : nothing
+        simulation_date(options["simul.first_simulation_period"]) : nothing
     last_period = haskey(options, "simul.last_simulation_period") ?
-        parse_dynare_date(options["simul.last_simulation_period"]) : nothing
+        simulation_date(options["simul.last_simulation_period"]) : nothing
     if periods == 0
         if isnothing(first_period) || isnothing(last_period)
             error("Options first_simulation_period and last_simulation_period must be set when periods is not provided")
@@ -127,6 +156,7 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         println("\nPERFECT_FORESIGHT_SETUP: Problem with the declaration of the expected shocks:\n", join(unique(mess), "\n"))
         error("PERFECT_FORESIGHT_SETUP: Please check the declaration of the shocks or increase the number of periods in the simulation.")
     end
+    controlled = controlled_paths_by_period(context, periods, first_period)
     trends = context.results.model_results[1].trends
     ss, xss = current_steady_state(context)
     if context.modfileinfo.has_endval
@@ -204,7 +234,7 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         read_pf_datafile!(context, datafile, endo_simul, exo_simul)
     end
     setup = PerfectForesightSetup72(periods, first_period, endo_simul, exo_simul, ss, xss,
-                                    initial_ss, initial_xss, endval_steady, endval_steady_nocheck)
+                                    initial_ss, initial_xss, endval_steady, endval_steady_nocheck, controlled)
     context.workspaces[:perfect_foresight_setup] = setup
     delete!(context.workspaces, :perfect_foresight_state)
     work.perfect_foresight_setup["periods"] = periods
@@ -461,12 +491,15 @@ function stacked_residuals!(res::AbstractVector{Float64}, sm::StackedModel, endo
 end
 
 """
-    stacked_jacobian(sm, endo, exo, steadystate, periods)
+    stacked_jacobian(sm, endo, exo, steadystate, periods; controlled = ControlledPeriod[])
 
 Sparse Jacobian of the stacked system (rows: periods × equations, columns: periods × variables).
+Where a path is controlled, the column of the controlled endogenous variable holds the derivatives with
+respect to the exogenous variable left free, which is in the equations of that period only. Ported from
+matlab/perfect-foresight-models/controlled_paths_substitute_stacked_jacobian.m (Dynare 7.2).
 """
 function stacked_jacobian(sm::StackedModel, endo::AbstractMatrix{Float64}, exo::AbstractMatrix{Float64},
-                          steadystate::Vector{Float64}, periods::Int)
+                          steadystate::Vector{Float64}, periods::Int; controlled::ControlledPaths = ControlledPeriod[])
     n = sm.n
     colptr = sm.colptr
     rowval = sm.rowval
@@ -496,9 +529,18 @@ function stacked_jacobian(sm::StackedModel, endo::AbstractMatrix{Float64}, exo::
             v = (c - 1) % n + 1
             tt = t + offset
             (tt < 1 || tt > periods) && continue
+            !isempty(controlled) && v in controlled[tt].exogenize_id && continue
             for k in colptr[c]:colptr[c+1]-1
                 push!(I, (t - 1) * n + rowval[k])
                 push!(J, (tt - 1) * n + v)
+                push!(V, sm.nzval[k])
+            end
+        end
+        isempty(controlled) && continue
+        for (v, x) in zip(controlled[t].exogenize_id, controlled[t].endogenize_id)
+            for k in colptr[3n+x]:colptr[3n+x+1]-1
+                push!(I, (t - 1) * n + rowval[k])
+                push!(J, (t - 1) * n + v)
                 push!(V, sm.nzval[k])
             end
         end
@@ -535,16 +577,20 @@ function linear_step(A, res, o::PerfectForesightSolverOptions72; lin_solve::Bool
 end
 
 """
-    sim1!(sm, endo, exo, steadystate, periods, o) -> (success, err, iter)
+    sim1!(sm, endo, exo, steadystate, periods, o; controlled = ControlledPeriod[]) -> (success, err, iter)
 
 Newton's method on the stacked system, as `sim1.m` (stack_solve_algo 0, 8, 9, 10): stops when
 the largest absolute residual is below `tolf`, after at most `maxit` iterations. With
 `stack_solve_algo` 1 or 6 (`sim1_lbj.m`) it stops when the largest Newton step is below `tolx`.
+With controlled paths the unknowns are the exogenous variables left free (updated in `exo`) in place of
+the controlled endogenous variables.
 """
 function sim1!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
-               steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72)
+               steadystate::Vector{Float64}, periods::Int, o::PerfectForesightSolverOptions72;
+               controlled::ControlledPaths = ControlledPeriod[])
     n = sm.n
     ml = sm.ml
+    impose_controlled_values!(endo, controlled, ml)
     lbj = o.stack_solve_algo in (1, 6)
     res = zeros(n * periods)
     iter = 1
@@ -553,7 +599,7 @@ function sim1!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
     P = periods
     while !(converged || iter > o.maxit)
         stacked_residuals!(res, sm, endo, exo, steadystate, P)
-        A = stacked_jacobian(sm, endo, exo, steadystate, P)
+        A = stacked_jacobian(sm, endo, exo, steadystate, P; controlled)
         if iter == 1 && o.check_jacobian_singularity
             issuccess(lu(A; check = false)) || println("perfect_foresight_solver: the stacked Jacobian is singular")
         end
@@ -577,6 +623,7 @@ function sim1!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
             dy = linear_step(A, res, o; lin_solve = !lbj)
             y = view(endo, :, ml .+ (1:P))
             y .-= reshape(dy, n, P)
+            isempty(controlled) || update_controlled_paths!(endo, exo, reshape(-dy, n, P), controlled, ml)
             if lbj
                 err_x = any(isnan, dy) ? NaN : maximum(abs, dy; init = 0.0)
                 converged = err_x < o.tolx
@@ -601,9 +648,11 @@ solved in one linear step.
 """
 function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
                       steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
-                      periods::Int, o::PerfectForesightSolverOptions72, context::Context)
+                      periods::Int, o::PerfectForesightSolverOptions72, context::Context;
+                      controlled::ControlledPaths = ControlledPeriod[])
     n = sm.n
     ml = sm.ml
+    impose_controlled_values!(endo, controlled, ml)
     ncol = size(endo, 2)
     ybar = repeat(steadystate, 1, ncol)
     xbar = repeat(transpose(exo_steadystate), size(exo, 1), 1)
@@ -613,7 +662,7 @@ function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float
     if maximum(abs, view(d1, 1:n); init = 0.0) > current_solve_tolf(context)
         error("Jacobian is not evaluated at the steady state!")
     end
-    A = stacked_jacobian(sm, ybar, xbar, steadystate, periods)
+    A = stacked_jacobian(sm, ybar, xbar, steadystate, periods; controlled)
     # Jacobian with respect to the exogenous variables and the initial/terminal conditions
     g1 = zeros(n, 3n + sm.nx)
     fill_y3!(sm, ybar, ml + 1)
@@ -640,10 +689,21 @@ function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float
         end
     end
     # lin_solve.m: no step when norm(res) < sqrt(eps), non-finite entries set to 0
-    dY = norm(res) < sqrt(eps()) ? zeros(length(res)) : -(lu(A) \ res)
+    if norm(res) < sqrt(eps())
+        dY = zeros(length(res))
+    else
+        F = lu(A; check = false)
+        if !issuccess(F)
+            # what sim1_linear.m means to do: MATLAB's A\b only warns, and the simulation is reported as a success
+            println("Singularity problem! The jacobian matrix of the stacked model cannot be inverted.")
+            return false, NaN
+        end
+        dY = -(F \ res)
+    end
     o.allow_nonfinite_values || (dY[.!isfinite.(dY)] .= 0.0)
     view(Y, :, ml .+ (1:periods)) .+= reshape(dY, n, periods)
     endo .= Y .+ ybar
+    isempty(controlled) || update_controlled_paths!(endo, exo, reshape(dY, n, periods), controlled, ml)
     err = maximum(abs, A * dY .+ res; init = 0.0)
     return all(isfinite, endo), err
 end
@@ -703,30 +763,45 @@ end
 """
 function solve_stacked_problem!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
                                 steadystate::Vector{Float64}, periods::Int,
-                                o::PerfectForesightSolverOptions72)
+                                o::PerfectForesightSolverOptions72; controlled::ControlledPaths = ControlledPeriod[])
     n = sm.n
     ml = sm.ml
     cols = ml .+ (1:periods)
-    f!(r, y) = (endo[:, cols] .= reshape(y, n, periods); stacked_residuals!(r, sm, endo, exo, steadystate, periods))
-    j!(Jm, y) = (endo[:, cols] .= reshape(y, n, periods); Jm .= stacked_jacobian(sm, endo, exo, steadystate, periods))
-    y0 = vec(endo[:, cols])
+    # the unknowns: the exogenous variables left free take the place of the controlled variables
+    function set_paths!(y)
+        endo[:, cols] .= reshape(y, n, periods)
+        for (p, cp) in enumerate(controlled), (i, j) in zip(cp.exogenize_id, cp.endogenize_id)
+            exo[ml+p, j] = endo[i, ml+p]
+        end
+        impose_controlled_values!(endo, controlled, ml)
+        return nothing
+    end
+    f!(r, y) = (set_paths!(y); stacked_residuals!(r, sm, endo, exo, steadystate, periods))
+    j!(Jm, y) = (set_paths!(y); Jm .= stacked_jacobian(sm, endo, exo, steadystate, periods; controlled))
+    start = endo[:, cols]
+    for (p, cp) in enumerate(controlled), (i, j) in zip(cp.exogenize_id, cp.endogenize_id)
+        start[i, p] = exo[ml+p, j]
+    end
+    y0 = vec(start)
     y, errorflag = dynare_solve!(f!, j!, y0, solve_algo = o.solve_algo, maxit = o.maxit,
                                  tolf = o.tolf, tolx = o.tolx)
-    endo[:, cols] .= reshape(y, n, periods)
+    set_paths!(y)
     err = compute_maxerror(sm, endo, exo, steadystate, periods)
     return !errorflag && all(isfinite, y), err
 end
 
 """
-    pf_solver_core!(context, endo, exo, steadystate, exo_steadystate, periods, o)
+    pf_solver_core!(context, endo, exo, steadystate, exo_steadystate, periods, o; controlled = ControlledPeriod[])
         -> (success, maxerror, iterations)
 
 `perfect_foresight_solver_core.m`: chooses the algorithm from the model (purely backward,
-forward, static) and `stack_solve_algo`; `lmmcp` uses the LMMCP solver (`pf_lmmcp!`).
+forward, static) and `stack_solve_algo`; `lmmcp` uses the LMMCP solver (`pf_lmmcp!`). With
+`controlled` paths `exo` is changed too (the exogenous variables left free).
 """
 function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Float64},
                          steadystate::Vector{Float64}, exo_steadystate::Vector{Float64},
-                         periods::Int, o::PerfectForesightSolverOptions72)
+                         periods::Int, o::PerfectForesightSolverOptions72; controlled::ControlledPaths = ControlledPeriod[])
+    check_controlled_paths(context, controlled, o)
     ensure_model_functions!(context)
     sm = StackedModel(context)
     m = context.models[1]
@@ -760,16 +835,16 @@ function pf_solver_core!(context::Context, endo::Matrix{Float64}, exo::Matrix{Fl
     end
     if o.stack_solve_algo == 7
         if o.linear_approximation
-            success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context)
+            success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context; controlled)
         else
-            success, err = solve_stacked_problem!(sm, endo, exo, steadystate, periods, o)
+            success, err = solve_stacked_problem!(sm, endo, exo, steadystate, periods, o; controlled)
         end
         return success, err, missing
     elseif o.linear_approximation
-        success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context)
+        success, err = sim1_linear!(sm, endo, exo, steadystate, exo_steadystate, periods, o, context; controlled)
         return success, err, missing
     end
-    success, err, iter = sim1!(sm, endo, exo, steadystate, periods, o)
+    success, err, iter = sim1!(sm, endo, exo, steadystate, periods, o; controlled)
     return success, err, iter
 end
 
@@ -782,7 +857,13 @@ mutable struct HomotopyState
     exo_simul::Matrix{Float64}
     steady_state::Vector{Float64}
     exo_steady_state::Vector{Float64}
+    controlled::ControlledPaths    # with the values of the scenario (its share of the shocks)
 end
+HomotopyState(endo_simul, exo_simul, steady_state, exo_steady_state) =
+    HomotopyState(endo_simul, exo_simul, steady_state, exo_steady_state, ControlledPeriod[])
+
+PartialSimulation72(st::HomotopyState, share) =
+    PartialSimulation72(copy(st.endo_simul), copy(st.exo_simul), copy(st.steady_state), copy(st.exo_steady_state), share)
 
 function create_scenario!(context, o, setup, share, shareorig, endoorig, exoorig, endobase, exobase,
                           initperiods, lastperiods, recompute, st::HomotopyState)
@@ -795,6 +876,7 @@ function create_scenario!(context, o, setup, share, shareorig, endoorig, exoorig
             exo[:, j] .= exoorig[:, j]
         end
     end
+    saved_exo = st.exo_simul    # guess values of the exogenous variables left free by controlled paths
     st.exo_simul = exo
     endo = st.endo_simul
     endo[:, initperiods] .= (share / shareorig) .* endoorig[:, initperiods] .+ (1 - share / shareorig) .* endobase[:, initperiods]
@@ -832,12 +914,20 @@ function create_scenario!(context, o, setup, share, shareorig, endoorig, exoorig
     else
         endo[:, lastperiods] .= (share / shareorig) .* endoorig[:, lastperiods] .+ (1 - share / shareorig) .* endobase[:, lastperiods]
     end
+    ml = length(initperiods)
+    st.controlled = [ControlledPeriod(cp.exogenize_id, cp.endogenize_id,
+                                      cp.values .* share .+ endobase[cp.exogenize_id, p] .* (1 - share), cp.learnt_in)
+                     for (p, cp) in enumerate(setup.controlled_paths)]
+    for (p, cp) in enumerate(setup.controlled_paths), j in cp.endogenize_id
+        exo[ml+p, j] = saved_exo[ml+p, j]
+    end
     return steady_success
 end
 
 function homotopy_loop!(context, o, setup, max_share, shareorig, endoorig, exoorig, endobase, exobase,
                         initperiods, simperiods, lastperiods, recompute, st::HomotopyState)
     m = context.models[1]
+    ml = m.maximum_lag
     periods = setup.periods
     completed_share = 0.0
     step = min(o.homotopy_initial_step_size, max_share)
@@ -860,21 +950,32 @@ function homotopy_loop!(context, o, setup, max_share, shareorig, endoorig, exoor
         steady_success = create_scenario!(context, o, setup, new_share, shareorig, endoorig, exoorig,
                                           endobase, exobase, initperiods, lastperiods, recompute, st)
         success = false
+        shocks_left_out = false
         if steady_success
-            if completed_share == 0
-                if iteration == 1 && new_share == shareorig
-                elseif m.maximum_lead > 0
+            if completed_share == 0 && !(iteration == 1 && new_share == shareorig)
+                if m.maximum_lead > 0
                     st.endo_simul[:, simperiods] .= st.endo_simul[:, lastperiods[1]]
                 else
                     st.endo_simul[:, simperiods] .= endobase[:, simperiods]
                 end
+                if !isempty(setup.controlled_paths)
+                    # MATLAB: the guess of the exogenous variables left free is the base scenario, but the line replaces
+                    # every exogenous variable, so that this simulation is without the other shocks (Dynare 7.2,
+                    # perfect_foresight_solver.m, homotopy_loop). Reproduced; the steps that follow have the shocks
+                    shocks_left_out = any(st.exo_simul[ml+p, j] != exobase[ml+p, j] && !(j in cp.endogenize_id)
+                                          for (p, cp) in enumerate(setup.controlled_paths), j in axes(exobase, 2))
+                    st.exo_simul[simperiods, :] .= exobase[simperiods, :]
+                end
             end
             success, maxerror, solver_iter = pf_solver_core!(context, st.endo_simul, st.exo_simul,
                                                              st.steady_state, st.exo_steady_state,
-                                                             periods, o)
+                                                             periods, o; controlled = st.controlled)
         else
             maxerror = NaN
             solver_iter = missing
+        end
+        if shocks_left_out && success && new_share >= max_share
+            @warn "perfect_foresight_solver: with perfect_foresight_controlled_paths, a homotopy that reaches its largest share in its first successful step leaves out the shocks on the exogenous variables that are not endogenized (a fault of Dynare 7.2, reproduced): the simulation holds the controlled paths and the terminal condition only. A smaller homotopy_initial_step_size avoids it."
         end
         if o.no_homotopy || (iteration == 1 && success && new_share == 1)
             success && (completed_share = new_share)
@@ -922,6 +1023,8 @@ function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
     field = merge(field, Dict{String,Any}("options" => persistent_noprint!(context, get(field, "options", Dict{String,Any}()))))
     if !isempty(context.work.scenario)
         # conditional scenarios of the scenario! interface: former Dynare.jl code
+        isempty(controlled_path_list(context)) ||
+            error("perfect_foresight_solver: a perfect_foresight_controlled_paths block and scenario! can't be used together")
         options = PerfectForesightOptions(context, field)
         return _perfect_foresight!(context, options)
     end
@@ -936,7 +1039,9 @@ end
 
 function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightSetup72,
                                       o::PerfectForesightSolverOptions72;
-                                      store::Bool = true)
+                                      store::Bool = true, previous = nothing)
+    controlled = !isempty(setup.controlled_paths)
+    check_homotopy_exclude_varexo(context, setup.controlled_paths, o.homotopy_exclude_varexo)
     ensure_model_functions!(context)
     m = context.models[1]
     ml = m.maximum_lag
@@ -967,60 +1072,73 @@ function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightS
     else
         recompute = false
     end
-    endoorig = copy(setup.endo_simul)
-    exoorig = copy(setup.exo_simul)
+    # the share that endoorig and exoorig correspond to: all of the shocks, or, in the expectation-errors solver after a
+    # marginal linearization, that of the partial simulation `partial` of the informational period before
+    function original_paths(partial)
+        isnothing(partial) && return 1.0, copy(setup.endo_simul), copy(setup.exo_simul)
+        share = partial.homotopy_completion_share
+        exo = share .* setup.exo_simul .+ (1 - share) .* exobase
+        for (p, cp) in enumerate(setup.controlled_paths), j in cp.endogenize_id
+            exo[ml+p, j] = partial.exo_simul[ml+p, j]
+        end
+        return share, copy(partial.endo_simul), exo
+    end
+    shareorig, endoorig, exoorig = original_paths(isnothing(previous) ? nothing : previous.sim1)
     st = HomotopyState(copy(endoorig), copy(exoorig), copy(setup.steady_state), copy(setup.exo_steady_state))
     completed_share, iteration, maxerror, solver_iter =
-        homotopy_loop!(context, o, setup, o.homotopy_max_completion_share, 1.0, endoorig, exoorig,
+        homotopy_loop!(context, o, setup, o.homotopy_max_completion_share, shareorig, endoorig, exoorig,
                        endobase, exobase, initperiods, simperiods, lastperiods, recompute, st)
     linearization = false
     marginal = false
+    sim1 = nothing
+    sim2 = nothing
     if completed_share == 1
         endo_simul = st.endo_simul
-        exo_simul = exoorig
+        exo_simul = controlled ? st.exo_simul : copy(setup.exo_simul)
         steady_state = recompute ? st.steady_state : setup.steady_state
         o.display && println("Perfect foresight solution found.\n")
         status = true
     elseif o.homotopy_linearization_fallback && completed_share > 0
+        sim1 = PartialSimulation72(st, completed_share)
         endo_simul = endobase .+ (st.endo_simul .- endobase) ./ completed_share
-        exo_simul = exoorig
+        exo_simul = controlled ? exobase .+ (st.exo_simul .- exobase) ./ completed_share : copy(setup.exo_simul)
         steady_state = recompute ? endo_simul[:, end] : setup.steady_state
         maxerror = compute_maxerror(StackedModel(context), endo_simul, exo_simul, steady_state, periods)
         o.display && @printf("Perfect foresight solution found for %.1f%% of the shock, then extrapolation was performed using linearization\n\n", completed_share * 100)
         status = true
         linearization = true
     elseif o.homotopy_marginal_linearization_fallback > 0 && completed_share > o.homotopy_marginal_linearization_fallback
-        sim1_endo = copy(st.endo_simul)
-        sim1_exo = copy(st.exo_simul)
-        sim1_ss = copy(st.steady_state)
-        sim1_xss = copy(st.exo_steady_state)
+        sim1 = PartialSimulation72(st, completed_share)
         extra_share = completed_share - o.homotopy_marginal_linearization_fallback
         o.display && @printf("Only %.1f%% of the shock could be simulated. Since marginal linearization was requested as a fallback,\nnow running an extra simulation for %.1f%% of the shock.\n\n", completed_share * 100, extra_share * 100)
-        st2 = HomotopyState(copy(sim1_endo), copy(sim1_exo), copy(sim1_ss), copy(sim1_xss))
-        extra_success = create_scenario!(context, o, setup, extra_share, 1.0, endoorig, exoorig, endobase,
+        shareorig, endoorig, exoorig = original_paths(isnothing(previous) ? nothing : previous.sim2)
+        st2 = HomotopyState(copy(st.endo_simul), copy(st.exo_simul), copy(st.steady_state), copy(st.exo_steady_state))
+        extra_success = create_scenario!(context, o, setup, extra_share, shareorig, endoorig, exoorig, endobase,
                                          exobase, initperiods, lastperiods, recompute, st2)
         if extra_success
             extra_success, _, _ = pf_solver_core!(context, st2.endo_simul, st2.exo_simul, st2.steady_state,
-                                                  st2.exo_steady_state, periods, o)
+                                                  st2.exo_steady_state, periods, o; controlled = st2.controlled)
         end
         if !extra_success
             st2 = HomotopyState(copy(endoorig), copy(exoorig), copy(setup.steady_state), copy(setup.exo_steady_state))
-            extra_completed, _, _, _ = homotopy_loop!(context, o, setup, extra_share, 1.0, endoorig, exoorig,
+            extra_completed, _, _, _ = homotopy_loop!(context, o, setup, extra_share, shareorig, endoorig, exoorig,
                                                       endobase, exobase, initperiods, simperiods, lastperiods,
                                                       recompute, st2)
             extra_success = (extra_completed == extra_share)
         end
         if extra_success
-            endo_simul = sim1_endo .+ (sim1_endo .- st2.endo_simul) .* (1 - completed_share) ./ o.homotopy_marginal_linearization_fallback
-            exo_simul = exoorig
+            sim2 = PartialSimulation72(st2, extra_share)
+            extrapolate(x1, x2) = x1 .+ (x1 .- x2) .* (1 - completed_share) ./ o.homotopy_marginal_linearization_fallback
+            endo_simul = extrapolate(st.endo_simul, st2.endo_simul)
+            exo_simul = controlled ? extrapolate(st.exo_simul, st2.exo_simul) : copy(setup.exo_simul)
             steady_state = recompute ? endo_simul[:, end] : setup.steady_state
             maxerror = compute_maxerror(StackedModel(context), endo_simul, exo_simul, steady_state, periods)
             o.display && @printf("Perfect foresight solution found for %.1f%% of the shock, then extrapolation\nwas performed using marginal linearization.\n\n", completed_share * 100)
             marginal = true
         else
-            endo_simul = sim1_endo
-            exo_simul = sim1_exo
-            steady_state = sim1_ss
+            endo_simul = st.endo_simul
+            exo_simul = st.exo_simul
+            steady_state = st.steady_state
             @printf("perfect_foresight_solver: marginal linearization failed, unable to\nfind solution for %.1f%% of the shock.\nTry to modify the value of homotopy_marginal_linearization_fallback option.\n\n", extra_share * 100)
         end
         status = extra_success
@@ -1033,7 +1151,7 @@ function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightS
     end
     results = DeterministicSimulationResults(status, maxerror, solver_iter, iteration, completed_share,
                                              linearization, marginal, endo_simul, exo_simul,
-                                             steady_state)
+                                             steady_state, setup.controlled_paths, sim1, sim2)
     if store
         context.workspaces[:deterministic_simulation] = results
         # MATLAB's oo_.endo_simul, exo_simul, steady_state and exo_steady_state, from which another
@@ -1041,7 +1159,8 @@ function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightS
         context.workspaces[:perfect_foresight_state] =
             PerfectForesightSetup72(periods, setup.first_simulation_period, copy(endo_simul), copy(exo_simul), copy(steady_state),
                                     copy(status ? setup.exo_steady_state : st.exo_steady_state), setup.initial_steady_state,
-                                    setup.initial_exo_steady_state, setup.endval_steady, setup.endval_steady_nocheck)
+                                    setup.initial_exo_steady_state, setup.endval_steady, setup.endval_steady_nocheck,
+                                    setup.controlled_paths)
         if status && recompute
             trends = context.results.model_results[1].trends
             if context.modfileinfo.has_endval
@@ -1097,13 +1216,16 @@ end
 State left by `perfect_foresight_with_expectation_errors_setup` (MATLAB's `oo_.pfwee`):
 `shocks_info[exo, real period, informational period]` and `terminal_info[exo, informational
 period]`, the expected paths of the exogenous variables as known in each informational period,
-with the initial guess (`setup.endo_simul`, `setup.exo_simul`).
+with the initial guess (`setup.endo_simul`, `setup.exo_simul`), and `controlled_paths[informational
+period][real period]`, the controlled paths as known in each informational period
+(`oo_.pfwee.controlled_paths_by_period`).
 """
 struct PfweeSetup
     setup::PerfectForesightSetup72
     shocks_info::Array{Float64,3}
     terminal_info::Matrix{Float64}
     last_simulation_period::Any
+    controlled_paths::Vector{ControlledPaths}
 end
 
 const PFWEE_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_period",
@@ -1119,9 +1241,9 @@ const PFWEE_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_peri
 function pf_simulation_periods(options::AbstractDict)
     periods = Int(get(options, "periods", 0))
     first_period = haskey(options, "simul.first_simulation_period") ?
-        parse_dynare_date(options["simul.first_simulation_period"]) : nothing
+        simulation_date(options["simul.first_simulation_period"]) : nothing
     last_period = haskey(options, "simul.last_simulation_period") ?
-        parse_dynare_date(options["simul.last_simulation_period"]) : nothing
+        simulation_date(options["simul.last_simulation_period"]) : nothing
     if periods > 0
         if !isnothing(first_period) && !isnothing(last_period)
             periods == date_difference(last_period, first_period) + 1 ||
@@ -1146,7 +1268,7 @@ The `learnt_in` option of a `shocks`, `mshocks` or `endval` block in the preproc
 integer, or a date (`"dates('2020Q3')"`) returned as an ExtendedDates period.
 """
 learnt_in_value(v::Integer) = Int(v)
-learnt_in_value(v) = parse_dynare_date(v)
+learnt_in_value(v) = simulation_date(v)
 
 # a period (integer, or date with first_simulation_period) as an index of the simulation periods
 pfwee_index(p::Integer, first_period) = Int(p)
@@ -1198,7 +1320,8 @@ and `endval(learnt_in=...)` blocks (integer or date periods and `learnt_in`, wit
 guess (`oo_.endo_simul`: the initial steady state or `histval` in the lag column, the steady
 state elsewhere) and `oo_.exo_simul` (the steady state, the initial one in the lag row).
 Options: `periods`, `first_simulation_period`, `last_simulation_period`, `datafile`,
-`endval_steady_nocheck`. Blocks `shock_paths` and `perfect_foresight_controlled_paths` are not
+`endval_steady_nocheck`. The `perfect_foresight_controlled_paths` blocks give the controlled paths known in
+each informational period (`controlled_paths_by_period`), also with `datafile`. The block `shock_paths` is not
 supported by Dynare.jl.
 """
 function perfect_foresight_with_expectation_errors_setup!(context::Context, field::Dict{String,Any})
@@ -1241,7 +1364,7 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
         end
         shocks_info, terminal_info = read_pfwee_datafile(datafile, get_exogenous(context.symboltable), periods)
     else
-        if isempty(learnt_shocks) && isempty(learnt_endval)
+        if isempty(learnt_shocks) && isempty(learnt_endval) && all(c -> isequal(c.learnt_in, 1), controlled_path_list(context))
             @warn "perfect_foresight_with_expectation_errors_setup: there is no shocks(learnt_in=...), endval(learnt_in=...), shock_paths(learnt_in=...) or perfect_foresight_controlled_paths(learnt_in=...) block, and you did not pass the datafile option, so there is no point in using this command"
         end
         isdate(p) = !(p isa Integer)
@@ -1300,6 +1423,7 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
             end
         end
     end
+    controlled = [controlled_paths_by_period(context, periods, first_period; info_period = p) for p in 1:periods]
     # initial guess and exogenous paths
     hv = endo_histval(context)
     if isempty(hv)
@@ -1316,7 +1440,7 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
     # MATLAB tests the option itself (options_.simul.last_simulation_period), not the date
     # get_simulation_periods derives from first_simulation_period and periods
     pfwee = PfweeSetup(setup, shocks_info, terminal_info,
-                       haskey(options, "simul.last_simulation_period") ? last_period : nothing)
+                       haskey(options, "simul.last_simulation_period") ? last_period : nothing, controlled)
     context.workspaces[:pfwee] = pfwee
     return pfwee
 end
@@ -1330,8 +1454,9 @@ expected shocks and terminal condition of that period (`endval_steady` is forced
 steady state is recomputed); the first period of each solution is kept. Accepts the options of
 `perfect_foresight_solver` and `constant_simulation_length` (every problem has `periods`
 periods: the paths get longer). The homotopy completion share of period 1 is the maximum share of
-the next periods; `homotopy_marginal_linearization_fallback` with an incomplete share after
-period 1 (MATLAB reuses the previous raw simulations) is not supported by Dynare.jl.
+the next periods; after a period solved by `homotopy_marginal_linearization_fallback`, the two partial
+simulations of that period are the starting points of the next ones. `constant_simulation_length` can't be used
+with controlled paths.
 """
 function perfect_foresight_with_expectation_errors_solver!(context::Context, field::Dict{String,Any})
     options = persistent_noprint!(context, get(field, "options", Dict{String,Any}()))
@@ -1343,6 +1468,8 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
     pfwee = context.workspaces[:pfwee]::PfweeSetup
     constant_length && !isnothing(pfwee.last_simulation_period) &&
         error("Options constant_simulation_length and last_simulation_period cannot be used together")
+    constant_length && any(c -> any(!isempty, c), pfwee.controlled_paths) &&
+        error("Options constant_simulation_length is incompatible with perfect_foresight_controlled_paths or shock_paths+exogenize block")
     s0 = pfwee.setup
     m = context.models[1]
     nx = m.exogenous_nbr
@@ -1358,6 +1485,8 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
     increment = 0
     share1 = 1.0
     res = nothing
+    # the controlled paths from period p on, as known in the informational period `info` (none: empty)
+    known_from(info, p) = (c = pfwee.controlled_paths[info]; isempty(c) ? c : c[p:end])
     while info_period <= periods
         o.display && println("perfect_foresight_with_expectations_errors_solver: computing solution for information available at period $info_period")
         xss = pfwee.terminal_info[:, info_period]
@@ -1370,12 +1499,19 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
         exo = exo_simul[info_period:end, :]
         exo[ml .+ (1:periods-info_period+1), :] .= transpose(pfwee.shocks_info[:, info_period:end, info_period])
         exo[ml+periods-info_period+2:end, :] .= transpose(xss)
+        previous = nothing
         if info_period > 1 && share1 < 1 && o.homotopy_marginal_linearization_fallback > 0
-            error("perfect_foresight_with_expectation_errors_solver: homotopy_marginal_linearization_fallback with an incomplete homotopy share after period 1 is not supported by Dynare.jl")
+            constant_length &&
+                error("perfect_foresight_with_expectation_errors_solver: homotopy_marginal_linearization_fallback with an incomplete homotopy share can't be used with constant_simulation_length after the first informational period")
+            from_increment(sim) = PartialSimulation72(sim.endo_simul[:, increment+1:end], sim.exo_simul[increment+1:end, :],
+                                                      sim.steady_state, sim.exo_steady_state, sim.homotopy_completion_share)
+            previous = (sim1 = from_increment(res.sim1), sim2 = from_increment(res.sim2))
         end
+        controlled = known_from(info_period, info_period)
+        all(isempty, controlled) && (controlled = ControlledPeriod[])
         setup = PerfectForesightSetup72(sim_length, nothing, endo, exo, steady_state, xss, initial_ss,
-                                        initial_xss, mlead > 0, s0.endval_steady_nocheck)
-        res = perfect_foresight_solver_72!(context, setup, o, store = false)
+                                        initial_xss, mlead > 0, s0.endval_steady_nocheck, controlled)
+        res = perfect_foresight_solver_72!(context, setup, o; store = false, previous)
         res.status ||
             error("perfect_foresight_with_expectation_errors_solver: failed to compute solution for information available at period $info_period")
         if info_period == 1
@@ -1391,7 +1527,8 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
         while info_period + increment <= periods &&
               isequal_nan_strict(pfwee.terminal_info[:, info_period], pfwee.terminal_info[:, info_period+increment]) &&
               isequal_nan_strict(pfwee.shocks_info[:, info_period+increment:end, info_period],
-                                 pfwee.shocks_info[:, info_period+increment:end, info_period+increment])
+                                 pfwee.shocks_info[:, info_period+increment:end, info_period+increment]) &&
+              known_from(info_period, info_period + increment) == known_from(info_period + increment, info_period + increment)
             increment += 1
         end
         info_period += increment
@@ -1400,7 +1537,7 @@ function perfect_foresight_with_expectation_errors_solver!(context::Context, fie
     results = DeterministicSimulationResults(res.status, res.error, res.iterations, res.homotopy_iterations,
                                              res.homotopy_completion_share, res.homotopy_linearization,
                                              res.homotopy_marginal_linearization, endo_simul, exo_simul,
-                                             steady_state)
+                                             steady_state, res.controlled_paths_by_period, res.sim1, res.sim2)
     context.workspaces[:deterministic_simulation] = results
     store_simulation!(context, endo_simul, exo_simul, nsim, ml)
     return results

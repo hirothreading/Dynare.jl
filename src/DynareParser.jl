@@ -427,6 +427,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             perfect_foresight_solver!(context, field)
             modfileinfo.has_perfect_foresight_solver = true
             @debug "$(now()): end perfect_foresight_solver"
+        elseif statementname == "perfect_foresight_controlled_paths"
+            controlled_paths!(context, field)
         elseif statementname == "perfect_foresight_with_expectation_errors_setup"
             perfect_foresight_with_expectation_errors_setup!(context, field)
         elseif statementname == "perfect_foresight_with_expectation_errors_solver"

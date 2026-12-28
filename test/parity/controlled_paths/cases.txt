@@ -1,0 +1,861 @@
+# Cases of the parity test: each one is <base>.mod followed by the lines below its header, '### case,base,defines'.
+### suite_ramst,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 7:9; values 13; endogenize x;
+  exogenize y; periods 2003Y:2005Y; values 0.5; endogenize e_y;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=30, first_simulation_period=2001Y);
+perfect_foresight_solver(stack_solve_algo=0);
+### suite_ramst_lbj,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 7:9; values 13; endogenize x;
+  exogenize y; periods 2003Y:2005Y; values 0.5; endogenize e_y;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=30, first_simulation_period=2001Y);
+perfect_foresight_solver(stack_solve_algo=1);
+### suite_ramst_ssa7,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 7:9; values 13; endogenize x;
+  exogenize y; periods 2003Y:2005Y; values 0.5; endogenize e_y;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=30, first_simulation_period=2001Y);
+perfect_foresight_solver(stack_solve_algo=7);
+### suite_ramst_ee,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 7:9; values 13; endogenize x;
+  exogenize y; periods 2003Y:2005Y; values 0.5; endogenize e_y;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_controlled_paths(learnt_in=2004Y);
+  exogenize c; periods 4:6; values 1.8; endogenize x;
+  exogenize y; periods 2004Y:2006Y; values 0.6; endogenize e_y;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=30, first_simulation_period=2001Y);
+perfect_foresight_with_expectation_errors_solver;
+### suite_homotopy_lin,homotopy,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_linearization_fallback, steady_solve_algo=13);
+### suite_homotopy_marglin,homotopy,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_marginal_linearization_fallback, steady_solve_algo=13);
+### suite_ee_homotopy_lin,pfwee_homotopy,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_linearization_fallback, steady_solve_algo=13);
+### suite_ee_homotopy_marglin,pfwee_homotopy,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_marginal_linearization_fallback, steady_solve_algo=13);
+### suite_arma,arma,
+perfect_foresight_controlled_paths;
+  exogenize z; periods 50; values 0.5; endogenize u;
+  exogenize x; periods 50; values 0.2; endogenize v;
+end;
+perfect_foresight_setup(periods=100);
+perfect_foresight_solver;
+### suite_arma_lbj,arma,
+perfect_foresight_controlled_paths;
+  exogenize z; periods 50; values 0.5; endogenize u;
+  exogenize x; periods 50; values 0.2; endogenize v;
+end;
+perfect_foresight_setup(periods=100);
+perfect_foresight_solver(stack_solve_algo=1);
+### growth_lin,growth,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_linearization_fallback);
+### growth_ee_lin,growth_ee,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_linearization_fallback);
+### growth_marglin,growth,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_marginal_linearization_fallback);
+### growth_ee_marglin,growth_ee,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_marginal_linearization_fallback);
+### growth_lin_steps,growth,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_initial_step_size=0.2, homotopy_linearization_fallback);
+### growth_ee_lin_steps,growth_ee,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_initial_step_size=0.2, homotopy_linearization_fallback);
+### growth_marglin_steps,growth,
+perfect_foresight_controlled_paths;
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_setup(periods=200, endval_steady);
+perfect_foresight_solver(homotopy_max_completion_share=0.7, homotopy_initial_step_size=0.2, homotopy_marginal_linearization_fallback);
+### growth_ee_marglin_steps,growth_ee,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_initial_step_size=0.2, homotopy_marginal_linearization_fallback);
+### nk_one_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 3; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_range,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_first_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 1; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_last_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_every_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 1:20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_expressions,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:3 5; values (rbar+pistar/2) (2*rbar-kappa); endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_two_variables,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+  exogenize pie; periods 3:6; values 0.7; endogenize e_u;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_two_blocks,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths;
+  exogenize pie; periods 3:6; values 0.7; endogenize e_u;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_same_variable_two_instruments,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2; values 1.2; endogenize e_r;
+  exogenize r; periods 3; values 1.3; endogenize e_a;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_other_shock,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1:2; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_same_shock_other_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_r; periods 1; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_dates,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2020Q2:2020Q4 2021Q2; values 1.2 1.3; endogenize e_r;
+end;
+perfect_foresight_setup(first_simulation_period=2020Q1, last_simulation_period=2024Q4);
+perfect_foresight_solver;
+### nk_learnt_in_plain_setup,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:5; values 1.4; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_block_after_setup,nk,
+perfect_foresight_setup(periods=20);
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_solver;
+### nk_solver_twice,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+perfect_foresight_solver;
+### nk_setup_twice,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+perfect_foresight_setup(periods=15);
+perfect_foresight_solver;
+### nk_histval,nk,
+histval;
+  a(0) = 0.1; r(0) = 1.5; y(0) = 0; pie(0) = 0.5;
+end;
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_period_zero_shock,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 0:1; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_one_simulation_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 1; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=1);
+perfect_foresight_solver;
+### nk_period_one_shock,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_one_simulation_period_ssa1,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 1; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=1);
+perfect_foresight_solver(stack_solve_algo=1);
+### nk_two_simulation_periods,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 1:2; values 1.2 ; endogenize e_r;
+end;
+perfect_foresight_setup(periods=2);
+perfect_foresight_solver;
+### rbc_ssa1,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=1);
+### rbc_ssa6,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=6);
+### rbc_ssa7,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7);
+### rbc_ssa7_sa9,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7, solve_algo=9);
+### rbc_ssa7_sa1,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7, solve_algo=1);
+### rbc_ssa8,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=8);
+### rbc_no_homotopy,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(no_homotopy);
+### rbc_robust,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(robust_lin_solve);
+### rbc_tight,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+  exogenize k; periods 20; values 12; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(tolf=1e-10);
+### nk_linear_approximation,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1:2; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(linear_approximation);
+### nk_linear_approximation_last,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(linear_approximation);
+### rbc_linear_approximation,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(linear_approximation);
+### nk_linear,nk,-DLINEAR
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1:2; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_linear_ssa1,nk,-DLINEAR
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1:2; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=1);
+### nk_linear_last,nk,-DLINEAR
+perfect_foresight_controlled_paths;
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_linear_last_ssa1,nk,-DLINEAR
+perfect_foresight_controlled_paths;
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=1);
+### nk_linear_ssa7,nk,-DLINEAR
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7);
+### nk_linear_approximation_ssa7,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7, linear_approximation);
+### nk_lmmcp,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(lmmcp);
+### nk_ssa7_sa10,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(stack_solve_algo=7, solve_algo=10);
+### nk_terminal_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(endogenous_terminal_period);
+### nk_exclude_free,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_exclude_varexo=(e_r));
+### nk_exclude_free_second,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_exclude_varexo=(e_a, e_r));
+### nk_exclude_other,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1:2; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_exclude_varexo=(e_a));
+### rbc_tolf_tiny,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(tolf=1e-30);
+### model_backward,backward,
+perfect_foresight_controlled_paths;
+  exogenize y; periods 2; values 0.1; endogenize e;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### model_forward,forward,
+perfect_foresight_controlled_paths;
+  exogenize y; periods 2; values 0.1; endogenize e;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### rbc_endval,ramst,
+endval;
+  x = 1.1; k = 15; c = 1.7;
+end;
+steady;
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### rbc_endval_no_steady,ramst,
+endval;
+  x = 1.1; k = 15; c = 1.7;
+end;
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### rbc_endval_steady,ramst,
+endval;
+  x = 1.1; k = 15; c = 1.7;
+end;
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+perfect_foresight_setup(periods=20, endval_steady);
+perfect_foresight_solver;
+### rbc_homotopy_first_step,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+shocks;
+  var e_y; periods 2; values 0.3;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_initial_step_size=0.5);
+### rbc_homotopy_share,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+shocks;
+  var e_y; periods 2; values 0.3;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_max_completion_share=0.6, homotopy_linearization_fallback);
+### rbc_homotopy_share_steps,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+shocks;
+  var e_y; periods 2; values 0.3;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_initial_step_size=0.25, homotopy_max_completion_share=0.6, homotopy_linearization_fallback);
+### rbc_homotopy_marginal,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+shocks;
+  var e_y; periods 2; values 0.3;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(homotopy_initial_step_size=0.25, homotopy_max_completion_share=0.6, homotopy_marginal_linearization_fallback=0.1);
+### rbc_homotopy_maxit,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2 4:5; values 1.6 1.7; endogenize x;
+end;
+shocks;
+  var x; periods 1; values 1.2;
+end;
+shocks;
+  var e_y; periods 2; values 0.3;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(maxit=3);
+### rbc_infeasible,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2:4; values -1; endogenize x;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### rbc_no_effect,ramst,
+perfect_foresight_controlled_paths;
+  exogenize y; periods 3; values 0.5; endogenize x;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_no_effect_linear,nk,
+perfect_foresight_controlled_paths;
+  exogenize a; periods 3; values 0.5; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver(linear_approximation);
+### nk_shock_on_free,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_r; periods 3; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_exogenized_twice,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+  exogenize r; periods 4; values 1.2; endogenize e_u;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_endogenized_twice,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+  exogenize pie; periods 4; values 0.7; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_same_pair_twice,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths;
+  exogenize r; periods 4; values 1.3; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_beyond_periods,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 19:21; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_dates_no_first_period,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2020Q2; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### nk_extended_path,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+shocks; var e_a; stderr 0.01; end;
+extended_path(periods=5);
+### nk_exogenize_varexo,nk,
+perfect_foresight_controlled_paths;
+  exogenize e_a; periods 2; values 1.2; endogenize e_r;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### ee_new_path,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_changed_path,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.4; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_same_value_again,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_with_shocks,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:6; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_a; periods 1; values 0.1;
+end;
+shocks(learnt_in=3);
+  var e_a; periods 4; values 0.1;
+end;
+perfect_foresight_controlled_paths(learnt_in=5);
+  exogenize pie; periods 5:7; values 0.7; endogenize e_u;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_two_learnt_shocks,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:6; values 1.2; endogenize e_r;
+end;
+shocks(learnt_in=3);
+  var e_a; periods 4; values 0.1;
+end;
+shocks(learnt_in=5);
+  var e_u; periods 6; values 0.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_endval,ramst,
+perfect_foresight_controlled_paths(learnt_in=4);
+  exogenize c; periods 6:7; values 1.7; endogenize x;
+end;
+endval(learnt_in=3);
+  x = 1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(steady_tolf=1e-13);
+### ee_last_period,nk,
+perfect_foresight_controlled_paths(learnt_in=20);
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_last_period_ssa1,nk,
+perfect_foresight_controlled_paths(learnt_in=20);
+  exogenize r; periods 20; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(stack_solve_algo=1);
+### ee_dates,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2020Q2:2020Q4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=2020Q3);
+  exogenize r; periods 2020Q3:2021Q1; values 1.4; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20, first_simulation_period=2020Q1);
+perfect_foresight_with_expectation_errors_solver;
+### ee_learnt_in_first_date,nk,
+perfect_foresight_controlled_paths(learnt_in=2020Q1);
+  exogenize r; periods 2020Q2:2020Q4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20, first_simulation_period=2020Q1);
+perfect_foresight_with_expectation_errors_solver;
+### ee_second_solver,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.4; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+perfect_foresight_with_expectation_errors_solver;
+### ee_no_learnt_in,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_ssa1,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2:5; values 1.7; endogenize x;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize c; periods 4:6; values 1.8; endogenize x;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(stack_solve_algo=1);
+### ee_ssa7,ramst,
+perfect_foresight_controlled_paths;
+  exogenize c; periods 2:5; values 1.7; endogenize x;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize c; periods 4:6; values 1.8; endogenize x;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(stack_solve_algo=7);
+### ee_linear_approximation,nk,
+perfect_foresight_controlled_paths;
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.4; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(linear_approximation);
+### ee_periods_before_learnt_in,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 2:4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_dates_before_learnt_in,nk,
+perfect_foresight_controlled_paths(learnt_in=2020Q3);
+  exogenize r; periods 2020Q2:2020Q4; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20, first_simulation_period=2020Q1);
+perfect_foresight_with_expectation_errors_solver;
+### ee_shock_on_free,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+shocks;
+  var e_r; periods 5; values 0.1;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_learnt_shock_on_free,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+shocks(learnt_in=2);
+  var e_r; periods 5; values 0.1;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_second_learnt_shock_on_free,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+shocks(learnt_in=2);
+  var e_a; periods 5; values 0.1;
+end;
+shocks(learnt_in=4);
+  var e_r; periods 5; values 0.1;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver;
+### ee_constant_length,nk,
+perfect_foresight_controlled_paths(learnt_in=3);
+  exogenize r; periods 4:6; values 1.2; endogenize e_r;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=20);
+perfect_foresight_with_expectation_errors_solver(constant_simulation_length);
+### ee_marginal_without_controls,growth_ee,
+perfect_foresight_with_expectation_errors_setup(periods=50);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_marginal_linearization_fallback);
+### ee_marginal_with_shock,growth_ee,
+perfect_foresight_controlled_paths(learnt_in=7);
+  exogenize LoggedProductivity; periods 8:9; values 5; endogenize LoggedProductivityInnovation;
+end;
+shocks(learnt_in=9);
+  var LoggedProductivityInnovation; periods 12; values 0.1;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=50);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_marginal_linearization_fallback);

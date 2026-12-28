@@ -193,9 +193,9 @@ Dynare manual: exogenous names on the first line, informational periods on the s
 per period and the terminal condition; the first column is ignored), `endval_steady_nocheck`
 (rejected by the pinned 7.0 preprocessor). Options of the solver: those of
 `perfect_foresight_solver`, and `constant_simulation_length` (every problem has `periods`
-periods; not with `last_simulation_period`). Not supported: the `shock_paths` and
-`perfect_foresight_controlled_paths` blocks, and `homotopy_marginal_linearization_fallback` when
-the homotopy share is incomplete after the first informational period.
+periods; not with `last_simulation_period`). The `perfect_foresight_controlled_paths` block is
+supported, with `learnt_in` (Dynare 7.2's preprocessor writes it; the packaged one drops it).
+Not supported: the `shock_paths` block.
 
 #### extended\_path
 

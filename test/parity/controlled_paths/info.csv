@@ -1,0 +1,467 @@
+# Information on the runs with controlled paths: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+suite_ramst,failed,0
+suite_ramst,status,1
+suite_ramst,iterations,5
+suite_ramst,homotopy_iterations,1
+suite_ramst,homotopy_completion_share,1
+suite_ramst_lbj,failed,0
+suite_ramst_lbj,status,1
+suite_ramst_lbj,iterations,4
+suite_ramst_lbj,homotopy_iterations,1
+suite_ramst_lbj,homotopy_completion_share,1
+suite_ramst_ssa7,failed,0
+suite_ramst_ssa7,status,1
+suite_ramst_ssa7,homotopy_iterations,1
+suite_ramst_ssa7,homotopy_completion_share,1
+suite_ramst_ee,failed,0
+suite_ramst_ee,status,1
+suite_ramst_ee,iterations,5
+suite_ramst_ee,homotopy_iterations,1
+suite_ramst_ee,homotopy_completion_share,1
+suite_ramst_ee,pfwee_changes,1 4
+suite_homotopy_lin,failed,0
+suite_homotopy_lin,status,1
+suite_homotopy_lin,iterations,8
+suite_homotopy_lin,homotopy_iterations,31
+suite_homotopy_lin,homotopy_completion_share,0.69999999999999996
+suite_homotopy_marglin,failed,0
+suite_homotopy_marglin,status,1
+suite_homotopy_marglin,iterations,8
+suite_homotopy_marglin,homotopy_iterations,31
+suite_homotopy_marglin,homotopy_completion_share,0.69999999999999996
+suite_ee_homotopy_lin,failed,0
+suite_ee_homotopy_lin,status,1
+suite_ee_homotopy_lin,iterations,8
+suite_ee_homotopy_lin,homotopy_iterations,37
+suite_ee_homotopy_lin,homotopy_completion_share,0.80000000000000004
+suite_ee_homotopy_lin,pfwee_changes,1 7
+suite_ee_homotopy_marglin,failed,0
+suite_ee_homotopy_marglin,status,1
+suite_ee_homotopy_marglin,iterations,5
+suite_ee_homotopy_marglin,homotopy_iterations,1
+suite_ee_homotopy_marglin,homotopy_completion_share,0.80000000000000004
+suite_ee_homotopy_marglin,pfwee_changes,1 7
+suite_arma,failed,0
+suite_arma,status,1
+suite_arma,homotopy_iterations,1
+suite_arma,homotopy_completion_share,1
+suite_arma_lbj,failed,0
+suite_arma_lbj,status,1
+suite_arma_lbj,iterations,2
+suite_arma_lbj,homotopy_iterations,1
+suite_arma_lbj,homotopy_completion_share,1
+growth_lin,failed,0
+growth_lin,status,1
+growth_lin,iterations,8
+growth_lin,homotopy_iterations,16
+growth_lin,homotopy_completion_share,0.69999999999999996
+growth_ee_lin,failed,0
+growth_ee_lin,status,1
+growth_ee_lin,iterations,7
+growth_ee_lin,homotopy_iterations,20
+growth_ee_lin,homotopy_completion_share,0.80000000000000004
+growth_ee_lin,pfwee_changes,1 7
+growth_marglin,failed,0
+growth_marglin,status,1
+growth_marglin,iterations,8
+growth_marglin,homotopy_iterations,16
+growth_marglin,homotopy_completion_share,0.69999999999999996
+growth_ee_marglin,failed,0
+growth_ee_marglin,status,1
+growth_ee_marglin,iterations,5
+growth_ee_marglin,homotopy_iterations,1
+growth_ee_marglin,homotopy_completion_share,0.80000000000000004
+growth_ee_marglin,pfwee_changes,1 7
+growth_lin_steps,failed,0
+growth_lin_steps,status,1
+growth_lin_steps,iterations,10
+growth_lin_steps,homotopy_iterations,17
+growth_lin_steps,homotopy_completion_share,0.69999999999999996
+growth_ee_lin_steps,failed,0
+growth_ee_lin_steps,status,1
+growth_ee_lin_steps,iterations,7
+growth_ee_lin_steps,homotopy_iterations,18
+growth_ee_lin_steps,homotopy_completion_share,0.80000000000000004
+growth_ee_lin_steps,pfwee_changes,1 7
+growth_marglin_steps,failed,0
+growth_marglin_steps,status,1
+growth_marglin_steps,iterations,10
+growth_marglin_steps,homotopy_iterations,17
+growth_marglin_steps,homotopy_completion_share,0.69999999999999996
+growth_ee_marglin_steps,failed,0
+growth_ee_marglin_steps,status,1
+growth_ee_marglin_steps,iterations,7
+growth_ee_marglin_steps,homotopy_iterations,18
+growth_ee_marglin_steps,homotopy_completion_share,0.80000000000000004
+growth_ee_marglin_steps,pfwee_changes,1 7
+nk_one_period,failed,0
+nk_one_period,status,1
+nk_one_period,iterations,3
+nk_one_period,homotopy_iterations,1
+nk_one_period,homotopy_completion_share,1
+nk_range,failed,0
+nk_range,status,1
+nk_range,iterations,3
+nk_range,homotopy_iterations,1
+nk_range,homotopy_completion_share,1
+nk_first_period,failed,0
+nk_first_period,status,1
+nk_first_period,iterations,3
+nk_first_period,homotopy_iterations,1
+nk_first_period,homotopy_completion_share,1
+nk_last_period,failed,0
+nk_last_period,status,1
+nk_last_period,iterations,3
+nk_last_period,homotopy_iterations,1
+nk_last_period,homotopy_completion_share,1
+nk_every_period,failed,0
+nk_every_period,status,1
+nk_every_period,iterations,3
+nk_every_period,homotopy_iterations,1
+nk_every_period,homotopy_completion_share,1
+nk_expressions,failed,0
+nk_expressions,status,1
+nk_expressions,iterations,3
+nk_expressions,homotopy_iterations,1
+nk_expressions,homotopy_completion_share,1
+nk_two_variables,failed,0
+nk_two_variables,status,1
+nk_two_variables,iterations,3
+nk_two_variables,homotopy_iterations,1
+nk_two_variables,homotopy_completion_share,1
+nk_two_blocks,failed,0
+nk_two_blocks,status,1
+nk_two_blocks,iterations,3
+nk_two_blocks,homotopy_iterations,1
+nk_two_blocks,homotopy_completion_share,1
+nk_same_variable_two_instruments,failed,0
+nk_same_variable_two_instruments,status,1
+nk_same_variable_two_instruments,iterations,3
+nk_same_variable_two_instruments,homotopy_iterations,1
+nk_same_variable_two_instruments,homotopy_completion_share,1
+nk_other_shock,failed,0
+nk_other_shock,status,1
+nk_other_shock,iterations,3
+nk_other_shock,homotopy_iterations,1
+nk_other_shock,homotopy_completion_share,1
+nk_same_shock_other_period,failed,0
+nk_same_shock_other_period,status,1
+nk_same_shock_other_period,iterations,3
+nk_same_shock_other_period,homotopy_iterations,1
+nk_same_shock_other_period,homotopy_completion_share,1
+nk_dates,failed,0
+nk_dates,status,1
+nk_dates,iterations,3
+nk_dates,homotopy_iterations,1
+nk_dates,homotopy_completion_share,1
+nk_learnt_in_plain_setup,failed,1
+nk_learnt_in_plain_setup,message,Dynare: preprocessing failed
+nk_block_after_setup,failed,0
+nk_block_after_setup,status,1
+nk_block_after_setup,iterations,2
+nk_block_after_setup,homotopy_iterations,1
+nk_block_after_setup,homotopy_completion_share,1
+nk_solver_twice,failed,0
+nk_solver_twice,status,1
+nk_solver_twice,iterations,2
+nk_solver_twice,homotopy_iterations,1
+nk_solver_twice,homotopy_completion_share,1
+nk_setup_twice,failed,0
+nk_setup_twice,status,1
+nk_setup_twice,iterations,3
+nk_setup_twice,homotopy_iterations,1
+nk_setup_twice,homotopy_completion_share,1
+nk_histval,failed,0
+nk_histval,status,1
+nk_histval,iterations,3
+nk_histval,homotopy_iterations,1
+nk_histval,homotopy_completion_share,1
+nk_period_zero_shock,failed,1
+nk_period_zero_shock,message,Array indices must be positive integers or logical values.
+nk_one_simulation_period,failed,1
+nk_one_simulation_period,message,Index exceeds the number of array elements. Index must not exceed 4.
+nk_period_one_shock,failed,0
+nk_period_one_shock,status,1
+nk_period_one_shock,iterations,3
+nk_period_one_shock,homotopy_iterations,1
+nk_period_one_shock,homotopy_completion_share,1
+nk_one_simulation_period_ssa1,failed,0
+nk_one_simulation_period_ssa1,status,1
+nk_one_simulation_period_ssa1,iterations,2
+nk_one_simulation_period_ssa1,homotopy_iterations,1
+nk_one_simulation_period_ssa1,homotopy_completion_share,1
+nk_two_simulation_periods,failed,0
+nk_two_simulation_periods,status,1
+nk_two_simulation_periods,iterations,3
+nk_two_simulation_periods,homotopy_iterations,1
+nk_two_simulation_periods,homotopy_completion_share,1
+rbc_ssa1,failed,0
+rbc_ssa1,status,1
+rbc_ssa1,iterations,4
+rbc_ssa1,homotopy_iterations,1
+rbc_ssa1,homotopy_completion_share,1
+rbc_ssa6,failed,0
+rbc_ssa6,status,1
+rbc_ssa6,iterations,4
+rbc_ssa6,homotopy_iterations,1
+rbc_ssa6,homotopy_completion_share,1
+rbc_ssa7,failed,0
+rbc_ssa7,status,1
+rbc_ssa7,homotopy_iterations,1
+rbc_ssa7,homotopy_completion_share,1
+rbc_ssa7_sa9,failed,0
+rbc_ssa7_sa9,status,1
+rbc_ssa7_sa9,homotopy_iterations,1
+rbc_ssa7_sa9,homotopy_completion_share,1
+rbc_ssa7_sa1,failed,0
+rbc_ssa7_sa1,status,1
+rbc_ssa7_sa1,homotopy_iterations,1
+rbc_ssa7_sa1,homotopy_completion_share,1
+rbc_ssa8,failed,0
+rbc_ssa8,status,1
+rbc_ssa8,iterations,5
+rbc_ssa8,homotopy_iterations,1
+rbc_ssa8,homotopy_completion_share,1
+rbc_no_homotopy,failed,0
+rbc_no_homotopy,status,1
+rbc_no_homotopy,iterations,5
+rbc_no_homotopy,homotopy_iterations,1
+rbc_no_homotopy,homotopy_completion_share,1
+rbc_robust,failed,0
+rbc_robust,status,1
+rbc_robust,iterations,5
+rbc_robust,homotopy_iterations,1
+rbc_robust,homotopy_completion_share,1
+rbc_tight,failed,1
+rbc_tight,message,Index exceeds the number of array elements. Index must not exceed 1.
+nk_linear_approximation,failed,0
+nk_linear_approximation,status,1
+nk_linear_approximation,homotopy_iterations,1
+nk_linear_approximation,homotopy_completion_share,1
+nk_linear_approximation_last,failed,1
+nk_linear_approximation_last,message,Index in position 1 exceeds array bounds. Index must not exceed 20.
+rbc_linear_approximation,failed,0
+rbc_linear_approximation,status,1
+rbc_linear_approximation,homotopy_iterations,1
+rbc_linear_approximation,homotopy_completion_share,1
+nk_linear,failed,0
+nk_linear,status,1
+nk_linear,homotopy_iterations,1
+nk_linear,homotopy_completion_share,1
+nk_linear_ssa1,failed,0
+nk_linear_ssa1,status,1
+nk_linear_ssa1,iterations,2
+nk_linear_ssa1,homotopy_iterations,1
+nk_linear_ssa1,homotopy_completion_share,1
+nk_linear_last,failed,1
+nk_linear_last,message,Index in position 1 exceeds array bounds. Index must not exceed 20.
+nk_linear_last_ssa1,failed,0
+nk_linear_last_ssa1,status,1
+nk_linear_last_ssa1,iterations,2
+nk_linear_last_ssa1,homotopy_iterations,1
+nk_linear_last_ssa1,homotopy_completion_share,1
+nk_linear_ssa7,failed,1
+nk_linear_ssa7,message,The combination of the linear or linear_approximation option stack_solve_algo=7 and perfect_foresight_controlled_paths or shock_paths+exogenize is not supported
+nk_linear_approximation_ssa7,failed,1
+nk_linear_approximation_ssa7,message,The combination of the linear or linear_approximation option stack_solve_algo=7 and perfect_foresight_controlled_paths or shock_paths+exogenize is not supported
+nk_lmmcp,failed,1
+nk_lmmcp,message,perfect_foresight_controlled_paths or shock_paths+exogenize is not available for mixed-complementarity problems (LMMCP or PATH solvers)
+nk_ssa7_sa10,failed,1
+nk_ssa7_sa10,message,perfect_foresight_controlled_paths or shock_paths+exogenize is not available for mixed-complementarity problems (LMMCP or PATH solvers)
+nk_terminal_period,failed,1
+nk_terminal_period,message,The endogenous_terminal_period option not available with perfect_foresight_controlled_paths or shock_paths+exogenize
+nk_exclude_free,failed,1
+nk_exclude_free,message,Exogenous e_a cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time
+nk_exclude_free_second,failed,1
+nk_exclude_free_second,message,Array indices must be positive integers or logical values.
+nk_exclude_other,failed,0
+nk_exclude_other,status,1
+nk_exclude_other,iterations,3
+nk_exclude_other,homotopy_iterations,1
+nk_exclude_other,homotopy_completion_share,1
+rbc_tolf_tiny,failed,1
+rbc_tolf_tiny,message,Index exceeds the number of array elements. Index must not exceed 1.
+model_backward,failed,1
+model_backward,message,perfect_foresight_controlled_paths or shock_paths+exogenize is not available with purely backward purely forward or static models
+model_forward,failed,1
+model_forward,message,perfect_foresight_controlled_paths or shock_paths+exogenize is not available with purely backward purely forward or static models
+rbc_endval,failed,0
+rbc_endval,status,1
+rbc_endval,iterations,5
+rbc_endval,homotopy_iterations,1
+rbc_endval,homotopy_completion_share,1
+rbc_endval_no_steady,failed,0
+rbc_endval_no_steady,status,1
+rbc_endval_no_steady,iterations,5
+rbc_endval_no_steady,homotopy_iterations,1
+rbc_endval_no_steady,homotopy_completion_share,1
+rbc_endval_steady,failed,0
+rbc_endval_steady,status,1
+rbc_endval_steady,iterations,5
+rbc_endval_steady,homotopy_iterations,1
+rbc_endval_steady,homotopy_completion_share,1
+rbc_homotopy_first_step,failed,0
+rbc_homotopy_first_step,status,1
+rbc_homotopy_first_step,iterations,4
+rbc_homotopy_first_step,homotopy_iterations,2
+rbc_homotopy_first_step,homotopy_completion_share,1
+rbc_homotopy_share,failed,0
+rbc_homotopy_share,status,1
+rbc_homotopy_share,iterations,5
+rbc_homotopy_share,homotopy_iterations,1
+rbc_homotopy_share,homotopy_completion_share,0.59999999999999998
+rbc_homotopy_share_steps,failed,0
+rbc_homotopy_share_steps,status,1
+rbc_homotopy_share_steps,iterations,4
+rbc_homotopy_share_steps,homotopy_iterations,3
+rbc_homotopy_share_steps,homotopy_completion_share,0.59999999999999998
+rbc_homotopy_marginal,failed,0
+rbc_homotopy_marginal,status,1
+rbc_homotopy_marginal,iterations,4
+rbc_homotopy_marginal,homotopy_iterations,3
+rbc_homotopy_marginal,homotopy_completion_share,0.59999999999999998
+rbc_homotopy_maxit,failed,0
+rbc_homotopy_maxit,status,1
+rbc_homotopy_maxit,iterations,4
+rbc_homotopy_maxit,homotopy_iterations,3
+rbc_homotopy_maxit,homotopy_completion_share,1
+rbc_infeasible,failed,0
+rbc_infeasible,status,0
+rbc_infeasible,iterations,51
+rbc_infeasible,homotopy_iterations,19
+rbc_infeasible,homotopy_completion_share,0.6015625
+rbc_no_effect,failed,0
+rbc_no_effect,status,0
+rbc_no_effect,iterations,51
+rbc_no_effect,homotopy_iterations,10
+rbc_no_effect,homotopy_completion_share,0
+nk_no_effect_linear,failed,0
+nk_no_effect_linear,status,1
+nk_no_effect_linear,homotopy_iterations,1
+nk_no_effect_linear,homotopy_completion_share,1
+nk_shock_on_free,failed,1
+nk_shock_on_free,message,Exogenous variable e_r is present in both the shocks and the perfect_foresight_controlled_paths in period 3
+nk_exogenized_twice,failed,1
+nk_exogenized_twice,message,perfect_foresight_controlled_paths/shock_paths+exogenize: variable r is exogenized two times in period 4
+nk_endogenized_twice,failed,1
+nk_endogenized_twice,message,perfect_foresight_controlled_paths/shock_paths+exogenize: variable e_r is endogenized two times in period 4
+nk_same_pair_twice,failed,1
+nk_same_pair_twice,message,perfect_foresight_controlled_paths/shock_paths+exogenize: variable r is exogenized two times in period 4
+nk_beyond_periods,failed,1
+nk_beyond_periods,message,Index exceeds the number of array elements. Index must not exceed 20.
+nk_dates_no_first_period,failed,1
+nk_dates_no_first_period,message,Input arguments must have common frequencies.
+nk_extended_path,failed,1
+nk_extended_path,message,extended_path: command is not compatible with perfect_foresight_controlled_paths block.
+nk_exogenize_varexo,failed,1
+nk_exogenize_varexo,message,Dynare: preprocessing failed
+ee_new_path,failed,0
+ee_new_path,status,1
+ee_new_path,iterations,3
+ee_new_path,homotopy_iterations,1
+ee_new_path,homotopy_completion_share,1
+ee_new_path,pfwee_changes,1 3
+ee_changed_path,failed,0
+ee_changed_path,status,1
+ee_changed_path,iterations,3
+ee_changed_path,homotopy_iterations,1
+ee_changed_path,homotopy_completion_share,1
+ee_changed_path,pfwee_changes,1 3
+ee_same_value_again,failed,0
+ee_same_value_again,status,1
+ee_same_value_again,iterations,3
+ee_same_value_again,homotopy_iterations,1
+ee_same_value_again,homotopy_completion_share,1
+ee_same_value_again,pfwee_changes,1 3
+ee_with_shocks,failed,0
+ee_with_shocks,status,1
+ee_with_shocks,iterations,3
+ee_with_shocks,homotopy_iterations,1
+ee_with_shocks,homotopy_completion_share,1
+ee_with_shocks,pfwee_changes,1 5
+ee_two_learnt_shocks,failed,0
+ee_two_learnt_shocks,status,1
+ee_two_learnt_shocks,iterations,3
+ee_two_learnt_shocks,homotopy_iterations,1
+ee_two_learnt_shocks,homotopy_completion_share,1
+ee_two_learnt_shocks,pfwee_changes,1
+ee_endval,failed,0
+ee_endval,status,1
+ee_endval,iterations,5
+ee_endval,homotopy_iterations,1
+ee_endval,homotopy_completion_share,1
+ee_endval,pfwee_changes,1 4
+ee_last_period,failed,1
+ee_last_period,message,Index exceeds the number of array elements. Index must not exceed 4.
+ee_last_period_ssa1,failed,0
+ee_last_period_ssa1,status,1
+ee_last_period_ssa1,iterations,2
+ee_last_period_ssa1,homotopy_iterations,1
+ee_last_period_ssa1,homotopy_completion_share,1
+ee_last_period_ssa1,pfwee_changes,1 20
+ee_dates,failed,0
+ee_dates,status,1
+ee_dates,iterations,3
+ee_dates,homotopy_iterations,1
+ee_dates,homotopy_completion_share,1
+ee_dates,pfwee_changes,1 3
+ee_learnt_in_first_date,failed,0
+ee_learnt_in_first_date,status,1
+ee_learnt_in_first_date,iterations,3
+ee_learnt_in_first_date,homotopy_iterations,1
+ee_learnt_in_first_date,homotopy_completion_share,1
+ee_learnt_in_first_date,pfwee_changes,1
+ee_second_solver,failed,0
+ee_second_solver,status,1
+ee_second_solver,iterations,3
+ee_second_solver,homotopy_iterations,1
+ee_second_solver,homotopy_completion_share,1
+ee_second_solver,pfwee_changes,1 3
+ee_no_learnt_in,failed,0
+ee_no_learnt_in,status,1
+ee_no_learnt_in,iterations,3
+ee_no_learnt_in,homotopy_iterations,1
+ee_no_learnt_in,homotopy_completion_share,1
+ee_no_learnt_in,pfwee_changes,1
+ee_ssa1,failed,0
+ee_ssa1,status,1
+ee_ssa1,iterations,4
+ee_ssa1,homotopy_iterations,1
+ee_ssa1,homotopy_completion_share,1
+ee_ssa1,pfwee_changes,1 3
+ee_ssa7,failed,0
+ee_ssa7,status,1
+ee_ssa7,homotopy_iterations,1
+ee_ssa7,homotopy_completion_share,1
+ee_ssa7,pfwee_changes,1 3
+ee_linear_approximation,failed,0
+ee_linear_approximation,status,1
+ee_linear_approximation,homotopy_iterations,1
+ee_linear_approximation,homotopy_completion_share,1
+ee_linear_approximation,pfwee_changes,1 3
+ee_periods_before_learnt_in,failed,1
+ee_periods_before_learnt_in,message,perfect_foresight_controlled_paths(learnt_in=3)/shock_paths(learnt_in=3)+exogenize: the periods are inconsistent with the learnt_in value
+ee_dates_before_learnt_in,failed,1
+ee_dates_before_learnt_in,message,perfect_foresight_controlled_paths(learnt_in=3)/shock_paths(learnt_in=3)+exogenize: the periods are inconsistent with the learnt_in value
+ee_shock_on_free,failed,1
+ee_shock_on_free,message,Exogenous variable e_r is present in both the shocks and the perfect_foresight_controlled_paths in period 5
+ee_learnt_shock_on_free,failed,1
+ee_learnt_shock_on_free,message,Exogenous variable  is present in both the shocks(learnt_in=101) and the perfect_foresight_controlled_paths in period 95Exogenous variable r is present in both the shocks(learnt_in=5) and the perfect_foresight_controlled_paths in period
+ee_second_learnt_shock_on_free,failed,1
+ee_second_learnt_shock_on_free,message,Exogenous variable  is present in both the shocks(learnt_in=101) and the perfect_foresight_controlled_paths in period 95Exogenous variable r is present in both the shocks(learnt_in=5) and the perfect_foresight_controlled_paths in period
+ee_constant_length,failed,1
+ee_constant_length,message,Options constant_simulation_length is incompatible with perfect_foresight_controlled_paths or shock_paths+exogenize block
+ee_marginal_without_controls,failed,0
+ee_marginal_without_controls,status,1
+ee_marginal_without_controls,iterations,8
+ee_marginal_without_controls,homotopy_iterations,9
+ee_marginal_without_controls,homotopy_completion_share,0.80000000000000004
+ee_marginal_without_controls,pfwee_changes,1
+ee_marginal_with_shock,failed,0
+ee_marginal_with_shock,status,1
+ee_marginal_with_shock,iterations,8
+ee_marginal_with_shock,homotopy_iterations,1
+ee_marginal_with_shock,homotopy_completion_share,0.80000000000000004
+ee_marginal_with_shock,pfwee_changes,1 7

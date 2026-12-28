@@ -803,6 +803,8 @@ function extended_path_simulation!(context::Context, o::ExtendedPathOptions; sho
     n = m.endogenous_nbr
     nx = m.exogenous_nbr
     periods = o.periods
+    isempty(controlled_path_list(context)) ||
+        error("extended_path: command is not compatible with perfect_foresight_controlled_paths block.")
     m.exogenous_deterministic_nbr == 0 || error("Extended path does not support varexo_det.")
     m.maximum_lag == 0 && error("(Stochastic) Extended path is not supported for purely forward-looking models.")
     if m.maximum_lead == 0

@@ -203,6 +203,7 @@ end
 
 include("conditional_simulation.jl")
 
+include("controlled_paths.jl")
 include("deterministic_simulation.jl")
 include("lmmcp.jl")
 
