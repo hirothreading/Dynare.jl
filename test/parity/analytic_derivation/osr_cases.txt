@@ -1,0 +1,7 @@
+# name | model | macro variables | commands
+osr_basic | osr_example | | optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr(order=1, irf=0, analytic_derivation);
+osr_covariance | osr_example | | optim_weights; inflation 1; y 1; y,inflation 0.5; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation, silent_optimizer);
+osr_kronecker | osr_example | | optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation, analytic_derivation_mode=1);
+osr_unit_root | osr_example | ROOT=1 | optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation);
+osr_level | osr_level | | optim_weights; inflation 1; y 1; r 0.1; inflation,r 0.2; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation, optim=('MaxIter', 10));
+osr_nonlinear | osr_example | NL=1 | stoch_simul(order=2, irf=0, noprint); optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation);

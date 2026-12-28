@@ -475,9 +475,8 @@ end
         for (a, name) in (1 => "fmincon", 3 => "fminunc", 7 => "fminsearch", 12 => "particleswarm", 102 => "simulannealbnd")
             @test_throws name command("osr.opt_algo" => a)
         end
-        @test_throws "analytic_derivation is not supported" command("osr.opt_algo" => 4, "analytic_derivation" => true)
-        @test_throws "analytic_derivation is not supported" command("analytic_derivation" => 1)
-        @test_throws "analytic_derivation_mode is not supported" command("analytic_derivation_mode" => 1)
+        # (analytic_derivation and analytic_derivation_mode: ../analytic_derivation); opt_algo stays that of the last command, also of one that stops
+        state.opt_algo = 4
         @test_throws "is unknown" command("no_such_option" => 1)
         @test_throws "osr: optim: 'NumgradAlgorithm' = 3.0 (csminwel) is not supported" command("optim_opt" => "''NumgradAlgorithm'',3")
         @test_throws "the number of parameters of osr_params is 4" command("optim_opt" => "''InitialInverseHessian'',''eye(3)*1e-4''")

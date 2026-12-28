@@ -27,6 +27,8 @@ Base.@kwdef mutable struct OsrState
     tolf::Union{Nothing, Float64} = nothing
     optim::String = ""
     silent_optimizer::Bool = false
+    analytic_derivation::Bool = false
+    analytic_derivation_mode::Int = 0
     rng::MatlabTwister = MatlabTwister(0)
     seed::Int = 0
 end
@@ -233,6 +235,52 @@ function osr_objective(context::Context, options::StochSimulOptions; order::Int 
     end
 end
 
+"""
+    osr_gradient(context, options, mode) -> g
+
+The gradient of the objective of `osr` with `optim_weights`: `g(x) -> (gradient, false)`, the weighted sum of the derivatives of the variances and covariances
+with respect to the parameters of `osr_params` (`NaN` where the model has no solution, as MATLAB). Ported from the `analytic_derivation` part of
+matlab/+osr/objective.m and the order 1 of matlab/+pruned_SS/pruned_state_space_system.m (Dynare 7.2). `mode`: [`params_derivs`](@ref).
+
+Difference: MATLAB's objective with this option is the weighted sum of the second moments about zero, `Var(y) + E(y) E(y)'`, and not of the variances as without
+it. Here the option leaves the objective as it is, and this is its gradient.
+"""
+function osr_gradient(context::Context, options::StochSimulOptions, mode::Int)
+    state = osr_state(context)
+    model = context.models[1]
+    results = context.results.model_results[1]
+    start = mode_search_steady_state_start(context)
+    f = osr_objective(context, options; order = 1)
+    qz_criterium = options.LRE_options.generalized_schur.criterium
+    variables = sort(unique(state.variables))
+    weights = state.weights[variables, variables]
+    parameters = Vector{Int}(state.parameters)
+    return function (x::AbstractVector{Float64})
+        loss, info1, _, vx = f(x)
+        info1 == 0 || return fill(NaN, length(x)), false
+        dr = StochSimulDecisionRule(model, [results.linearrationalexpectations.g1], 1, copy(results.trends.endogenous_steady_state))
+        d = params_derivs(context, parameters; mode = mode, dr = dr, options = options, steady_state_start = start)
+        states = dr.nstatic .+ (1:dr.nspred)
+        rows = dr.inv_order_var[variables]
+        Σ = model.Sigma_e
+        A, B = dr.ghx[states, :], dr.ghu[states, :]
+        # the variances of the stationary part of the states, as osr_variance
+        lyapunov(D) = dr.nspred == 1 ? D ./ (1 - A[1, 1]^2) : first(lyapunov_symmetric_unit_roots(A, D; qz_criterium = qz_criterium))
+        V = lyapunov(B*Σ*B')
+        gx, gu = dr.ghx[rows, :], dr.ghu[rows, :]
+        g = map(eachindex(parameters)) do k
+            dA, dB = d.dghx[states, :, k], d.dghu[states, :, k]
+            dgx, dgu = d.dghx[rows, :, k], d.dghu[rows, :, k]
+            E = dA*V*A' + dB*Σ*B'
+            dV = lyapunov(E + E')
+            S = dgx*V*gx' + dgu*Σ*gu'
+            dvx = S + S' + gx*dV*gx'
+            sum(weights[i]*dvx[i] for i in eachindex(weights) if weights[i] != 0; init = 0.0)
+        end
+        return g, false
+    end
+end
+
 #############################################################################################
 # The command
 #############################################################################################
@@ -325,7 +373,9 @@ with the same options and variables. Ported from matlab/+osr/run.m (Dynare 7.2).
 Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, the default; 2, simulated annealing; 8, Dynare's simplex; 9, CMA-ES; 101,
 SolvOpt, for two parameters or more; only 2 and 9 accept an `osr_params_bounds` block, the others raise an error), `optim`, `maxit` and `tolf` (deprecated; with csminwel only), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
 without it, the order is that of the last `osr` or `stoch_simul`, or 2, which `optim_weights` doesn't accept.
-`analytic_derivation` and `analytic_derivation_mode` raise an error. The preprocessor turns `planner_discount` into
+With `analytic_derivation` (`optim_weights` only) csminwel gets the analytic gradient ([`osr_gradient`](@ref)), from the derivatives of the solution of
+the mode `analytic_derivation_mode` ([`params_derivs`](@ref)); 2, 8 and 9 don't use a gradient, 101 with it raises an error. The option changes the gradient
+only: in MATLAB it also adds the products of the steady states to the variances in the objective. The preprocessor turns `planner_discount` into
 the value of the parameter `optimal_policy_discount_factor`.
 
 As in MATLAB a start where the model has no solution is not an error: the optimizer starts from the penalty (1e8 and more). MATLAB
@@ -354,8 +404,9 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_r
     model.exogenous_deterministic_nbr > 0 && error("osr: varexo_det is not supported by Dynare.jl")
 
     # the options of osr; the others are those of stoch_simul
-    analytic = pop!(options, "analytic_derivation", false) in (true, 1)
-    mode = pop!(options, "analytic_derivation_mode", nothing)
+    haskey(options, "analytic_derivation") && (state.analytic_derivation = pop!(options, "analytic_derivation") in (true, 1))
+    haskey(options, "analytic_derivation_mode") && (state.analytic_derivation_mode = Int(pop!(options, "analytic_derivation_mode")))
+    analytic = state.analytic_derivation
     haskey(options, "osr.opt_algo") && (state.opt_algo = osr_opt_algo(pop!(options, "osr.opt_algo")))
     haskey(options, "osr.maxit") && (state.maxit = Int(pop!(options, "osr.maxit")))
     haskey(options, "osr.tolf") && (state.tolf = Float64(pop!(options, "osr.tolf")))
@@ -375,8 +426,12 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_r
     elseif analytic
         error("OSR: analytic_derivation is only available at order=1 with optim_weights.")
     end
-    analytic && error("osr: the option analytic_derivation is not supported by Dynare.jl yet")
-    mode === nothing || error("osr: the option analytic_derivation_mode is not supported by Dynare.jl yet")
+    if analytic
+        state.analytic_derivation_mode in (0, 1, -1, -2) ||
+            error("osr: analytic_derivation_mode = $(state.analytic_derivation_mode): the modes are 0, 1, -1 and -2")
+        ss_options.loglinear && error("osr: the option loglinear is not supported by Dynare.jl with analytic_derivation")
+        state.opt_algo == 101 && error("osr: analytic_derivation with opt_algo = 101 (SolvOpt) is not supported by Dynare.jl yet")
+    end
     planner && ss_options.loglinear && error("osr: the option loglinear is not supported by Dynare.jl with a planner_objective")
     isempty(state.parameters) && error("osr: there is no osr_params")
     # with a planner_objective the welfare has this limit
@@ -423,7 +478,12 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_r
             state.opt_algo == 8 ? (simplex_optimization_routine, osr_simplex_objective(f), osr_simplex_options(state), stream) :
             (csminwel1, osr_csminwel_objective(f), osr_csminwel_options(state, length(x0)), stream)
         minimize === nothing && (minimize = optimizer)
-        runtime = @elapsed (result = minimize(objective, x0, optimizer_options; rng = rng))
+        keywords = (rng = rng,)
+        if analytic && state.opt_algo == 4
+            info1 == 0 || error("osr: analytic_derivation: the objective has no gradient at the initial values of the parameters (error code $info1)")
+            keywords = (rng = rng, gradient = osr_gradient(context, ss_options, state.analytic_derivation_mode))
+        end
+        runtime = @elapsed (result = minimize(objective, x0, optimizer_options; keywords...))
         results.osr = OsrResults(objective_function = result.fval,
                                  optim_params = NamedTuple{Tuple(Symbol.(names))}(Tuple(result.x)),
                                  error_indicator = 1,

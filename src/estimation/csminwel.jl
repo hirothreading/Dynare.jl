@@ -60,16 +60,17 @@ optim_number(key, v) = v isa Real ? Float64(v) :
     error("estimation: optim: the value of $key must be a number (got '$v')")
 
 """
-    newrat_options_from_optim(optim)
+    newrat_options_from_optim(optim; analytic_derivation = false)
 
 The options of newrat (mode_compute = 5) with the keys of `optim` that the newrat branch of
 matlab/optimization/dynare_minimize_objective.m reads (Dynare 7.2): `MaxIter`, `TolFun`,
 `TolGstep`, `verbosity`, and `Hessian` (1, the default), `robust` (false), `SaveFiles` (0) and
 `TolGstepRel` (NaN): other values of these four are not ported and raise an error. A key MATLAB
-doesn't know gives a warning, as in MATLAB.
+doesn't know gives a warning, as in MATLAB. With `analytic_derivation`, `TolFun` is by default 1e-7
+(`options_.newrat.tolerance.f_analytic`) and `Hessian` can only be 0.
 """
-function newrat_options_from_optim(optim::AbstractString)
-    o = NewratOptions()
+function newrat_options_from_optim(optim::AbstractString; analytic_derivation::Bool = false)
+    o = analytic_derivation ? NewratOptions(tolerance_f = 1e-7) : NewratOptions()
     isempty(optim) && return o
     kw = Dict{Symbol, Any}(f => getfield(o, f) for f in fieldnames(NewratOptions))
     for (key, v) in read_key_value_string(optim)
@@ -82,7 +83,9 @@ function newrat_options_from_optim(optim::AbstractString)
         elseif key == "verbosity"
             kw[:verbose] = optim_number(key, v) != 0
         elseif key == "Hessian"
-            optim_number(key, v) == 1 ||
+            analytic_derivation && optim_number(key, v) != 0 &&
+                error("newrat: analytic_derivation is incompatible with numerical Hessian. Using analytic Hessian")
+            analytic_derivation || optim_number(key, v) == 1 ||
                 error("estimation: optim: 'Hessian' = $v (newrat's outer-product or mixed Hessian) is not supported yet (only 1)")
         elseif key == "robust"
             optim_number(key, v) == 0 || error("estimation: optim: 'robust' = true (newrat) is not supported yet")
@@ -284,16 +287,20 @@ const CSMINWEL_MESSAGES = Dict(0 => "normal step", 1 => "zero gradient",
                                8 => "warning: iteration count termination")
 
 """
-    csminwel1(f, x0, options = CsminwelOptions(); rng = MatlabTwister(0))
+    csminwel1(f, x0, options = CsminwelOptions(); rng = MatlabTwister(0), gradient = nothing)
 
 Ported from matlab/optimization/csminwel1.m (Dynare 7.2), as dynare_minimize_objective.m calls
-it for `mode_compute = 4`: numerical gradient (numgrad2.m), no analytic gradient. Minimizes `f`
+it for `mode_compute = 4`: numerical gradient (numgrad2.m), or with `gradient`, `x -> (g, badg)`, the
+analytic gradient of the option `analytic_derivation`. Minimizes `f`
 (see the top of this file) from `x0`. The "cliff" branch perturbs the search direction with
 random numbers (MATLAB's `rand`), drawn from `rng`: by default MATLAB's own stream with seed 0
 ([`MatlabTwister`](@ref)); an `AbstractRNG` or a function `n -> draws` can be given instead.
+
+With `gradient`, as in MATLAB, the gradients after a "cliff" (of the points `x2`, `x3`) and the one of the last
+branch are taken at `x1` (a fault of csminwel1.m, lines 167, 200 and 254).
 """
 function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = CsminwelOptions();
-                   rng = MatlabTwister(0), workers = nothing)
+                   rng = MatlabTwister(0), workers = nothing, gradient = nothing)
     options.method == 2 || error("csminwel1: only the numerical gradient method 2 (numgrad2) is ported")
     nx = length(x0)
     H0 = options.H0 === nothing ? 1e-4 * Matrix{Float64}(I, nx, nx) : options.H0
@@ -309,9 +316,10 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
         verbose && println("Bad initial parameter.")
         return CsminwelResult(f0, collect(x0), Float64[], H0, 0, fcount, -1, "Bad initial parameter.")
     end
-    numgrad(fx, x) = numgrad2(f, fx, x, penalty, epsilon; workers = workers)
+    numgrad(fx, x) = gradient === nothing ? numgrad2(f, fx, x, penalty, epsilon; workers = workers) : gradient(x)
+    ngrad = gradient === nothing ? nx : 1      # evaluations that MATLAB counts for a gradient
     g, badg = numgrad(f0, x0)
-    fcount += nx
+    fcount += gradient === nothing ? nx : 0    # MATLAB: the gradient comes with the first evaluation
     x = collect(x0)
     fx = f0
     H = copy(H0)
@@ -337,7 +345,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                 badg1 = true
             else
                 g1, badg1 = numgrad(f1, x1)
-                fcount += nx
+                fcount += ngrad
                 wall1 = badg1
             end
             if wall1
@@ -350,8 +358,8 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                         wall2 = true
                         badg2 = true
                     else
-                        g2, badg2 = numgrad(f2, x2)
-                        fcount += nx
+                        g2, badg2 = numgrad(f2, gradient === nothing ? x2 : x1)
+                        fcount += ngrad
                         wall2 = badg2
                     end
                     if wall2
@@ -366,8 +374,8 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                             if retcode3 == 2 || retcode3 == 4
                                 badg3 = true
                             else
-                                g3, badg3 = numgrad(f3, x3)
-                                fcount += nx
+                                g3, badg3 = numgrad(f3, gradient === nothing ? x3 : x1)
+                                fcount += ngrad
                             end
                         end
                     else
@@ -402,8 +410,8 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
             nogh = isempty(gh)
             badgh = true
             if nogh
-                gh, badgh = numgrad(fh, xh)
-                fcount += nx
+                gh, badgh = numgrad(fh, gradient === nothing ? xh : x1)
+                fcount += ngrad
             end
         end
         stuck = abs(fh - fx) < crit

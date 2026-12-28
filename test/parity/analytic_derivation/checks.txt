@@ -1,0 +1,17 @@
+# Faults of the analytic derivatives of Dynare 7.2's likelihood.
+# Written by check_faults.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+reference: everything estimated: largest relative gap of the gradient to finite differences 1.8e-08 (corr gp_obs, gy_obs: analytic 0.34682051, finite differences 0.34682053)
+calibrated correlation of the measurement errors, estimated standard deviations (the likelihood keeps the covariance): largest relative gap of the gradient to finite differences 1.1e-02 (stderr gy_obs: analytic 308.04529, finite differences 304.57708)
+reference: presample = 4 without the steady-state filter: largest relative gap of the gradient to finite differences 1.9e-09 (corr gp_obs, gy_obs: analytic 0.24893869, finite differences 0.24893869)
+presample = 60, longer than the convergence of the filter (riccati_tol = 1e-3): largest relative gap of the gradient to finite differences 1.3e+00 (stderr e_m: analytic -95.905346, finite differences 336.41822)
+presample = 60 without the steady-state filter: largest relative gap of the gradient to finite differences 2.7e-08 (corr gp_obs, gy_obs: analytic 0.21058608, finite differences 0.21058606)
+lik_init = 5: largest relative gap of the gradient to finite differences 3.1e-01 (alp: analytic -22.746579, finite differences -32.743337)
+lik_init = 4: largest relative gap of the gradient to finite differences 1.8e-08 (corr gp_obs, gy_obs: analytic 0.34682051, finite differences 0.34682053)
+analytic_derivation_mode = -1 with measurement errors: MATLAB stops: Number of elements must not change. Use [] as one of the size inputs to automatically calculate the appropriate size for that dimension.
+analytic_derivation_mode = -1 without measurement errors: largest relative gap of the gradient to finite differences 7.1e-09 (alp: analytic -17.691286, finite differences -17.691286)
+the steady state changes parameters, analytic_derivation_mode = 0: largest relative gap of the gradient to finite differences 4.0e-09 (phiy: analytic 305.62861, finite differences 305.62861)
+the steady state changes parameters, analytic_derivation_mode = -2 (the default there): largest relative gap of the gradient to finite differences 4.0e-09 (phiy: analytic 305.62861, finite differences 305.62861)
+missing observations, multivariate filter: MATLAB stops: Brace indexing is not supported for variables of type double.
+osr(order=1, analytic_derivation) with model(linear);: runs
+osr(order=1, analytic_derivation) with model;: MATLAB stops: Undefined function 'fault_osr0.dynamic_g2' for input arguments of type 'double'.

@@ -1,9 +1,9 @@
 # The derivatives of the model's first-order solution with respect to the parameters of the model, the standard errors and the
-# correlations of the shocks. A kernel for identification, analytic_derivation and the method of moments; no command calls it yet.
+# correlations of the shocks. A kernel for identification, analytic_derivation (src/estimation/analytic_derivation.jl) and the method of moments.
 #
-# Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+identification/get_perturbation_params_derivs.m at order 1 without its second
-# derivatives (d2flag = 0), get_perturbation_params_derivs_numerical_objective.m and fjaco.m of the same folder, sylvester3.m and
-# sylvester3a.m.
+# Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+identification/get_perturbation_params_derivs.m at order 1, its second derivatives
+# (d2flag) for the parameters of the model, get_perturbation_params_derivs_numerical_objective.m, fjaco.m and hessian_sparse.m of the same folder,
+# sylvester3.m and sylvester3a.m.
 
 #############################################################################################
 # Numbers that carry a derivative
@@ -73,6 +73,71 @@ for (f, df) in ((:exp, :y), (:log, :(1/x)), (:log10, :(1/(x*log(10)))), (:sqrt, 
 end
 StatsFuns.normcdf(a::DerivedNumber) = DerivedNumber(normcdf(a.v), normpdf(a.v)*a.d)
 StatsFuns.normpdf(a::DerivedNumber) = (y = normpdf(a.v); DerivedNumber(y, -a.v*y*a.d))
+
+"""
+    SecondDerivedNumber(v, d) <: Real
+
+A [`DerivedNumber`](@ref) whose value `v` and derivative `d` are themselves `DerivedNumber`s: a number with its derivatives in two directions,
+`v.d` and `d.v`, and its second derivative along both, `d.d`.
+"""
+struct SecondDerivedNumber <: Real
+    v::DerivedNumber
+    d::DerivedNumber
+end
+SecondDerivedNumber(v::Real) = SecondDerivedNumber(DerivedNumber(v), DerivedNumber(0.0, 0.0))
+SecondDerivedNumber(a::SecondDerivedNumber) = a
+SecondDerivedNumber(v::Real, d1::Real, d2::Real, d12::Real) = SecondDerivedNumber(DerivedNumber(v, d1), DerivedNumber(d2, d12))
+
+Base.promote_rule(::Type{SecondDerivedNumber}, ::Type{<:Real}) = SecondDerivedNumber
+Base.promote_rule(::Type{DerivedNumber}, ::Type{SecondDerivedNumber}) = SecondDerivedNumber
+Base.convert(::Type{SecondDerivedNumber}, a::Real) = SecondDerivedNumber(a)
+Base.convert(::Type{SecondDerivedNumber}, a::SecondDerivedNumber) = a
+Base.zero(::Type{SecondDerivedNumber}) = SecondDerivedNumber(0.0)
+Base.one(::Type{SecondDerivedNumber}) = SecondDerivedNumber(1.0)
+Base.float(a::SecondDerivedNumber) = a
+
+no_derivative(a::DerivedNumber) = a.v == 0 && a.d == 0
+Base.:+(a::SecondDerivedNumber) = a
+Base.:-(a::SecondDerivedNumber) = SecondDerivedNumber(-a.v, -a.d)
+Base.:+(a::SecondDerivedNumber, b::SecondDerivedNumber) = SecondDerivedNumber(a.v + b.v, a.d + b.d)
+Base.:-(a::SecondDerivedNumber, b::SecondDerivedNumber) = SecondDerivedNumber(a.v - b.v, a.d - b.d)
+Base.:*(a::SecondDerivedNumber, b::SecondDerivedNumber) = SecondDerivedNumber(a.v*b.v, a.d*b.v + a.v*b.d)
+Base.:/(a::SecondDerivedNumber, b::SecondDerivedNumber) = (q = a.v/b.v; SecondDerivedNumber(q, (a.d - q*b.d)/b.v))
+function Base.:^(a::SecondDerivedNumber, b::SecondDerivedNumber)
+    v = a.v^b.v
+    d = DerivedNumber(0.0, 0.0)
+    !no_derivative(a.d) && !no_derivative(b.v) && (d += b.v*a.v^(b.v - DerivedNumber(1.0))*a.d)
+    no_derivative(b.d) || (a.v.v == 0 && b.v.v > 0) || (d += v*log(a.v)*b.d)
+    return SecondDerivedNumber(v, d)
+end
+Base.:^(a::SecondDerivedNumber, b::Integer) = a^SecondDerivedNumber(b)
+Base.:^(a::SecondDerivedNumber, b::Real) = a^SecondDerivedNumber(b)
+Base.:^(a::Real, b::SecondDerivedNumber) = SecondDerivedNumber(a)^b
+for op in (:<, :<=, :(==), :isless)
+    @eval Base.$op(a::SecondDerivedNumber, b::SecondDerivedNumber) = $op(a.v.v, b.v.v)
+end
+for f in (:isnan, :isinf, :isfinite)
+    @eval Base.$f(a::SecondDerivedNumber) = $f(a.v.v)
+end
+Base.max(a::SecondDerivedNumber, b::SecondDerivedNumber) = a.v.v >= b.v.v ? a : b
+Base.min(a::SecondDerivedNumber, b::SecondDerivedNumber) = a.v.v <= b.v.v ? a : b
+Base.abs(a::SecondDerivedNumber) = a.v.v < 0 ? -a : a
+for f in (:sign, :floor, :ceil)
+    @eval Base.$f(a::SecondDerivedNumber) = SecondDerivedNumber($f(a.v.v))
+end
+# function => its derivative at x, where the value is y (as for DerivedNumber)
+for (f, df) in ((:exp, :y), (:log, :(1/x)), (:log10, :(1/(x*log(10)))), (:sqrt, :(1/(2*y))), (:cbrt, :(1/(3*y^2))),
+                (:sin, :(cos(x))), (:cos, :(-sin(x))), (:tan, :(1 + y^2)), (:asin, :(1/sqrt(1 - x^2))),
+                (:acos, :(-1/sqrt(1 - x^2))), (:atan, :(1/(1 + x^2))), (:sinh, :(cosh(x))), (:cosh, :(sinh(x))),
+                (:tanh, :(1 - y^2)), (:asinh, :(1/sqrt(x^2 + 1))), (:acosh, :(1/sqrt(x^2 - 1))), (:atanh, :(1/(1 - x^2))))
+    @eval function Base.$f(a::SecondDerivedNumber)
+        x = a.v
+        y = $f(x)
+        return SecondDerivedNumber(y, no_derivative(a.d) ? DerivedNumber(0.0, 0.0) : $df*a.d)
+    end
+end
+StatsFuns.normcdf(a::SecondDerivedNumber) = SecondDerivedNumber(normcdf(a.v), normpdf(a.v)*a.d)
+StatsFuns.normpdf(a::SecondDerivedNumber) = (y = normpdf(a.v); SecondDerivedNumber(y, -a.v*y*a.d))
 
 #############################################################################################
 # The derivatives of the static and the dynamic model with respect to the parameters
@@ -297,6 +362,10 @@ of the decision rule (`order_var`: static, backward, both, forward variables), `
 - `dOm` (`n x n x np`): `ghu*Sigma_e*ghu'`, in DR order;
 - `dSigma_e`, `dCorrelation_matrix` (`nx x nx x np`): in declaration order.
 
+With `second = true`, the second derivatives with respect to the parameters of the model alone (empty otherwise): `d2Yss` (`n x pairs`), `d2ghx`
+(`n x ns x pairs`) and `d2ghu` (`n x nx x pairs`), for the pairs `i >= j` in the order (1,1), (2,1), (2,2), (3,1), ... MATLAB's `d2KalmanA` and `d2Om`,
+which also hold the pairs with the standard errors and correlations, follow from them.
+
 `mode` is MATLAB's `analytic_derivation_mode`. The derivatives of the transition matrix of the state-space form are `dghx` in the columns
 of the states (`nstatic .+ (1:ns)`) and zeros elsewhere.
 """
@@ -313,6 +382,9 @@ struct ParamsDerivs
     dOm::Array{Float64, 3}
     dSigma_e::Array{Float64, 3}
     dCorrelation_matrix::Array{Float64, 3}
+    d2Yss::Matrix{Float64}
+    d2ghx::Array{Float64, 3}
+    d2ghu::Array{Float64, 3}
 end
 
 """
@@ -321,7 +393,7 @@ end
 The derivatives of the first-order solution of the model with respect to the standard errors of the shocks `stderr`, the
 correlations of the shocks `corr` (pairs) and the parameters of the model `parameters` (indices in declaration order), at the
 current parameters and solution of `context`. Ported from matlab/+identification/get_perturbation_params_derivs.m (Dynare 7.2) at order 1,
-without the second derivatives (`d2flag`). The layout of the result: [`ParamsDerivs`](@ref).
+with `second = true` with the second derivatives with respect to the parameters of the model (`d2flag`). The layout of the result: [`ParamsDerivs`](@ref).
 
 `mode` is MATLAB's `analytic_derivation_mode`:
 - `0`: analytic, with generalized Sylvester equations (Ratto and Iskrev, 2012);
@@ -346,6 +418,11 @@ Keywords:
   `STEADY_STATE()` and writes them wrongly with temporary terms (an error here); without these, Julia takes minutes to compile them for a
   medium-scale model (Smets and Wouters).
 
+The second derivatives are exact in modes 0 and 1 (forward differentiation of the functions of the model, twice) and come in mode -2 from the
+finite differences of the steady state and of the Jacobian of hessian_sparse.m (`gstep`: `options_.gstep`); not in mode -1 (an error). On a singular
+static Jacobian the second derivatives of the steady state are taken on the same subspace as the first ones, with all their terms (MATLAB
+leaves out those of the curvature of the model, with a message).
+
 `context` is not changed (modes -1 and -2 work on a copy).
 """
 function params_derivs(context::Context, parameters::AbstractVector{<:Integer};
@@ -356,8 +433,11 @@ function params_derivs(context::Context, parameters::AbstractVector{<:Integer};
                        options::StochSimulOptions = StochSimulOptions(),
                        dynatol_x::Float64 = 1e-5,
                        steady_state_start::AbstractVector{Float64} = mode_search_steady_state_start(context),
-                       source::Symbol = :forward)
+                       source::Symbol = :forward,
+                       second::Bool = false,
+                       gstep::AbstractVector{Float64} = [1e-2, 1.0])
     m = context.models[1]
+    second && mode == -1 && error("params_derivs: the second derivatives are not supported with analytic_derivation_mode = -1")
     check_params_derivs_arguments(context, parameters, stderr, corr, mode, options, source)
     ensure_model_functions!(context)
     parameters = Vector{Int}(parameters)
@@ -378,11 +458,19 @@ function params_derivs(context::Context, parameters::AbstractVector{<:Integer};
     if mode < 0
         dYss, dg1, dghx3, dghu3 = numerical_params_derivs(context, parameters, options, dynatol_x, Vector{Float64}(steady_state_start))
     else
-        dYss, dg1 = analytic_params_derivs(context, dr, parameters, options.LRE_options.generalized_schur.criterium, source)
+        dYss, dg1, d2Yss, d2g1 = analytic_params_derivs(context, dr, parameters, options.LRE_options.generalized_schur.criterium, source; second = second)
+    end
+    if mode == -2 && second
+        d2Yss, d2g1 = numerical_second_params_derivs(context, parameters, options, gstep, Vector{Float64}(steady_state_start))
     end
     if mode != -1
         g1 = compact_jacobian(context, dr.ys)
         dghx3, dghu3 = mode == 1 ? kronecker_params_derivs(m, dr, g1, dg1) : sylvester_params_derivs(m, dr, g1, dg1)
+    end
+    if second
+        d2ghx, d2ghu = second_solution_params_derivs(m, dr, g1, dg1, d2g1, dghx3, dghu3)
+    else
+        d2Yss, d2ghx, d2ghu = zeros(0, 0), zeros(0, 0, 0), zeros(0, 0, 0)
     end
 
     dghx = zeros(n, ns, np)
@@ -399,7 +487,8 @@ function params_derivs(context::Context, parameters::AbstractVector{<:Integer};
             dOm[:, :, k] = a + a'
         end
     end
-    return ParamsDerivs(mode, stderr, corr, parameters, dr.order_var, dYss, dg1, dghx, dghu, dOm, dSigma_e, dCorrelation_matrix)
+    return ParamsDerivs(mode, stderr, corr, parameters, dr.order_var, dYss, dg1, dghx, dghu, dOm, dSigma_e, dCorrelation_matrix,
+                        d2Yss, d2ghx, d2ghu)
 end
 
 function check_params_derivs_arguments(context::Context, parameters, stderr, corr, mode, options, source)
@@ -487,9 +576,11 @@ function compact_jacobian(context::Context, ys::Vector{Float64})
 end
 
 # modes 0 and 1: the derivatives of the steady state (DR order) and of the Jacobian of the dynamic model
-function analytic_params_derivs(context::Context, dr::StochSimulDecisionRule, parameters::Vector{Int}, qz_criterium::Float64, source::Symbol)
+function analytic_params_derivs(context::Context, dr::StochSimulDecisionRule, parameters::Vector{Int}, qz_criterium::Float64, source::Symbol;
+                                second::Bool = false)
     m = context.models[1]
-    isempty(parameters) && return zeros(m.endogenous_nbr, 0), zeros(m.endogenous_nbr, length(compact_columns(m)), 0)
+    n, nc = m.endogenous_nbr, length(compact_columns(m))
+    isempty(parameters) && return zeros(n, 0), zeros(n, nc, 0), zeros(n, 0), zeros(n, nc, 0)
     source == :preprocessor && !has_params_derivs_files() &&
         error("params_derivs: the preprocessor wrote no derivatives with respect to the parameters (DynamicParamsDerivs.jl and " *
               "StaticParamsDerivs.jl): it does for a .mod file with identification or an analytic_derivation option; or use source = :forward")
@@ -502,41 +593,79 @@ function analytic_params_derivs(context::Context, dr::StochSimulDecisionRule, pa
     static_jacobian = Matrix{Float64}(get_static_jacobian!(StaticWs(context), params, dr.ys, exogenous, m))
     rp = static_params_jacobian(context, dr.ys, exogenous, params, source)
     dys = steady_state_params_derivs(static_jacobian, rp, qz_criterium)
-    return dys[dr.order_var, parameters], dynamic_jacobian_params_derivs(context, dr.ys, exogenous, params, dys, parameters, source)
+    dg1 = dynamic_jacobian_params_derivs(context, dr.ys, exogenous, params, dys, parameters, source)
+    second || return dys[dr.order_var, parameters], dg1, zeros(n, 0), zeros(n, nc, 0)
+    d2ys = steady_state_params_derivs(static_jacobian, static_params_curvature(context, dr.ys, exogenous, params, dys, parameters), qz_criterium)
+    d2g1 = dynamic_jacobian_second_params_derivs(context, dr.ys, exogenous, params, dys, d2ys, parameters)
+    return dys[dr.order_var, parameters], dg1, d2ys[dr.order_var, :], d2g1
+end
+
+# the pairs i >= j of 1:np in the order of the second derivatives
+parameter_pairs(np::Int) = [(i, j) for i in 1:np for j in 1:i]
+
+"""
+    static_params_curvature(context, ys, exogenous, params, dys, parameters) -> r
+
+The second derivatives of the residuals of the static model with respect to each pair of `parameters` along the first derivatives `dys` of the
+steady state: `rpp_static + gam` of get_perturbation_params_derivs.m (Ratto and Iskrev, 2012, equation 15). Minus the static Jacobian's inverse
+times `r` gives the second derivatives of the steady state.
+"""
+function static_params_curvature(context::Context, ys::Vector{Float64}, exogenous::Vector{Float64}, params::Vector{Float64},
+                                 dys::Matrix{Float64}, parameters::Vector{Int})
+    m = context.models[1]
+    pairs = parameter_pairs(length(parameters))
+    r = zeros(m.endogenous_nbr, length(pairs))
+    T = zeros(SecondDerivedNumber, sum(m.static_tmp_nbr[1:min(2, end)]))
+    residuals = zeros(SecondDerivedNumber, m.endogenous_nbr)
+    x, p = SecondDerivedNumber.(exogenous), SecondDerivedNumber.(params)
+    for (k, (i, j)) in enumerate(pairs)
+        a, b = parameters[i], parameters[j]
+        y = SecondDerivedNumber.(ys, view(dys, :, a), view(dys, :, b), 0.0)
+        p[a] = SecondDerivedNumber(params[a], 1.0, a == b, 0.0)
+        p[b] = SecondDerivedNumber(params[b], a == b, 1.0, 0.0)
+        DFunctions.static_resid!(T, residuals, y, x, p)
+        p[a], p[b] = SecondDerivedNumber(params[a]), SecondDerivedNumber(params[b])
+        r[:, k] .= (z -> z.d.d).(residuals)
+    end
+    return r
+end
+
+# the total second derivatives of the Jacobian of the dynamic model at the steady state (columns: compact_columns) for each pair of parameters
+function dynamic_jacobian_second_params_derivs(context::Context, ys::Vector{Float64}, exogenous::Vector{Float64}, params::Vector{Float64},
+                                               dys::Matrix{Float64}, d2ys::Matrix{Float64}, parameters::Vector{Int})
+    m = context.models[1]
+    columns = compact_columns(m)
+    position = zeros(Int, 3*m.endogenous_nbr + m.exogenous_nbr)
+    position[columns] .= eachindex(columns)
+    pairs = parameter_pairs(length(parameters))
+    d2g1 = zeros(m.endogenous_nbr, length(columns), length(pairs))
+    T = zeros(SecondDerivedNumber, sum(m.dynamic_tmp_nbr[1:min(2, end)]))
+    values = zeros(SecondDerivedNumber, length(m.dynamic_g1_sparse_rowval))
+    x, p = SecondDerivedNumber.(exogenous), SecondDerivedNumber.(params)
+    for (k, (i, j)) in enumerate(pairs)
+        a, b = parameters[i], parameters[j]
+        y = SecondDerivedNumber.(ys, view(dys, :, a), view(dys, :, b), view(d2ys, :, k))
+        p[a] = SecondDerivedNumber(params[a], 1.0, a == b, 0.0)
+        p[b] = SecondDerivedNumber(params[b], a == b, 1.0, 0.0)
+        DFunctions.dynamic_derivatives!(T, values, repeat(y, 3), x, p, y)
+        p[a], p[b] = SecondDerivedNumber(params[a]), SecondDerivedNumber(params[b])
+        for (v, row, column) in zip(values, m.dynamic_g1_sparse_rowval, m.dynamic_g1_sparse_colval)
+            position[column] > 0 && (d2g1[row, position[column], k] = v.d.d)
+        end
+    end
+    return d2g1
 end
 
 # modes -1 and -2: two-sided finite differences of the solution at each parameter (fjaco.m,
 # get_perturbation_params_derivs_numerical_objective.m): the steady state (DR order), the Jacobian, ghx and ghu
 function numerical_params_derivs(context0::Context, parameters::Vector{Int}, options::StochSimulOptions, dynatol_x::Float64,
                                  steady_state_start::Vector{Float64})
-    context = deepcopy(context0)
-    m = context.models[1]
-    params = context.work.params
-    params0 = copy(params)
-    model_results = context.results.model_results[1]
-    columns = compact_columns(m)
-    ws = StochSimulWs(context, 1).dynamicws
-    css_ws = ComputeStochSimulWs(context)
-    function solution(j, x)
-        copyto!(params, params0)
-        params[j] = x
-        # every solution starts from the same steady state
-        model_results.trends.endogenous_steady_state = copy(steady_state_start)
-        context.modfileinfo.has_endval && (model_results.trends.endogenous_terminal_steady_state = copy(steady_state_start))
-        try
-            compute_stoch_simul!(context, ws, css_ws, params, options; variance_decomposition = false)
-        catch e
-            info = osr_failure(e, context, options)
-            info === nothing && rethrow()
-            error("params_derivs: the model can't be solved with the parameter $(get_parameter(context.symboltable)[j]) = $x, a point of the " *
-                  "two-sided finite differences (info = $(info[1]), $(first(sprint(showerror, e), 300))). Use analytic derivatives " *
-                  "(analytic_derivation_mode = 0) or change its value.")
-        end
-        dr = StochSimulDecisionRule(m, [model_results.linearrationalexpectations.g1], 1, copy(model_results.trends.endogenous_steady_state))
-        return dr.ys[dr.order_var], Matrix{Float64}(ws.derivatives[1][:, columns]), dr.ghx, dr.ghu
-    end
+    m = context0.models[1]
+    params0 = copy(context0.work.params)
+    f = solution_function(context0, options, steady_state_start)
+    solution(j, x) = f([j], [x])
     n, np = m.endogenous_nbr, length(parameters)
-    dYss, dg1 = zeros(n, np), zeros(n, length(columns), np)
+    dYss, dg1 = zeros(n, np), zeros(n, length(compact_columns(m)), np)
     dghx, dghu = zeros(n, m.n_states, np), zeros(n, m.exogenous_nbr, np)
     for (k, j) in enumerate(parameters)
         x1, x0, h = difference_points(params0[j], dynatol_x)
@@ -547,6 +676,68 @@ function numerical_params_derivs(context0::Context, parameters::Vector{Int}, opt
         end
     end
     return dYss, dg1, dghx, dghu
+end
+
+"""
+    numerical_second_params_derivs(context, parameters, options, gstep, steady_state_start) -> d2Yss, d2g1
+
+The second derivatives of the steady state (DR order) and of the Jacobian of the dynamic model (columns: [`compact_columns`](@ref)) by the finite
+differences of matlab/+identification/hessian_sparse.m (Dynare 7.2), mode -2: the formulas and steps of [`dynare_hessian`](@ref).
+"""
+function numerical_second_params_derivs(context0::Context, parameters::Vector{Int}, options::StochSimulOptions, gstep::AbstractVector{Float64},
+                                        steady_state_start::Vector{Float64})
+    f = solution_function(context0, options, steady_state_start)
+    x = context0.work.params[parameters]
+    np = length(x)
+    n = context0.models[1].endogenous_nbr
+    value(moves...) = (y = copy(x); foreach(((i, h),) -> y[i] += h, moves); s = f(parameters, y); vcat(s[1], vec(s[2])))
+    h = max.(abs.(x), sqrt(gstep[1])).*eps()^(1/6).*gstep[2]
+    h1 = (x .+ h) .- x
+    h_1 = x .- (x .- h)
+    f0 = value()
+    fp = [value((i, h1[i])) for i in 1:np]
+    fm = [value((i, -h_1[i])) for i in 1:np]
+    out = zeros(length(f0), (np*(np + 1)) ÷ 2)
+    for (k, (i, j)) in enumerate(parameter_pairs(np))
+        if i == j
+            out[:, k] = (fp[i] + fm[i] - 2*f0)/(h1[i]*h_1[i])
+        else
+            out[:, k] = -(-value((i, h1[i]), (j, h_1[j])) - value((i, -h1[i]), (j, -h_1[j])) + (fp[i] + fm[i] - f0) + (fp[j] + fm[j] - f0))/(2*h1[i]*h_1[j])
+        end
+    end
+    return out[1:n, :], reshape(out[n+1:end, :], n, :, size(out, 2))
+end
+
+# the solution of the model as a function of the values of some parameters: f(parameters, values) -> steady state (DR order), Jacobian (columns:
+# compact_columns), ghx, ghu. It works on a copy of the context; every solution starts from the same steady state
+function solution_function(context0::Context, options::StochSimulOptions, steady_state_start::Vector{Float64})
+    context = deepcopy(context0)
+    m = context.models[1]
+    params = context.work.params
+    params0 = copy(params)
+    model_results = context.results.model_results[1]
+    columns = compact_columns(m)
+    ws = StochSimulWs(context, 1).dynamicws
+    css_ws = ComputeStochSimulWs(context)
+    return function (parameters, values)
+        copyto!(params, params0)
+        params[parameters] = values
+        # every solution starts from the same steady state
+        model_results.trends.endogenous_steady_state = copy(steady_state_start)
+        context.modfileinfo.has_endval && (model_results.trends.endogenous_terminal_steady_state = copy(steady_state_start))
+        try
+            compute_stoch_simul!(context, ws, css_ws, params, options; variance_decomposition = false)
+        catch e
+            info = osr_failure(e, context, options)
+            info === nothing && rethrow()
+            point = join(("$(get_parameter(context.symboltable)[j]) = $x" for (j, x) in zip(parameters, values)), ", ")
+            error("params_derivs: the model can't be solved with the parameter $point, a point of the " *
+                  "two-sided finite differences (info = $(info[1]), $(first(sprint(showerror, e), 300))). Use analytic derivatives " *
+                  "(analytic_derivation_mode = 0) or change its value.")
+        end
+        dr = StochSimulDecisionRule(m, [model_results.linearrationalexpectations.g1], 1, copy(model_results.trends.endogenous_steady_state))
+        return dr.ys[dr.order_var], Matrix{Float64}(ws.derivatives[1][:, columns]), dr.ghx, dr.ghu
+    end
 end
 
 # the numbers of the columns of the compact Jacobian of the variables at t-1, t and t+1, in DR order; 0: the variable doesn't appear
@@ -593,6 +784,57 @@ function sylvester_params_derivs(m::Model, dr::StochSimulDecisionRule, g1::Matri
         dghu[:, :, k] = -(F\(dg1[:, shocks, k] + dA*ghu))
     end
     return dghx, dghu
+end
+
+"""
+    second_solution_params_derivs(model, dr, g1, dg1, d2g1, dghx, dghu) -> d2ghx, d2ghu
+
+The second derivatives of the first-order decision rule for each pair of parameters from those of the Jacobian (`d2g1`): the equations of
+[`sylvester_params_derivs`](@ref) differentiated once more (Ratto and Iskrev, 2012, equations 17 and 18; the last section of
+get_perturbation_params_derivs.m). With `C = ghx_states`, `A d2ghx + B d2ghx C = -(...)`, the same matrices `A` and `B`.
+"""
+function second_solution_params_derivs(m::Model, dr::StochSimulDecisionRule, g1::Matrix{Float64}, dg1::Array{Float64, 3}, d2g1::Array{Float64, 3},
+                                       dghx::Array{Float64, 3}, dghu::Array{Float64, 3})
+    n, ns, nx, np = m.endogenous_nbr, dr.nspred, m.exogenous_nbr, size(dg1, 3)
+    klag, kcurr, klead = dr_columns(m, dr.order_var)
+    states = dr.nstatic .+ (1:ns)
+    forward = findall(>(0), klead)
+    lead = klead[forward]
+    lag = klag[states]
+    shocks = size(g1, 2)-nx+1:size(g1, 2)
+    X, U = dr.ghx, dr.ghu
+    C = X[states, :]
+    Gp = g1[:, lead]
+    # (dG X)-type products act on the forward variables only
+    fw(Z) = Z[forward, :]
+    st(Z) = Z[states, :]
+    A = g1[:, kcurr]
+    A[:, states] += Gp*fw(X)
+    B = zeros(n, n)
+    B[:, forward] = Gp
+    # the first derivatives of A
+    dA = dg1[:, kcurr, :]
+    for i in 1:np
+        dA[:, states, i] += dg1[:, lead, i]*fw(X) + Gp*fw(dghx[:, :, i])
+    end
+    pairs = parameter_pairs(np)
+    rhs = zeros(n, ns, length(pairs))
+    for (k, (i, j)) in enumerate(pairs)
+        Xi, Xj = dghx[:, :, i], dghx[:, :, j]
+        rhs[:, :, k] = -(d2g1[:, lag, k] + d2g1[:, kcurr, k]*X + d2g1[:, lead, k]*(fw(X)*C) +
+                         dg1[:, kcurr, i]*Xj + dg1[:, kcurr, j]*Xi +
+                         dg1[:, lead, i]*(fw(Xj)*C + fw(X)*st(Xj)) + dg1[:, lead, j]*(fw(Xi)*C + fw(X)*st(Xi)) +
+                         Gp*(fw(Xi)*st(Xj) + fw(Xj)*st(Xi)))
+    end
+    d2ghx = sylvester3(A, B, C, rhs)
+    d2ghu = zeros(n, nx, length(pairs))
+    F = lu(A)
+    for (k, (i, j)) in enumerate(pairs)
+        d2A = d2g1[:, kcurr, k]
+        d2A[:, states] += d2g1[:, lead, k]*fw(X) + dg1[:, lead, i]*fw(dghx[:, :, j]) + dg1[:, lead, j]*fw(dghx[:, :, i]) + Gp*fw(d2ghx[:, :, k])
+        d2ghu[:, :, k] = -(F\(d2g1[:, shocks, k] + d2A*U + dA[:, :, i]*dghu[:, :, j] + dA[:, :, j]*dghu[:, :, i]))
+    end
+    return d2ghx, d2ghu
 end
 
 """

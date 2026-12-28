@@ -1,0 +1,8 @@
+# name | model | macro variables | options of the estimation command (csminwel: 4, newrat: 5)
+fs2000_csminwel | fs2000 | | mode_compute=4, kalman_algo=1, nobs=500
+fs2000_csminwel_univariate | fs2000 | DIAG_H=1 | mode_compute=4, kalman_algo=2, nobs=500
+fs2000_newrat | fs2000 | STDERR_A=0.014 STDERR_M=0.005 DATA="fs2000_newrat_data.csv" | mode_compute=5, kalman_algo=2, nobs=192
+nkm_csminwel | nkm | | mode_compute=4, optim=('MaxIter', 12)
+nkm_newrat | nkm | | mode_compute=5, optim=('MaxIter', 2)
+sw2007_csminwel | sw2007 | | mode_compute=4
+sw2007_newrat | sw2007 | | mode_compute=5, optim=('MaxIter', 2)

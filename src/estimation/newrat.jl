@@ -558,14 +558,17 @@ struct NewratResult
 end
 
 """
-    newrat(f, x, bounds, options = NewratOptions())
+    newrat(f, x, bounds, options = NewratOptions(); derivatives = nothing)
 
 Ported from matlab/optimization/newrat.m (Dynare 7.2) as `dynare_minimize_objective.m` calls it
 for `mode_compute = 5` (no analytic derivatives, `flagg = 0`): minimizes the objective `f` (see
 the top of this file) from `x` within `bounds` (n × 2: lower, upper).
+
+With `derivatives`, `x -> (gradient, Hessian, ok)`, the gradient and the outer product of the gradients of the periods come from it
+(MATLAB: `analytic_derivation = 1`, `options_.analytic_Hessian = 'opg'`), not from mr_hessian.m.
 """
 function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, options::NewratOptions = NewratOptions();
-                workers = nothing)
+                workers = nothing, derivatives = nothing)
     verbose = options.verbose
     # dynare_minimize_objective.m: hess_info.htol = tolerance.gstep, or tolerance.f if it is NaN
     htol0 = isnan(options.gstep_tolerance) ? options.tolerance_f : options.gstep_tolerance
@@ -590,8 +593,14 @@ function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, 
     end
     outer_product_gradient = true
     penalty = fval0[1]
-    dum, gg, htol0, igg, hhg, h1, fc = mr_hessian(xparam1, f, penalty, flagit, htol, hess_info, bounds; workers = workers)
-    fcount += fc
+    if derivatives === nothing
+        dum, gg, htol0, igg, hhg, h1, fc = mr_hessian(xparam1, f, penalty, flagit, htol, hess_info, bounds; workers = workers)
+        fcount += fc
+    else
+        # MATLAB: outputs of the first evaluation
+        gg, hhg, _ = derivatives(xparam1)
+        dum, igg, htol0, h1 = hhg, inv(hhg), htol, Float64[]
+    end
     if dum === nothing
         outer_product_gradient = false
         igg = 1e-4 * Matrix{Float64}(I, nx, nx)
@@ -687,10 +696,21 @@ function newrat(f, x::AbstractVector{Float64}, bounds::AbstractMatrix{Float64}, 
             message = "No further improvement is possible!"
             newrat_verbose(verbose, message)
             check = true
+            if derivatives !== nothing
+                gg, hhg, _ = derivatives(xparam1)
+                fcount += 1
+                hh = copy(hhg)
+            end
             push!(ghist, copy(gg))
         else
             htol = htol_base
-            if norm(xhist[icount] - xparam1) > 1e-12
+            if derivatives !== nothing
+                gg, hhg, _ = derivatives(xparam1)
+                fcount += 1
+                dum = hhg
+                hh = copy(hhg)
+                H = inv(hh)
+            elseif norm(xhist[icount] - xparam1) > 1e-12
                 dum, gg, htol0, igg, hhg, h1, fc = mr_hessian(xparam1, f, penalty, flagit, htol, hess_info, bounds; workers = workers)
                 fcount += fc
                 dum === nothing && (outer_product_gradient = false)
@@ -769,15 +789,17 @@ dsge_likelihood starts from `oo_.steady_state`, which the mode search doesn't ch
 a point then doesn't depend on the points evaluated before (where the steady state is computed
 numerically, a start at the previous point's steady state changed its last bits), which the
 parallel finite differences ([`FDWorkers`](@ref)) need. With `last_error` (a `Ref{Any}`), an
-exception that the objective turns into code 50 is stored there.
+exception that the objective turns into code 50 is stored there. `workspace`: the `SSWs` to use, where the caller finds the state space
+of the last point (without OccBin constraints).
 """
 function newrat_objective(context::Context, observations, varobs;
                           steady_state_start = mode_search_steady_state_start(context),
-                          last_error::Union{Nothing, Ref{Any}} = nothing)
+                          last_error::Union{Nothing, Ref{Any}} = nothing,
+                          workspace = nothing)
     ep = context.work.estimated_parameters
     lb, ub = mode_search_bounds(context)
     occbin = !isempty(context.work.occbin.constraints)
-    ssws = occbin ? nothing : SSWs(context, observations, varobs)
+    ssws = occbin ? nothing : workspace === nothing ? SSWs(context, observations, varobs) : workspace
     occbin || all(!ismissing, observations) ||
         error("mode_compute = 5: missing observations are not supported yet")
     ny = size(observations, 1)
@@ -1050,7 +1072,8 @@ The posterior mode search of `estimation` with `mode_compute = 5` (MATLAB Dynare
 from `initialvalue`. The mode, its standard deviations and covariance are stored as
 [`posterior_mode!`](@ref) stores them; the covariance is the inverse of the Hessian computed as
 MATLAB's hessian.m does ([`dynare_hessian`](@ref)). Also stores the Laplace approximation of the
-log marginal data density.
+log marginal data density. With the option `analytic_derivation` ([`set_analytic_derivation!`](@ref)) the gradient, newrat's outer product of
+the gradients and the Hessian after the search are analytic.
 
 With `ntasks > 1` (by default when Julia runs on several threads: `min(Threads.nthreads(), 4)`,
 [`MODE_SEARCH_MAX_TASKS`](@ref)), the finite differences of
@@ -1070,7 +1093,8 @@ function posterior_mode_newrat!(context, initialvalue, observations, varobs; opt
     bounds = hcat(mode_search_bounds(context)...)[perm, :]
     search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
-        res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options; workers = search)
+        res = newrat(f_matlab_order, Float64.(collect(initialvalue))[perm], bounds, options; workers = search,
+                     derivatives = mode_search_derivatives(context, observations, varobs, start, perm; hessian = :opg))
         mode = res.x[iperm]
         (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
                                            steady_state_start = start)...)
@@ -1085,7 +1109,8 @@ The posterior mode search of `estimation` with `mode_compute = 4`: csminwel from
 on the parameters in MATLAB's order (as newrat). The mode, its standard deviations and
 covariance (the inverse of MATLAB's hessian.m Hessian, as dynare_estimation_1.m computes it after
 csminwel) and the Laplace approximation are stored as for newrat. With `ntasks > 1`, the numerical
-gradient (numgrad2) and the Hessian are evaluated in parallel, as for newrat.
+gradient (numgrad2) and the Hessian are evaluated in parallel, as for newrat. With the option
+`analytic_derivation` ([`set_analytic_derivation!`](@ref)) both are analytic.
 """
 function posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions(),
                                   ntasks::Integer = mode_search_default_ntasks())
@@ -1097,7 +1122,9 @@ function posterior_mode_csminwel!(context, initialvalue, observations, varobs; o
     f_matlab_order = x -> f(x[iperm])
     search, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
-        res = csminwel1(f_matlab_order, Float64.(collect(initialvalue))[perm], options; workers = search)
+        derivatives = mode_search_derivatives(context, observations, varobs, start, perm)
+        gradient = derivatives === nothing ? nothing : x -> ((g, _, ok) = derivatives(x); (g, !ok))
+        res = csminwel1(f_matlab_order, Float64.(collect(initialvalue))[perm], options; workers = search, gradient = gradient)
         mode = res.x[iperm]
         (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
                                            steady_state_start = start)...)
@@ -1109,7 +1136,7 @@ end
                                  steady_state_start = mode_search_steady_state_start(context))
 
 After a mode search: the posterior variance (the inverse of MATLAB's hessian.m Hessian of the
-objective, `dynare_hessian`), the Laplace approximation, and the results stored as
+objective, `dynare_hessian`; the analytic Hessian with the option `analytic_derivation`), the Laplace approximation, and the results stored as
 [`posterior_mode!`](@ref) does. Returns the mode, its standard deviations and covariance. With
 `workers` ([`mode_search_workers`](@ref)), the Hessian's evaluations are made in parallel. Every
 evaluation starts its steady-state computation from `steady_state_start` (see
@@ -1121,7 +1148,10 @@ function posterior_mode_after_search!(context, mode, observations, varobs; worke
     objective = bounded_minus_log_posterior(context, observations, varobs, steady_state_start)
     # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)
     invhess = try
-        hess = dynare_hessian(objective, mode; workers = workers)
+        # with the option analytic_derivation, the analytic Hessian
+        analytic = current_analytic_derivation(context)
+        hess = analytic === nothing ? dynare_hessian(objective, mode; workers = workers) :
+               analytic_hessian_at_mode(context, analytic, mode, observations, varobs, steady_state_start)
         if !isposdef(Symmetric((hess + hess') / 2))
             @warn "The Hessian at the end of the posterior mode search is not positive definite: " *
                   "its inverse is not a covariance matrix (MATLAB Dynare reports a NaN Laplace approximation)"

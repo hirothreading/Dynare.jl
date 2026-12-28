@@ -1,0 +1,19 @@
+# name | model | macro variables | data | options of MATLAB's options_ | modes of analytic_derivation_mode | Hessians | points
+fs2000 | fs2000 | | fs2000_data.csv | nobs=500 kalman_algo=1 | 0 1 -2 | opg asymptotic full | 3
+fs2000_univariate | fs2000 | | fs2000_data.csv | nobs=500 kalman_algo=2 | 0 | opg asymptotic full | 2
+fs2000_diag_h | fs2000 | DIAG_H=1 | fs2000_data.csv | nobs=500 kalman_algo=1 | 0 | opg asymptotic full | 2
+fs2000_diag_h_univariate | fs2000 | DIAG_H=1 | fs2000_data.csv | nobs=500 kalman_algo=2 | 0 | opg asymptotic full | 2
+fs2000_no_me | fs2000 | NO_ME=1 | fs2000_data.csv | nobs=192 kalman_algo=0 | 0 | opg asymptotic full | 2
+fs2000_no_corr | fs2000 | NO_ME=1 NO_CORR_SHOCKS=1 | fs2000_data.csv | nobs=192 kalman_algo=2 | 0 | opg asymptotic full | 2
+fs2000_deep | fs2000 | DEEP=1 | fs2000_data.csv | nobs=200 kalman_algo=1 | 0 1 -2 | opg asymptotic full | 3
+fs2000_deep_univariate | fs2000 | DEEP=1 | fs2000_data.csv | nobs=200 kalman_algo=2 | 0 | opg asymptotic full | 1
+fs2000_deep_full_filter | fs2000 | DEEP=1 | fs2000_data.csv | nobs=100 kalman_algo=1 riccati_tol=-1 | 0 | opg asymptotic full | 1
+fs2000_deep_lik_init2 | fs2000 | DEEP=1 | fs2000_data.csv | nobs=200 kalman_algo=1 lik_init=2 | 0 | opg asymptotic full | 1
+fs2000_deep_presample | fs2000 | DEEP=1 | fs2000_data.csv | nobs=200 kalman_algo=1 presample=4 | 0 | opg asymptotic full | 1
+fs2000_missing | fs2000 | DEEP=1 | fs2000_missing_data.csv | kalman_algo=2 | 0 | opg asymptotic full | 2
+fs2000_missing_diag_h | fs2000 | DEEP=1 DIAG_H=1 | fs2000_missing_data.csv | kalman_algo=2 | 0 | opg asymptotic full | 1
+sw2007 | sw2007 | | usmodel_data.csv | | 0 | opg asymptotic full | 2
+sw2007_univariate | sw2007 | | usmodel_data.csv | kalman_algo=2 | 0 | opg asymptotic | 1
+nkm | nkm | | nkm_data.csv | nobs=120 | 0 -2 | opg asymptotic full | 3
+nkm_me | nkm | ME=1 | nkm_data.csv | nobs=120 | -2 | opg asymptotic full | 2
+nkm_me_univariate | nkm | ME=1 | nkm_data.csv | nobs=120 kalman_algo=2 | -2 | opg asymptotic full | 1

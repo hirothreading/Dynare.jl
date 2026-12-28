@@ -120,6 +120,9 @@ Base.@kwdef struct EstimationOptions
     kalman_tol::Float64 = 1e-10
     diffuse_kalman_tol::Float64 = 1e-6
     heteroskedastic_filter::Bool = false  # the heteroskedastic_shocks blocks (heteroskedastic.jl)
+    # analytic gradient and Hessian of the mode search (analytic_derivation.jl)
+    analytic_derivation::Bool = false
+    analytic_derivation_mode::Int = 0     # not an option of the command in Dynare 7.2 (options_.analytic_derivation_mode)
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     nodiagnostic::Bool = false
     taper_steps::Vector{Int} = [4, 8, 15]
@@ -209,6 +212,8 @@ const ESTIMATION_OPTIONS = Dict(
     "kalman_tol" => :kalman_tol,
     "diffuse_kalman_tol" => :diffuse_kalman_tol,
     "heteroskedastic_filter" => :heteroskedastic_filter,
+    "analytic_derivation" => :analytic_derivation,
+    "analytic_derivation_mode" => :analytic_derivation_mode,
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     "convergence.geweke.taper_steps" => :taper_steps,
     "convergence.geweke.geweke_interval" => :geweke_interval,
@@ -289,7 +294,7 @@ function translate_estimation_options(options)
             v in 1:5 || error("estimation: lik_init = $v: unknown initialization of the Kalman filter (1 to 5)")
         elseif k == "kalman_algo"
             v in 0:4 || error("estimation: kalman_algo = $v is not supported yet")
-        elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected", "heteroskedastic_filter")
+        elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected", "heteroskedastic_filter", "analytic_derivation")
             v = v != false && v != 0
         elseif k == "prefilter"
             v in (0, 1) || error("estimation: prefilter must be 0 or 1")
@@ -450,7 +455,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
               "5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt))")
     # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
     # mode_compute = 0
-    newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim) : NewratOptions()
+    newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim; analytic_derivation = options.analytic_derivation) : NewratOptions()
     csminwel_options = options.mode_compute == 4 ?
         csminwel_options_from_optim(options.optim, length(context.work.estimated_parameters)) : CsminwelOptions()
     simplex_options = options.mode_compute == 8 ? simplex_options_from_optim(options.optim) : SimplexOptions()
@@ -478,6 +483,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # file) is outside the bounds, has an infinite prior density or a failed likelihood, whatever
     # mode_compute is (PYDYNARE_TRIAGE.md #977)
     initial_estimation_checks(context, initial_parameter_values, observations, varobs; options = options)
+    set_analytic_derivation!(context, options, initial_parameter_values, observations)
     # MATLAB says so at the end of initial_estimation_checks.m
     !isempty(options.conditional_variance_decomposition) && !options.moments_varendo &&
         println("The conditional_variance_decomposition-option will be ignored. You need to set moments_varendo")
@@ -1249,6 +1255,9 @@ end
 # SSWs, loglikelihood, DSGELogLikelihood, DSGELogPosteriorDensity, set_estimated_parameters!,
 # the penalty functions
 include("likelihood.jl")
+# the options analytic_derivation and analytic_derivation_mode
+include("kalman_derivatives.jl")
+include("analytic_derivation.jl")
 
 function get_symbol(symboltable, indx)
     for k in symboltable

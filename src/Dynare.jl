@@ -142,6 +142,9 @@ function dynare(modfile_arg::String, args...)
     if !usetmpterms
         push!(arglist, "notmpterms")
     end
+    # the files of the derivatives of the model with respect to the parameters (written for analytic_derivation, identification, ...) are
+    # not used: params_derivs.jl differentiates the model's functions; and the preprocessor stops on STEADY_STATE() when it writes them
+    any(a -> startswith(string(a), "params_derivs_order="), arglist) || push!(arglist, "params_derivs_order=0")
     if preprocessing
         modfilename = modname * ".mod"
         # a DYNARE_PREPROCESSOR that is not an executable file: an error, before anything runs
