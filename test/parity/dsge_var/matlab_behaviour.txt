@@ -1,0 +1,23 @@
+# estimation(dsge_var): what MATLAB does
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+runs | runs -419.69240393481948
+presample | DSGE-VAR does not support the presample option.
+first_obs_default | makedataset: first_obs (1Y) - 4 cannot be less than the first date in the dataset (1Y)! Reduce the number of lags in the VAR model or increase the value of first_obs to at least first_obs=5.
+first_obs_too_early | makedataset: first_obs (4Y) - 6 cannot be less than the first date in the dataset (1Y)! Reduce the number of lags in the VAR model or increase the value of first_obs to at least first_obs=7.
+missing | Estimation::DsgeVarLikelihood: I cannot estimate a DSGE-VAR model with missing observations!
+measurement_error_calibrated | Estimation::DsgeVarLikelihood: Measurement errors are not allowed!
+measurement_error_estimated | Estimation::DsgeVarLikelihood: Measurement errors are not allowed!
+correlation_calibrated | Estimation::DsgeVarLikelihood: Structural innovations cannot be correlated using Dynare's interface! Introduce the correlations in the model block instead.
+correlation_estimated | Estimation::DsgeVarLikelihood: Structural innovations cannot be correlated using Dynare's interface! Introduce the correlations in the model block instead.
+trend | Estimation::DsgeVarLikelihood: Linear trend is not yet implemented!
+low_weight | The dsge_prior_weight is dsge_var=0.0500, but must be at least 0.1100 for the prior to be proper. You are estimating a DSGE-VAR model, but the value of the dsge prior weight is too low!
+diffuse_filter | runs -419.69240393481948
+kalman_algo | runs -419.69240393481948
+lik_init | runs -419.69240393481948
+no_lags | runs -311.12394148674457
+prefilter | The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+irf_infinite_weight | Matrix must be positive definite.
+irf_no_lags | Unable to perform assignment because the size of the left side is 2-by-2 and the size of the right side is 2-by-0.
+code52 | You are estimating a DSGE-VAR model, but the implied covariance matrix of the VAR's innovations, based on artificial and actual sample is not positive definite!
+code53 | You are estimating a DSGE-VAR model, but the implied covariance matrix of the VAR's innovations, based on the artificial sample, is not positive definite!

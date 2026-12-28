@@ -1,0 +1,19 @@
+# name | text of growth.mod => its replacement, applied in turn (separated by ;;); the test and make_behaviour.m read this file
+runs | first_obs=4 => first_obs=5
+presample | first_obs=4 => first_obs=5, presample=2
+first_obs_default | first_obs=4, => 
+first_obs_too_early | dsge_var=.9 => dsge_var=.9, dsge_varlag=6
+missing | growth_data.csv => growth_missing.csv ;; first_obs=4 => first_obs=5
+measurement_error_calibrated | var eb; stderr 0.03; => var eb; stderr 0.03; var y; stderr 0.01; ;; first_obs=4 => first_obs=5
+measurement_error_estimated | varobs y c; => ;; estimated_params; => varobs y c; estimated_params; stderr y, inv_gamma_pdf, 0.01, 2; ;; first_obs=4 => first_obs=5
+correlation_calibrated | var eb; stderr 0.03; => var eb; stderr 0.03; corr ea, eb = 0.2; ;; first_obs=4 => first_obs=5
+correlation_estimated | varobs y c; => corr ea, eb, normal_pdf, 0, 0.2; end; varobs y c; ;; inv_gamma_pdf, 0.03, 2;@end; => inv_gamma_pdf, 0.03, 2; ;; first_obs=4 => first_obs=5
+trend | varobs y c; => varobs y c; observation_trends; y (phi); end; ;; first_obs=4 => first_obs=5
+low_weight | dsge_var=.9 => dsge_var=.05 ;; first_obs=4 => first_obs=5
+diffuse_filter | first_obs=4 => first_obs=5, diffuse_filter
+kalman_algo | first_obs=4 => first_obs=5, kalman_algo=2
+lik_init | first_obs=4 => first_obs=5, lik_init=2
+no_lags | dsge_var=.9 => dsge_var=.9, dsge_varlag=0
+prefilter | first_obs=4 => first_obs=5, prefilter=1
+irf_infinite_weight | dsge_var=.9 => dsge_var=inf ;; first_obs=4, => first_obs=5, mode_compute=4, mh_replic=50, mh_nblocks=1, sub_draws=3, bayesian_irf, ;; mode_compute=0, mh_replic=0, => 
+irf_no_lags | dsge_var=.9 => dsge_var=.9, dsge_varlag=0 ;; first_obs=4, => first_obs=5, mode_compute=4, mh_replic=50, mh_nblocks=1, sub_draws=3, bayesian_irf, ;; mode_compute=0, mh_replic=0, => 

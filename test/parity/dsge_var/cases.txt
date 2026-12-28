@@ -1,0 +1,9 @@
+# case | model file | the estimation command, which takes the place of the file's own (from its line "estimation(" on)
+rabanal_calibrated | dsgevar_forward_calibrated_lambda.mod | estimation(datafile='datarabanal_hybrid.csv', first_obs=50, nobs=90, dsge_var=.8, mode_compute=4, mh_nblocks=1, mh_replic=400, sub_draws=30, irf=12, bayesian_irf, plot_priors=0, nograph);
+rabanal_estimated | dsgevar_forward_estimated_lambda.mod | estimation(datafile='datarabanal_hybrid.csv', first_obs=50, nobs=90, dsge_var, mode_compute=4, mh_nblocks=2, mh_replic=300, sub_draws=10, irf=8, bayesian_irf, plot_priors=0, nograph);
+rabanal_infinite | dsgevar_forward_calibrated_lambda.mod | estimation(datafile='datarabanal_hybrid.csv', first_obs=50, nobs=90, dsge_var=inf, mode_compute=5, mh_replic=0, plot_priors=0, nograph);
+rabanal_prefilter | dsgevar_forward_calibrated_lambda.mod | estimation(datafile='datarabanal_hybrid.csv', first_obs=50, nobs=90, dsge_var=1.2, dsge_varlag=1, prefilter=1, mode_compute=0, mh_replic=0, plot_priors=0, nograph);
+sw_calibrated | sw_calibrated.mod | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=156, dsge_var=1, mode_compute=4, mh_replic=0, plot_priors=0, nograph, smoother, consider_all_endogenous);
+sw_estimated | sw_estimated.mod | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=156, dsge_var, dsge_varlag=2, mode_compute=4, mh_replic=0, plot_priors=0, nograph);
+levels | growth.mod | estimation(datafile='growth_data.csv', first_obs=4, dsge_var=.9, dsge_varlag=3, mode_compute=0, mh_replic=0, plot_priors=0, nograph);
+loglinear | growth.mod | estimation(datafile='growth_data.csv', first_obs=4, nobs=80, dsge_var=.9, dsge_varlag=2, loglinear, mode_compute=0, mh_replic=0, plot_priors=0, nograph);

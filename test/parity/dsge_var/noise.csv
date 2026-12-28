@@ -1,0 +1,3329 @@
+# Moves of MATLAB's results, parameters times (1 + 1e-13 s), 4 runs, seed 20261222
+# Written by make_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+case,quantity,index,move
+rabanal_infinite,mode,1,0.0006625
+rabanal_infinite,mode,2,0.001921
+rabanal_infinite,mode,3,0.0003078
+rabanal_infinite,mode,4,1.275e-13
+rabanal_infinite,mode,5,0.005516
+rabanal_infinite,mode,6,0.001308
+rabanal_infinite,mode,7,0.001131
+rabanal_infinite,mode,8,0.001723
+rabanal_infinite,mode,9,0.0001434
+rabanal_infinite,mode,10,0.0003062
+rabanal_infinite,mode,11,0.0003277
+rabanal_infinite,mode,12,0.0005477
+rabanal_infinite,fval,1,0.0001278
+sw_calibrated,hessian,1,0.005661
+sw_calibrated,hessian,2,0.008713
+sw_calibrated,hessian,3,0.004723
+sw_calibrated,hessian,4,0.003118
+sw_calibrated,hessian,5,0.00822
+sw_calibrated,hessian,6,0.006495
+sw_calibrated,hessian,7,0.005371
+sw_calibrated,hessian,8,0.001543
+sw_calibrated,hessian,9,0.002583
+sw_calibrated,hessian,10,0.001635
+sw_calibrated,hessian,11,0.003064
+sw_calibrated,hessian,12,0.01032
+sw_calibrated,hessian,13,0.002336
+sw_calibrated,hessian,14,0.001204
+sw_calibrated,hessian,15,0.002051
+sw_calibrated,hessian,16,0.001561
+sw_calibrated,hessian,17,0.0003512
+sw_calibrated,hessian,18,0.00119
+sw_calibrated,hessian,19,0.001402
+sw_calibrated,hessian,20,0.002353
+sw_calibrated,hessian,21,0.0005979
+sw_calibrated,hessian,22,0.001637
+sw_calibrated,hessian,23,0.002316
+sw_calibrated,hessian,24,0.003619
+sw_calibrated,hessian,25,0.0008488
+sw_calibrated,hessian,26,0.001002
+sw_calibrated,hessian,27,0.0007491
+sw_calibrated,hessian,28,0.002084
+sw_calibrated,hessian,29,0.01018
+sw_calibrated,hessian,30,0.006931
+sw_calibrated,hessian,31,0.002787
+sw_calibrated,hessian,32,0.002285
+sw_calibrated,hessian,33,0.001863
+sw_calibrated,hessian,34,0.00183
+sw_calibrated,hessian,35,0.002797
+sw_calibrated,hessian,36,0.005442
+sw_calibrated,hessian,37,0.008713
+sw_calibrated,hessian,38,0.03489
+sw_calibrated,hessian,39,0.01073
+sw_calibrated,hessian,40,0.006446
+sw_calibrated,hessian,41,0.01546
+sw_calibrated,hessian,42,0.01713
+sw_calibrated,hessian,43,0.01657
+sw_calibrated,hessian,44,0.003019
+sw_calibrated,hessian,45,0.005501
+sw_calibrated,hessian,46,0.004624
+sw_calibrated,hessian,47,0.006405
+sw_calibrated,hessian,48,0.0232
+sw_calibrated,hessian,49,0.005065
+sw_calibrated,hessian,50,0.003571
+sw_calibrated,hessian,51,0.004604
+sw_calibrated,hessian,52,0.003504
+sw_calibrated,hessian,53,0.001338
+sw_calibrated,hessian,54,0.002944
+sw_calibrated,hessian,55,0.001697
+sw_calibrated,hessian,56,0.007937
+sw_calibrated,hessian,57,0.0008323
+sw_calibrated,hessian,58,0.00312
+sw_calibrated,hessian,59,0.005709
+sw_calibrated,hessian,60,0.005443
+sw_calibrated,hessian,61,0.003914
+sw_calibrated,hessian,62,0.00218
+sw_calibrated,hessian,63,0.002322
+sw_calibrated,hessian,64,0.004892
+sw_calibrated,hessian,65,0.013
+sw_calibrated,hessian,66,0.01404
+sw_calibrated,hessian,67,0.006407
+sw_calibrated,hessian,68,0.007752
+sw_calibrated,hessian,69,0.002693
+sw_calibrated,hessian,70,0.007067
+sw_calibrated,hessian,71,0.006326
+sw_calibrated,hessian,72,0.01073
+sw_calibrated,hessian,73,0.004723
+sw_calibrated,hessian,74,0.01073
+sw_calibrated,hessian,75,0.006558
+sw_calibrated,hessian,76,0.001998
+sw_calibrated,hessian,77,0.01127
+sw_calibrated,hessian,78,0.007954
+sw_calibrated,hessian,79,0.007456
+sw_calibrated,hessian,80,0.001301
+sw_calibrated,hessian,81,0.002163
+sw_calibrated,hessian,82,0.001034
+sw_calibrated,hessian,83,0.002785
+sw_calibrated,hessian,84,0.006147
+sw_calibrated,hessian,85,0.001859
+sw_calibrated,hessian,86,0.001112
+sw_calibrated,hessian,87,0.002758
+sw_calibrated,hessian,88,0.001533
+sw_calibrated,hessian,89,0.0002417
+sw_calibrated,hessian,90,0.001283
+sw_calibrated,hessian,91,0.001625
+sw_calibrated,hessian,92,0.001734
+sw_calibrated,hessian,93,0.000424
+sw_calibrated,hessian,94,0.001079
+sw_calibrated,hessian,95,0.001965
+sw_calibrated,hessian,96,0.003086
+sw_calibrated,hessian,97,0.00122
+sw_calibrated,hessian,98,0.00115
+sw_calibrated,hessian,99,0.0008287
+sw_calibrated,hessian,100,0.001835
+sw_calibrated,hessian,101,0.009463
+sw_calibrated,hessian,102,0.005468
+sw_calibrated,hessian,103,0.003315
+sw_calibrated,hessian,104,0.004624
+sw_calibrated,hessian,105,0.001639
+sw_calibrated,hessian,106,0.00269
+sw_calibrated,hessian,107,0.001448
+sw_calibrated,hessian,108,0.006225
+sw_calibrated,hessian,109,0.003118
+sw_calibrated,hessian,110,0.006446
+sw_calibrated,hessian,111,0.001998
+sw_calibrated,hessian,112,0.003056
+sw_calibrated,hessian,113,0.00587
+sw_calibrated,hessian,114,0.00608
+sw_calibrated,hessian,115,0.004562
+sw_calibrated,hessian,116,0.0004632
+sw_calibrated,hessian,117,0.001161
+sw_calibrated,hessian,118,0.0005551
+sw_calibrated,hessian,119,0.001977
+sw_calibrated,hessian,120,0.005125
+sw_calibrated,hessian,121,0.001382
+sw_calibrated,hessian,122,0.0007881
+sw_calibrated,hessian,123,0.0007416
+sw_calibrated,hessian,124,0.00101
+sw_calibrated,hessian,125,0.0002388
+sw_calibrated,hessian,126,0.0003954
+sw_calibrated,hessian,127,0.0008908
+sw_calibrated,hessian,128,0.001621
+sw_calibrated,hessian,129,0.0004111
+sw_calibrated,hessian,130,0.0009047
+sw_calibrated,hessian,131,0.002836
+sw_calibrated,hessian,132,0.00167
+sw_calibrated,hessian,133,0.0008462
+sw_calibrated,hessian,134,0.0006244
+sw_calibrated,hessian,135,0.000749
+sw_calibrated,hessian,136,0.001064
+sw_calibrated,hessian,137,0.005755
+sw_calibrated,hessian,138,0.005316
+sw_calibrated,hessian,139,0.001282
+sw_calibrated,hessian,140,0.00243
+sw_calibrated,hessian,141,0.0006364
+sw_calibrated,hessian,142,0.001105
+sw_calibrated,hessian,143,0.001253
+sw_calibrated,hessian,144,0.003186
+sw_calibrated,hessian,145,0.00822
+sw_calibrated,hessian,146,0.01546
+sw_calibrated,hessian,147,0.01127
+sw_calibrated,hessian,148,0.00587
+sw_calibrated,hessian,149,0.02644
+sw_calibrated,hessian,150,0.01917
+sw_calibrated,hessian,151,0.0132
+sw_calibrated,hessian,152,0.002507
+sw_calibrated,hessian,153,0.002981
+sw_calibrated,hessian,154,0.003621
+sw_calibrated,hessian,155,0.005379
+sw_calibrated,hessian,156,0.0215
+sw_calibrated,hessian,157,0.005075
+sw_calibrated,hessian,158,0.001497
+sw_calibrated,hessian,159,0.003566
+sw_calibrated,hessian,160,0.002963
+sw_calibrated,hessian,161,0.0008619
+sw_calibrated,hessian,162,0.002282
+sw_calibrated,hessian,163,0.004919
+sw_calibrated,hessian,164,0.005162
+sw_calibrated,hessian,165,0.001093
+sw_calibrated,hessian,166,0.002561
+sw_calibrated,hessian,167,0.004255
+sw_calibrated,hessian,168,0.007396
+sw_calibrated,hessian,169,0.002163
+sw_calibrated,hessian,170,0.002261
+sw_calibrated,hessian,171,0.002243
+sw_calibrated,hessian,172,0.004538
+sw_calibrated,hessian,173,0.0281
+sw_calibrated,hessian,174,0.01448
+sw_calibrated,hessian,175,0.005289
+sw_calibrated,hessian,176,0.006993
+sw_calibrated,hessian,177,0.002346
+sw_calibrated,hessian,178,0.004051
+sw_calibrated,hessian,179,0.002369
+sw_calibrated,hessian,180,0.01214
+sw_calibrated,hessian,181,0.006495
+sw_calibrated,hessian,182,0.01713
+sw_calibrated,hessian,183,0.007954
+sw_calibrated,hessian,184,0.00608
+sw_calibrated,hessian,185,0.01917
+sw_calibrated,hessian,186,0.03851
+sw_calibrated,hessian,187,0.01404
+sw_calibrated,hessian,188,0.002126
+sw_calibrated,hessian,189,0.002843
+sw_calibrated,hessian,190,0.003168
+sw_calibrated,hessian,191,0.004035
+sw_calibrated,hessian,192,0.02862
+sw_calibrated,hessian,193,0.004468
+sw_calibrated,hessian,194,0.002274
+sw_calibrated,hessian,195,0.003195
+sw_calibrated,hessian,196,0.003202
+sw_calibrated,hessian,197,0.0005445
+sw_calibrated,hessian,198,0.001812
+sw_calibrated,hessian,199,0.00266
+sw_calibrated,hessian,200,0.005093
+sw_calibrated,hessian,201,0.00129
+sw_calibrated,hessian,202,0.004143
+sw_calibrated,hessian,203,0.007944
+sw_calibrated,hessian,204,0.005355
+sw_calibrated,hessian,205,0.002154
+sw_calibrated,hessian,206,0.002158
+sw_calibrated,hessian,207,0.003163
+sw_calibrated,hessian,208,0.006322
+sw_calibrated,hessian,209,0.01534
+sw_calibrated,hessian,210,0.01501
+sw_calibrated,hessian,211,0.005463
+sw_calibrated,hessian,212,0.006491
+sw_calibrated,hessian,213,0.003177
+sw_calibrated,hessian,214,0.005136
+sw_calibrated,hessian,215,0.006378
+sw_calibrated,hessian,216,0.01159
+sw_calibrated,hessian,217,0.005371
+sw_calibrated,hessian,218,0.01657
+sw_calibrated,hessian,219,0.007456
+sw_calibrated,hessian,220,0.004562
+sw_calibrated,hessian,221,0.0132
+sw_calibrated,hessian,222,0.01404
+sw_calibrated,hessian,223,0.01631
+sw_calibrated,hessian,224,0.001437
+sw_calibrated,hessian,225,0.002347
+sw_calibrated,hessian,226,0.002093
+sw_calibrated,hessian,227,0.003294
+sw_calibrated,hessian,228,0.01018
+sw_calibrated,hessian,229,0.002679
+sw_calibrated,hessian,230,0.001101
+sw_calibrated,hessian,231,0.003564
+sw_calibrated,hessian,232,0.002298
+sw_calibrated,hessian,233,0.000438
+sw_calibrated,hessian,234,0.001311
+sw_calibrated,hessian,235,0.00125
+sw_calibrated,hessian,236,0.003465
+sw_calibrated,hessian,237,0.0008436
+sw_calibrated,hessian,238,0.002162
+sw_calibrated,hessian,239,0.004605
+sw_calibrated,hessian,240,0.003434
+sw_calibrated,hessian,241,0.001403
+sw_calibrated,hessian,242,0.001525
+sw_calibrated,hessian,243,0.00155
+sw_calibrated,hessian,244,0.002592
+sw_calibrated,hessian,245,0.01875
+sw_calibrated,hessian,246,0.008332
+sw_calibrated,hessian,247,0.005344
+sw_calibrated,hessian,248,0.005581
+sw_calibrated,hessian,249,0.00243
+sw_calibrated,hessian,250,0.00329
+sw_calibrated,hessian,251,0.003723
+sw_calibrated,hessian,252,0.005518
+sw_calibrated,hessian,253,0.001543
+sw_calibrated,hessian,254,0.003019
+sw_calibrated,hessian,255,0.001301
+sw_calibrated,hessian,256,0.0004632
+sw_calibrated,hessian,257,0.002507
+sw_calibrated,hessian,258,0.002126
+sw_calibrated,hessian,259,0.001437
+sw_calibrated,hessian,260,0.0004674
+sw_calibrated,hessian,261,0.0003205
+sw_calibrated,hessian,262,0.0004716
+sw_calibrated,hessian,263,0.000543
+sw_calibrated,hessian,264,0.003076
+sw_calibrated,hessian,265,0.0005296
+sw_calibrated,hessian,266,0.0003479
+sw_calibrated,hessian,267,0.0005066
+sw_calibrated,hessian,268,0.0004694
+sw_calibrated,hessian,269,9.226e-05
+sw_calibrated,hessian,270,0.0003227
+sw_calibrated,hessian,271,0.0002728
+sw_calibrated,hessian,272,0.0002561
+sw_calibrated,hessian,273,0.0001262
+sw_calibrated,hessian,274,0.0005094
+sw_calibrated,hessian,275,0.0008921
+sw_calibrated,hessian,276,0.0009758
+sw_calibrated,hessian,277,0.0006965
+sw_calibrated,hessian,278,0.00017
+sw_calibrated,hessian,279,0.0003136
+sw_calibrated,hessian,280,0.0006195
+sw_calibrated,hessian,281,0.004337
+sw_calibrated,hessian,282,0.0009003
+sw_calibrated,hessian,283,0.0005813
+sw_calibrated,hessian,284,0.001172
+sw_calibrated,hessian,285,0.0003103
+sw_calibrated,hessian,286,0.0005545
+sw_calibrated,hessian,287,0.0004426
+sw_calibrated,hessian,288,0.001613
+sw_calibrated,hessian,289,0.002583
+sw_calibrated,hessian,290,0.005501
+sw_calibrated,hessian,291,0.002163
+sw_calibrated,hessian,292,0.001161
+sw_calibrated,hessian,293,0.002981
+sw_calibrated,hessian,294,0.002843
+sw_calibrated,hessian,295,0.002347
+sw_calibrated,hessian,296,0.0003205
+sw_calibrated,hessian,297,0.001404
+sw_calibrated,hessian,298,0.000281
+sw_calibrated,hessian,299,0.0009562
+sw_calibrated,hessian,300,0.004533
+sw_calibrated,hessian,301,0.00104
+sw_calibrated,hessian,302,0.0002746
+sw_calibrated,hessian,303,0.0008544
+sw_calibrated,hessian,304,0.0008865
+sw_calibrated,hessian,305,0.000143
+sw_calibrated,hessian,306,0.0004713
+sw_calibrated,hessian,307,0.0002659
+sw_calibrated,hessian,308,0.0009353
+sw_calibrated,hessian,309,0.0002759
+sw_calibrated,hessian,310,0.0005926
+sw_calibrated,hessian,311,0.001498
+sw_calibrated,hessian,312,0.001424
+sw_calibrated,hessian,313,0.001024
+sw_calibrated,hessian,314,0.0003528
+sw_calibrated,hessian,315,0.0002895
+sw_calibrated,hessian,316,0.000739
+sw_calibrated,hessian,317,0.00308
+sw_calibrated,hessian,318,0.00303
+sw_calibrated,hessian,319,0.00149
+sw_calibrated,hessian,320,0.001039
+sw_calibrated,hessian,321,0.0006407
+sw_calibrated,hessian,322,0.0009459
+sw_calibrated,hessian,323,0.0008727
+sw_calibrated,hessian,324,0.002
+sw_calibrated,hessian,325,0.001635
+sw_calibrated,hessian,326,0.004624
+sw_calibrated,hessian,327,0.001034
+sw_calibrated,hessian,328,0.0005551
+sw_calibrated,hessian,329,0.003621
+sw_calibrated,hessian,330,0.003168
+sw_calibrated,hessian,331,0.002093
+sw_calibrated,hessian,332,0.0004716
+sw_calibrated,hessian,333,0.000281
+sw_calibrated,hessian,334,0.0007564
+sw_calibrated,hessian,335,0.00046
+sw_calibrated,hessian,336,0.002324
+sw_calibrated,hessian,337,0.0007721
+sw_calibrated,hessian,338,0.0002804
+sw_calibrated,hessian,339,0.000496
+sw_calibrated,hessian,340,0.0005014
+sw_calibrated,hessian,341,7.299e-05
+sw_calibrated,hessian,342,0.0003726
+sw_calibrated,hessian,343,0.0003682
+sw_calibrated,hessian,344,0.0005584
+sw_calibrated,hessian,345,0.0001903
+sw_calibrated,hessian,346,0.0004178
+sw_calibrated,hessian,347,0.0008848
+sw_calibrated,hessian,348,0.0004176
+sw_calibrated,hessian,349,0.0005225
+sw_calibrated,hessian,350,0.0001962
+sw_calibrated,hessian,351,0.0002878
+sw_calibrated,hessian,352,0.0006898
+sw_calibrated,hessian,353,0.00383
+sw_calibrated,hessian,354,0.002688
+sw_calibrated,hessian,355,0.0009419
+sw_calibrated,hessian,356,0.001544
+sw_calibrated,hessian,357,0.0006507
+sw_calibrated,hessian,358,0.001049
+sw_calibrated,hessian,359,0.000637
+sw_calibrated,hessian,360,0.001878
+sw_calibrated,hessian,361,0.003064
+sw_calibrated,hessian,362,0.006405
+sw_calibrated,hessian,363,0.002785
+sw_calibrated,hessian,364,0.001977
+sw_calibrated,hessian,365,0.005379
+sw_calibrated,hessian,366,0.004035
+sw_calibrated,hessian,367,0.003294
+sw_calibrated,hessian,368,0.000543
+sw_calibrated,hessian,369,0.0009562
+sw_calibrated,hessian,370,0.00046
+sw_calibrated,hessian,371,0.002511
+sw_calibrated,hessian,372,0.006638
+sw_calibrated,hessian,373,0.001125
+sw_calibrated,hessian,374,0.0003378
+sw_calibrated,hessian,375,0.001375
+sw_calibrated,hessian,376,0.001363
+sw_calibrated,hessian,377,0.0001965
+sw_calibrated,hessian,378,0.001043
+sw_calibrated,hessian,379,0.001133
+sw_calibrated,hessian,380,0.00116
+sw_calibrated,hessian,381,0.0002569
+sw_calibrated,hessian,382,0.001174
+sw_calibrated,hessian,383,0.001778
+sw_calibrated,hessian,384,0.002534
+sw_calibrated,hessian,385,0.0008482
+sw_calibrated,hessian,386,0.0004371
+sw_calibrated,hessian,387,0.0003549
+sw_calibrated,hessian,388,0.001185
+sw_calibrated,hessian,389,0.002856
+sw_calibrated,hessian,390,0.003097
+sw_calibrated,hessian,391,0.001829
+sw_calibrated,hessian,392,0.001216
+sw_calibrated,hessian,393,0.0005865
+sw_calibrated,hessian,394,0.001354
+sw_calibrated,hessian,395,0.001595
+sw_calibrated,hessian,396,0.002531
+sw_calibrated,hessian,397,0.01032
+sw_calibrated,hessian,398,0.0232
+sw_calibrated,hessian,399,0.006147
+sw_calibrated,hessian,400,0.005125
+sw_calibrated,hessian,401,0.0215
+sw_calibrated,hessian,402,0.02862
+sw_calibrated,hessian,403,0.01018
+sw_calibrated,hessian,404,0.003076
+sw_calibrated,hessian,405,0.004533
+sw_calibrated,hessian,406,0.002324
+sw_calibrated,hessian,407,0.006638
+sw_calibrated,hessian,408,0.03387
+sw_calibrated,hessian,409,0.002966
+sw_calibrated,hessian,410,0.002393
+sw_calibrated,hessian,411,0.001241
+sw_calibrated,hessian,412,0.003512
+sw_calibrated,hessian,413,0.0009576
+sw_calibrated,hessian,414,0.001107
+sw_calibrated,hessian,415,0.002647
+sw_calibrated,hessian,416,0.005478
+sw_calibrated,hessian,417,0.001547
+sw_calibrated,hessian,418,0.004461
+sw_calibrated,hessian,419,0.005261
+sw_calibrated,hessian,420,0.007359
+sw_calibrated,hessian,421,0.003095
+sw_calibrated,hessian,422,0.001547
+sw_calibrated,hessian,423,0.00173
+sw_calibrated,hessian,424,0.003521
+sw_calibrated,hessian,425,0.01128
+sw_calibrated,hessian,426,0.008326
+sw_calibrated,hessian,427,0.005314
+sw_calibrated,hessian,428,0.003909
+sw_calibrated,hessian,429,0.003055
+sw_calibrated,hessian,430,0.0044
+sw_calibrated,hessian,431,0.005055
+sw_calibrated,hessian,432,0.006042
+sw_calibrated,hessian,433,0.002336
+sw_calibrated,hessian,434,0.005065
+sw_calibrated,hessian,435,0.001859
+sw_calibrated,hessian,436,0.001382
+sw_calibrated,hessian,437,0.005075
+sw_calibrated,hessian,438,0.004468
+sw_calibrated,hessian,439,0.002679
+sw_calibrated,hessian,440,0.0005296
+sw_calibrated,hessian,441,0.00104
+sw_calibrated,hessian,442,0.0007721
+sw_calibrated,hessian,443,0.001125
+sw_calibrated,hessian,444,0.002966
+sw_calibrated,hessian,445,0.001622
+sw_calibrated,hessian,446,0.0003695
+sw_calibrated,hessian,447,0.001045
+sw_calibrated,hessian,448,0.0009348
+sw_calibrated,hessian,449,0.0002227
+sw_calibrated,hessian,450,0.0005241
+sw_calibrated,hessian,451,0.0006826
+sw_calibrated,hessian,452,0.001379
+sw_calibrated,hessian,453,0.0003523
+sw_calibrated,hessian,454,0.0009522
+sw_calibrated,hessian,455,0.00161
+sw_calibrated,hessian,456,0.001919
+sw_calibrated,hessian,457,0.001196
+sw_calibrated,hessian,458,0.0005636
+sw_calibrated,hessian,459,0.0004288
+sw_calibrated,hessian,460,0.0008687
+sw_calibrated,hessian,461,0.004136
+sw_calibrated,hessian,462,0.0034
+sw_calibrated,hessian,463,0.001106
+sw_calibrated,hessian,464,0.001233
+sw_calibrated,hessian,465,0.0004345
+sw_calibrated,hessian,466,0.001103
+sw_calibrated,hessian,467,0.001204
+sw_calibrated,hessian,468,0.002858
+sw_calibrated,hessian,469,0.001204
+sw_calibrated,hessian,470,0.003571
+sw_calibrated,hessian,471,0.001112
+sw_calibrated,hessian,472,0.0007881
+sw_calibrated,hessian,473,0.001497
+sw_calibrated,hessian,474,0.002274
+sw_calibrated,hessian,475,0.001101
+sw_calibrated,hessian,476,0.0003479
+sw_calibrated,hessian,477,0.0002746
+sw_calibrated,hessian,478,0.0002804
+sw_calibrated,hessian,479,0.0003378
+sw_calibrated,hessian,480,0.002393
+sw_calibrated,hessian,481,0.0003695
+sw_calibrated,hessian,482,0.0004398
+sw_calibrated,hessian,483,0.0003369
+sw_calibrated,hessian,484,0.0005115
+sw_calibrated,hessian,485,0.0001442
+sw_calibrated,hessian,486,0.0002958
+sw_calibrated,hessian,487,0.0001427
+sw_calibrated,hessian,488,0.0005946
+sw_calibrated,hessian,489,0.0001385
+sw_calibrated,hessian,490,0.0005129
+sw_calibrated,hessian,491,0.0007518
+sw_calibrated,hessian,492,0.0005978
+sw_calibrated,hessian,493,0.0002516
+sw_calibrated,hessian,494,0.0002306
+sw_calibrated,hessian,495,0.0003184
+sw_calibrated,hessian,496,0.0007131
+sw_calibrated,hessian,497,0.001296
+sw_calibrated,hessian,498,0.001701
+sw_calibrated,hessian,499,0.0008084
+sw_calibrated,hessian,500,0.00126
+sw_calibrated,hessian,501,0.0001395
+sw_calibrated,hessian,502,0.0007054
+sw_calibrated,hessian,503,0.0002522
+sw_calibrated,hessian,504,0.0006186
+sw_calibrated,hessian,505,0.002051
+sw_calibrated,hessian,506,0.004604
+sw_calibrated,hessian,507,0.002758
+sw_calibrated,hessian,508,0.0007416
+sw_calibrated,hessian,509,0.003566
+sw_calibrated,hessian,510,0.003195
+sw_calibrated,hessian,511,0.003564
+sw_calibrated,hessian,512,0.0005066
+sw_calibrated,hessian,513,0.0008544
+sw_calibrated,hessian,514,0.000496
+sw_calibrated,hessian,515,0.001375
+sw_calibrated,hessian,516,0.001241
+sw_calibrated,hessian,517,0.001045
+sw_calibrated,hessian,518,0.0003369
+sw_calibrated,hessian,519,0.001524
+sw_calibrated,hessian,520,0.0006189
+sw_calibrated,hessian,521,0.0001788
+sw_calibrated,hessian,522,0.0005391
+sw_calibrated,hessian,523,0.0006932
+sw_calibrated,hessian,524,0.0007487
+sw_calibrated,hessian,525,0.0002003
+sw_calibrated,hessian,526,0.0007728
+sw_calibrated,hessian,527,0.001051
+sw_calibrated,hessian,528,0.00156
+sw_calibrated,hessian,529,0.0004407
+sw_calibrated,hessian,530,0.0006065
+sw_calibrated,hessian,531,0.0004591
+sw_calibrated,hessian,532,0.0009065
+sw_calibrated,hessian,533,0.005941
+sw_calibrated,hessian,534,0.002914
+sw_calibrated,hessian,535,0.00114
+sw_calibrated,hessian,536,0.0009513
+sw_calibrated,hessian,537,0.000688
+sw_calibrated,hessian,538,0.0006555
+sw_calibrated,hessian,539,0.001028
+sw_calibrated,hessian,540,0.0008917
+sw_calibrated,hessian,541,0.001561
+sw_calibrated,hessian,542,0.003504
+sw_calibrated,hessian,543,0.001533
+sw_calibrated,hessian,544,0.00101
+sw_calibrated,hessian,545,0.002963
+sw_calibrated,hessian,546,0.003202
+sw_calibrated,hessian,547,0.002298
+sw_calibrated,hessian,548,0.0004694
+sw_calibrated,hessian,549,0.0008865
+sw_calibrated,hessian,550,0.0005014
+sw_calibrated,hessian,551,0.001363
+sw_calibrated,hessian,552,0.003512
+sw_calibrated,hessian,553,0.0009348
+sw_calibrated,hessian,554,0.0005115
+sw_calibrated,hessian,555,0.0006189
+sw_calibrated,hessian,556,0.001143
+sw_calibrated,hessian,557,0.0001436
+sw_calibrated,hessian,558,0.0006283
+sw_calibrated,hessian,559,0.0002288
+sw_calibrated,hessian,560,0.001276
+sw_calibrated,hessian,561,0.0001951
+sw_calibrated,hessian,562,0.0005926
+sw_calibrated,hessian,563,0.001048
+sw_calibrated,hessian,564,0.00116
+sw_calibrated,hessian,565,0.0004058
+sw_calibrated,hessian,566,0.0002998
+sw_calibrated,hessian,567,0.0003544
+sw_calibrated,hessian,568,0.0006872
+sw_calibrated,hessian,569,0.003006
+sw_calibrated,hessian,570,0.001657
+sw_calibrated,hessian,571,0.001155
+sw_calibrated,hessian,572,0.001427
+sw_calibrated,hessian,573,0.0004969
+sw_calibrated,hessian,574,0.0009889
+sw_calibrated,hessian,575,0.0006818
+sw_calibrated,hessian,576,0.001734
+sw_calibrated,hessian,577,0.0003512
+sw_calibrated,hessian,578,0.001338
+sw_calibrated,hessian,579,0.0002417
+sw_calibrated,hessian,580,0.0002388
+sw_calibrated,hessian,581,0.0008619
+sw_calibrated,hessian,582,0.0005445
+sw_calibrated,hessian,583,0.000438
+sw_calibrated,hessian,584,9.226e-05
+sw_calibrated,hessian,585,0.000143
+sw_calibrated,hessian,586,7.299e-05
+sw_calibrated,hessian,587,0.0001965
+sw_calibrated,hessian,588,0.0009576
+sw_calibrated,hessian,589,0.0002227
+sw_calibrated,hessian,590,0.0001442
+sw_calibrated,hessian,591,0.0001788
+sw_calibrated,hessian,592,0.0001436
+sw_calibrated,hessian,593,5.53e-05
+sw_calibrated,hessian,594,0.0001286
+sw_calibrated,hessian,595,9.501e-05
+sw_calibrated,hessian,596,0.0001818
+sw_calibrated,hessian,597,4.679e-05
+sw_calibrated,hessian,598,0.0001604
+sw_calibrated,hessian,599,0.0002063
+sw_calibrated,hessian,600,0.0003629
+sw_calibrated,hessian,601,0.0001671
+sw_calibrated,hessian,602,0.0001057
+sw_calibrated,hessian,603,6.982e-05
+sw_calibrated,hessian,604,0.0001953
+sw_calibrated,hessian,605,0.0009563
+sw_calibrated,hessian,606,0.0006386
+sw_calibrated,hessian,607,0.0002424
+sw_calibrated,hessian,608,0.0003362
+sw_calibrated,hessian,609,0.0001778
+sw_calibrated,hessian,610,0.0002257
+sw_calibrated,hessian,611,0.0002815
+sw_calibrated,hessian,612,0.000515
+sw_calibrated,hessian,613,0.00119
+sw_calibrated,hessian,614,0.002944
+sw_calibrated,hessian,615,0.001283
+sw_calibrated,hessian,616,0.0003954
+sw_calibrated,hessian,617,0.002282
+sw_calibrated,hessian,618,0.001812
+sw_calibrated,hessian,619,0.001311
+sw_calibrated,hessian,620,0.0003227
+sw_calibrated,hessian,621,0.0004713
+sw_calibrated,hessian,622,0.0003726
+sw_calibrated,hessian,623,0.001043
+sw_calibrated,hessian,624,0.001107
+sw_calibrated,hessian,625,0.0005241
+sw_calibrated,hessian,626,0.0002958
+sw_calibrated,hessian,627,0.0005391
+sw_calibrated,hessian,628,0.0006283
+sw_calibrated,hessian,629,0.0001286
+sw_calibrated,hessian,630,0.0006618
+sw_calibrated,hessian,631,0.0003961
+sw_calibrated,hessian,632,0.0005909
+sw_calibrated,hessian,633,0.000155
+sw_calibrated,hessian,634,0.0004186
+sw_calibrated,hessian,635,0.0008546
+sw_calibrated,hessian,636,0.0008209
+sw_calibrated,hessian,637,0.0005976
+sw_calibrated,hessian,638,0.0004224
+sw_calibrated,hessian,639,0.0002608
+sw_calibrated,hessian,640,0.0006304
+sw_calibrated,hessian,641,0.001857
+sw_calibrated,hessian,642,0.001388
+sw_calibrated,hessian,643,0.000923
+sw_calibrated,hessian,644,0.0009215
+sw_calibrated,hessian,645,0.0002814
+sw_calibrated,hessian,646,0.0007379
+sw_calibrated,hessian,647,0.0007129
+sw_calibrated,hessian,648,0.000954
+sw_calibrated,hessian,649,0.001402
+sw_calibrated,hessian,650,0.001697
+sw_calibrated,hessian,651,0.001625
+sw_calibrated,hessian,652,0.0008908
+sw_calibrated,hessian,653,0.004919
+sw_calibrated,hessian,654,0.00266
+sw_calibrated,hessian,655,0.00125
+sw_calibrated,hessian,656,0.0002728
+sw_calibrated,hessian,657,0.0002659
+sw_calibrated,hessian,658,0.0003682
+sw_calibrated,hessian,659,0.001133
+sw_calibrated,hessian,660,0.002647
+sw_calibrated,hessian,661,0.0006826
+sw_calibrated,hessian,662,0.0001427
+sw_calibrated,hessian,663,0.0006932
+sw_calibrated,hessian,664,0.0002288
+sw_calibrated,hessian,665,9.501e-05
+sw_calibrated,hessian,666,0.0003961
+sw_calibrated,hessian,667,0.0008864
+sw_calibrated,hessian,668,0.001221
+sw_calibrated,hessian,669,0.0001836
+sw_calibrated,hessian,670,0.0005338
+sw_calibrated,hessian,671,0.001287
+sw_calibrated,hessian,672,0.001447
+sw_calibrated,hessian,673,0.0009129
+sw_calibrated,hessian,674,0.0003944
+sw_calibrated,hessian,675,0.0004473
+sw_calibrated,hessian,676,0.0005996
+sw_calibrated,hessian,677,0.003882
+sw_calibrated,hessian,678,0.002419
+sw_calibrated,hessian,679,0.001241
+sw_calibrated,hessian,680,0.00148
+sw_calibrated,hessian,681,0.0003726
+sw_calibrated,hessian,682,0.0004101
+sw_calibrated,hessian,683,0.0009973
+sw_calibrated,hessian,684,0.0008997
+sw_calibrated,hessian,685,0.002353
+sw_calibrated,hessian,686,0.007937
+sw_calibrated,hessian,687,0.001734
+sw_calibrated,hessian,688,0.001621
+sw_calibrated,hessian,689,0.005162
+sw_calibrated,hessian,690,0.005093
+sw_calibrated,hessian,691,0.003465
+sw_calibrated,hessian,692,0.0002561
+sw_calibrated,hessian,693,0.0009353
+sw_calibrated,hessian,694,0.0005584
+sw_calibrated,hessian,695,0.00116
+sw_calibrated,hessian,696,0.005478
+sw_calibrated,hessian,697,0.001379
+sw_calibrated,hessian,698,0.0005946
+sw_calibrated,hessian,699,0.0007487
+sw_calibrated,hessian,700,0.001276
+sw_calibrated,hessian,701,0.0001818
+sw_calibrated,hessian,702,0.0005909
+sw_calibrated,hessian,703,0.001221
+sw_calibrated,hessian,704,0.002068
+sw_calibrated,hessian,705,0.0004009
+sw_calibrated,hessian,706,0.001194
+sw_calibrated,hessian,707,0.001301
+sw_calibrated,hessian,708,0.001792
+sw_calibrated,hessian,709,0.0007433
+sw_calibrated,hessian,710,0.0005576
+sw_calibrated,hessian,711,0.0004156
+sw_calibrated,hessian,712,0.001265
+sw_calibrated,hessian,713,0.006475
+sw_calibrated,hessian,714,0.004165
+sw_calibrated,hessian,715,0.001215
+sw_calibrated,hessian,716,0.001398
+sw_calibrated,hessian,717,0.0007289
+sw_calibrated,hessian,718,0.0007618
+sw_calibrated,hessian,719,0.0008199
+sw_calibrated,hessian,720,0.002489
+sw_calibrated,hessian,721,0.0005979
+sw_calibrated,hessian,722,0.0008323
+sw_calibrated,hessian,723,0.000424
+sw_calibrated,hessian,724,0.0004111
+sw_calibrated,hessian,725,0.001093
+sw_calibrated,hessian,726,0.00129
+sw_calibrated,hessian,727,0.0008436
+sw_calibrated,hessian,728,0.0001262
+sw_calibrated,hessian,729,0.0002759
+sw_calibrated,hessian,730,0.0001903
+sw_calibrated,hessian,731,0.0002569
+sw_calibrated,hessian,732,0.001547
+sw_calibrated,hessian,733,0.0003523
+sw_calibrated,hessian,734,0.0001385
+sw_calibrated,hessian,735,0.0002003
+sw_calibrated,hessian,736,0.0001951
+sw_calibrated,hessian,737,4.679e-05
+sw_calibrated,hessian,738,0.000155
+sw_calibrated,hessian,739,0.0001836
+sw_calibrated,hessian,740,0.0004009
+sw_calibrated,hessian,741,0.0001668
+sw_calibrated,hessian,742,0.00022
+sw_calibrated,hessian,743,0.0004161
+sw_calibrated,hessian,744,0.0004343
+sw_calibrated,hessian,745,0.0001605
+sw_calibrated,hessian,746,0.0001493
+sw_calibrated,hessian,747,8.384e-05
+sw_calibrated,hessian,748,0.0003193
+sw_calibrated,hessian,749,0.0008556
+sw_calibrated,hessian,750,0.0008399
+sw_calibrated,hessian,751,0.000317
+sw_calibrated,hessian,752,0.0005221
+sw_calibrated,hessian,753,0.0001949
+sw_calibrated,hessian,754,0.0005251
+sw_calibrated,hessian,755,0.0002382
+sw_calibrated,hessian,756,0.000734
+sw_calibrated,hessian,757,0.001637
+sw_calibrated,hessian,758,0.00312
+sw_calibrated,hessian,759,0.001079
+sw_calibrated,hessian,760,0.0009047
+sw_calibrated,hessian,761,0.002561
+sw_calibrated,hessian,762,0.004143
+sw_calibrated,hessian,763,0.002162
+sw_calibrated,hessian,764,0.0005094
+sw_calibrated,hessian,765,0.0005926
+sw_calibrated,hessian,766,0.0004178
+sw_calibrated,hessian,767,0.001174
+sw_calibrated,hessian,768,0.004461
+sw_calibrated,hessian,769,0.0009522
+sw_calibrated,hessian,770,0.0005129
+sw_calibrated,hessian,771,0.0007728
+sw_calibrated,hessian,772,0.0005926
+sw_calibrated,hessian,773,0.0001604
+sw_calibrated,hessian,774,0.0004186
+sw_calibrated,hessian,775,0.0005338
+sw_calibrated,hessian,776,0.001194
+sw_calibrated,hessian,777,0.00022
+sw_calibrated,hessian,778,0.001347
+sw_calibrated,hessian,779,0.001134
+sw_calibrated,hessian,780,0.0008101
+sw_calibrated,hessian,781,0.0005281
+sw_calibrated,hessian,782,0.0005302
+sw_calibrated,hessian,783,0.0002502
+sw_calibrated,hessian,784,0.0004978
+sw_calibrated,hessian,785,0.006955
+sw_calibrated,hessian,786,0.00255
+sw_calibrated,hessian,787,0.0008642
+sw_calibrated,hessian,788,0.001632
+sw_calibrated,hessian,789,0.0004406
+sw_calibrated,hessian,790,0.001035
+sw_calibrated,hessian,791,0.0007825
+sw_calibrated,hessian,792,0.003414
+sw_calibrated,hessian,793,0.002316
+sw_calibrated,hessian,794,0.005709
+sw_calibrated,hessian,795,0.001965
+sw_calibrated,hessian,796,0.002836
+sw_calibrated,hessian,797,0.004255
+sw_calibrated,hessian,798,0.007944
+sw_calibrated,hessian,799,0.004605
+sw_calibrated,hessian,800,0.0008921
+sw_calibrated,hessian,801,0.001498
+sw_calibrated,hessian,802,0.0008848
+sw_calibrated,hessian,803,0.001778
+sw_calibrated,hessian,804,0.005261
+sw_calibrated,hessian,805,0.00161
+sw_calibrated,hessian,806,0.0007518
+sw_calibrated,hessian,807,0.001051
+sw_calibrated,hessian,808,0.001048
+sw_calibrated,hessian,809,0.0002063
+sw_calibrated,hessian,810,0.0008546
+sw_calibrated,hessian,811,0.001287
+sw_calibrated,hessian,812,0.001301
+sw_calibrated,hessian,813,0.0004161
+sw_calibrated,hessian,814,0.001134
+sw_calibrated,hessian,815,0.003004
+sw_calibrated,hessian,816,0.00237
+sw_calibrated,hessian,817,0.000648
+sw_calibrated,hessian,818,0.0006495
+sw_calibrated,hessian,819,0.0006325
+sw_calibrated,hessian,820,0.001196
+sw_calibrated,hessian,821,0.004202
+sw_calibrated,hessian,822,0.004827
+sw_calibrated,hessian,823,0.001851
+sw_calibrated,hessian,824,0.002422
+sw_calibrated,hessian,825,0.0008406
+sw_calibrated,hessian,826,0.001592
+sw_calibrated,hessian,827,0.001566
+sw_calibrated,hessian,828,0.002431
+sw_calibrated,hessian,829,0.003619
+sw_calibrated,hessian,830,0.005443
+sw_calibrated,hessian,831,0.003086
+sw_calibrated,hessian,832,0.00167
+sw_calibrated,hessian,833,0.007396
+sw_calibrated,hessian,834,0.005355
+sw_calibrated,hessian,835,0.003434
+sw_calibrated,hessian,836,0.0009758
+sw_calibrated,hessian,837,0.001424
+sw_calibrated,hessian,838,0.0004176
+sw_calibrated,hessian,839,0.002534
+sw_calibrated,hessian,840,0.007359
+sw_calibrated,hessian,841,0.001919
+sw_calibrated,hessian,842,0.0005978
+sw_calibrated,hessian,843,0.00156
+sw_calibrated,hessian,844,0.00116
+sw_calibrated,hessian,845,0.0003629
+sw_calibrated,hessian,846,0.0008209
+sw_calibrated,hessian,847,0.001447
+sw_calibrated,hessian,848,0.001792
+sw_calibrated,hessian,849,0.0004343
+sw_calibrated,hessian,850,0.0008101
+sw_calibrated,hessian,851,0.00237
+sw_calibrated,hessian,852,0.004285
+sw_calibrated,hessian,853,0.0006841
+sw_calibrated,hessian,854,0.0009275
+sw_calibrated,hessian,855,0.00073
+sw_calibrated,hessian,856,0.002
+sw_calibrated,hessian,857,0.003443
+sw_calibrated,hessian,858,0.003396
+sw_calibrated,hessian,859,0.001896
+sw_calibrated,hessian,860,0.001387
+sw_calibrated,hessian,861,0.001199
+sw_calibrated,hessian,862,0.00205
+sw_calibrated,hessian,863,0.001389
+sw_calibrated,hessian,864,0.002515
+sw_calibrated,hessian,865,0.0008488
+sw_calibrated,hessian,866,0.003914
+sw_calibrated,hessian,867,0.00122
+sw_calibrated,hessian,868,0.0008462
+sw_calibrated,hessian,869,0.002163
+sw_calibrated,hessian,870,0.002154
+sw_calibrated,hessian,871,0.001403
+sw_calibrated,hessian,872,0.0006965
+sw_calibrated,hessian,873,0.001024
+sw_calibrated,hessian,874,0.0005225
+sw_calibrated,hessian,875,0.0008482
+sw_calibrated,hessian,876,0.003095
+sw_calibrated,hessian,877,0.001196
+sw_calibrated,hessian,878,0.0002516
+sw_calibrated,hessian,879,0.0004407
+sw_calibrated,hessian,880,0.0004058
+sw_calibrated,hessian,881,0.0001671
+sw_calibrated,hessian,882,0.0005976
+sw_calibrated,hessian,883,0.0009129
+sw_calibrated,hessian,884,0.0007433
+sw_calibrated,hessian,885,0.0001605
+sw_calibrated,hessian,886,0.0005281
+sw_calibrated,hessian,887,0.000648
+sw_calibrated,hessian,888,0.0006841
+sw_calibrated,hessian,889,0.0007479
+sw_calibrated,hessian,890,0.0001434
+sw_calibrated,hessian,891,0.0001965
+sw_calibrated,hessian,892,0.001029
+sw_calibrated,hessian,893,0.002603
+sw_calibrated,hessian,894,0.001792
+sw_calibrated,hessian,895,0.0007585
+sw_calibrated,hessian,896,0.003227
+sw_calibrated,hessian,897,0.0007865
+sw_calibrated,hessian,898,0.0008367
+sw_calibrated,hessian,899,0.0008325
+sw_calibrated,hessian,900,0.002056
+sw_calibrated,hessian,901,0.001002
+sw_calibrated,hessian,902,0.00218
+sw_calibrated,hessian,903,0.00115
+sw_calibrated,hessian,904,0.0006244
+sw_calibrated,hessian,905,0.002261
+sw_calibrated,hessian,906,0.002158
+sw_calibrated,hessian,907,0.001525
+sw_calibrated,hessian,908,0.00017
+sw_calibrated,hessian,909,0.0003528
+sw_calibrated,hessian,910,0.0001962
+sw_calibrated,hessian,911,0.0004371
+sw_calibrated,hessian,912,0.001547
+sw_calibrated,hessian,913,0.0005636
+sw_calibrated,hessian,914,0.0002306
+sw_calibrated,hessian,915,0.0006065
+sw_calibrated,hessian,916,0.0002998
+sw_calibrated,hessian,917,0.0001057
+sw_calibrated,hessian,918,0.0004224
+sw_calibrated,hessian,919,0.0003944
+sw_calibrated,hessian,920,0.0005576
+sw_calibrated,hessian,921,0.0001493
+sw_calibrated,hessian,922,0.0005302
+sw_calibrated,hessian,923,0.0006495
+sw_calibrated,hessian,924,0.0009275
+sw_calibrated,hessian,925,0.0001434
+sw_calibrated,hessian,926,0.000337
+sw_calibrated,hessian,927,0.0001447
+sw_calibrated,hessian,928,0.0003408
+sw_calibrated,hessian,929,0.001641
+sw_calibrated,hessian,930,0.001998
+sw_calibrated,hessian,931,0.0006261
+sw_calibrated,hessian,932,0.0003059
+sw_calibrated,hessian,933,0.0004417
+sw_calibrated,hessian,934,0.0006411
+sw_calibrated,hessian,935,0.0003709
+sw_calibrated,hessian,936,0.0006749
+sw_calibrated,hessian,937,0.0007491
+sw_calibrated,hessian,938,0.002322
+sw_calibrated,hessian,939,0.0008287
+sw_calibrated,hessian,940,0.000749
+sw_calibrated,hessian,941,0.002243
+sw_calibrated,hessian,942,0.003163
+sw_calibrated,hessian,943,0.00155
+sw_calibrated,hessian,944,0.0003136
+sw_calibrated,hessian,945,0.0002895
+sw_calibrated,hessian,946,0.0002878
+sw_calibrated,hessian,947,0.0003549
+sw_calibrated,hessian,948,0.00173
+sw_calibrated,hessian,949,0.0004288
+sw_calibrated,hessian,950,0.0003184
+sw_calibrated,hessian,951,0.0004591
+sw_calibrated,hessian,952,0.0003544
+sw_calibrated,hessian,953,6.982e-05
+sw_calibrated,hessian,954,0.0002608
+sw_calibrated,hessian,955,0.0004473
+sw_calibrated,hessian,956,0.0004156
+sw_calibrated,hessian,957,8.384e-05
+sw_calibrated,hessian,958,0.0002502
+sw_calibrated,hessian,959,0.0006325
+sw_calibrated,hessian,960,0.00073
+sw_calibrated,hessian,961,0.0001965
+sw_calibrated,hessian,962,0.0001447
+sw_calibrated,hessian,963,0.0002824
+sw_calibrated,hessian,964,0.0003
+sw_calibrated,hessian,965,0.00276
+sw_calibrated,hessian,966,0.00111
+sw_calibrated,hessian,967,0.0006195
+sw_calibrated,hessian,968,0.0007772
+sw_calibrated,hessian,969,0.0004793
+sw_calibrated,hessian,970,0.0006328
+sw_calibrated,hessian,971,0.0003374
+sw_calibrated,hessian,972,0.001404
+sw_calibrated,hessian,973,0.002084
+sw_calibrated,hessian,974,0.004892
+sw_calibrated,hessian,975,0.001835
+sw_calibrated,hessian,976,0.001064
+sw_calibrated,hessian,977,0.004538
+sw_calibrated,hessian,978,0.006322
+sw_calibrated,hessian,979,0.002592
+sw_calibrated,hessian,980,0.0006195
+sw_calibrated,hessian,981,0.000739
+sw_calibrated,hessian,982,0.0006898
+sw_calibrated,hessian,983,0.001185
+sw_calibrated,hessian,984,0.003521
+sw_calibrated,hessian,985,0.0008687
+sw_calibrated,hessian,986,0.0007131
+sw_calibrated,hessian,987,0.0009065
+sw_calibrated,hessian,988,0.0006872
+sw_calibrated,hessian,989,0.0001953
+sw_calibrated,hessian,990,0.0006304
+sw_calibrated,hessian,991,0.0005996
+sw_calibrated,hessian,992,0.001265
+sw_calibrated,hessian,993,0.0003193
+sw_calibrated,hessian,994,0.0004978
+sw_calibrated,hessian,995,0.001196
+sw_calibrated,hessian,996,0.002
+sw_calibrated,hessian,997,0.001029
+sw_calibrated,hessian,998,0.0003408
+sw_calibrated,hessian,999,0.0003
+sw_calibrated,hessian,1000,0.00134
+sw_calibrated,hessian,1001,0.001514
+sw_calibrated,hessian,1002,0.002525
+sw_calibrated,hessian,1003,0.001165
+sw_calibrated,hessian,1004,0.001128
+sw_calibrated,hessian,1005,0.0007018
+sw_calibrated,hessian,1006,0.001005
+sw_calibrated,hessian,1007,0.0008459
+sw_calibrated,hessian,1008,0.001077
+sw_calibrated,hessian,1009,0.01018
+sw_calibrated,hessian,1010,0.013
+sw_calibrated,hessian,1011,0.009463
+sw_calibrated,hessian,1012,0.005755
+sw_calibrated,hessian,1013,0.0281
+sw_calibrated,hessian,1014,0.01534
+sw_calibrated,hessian,1015,0.01875
+sw_calibrated,hessian,1016,0.004337
+sw_calibrated,hessian,1017,0.00308
+sw_calibrated,hessian,1018,0.00383
+sw_calibrated,hessian,1019,0.002856
+sw_calibrated,hessian,1020,0.01128
+sw_calibrated,hessian,1021,0.004136
+sw_calibrated,hessian,1022,0.001296
+sw_calibrated,hessian,1023,0.005941
+sw_calibrated,hessian,1024,0.003006
+sw_calibrated,hessian,1025,0.0009563
+sw_calibrated,hessian,1026,0.001857
+sw_calibrated,hessian,1027,0.003882
+sw_calibrated,hessian,1028,0.006475
+sw_calibrated,hessian,1029,0.0008556
+sw_calibrated,hessian,1030,0.006955
+sw_calibrated,hessian,1031,0.004202
+sw_calibrated,hessian,1032,0.003443
+sw_calibrated,hessian,1033,0.002603
+sw_calibrated,hessian,1034,0.001641
+sw_calibrated,hessian,1035,0.00276
+sw_calibrated,hessian,1036,0.001514
+sw_calibrated,hessian,1037,0.04573
+sw_calibrated,hessian,1038,0.01549
+sw_calibrated,hessian,1039,0.008651
+sw_calibrated,hessian,1040,0.00699
+sw_calibrated,hessian,1041,0.003953
+sw_calibrated,hessian,1042,0.003681
+sw_calibrated,hessian,1043,0.005042
+sw_calibrated,hessian,1044,0.009593
+sw_calibrated,hessian,1045,0.006931
+sw_calibrated,hessian,1046,0.01404
+sw_calibrated,hessian,1047,0.005468
+sw_calibrated,hessian,1048,0.005316
+sw_calibrated,hessian,1049,0.01448
+sw_calibrated,hessian,1050,0.01501
+sw_calibrated,hessian,1051,0.008332
+sw_calibrated,hessian,1052,0.0009003
+sw_calibrated,hessian,1053,0.00303
+sw_calibrated,hessian,1054,0.002688
+sw_calibrated,hessian,1055,0.003097
+sw_calibrated,hessian,1056,0.008326
+sw_calibrated,hessian,1057,0.0034
+sw_calibrated,hessian,1058,0.001701
+sw_calibrated,hessian,1059,0.002914
+sw_calibrated,hessian,1060,0.001657
+sw_calibrated,hessian,1061,0.0006386
+sw_calibrated,hessian,1062,0.001388
+sw_calibrated,hessian,1063,0.002419
+sw_calibrated,hessian,1064,0.004165
+sw_calibrated,hessian,1065,0.0008399
+sw_calibrated,hessian,1066,0.00255
+sw_calibrated,hessian,1067,0.004827
+sw_calibrated,hessian,1068,0.003396
+sw_calibrated,hessian,1069,0.001792
+sw_calibrated,hessian,1070,0.001998
+sw_calibrated,hessian,1071,0.00111
+sw_calibrated,hessian,1072,0.002525
+sw_calibrated,hessian,1073,0.01549
+sw_calibrated,hessian,1074,0.01771
+sw_calibrated,hessian,1075,0.003118
+sw_calibrated,hessian,1076,0.003965
+sw_calibrated,hessian,1077,0.002465
+sw_calibrated,hessian,1078,0.002668
+sw_calibrated,hessian,1079,0.003197
+sw_calibrated,hessian,1080,0.01395
+sw_calibrated,hessian,1081,0.002787
+sw_calibrated,hessian,1082,0.006407
+sw_calibrated,hessian,1083,0.003315
+sw_calibrated,hessian,1084,0.001282
+sw_calibrated,hessian,1085,0.005289
+sw_calibrated,hessian,1086,0.005463
+sw_calibrated,hessian,1087,0.005344
+sw_calibrated,hessian,1088,0.0005813
+sw_calibrated,hessian,1089,0.00149
+sw_calibrated,hessian,1090,0.0009419
+sw_calibrated,hessian,1091,0.001829
+sw_calibrated,hessian,1092,0.005314
+sw_calibrated,hessian,1093,0.001106
+sw_calibrated,hessian,1094,0.0008084
+sw_calibrated,hessian,1095,0.00114
+sw_calibrated,hessian,1096,0.001155
+sw_calibrated,hessian,1097,0.0002424
+sw_calibrated,hessian,1098,0.000923
+sw_calibrated,hessian,1099,0.001241
+sw_calibrated,hessian,1100,0.001215
+sw_calibrated,hessian,1101,0.000317
+sw_calibrated,hessian,1102,0.0008642
+sw_calibrated,hessian,1103,0.001851
+sw_calibrated,hessian,1104,0.001896
+sw_calibrated,hessian,1105,0.0007585
+sw_calibrated,hessian,1106,0.0006261
+sw_calibrated,hessian,1107,0.0006195
+sw_calibrated,hessian,1108,0.001165
+sw_calibrated,hessian,1109,0.008651
+sw_calibrated,hessian,1110,0.003118
+sw_calibrated,hessian,1111,0.002072
+sw_calibrated,hessian,1112,0.00197
+sw_calibrated,hessian,1113,0.001123
+sw_calibrated,hessian,1114,0.001589
+sw_calibrated,hessian,1115,0.001181
+sw_calibrated,hessian,1116,0.005492
+sw_calibrated,hessian,1117,0.002285
+sw_calibrated,hessian,1118,0.007752
+sw_calibrated,hessian,1119,0.004624
+sw_calibrated,hessian,1120,0.00243
+sw_calibrated,hessian,1121,0.006993
+sw_calibrated,hessian,1122,0.006491
+sw_calibrated,hessian,1123,0.005581
+sw_calibrated,hessian,1124,0.001172
+sw_calibrated,hessian,1125,0.001039
+sw_calibrated,hessian,1126,0.001544
+sw_calibrated,hessian,1127,0.001216
+sw_calibrated,hessian,1128,0.003909
+sw_calibrated,hessian,1129,0.001233
+sw_calibrated,hessian,1130,0.00126
+sw_calibrated,hessian,1131,0.0009513
+sw_calibrated,hessian,1132,0.001427
+sw_calibrated,hessian,1133,0.0003362
+sw_calibrated,hessian,1134,0.0009215
+sw_calibrated,hessian,1135,0.00148
+sw_calibrated,hessian,1136,0.001398
+sw_calibrated,hessian,1137,0.0005221
+sw_calibrated,hessian,1138,0.001632
+sw_calibrated,hessian,1139,0.002422
+sw_calibrated,hessian,1140,0.001387
+sw_calibrated,hessian,1141,0.003227
+sw_calibrated,hessian,1142,0.0003059
+sw_calibrated,hessian,1143,0.0007772
+sw_calibrated,hessian,1144,0.001128
+sw_calibrated,hessian,1145,0.00699
+sw_calibrated,hessian,1146,0.003965
+sw_calibrated,hessian,1147,0.00197
+sw_calibrated,hessian,1148,0.003689
+sw_calibrated,hessian,1149,0.001628
+sw_calibrated,hessian,1150,0.00135
+sw_calibrated,hessian,1151,0.002123
+sw_calibrated,hessian,1152,0.00449
+sw_calibrated,hessian,1153,0.001863
+sw_calibrated,hessian,1154,0.002693
+sw_calibrated,hessian,1155,0.001639
+sw_calibrated,hessian,1156,0.0006364
+sw_calibrated,hessian,1157,0.002346
+sw_calibrated,hessian,1158,0.003177
+sw_calibrated,hessian,1159,0.00243
+sw_calibrated,hessian,1160,0.0003103
+sw_calibrated,hessian,1161,0.0006407
+sw_calibrated,hessian,1162,0.0006507
+sw_calibrated,hessian,1163,0.0005865
+sw_calibrated,hessian,1164,0.003055
+sw_calibrated,hessian,1165,0.0004345
+sw_calibrated,hessian,1166,0.0001395
+sw_calibrated,hessian,1167,0.000688
+sw_calibrated,hessian,1168,0.0004969
+sw_calibrated,hessian,1169,0.0001778
+sw_calibrated,hessian,1170,0.0002814
+sw_calibrated,hessian,1171,0.0003726
+sw_calibrated,hessian,1172,0.0007289
+sw_calibrated,hessian,1173,0.0001949
+sw_calibrated,hessian,1174,0.0004406
+sw_calibrated,hessian,1175,0.0008406
+sw_calibrated,hessian,1176,0.001199
+sw_calibrated,hessian,1177,0.0007865
+sw_calibrated,hessian,1178,0.0004417
+sw_calibrated,hessian,1179,0.0004793
+sw_calibrated,hessian,1180,0.0007018
+sw_calibrated,hessian,1181,0.003953
+sw_calibrated,hessian,1182,0.002465
+sw_calibrated,hessian,1183,0.001123
+sw_calibrated,hessian,1184,0.001628
+sw_calibrated,hessian,1185,0.00102
+sw_calibrated,hessian,1186,0.001063
+sw_calibrated,hessian,1187,0.0002995
+sw_calibrated,hessian,1188,0.0008083
+sw_calibrated,hessian,1189,0.00183
+sw_calibrated,hessian,1190,0.007067
+sw_calibrated,hessian,1191,0.00269
+sw_calibrated,hessian,1192,0.001105
+sw_calibrated,hessian,1193,0.004051
+sw_calibrated,hessian,1194,0.005136
+sw_calibrated,hessian,1195,0.00329
+sw_calibrated,hessian,1196,0.0005545
+sw_calibrated,hessian,1197,0.0009459
+sw_calibrated,hessian,1198,0.001049
+sw_calibrated,hessian,1199,0.001354
+sw_calibrated,hessian,1200,0.0044
+sw_calibrated,hessian,1201,0.001103
+sw_calibrated,hessian,1202,0.0007054
+sw_calibrated,hessian,1203,0.0006555
+sw_calibrated,hessian,1204,0.0009889
+sw_calibrated,hessian,1205,0.0002257
+sw_calibrated,hessian,1206,0.0007379
+sw_calibrated,hessian,1207,0.0004101
+sw_calibrated,hessian,1208,0.0007618
+sw_calibrated,hessian,1209,0.0005251
+sw_calibrated,hessian,1210,0.001035
+sw_calibrated,hessian,1211,0.001592
+sw_calibrated,hessian,1212,0.00205
+sw_calibrated,hessian,1213,0.0008367
+sw_calibrated,hessian,1214,0.0006411
+sw_calibrated,hessian,1215,0.0006328
+sw_calibrated,hessian,1216,0.001005
+sw_calibrated,hessian,1217,0.003681
+sw_calibrated,hessian,1218,0.002668
+sw_calibrated,hessian,1219,0.001589
+sw_calibrated,hessian,1220,0.00135
+sw_calibrated,hessian,1221,0.001063
+sw_calibrated,hessian,1222,0.00223
+sw_calibrated,hessian,1223,0.001213
+sw_calibrated,hessian,1224,0.001976
+sw_calibrated,hessian,1225,0.002797
+sw_calibrated,hessian,1226,0.006326
+sw_calibrated,hessian,1227,0.001448
+sw_calibrated,hessian,1228,0.001253
+sw_calibrated,hessian,1229,0.002369
+sw_calibrated,hessian,1230,0.006378
+sw_calibrated,hessian,1231,0.003723
+sw_calibrated,hessian,1232,0.0004426
+sw_calibrated,hessian,1233,0.0008727
+sw_calibrated,hessian,1234,0.000637
+sw_calibrated,hessian,1235,0.001595
+sw_calibrated,hessian,1236,0.005055
+sw_calibrated,hessian,1237,0.001204
+sw_calibrated,hessian,1238,0.0002522
+sw_calibrated,hessian,1239,0.001028
+sw_calibrated,hessian,1240,0.0006818
+sw_calibrated,hessian,1241,0.0002815
+sw_calibrated,hessian,1242,0.0007129
+sw_calibrated,hessian,1243,0.0009973
+sw_calibrated,hessian,1244,0.0008199
+sw_calibrated,hessian,1245,0.0002382
+sw_calibrated,hessian,1246,0.0007825
+sw_calibrated,hessian,1247,0.001566
+sw_calibrated,hessian,1248,0.001389
+sw_calibrated,hessian,1249,0.0008325
+sw_calibrated,hessian,1250,0.0003709
+sw_calibrated,hessian,1251,0.0003374
+sw_calibrated,hessian,1252,0.0008459
+sw_calibrated,hessian,1253,0.005042
+sw_calibrated,hessian,1254,0.003197
+sw_calibrated,hessian,1255,0.001181
+sw_calibrated,hessian,1256,0.002123
+sw_calibrated,hessian,1257,0.0002995
+sw_calibrated,hessian,1258,0.001213
+sw_calibrated,hessian,1259,0.002131
+sw_calibrated,hessian,1260,0.002922
+sw_calibrated,hessian,1261,0.005442
+sw_calibrated,hessian,1262,0.01073
+sw_calibrated,hessian,1263,0.006225
+sw_calibrated,hessian,1264,0.003186
+sw_calibrated,hessian,1265,0.01214
+sw_calibrated,hessian,1266,0.01159
+sw_calibrated,hessian,1267,0.005518
+sw_calibrated,hessian,1268,0.001613
+sw_calibrated,hessian,1269,0.002
+sw_calibrated,hessian,1270,0.001878
+sw_calibrated,hessian,1271,0.002531
+sw_calibrated,hessian,1272,0.006042
+sw_calibrated,hessian,1273,0.002858
+sw_calibrated,hessian,1274,0.0006186
+sw_calibrated,hessian,1275,0.0008917
+sw_calibrated,hessian,1276,0.001734
+sw_calibrated,hessian,1277,0.000515
+sw_calibrated,hessian,1278,0.000954
+sw_calibrated,hessian,1279,0.0008997
+sw_calibrated,hessian,1280,0.002489
+sw_calibrated,hessian,1281,0.000734
+sw_calibrated,hessian,1282,0.003414
+sw_calibrated,hessian,1283,0.002431
+sw_calibrated,hessian,1284,0.002515
+sw_calibrated,hessian,1285,0.002056
+sw_calibrated,hessian,1286,0.0006749
+sw_calibrated,hessian,1287,0.001404
+sw_calibrated,hessian,1288,0.001077
+sw_calibrated,hessian,1289,0.009593
+sw_calibrated,hessian,1290,0.01395
+sw_calibrated,hessian,1291,0.005492
+sw_calibrated,hessian,1292,0.00449
+sw_calibrated,hessian,1293,0.0008083
+sw_calibrated,hessian,1294,0.001976
+sw_calibrated,hessian,1295,0.002922
+sw_calibrated,hessian,1296,0.01469
+sw_calibrated,std,1,1.589e-07
+sw_calibrated,std,2,2.281e-06
+sw_calibrated,std,3,6.675e-08
+sw_calibrated,std,4,2.589e-06
+sw_calibrated,std,5,6.742e-08
+sw_calibrated,std,6,1.163e-06
+sw_calibrated,std,7,4.46e-07
+sw_calibrated,std,8,6.662e-07
+sw_calibrated,std,9,1.371e-05
+sw_calibrated,std,10,9.987e-07
+sw_calibrated,std,11,4.596e-06
+sw_calibrated,std,12,7.686e-06
+sw_calibrated,std,13,1.459e-05
+sw_calibrated,std,14,5.596e-07
+sw_calibrated,std,15,3.68e-06
+sw_calibrated,std,16,5.08e-07
+sw_calibrated,std,17,2.889e-05
+sw_calibrated,std,18,6.406e-06
+sw_calibrated,std,19,2.133e-06
+sw_calibrated,std,20,1.18e-06
+sw_calibrated,std,21,2.013e-05
+sw_calibrated,std,22,1.005e-06
+sw_calibrated,std,23,5.897e-06
+sw_calibrated,std,24,1.386e-05
+sw_calibrated,std,25,1.913e-06
+sw_calibrated,std,26,5.676e-07
+sw_calibrated,std,27,3.407e-06
+sw_calibrated,std,28,1.279e-06
+sw_calibrated,std,29,1.319e-06
+sw_calibrated,std,30,2.028e-07
+sw_calibrated,std,31,1.988e-05
+sw_calibrated,std,32,1.68e-06
+sw_calibrated,std,33,0.0002421
+sw_calibrated,std,34,1.347e-06
+sw_calibrated,std,35,9.644e-07
+sw_calibrated,std,36,1.297e-07
+sw_calibrated,laplace,1,0.0007368
+sw_estimated,hessian,1,0.0009929
+sw_estimated,hessian,2,0.002182
+sw_estimated,hessian,3,0.0009261
+sw_estimated,hessian,4,0.0007553
+sw_estimated,hessian,5,0.0006559
+sw_estimated,hessian,6,0.0005015
+sw_estimated,hessian,7,0.0009181
+sw_estimated,hessian,8,0.000158
+sw_estimated,hessian,9,0.0002585
+sw_estimated,hessian,10,0.0004068
+sw_estimated,hessian,11,0.0005618
+sw_estimated,hessian,12,0.002732
+sw_estimated,hessian,13,0.0003777
+sw_estimated,hessian,14,0.0001929
+sw_estimated,hessian,15,0.0004759
+sw_estimated,hessian,16,0.0003287
+sw_estimated,hessian,17,3.546e-05
+sw_estimated,hessian,18,0.0001208
+sw_estimated,hessian,19,0.0003664
+sw_estimated,hessian,20,0.000495
+sw_estimated,hessian,21,0.0001063
+sw_estimated,hessian,22,0.0002647
+sw_estimated,hessian,23,0.0006584
+sw_estimated,hessian,24,0.0004459
+sw_estimated,hessian,25,0.0005271
+sw_estimated,hessian,26,0.0002064
+sw_estimated,hessian,27,0.0001269
+sw_estimated,hessian,28,0.0002569
+sw_estimated,hessian,29,0.002318
+sw_estimated,hessian,30,0.001651
+sw_estimated,hessian,31,0.0003378
+sw_estimated,hessian,32,0.0007766
+sw_estimated,hessian,33,0.000479
+sw_estimated,hessian,34,0.0005439
+sw_estimated,hessian,35,0.0006033
+sw_estimated,hessian,36,0.00296
+sw_estimated,hessian,37,0.0001744
+sw_estimated,hessian,38,0.002182
+sw_estimated,hessian,39,0.009635
+sw_estimated,hessian,40,0.002498
+sw_estimated,hessian,41,0.002221
+sw_estimated,hessian,42,0.002785
+sw_estimated,hessian,43,0.004634
+sw_estimated,hessian,44,0.002009
+sw_estimated,hessian,45,0.000572
+sw_estimated,hessian,46,0.0007564
+sw_estimated,hessian,47,0.001238
+sw_estimated,hessian,48,0.002541
+sw_estimated,hessian,49,0.008155
+sw_estimated,hessian,50,0.00092
+sw_estimated,hessian,51,0.0004561
+sw_estimated,hessian,52,0.0004453
+sw_estimated,hessian,53,0.001154
+sw_estimated,hessian,54,0.0001619
+sw_estimated,hessian,55,0.0007273
+sw_estimated,hessian,56,0.0009679
+sw_estimated,hessian,57,0.001257
+sw_estimated,hessian,58,0.0003847
+sw_estimated,hessian,59,0.001131
+sw_estimated,hessian,60,0.00173
+sw_estimated,hessian,61,0.002002
+sw_estimated,hessian,62,0.001601
+sw_estimated,hessian,63,0.0005894
+sw_estimated,hessian,64,0.0002924
+sw_estimated,hessian,65,0.0007784
+sw_estimated,hessian,66,0.01104
+sw_estimated,hessian,67,0.005424
+sw_estimated,hessian,68,0.0006383
+sw_estimated,hessian,69,0.001202
+sw_estimated,hessian,70,0.0006908
+sw_estimated,hessian,71,0.001181
+sw_estimated,hessian,72,0.0005734
+sw_estimated,hessian,73,0.004181
+sw_estimated,hessian,74,0.0006718
+sw_estimated,hessian,75,0.0009261
+sw_estimated,hessian,76,0.002498
+sw_estimated,hessian,77,0.001487
+sw_estimated,hessian,78,0.00115
+sw_estimated,hessian,79,0.0006
+sw_estimated,hessian,80,0.00105
+sw_estimated,hessian,81,0.0009745
+sw_estimated,hessian,82,0.0002495
+sw_estimated,hessian,83,0.0002268
+sw_estimated,hessian,84,0.0002665
+sw_estimated,hessian,85,0.0006372
+sw_estimated,hessian,86,0.002743
+sw_estimated,hessian,87,0.0004521
+sw_estimated,hessian,88,0.0002999
+sw_estimated,hessian,89,0.0005926
+sw_estimated,hessian,90,0.0003233
+sw_estimated,hessian,91,6.783e-05
+sw_estimated,hessian,92,0.0001635
+sw_estimated,hessian,93,0.0002734
+sw_estimated,hessian,94,0.0006082
+sw_estimated,hessian,95,0.0001441
+sw_estimated,hessian,96,0.0005106
+sw_estimated,hessian,97,0.0005998
+sw_estimated,hessian,98,0.0008275
+sw_estimated,hessian,99,0.0009443
+sw_estimated,hessian,100,0.0002683
+sw_estimated,hessian,101,0.0001573
+sw_estimated,hessian,102,0.0001741
+sw_estimated,hessian,103,0.004737
+sw_estimated,hessian,104,0.001323
+sw_estimated,hessian,105,0.0002042
+sw_estimated,hessian,106,0.0005463
+sw_estimated,hessian,107,0.0003683
+sw_estimated,hessian,108,0.0003515
+sw_estimated,hessian,109,0.0004527
+sw_estimated,hessian,110,0.003086
+sw_estimated,hessian,111,0.0001361
+sw_estimated,hessian,112,0.0007553
+sw_estimated,hessian,113,0.002221
+sw_estimated,hessian,114,0.00115
+sw_estimated,hessian,115,0.0008246
+sw_estimated,hessian,116,0.0007488
+sw_estimated,hessian,117,0.001199
+sw_estimated,hessian,118,0.000774
+sw_estimated,hessian,119,0.0002633
+sw_estimated,hessian,120,0.000333
+sw_estimated,hessian,121,0.0003821
+sw_estimated,hessian,122,0.0002698
+sw_estimated,hessian,123,0.00141
+sw_estimated,hessian,124,0.0004277
+sw_estimated,hessian,125,0.000307
+sw_estimated,hessian,126,0.0005052
+sw_estimated,hessian,127,0.0001404
+sw_estimated,hessian,128,7.323e-05
+sw_estimated,hessian,129,0.0003161
+sw_estimated,hessian,130,0.0002341
+sw_estimated,hessian,131,0.0002956
+sw_estimated,hessian,132,0.0001202
+sw_estimated,hessian,133,0.0003086
+sw_estimated,hessian,134,0.0002418
+sw_estimated,hessian,135,0.000497
+sw_estimated,hessian,136,0.0003627
+sw_estimated,hessian,137,0.0002955
+sw_estimated,hessian,138,0.0001161
+sw_estimated,hessian,139,0.0002137
+sw_estimated,hessian,140,0.002378
+sw_estimated,hessian,141,0.001858
+sw_estimated,hessian,142,0.0002052
+sw_estimated,hessian,143,0.001084
+sw_estimated,hessian,144,0.0003958
+sw_estimated,hessian,145,0.0004889
+sw_estimated,hessian,146,0.0004149
+sw_estimated,hessian,147,0.002357
+sw_estimated,hessian,148,0.0001471
+sw_estimated,hessian,149,0.0006559
+sw_estimated,hessian,150,0.002785
+sw_estimated,hessian,151,0.0006
+sw_estimated,hessian,152,0.0007488
+sw_estimated,hessian,153,0.001006
+sw_estimated,hessian,154,0.003077
+sw_estimated,hessian,155,0.001851
+sw_estimated,hessian,156,0.0001895
+sw_estimated,hessian,157,0.0007828
+sw_estimated,hessian,158,0.0008346
+sw_estimated,hessian,159,0.0004354
+sw_estimated,hessian,160,0.002039
+sw_estimated,hessian,161,0.0007091
+sw_estimated,hessian,162,0.000295
+sw_estimated,hessian,163,0.0008035
+sw_estimated,hessian,164,0.0002347
+sw_estimated,hessian,165,4.13e-05
+sw_estimated,hessian,166,6.743e-05
+sw_estimated,hessian,167,0.0004163
+sw_estimated,hessian,168,0.0005293
+sw_estimated,hessian,169,0.0001672
+sw_estimated,hessian,170,0.0004934
+sw_estimated,hessian,171,0.0006551
+sw_estimated,hessian,172,0.0002895
+sw_estimated,hessian,173,0.0006477
+sw_estimated,hessian,174,0.000259
+sw_estimated,hessian,175,0.0001225
+sw_estimated,hessian,176,0.0004722
+sw_estimated,hessian,177,0.004837
+sw_estimated,hessian,178,0.001525
+sw_estimated,hessian,179,0.0008966
+sw_estimated,hessian,180,0.001028
+sw_estimated,hessian,181,0.0004392
+sw_estimated,hessian,182,0.001236
+sw_estimated,hessian,183,0.0005143
+sw_estimated,hessian,184,0.001219
+sw_estimated,hessian,185,0.0004815
+sw_estimated,hessian,186,0.0005015
+sw_estimated,hessian,187,0.004634
+sw_estimated,hessian,188,0.00105
+sw_estimated,hessian,189,0.001199
+sw_estimated,hessian,190,0.003077
+sw_estimated,hessian,191,0.001426
+sw_estimated,hessian,192,0.002917
+sw_estimated,hessian,193,0.0004743
+sw_estimated,hessian,194,0.0008026
+sw_estimated,hessian,195,0.0006794
+sw_estimated,hessian,196,0.001193
+sw_estimated,hessian,197,0.004377
+sw_estimated,hessian,198,0.001853
+sw_estimated,hessian,199,0.000428
+sw_estimated,hessian,200,0.00077
+sw_estimated,hessian,201,0.001097
+sw_estimated,hessian,202,2.55e-05
+sw_estimated,hessian,203,0.0006455
+sw_estimated,hessian,204,0.0003169
+sw_estimated,hessian,205,0.0008217
+sw_estimated,hessian,206,0.000446
+sw_estimated,hessian,207,0.0004466
+sw_estimated,hessian,208,0.001176
+sw_estimated,hessian,209,0.0008421
+sw_estimated,hessian,210,0.001284
+sw_estimated,hessian,211,0.0002003
+sw_estimated,hessian,212,0.0001442
+sw_estimated,hessian,213,0.0002334
+sw_estimated,hessian,214,0.003186
+sw_estimated,hessian,215,0.001499
+sw_estimated,hessian,216,0.0007292
+sw_estimated,hessian,217,0.001392
+sw_estimated,hessian,218,0.0002704
+sw_estimated,hessian,219,0.001498
+sw_estimated,hessian,220,0.000513
+sw_estimated,hessian,221,0.001939
+sw_estimated,hessian,222,0.0003805
+sw_estimated,hessian,223,0.0009181
+sw_estimated,hessian,224,0.002009
+sw_estimated,hessian,225,0.0009745
+sw_estimated,hessian,226,0.000774
+sw_estimated,hessian,227,0.001851
+sw_estimated,hessian,228,0.002917
+sw_estimated,hessian,229,0.002035
+sw_estimated,hessian,230,0.0005054
+sw_estimated,hessian,231,0.0006527
+sw_estimated,hessian,232,0.001145
+sw_estimated,hessian,233,0.001186
+sw_estimated,hessian,234,0.00205
+sw_estimated,hessian,235,0.0005464
+sw_estimated,hessian,236,0.0003726
+sw_estimated,hessian,237,0.0004373
+sw_estimated,hessian,238,0.0009481
+sw_estimated,hessian,239,0.000111
+sw_estimated,hessian,240,0.0005098
+sw_estimated,hessian,241,0.000112
+sw_estimated,hessian,242,0.0005574
+sw_estimated,hessian,243,0.0002837
+sw_estimated,hessian,244,0.0004644
+sw_estimated,hessian,245,0.0003107
+sw_estimated,hessian,246,0.0005346
+sw_estimated,hessian,247,0.00121
+sw_estimated,hessian,248,0.0001449
+sw_estimated,hessian,249,0.0002406
+sw_estimated,hessian,250,0.0005552
+sw_estimated,hessian,251,0.003269
+sw_estimated,hessian,252,0.003031
+sw_estimated,hessian,253,0.0008293
+sw_estimated,hessian,254,0.001791
+sw_estimated,hessian,255,0.0005041
+sw_estimated,hessian,256,0.0009482
+sw_estimated,hessian,257,0.0008301
+sw_estimated,hessian,258,0.002128
+sw_estimated,hessian,259,0.0002762
+sw_estimated,hessian,260,0.000158
+sw_estimated,hessian,261,0.000572
+sw_estimated,hessian,262,0.0002495
+sw_estimated,hessian,263,0.0002633
+sw_estimated,hessian,264,0.0001895
+sw_estimated,hessian,265,0.0004743
+sw_estimated,hessian,266,0.0005054
+sw_estimated,hessian,267,0.0001009
+sw_estimated,hessian,268,0.000154
+sw_estimated,hessian,269,0.0001187
+sw_estimated,hessian,270,0.0001294
+sw_estimated,hessian,271,0.0004863
+sw_estimated,hessian,272,0.0002088
+sw_estimated,hessian,273,9.691e-05
+sw_estimated,hessian,274,0.0001665
+sw_estimated,hessian,275,5.943e-05
+sw_estimated,hessian,276,1.779e-05
+sw_estimated,hessian,277,4.698e-05
+sw_estimated,hessian,278,0.0001541
+sw_estimated,hessian,279,0.0001495
+sw_estimated,hessian,280,3.098e-05
+sw_estimated,hessian,281,0.0001525
+sw_estimated,hessian,282,0.0002414
+sw_estimated,hessian,283,0.0001792
+sw_estimated,hessian,284,0.0001176
+sw_estimated,hessian,285,9.128e-05
+sw_estimated,hessian,286,8.995e-05
+sw_estimated,hessian,287,0.0001902
+sw_estimated,hessian,288,0.001163
+sw_estimated,hessian,289,0.0006437
+sw_estimated,hessian,290,0.0001788
+sw_estimated,hessian,291,0.0004257
+sw_estimated,hessian,292,0.0001093
+sw_estimated,hessian,293,0.0001438
+sw_estimated,hessian,294,9.001e-05
+sw_estimated,hessian,295,0.0003893
+sw_estimated,hessian,296,0.0001291
+sw_estimated,hessian,297,0.0002585
+sw_estimated,hessian,298,0.0007564
+sw_estimated,hessian,299,0.0002268
+sw_estimated,hessian,300,0.000333
+sw_estimated,hessian,301,0.0007828
+sw_estimated,hessian,302,0.0008026
+sw_estimated,hessian,303,0.0006527
+sw_estimated,hessian,304,0.000154
+sw_estimated,hessian,305,0.0002852
+sw_estimated,hessian,306,0.0004113
+sw_estimated,hessian,307,0.0003005
+sw_estimated,hessian,308,0.0004816
+sw_estimated,hessian,309,0.0003502
+sw_estimated,hessian,310,0.0001
+sw_estimated,hessian,311,0.0002053
+sw_estimated,hessian,312,0.0002432
+sw_estimated,hessian,313,2.837e-05
+sw_estimated,hessian,314,0.0001326
+sw_estimated,hessian,315,9.962e-05
+sw_estimated,hessian,316,0.0002157
+sw_estimated,hessian,317,8.934e-05
+sw_estimated,hessian,318,0.0001367
+sw_estimated,hessian,319,0.0001303
+sw_estimated,hessian,320,0.0002178
+sw_estimated,hessian,321,0.0002953
+sw_estimated,hessian,322,5.858e-05
+sw_estimated,hessian,323,7.128e-05
+sw_estimated,hessian,324,0.0002008
+sw_estimated,hessian,325,0.001348
+sw_estimated,hessian,326,0.0004521
+sw_estimated,hessian,327,0.0001273
+sw_estimated,hessian,328,0.000755
+sw_estimated,hessian,329,7.447e-05
+sw_estimated,hessian,330,0.0002621
+sw_estimated,hessian,331,0.000357
+sw_estimated,hessian,332,0.001178
+sw_estimated,hessian,333,0.0001061
+sw_estimated,hessian,334,0.0004068
+sw_estimated,hessian,335,0.001238
+sw_estimated,hessian,336,0.0002665
+sw_estimated,hessian,337,0.0003821
+sw_estimated,hessian,338,0.0008346
+sw_estimated,hessian,339,0.0006794
+sw_estimated,hessian,340,0.001145
+sw_estimated,hessian,341,0.0001187
+sw_estimated,hessian,342,0.0004113
+sw_estimated,hessian,343,0.0004607
+sw_estimated,hessian,344,0.0007657
+sw_estimated,hessian,345,0.0006044
+sw_estimated,hessian,346,0.0005159
+sw_estimated,hessian,347,0.0001963
+sw_estimated,hessian,348,0.000101
+sw_estimated,hessian,349,0.0002754
+sw_estimated,hessian,350,1.772e-05
+sw_estimated,hessian,351,0.0001399
+sw_estimated,hessian,352,0.0002425
+sw_estimated,hessian,353,0.0001999
+sw_estimated,hessian,354,0.0001326
+sw_estimated,hessian,355,0.0002695
+sw_estimated,hessian,356,6.213e-05
+sw_estimated,hessian,357,0.0002024
+sw_estimated,hessian,358,0.0003289
+sw_estimated,hessian,359,0.0001127
+sw_estimated,hessian,360,0.0001338
+sw_estimated,hessian,361,0.0001627
+sw_estimated,hessian,362,0.002134
+sw_estimated,hessian,363,0.0006465
+sw_estimated,hessian,364,0.0003139
+sw_estimated,hessian,365,0.0005448
+sw_estimated,hessian,366,0.0002393
+sw_estimated,hessian,367,0.0004088
+sw_estimated,hessian,368,0.0002452
+sw_estimated,hessian,369,0.0006766
+sw_estimated,hessian,370,0.0002033
+sw_estimated,hessian,371,0.0005618
+sw_estimated,hessian,372,0.002541
+sw_estimated,hessian,373,0.0006372
+sw_estimated,hessian,374,0.0002698
+sw_estimated,hessian,375,0.0004354
+sw_estimated,hessian,376,0.001193
+sw_estimated,hessian,377,0.001186
+sw_estimated,hessian,378,0.0001294
+sw_estimated,hessian,379,0.0003005
+sw_estimated,hessian,380,0.0007657
+sw_estimated,hessian,381,0.0007466
+sw_estimated,hessian,382,0.001056
+sw_estimated,hessian,383,0.0005333
+sw_estimated,hessian,384,0.0001918
+sw_estimated,hessian,385,0.0003244
+sw_estimated,hessian,386,0.0003428
+sw_estimated,hessian,387,7.296e-05
+sw_estimated,hessian,388,0.0003224
+sw_estimated,hessian,389,0.0001914
+sw_estimated,hessian,390,0.0002845
+sw_estimated,hessian,391,0.0001598
+sw_estimated,hessian,392,0.0001785
+sw_estimated,hessian,393,0.0001193
+sw_estimated,hessian,394,0.0005553
+sw_estimated,hessian,395,0.000415
+sw_estimated,hessian,396,0.0001224
+sw_estimated,hessian,397,9.352e-05
+sw_estimated,hessian,398,0.0002442
+sw_estimated,hessian,399,0.003009
+sw_estimated,hessian,400,0.0005604
+sw_estimated,hessian,401,0.0003652
+sw_estimated,hessian,402,0.001186
+sw_estimated,hessian,403,0.0001521
+sw_estimated,hessian,404,0.0004898
+sw_estimated,hessian,405,0.0005157
+sw_estimated,hessian,406,0.0015
+sw_estimated,hessian,407,0.0001816
+sw_estimated,hessian,408,0.002732
+sw_estimated,hessian,409,0.008155
+sw_estimated,hessian,410,0.002743
+sw_estimated,hessian,411,0.00141
+sw_estimated,hessian,412,0.002039
+sw_estimated,hessian,413,0.004377
+sw_estimated,hessian,414,0.00205
+sw_estimated,hessian,415,0.0004863
+sw_estimated,hessian,416,0.0004816
+sw_estimated,hessian,417,0.0006044
+sw_estimated,hessian,418,0.001056
+sw_estimated,hessian,419,0.008347
+sw_estimated,hessian,420,0.0006883
+sw_estimated,hessian,421,0.0003366
+sw_estimated,hessian,422,0.001273
+sw_estimated,hessian,423,0.0005851
+sw_estimated,hessian,424,0.0002262
+sw_estimated,hessian,425,0.0006832
+sw_estimated,hessian,426,0.0008092
+sw_estimated,hessian,427,0.0006187
+sw_estimated,hessian,428,0.0001038
+sw_estimated,hessian,429,0.001005
+sw_estimated,hessian,430,0.001533
+sw_estimated,hessian,431,0.001259
+sw_estimated,hessian,432,0.00137
+sw_estimated,hessian,433,0.000436
+sw_estimated,hessian,434,0.0002796
+sw_estimated,hessian,435,0.0003438
+sw_estimated,hessian,436,0.006008
+sw_estimated,hessian,437,0.004647
+sw_estimated,hessian,438,0.000786
+sw_estimated,hessian,439,0.003862
+sw_estimated,hessian,440,0.00136
+sw_estimated,hessian,441,0.001429
+sw_estimated,hessian,442,0.00113
+sw_estimated,hessian,443,0.004667
+sw_estimated,hessian,444,0.0009439
+sw_estimated,hessian,445,0.0003777
+sw_estimated,hessian,446,0.00092
+sw_estimated,hessian,447,0.0004521
+sw_estimated,hessian,448,0.0004277
+sw_estimated,hessian,449,0.0007091
+sw_estimated,hessian,450,0.001853
+sw_estimated,hessian,451,0.0005464
+sw_estimated,hessian,452,0.0002088
+sw_estimated,hessian,453,0.0003502
+sw_estimated,hessian,454,0.0005159
+sw_estimated,hessian,455,0.0005333
+sw_estimated,hessian,456,0.0006883
+sw_estimated,hessian,457,0.0003142
+sw_estimated,hessian,458,0.0002061
+sw_estimated,hessian,459,0.0004742
+sw_estimated,hessian,460,0.0001763
+sw_estimated,hessian,461,1.355e-05
+sw_estimated,hessian,462,0.0001954
+sw_estimated,hessian,463,0.0003688
+sw_estimated,hessian,464,0.0003774
+sw_estimated,hessian,465,0.0001171
+sw_estimated,hessian,466,0.0003848
+sw_estimated,hessian,467,0.0003043
+sw_estimated,hessian,468,0.0003852
+sw_estimated,hessian,469,0.0002518
+sw_estimated,hessian,470,5.827e-05
+sw_estimated,hessian,471,6.878e-05
+sw_estimated,hessian,472,0.0002189
+sw_estimated,hessian,473,0.003169
+sw_estimated,hessian,474,0.0002687
+sw_estimated,hessian,475,0.000237
+sw_estimated,hessian,476,0.0005453
+sw_estimated,hessian,477,0.0002045
+sw_estimated,hessian,478,0.0003926
+sw_estimated,hessian,479,0.0001635
+sw_estimated,hessian,480,0.0008684
+sw_estimated,hessian,481,0.0002016
+sw_estimated,hessian,482,0.0001929
+sw_estimated,hessian,483,0.0004561
+sw_estimated,hessian,484,0.0002999
+sw_estimated,hessian,485,0.000307
+sw_estimated,hessian,486,0.000295
+sw_estimated,hessian,487,0.000428
+sw_estimated,hessian,488,0.0003726
+sw_estimated,hessian,489,9.691e-05
+sw_estimated,hessian,490,0.0001
+sw_estimated,hessian,491,0.0001963
+sw_estimated,hessian,492,0.0001918
+sw_estimated,hessian,493,0.0003366
+sw_estimated,hessian,494,0.0002061
+sw_estimated,hessian,495,8.272e-05
+sw_estimated,hessian,496,0.0001499
+sw_estimated,hessian,497,6.933e-05
+sw_estimated,hessian,498,1.422e-05
+sw_estimated,hessian,499,8.671e-05
+sw_estimated,hessian,500,7.491e-05
+sw_estimated,hessian,501,0.0001356
+sw_estimated,hessian,502,2.959e-05
+sw_estimated,hessian,503,0.0001967
+sw_estimated,hessian,504,0.0001512
+sw_estimated,hessian,505,0.0002136
+sw_estimated,hessian,506,0.0002339
+sw_estimated,hessian,507,6.089e-05
+sw_estimated,hessian,508,2.603e-05
+sw_estimated,hessian,509,0.0001202
+sw_estimated,hessian,510,0.00126
+sw_estimated,hessian,511,0.0004458
+sw_estimated,hessian,512,8.092e-05
+sw_estimated,hessian,513,0.0002695
+sw_estimated,hessian,514,0.0001169
+sw_estimated,hessian,515,0.0002168
+sw_estimated,hessian,516,8.594e-05
+sw_estimated,hessian,517,0.0008353
+sw_estimated,hessian,518,4.942e-05
+sw_estimated,hessian,519,0.0004759
+sw_estimated,hessian,520,0.0004453
+sw_estimated,hessian,521,0.0005926
+sw_estimated,hessian,522,0.0005052
+sw_estimated,hessian,523,0.0008035
+sw_estimated,hessian,524,0.00077
+sw_estimated,hessian,525,0.0004373
+sw_estimated,hessian,526,0.0001665
+sw_estimated,hessian,527,0.0002053
+sw_estimated,hessian,528,0.000101
+sw_estimated,hessian,529,0.0003244
+sw_estimated,hessian,530,0.001273
+sw_estimated,hessian,531,0.0004742
+sw_estimated,hessian,532,0.0001499
+sw_estimated,hessian,533,0.0003182
+sw_estimated,hessian,534,0.0001139
+sw_estimated,hessian,535,2.405e-05
+sw_estimated,hessian,536,0.0001746
+sw_estimated,hessian,537,0.0002831
+sw_estimated,hessian,538,0.0003808
+sw_estimated,hessian,539,7.284e-05
+sw_estimated,hessian,540,0.0004133
+sw_estimated,hessian,541,0.0003141
+sw_estimated,hessian,542,0.0002961
+sw_estimated,hessian,543,0.0005202
+sw_estimated,hessian,544,0.0001182
+sw_estimated,hessian,545,0.0001015
+sw_estimated,hessian,546,0.0001379
+sw_estimated,hessian,547,0.001474
+sw_estimated,hessian,548,0.001103
+sw_estimated,hessian,549,0.0001941
+sw_estimated,hessian,550,0.0003359
+sw_estimated,hessian,551,0.0002801
+sw_estimated,hessian,552,0.0001882
+sw_estimated,hessian,553,0.0002817
+sw_estimated,hessian,554,0.001101
+sw_estimated,hessian,555,0.0001357
+sw_estimated,hessian,556,0.0003287
+sw_estimated,hessian,557,0.001154
+sw_estimated,hessian,558,0.0003233
+sw_estimated,hessian,559,0.0001404
+sw_estimated,hessian,560,0.0002347
+sw_estimated,hessian,561,0.001097
+sw_estimated,hessian,562,0.0009481
+sw_estimated,hessian,563,5.943e-05
+sw_estimated,hessian,564,0.0002432
+sw_estimated,hessian,565,0.0002754
+sw_estimated,hessian,566,0.0003428
+sw_estimated,hessian,567,0.0005851
+sw_estimated,hessian,568,0.0001763
+sw_estimated,hessian,569,6.933e-05
+sw_estimated,hessian,570,0.0001139
+sw_estimated,hessian,571,0.0001414
+sw_estimated,hessian,572,3.17e-05
+sw_estimated,hessian,573,5.131e-05
+sw_estimated,hessian,574,0.0002275
+sw_estimated,hessian,575,0.0002738
+sw_estimated,hessian,576,8.865e-05
+sw_estimated,hessian,577,7.876e-05
+sw_estimated,hessian,578,0.0001702
+sw_estimated,hessian,579,9.047e-05
+sw_estimated,hessian,580,0.0003347
+sw_estimated,hessian,581,0.0001094
+sw_estimated,hessian,582,6.24e-05
+sw_estimated,hessian,583,0.0001424
+sw_estimated,hessian,584,0.001204
+sw_estimated,hessian,585,0.0005247
+sw_estimated,hessian,586,0.0002164
+sw_estimated,hessian,587,0.0004623
+sw_estimated,hessian,588,0.0001328
+sw_estimated,hessian,589,0.0002195
+sw_estimated,hessian,590,0.0001767
+sw_estimated,hessian,591,0.0007183
+sw_estimated,hessian,592,6.098e-05
+sw_estimated,hessian,593,3.546e-05
+sw_estimated,hessian,594,0.0001619
+sw_estimated,hessian,595,6.783e-05
+sw_estimated,hessian,596,7.323e-05
+sw_estimated,hessian,597,4.13e-05
+sw_estimated,hessian,598,2.55e-05
+sw_estimated,hessian,599,0.000111
+sw_estimated,hessian,600,1.779e-05
+sw_estimated,hessian,601,2.837e-05
+sw_estimated,hessian,602,1.772e-05
+sw_estimated,hessian,603,7.296e-05
+sw_estimated,hessian,604,0.0002262
+sw_estimated,hessian,605,1.355e-05
+sw_estimated,hessian,606,1.422e-05
+sw_estimated,hessian,607,2.405e-05
+sw_estimated,hessian,608,3.17e-05
+sw_estimated,hessian,609,7.63e-06
+sw_estimated,hessian,610,2.156e-05
+sw_estimated,hessian,611,1.001e-05
+sw_estimated,hessian,612,4.215e-05
+sw_estimated,hessian,613,8.715e-06
+sw_estimated,hessian,614,4.453e-05
+sw_estimated,hessian,615,1.987e-05
+sw_estimated,hessian,616,3.619e-05
+sw_estimated,hessian,617,7.291e-05
+sw_estimated,hessian,618,2.37e-05
+sw_estimated,hessian,619,5.553e-06
+sw_estimated,hessian,620,7.655e-06
+sw_estimated,hessian,621,0.0001968
+sw_estimated,hessian,622,0.0001073
+sw_estimated,hessian,623,3.999e-05
+sw_estimated,hessian,624,7.244e-05
+sw_estimated,hessian,625,2.591e-05
+sw_estimated,hessian,626,3.613e-05
+sw_estimated,hessian,627,8.939e-05
+sw_estimated,hessian,628,0.0001972
+sw_estimated,hessian,629,1.161e-05
+sw_estimated,hessian,630,0.0001208
+sw_estimated,hessian,631,0.0007273
+sw_estimated,hessian,632,0.0001635
+sw_estimated,hessian,633,0.0003161
+sw_estimated,hessian,634,6.743e-05
+sw_estimated,hessian,635,0.0006455
+sw_estimated,hessian,636,0.0005098
+sw_estimated,hessian,637,4.698e-05
+sw_estimated,hessian,638,0.0001326
+sw_estimated,hessian,639,0.0001399
+sw_estimated,hessian,640,0.0003224
+sw_estimated,hessian,641,0.0006832
+sw_estimated,hessian,642,0.0001954
+sw_estimated,hessian,643,8.671e-05
+sw_estimated,hessian,644,0.0001746
+sw_estimated,hessian,645,5.131e-05
+sw_estimated,hessian,646,2.156e-05
+sw_estimated,hessian,647,0.0001198
+sw_estimated,hessian,648,0.0001454
+sw_estimated,hessian,649,0.0001296
+sw_estimated,hessian,650,4.554e-05
+sw_estimated,hessian,651,0.0001334
+sw_estimated,hessian,652,0.0001598
+sw_estimated,hessian,653,0.0001426
+sw_estimated,hessian,654,0.00021
+sw_estimated,hessian,655,2.604e-05
+sw_estimated,hessian,656,4.003e-05
+sw_estimated,hessian,657,6.437e-05
+sw_estimated,hessian,658,0.001086
+sw_estimated,hessian,659,0.0003868
+sw_estimated,hessian,660,0.0001346
+sw_estimated,hessian,661,0.0005114
+sw_estimated,hessian,662,0.0001056
+sw_estimated,hessian,663,0.0002209
+sw_estimated,hessian,664,0.0001702
+sw_estimated,hessian,665,0.000804
+sw_estimated,hessian,666,8.154e-05
+sw_estimated,hessian,667,0.0003664
+sw_estimated,hessian,668,0.0009679
+sw_estimated,hessian,669,0.0002734
+sw_estimated,hessian,670,0.0002341
+sw_estimated,hessian,671,0.0004163
+sw_estimated,hessian,672,0.0003169
+sw_estimated,hessian,673,0.000112
+sw_estimated,hessian,674,0.0001541
+sw_estimated,hessian,675,9.962e-05
+sw_estimated,hessian,676,0.0002425
+sw_estimated,hessian,677,0.0001914
+sw_estimated,hessian,678,0.0008092
+sw_estimated,hessian,679,0.0003688
+sw_estimated,hessian,680,7.491e-05
+sw_estimated,hessian,681,0.0002831
+sw_estimated,hessian,682,0.0002275
+sw_estimated,hessian,683,1.001e-05
+sw_estimated,hessian,684,0.0001454
+sw_estimated,hessian,685,0.0001833
+sw_estimated,hessian,686,0.000325
+sw_estimated,hessian,687,4.611e-05
+sw_estimated,hessian,688,0.0001806
+sw_estimated,hessian,689,0.0001733
+sw_estimated,hessian,690,0.0001776
+sw_estimated,hessian,691,0.000242
+sw_estimated,hessian,692,6.87e-05
+sw_estimated,hessian,693,6.235e-05
+sw_estimated,hessian,694,4.9e-05
+sw_estimated,hessian,695,0.0005897
+sw_estimated,hessian,696,0.0001573
+sw_estimated,hessian,697,8.548e-05
+sw_estimated,hessian,698,0.0005342
+sw_estimated,hessian,699,8.546e-05
+sw_estimated,hessian,700,0.0002327
+sw_estimated,hessian,701,0.0001915
+sw_estimated,hessian,702,0.0004576
+sw_estimated,hessian,703,8.793e-05
+sw_estimated,hessian,704,0.000495
+sw_estimated,hessian,705,0.001257
+sw_estimated,hessian,706,0.0006082
+sw_estimated,hessian,707,0.0002956
+sw_estimated,hessian,708,0.0005293
+sw_estimated,hessian,709,0.0008217
+sw_estimated,hessian,710,0.0005574
+sw_estimated,hessian,711,0.0001495
+sw_estimated,hessian,712,0.0002157
+sw_estimated,hessian,713,0.0001999
+sw_estimated,hessian,714,0.0002845
+sw_estimated,hessian,715,0.0006187
+sw_estimated,hessian,716,0.0003774
+sw_estimated,hessian,717,0.0001356
+sw_estimated,hessian,718,0.0003808
+sw_estimated,hessian,719,0.0002738
+sw_estimated,hessian,720,4.215e-05
+sw_estimated,hessian,721,0.0001296
+sw_estimated,hessian,722,0.000325
+sw_estimated,hessian,723,0.0004184
+sw_estimated,hessian,724,0.0001389
+sw_estimated,hessian,725,0.0002081
+sw_estimated,hessian,726,0.000467
+sw_estimated,hessian,727,0.0003462
+sw_estimated,hessian,728,0.0004565
+sw_estimated,hessian,729,0.0001814
+sw_estimated,hessian,730,7.752e-05
+sw_estimated,hessian,731,7.357e-05
+sw_estimated,hessian,732,0.001913
+sw_estimated,hessian,733,0.000553
+sw_estimated,hessian,734,0.0001882
+sw_estimated,hessian,735,0.0006379
+sw_estimated,hessian,736,0.0002136
+sw_estimated,hessian,737,0.0003846
+sw_estimated,hessian,738,0.0003748
+sw_estimated,hessian,739,0.001178
+sw_estimated,hessian,740,0.0001889
+sw_estimated,hessian,741,0.0001063
+sw_estimated,hessian,742,0.0003847
+sw_estimated,hessian,743,0.0001441
+sw_estimated,hessian,744,0.0001202
+sw_estimated,hessian,745,0.0001672
+sw_estimated,hessian,746,0.000446
+sw_estimated,hessian,747,0.0002837
+sw_estimated,hessian,748,3.098e-05
+sw_estimated,hessian,749,8.934e-05
+sw_estimated,hessian,750,0.0001326
+sw_estimated,hessian,751,0.0001598
+sw_estimated,hessian,752,0.0001038
+sw_estimated,hessian,753,0.0001171
+sw_estimated,hessian,754,2.959e-05
+sw_estimated,hessian,755,7.284e-05
+sw_estimated,hessian,756,8.865e-05
+sw_estimated,hessian,757,8.715e-06
+sw_estimated,hessian,758,4.554e-05
+sw_estimated,hessian,759,4.611e-05
+sw_estimated,hessian,760,0.0001389
+sw_estimated,hessian,761,3.408e-05
+sw_estimated,hessian,762,5.303e-05
+sw_estimated,hessian,763,6.225e-05
+sw_estimated,hessian,764,0.0001279
+sw_estimated,hessian,765,0.0001145
+sw_estimated,hessian,766,4.488e-05
+sw_estimated,hessian,767,2.879e-05
+sw_estimated,hessian,768,1.976e-05
+sw_estimated,hessian,769,0.0005575
+sw_estimated,hessian,770,0.0001769
+sw_estimated,hessian,771,4.654e-05
+sw_estimated,hessian,772,0.0001437
+sw_estimated,hessian,773,3.603e-05
+sw_estimated,hessian,774,0.0001396
+sw_estimated,hessian,775,0.000101
+sw_estimated,hessian,776,0.0002704
+sw_estimated,hessian,777,2.841e-05
+sw_estimated,hessian,778,0.0002647
+sw_estimated,hessian,779,0.001131
+sw_estimated,hessian,780,0.0005106
+sw_estimated,hessian,781,0.0003086
+sw_estimated,hessian,782,0.0004934
+sw_estimated,hessian,783,0.0004466
+sw_estimated,hessian,784,0.0004644
+sw_estimated,hessian,785,0.0001525
+sw_estimated,hessian,786,0.0001367
+sw_estimated,hessian,787,0.0002695
+sw_estimated,hessian,788,0.0001785
+sw_estimated,hessian,789,0.001005
+sw_estimated,hessian,790,0.0003848
+sw_estimated,hessian,791,0.0001967
+sw_estimated,hessian,792,0.0004133
+sw_estimated,hessian,793,7.876e-05
+sw_estimated,hessian,794,4.453e-05
+sw_estimated,hessian,795,0.0001334
+sw_estimated,hessian,796,0.0001806
+sw_estimated,hessian,797,0.0002081
+sw_estimated,hessian,798,5.303e-05
+sw_estimated,hessian,799,0.0003647
+sw_estimated,hessian,800,0.0003109
+sw_estimated,hessian,801,0.0002996
+sw_estimated,hessian,802,0.0003187
+sw_estimated,hessian,803,0.0001064
+sw_estimated,hessian,804,5.817e-05
+sw_estimated,hessian,805,0.0001101
+sw_estimated,hessian,806,0.001621
+sw_estimated,hessian,807,0.00101
+sw_estimated,hessian,808,0.0002219
+sw_estimated,hessian,809,0.0007822
+sw_estimated,hessian,810,0.0002571
+sw_estimated,hessian,811,0.0003461
+sw_estimated,hessian,812,0.0002537
+sw_estimated,hessian,813,0.001206
+sw_estimated,hessian,814,0.0001769
+sw_estimated,hessian,815,0.0006584
+sw_estimated,hessian,816,0.00173
+sw_estimated,hessian,817,0.0005998
+sw_estimated,hessian,818,0.0002418
+sw_estimated,hessian,819,0.0006551
+sw_estimated,hessian,820,0.001176
+sw_estimated,hessian,821,0.0003107
+sw_estimated,hessian,822,0.0002414
+sw_estimated,hessian,823,0.0001303
+sw_estimated,hessian,824,6.213e-05
+sw_estimated,hessian,825,0.0001193
+sw_estimated,hessian,826,0.001533
+sw_estimated,hessian,827,0.0003043
+sw_estimated,hessian,828,0.0001512
+sw_estimated,hessian,829,0.0003141
+sw_estimated,hessian,830,0.0001702
+sw_estimated,hessian,831,1.987e-05
+sw_estimated,hessian,832,0.0001598
+sw_estimated,hessian,833,0.0001733
+sw_estimated,hessian,834,0.000467
+sw_estimated,hessian,835,6.225e-05
+sw_estimated,hessian,836,0.0003109
+sw_estimated,hessian,837,0.0004041
+sw_estimated,hessian,838,0.000368
+sw_estimated,hessian,839,0.0004841
+sw_estimated,hessian,840,0.0001133
+sw_estimated,hessian,841,6.035e-05
+sw_estimated,hessian,842,6.012e-05
+sw_estimated,hessian,843,0.001753
+sw_estimated,hessian,844,0.0009283
+sw_estimated,hessian,845,0.0001749
+sw_estimated,hessian,846,0.001409
+sw_estimated,hessian,847,0.0002175
+sw_estimated,hessian,848,0.0003713
+sw_estimated,hessian,849,0.0004871
+sw_estimated,hessian,850,0.001199
+sw_estimated,hessian,851,0.0001467
+sw_estimated,hessian,852,0.0004459
+sw_estimated,hessian,853,0.002002
+sw_estimated,hessian,854,0.0008275
+sw_estimated,hessian,855,0.000497
+sw_estimated,hessian,856,0.0002895
+sw_estimated,hessian,857,0.0008421
+sw_estimated,hessian,858,0.0005346
+sw_estimated,hessian,859,0.0001792
+sw_estimated,hessian,860,0.0002178
+sw_estimated,hessian,861,0.0002024
+sw_estimated,hessian,862,0.0005553
+sw_estimated,hessian,863,0.001259
+sw_estimated,hessian,864,0.0003852
+sw_estimated,hessian,865,0.0002136
+sw_estimated,hessian,866,0.0002961
+sw_estimated,hessian,867,9.047e-05
+sw_estimated,hessian,868,3.619e-05
+sw_estimated,hessian,869,0.0001426
+sw_estimated,hessian,870,0.0001776
+sw_estimated,hessian,871,0.0003462
+sw_estimated,hessian,872,0.0001279
+sw_estimated,hessian,873,0.0002996
+sw_estimated,hessian,874,0.000368
+sw_estimated,hessian,875,0.0005055
+sw_estimated,hessian,876,0.0005028
+sw_estimated,hessian,877,0.0001145
+sw_estimated,hessian,878,5.297e-05
+sw_estimated,hessian,879,5.551e-05
+sw_estimated,hessian,880,0.001748
+sw_estimated,hessian,881,0.0008965
+sw_estimated,hessian,882,0.0002502
+sw_estimated,hessian,883,0.000698
+sw_estimated,hessian,884,0.0002517
+sw_estimated,hessian,885,0.0004575
+sw_estimated,hessian,886,0.0002936
+sw_estimated,hessian,887,0.0008966
+sw_estimated,hessian,888,0.0001126
+sw_estimated,hessian,889,0.0005271
+sw_estimated,hessian,890,0.001601
+sw_estimated,hessian,891,0.0009443
+sw_estimated,hessian,892,0.0003627
+sw_estimated,hessian,893,0.0006477
+sw_estimated,hessian,894,0.001284
+sw_estimated,hessian,895,0.00121
+sw_estimated,hessian,896,0.0001176
+sw_estimated,hessian,897,0.0002953
+sw_estimated,hessian,898,0.0003289
+sw_estimated,hessian,899,0.000415
+sw_estimated,hessian,900,0.00137
+sw_estimated,hessian,901,0.0002518
+sw_estimated,hessian,902,0.0002339
+sw_estimated,hessian,903,0.0005202
+sw_estimated,hessian,904,0.0003347
+sw_estimated,hessian,905,7.291e-05
+sw_estimated,hessian,906,0.00021
+sw_estimated,hessian,907,0.000242
+sw_estimated,hessian,908,0.0004565
+sw_estimated,hessian,909,0.0001145
+sw_estimated,hessian,910,0.0003187
+sw_estimated,hessian,911,0.0004841
+sw_estimated,hessian,912,0.0005028
+sw_estimated,hessian,913,0.0007105
+sw_estimated,hessian,914,0.0001445
+sw_estimated,hessian,915,6.291e-05
+sw_estimated,hessian,916,0.0002695
+sw_estimated,hessian,917,0.002646
+sw_estimated,hessian,918,0.0008462
+sw_estimated,hessian,919,0.0003565
+sw_estimated,hessian,920,0.0003877
+sw_estimated,hessian,921,0.0002488
+sw_estimated,hessian,922,0.0004174
+sw_estimated,hessian,923,0.0003793
+sw_estimated,hessian,924,0.001515
+sw_estimated,hessian,925,0.0001362
+sw_estimated,hessian,926,0.0002064
+sw_estimated,hessian,927,0.0005894
+sw_estimated,hessian,928,0.0002683
+sw_estimated,hessian,929,0.0002955
+sw_estimated,hessian,930,0.000259
+sw_estimated,hessian,931,0.0002003
+sw_estimated,hessian,932,0.0001449
+sw_estimated,hessian,933,9.128e-05
+sw_estimated,hessian,934,5.858e-05
+sw_estimated,hessian,935,0.0001127
+sw_estimated,hessian,936,0.0001224
+sw_estimated,hessian,937,0.000436
+sw_estimated,hessian,938,5.827e-05
+sw_estimated,hessian,939,6.089e-05
+sw_estimated,hessian,940,0.0001182
+sw_estimated,hessian,941,0.0001094
+sw_estimated,hessian,942,2.37e-05
+sw_estimated,hessian,943,2.604e-05
+sw_estimated,hessian,944,6.87e-05
+sw_estimated,hessian,945,0.0001814
+sw_estimated,hessian,946,4.488e-05
+sw_estimated,hessian,947,0.0001064
+sw_estimated,hessian,948,0.0001133
+sw_estimated,hessian,949,0.0001145
+sw_estimated,hessian,950,0.0001445
+sw_estimated,hessian,951,9.352e-05
+sw_estimated,hessian,952,2.37e-05
+sw_estimated,hessian,953,5.604e-05
+sw_estimated,hessian,954,0.00109
+sw_estimated,hessian,955,0.0003962
+sw_estimated,hessian,956,8.367e-05
+sw_estimated,hessian,957,0.0002499
+sw_estimated,hessian,958,9.418e-05
+sw_estimated,hessian,959,7.519e-05
+sw_estimated,hessian,960,0.0002144
+sw_estimated,hessian,961,0.0004253
+sw_estimated,hessian,962,6.657e-05
+sw_estimated,hessian,963,0.0001269
+sw_estimated,hessian,964,0.0002924
+sw_estimated,hessian,965,0.0001573
+sw_estimated,hessian,966,0.0001161
+sw_estimated,hessian,967,0.0001225
+sw_estimated,hessian,968,0.0001442
+sw_estimated,hessian,969,0.0002406
+sw_estimated,hessian,970,8.995e-05
+sw_estimated,hessian,971,7.128e-05
+sw_estimated,hessian,972,0.0001338
+sw_estimated,hessian,973,9.352e-05
+sw_estimated,hessian,974,0.0002796
+sw_estimated,hessian,975,6.878e-05
+sw_estimated,hessian,976,2.603e-05
+sw_estimated,hessian,977,0.0001015
+sw_estimated,hessian,978,6.24e-05
+sw_estimated,hessian,979,5.553e-06
+sw_estimated,hessian,980,4.003e-05
+sw_estimated,hessian,981,6.235e-05
+sw_estimated,hessian,982,7.752e-05
+sw_estimated,hessian,983,2.879e-05
+sw_estimated,hessian,984,5.817e-05
+sw_estimated,hessian,985,6.035e-05
+sw_estimated,hessian,986,5.297e-05
+sw_estimated,hessian,987,6.291e-05
+sw_estimated,hessian,988,2.37e-05
+sw_estimated,hessian,989,2.105e-05
+sw_estimated,hessian,990,1.494e-05
+sw_estimated,hessian,991,0.0004317
+sw_estimated,hessian,992,0.0001317
+sw_estimated,hessian,993,9.569e-05
+sw_estimated,hessian,994,0.0001414
+sw_estimated,hessian,995,6.997e-05
+sw_estimated,hessian,996,0.0001095
+sw_estimated,hessian,997,7.969e-05
+sw_estimated,hessian,998,0.0002491
+sw_estimated,hessian,999,2.522e-05
+sw_estimated,hessian,1000,0.0002569
+sw_estimated,hessian,1001,0.0007784
+sw_estimated,hessian,1002,0.0001741
+sw_estimated,hessian,1003,0.0002137
+sw_estimated,hessian,1004,0.0004722
+sw_estimated,hessian,1005,0.0002334
+sw_estimated,hessian,1006,0.0005552
+sw_estimated,hessian,1007,0.0001902
+sw_estimated,hessian,1008,0.0002008
+sw_estimated,hessian,1009,0.0001627
+sw_estimated,hessian,1010,0.0002442
+sw_estimated,hessian,1011,0.0003438
+sw_estimated,hessian,1012,0.0002189
+sw_estimated,hessian,1013,0.0001202
+sw_estimated,hessian,1014,0.0001379
+sw_estimated,hessian,1015,0.0001424
+sw_estimated,hessian,1016,7.655e-06
+sw_estimated,hessian,1017,6.437e-05
+sw_estimated,hessian,1018,4.9e-05
+sw_estimated,hessian,1019,7.357e-05
+sw_estimated,hessian,1020,1.976e-05
+sw_estimated,hessian,1021,0.0001101
+sw_estimated,hessian,1022,6.012e-05
+sw_estimated,hessian,1023,5.551e-05
+sw_estimated,hessian,1024,0.0002695
+sw_estimated,hessian,1025,5.604e-05
+sw_estimated,hessian,1026,1.494e-05
+sw_estimated,hessian,1027,9.248e-05
+sw_estimated,hessian,1028,0.00116
+sw_estimated,hessian,1029,0.0001858
+sw_estimated,hessian,1030,0.0001765
+sw_estimated,hessian,1031,0.0001258
+sw_estimated,hessian,1032,5.998e-05
+sw_estimated,hessian,1033,0.0001904
+sw_estimated,hessian,1034,0.0001138
+sw_estimated,hessian,1035,0.0004065
+sw_estimated,hessian,1036,9.366e-05
+sw_estimated,hessian,1037,0.002318
+sw_estimated,hessian,1038,0.01104
+sw_estimated,hessian,1039,0.004737
+sw_estimated,hessian,1040,0.002378
+sw_estimated,hessian,1041,0.004837
+sw_estimated,hessian,1042,0.003186
+sw_estimated,hessian,1043,0.003269
+sw_estimated,hessian,1044,0.001163
+sw_estimated,hessian,1045,0.001348
+sw_estimated,hessian,1046,0.002134
+sw_estimated,hessian,1047,0.003009
+sw_estimated,hessian,1048,0.006008
+sw_estimated,hessian,1049,0.003169
+sw_estimated,hessian,1050,0.00126
+sw_estimated,hessian,1051,0.001474
+sw_estimated,hessian,1052,0.001204
+sw_estimated,hessian,1053,0.0001968
+sw_estimated,hessian,1054,0.001086
+sw_estimated,hessian,1055,0.0005897
+sw_estimated,hessian,1056,0.001913
+sw_estimated,hessian,1057,0.0005575
+sw_estimated,hessian,1058,0.001621
+sw_estimated,hessian,1059,0.001753
+sw_estimated,hessian,1060,0.001748
+sw_estimated,hessian,1061,0.002646
+sw_estimated,hessian,1062,0.00109
+sw_estimated,hessian,1063,0.0004317
+sw_estimated,hessian,1064,0.00116
+sw_estimated,hessian,1065,0.01302
+sw_estimated,hessian,1066,0.005644
+sw_estimated,hessian,1067,0.001834
+sw_estimated,hessian,1068,0.002939
+sw_estimated,hessian,1069,0.001077
+sw_estimated,hessian,1070,0.001339
+sw_estimated,hessian,1071,0.001553
+sw_estimated,hessian,1072,0.01024
+sw_estimated,hessian,1073,0.0005084
+sw_estimated,hessian,1074,0.001651
+sw_estimated,hessian,1075,0.005424
+sw_estimated,hessian,1076,0.001323
+sw_estimated,hessian,1077,0.001858
+sw_estimated,hessian,1078,0.001525
+sw_estimated,hessian,1079,0.001499
+sw_estimated,hessian,1080,0.003031
+sw_estimated,hessian,1081,0.0006437
+sw_estimated,hessian,1082,0.0004521
+sw_estimated,hessian,1083,0.0006465
+sw_estimated,hessian,1084,0.0005604
+sw_estimated,hessian,1085,0.004647
+sw_estimated,hessian,1086,0.0002687
+sw_estimated,hessian,1087,0.0004458
+sw_estimated,hessian,1088,0.001103
+sw_estimated,hessian,1089,0.0005247
+sw_estimated,hessian,1090,0.0001073
+sw_estimated,hessian,1091,0.0003868
+sw_estimated,hessian,1092,0.0001573
+sw_estimated,hessian,1093,0.000553
+sw_estimated,hessian,1094,0.0001769
+sw_estimated,hessian,1095,0.00101
+sw_estimated,hessian,1096,0.0009283
+sw_estimated,hessian,1097,0.0008965
+sw_estimated,hessian,1098,0.0008462
+sw_estimated,hessian,1099,0.0003962
+sw_estimated,hessian,1100,0.0001317
+sw_estimated,hessian,1101,0.0001858
+sw_estimated,hessian,1102,0.005644
+sw_estimated,hessian,1103,0.003136
+sw_estimated,hessian,1104,0.000633
+sw_estimated,hessian,1105,0.001192
+sw_estimated,hessian,1106,0.0005736
+sw_estimated,hessian,1107,0.0008712
+sw_estimated,hessian,1108,0.001231
+sw_estimated,hessian,1109,0.00282
+sw_estimated,hessian,1110,0.0002185
+sw_estimated,hessian,1111,0.0003378
+sw_estimated,hessian,1112,0.0006383
+sw_estimated,hessian,1113,0.0002042
+sw_estimated,hessian,1114,0.0002052
+sw_estimated,hessian,1115,0.0008966
+sw_estimated,hessian,1116,0.0007292
+sw_estimated,hessian,1117,0.0008293
+sw_estimated,hessian,1118,0.0001788
+sw_estimated,hessian,1119,0.0001273
+sw_estimated,hessian,1120,0.0003139
+sw_estimated,hessian,1121,0.0003652
+sw_estimated,hessian,1122,0.000786
+sw_estimated,hessian,1123,0.000237
+sw_estimated,hessian,1124,8.092e-05
+sw_estimated,hessian,1125,0.0001941
+sw_estimated,hessian,1126,0.0002164
+sw_estimated,hessian,1127,3.999e-05
+sw_estimated,hessian,1128,0.0001346
+sw_estimated,hessian,1129,8.548e-05
+sw_estimated,hessian,1130,0.0001882
+sw_estimated,hessian,1131,4.654e-05
+sw_estimated,hessian,1132,0.0002219
+sw_estimated,hessian,1133,0.0001749
+sw_estimated,hessian,1134,0.0002502
+sw_estimated,hessian,1135,0.0003565
+sw_estimated,hessian,1136,8.367e-05
+sw_estimated,hessian,1137,9.569e-05
+sw_estimated,hessian,1138,0.0001765
+sw_estimated,hessian,1139,0.001834
+sw_estimated,hessian,1140,0.000633
+sw_estimated,hessian,1141,0.0001946
+sw_estimated,hessian,1142,0.0004312
+sw_estimated,hessian,1143,0.000189
+sw_estimated,hessian,1144,0.0001879
+sw_estimated,hessian,1145,0.0001631
+sw_estimated,hessian,1146,0.001013
+sw_estimated,hessian,1147,5.113e-05
+sw_estimated,hessian,1148,0.0007766
+sw_estimated,hessian,1149,0.001202
+sw_estimated,hessian,1150,0.0005463
+sw_estimated,hessian,1151,0.001084
+sw_estimated,hessian,1152,0.001028
+sw_estimated,hessian,1153,0.001392
+sw_estimated,hessian,1154,0.001791
+sw_estimated,hessian,1155,0.0004257
+sw_estimated,hessian,1156,0.000755
+sw_estimated,hessian,1157,0.0005448
+sw_estimated,hessian,1158,0.001186
+sw_estimated,hessian,1159,0.003862
+sw_estimated,hessian,1160,0.0005453
+sw_estimated,hessian,1161,0.0002695
+sw_estimated,hessian,1162,0.0003359
+sw_estimated,hessian,1163,0.0004623
+sw_estimated,hessian,1164,7.244e-05
+sw_estimated,hessian,1165,0.0005114
+sw_estimated,hessian,1166,0.0005342
+sw_estimated,hessian,1167,0.0006379
+sw_estimated,hessian,1168,0.0001437
+sw_estimated,hessian,1169,0.0007822
+sw_estimated,hessian,1170,0.001409
+sw_estimated,hessian,1171,0.000698
+sw_estimated,hessian,1172,0.0003877
+sw_estimated,hessian,1173,0.0002499
+sw_estimated,hessian,1174,0.0001414
+sw_estimated,hessian,1175,0.0001258
+sw_estimated,hessian,1176,0.002939
+sw_estimated,hessian,1177,0.001192
+sw_estimated,hessian,1178,0.0004312
+sw_estimated,hessian,1179,0.002058
+sw_estimated,hessian,1180,0.0005546
+sw_estimated,hessian,1181,0.0005812
+sw_estimated,hessian,1182,0.0008653
+sw_estimated,hessian,1183,0.002817
+sw_estimated,hessian,1184,0.0005777
+sw_estimated,hessian,1185,0.000479
+sw_estimated,hessian,1186,0.0006908
+sw_estimated,hessian,1187,0.0003683
+sw_estimated,hessian,1188,0.0003958
+sw_estimated,hessian,1189,0.0004392
+sw_estimated,hessian,1190,0.0002704
+sw_estimated,hessian,1191,0.0005041
+sw_estimated,hessian,1192,0.0001093
+sw_estimated,hessian,1193,7.447e-05
+sw_estimated,hessian,1194,0.0002393
+sw_estimated,hessian,1195,0.0001521
+sw_estimated,hessian,1196,0.00136
+sw_estimated,hessian,1197,0.0002045
+sw_estimated,hessian,1198,0.0001169
+sw_estimated,hessian,1199,0.0002801
+sw_estimated,hessian,1200,0.0001328
+sw_estimated,hessian,1201,2.591e-05
+sw_estimated,hessian,1202,0.0001056
+sw_estimated,hessian,1203,8.546e-05
+sw_estimated,hessian,1204,0.0002136
+sw_estimated,hessian,1205,3.603e-05
+sw_estimated,hessian,1206,0.0002571
+sw_estimated,hessian,1207,0.0002175
+sw_estimated,hessian,1208,0.0002517
+sw_estimated,hessian,1209,0.0002488
+sw_estimated,hessian,1210,9.418e-05
+sw_estimated,hessian,1211,6.997e-05
+sw_estimated,hessian,1212,5.998e-05
+sw_estimated,hessian,1213,0.001077
+sw_estimated,hessian,1214,0.0005736
+sw_estimated,hessian,1215,0.000189
+sw_estimated,hessian,1216,0.0005546
+sw_estimated,hessian,1217,0.0002633
+sw_estimated,hessian,1218,0.0002385
+sw_estimated,hessian,1219,0.0002835
+sw_estimated,hessian,1220,0.001009
+sw_estimated,hessian,1221,0.0001608
+sw_estimated,hessian,1222,0.0005439
+sw_estimated,hessian,1223,0.001181
+sw_estimated,hessian,1224,0.0003515
+sw_estimated,hessian,1225,0.0004889
+sw_estimated,hessian,1226,0.001236
+sw_estimated,hessian,1227,0.001498
+sw_estimated,hessian,1228,0.0009482
+sw_estimated,hessian,1229,0.0001438
+sw_estimated,hessian,1230,0.0002621
+sw_estimated,hessian,1231,0.0004088
+sw_estimated,hessian,1232,0.0004898
+sw_estimated,hessian,1233,0.001429
+sw_estimated,hessian,1234,0.0003926
+sw_estimated,hessian,1235,0.0002168
+sw_estimated,hessian,1236,0.0001882
+sw_estimated,hessian,1237,0.0002195
+sw_estimated,hessian,1238,3.613e-05
+sw_estimated,hessian,1239,0.0002209
+sw_estimated,hessian,1240,0.0002327
+sw_estimated,hessian,1241,0.0003846
+sw_estimated,hessian,1242,0.0001396
+sw_estimated,hessian,1243,0.0003461
+sw_estimated,hessian,1244,0.0003713
+sw_estimated,hessian,1245,0.0004575
+sw_estimated,hessian,1246,0.0004174
+sw_estimated,hessian,1247,7.519e-05
+sw_estimated,hessian,1248,0.0001095
+sw_estimated,hessian,1249,0.0001904
+sw_estimated,hessian,1250,0.001339
+sw_estimated,hessian,1251,0.0008712
+sw_estimated,hessian,1252,0.0001879
+sw_estimated,hessian,1253,0.0005812
+sw_estimated,hessian,1254,0.0002385
+sw_estimated,hessian,1255,0.0003834
+sw_estimated,hessian,1256,0.0003464
+sw_estimated,hessian,1257,0.001357
+sw_estimated,hessian,1258,0.0002617
+sw_estimated,hessian,1259,0.0006033
+sw_estimated,hessian,1260,0.0005734
+sw_estimated,hessian,1261,0.0004527
+sw_estimated,hessian,1262,0.0004149
+sw_estimated,hessian,1263,0.0005143
+sw_estimated,hessian,1264,0.000513
+sw_estimated,hessian,1265,0.0008301
+sw_estimated,hessian,1266,9.001e-05
+sw_estimated,hessian,1267,0.000357
+sw_estimated,hessian,1268,0.0002452
+sw_estimated,hessian,1269,0.0005157
+sw_estimated,hessian,1270,0.00113
+sw_estimated,hessian,1271,0.0001635
+sw_estimated,hessian,1272,8.594e-05
+sw_estimated,hessian,1273,0.0002817
+sw_estimated,hessian,1274,0.0001767
+sw_estimated,hessian,1275,8.939e-05
+sw_estimated,hessian,1276,0.0001702
+sw_estimated,hessian,1277,0.0001915
+sw_estimated,hessian,1278,0.0003748
+sw_estimated,hessian,1279,0.000101
+sw_estimated,hessian,1280,0.0002537
+sw_estimated,hessian,1281,0.0004871
+sw_estimated,hessian,1282,0.0002936
+sw_estimated,hessian,1283,0.0003793
+sw_estimated,hessian,1284,0.0002144
+sw_estimated,hessian,1285,7.969e-05
+sw_estimated,hessian,1286,0.0001138
+sw_estimated,hessian,1287,0.001553
+sw_estimated,hessian,1288,0.001231
+sw_estimated,hessian,1289,0.0001631
+sw_estimated,hessian,1290,0.0008653
+sw_estimated,hessian,1291,0.0002835
+sw_estimated,hessian,1292,0.0003464
+sw_estimated,hessian,1293,0.0004988
+sw_estimated,hessian,1294,0.001467
+sw_estimated,hessian,1295,3.285e-05
+sw_estimated,hessian,1296,0.00296
+sw_estimated,hessian,1297,0.004181
+sw_estimated,hessian,1298,0.003086
+sw_estimated,hessian,1299,0.002357
+sw_estimated,hessian,1300,0.001219
+sw_estimated,hessian,1301,0.001939
+sw_estimated,hessian,1302,0.002128
+sw_estimated,hessian,1303,0.0003893
+sw_estimated,hessian,1304,0.001178
+sw_estimated,hessian,1305,0.0006766
+sw_estimated,hessian,1306,0.0015
+sw_estimated,hessian,1307,0.004667
+sw_estimated,hessian,1308,0.0008684
+sw_estimated,hessian,1309,0.0008353
+sw_estimated,hessian,1310,0.001101
+sw_estimated,hessian,1311,0.0007183
+sw_estimated,hessian,1312,0.0001972
+sw_estimated,hessian,1313,0.000804
+sw_estimated,hessian,1314,0.0004576
+sw_estimated,hessian,1315,0.001178
+sw_estimated,hessian,1316,0.0002704
+sw_estimated,hessian,1317,0.001206
+sw_estimated,hessian,1318,0.001199
+sw_estimated,hessian,1319,0.0008966
+sw_estimated,hessian,1320,0.001515
+sw_estimated,hessian,1321,0.0004253
+sw_estimated,hessian,1322,0.0002491
+sw_estimated,hessian,1323,0.0004065
+sw_estimated,hessian,1324,0.01024
+sw_estimated,hessian,1325,0.00282
+sw_estimated,hessian,1326,0.001013
+sw_estimated,hessian,1327,0.002817
+sw_estimated,hessian,1328,0.001009
+sw_estimated,hessian,1329,0.001357
+sw_estimated,hessian,1330,0.001467
+sw_estimated,hessian,1331,0.007201
+sw_estimated,hessian,1332,0.0007614
+sw_estimated,hessian,1333,0.0001744
+sw_estimated,hessian,1334,0.0006718
+sw_estimated,hessian,1335,0.0001361
+sw_estimated,hessian,1336,0.0001471
+sw_estimated,hessian,1337,0.0004815
+sw_estimated,hessian,1338,0.0003805
+sw_estimated,hessian,1339,0.0002762
+sw_estimated,hessian,1340,0.0001291
+sw_estimated,hessian,1341,0.0001061
+sw_estimated,hessian,1342,0.0002033
+sw_estimated,hessian,1343,0.0001816
+sw_estimated,hessian,1344,0.0009439
+sw_estimated,hessian,1345,0.0002016
+sw_estimated,hessian,1346,4.942e-05
+sw_estimated,hessian,1347,0.0001357
+sw_estimated,hessian,1348,6.098e-05
+sw_estimated,hessian,1349,1.161e-05
+sw_estimated,hessian,1350,8.154e-05
+sw_estimated,hessian,1351,8.793e-05
+sw_estimated,hessian,1352,0.0001889
+sw_estimated,hessian,1353,2.841e-05
+sw_estimated,hessian,1354,0.0001769
+sw_estimated,hessian,1355,0.0001467
+sw_estimated,hessian,1356,0.0001126
+sw_estimated,hessian,1357,0.0001362
+sw_estimated,hessian,1358,6.657e-05
+sw_estimated,hessian,1359,2.522e-05
+sw_estimated,hessian,1360,9.366e-05
+sw_estimated,hessian,1361,0.0005084
+sw_estimated,hessian,1362,0.0002185
+sw_estimated,hessian,1363,5.113e-05
+sw_estimated,hessian,1364,0.0005777
+sw_estimated,hessian,1365,0.0001608
+sw_estimated,hessian,1366,0.0002617
+sw_estimated,hessian,1367,3.285e-05
+sw_estimated,hessian,1368,0.0007614
+sw_estimated,hessian,1369,0.0001
+sw_estimated,std,1,6.21e-08
+sw_estimated,std,2,1.383e-07
+sw_estimated,std,3,2.961e-08
+sw_estimated,std,4,1.071e-06
+sw_estimated,std,5,1.608e-08
+sw_estimated,std,6,1.481e-07
+sw_estimated,std,7,5.707e-08
+sw_estimated,std,8,6.357e-08
+sw_estimated,std,9,6.599e-07
+sw_estimated,std,10,2.577e-07
+sw_estimated,std,11,1.776e-06
+sw_estimated,std,12,1.903e-06
+sw_estimated,std,13,2.7e-06
+sw_estimated,std,14,1.278e-07
+sw_estimated,std,15,3.619e-06
+sw_estimated,std,16,2.435e-07
+sw_estimated,std,17,4.431e-06
+sw_estimated,std,18,4.459e-07
+sw_estimated,std,19,2.949e-07
+sw_estimated,std,20,2.787e-07
+sw_estimated,std,21,5.23e-06
+sw_estimated,std,22,1.065e-07
+sw_estimated,std,23,6.933e-07
+sw_estimated,std,24,2.033e-06
+sw_estimated,std,25,1.107e-06
+sw_estimated,std,26,2.039e-07
+sw_estimated,std,27,6.918e-07
+sw_estimated,std,28,1.858e-07
+sw_estimated,std,29,3.49e-07
+sw_estimated,std,30,7.024e-08
+sw_estimated,std,31,4.19e-06
+sw_estimated,std,32,7.13e-07
+sw_estimated,std,33,6.849e-05
+sw_estimated,std,34,2.488e-07
+sw_estimated,std,35,1.496e-07
+sw_estimated,std,36,2.096e-08
+sw_estimated,std,37,8.851e-07
+sw_estimated,laplace,1,0.0001832
+levels,start fval,1,4.424e-07
+levels,start PHI_tilde,1,1.368e-12
+levels,start PHI_tilde,2,2.628e-12
+levels,start PHI_tilde,3,3.068e-12
+levels,start PHI_tilde,4,3.096e-12
+levels,start PHI_tilde,5,2.117e-12
+levels,start PHI_tilde,6,2.033e-12
+levels,start PHI_tilde,7,4.621e-13
+levels,start PHI_tilde,8,1.115e-13
+levels,start PHI_tilde,9,5.238e-13
+levels,start PHI_tilde,10,3.407e-13
+levels,start PHI_tilde,11,3.981e-13
+levels,start PHI_tilde,12,1.957e-13
+levels,start PHI_tilde,13,2.102e-13
+levels,start PHI_tilde,14,1.07e-13
+levels,start SIGMA_u_tilde,1,5.558e-12
+levels,start SIGMA_u_tilde,2,1.392e-12
+levels,start SIGMA_u_tilde,3,2.251e-12
+levels,start SIGMA_u_tilde,4,5.635e-13
+levels,start iXX,1,6.865e-12
+levels,start iXX,2,7.771e-12
+levels,start iXX,3,1.212e-11
+levels,start iXX,4,1.091e-11
+levels,start iXX,5,6.576e-12
+levels,start iXX,6,5.8e-12
+levels,start iXX,7,1.416e-12
+levels,start iXX,8,7.771e-12
+levels,start iXX,9,3.698e-12
+levels,start iXX,10,1.644e-11
+levels,start iXX,11,8.174e-12
+levels,start iXX,12,9.294e-12
+levels,start iXX,13,6.593e-12
+levels,start iXX,14,1.876e-12
+levels,start iXX,15,1.212e-11
+levels,start iXX,16,1.644e-11
+levels,start iXX,17,2.013e-11
+levels,start iXX,18,1.727e-11
+levels,start iXX,19,8.778e-12
+levels,start iXX,20,8.374e-12
+levels,start iXX,21,2.605e-12
+levels,start iXX,22,1.091e-11
+levels,start iXX,23,8.174e-12
+levels,start iXX,24,1.727e-11
+levels,start iXX,25,1.289e-11
+levels,start iXX,26,8.718e-12
+levels,start iXX,27,6.555e-12
+levels,start iXX,28,9.214e-13
+levels,start iXX,29,6.576e-12
+levels,start iXX,30,9.294e-12
+levels,start iXX,31,8.778e-12
+levels,start iXX,32,8.718e-12
+levels,start iXX,33,2.613e-12
+levels,start iXX,34,3.336e-12
+levels,start iXX,35,2.134e-12
+levels,start iXX,36,5.8e-12
+levels,start iXX,37,6.593e-12
+levels,start iXX,38,8.374e-12
+levels,start iXX,39,6.555e-12
+levels,start iXX,40,3.336e-12
+levels,start iXX,41,4.48e-12
+levels,start iXX,42,1.629e-12
+levels,start iXX,43,1.416e-12
+levels,start iXX,44,1.876e-12
+levels,start iXX,45,2.605e-12
+levels,start iXX,46,9.214e-13
+levels,start iXX,47,2.134e-12
+levels,start iXX,48,1.629e-12
+levels,start iXX,49,2.286e-12
+levels,start PHI_star,1,9.095e-13
+levels,start PHI_star,2,7.958e-13
+levels,start PHI_star,3,1.563e-12
+levels,start PHI_star,4,2.842e-13
+levels,start PHI_star,5,5.684e-13
+levels,start PHI_star,6,7.958e-13
+levels,start PHI_star,7,4.547e-13
+levels,start PHI_star,8,1.001e-13
+levels,start PHI_star,9,1.816e-13
+levels,start PHI_star,10,4.201e-13
+levels,start PHI_star,11,3.519e-13
+levels,start PHI_star,12,2.493e-13
+levels,start PHI_star,13,1.9e-13
+levels,start PHI_star,14,2.369e-13
+levels,start SIGMA_u_star,1,4.574e-12
+levels,start SIGMA_u_star,2,1.858e-12
+levels,start SIGMA_u_star,3,1.809e-12
+levels,start SIGMA_u_star,4,7.349e-13
+levels,end fval,1,4.424e-07
+levels,end PHI_tilde,1,1.368e-12
+levels,end PHI_tilde,2,2.628e-12
+levels,end PHI_tilde,3,3.068e-12
+levels,end PHI_tilde,4,3.096e-12
+levels,end PHI_tilde,5,2.117e-12
+levels,end PHI_tilde,6,2.033e-12
+levels,end PHI_tilde,7,4.621e-13
+levels,end PHI_tilde,8,1.115e-13
+levels,end PHI_tilde,9,5.238e-13
+levels,end PHI_tilde,10,3.407e-13
+levels,end PHI_tilde,11,3.981e-13
+levels,end PHI_tilde,12,1.957e-13
+levels,end PHI_tilde,13,2.102e-13
+levels,end PHI_tilde,14,1.07e-13
+levels,end SIGMA_u_tilde,1,5.558e-12
+levels,end SIGMA_u_tilde,2,1.392e-12
+levels,end SIGMA_u_tilde,3,2.251e-12
+levels,end SIGMA_u_tilde,4,5.635e-13
+levels,end iXX,1,6.865e-12
+levels,end iXX,2,7.771e-12
+levels,end iXX,3,1.212e-11
+levels,end iXX,4,1.091e-11
+levels,end iXX,5,6.576e-12
+levels,end iXX,6,5.8e-12
+levels,end iXX,7,1.416e-12
+levels,end iXX,8,7.771e-12
+levels,end iXX,9,3.698e-12
+levels,end iXX,10,1.644e-11
+levels,end iXX,11,8.174e-12
+levels,end iXX,12,9.294e-12
+levels,end iXX,13,6.593e-12
+levels,end iXX,14,1.876e-12
+levels,end iXX,15,1.212e-11
+levels,end iXX,16,1.644e-11
+levels,end iXX,17,2.013e-11
+levels,end iXX,18,1.727e-11
+levels,end iXX,19,8.778e-12
+levels,end iXX,20,8.374e-12
+levels,end iXX,21,2.605e-12
+levels,end iXX,22,1.091e-11
+levels,end iXX,23,8.174e-12
+levels,end iXX,24,1.727e-11
+levels,end iXX,25,1.289e-11
+levels,end iXX,26,8.718e-12
+levels,end iXX,27,6.555e-12
+levels,end iXX,28,9.214e-13
+levels,end iXX,29,6.576e-12
+levels,end iXX,30,9.294e-12
+levels,end iXX,31,8.778e-12
+levels,end iXX,32,8.718e-12
+levels,end iXX,33,2.613e-12
+levels,end iXX,34,3.336e-12
+levels,end iXX,35,2.134e-12
+levels,end iXX,36,5.8e-12
+levels,end iXX,37,6.593e-12
+levels,end iXX,38,8.374e-12
+levels,end iXX,39,6.555e-12
+levels,end iXX,40,3.336e-12
+levels,end iXX,41,4.48e-12
+levels,end iXX,42,1.629e-12
+levels,end iXX,43,1.416e-12
+levels,end iXX,44,1.876e-12
+levels,end iXX,45,2.605e-12
+levels,end iXX,46,9.214e-13
+levels,end iXX,47,2.134e-12
+levels,end iXX,48,1.629e-12
+levels,end iXX,49,2.286e-12
+levels,end PHI_star,1,9.095e-13
+levels,end PHI_star,2,7.958e-13
+levels,end PHI_star,3,1.563e-12
+levels,end PHI_star,4,2.842e-13
+levels,end PHI_star,5,5.684e-13
+levels,end PHI_star,6,7.958e-13
+levels,end PHI_star,7,4.547e-13
+levels,end PHI_star,8,1.001e-13
+levels,end PHI_star,9,1.816e-13
+levels,end PHI_star,10,4.201e-13
+levels,end PHI_star,11,3.519e-13
+levels,end PHI_star,12,2.493e-13
+levels,end PHI_star,13,1.9e-13
+levels,end PHI_star,14,2.369e-13
+levels,end SIGMA_u_star,1,4.574e-12
+levels,end SIGMA_u_star,2,1.858e-12
+levels,end SIGMA_u_star,3,1.809e-12
+levels,end SIGMA_u_star,4,7.349e-13
+levels,near1 fval,1,4.934e-07
+levels,near1 PHI_tilde,1,2.51e-12
+levels,near1 PHI_tilde,2,1.226e-12
+levels,near1 PHI_tilde,3,5.017e-12
+levels,near1 PHI_tilde,4,1.562e-12
+levels,near1 PHI_tilde,5,1.203e-12
+levels,near1 PHI_tilde,6,1.141e-12
+levels,near1 PHI_tilde,7,1.217e-12
+levels,near1 PHI_tilde,8,6.624e-13
+levels,near1 PHI_tilde,9,3.304e-13
+levels,near1 PHI_tilde,10,1.05e-12
+levels,near1 PHI_tilde,11,4.415e-13
+levels,near1 PHI_tilde,12,1.841e-13
+levels,near1 PHI_tilde,13,5.097e-13
+levels,near1 PHI_tilde,14,2.471e-13
+levels,near1 SIGMA_u_tilde,1,5.794e-12
+levels,near1 SIGMA_u_tilde,2,3.624e-12
+levels,near1 SIGMA_u_tilde,3,2.319e-12
+levels,near1 SIGMA_u_tilde,4,1.45e-12
+levels,near1 iXX,1,8.506e-12
+levels,near1 iXX,2,5.476e-12
+levels,near1 iXX,3,1.386e-11
+levels,near1 iXX,4,8.545e-12
+levels,near1 iXX,5,6.592e-12
+levels,near1 iXX,6,3.405e-12
+levels,near1 iXX,7,2.183e-12
+levels,near1 iXX,8,5.476e-12
+levels,near1 iXX,9,2.037e-12
+levels,near1 iXX,10,9.956e-12
+levels,near1 iXX,11,4.071e-12
+levels,near1 iXX,12,5.607e-12
+levels,near1 iXX,13,3.261e-12
+levels,near1 iXX,14,2.771e-12
+levels,near1 iXX,15,1.386e-11
+levels,near1 iXX,16,9.956e-12
+levels,near1 iXX,17,2.247e-11
+levels,near1 iXX,18,1.486e-11
+levels,near1 iXX,19,1.037e-11
+levels,near1 iXX,20,6.265e-12
+levels,near1 iXX,21,2.437e-12
+levels,near1 iXX,22,8.545e-12
+levels,near1 iXX,23,4.071e-12
+levels,near1 iXX,24,1.486e-11
+levels,near1 iXX,25,7.487e-12
+levels,near1 iXX,26,7.157e-12
+levels,near1 iXX,27,2.276e-12
+levels,near1 iXX,28,2.604e-12
+levels,near1 iXX,29,6.592e-12
+levels,near1 iXX,30,5.607e-12
+levels,near1 iXX,31,1.037e-11
+levels,near1 iXX,32,7.157e-12
+levels,near1 iXX,33,4.746e-12
+levels,near1 iXX,34,3.876e-12
+levels,near1 iXX,35,1.226e-12
+levels,near1 iXX,36,3.405e-12
+levels,near1 iXX,37,3.261e-12
+levels,near1 iXX,38,6.265e-12
+levels,near1 iXX,39,2.276e-12
+levels,near1 iXX,40,3.876e-12
+levels,near1 iXX,41,3.046e-12
+levels,near1 iXX,42,1.545e-12
+levels,near1 iXX,43,2.183e-12
+levels,near1 iXX,44,2.771e-12
+levels,near1 iXX,45,2.437e-12
+levels,near1 iXX,46,2.604e-12
+levels,near1 iXX,47,1.226e-12
+levels,near1 iXX,48,1.545e-12
+levels,near1 iXX,49,1.331e-12
+levels,near1 PHI_star,1,1.705e-12
+levels,near1 PHI_star,2,9.663e-13
+levels,near1 PHI_star,3,2.075e-12
+levels,near1 PHI_star,4,5.684e-13
+levels,near1 PHI_star,5,9.095e-13
+levels,near1 PHI_star,6,2.274e-13
+levels,near1 PHI_star,7,4.547e-13
+levels,near1 PHI_star,8,4.556e-13
+levels,near1 PHI_star,9,3.205e-13
+levels,near1 PHI_star,10,1.025e-12
+levels,near1 PHI_star,11,1.629e-13
+levels,near1 PHI_star,12,2.524e-13
+levels,near1 PHI_star,13,1.109e-13
+levels,near1 PHI_star,14,1.072e-13
+levels,near1 SIGMA_u_star,1,4.973e-12
+levels,near1 SIGMA_u_star,2,1.971e-12
+levels,near1 SIGMA_u_star,3,2.152e-12
+levels,near1 SIGMA_u_star,4,8.527e-13
+levels,near2 fval,1,3.57e-07
+levels,near3 fval,1,5.277e-07
+levels,near4 fval,1,6.073e-07
+levels,weight0.0945 fval,1,1.574e-07
+levels,weight1.7 fval,1,6.904e-07
+levels,weight25 fval,1,2.846e-06
+levels,weightInf fval,1,7.504e-09
+levels,weightInf PHI_tilde,1,9.095e-13
+levels,weightInf PHI_tilde,2,7.958e-13
+levels,weightInf PHI_tilde,3,1.563e-12
+levels,weightInf PHI_tilde,4,2.842e-13
+levels,weightInf PHI_tilde,5,5.684e-13
+levels,weightInf PHI_tilde,6,7.958e-13
+levels,weightInf PHI_tilde,7,4.547e-13
+levels,weightInf PHI_tilde,8,1.001e-13
+levels,weightInf PHI_tilde,9,1.816e-13
+levels,weightInf PHI_tilde,10,4.201e-13
+levels,weightInf PHI_tilde,11,3.519e-13
+levels,weightInf PHI_tilde,12,2.493e-13
+levels,weightInf PHI_tilde,13,1.9e-13
+levels,weightInf PHI_tilde,14,2.369e-13
+levels,weightInf SIGMA_u_tilde,1,4.574e-12
+levels,weightInf SIGMA_u_tilde,2,1.858e-12
+levels,weightInf SIGMA_u_tilde,3,1.809e-12
+levels,weightInf SIGMA_u_tilde,4,7.349e-13
+levels,weightInf iXX,1,9.77e-10
+levels,weightInf iXX,2,5.262e-10
+levels,weightInf iXX,3,1.519e-09
+levels,weightInf iXX,4,7.89e-10
+levels,weightInf iXX,5,5.953e-10
+levels,weightInf iXX,6,3.131e-10
+levels,weightInf iXX,7,1.999e-10
+levels,weightInf iXX,8,5.262e-10
+levels,weightInf iXX,9,9.563e-10
+levels,weightInf iXX,10,8.306e-10
+levels,weightInf iXX,11,1.009e-09
+levels,weightInf iXX,12,3.709e-10
+levels,weightInf iXX,13,3.197e-10
+levels,weightInf iXX,14,1.523e-10
+levels,weightInf iXX,15,1.519e-09
+levels,weightInf iXX,16,8.306e-10
+levels,weightInf iXX,17,2.795e-09
+levels,weightInf iXX,18,1.467e-09
+levels,weightInf iXX,19,1.502e-09
+levels,weightInf iXX,20,7.211e-10
+levels,weightInf iXX,21,3.818e-10
+levels,weightInf iXX,22,7.89e-10
+levels,weightInf iXX,23,1.009e-09
+levels,weightInf iXX,24,1.467e-09
+levels,weightInf iXX,25,1.89e-09
+levels,weightInf iXX,26,8.371e-10
+levels,weightInf iXX,27,9.953e-10
+levels,weightInf iXX,28,1.854e-10
+levels,weightInf iXX,29,5.953e-10
+levels,weightInf iXX,30,3.709e-10
+levels,weightInf iXX,31,1.502e-09
+levels,weightInf iXX,32,8.371e-10
+levels,weightInf iXX,33,9.817e-10
+levels,weightInf iXX,34,5.448e-10
+levels,weightInf iXX,35,1.963e-10
+levels,weightInf iXX,36,3.131e-10
+levels,weightInf iXX,37,3.197e-10
+levels,weightInf iXX,38,7.211e-10
+levels,weightInf iXX,39,9.953e-10
+levels,weightInf iXX,40,5.448e-10
+levels,weightInf iXX,41,1.023e-09
+levels,weightInf iXX,42,1.69e-10
+levels,weightInf iXX,43,1.999e-10
+levels,weightInf iXX,44,1.523e-10
+levels,weightInf iXX,45,3.818e-10
+levels,weightInf iXX,46,1.854e-10
+levels,weightInf iXX,47,1.963e-10
+levels,weightInf iXX,48,1.69e-10
+levels,weightInf iXX,49,4.268e-10
+levels,weightInf PHI_star,1,9.095e-13
+levels,weightInf PHI_star,2,7.958e-13
+levels,weightInf PHI_star,3,1.563e-12
+levels,weightInf PHI_star,4,2.842e-13
+levels,weightInf PHI_star,5,5.684e-13
+levels,weightInf PHI_star,6,7.958e-13
+levels,weightInf PHI_star,7,4.547e-13
+levels,weightInf PHI_star,8,1.001e-13
+levels,weightInf PHI_star,9,1.816e-13
+levels,weightInf PHI_star,10,4.201e-13
+levels,weightInf PHI_star,11,3.519e-13
+levels,weightInf PHI_star,12,2.493e-13
+levels,weightInf PHI_star,13,1.9e-13
+levels,weightInf PHI_star,14,2.369e-13
+levels,weightInf SIGMA_u_star,1,4.574e-12
+levels,weightInf SIGMA_u_star,2,1.858e-12
+levels,weightInf SIGMA_u_star,3,1.809e-12
+levels,weightInf SIGMA_u_star,4,7.349e-13
+loglinear,start fval,1,4.663e-08
+loglinear,start PHI_tilde,1,4.547e-13
+loglinear,start PHI_tilde,2,1.705e-13
+loglinear,start PHI_tilde,3,7.958e-13
+loglinear,start PHI_tilde,4,8.527e-14
+loglinear,start PHI_tilde,5,1.137e-13
+loglinear,start PHI_tilde,6,3.411e-13
+loglinear,start PHI_tilde,7,2.416e-13
+loglinear,start PHI_tilde,8,2.842e-13
+loglinear,start PHI_tilde,9,1.279e-13
+loglinear,start PHI_tilde,10,1.137e-13
+loglinear,start SIGMA_u_tilde,1,2.206e-13
+loglinear,start SIGMA_u_tilde,2,2.97e-14
+loglinear,start SIGMA_u_tilde,3,6.917e-14
+loglinear,start SIGMA_u_tilde,4,9.439e-15
+loglinear,start iXX,1,1.128e-11
+loglinear,start iXX,2,2.852e-12
+loglinear,start iXX,3,1.055e-11
+loglinear,start iXX,4,2.15e-12
+loglinear,start iXX,5,7.088e-13
+loglinear,start iXX,6,2.852e-12
+loglinear,start iXX,7,1.497e-12
+loglinear,start iXX,8,2.963e-12
+loglinear,start iXX,9,6.368e-13
+loglinear,start iXX,10,8.598e-13
+loglinear,start iXX,11,1.055e-11
+loglinear,start iXX,12,2.963e-12
+loglinear,start iXX,13,9.166e-12
+loglinear,start iXX,14,2.147e-12
+loglinear,start iXX,15,1.453e-12
+loglinear,start iXX,16,2.15e-12
+loglinear,start iXX,17,6.368e-13
+loglinear,start iXX,18,2.147e-12
+loglinear,start iXX,19,1.025e-12
+loglinear,start iXX,20,9.408e-13
+loglinear,start iXX,21,7.088e-13
+loglinear,start iXX,22,8.598e-13
+loglinear,start iXX,23,1.453e-12
+loglinear,start iXX,24,9.408e-13
+loglinear,start iXX,25,1.036e-12
+loglinear,start PHI_star,1,5.684e-13
+loglinear,start PHI_star,2,2.842e-13
+loglinear,start PHI_star,3,5.116e-13
+loglinear,start PHI_star,4,1.421e-13
+loglinear,start PHI_star,5,1.137e-13
+loglinear,start PHI_star,6,2.7e-13
+loglinear,start PHI_star,7,1.137e-13
+loglinear,start PHI_star,8,1.279e-13
+loglinear,start PHI_star,9,7.105e-14
+loglinear,start PHI_star,10,8.527e-14
+loglinear,start SIGMA_u_star,1,1.012e-13
+loglinear,start SIGMA_u_star,2,3.023e-14
+loglinear,start SIGMA_u_star,3,9.914e-14
+loglinear,start SIGMA_u_star,4,2.957e-14
+loglinear,end fval,1,4.663e-08
+loglinear,end PHI_tilde,1,4.547e-13
+loglinear,end PHI_tilde,2,1.705e-13
+loglinear,end PHI_tilde,3,7.958e-13
+loglinear,end PHI_tilde,4,8.527e-14
+loglinear,end PHI_tilde,5,1.137e-13
+loglinear,end PHI_tilde,6,3.411e-13
+loglinear,end PHI_tilde,7,2.416e-13
+loglinear,end PHI_tilde,8,2.842e-13
+loglinear,end PHI_tilde,9,1.279e-13
+loglinear,end PHI_tilde,10,1.137e-13
+loglinear,end SIGMA_u_tilde,1,2.206e-13
+loglinear,end SIGMA_u_tilde,2,2.97e-14
+loglinear,end SIGMA_u_tilde,3,6.917e-14
+loglinear,end SIGMA_u_tilde,4,9.439e-15
+loglinear,end iXX,1,1.128e-11
+loglinear,end iXX,2,2.852e-12
+loglinear,end iXX,3,1.055e-11
+loglinear,end iXX,4,2.15e-12
+loglinear,end iXX,5,7.088e-13
+loglinear,end iXX,6,2.852e-12
+loglinear,end iXX,7,1.497e-12
+loglinear,end iXX,8,2.963e-12
+loglinear,end iXX,9,6.368e-13
+loglinear,end iXX,10,8.598e-13
+loglinear,end iXX,11,1.055e-11
+loglinear,end iXX,12,2.963e-12
+loglinear,end iXX,13,9.166e-12
+loglinear,end iXX,14,2.147e-12
+loglinear,end iXX,15,1.453e-12
+loglinear,end iXX,16,2.15e-12
+loglinear,end iXX,17,6.368e-13
+loglinear,end iXX,18,2.147e-12
+loglinear,end iXX,19,1.025e-12
+loglinear,end iXX,20,9.408e-13
+loglinear,end iXX,21,7.088e-13
+loglinear,end iXX,22,8.598e-13
+loglinear,end iXX,23,1.453e-12
+loglinear,end iXX,24,9.408e-13
+loglinear,end iXX,25,1.036e-12
+loglinear,end PHI_star,1,5.684e-13
+loglinear,end PHI_star,2,2.842e-13
+loglinear,end PHI_star,3,5.116e-13
+loglinear,end PHI_star,4,1.421e-13
+loglinear,end PHI_star,5,1.137e-13
+loglinear,end PHI_star,6,2.7e-13
+loglinear,end PHI_star,7,1.137e-13
+loglinear,end PHI_star,8,1.279e-13
+loglinear,end PHI_star,9,7.105e-14
+loglinear,end PHI_star,10,8.527e-14
+loglinear,end SIGMA_u_star,1,1.012e-13
+loglinear,end SIGMA_u_star,2,3.023e-14
+loglinear,end SIGMA_u_star,3,9.914e-14
+loglinear,end SIGMA_u_star,4,2.957e-14
+loglinear,near1 fval,1,8.544e-08
+loglinear,near1 PHI_tilde,1,4.263e-13
+loglinear,near1 PHI_tilde,2,5.684e-14
+loglinear,near1 PHI_tilde,3,4.547e-13
+loglinear,near1 PHI_tilde,4,1.137e-13
+loglinear,near1 PHI_tilde,5,5.684e-14
+loglinear,near1 PHI_tilde,6,3.268e-13
+loglinear,near1 PHI_tilde,7,1.421e-13
+loglinear,near1 PHI_tilde,8,3.126e-13
+loglinear,near1 PHI_tilde,9,9.948e-14
+loglinear,near1 PHI_tilde,10,1.421e-13
+loglinear,near1 SIGMA_u_tilde,1,1.913e-13
+loglinear,near1 SIGMA_u_tilde,2,7.672e-14
+loglinear,near1 SIGMA_u_tilde,3,6.279e-14
+loglinear,near1 SIGMA_u_tilde,4,2.517e-14
+loglinear,near1 iXX,1,6.096e-12
+loglinear,near1 iXX,2,9.912e-13
+loglinear,near1 iXX,3,6.791e-12
+loglinear,near1 iXX,4,1.36e-12
+loglinear,near1 iXX,5,6.679e-13
+loglinear,near1 iXX,6,9.912e-13
+loglinear,near1 iXX,7,1.156e-12
+loglinear,near1 iXX,8,1.188e-12
+loglinear,near1 iXX,9,1.163e-12
+loglinear,near1 iXX,10,1.064e-12
+loglinear,near1 iXX,11,6.791e-12
+loglinear,near1 iXX,12,1.188e-12
+loglinear,near1 iXX,13,5.421e-12
+loglinear,near1 iXX,14,1.175e-12
+loglinear,near1 iXX,15,1.254e-12
+loglinear,near1 iXX,16,1.36e-12
+loglinear,near1 iXX,17,1.163e-12
+loglinear,near1 iXX,18,1.175e-12
+loglinear,near1 iXX,19,1.415e-12
+loglinear,near1 iXX,20,1.26e-12
+loglinear,near1 iXX,21,6.679e-13
+loglinear,near1 iXX,22,1.064e-12
+loglinear,near1 iXX,23,1.254e-12
+loglinear,near1 iXX,24,1.26e-12
+loglinear,near1 iXX,25,1.75e-12
+loglinear,near1 PHI_star,1,5.684e-14
+loglinear,near1 PHI_star,2,8.527e-14
+loglinear,near1 PHI_star,3,5.116e-13
+loglinear,near1 PHI_star,4,8.527e-14
+loglinear,near1 PHI_star,5,2.274e-13
+loglinear,near1 PHI_star,6,1.137e-13
+loglinear,near1 PHI_star,7,7.105e-14
+loglinear,near1 PHI_star,8,1.847e-13
+loglinear,near1 PHI_star,9,4.263e-14
+loglinear,near1 PHI_star,10,8.527e-14
+loglinear,near1 SIGMA_u_star,1,3.159e-13
+loglinear,near1 SIGMA_u_star,2,1.055e-13
+loglinear,near1 SIGMA_u_star,3,1.332e-13
+loglinear,near1 SIGMA_u_star,4,4.428e-14
+loglinear,near2 fval,1,6.789e-08
+loglinear,near3 fval,1,1.561e-07
+loglinear,near4 fval,1,7.354e-08
+loglinear,weight0.0896 fval,1,3.64e-08
+loglinear,weight1.7 fval,1,1.141e-07
+loglinear,weight25 fval,1,1.375e-06
+loglinear,weightInf fval,1,1.041e-09
+loglinear,weightInf PHI_tilde,1,5.684e-13
+loglinear,weightInf PHI_tilde,2,2.842e-13
+loglinear,weightInf PHI_tilde,3,5.116e-13
+loglinear,weightInf PHI_tilde,4,1.421e-13
+loglinear,weightInf PHI_tilde,5,1.137e-13
+loglinear,weightInf PHI_tilde,6,2.7e-13
+loglinear,weightInf PHI_tilde,7,1.137e-13
+loglinear,weightInf PHI_tilde,8,1.279e-13
+loglinear,weightInf PHI_tilde,9,7.105e-14
+loglinear,weightInf PHI_tilde,10,8.527e-14
+loglinear,weightInf SIGMA_u_tilde,1,1.012e-13
+loglinear,weightInf SIGMA_u_tilde,2,3.023e-14
+loglinear,weightInf SIGMA_u_tilde,3,9.914e-14
+loglinear,weightInf SIGMA_u_tilde,4,2.957e-14
+loglinear,weightInf iXX,1,2.071e-09
+loglinear,weightInf iXX,2,4.585e-10
+loglinear,weightInf iXX,3,1.8e-09
+loglinear,weightInf iXX,4,3.004e-10
+loglinear,weightInf iXX,5,2.29e-10
+loglinear,weightInf iXX,6,4.585e-10
+loglinear,weightInf iXX,7,3.045e-10
+loglinear,weightInf iXX,8,3.702e-10
+loglinear,weightInf iXX,9,2.566e-10
+loglinear,weightInf iXX,10,1.374e-10
+loglinear,weightInf iXX,11,1.8e-09
+loglinear,weightInf iXX,12,3.702e-10
+loglinear,weightInf iXX,13,1.63e-09
+loglinear,weightInf iXX,14,3.131e-10
+loglinear,weightInf iXX,15,2.536e-10
+loglinear,weightInf iXX,16,3.004e-10
+loglinear,weightInf iXX,17,2.566e-10
+loglinear,weightInf iXX,18,3.131e-10
+loglinear,weightInf iXX,19,2.892e-10
+loglinear,weightInf iXX,20,1.36e-10
+loglinear,weightInf iXX,21,2.29e-10
+loglinear,weightInf iXX,22,1.374e-10
+loglinear,weightInf iXX,23,2.536e-10
+loglinear,weightInf iXX,24,1.36e-10
+loglinear,weightInf iXX,25,2.254e-10
+loglinear,weightInf PHI_star,1,5.684e-13
+loglinear,weightInf PHI_star,2,2.842e-13
+loglinear,weightInf PHI_star,3,5.116e-13
+loglinear,weightInf PHI_star,4,1.421e-13
+loglinear,weightInf PHI_star,5,1.137e-13
+loglinear,weightInf PHI_star,6,2.7e-13
+loglinear,weightInf PHI_star,7,1.137e-13
+loglinear,weightInf PHI_star,8,1.279e-13
+loglinear,weightInf PHI_star,9,7.105e-14
+loglinear,weightInf PHI_star,10,8.527e-14
+loglinear,weightInf SIGMA_u_star,1,1.012e-13
+loglinear,weightInf SIGMA_u_star,2,3.023e-14
+loglinear,weightInf SIGMA_u_star,3,9.914e-14
+loglinear,weightInf SIGMA_u_star,4,2.957e-14

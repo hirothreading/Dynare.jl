@@ -123,6 +123,8 @@ Base.@kwdef struct EstimationOptions
     # analytic gradient and Hessian of the mode search (analytic_derivation.jl)
     analytic_derivation::Bool = false
     analytic_derivation_mode::Int = 0     # not an option of the command in Dynare 7.2 (options_.analytic_derivation_mode)
+    dsge_var::Bool = false            # a DSGE-VAR (dsge_var.jl); its weight is the parameter dsge_prior_weight
+    dsge_varlag::Int = 4
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     nodiagnostic::Bool = false
     taper_steps::Vector{Int} = [4, 8, 15]
@@ -214,6 +216,9 @@ const ESTIMATION_OPTIONS = Dict(
     "heteroskedastic_filter" => :heteroskedastic_filter,
     "analytic_derivation" => :analytic_derivation,
     "analytic_derivation_mode" => :analytic_derivation_mode,
+    # DSGE-VAR (dsge_var.jl); the preprocessor gives the weight to the parameter dsge_prior_weight
+    "dsge_var" => :dsge_var,
+    "dsge_varlag" => :dsge_varlag,
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     "convergence.geweke.taper_steps" => :taper_steps,
     "convergence.geweke.geweke_interval" => :geweke_interval,
@@ -327,6 +332,10 @@ function translate_estimation_options(options)
             v = String.(v isa AbstractDict ? v["symbol_list"] : v)
         elseif k == "conditional_variance_decomposition"
             v = collect(Int, v isa AbstractVector ? v : [v])
+        elseif k == "dsge_var"
+            v = true      # a number, or "NaN" for an estimated weight
+        elseif k == "dsge_varlag"
+            (v isa Integer && v >= 0) || error("estimation: dsge_varlag must be a nonnegative integer")
         elseif k in ("nodiagnostic", "convergence.rafterylewis.indicator")
             v = v != false && v != 0
         elseif k == "convergence.geweke.taper_steps"
@@ -353,6 +362,7 @@ end
 function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.default_rng())
     occbin_fast_kalman_filter_check(context, field["options"])
     opt = translate_estimation_options(field["options"])
+    dsge_var_options!(context, opt, field["options"])
     # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
     # implies filtered_vars)
     get(opt, "filtered_vars", false) && isempty(get(opt, "filter_step_ahead", Int[])) && (opt["filter_step_ahead"] = [1])
@@ -378,8 +388,9 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     elseif !isempty(sampler.scale_file)
         opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, dirname(context.modfileinfo.modfilepath))
     end
-    # the sample of the data command in the place of datafile, first_obs and nobs (data.jl)
-    data_command_options!(context, opt)
+    # the sample of the data command in the place of datafile, first_obs and nobs (data.jl); the initial observations of
+    # a DSGE-VAR
+    dsge_var_data_options!(context, opt)
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     check_posterior_sampler(sampler, options)
@@ -445,10 +456,12 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # constant of the observed variables in the smoother's results)
     options.loglinear && !options.logdata && log_observations!(observations)
     data_mean = options.prefilter == 1 ? demean_observations!(observations) : nothing
+    # with dsge_var, the observations with the moments of the VAR: the methods for this type give its likelihood (dsge_var.jl)
+    observations = dsge_var_sample(context, options, observations)
     estimated_parameters = context.work.estimated_parameters
     # forecast option: after the classical smoother (src/forecast.jl), or per posterior draw after
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
-    forecast_var_list = String.(get(field, "symbol_list", String[]))
+    forecast_var_list = dsge_var_variables(context, options, String.(get(field, "symbol_list", String[])))
     initial_parameter_values = get_initial_value_or_mean(context = context)
     slice_alone || options.mode_compute in (0, 2, 4, 5, 8, 9, 101) ||
         error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 2 (simulated annealing), 4 (csminwel), " *
@@ -558,6 +571,8 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
+    mode === nothing || slice_alone || store_dsge_var_mode!(context, mode, observations, varobs)
+
     # mode_check plots (dynare_estimation_1.m: after the mode search or at the mode file's point)
     mode_check_runs = options.mode_check && !slice_alone     # MATLAB makes none without a mode
     mode_check_runs && mode === nothing &&
@@ -579,6 +594,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         context.workspaces[:posterior_sampler] = sampler
         try
             estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
+            plot_dsge_var_irf!(context, observations, options)
             # MCMC convergence diagnostics (dynare_estimation_1.m: before the posterior statistics, here after)
             options.nodiagnostic || estimation_mcmc_diagnostics!(context, options)
         finally
@@ -704,6 +720,8 @@ function estimation_error_message(code::Integer)
     code == 45 && return "Likelihood is not a number (NaN)"
     code == 46 && return "Likelihood is a complex number"
     code == 47 && return "Prior density is not a number (NaN)"
+    code == 52 && return "You are estimating a DSGE-VAR model, but the implied covariance matrix of the VAR's innovations, based on artificial and actual sample is not positive definite!"
+    code == 53 && return "You are estimating a DSGE-VAR model, but the implied covariance matrix of the VAR's innovations, based on the artificial sample, is not positive definite!"
     code == 71 && return "Calibrated covariance of the structural errors implies correlation larger than +-1."
     code == 72 && return "Calibrated covariance of the measurement errors implies correlation larger than +-1."
     code == 300 && return "IVF: The likelihood is a complex number."
@@ -851,7 +869,7 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
         error("initial_estimation_checks:: The forecast error variance in the multivariate Kalman filter became singular.")
     end
     println("Error in computing likelihood for initial parameter values")
-    error(estimation_error_message(code))
+    error(code == 51 ? dsge_var_weight_message(context, observations) : estimation_error_message(code))
 end
 
 # dynare_estimation_init.m (and initial_estimation_checks.m): with prefilter = 1 the steady state
@@ -1258,6 +1276,8 @@ include("likelihood.jl")
 # the options analytic_derivation and analytic_derivation_mode
 include("kalman_derivatives.jl")
 include("analytic_derivation.jl")
+# estimation(dsge_var, dsge_varlag)
+include("dsge_var.jl")
 
 function get_symbol(symboltable, indx)
     for k in symboltable
