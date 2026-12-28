@@ -53,3 +53,10 @@ second setup), the algorithms, the options, `endval`, the homotopy, and the fail
 The pinned preprocessor accepts `learnt_in` in the block but doesn't write it in the JSON: the expectation-errors setup then stops
 with an error (the `ee_*` and `suite_*ee*`, `growth_ee*` cases with a block: `@test_broken`). With Dynare 7.2's preprocessor
 (`DYNARE_PREPROCESSOR`) they run.
+
+## Dates plus integers (added 2026-12-28)
+
+The cases `dates_sum_shocks`, `dates_sum_mshocks`, `dates_sum_controlled` and `dates_sum_ee` write periods as a date plus an integer
+(`2001Y+2`, `2020Q1+1:2020Q3+1`, `learnt_in=2020Q1+2`) in `shocks`, `mshocks` and `perfect_foresight_controlled_paths` blocks, which the
+preprocessor passes on as `dates('2001Y')+2`. Until then Dynare.jl dropped the integer in `shocks` and `mshocks` blocks without a word.
+The exogenous paths must be equal to MATLAB's.

@@ -465,3 +465,24 @@ ee_marginal_with_shock,iterations,8
 ee_marginal_with_shock,homotopy_iterations,1
 ee_marginal_with_shock,homotopy_completion_share,0.80000000000000004
 ee_marginal_with_shock,pfwee_changes,1 7
+dates_sum_shocks,failed,0
+dates_sum_shocks,status,1
+dates_sum_shocks,iterations,4
+dates_sum_shocks,homotopy_iterations,1
+dates_sum_shocks,homotopy_completion_share,1
+dates_sum_mshocks,failed,0
+dates_sum_mshocks,status,1
+dates_sum_mshocks,iterations,4
+dates_sum_mshocks,homotopy_iterations,1
+dates_sum_mshocks,homotopy_completion_share,1
+dates_sum_controlled,failed,0
+dates_sum_controlled,status,1
+dates_sum_controlled,iterations,3
+dates_sum_controlled,homotopy_iterations,1
+dates_sum_controlled,homotopy_completion_share,1
+dates_sum_ee,failed,0
+dates_sum_ee,status,1
+dates_sum_ee,iterations,3
+dates_sum_ee,homotopy_iterations,1
+dates_sum_ee,homotopy_completion_share,1
+dates_sum_ee,pfwee_changes,1

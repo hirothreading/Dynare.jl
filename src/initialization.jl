@@ -750,8 +750,10 @@ end
 
 shock_period_list(p1::Integer, p2::Integer) = collect(Any, p1:p2)
 function shock_period_list(p1, p2)
-    d1 = parse_dynare_date(p1)
-    d2 = parse_dynare_date(p2)
+    # simulation_date (perfectforesight/deterministic_simulation.jl) also reads annual dates and the sum of a date and an
+    # integer (2000Q1+2, which the preprocessor writes dates('2000Q1')+2)
+    d1 = simulation_date(p1)
+    d2 = simulation_date(p2)
     return Any[shift_date(d1, k) for k in 0:date_index(d2)-date_index(d1)]
 end
 
