@@ -38,10 +38,14 @@ file).
 | `model_options` | command | preprocessor |  | |  |
 | `model_remove` | command | preprocessor |  | |  |
 | `model_replace` | block | preprocessor |  | |  |
-| `write_latex_original_model` | command | missing |  | |  |
-| `write_latex_dynamic_model` | command | missing |  | |  |
-| `write_latex_static_model` | command | missing |  | |  |
-| `write_latex_steady_state_model` | command | missing |  | |  |
+| `write_latex_original_model` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. The preprocessor's own file: with `language=julia` neither binary writes it, so `write_latex_model_files` (`src/DynarePreprocessor.jl`) runs the preprocessor again in MATLAB mode in a temporary folder and copies the `.tex` files to `<model>/latex/`; only when the file has such a command. `write_equation_tags` is the preprocessor's. |
+| `write_latex_dynamic_model` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. The preprocessor's own file: with `language=julia` neither binary writes it, so `write_latex_model_files` (`src/DynarePreprocessor.jl`) runs the preprocessor again in MATLAB mode in a temporary folder and copies the `.tex` files to `<model>/latex/`; only when the file has such a command. `write_equation_tags` is the preprocessor's. |
+| `write_latex_static_model` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. The preprocessor's own file: with `language=julia` neither binary writes it, so `write_latex_model_files` (`src/DynarePreprocessor.jl`) runs the preprocessor again in MATLAB mode in a temporary folder and copies the `.tex` files to `<model>/latex/`; only when the file has such a command. `write_equation_tags` is the preprocessor's. |
+| `write_latex_steady_state_model` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. The preprocessor's own file: with `language=julia` neither binary writes it, so `write_latex_model_files` (`src/DynarePreprocessor.jl`) runs the preprocessor again in MATLAB mode in a temporary folder and copies the `.tex` files to `<model>/latex/`; only when the file has such a command. `write_equation_tags` is the preprocessor's. |
+| `write_latex_definitions` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. From matlab/latex/write_latex_definitions.m (`src/latex_write.jl`). A native line in the JSON. |
+| `write_latex_parameter_table` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) | 2026-12-28. From matlab/latex/write_latex_parameter_table.m. |
+| `write_latex_prior_table` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files) (but the date line) | 2026-12-28. From matlab/latex/write_latex_prior_table.m. The file is `<fname>_priors_table.tex` (the manual says `_latex_priors_table.tex`). |
+| `collect_latex_files` | command | ported |  | `test/parity/latex` (the `.tex` text against MATLAB's files); the binder of Smets and Wouters compiles with `pdflatex` from MATLAB's files and from Dynare.jl's (once, not in the suite) | 2026-12-28. From matlab/latex/collect_latex_files.m. Dynare.jl writes no TeX loaders for figures, so its binder can list fewer files than MATLAB's. |
 | `initval` | block | partial |  | through `steady_check`, `perfect_foresight` | Sets MATLAB's `oo_.steady_state` (start of `steady`, terminal point without `steady`). |
 | `endval` | block | partial |  | `perfect_foresight` s04–s08, h*, e02/e03 (`learnt_in`) | Initial steady state = the current one when `endval` is read (MATLAB `oo_.initial_steady_state`); variables not set keep their current value. `endval(learnt_in=)` for expectation errors. |
 | `histval` | block | ported |  | `test/parity/small_commands/test_small_commands.jl` (`hv_*`), `test/parity/forecast` (`fs_fc_histval`), `test/parity/conditional_forecast` (`fs_cf_cal_histval`), `perfect_foresight` s09, t_s09 | As MATLAB 7.2, endogenous variables not set in the block are 0 in levels (before 2026-12-21 Dynare.jl left them at the steady state for `stoch_simul`, `forecasting!` and `perfect_foresight!`: behaviour change). Values of exogenous variables now go to the exogenous columns (they were written into endogenous columns). |
@@ -58,8 +62,8 @@ file).
 | `check` | command | ported |  | `test/parity/steady_check` (eigenvalues of 30 cases, counts, rank) | `dynare_check!` (`src/check.jl`): eigenvalues from LinearRationalExpectations' `first_order_solver!`, rank condition from its Schur vectors; printed as MATLAB; `Dynare.check_results(context)`. Option `solve_algo` supported, `qz_zero_threshold` raises an error. Eigenvalues of modulus >= 1e6 (Inf in MATLAB) are only counted. `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
 | `model_diagnostics` | command | missing |  | |  |
 | `model_info` | command | missing |  | |  |
-| `print_bytecode_dynamic_model` | command | missing |  | |  |
-| `print_bytecode_static_model` | command | missing |  | |  |
+| `print_bytecode_dynamic_model` | command | missing |  | `test/parity/small_commands2` (the error) | 2026-12-28: a clear error naming the command (bytecode files: nothing to port). |
+| `print_bytecode_static_model` | command | missing |  | `test/parity/small_commands2` (the error) | 2026-12-28: a clear error naming the command. |
 | `perfect_foresight_setup` | command | ported |  | `test/parity/perfect_foresight` (setup_endo/setup_exo/terminal of groups s, g) | `periods`, `first/last_simulation_period`, `datafile` (CSV twin), `endval_steady`, `endval_steady_nocheck` (rejected by the 7.0 jll: s07 `@test_broken`). Without `steady` the terminal point is the `initval` point (MATLAB). |
 | `perfect_foresight_solver` | command | ported |  | `test/parity/perfect_foresight` (o*, h*, t*, g*, l01) | Port of `perfect_foresight_solver.m` (homotopy loop and both linearization fallbacks) and `sim1.m` (Newton, same iterations and errors as MATLAB), `sim1_lbj` stopping rule, `sim1_linear`, purely backward/forward/static, `stack_solve_algo` 0,1,6,7,8,9,10 (2,3,4,5 raise), `lmmcp` (and `stack_solve_algo=7, solve_algo=10`) with a port of MATLAB's LMMCP solver since 2026-12-27 (l01, o52 at 1e-9; g04 `@test_broken`, its first Newton solve); `solve_algo=11` is PATH (PATHSolver). Results: `Dynare.deterministic_simulation(context)` (status, error, iterations, homotopy). The 7.0 jll rejects `allow_nonfinite_values` and `preconditioner` (o31, o40–o44 `@test_broken`). Since 2026-12-21 (pydynare #965/#967, #230): the Newton step of `sim1` as `lin_solve.m` (a zero step when `norm(res) < sqrt(eps)`, non-finite entries zeroed), so `t_s04` and `t_g01` take MATLAB's 20 and 3 homotopy iterations and are tested; `lmmcp`: `error` with the residuals of the variables at a bound zeroed, as MATLAB reports it. `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
 | `simul` | command | ported |  | s12 | Deprecated alias (warning). `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
@@ -141,13 +145,13 @@ file).
 | `var_expectation_model` | command | missing |  | |  |
 | `pac_model` | command | missing |  | |  |
 | `pac_target_info` | block | missing |  | |  |
-| `rplot` | command | missing |  | |  |
-| `dynatype` | command | missing |  | |  |
-| `dynasave` | command | missing |  | |  |
+| `rplot` | command | ported |  | `test/parity/small_commands2` (the series plotted, x limits, titles, file names; not the picture) | 2026-12-28. From matlab/rplot.m (`src/small_commands.jl`): `rplottype` 0, 1, 2 (`options_.rplottype = n;`), `dsample`, exogenous variables; after `stoch_simul(periods)`, perfect foresight and `extended_path`. Written whatever `nograph`, as MATLAB. The TeX loader file is not written. |
+| `dynatype` | command | ported |  | `test/parity/small_commands2` (the text file, identical) | 2026-12-28. From matlab/dynatype.m. Declared variables only, as MATLAB (no auxiliary variables). |
+| `dynasave` | command | ported |  | `test/parity/small_commands2` (the `.mat` file read back: same variables and shapes) | 2026-12-28. From matlab/dynasave.m. |
 | `verbatim` | block | partial |  | |  |
 | `set_dynare_seed` | command | ported |  | `test/parity/small_commands/test_small_commands.jl` (`seed_*`: the forms are accepted and give reproducible, distinct draws; two runs give the same simulation), `test/parity/mcmc_options/test_mcmc_options.jl` ("every run starts from seed 0") | From matlab/set_dynare_seed.m (`src/small_commands.jl`); both preprocessors pass it as a native statement. Seeds Julia's default generator; MATLAB's random streams can't be reproduced, so the draws are never MATLAB's. As MATLAB (global_initialization.m line 143), every run starts with `set_dynare_seed('default')` before the statements of the `.mod` file (in `parser`, since 2026-12-22): `seed_none` equals `seed_default`, and two runs of the same file give the same simulations and MCMC results. Functions called afterwards on a context don't reseed. Opt-out as in MATLAB: `set_dynare_seed('clock')`. As MATLAB (ep/extended_path_initialization.m), every `extended_path` command resets the generator to seed 0. Differences in what the seed controls: Known discrepancies, "Random number streams". |
-| `save_params_and_steady_state` | command | partial |  | |  |
-| `load_params_and_steady_state` | command | partial |  | |  |
+| `save_params_and_steady_state` | command | ported |  | `test/parity/small_commands2` (the text of the file; Smets and Wouters and an `endval` model) | 2026-12-28. From matlab/save_params_and_steady_state.m: declaration order, `%.16g`, `varexo_det` lines, the terminal side after `endval`. Before: the symbol table's order, no `varexo_det`, the initial side. |
+| `load_params_and_steady_state` | command | ported |  | `test/parity/small_commands2` (each side reads the other's file) | 2026-12-28. Sets the current steady state as MATLAB's driver does. Fixed: a `varexo_det` value went into the parameter with the same index, and the steady state only into the `initval` arrays. |
 | `compilation_setup` | command | missing |  | |  |
 
 ## Completion plan (agreed with the user on 2026-12-20)
@@ -3208,6 +3212,37 @@ Still open:
   defined is refused.
   Noticed on the way, not changed: indexing an AxisArrayTable with a vector of names returns the columns in the table's order, so `get_data!`
   (`src/data.jl`) ignores the order of `variables`; estimation and the smoother look the columns up by name and are not affected.
+
+- **LaTeX output commands** (2026-12-28; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the committed
+  `.tex` fixtures; `test/parity/latex`, 62 + 9 checks pass with both preprocessors, M4):
+  - The text of every file equals MATLAB's, the date line of the prior table apart (six models: Smets and Wouters, NKM, with and
+    without TeX names, priors with and without `prior_trunc`).
+  - `write_latex_prior_table` with measurement errors and `varobs` declared after the command: MATLAB prints "varobs should be declared
+    before" and writes nothing; Dynare.jl reads `varobs` before any statement and writes the table (read, not tested).
+  - The MATLAB lines `options_.prior_interval = ...;` and `options_.prior_trunc = ...;` stay an error; the table uses 0.9 and the
+    `prior_trunc` of the last `estimation` command.
+  - Reproduced oddity of Dynare: with `prior_trunc != 0` the prior table has two notes, one naming an option `options_.trunc` that
+    doesn't exist.
+  - Not checked: `estimated_params` without priors (maximum likelihood; by reading Dynare.jl stops before the command, MATLAB prints "No
+    prior distributions detected"); the cost of the two extra preprocessor runs.
+  - Two mechanisms now run the preprocessor a second time in MATLAB mode (this one and `bvar_arguments`, `src/bvar.jl`): to merge.
+- **Small commands: `rplot`, `dynatype`, `dynasave`, save and load of parameters, native MATLAB commands** (2026-12-28; agent's port,
+  inspected by the lead: the MATLAB script rerun by the lead gives the committed fixtures; `test/parity/small_commands2`, 301 checks pass
+  with both preprocessors, M4):
+  - Native MATLAB commands of the manual, which Dynare.jl evaluated as Julia (`UndefVarError`): ported, `dynare_version`,
+    `set_param_value`, `set_shock_stderr_value`; `set_dynare_threads` checks its arguments as MATLAB and ignores the number with a
+    warning (no MEX files); an error naming the command for `prior`, `search`, `internals`, `dplot`, `print_bytecode_*`,
+    `get_mean`, `get_irf`, `get_smooth`, `get_update`, `get_posterior_*`, `get_param_by_name`, `get_shock_stderr_by_name`,
+    `set_shock_skew_value`, `set_*_locally`, `pac.*`, `var_expectation.*`, and, by choice, for `send_*_to_workspace` (globals in `Main`
+    could overwrite the user's variables) and `clean_current_folder` (it deletes files).
+  - `stoch_simul(periods = n)` with `n <= drop`: MATLAB simulates nothing and `dynatype`/`rplot` stop; Dynare.jl keeps its simulation
+    (an existing difference) and they use it. pydynare #762 (`dynatype` after `stoch_simul`) happens only then.
+  - `save_params_and_steady_state` after `stoch_simul` without a `steady` before: by reading, MATLAB keeps the `initval` values in
+    `oo_.steady_state` while Dynare.jl has the computed steady state. Read in the code, not run.
+  - Manual against code: `rplot` "plotted in levels": with `loglinear` the code plots logs (read, not run).
+  - **A weakness of some tests, noticed by the agent, to check:** a preprocessor error under `dynare(..., "stoponerror")` returns no
+    context without throwing, so a test that only looks for an error message could pass falsely; the new test also checks the
+    context.
 
 ## Known bugs found while porting (not yet fixed)
 

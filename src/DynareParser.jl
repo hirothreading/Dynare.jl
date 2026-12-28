@@ -336,6 +336,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_shocks = true
         elseif statementname == "load_params_and_steady_state"
             load_params_and_steady_state(context, field)
+        elseif statementname in LATEX_MODEL_STATEMENTS
+            # the preprocessor writes these files (write_latex_model_files, DynarePreprocessor.jl)
+            nothing
         elseif statementname == "native"
             if startswith(lstrip(field["string"]), "set_dynare_seed")
                 # the preprocessor passes set_dynare_seed(...) through as a native statement
@@ -351,6 +354,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # MATLAB's `options_.stack_solve_algo = <value>;` and `options_.solve_algo = <value>;`
                 # (src/perfectforesight/lmmcp.jl)
                 set_solver_option!(context, field["string"])
+            elseif is_latex_native_statement(field["string"])
+                # write_latex_definitions, write_latex_parameter_table, write_latex_prior_table and
+                # collect_latex_files (src/latex_write.jl)
+                latex_native_statement!(context, field["string"])
             elseif is_graph_native_statement(field["string"])
                 # trace_plot, mh_autocorrelation_function, generate_trace_plots and their options
                 # (src/estimation/posterior_graphs.jl)

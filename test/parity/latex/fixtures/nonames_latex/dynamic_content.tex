@@ -1,0 +1,27 @@
+% Equation 1
+\noindent[name= `y\_gap']
+\begin{dmath}
+{y\_gap}_{t}={e\_y}_{t}+{AUX\_ENDO\_LEAD\_10}_{t+1}-\left({i\_rate}_{t}-{pi\_t}_{t+1}\right)
+\end{dmath}
+% Equation 2
+\noindent[name= `pi\_t']
+\begin{dmath}
+{pi\_t}_{t}={pi\_t}_{t+1}\, {beta\_f}+{y\_gap}_{t}\, 0.1+0.01\, {AUX\_ENDO\_LAG\_1\_1}_{t-1}
+\end{dmath}
+% Equation 3
+\noindent[name= `i\_rate']
+\begin{dmath}
+{i\_rate}_{t}={rho\_i}\, {i\_rate}_{t-1}+{pi\_t}_{t}\, \left(1-{rho\_i}\right)\, {phi\_pi}+{AUX\_EXO\_LAG\_4\_0}_{t-1}
+\end{dmath}
+% Equation 4
+\begin{dmath}
+{AUX\_ENDO\_LEAD\_10}_{t}={y\_gap}_{t+1}
+\end{dmath}
+% Equation 5
+\begin{dmath}
+{AUX\_ENDO\_LAG\_1\_1}_{t}={pi\_t}_{t-1}
+\end{dmath}
+% Equation 6
+\begin{dmath}
+{AUX\_EXO\_LAG\_4\_0}_{t}={e\_i}_{t}
+\end{dmath}

@@ -98,6 +98,7 @@ include("estimation/posterior_graphs2.jl")
 include("occbin/smoother_plots.jl")
 include("conditional_forecast.jl")
 include("small_commands.jl")
+include("latex_write.jl")
 include("osr.jl")
 include("bvar.jl")
 export forecasting!, recursive_forecasting!

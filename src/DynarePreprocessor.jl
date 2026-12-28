@@ -123,13 +123,55 @@ function dynare_preprocess(modfilename::String, args::Vector{Any})
     @info dynare_args
     LAST_PREPROCESSOR_ARGUMENTS[] = (abspath(modfilename), filter(a -> startswith(a, "-D") || startswith(a, "-I"), dynare_args))
     run_dynare(modfilename, dynare_args)
+    write_latex_model_files(modfilename, dynare_args)
     println("")
 end
 
-function run_dynare(modfilename::String, dynare_args::Vector{String})
+# the statements whose files the preprocessor itself writes
+const LATEX_MODEL_STATEMENTS = ("write_latex_original_model", "write_latex_dynamic_model",
+                                "write_latex_static_model", "write_latex_steady_state_model")
+
+"""
+    write_latex_model_files(modfilename, dynare_args)
+
+If the `.mod` file has one of the commands `write_latex_{original,dynamic,static,steady_state}_model`
+(with the option `write_equation_tags`, which the preprocessor checks and applies), writes their
+`.tex` files to `<model>/latex/`, as MATLAB Dynare 7.2 does. The preprocessor writes them only when
+its output language is MATLAB, so it runs a second and third time: once to expand the macros of
+the `.mod` file in its own folder (where `@#include` paths resolve), once in a temporary folder, in
+MATLAB mode, on the expanded file. Nothing else runs if the file has no such command.
+"""
+function write_latex_model_files(modfilename::String, dynare_args::Vector{String})
+    folder = isempty(dirname(modfilename)) ? "." : dirname(modfilename)
+    file = basename(modfilename)
+    name = splitext(file)[1]
+    json = joinpath(folder, name, "model", "json", "modfile.json")
+    command = Regex("\"statementName\"\\s*:\\s*\"(" * join(LATEX_MODEL_STATEMENTS, "|") * ")\"")
+    (isfile(json) && occursin(command, read(json, String))) || return nothing
+    # the user's options (macro definitions and the like), without those of Julia's run
+    options = filter(a -> !occursin(r"^(language=|json=|output=|onlyjson$|onlymacro|savemacro)", a),
+                     dynare_args[2:end])
+    mktempdir() do tmp
+        expanded = joinpath(tmp, file)
+        run_dynare(modfilename, [file; options; "onlymacro"; "savemacro=$expanded"]; echo = false)
+        run_dynare(expanded, [file; options]; echo = false)
+        target = joinpath(folder, name, "latex")
+        mkpath(target)
+        source = joinpath(tmp, name, "latex")
+        for f in readdir(source)
+            endswith(f, ".tex") && cp(joinpath(source, f), joinpath(target, f); force = true)
+        end
+    end
+    return nothing
+end
+
+# `echo`: whether the preprocessor's messages are printed (they are kept for the error message)
+function run_dynare(modfilename::String, dynare_args::Vector{String}; echo::Bool = true)
     external = external_preprocessor()
     binary = preprocessor_description()
-    if external
+    if !echo
+        # a further run of the same binary (write_latex_model_files)
+    elseif external
         @info "Dynare preprocessor: $binary"
     else
         @info "Dynare preprocessor version: $(module_version(DynarePreprocessor_jll))"
@@ -145,7 +187,7 @@ function run_dynare(modfilename::String, dynare_args::Vector{String})
     close(pipe.in)
     output = IOBuffer()
     for line in eachline(pipe; keep = true)
-        print(stdout, line)
+        echo && print(stdout, line)
         print(output, line)
     end
     wait(proc)

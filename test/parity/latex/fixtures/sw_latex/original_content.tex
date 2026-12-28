@@ -1,0 +1,254 @@
+\begin{dmath*}
+cpie = 1+\frac{{constepinf}}{100}
+\end{dmath*}
+\begin{dmath*}
+cgamma = 1+\frac{{ctrend}}{100}
+\end{dmath*}
+\begin{dmath*}
+cbeta = \frac{1}{1+\frac{{constebeta}}{100}}
+\end{dmath*}
+\begin{dmath*}
+clandap = {cfc}
+\end{dmath*}
+\begin{dmath*}
+cbetabar = {cbeta}\, {cgamma}^{\left(-{csigma}\right)}
+\end{dmath*}
+\begin{dmath*}
+cr = \frac{{cpie}}{{cbeta}\, {cgamma}^{\left(-{csigma}\right)}}
+\end{dmath*}
+\begin{dmath*}
+crk = {cbeta}^{\left(-1\right)}\, {cgamma}^{{csigma}}-\left(1-{ctou}\right)
+\end{dmath*}
+\begin{dmath*}
+cw = \left(\frac{{calfa}^{{calfa}}\, \left(1-{calfa}\right)^{1-{calfa}}}{{clandap}\, {crk}^{{calfa}}}\right)^{\frac{1}{1-{calfa}}}
+\end{dmath*}
+\begin{dmath*}
+cikbar = 1-\frac{1-{ctou}}{{cgamma}}
+\end{dmath*}
+\begin{dmath*}
+cik = {cgamma}\, \left(1-\frac{1-{ctou}}{{cgamma}}\right)
+\end{dmath*}
+\begin{dmath*}
+clk = \frac{1-{calfa}}{{calfa}}\, \frac{{crk}}{{cw}}
+\end{dmath*}
+\begin{dmath*}
+cky = {cfc}\, {clk}^{{calfa}-1}
+\end{dmath*}
+\begin{dmath*}
+ciy = {cik}\, {cky}
+\end{dmath*}
+\begin{dmath*}
+ccy = 1-{cg}-{cik}\, {cky}
+\end{dmath*}
+\begin{dmath*}
+crkky = {crk}\, {cky}
+\end{dmath*}
+\begin{dmath*}
+cwhlc = \frac{{cky}\, {crk}\, \frac{\left(1-{calfa}\right)\, \frac{1}{{clandaw}}}{{calfa}}}{{ccy}}
+\end{dmath*}
+\begin{dmath*}
+cwly = 1-{crk}\, {cky}
+\end{dmath*}
+\begin{dmath*}
+conster = 100\, \left({cr}-1\right)
+\end{dmath*}
+% Equation 1
+\noindent[]
+\begin{dmath}
+{a}_{t}={calfa}\, {rkf}_{t}+\left(1-{calfa}\right)\, {wf}_{t}
+\end{dmath}
+% Equation 2
+\noindent[]
+\begin{dmath}
+{zcapf}_{t}={rkf}_{t}\, \frac{1}{\frac{{czcap}}{1-{czcap}}}
+\end{dmath}
+% Equation 3
+\noindent[]
+\begin{dmath}
+{rkf}_{t}={wf}_{t}+{labf}_{t}-{kf}_{t}
+\end{dmath}
+% Equation 4
+\noindent[]
+\begin{dmath}
+{kf}_{t}={zcapf}_{t}+{kpf}_{t-1}
+\end{dmath}
+% Equation 5
+\noindent[]
+\begin{dmath}
+{invef}_{t}=\frac{1}{1+{cgamma}\, {cbetabar}}\, \left({invef}_{t-1}+{cgamma}\, {cbetabar}\, {invef}_{t+1}+\frac{1}{{cgamma}^{2}\, {csadjcost}}\, {pkf}_{t}\right)+{qs}_{t}
+\end{dmath}
+% Equation 6
+\noindent[]
+\begin{dmath}
+{pkf}_{t}={b}_{t}\, \frac{1}{\frac{1-\frac{{chabb}}{{cgamma}}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}}-{rrf}_{t}+\frac{{crk}}{1-{ctou}+{crk}}\, {rkf}_{t+1}+\frac{1-{ctou}}{1-{ctou}+{crk}}\, {pkf}_{t+1}
+\end{dmath}
+% Equation 7
+\noindent[]
+\begin{dmath}
+{cf}_{t}={b}_{t}+\frac{\frac{{chabb}}{{cgamma}}}{1+\frac{{chabb}}{{cgamma}}}\, {cf}_{t-1}+\frac{1}{1+\frac{{chabb}}{{cgamma}}}\, {cf}_{t+1}+\frac{\left({csigma}-1\right)\, {cwhlc}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}\, \left({labf}_{t}-{labf}_{t+1}\right)-{rrf}_{t}\, \frac{1-\frac{{chabb}}{{cgamma}}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}
+\end{dmath}
+% Equation 8
+\noindent[]
+\begin{dmath}
+{yf}_{t}={ccy}\, {cf}_{t}+{invef}_{t}\, {ciy}+{g}_{t}+{zcapf}_{t}\, {crkky}
+\end{dmath}
+% Equation 9
+\noindent[]
+\begin{dmath}
+{yf}_{t}={cfc}\, \left({a}_{t}+{calfa}\, {kf}_{t}+\left(1-{calfa}\right)\, {labf}_{t}\right)
+\end{dmath}
+% Equation 10
+\noindent[]
+\begin{dmath}
+{wf}_{t}={labf}_{t}\, {csigl}+{cf}_{t}\, \frac{1}{1-\frac{{chabb}}{{cgamma}}}-{cf}_{t-1}\, \frac{\frac{{chabb}}{{cgamma}}}{1-\frac{{chabb}}{{cgamma}}}
+\end{dmath}
+% Equation 11
+\noindent[]
+\begin{dmath}
+{kpf}_{t}={kpf}_{t-1}\, \left(1-{cikbar}\right)+{invef}_{t}\, {cikbar}+{qs}_{t}\, {cgamma}^{2}\, {csadjcost}\, {cikbar}
+\end{dmath}
+% Equation 12
+\noindent[]
+\begin{dmath}
+{mc}_{t}={calfa}\, {rk}_{t}+\left(1-{calfa}\right)\, {w}_{t}-{a}_{t}
+\end{dmath}
+% Equation 13
+\noindent[]
+\begin{dmath}
+{zcap}_{t}=\frac{1}{\frac{{czcap}}{1-{czcap}}}\, {rk}_{t}
+\end{dmath}
+% Equation 14
+\noindent[]
+\begin{dmath}
+{rk}_{t}={w}_{t}+{lab}_{t}-{k}_{t}
+\end{dmath}
+% Equation 15
+\noindent[]
+\begin{dmath}
+{k}_{t}={zcap}_{t}+{kp}_{t-1}
+\end{dmath}
+% Equation 16
+\noindent[]
+\begin{dmath}
+{inve}_{t}={qs}_{t}+\frac{1}{1+{cgamma}\, {cbetabar}}\, \left({inve}_{t-1}+{cgamma}\, {cbetabar}\, {inve}_{t+1}+\frac{1}{{cgamma}^{2}\, {csadjcost}}\, {pk}_{t}\right)
+\end{dmath}
+% Equation 17
+\noindent[]
+\begin{dmath}
+{pk}_{t}={b}_{t}\, \frac{1}{\frac{1-\frac{{chabb}}{{cgamma}}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}}+{pinf}_{t+1}-{r}_{t}+\frac{{crk}}{1-{ctou}+{crk}}\, {rk}_{t+1}+\frac{1-{ctou}}{1-{ctou}+{crk}}\, {pk}_{t+1}
+\end{dmath}
+% Equation 18
+\noindent[]
+\begin{dmath}
+{c}_{t}={b}_{t}+\frac{\frac{{chabb}}{{cgamma}}}{1+\frac{{chabb}}{{cgamma}}}\, {c}_{t-1}+\frac{1}{1+\frac{{chabb}}{{cgamma}}}\, {c}_{t+1}+\frac{\left({csigma}-1\right)\, {cwhlc}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}\, \left({lab}_{t}-{lab}_{t+1}\right)-\frac{1-\frac{{chabb}}{{cgamma}}}{{csigma}\, \left(1+\frac{{chabb}}{{cgamma}}\right)}\, \left({r}_{t}-{pinf}_{t+1}\right)
+\end{dmath}
+% Equation 19
+\noindent[]
+\begin{dmath}
+{y}_{t}={g}_{t}+{ccy}\, {c}_{t}+{ciy}\, {inve}_{t}+{crkky}\, {zcap}_{t}
+\end{dmath}
+% Equation 20
+\noindent[]
+\begin{dmath}
+{y}_{t}={cfc}\, \left({a}_{t}+{calfa}\, {k}_{t}+\left(1-{calfa}\right)\, {lab}_{t}\right)
+\end{dmath}
+% Equation 21
+\noindent[]
+\begin{dmath}
+{pinf}_{t}=\frac{1}{1+{cgamma}\, {cbetabar}\, {cindp}}\, \left({cgamma}\, {cbetabar}\, {pinf}_{t+1}+{cindp}\, {pinf}_{t-1}+{mc}_{t}\, \frac{\frac{\left(1-{cprobp}\right)\, \left(1-{cgamma}\, {cbetabar}\, {cprobp}\right)}{{cprobp}}}{1+\left({cfc}-1\right)\, {curvp}}\right)+{spinf}_{t}
+\end{dmath}
+% Equation 22
+\noindent[]
+\begin{dmath}
+{w}_{t}=\frac{1}{1+{cgamma}\, {cbetabar}}\, {w}_{t-1}+\frac{{cgamma}\, {cbetabar}}{1+{cgamma}\, {cbetabar}}\, {w}_{t+1}+{pinf}_{t-1}\, \frac{{cindw}}{1+{cgamma}\, {cbetabar}}-{pinf}_{t}\, \frac{1+{cgamma}\, {cbetabar}\, {cindw}}{1+{cgamma}\, {cbetabar}}+{pinf}_{t+1}\, \frac{{cgamma}\, {cbetabar}}{1+{cgamma}\, {cbetabar}}+\frac{\left(1-{cprobw}\right)\, \left(1-{cgamma}\, {cbetabar}\, {cprobw}\right)}{\left(1+{cgamma}\, {cbetabar}\right)\, {cprobw}}\, \frac{1}{1+\left({clandaw}-1\right)\, {curvw}}\, \left({csigl}\, {lab}_{t}+\frac{1}{1-\frac{{chabb}}{{cgamma}}}\, {c}_{t}-\frac{\frac{{chabb}}{{cgamma}}}{1-\frac{{chabb}}{{cgamma}}}\, {c}_{t-1}-{w}_{t}\right)+{sw}_{t}
+\end{dmath}
+% Equation 23
+\noindent[]
+\begin{dmath}
+{r}_{t}={pinf}_{t}\, {crpi}\, \left(1-{crr}\right)+\left(1-{crr}\right)\, {cry}\, \left({y}_{t}-{yf}_{t}\right)+{crdy}\, \left({y}_{t}-{yf}_{t}-{y}_{t-1}+{yf}_{t-1}\right)+{crr}\, {r}_{t-1}+{ms}_{t}
+\end{dmath}
+% Equation 24
+\noindent[]
+\begin{dmath}
+{a}_{t}={crhoa}\, {a}_{t-1}+{ea}_{t}
+\end{dmath}
+% Equation 25
+\noindent[]
+\begin{dmath}
+{b}_{t}={crhob}\, {b}_{t-1}+{eb}_{t}
+\end{dmath}
+% Equation 26
+\noindent[]
+\begin{dmath}
+{g}_{t}={crhog}\, {g}_{t-1}+{eg}_{t}+{ea}_{t}\, {cgy}
+\end{dmath}
+% Equation 27
+\noindent[]
+\begin{dmath}
+{qs}_{t}={crhoqs}\, {qs}_{t-1}+{eqs}_{t}
+\end{dmath}
+% Equation 28
+\noindent[]
+\begin{dmath}
+{ms}_{t}={crhoms}\, {ms}_{t-1}+{em}_{t}
+\end{dmath}
+% Equation 29
+\noindent[]
+\begin{dmath}
+{spinf}_{t}={crhopinf}\, {spinf}_{t-1}+{epinfma}_{t}-{cmap}\, {epinfma}_{t-1}
+\end{dmath}
+% Equation 30
+\noindent[]
+\begin{dmath}
+{epinfma}_{t}={epinf}_{t}
+\end{dmath}
+% Equation 31
+\noindent[]
+\begin{dmath}
+{sw}_{t}={crhow}\, {sw}_{t-1}+{ewma}_{t}-{cmaw}\, {ewma}_{t-1}
+\end{dmath}
+% Equation 32
+\noindent[]
+\begin{dmath}
+{ewma}_{t}={ew}_{t}
+\end{dmath}
+% Equation 33
+\noindent[]
+\begin{dmath}
+{kp}_{t}=\left(1-{cikbar}\right)\, {kp}_{t-1}+{cikbar}\, {inve}_{t}+{qs}_{t}\, {csadjcost}\, {cgamma}^{2}\, {cikbar}
+\end{dmath}
+% Equation 34
+\noindent[]
+\begin{dmath}
+{dy}_{t}={ctrend}+{y}_{t}-{y}_{t-1}
+\end{dmath}
+% Equation 35
+\noindent[]
+\begin{dmath}
+{dc}_{t}={ctrend}+{c}_{t}-{c}_{t-1}
+\end{dmath}
+% Equation 36
+\noindent[]
+\begin{dmath}
+{dinve}_{t}={ctrend}+{inve}_{t}-{inve}_{t-1}
+\end{dmath}
+% Equation 37
+\noindent[]
+\begin{dmath}
+{dw}_{t}={ctrend}+{w}_{t}-{w}_{t-1}
+\end{dmath}
+% Equation 38
+\noindent[]
+\begin{dmath}
+{pinfobs}_{t}={constepinf}+{pinf}_{t}
+\end{dmath}
+% Equation 39
+\noindent[]
+\begin{dmath}
+{robs}_{t}={r}_{t}+{conster}
+\end{dmath}
+% Equation 40
+\noindent[]
+\begin{dmath}
+{labobs}_{t}={lab}_{t}+{constelab}
+\end{dmath}

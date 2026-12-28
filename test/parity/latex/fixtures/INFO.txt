@@ -1,0 +1,1 @@
+Written by make_fixtures.m: Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
