@@ -204,6 +204,23 @@ end
             @test isempty(ppt_repairs(tmp, "j_planner3"))
         end
 
+        @testset "json_model_comparison (#625): the models of model_comparison" begin
+            # driver.m: ModelNames_ = { ModelNames_{:} 'm1'}; ModelPriors_ = [ ModelPriors_ ; 0.5]; (1 for a model without a prior);
+            # options_.mc_marginal_density = 'modifiedharmonicmean';
+            st = ppt_statements(tmp, "j_compare", PPT_MODEL * "model_comparison m1(0.5) m2(.25), m3;\nmodel_comparison m1;\n" *
+                                "model_comparison(marginal_density = modifiedharmonicmean) 'm1.mod' '../x\\y/m2'(2);\n")
+            @test ppt_repairs(tmp, "j_compare") == ["json_model_comparison (#625)"]
+            compare = [s for s in st if s["statementName"] == "model_comparison"]
+            models(s) = [(m["name"], m["prior"]) for m in s["filename_list"]]
+            @test models(compare[1]) == [("m1", "0.5"), ("m2", ".25"), ("m3", "1")]
+            @test models(compare[2]) == [("m1", "1")]
+            @test models(compare[3]) == [("m1.mod", "1"), ("../x\\y/m2", "2")]
+            @test compare[3]["options"] == Dict{String, Any}("mc_marginal_density" => "modifiedharmonicmean")
+            # as MATLAB's preprocessor would write it if it were JSON: nothing to repair
+            s = """{"filename_list": [{"name": "m1", "prior": "0.5"}]}"""
+            @test isempty(Dynare.repair_preprocessor_json(s)[2])
+        end
+
         @testset "what can't be repaired: the first error, with the file" begin
             e = try Dynare.parse_preprocessor_json("""{"a": {{"b": 1}}}""", file = "x.json"); nothing catch err; err end
             @test e isa ErrorException && occursin("x.json", e.msg) && occursin("invalid JSON", e.msg)

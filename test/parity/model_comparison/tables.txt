@@ -1,0 +1,210 @@
+# What model_comparison prints: a line '## case', then the output.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+## two_priors
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.300000       0.700000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.966920
+Posterior Model Probability         0.508409       0.491591
+## two_no_priors
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.500000       0.500000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.414394
+Posterior Model Probability         0.707016       0.292984
+## three_no_priors
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_b          cmp_a    cmp_compare
+Priors                              0.333333       0.333333       0.333333
+Log Marginal Density              563.708671     564.589608     563.880286
+Bayes Ratio                         1.000000       2.413159       1.187221
+Posterior Model Probability         0.217373       0.524557       0.258070
+## rescaled
+model_comparison:: The user supplied prior distribution over models is improper...
+model_comparison:: The distribution is automatically rescaled!
+
+
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.400000       0.600000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.621592
+Posterior Model Probability         0.616678       0.383322
+## one_prior_given
+model_comparison:: The user supplied prior distribution over models is improper...
+model_comparison:: The distribution is automatically rescaled!
+
+
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.333333       0.666667
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.828789
+Posterior Model Probability         0.546810       0.453190
+## one_model
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a
+Priors                              1.000000
+Log Marginal Density              564.589608
+Bayes Ratio                         1.000000
+Posterior Model Probability         1.000000
+## laplace
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_b          cmp_a
+Priors                              0.250000       0.750000
+Log Marginal Density              563.708671     564.589608
+Bayes Ratio                         1.000000       7.239478
+Posterior Model Probability         0.121367       0.878633
+## harmonic_mean
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                                  cmp_a    cmp_compare
+Priors                              0.250000       0.750000
+Log Marginal Density              564.163669     562.602220
+Bayes Ratio                         1.000000       0.629495
+Posterior Model Probability         0.613687       0.386313
+## harmonic_mean_no_priors
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                            cmp_compare          cmp_a
+Priors                              0.500000       0.500000
+Log Marginal Density              562.602220     564.163669
+Bayes Ratio                         1.000000       4.765725
+Posterior Model Probability         0.173439       0.826561
+## estimator_stays
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                                  cmp_a    cmp_compare
+Priors                              0.500000       0.500000
+Log Marginal Density              564.163669     562.602220
+Bayes Ratio                         1.000000       0.209832
+Posterior Model Probability         0.826561       0.173439
+
+
+
+
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                            cmp_compare          cmp_a
+Priors                              0.400000       0.600000
+Log Marginal Density              562.602220     564.163669
+Bayes Ratio                         1.000000       7.148588
+Posterior Model Probability         0.122721       0.877279
+## estimator_reset
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                                  cmp_a    cmp_compare
+Priors                              0.500000       0.500000
+Log Marginal Density              564.163669     562.602220
+Bayes Ratio                         1.000000       0.209832
+Posterior Model Probability         0.826561       0.173439
+
+
+
+
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.500000       0.500000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.414394
+Posterior Model Probability         0.707016       0.292984
+## zero_prior
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              1.000000       0.000000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.000000
+Posterior Model Probability         1.000000       0.000000
+## zero_prior_first
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.000000       1.000000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                              NaN            Inf
+Posterior Model Probability         0.000000       1.000000
+## nan_density
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a        cmp_nan          cmp_b
+Priors                              0.300000       0.300000       0.400000
+Log Marginal Density              564.589608            NaN     563.708671
+Bayes Ratio                         1.000000            NaN       0.552526
+Posterior Model Probability              NaN            NaN            NaN
+## nan_density_first
+Model Comparison (based on Laplace approximation)
+Model                                cmp_nan          cmp_a
+Priors                              0.500000       0.500000
+Log Marginal Density                     NaN     564.589608
+Bayes Ratio                              NaN            NaN
+Posterior Model Probability              NaN            NaN
+## no_harmonic_mean
+MODEL_COMPARISON: I cant't find the modified harmonic mean estimate associated to model cmp_b
+## no_estimation
+MODEL_COMPARISON: I cant't find the Laplace approximation associated to model host
+## missing_before_file
+MODEL_COMPARISON: I cant't find the Laplace approximation associated to model host
+## ml_laplace
+MODEL_COMPARISON: Model comparison is a Bayesian approach and does not support models estimated with ML
+## ml_harmonic_mean
+MODEL_COMPARISON: Model comparison is a Bayesian approach and does not support models estimated with ML
+## earlier_results_stay
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b
+Priors                              0.300000       0.700000
+Log Marginal Density              564.589608     563.708671
+Bayes Ratio                         1.000000       0.966920
+Posterior Model Probability         0.508409       0.491591
+
+
+MODEL_COMPARISON: I cant't find the Laplace approximation associated to model host
+## noprint
+model_comparison:: The user supplied prior distribution over models is improper...
+model_comparison:: The distribution is automatically rescaled!
+## current
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_a          cmp_b    cmp_compare
+Priors                              0.300000       0.300000       0.400000
+Log Marginal Density              564.589608     563.708671     563.880286
+Bayes Ratio                         1.000000       0.414394       0.655970
+Posterior Model Probability         0.483007       0.200155       0.316838
+## current_first
+Model Comparison (based on Laplace approximation)
+Model                            cmp_compare          cmp_a
+Priors                              0.500000       0.500000
+Log Marginal Density              563.880286     564.589608
+Bayes Ratio                         1.000000       2.032612
+Posterior Model Probability         0.329749       0.670251
+## current_extension
+Model Comparison (based on Laplace approximation)
+Model                            cmp_compare          cmp_a
+Priors                              0.500000       0.500000
+Log Marginal Density              563.880286     564.589608
+Bayes Ratio                         1.000000       2.032612
+Posterior Model Probability         0.329749       0.670251
+## current_harmonic_mean
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                                  cmp_a    cmp_compare
+Priors                              0.250000       0.750000
+Log Marginal Density              564.163669     562.602220
+Bayes Ratio                         1.000000       0.629495
+Posterior Model Probability         0.613687       0.386313
+## current_name_in_folder
+Model Comparison (based on Laplace approximation)
+Model                            cmp_compare          cmp_a
+Priors                              0.500000       0.500000
+Log Marginal Density              563.880286     564.589608
+Bayes Ratio                         1.000000       2.032612
+Posterior Model Probability         0.329749       0.670251
+## empty_priors
+Model Comparison (based on Laplace approximation)
+Model                                  cmp_b          cmp_a    cmp_compare
+Priors                              0.333333       0.333333       0.333333
+Log Marginal Density              563.708671     564.589608     563.880286
+Bayes Ratio                         1.000000       2.413159       1.187221
+Posterior Odds Ratio                1.000000       2.413159       1.187221
+Posterior Model Probability         0.217373       0.524557       0.258070
+## empty_priors_harmonic_mean
+Model Comparison (based on Modified Harmonic Mean Estimator)
+Model                                  cmp_a    cmp_compare
+Priors                              0.500000       0.500000
+Log Marginal Density              564.163669     562.602220
+Bayes Ratio                         1.000000       0.209832
+Posterior Odds Ratio                1.000000       0.209832
+Posterior Model Probability         0.826561       0.173439

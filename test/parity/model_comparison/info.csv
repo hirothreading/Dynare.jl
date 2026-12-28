@@ -1,0 +1,40 @@
+# Information on the cases: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+two_priors,failed,0
+two_no_priors,failed,0
+three_no_priors,failed,0
+rescaled,failed,0
+one_prior_given,failed,0
+one_model,failed,0
+laplace,failed,0
+harmonic_mean,failed,0
+harmonic_mean_no_priors,failed,0
+estimator_stays,failed,0
+estimator_reset,failed,0
+zero_prior,failed,0
+zero_prior_first,failed,0
+nan_density,failed,0
+nan_density_first,failed,0
+same_model_twice,failed,1
+same_model_twice,message,Dynare: preprocessing failed
+no_harmonic_mean,failed,0
+no_estimation,failed,0
+missing_before_file,failed,0
+ml_laplace,failed,0
+ml_harmonic_mean,failed,0
+earlier_results_stay,failed,0
+noprint,failed,0
+no_file,failed,1
+no_file,message,Unable to find file or directory "no_such_model/Output/no_such_model_results.mat".
+extension,failed,1
+extension,message,Unable to find file or directory "cmp_a/Outputcmp_a_results.mat".
+folder,failed,1
+folder,message,Unable to find file or directory "sub/cmp_a/Output/sub/cmp_a_results.mat".
+current,failed,0
+current_first,failed,0
+current_extension,failed,0
+current_harmonic_mean,failed,0
+current_name_in_folder,failed,0
+empty_priors,failed,0
+empty_priors_harmonic_mean,failed,0

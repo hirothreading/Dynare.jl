@@ -1,0 +1,34 @@
+# The cases of the model_comparison test: name|current model|commands. The current model is host.mod under that name; as
+# cmp_compare, it has the marginal densities of MATLAB's estimation of cmp_compare.mod. sub/cmp_a holds the results of cmp_a,
+# sub/cmp_compare those of cmp_b.
+two_priors|host|model_comparison cmp_a(0.3) cmp_b(0.7);
+two_no_priors|host|model_comparison cmp_a cmp_b;
+three_no_priors|host|model_comparison cmp_b cmp_a cmp_compare;
+rescaled|host|model_comparison cmp_a(2) cmp_b(3);
+one_prior_given|host|model_comparison cmp_a(0.5) cmp_b;
+one_model|host|model_comparison cmp_a;
+laplace|host|model_comparison(marginal_density = laplace) cmp_b(0.25) cmp_a(0.75);
+harmonic_mean|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_a(0.25) cmp_compare(0.75);
+harmonic_mean_no_priors|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_compare cmp_a;
+estimator_stays|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_a cmp_compare; model_comparison cmp_compare(0.4) cmp_a(0.6);
+estimator_reset|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_a cmp_compare; model_comparison(marginal_density = laplace) cmp_a cmp_b;
+zero_prior|host|model_comparison cmp_a(1) cmp_b(0);
+zero_prior_first|host|model_comparison cmp_a(0) cmp_b(1);
+nan_density|host|model_comparison cmp_a(0.3) cmp_nan(0.3) cmp_b(0.4);
+nan_density_first|host|model_comparison cmp_nan cmp_a;
+same_model_twice|host|model_comparison cmp_a(0.4) cmp_a(0.6);
+no_harmonic_mean|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_a cmp_b;
+no_estimation|host|model_comparison cmp_a host;
+missing_before_file|host|model_comparison host no_such_model;
+ml_laplace|host|model_comparison cmp_a cmp_ml;
+ml_harmonic_mean|host|model_comparison(marginal_density = modifiedharmonicmean) cmp_ml cmp_a;
+earlier_results_stay|host|model_comparison cmp_a(0.3) cmp_b(0.7); model_comparison host cmp_a;
+noprint|host|options_.noprint = true; model_comparison cmp_a(2) cmp_b(3);
+no_file|host|model_comparison cmp_a no_such_model;
+extension|host|model_comparison 'cmp_a.mod' 'cmp_b.mod';
+folder|host|model_comparison 'sub/cmp_a' cmp_b;
+current|cmp_compare|model_comparison cmp_a(0.3) cmp_b(0.3) cmp_compare(0.4);
+current_first|cmp_compare|model_comparison cmp_compare cmp_a;
+current_extension|cmp_compare|model_comparison 'cmp_compare.mod'(0.5) cmp_a(0.5);
+current_harmonic_mean|cmp_compare|model_comparison(marginal_density = modifiedharmonicmean) cmp_a(0.25) cmp_compare(0.75);
+current_name_in_folder|cmp_compare|model_comparison 'sub/cmp_compare' cmp_a;

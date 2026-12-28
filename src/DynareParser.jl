@@ -326,6 +326,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             initval_file!(context, field)
             modfileinfo.has_initval_file = true
             @debug "$(now()): end initval"
+        elseif statementname == "model_comparison"
+            model_comparison!(context, field)
         elseif statementname == "mshocks"
             mshocks!(context, field)
             modfileinfo.has_shocks = true

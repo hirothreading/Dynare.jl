@@ -90,7 +90,7 @@ file).
 | `matched_irfs` | block | missing |  | |  |
 | `matched_irfs_weights` | block | missing |  | |  |
 | `method_of_moments` | command | missing |  | |  |
-| `model_comparison` | command | missing |  | |  |
+| `model_comparison` | command | ported |  | `test/parity/model_comparison` (31 cases on MATLAB's densities, 1e-9, and the printed text; SW2007 with four parameters against a restricted version, and NKM with the PKF against linear NKM, estimated by Dynare.jl at MATLAB's modes, 1e-9; three models with Dynare.jl's own modes, 1e-2) | From matlab/estimation/model_comparison.m (`src/estimation/model_comparison.jl`, `model_comparison!`). Results in `context.workspaces[:model_comparison]` (`ModelComparisonResults`; `r["m1"].Posterior_Model_Probability`). The densities of the other models come from `<model>/output/<model>.jls` (Dynare.jl) or, if there is none, `<model>/Output/<model>_results.mat` (MATLAB). `marginal_density` holds for the later `model_comparison` commands of the file, as in MATLAB. Not ported: the LaTeX table (no `tex` option in Dynare.jl). |
 | `shock_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (17 MATLAB runs, fs2000 and SW2007), `test/parity/sw2007/test_sw2007.jl` | Ported 2026-12-20 from matlab/shock_decomposition/shock_decomposition.m (`src/shock_decomposition.jl`); results in `results.estimation.shock_decomposition`, accessor `Dynare.shock_decomposition(var)`. Tested: `parameter_set`, `datafile`, `first_obs`, `nobs`, `init_state`, `use_shock_groups`, `nograph`, the `prefilter` error. `with_epilogue` raises an error (the preprocessor's JSON has no epilogue block; `fs_sd_epilogue` is `@test_broken`); `loglinear`, `diffuse_filter`, `diffuse_kalman_tol`, `xls_sheet`, `xls_range` raise errors; the pinned preprocessor rejects `kalman_algo`, `kalman_tol`, `forecast_type` and `use_shock_groups=default` here. Graphs through the smoother (2026-12-23, `test/parity/shock_decomposition_graphs`): as MATLAB (shock_decomposition.m sets `options_.nograph = true`, `plot_priors = 0` before evaluate_smoother.m) no prior densities and no smoother graphs; with OccBin, the OccBin smoother's figures "OccBin smoothed shocks" (whatever `nograph`), compared value by value (NKM: within 6.0e-13). SW2007: the graph files other than the decomposition's own charts equal MATLAB's (prior_mean without `nograph`, calibration, after an estimation). |
 | `shock_groups` | block | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (3 runs) | Grouping as plot_shock_decomposition.m's `make_the_groups`. |
 | `realtime_shock_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (6 runs: pools, `time_<j>` vintages, conditional and forecast decompositions, `fast_realtime`) | From matlab/shock_decomposition/realtime_shock_decomposition.m. The default `presample` is 1, as MATLAB's code. Graphs through the smoother (2026-12-23, `test/parity/shock_decomposition_graphs`): none (as MATLAB: `nograph` and `plot_priors = 0` forced); with OccBin, one set of "OccBin smoothed shocks" figures per vintage's smoother run, all saved over the same file as MATLAB (NKM, 120 observations: the 119 figures compared, within 6.0e-13). |
@@ -847,8 +847,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `$\beta$`, is valid JSON and is read with a backspace: not repairable). `read_preprocessor_json` (`src/preprocessor_json.jl`) parses
   strictly first and repairs these cases only when that fails (the values are those of MATLAB's
   `driver.m`: `Inf`, `.3`, `(-0.5)` evaluated). Not repaired (the statements are unsupported):
-  `shock_paths` (#409), `matched_irfs` (#450), `subsamples` (#621), `model_comparison` (#625),
-  `markov_switching` (#940) (`evaluate_planner_objective` with options, #626, is repaired since 2026-12-27); the error then says
+  `shock_paths` (#409), `matched_irfs` (#450), `subsamples` (#621),
+  `markov_switching` (#940) (`evaluate_planner_objective` with options, #626, is repaired since 2026-12-27, and
+  `model_comparison`, #625, since 2026-12-28); the error then says
   that the preprocessor wrote invalid JSON and names the file. `mh_jscale = .3` in a `.mod` file
   (common in published models) failed before this reader (JSON.jl 1.13.4, strict, rejects `.3`,
   `1.`, `01`, `Inf`, `(-0.5)`, `jet` and `"$\Delta$"`; checked 2026-12-22).
@@ -3104,6 +3105,27 @@ Still open:
   - Not run with these two: an MCMC, the diffuse or inversion filter, `loglinear` (the code after the search is shared); simulated
     annealing with its default options in `estimation` (`optim` shortens the cases); SolvOpt to its end on 36 parameters (once in
     MATLAB: 20587 evaluations, 124 s; not a fixture). No timing against MATLAB.
+- **`model_comparison`: `Bayes_Ratio` is the posterior odds ratio when the priors differ (code against manual; checked in MATLAB 7.2; not in
+  pydynare's list).** (2026-12-28; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the committed text
+  fixtures, and result files with the same contents; `test/parity/model_comparison`, 200 checks pass with both preprocessors, M4.) The manual: "Ratio of the marginal data density of the model relative to the one of the first declared model".
+  model_comparison.m does that only with an empty `ModelPriors` (then it also gives `Posterior_Odds_Ratio`, which the manual doesn't list);
+  otherwise it computes `exp(lmpd-lmpd(1))`, with the priors in it. The driver always passes priors (1 for a model without one), so
+  a `.mod` file never reaches the first branch. Example: `cmp_a(0.3) cmp_b(0.3) cmp_compare(0.4)` gives 0.65597 for `cmp_compare`,
+  0.49198 with equal priors. Dynare.jl follows the code; `model_comparison!(context, models)` without `priors` gives both rows.
+- **A model with an extension (pydynare #761, confirmed in MATLAB) or a folder.** `'a.mod'`: MATLAB looks for `a/Outputa_results.mat`;
+  `'sub/a'`: for `sub/a/Output/sub/a_results.mat` (not in pydynare's list): both stop. Dynare.jl reads the intended files.
+- **`'sub/m'` in `m.mod`.** MATLAB compares names without their folders and takes the current model for `sub/m` without a word;
+  Dynare.jl reads the results of `sub/m`.
+- **A NaN density** makes every posterior probability NaN, in both; the Bayes ratios of the other models stay finite. A zero prior of the
+  first model gives a Bayes ratio of NaN for it and Inf for the others, in both.
+- `oo_.Model_Comparison` keeps the models of earlier commands of the file; Dynare.jl keeps the last command's results only.
+- A missing density: MATLAB's message, no results, and the file goes on, in both. MATLAB prints "I cant't find", Dynare.jl "I can't find".
+- The preprocessor (both binaries) rejects a model named twice.
+- Manual: "comparison of models estimated with maximum likelihood is not supported": the message is reached with MATLAB's files only
+  (Dynare.jl has no maximum likelihood estimation).
+  - With both Dynare.jl's `.jls` and MATLAB's `_results.mat` present, Dynare.jl's is read, even if it has no density (MATLAB's message,
+    then a line naming the file read). Not ported: the LaTeX table. Candidates for reports: the Bayes ratio with priors, the two file
+    names, `sub/m`, the invalid JSON (#625).
 
 ## Known bugs found while porting (not yet fixed)
 
