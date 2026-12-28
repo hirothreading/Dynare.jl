@@ -156,12 +156,14 @@ row of the data file) and `nobs` from the command, else those of the previous es
 `calib_smoother` command (`context.work.data`, the sample they used: MATLAB's `options_`
 persists from one command to the next), else 1 and the whole file. Without any data file, the
 sample of the previous estimation is the data (its rows are numbered as in the data file when
-it has no dates). Returns `(Y, periods, first_obs, nobs, datafile)`, `Y` observed variable ×
+it has no dates). After a `data` command, its sample ([`data_command_dataset`](@ref)). Returns `(Y, periods, first_obs, nobs, datafile)`, `Y` observed variable ×
 period (`missing` where not observed).
 """
 function smoother_dataset(context::Context, opts::SmootherCommandOptions, command::AbstractString)
     varobs = context.work.observed_variables
     isempty(varobs) && error("$command: no observed variables (varobs)")
+    data_command = data_command_dataset(context, opts, command)
+    data_command === nothing || return data_command
     datafile = isempty(opts.datafile) ? context.work.datafile : opts.datafile
     previous = context.work.data
     has_previous = !isempty(previous) && size(previous, 1) > 0

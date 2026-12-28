@@ -1,0 +1,16 @@
+# First column of a CSV data file, three rows: name|label 1|label 2|label 3 (make_fixtures.m and the test write each file)
+yearly_Y|1901Y|1902Y|1903Y
+yearly_a|1901a|1902a|1903a
+yearly_number|1901|1902|1903
+biannual_H|1950H1|1950H2|1951H1
+biannual_s|1950s2|1951s1|1951s2
+quarterly_Q|1950Q1|1950Q2|1950Q3
+quarterly_q|1950q4|1951q1|1951q2
+monthly_M|1950M11|1950M12|1951M1
+monthly_m|1950m1|1950m2|1950m3
+weekly_W|1950W51|1950W52|1951W1
+daily|2000-02-28|2000-02-29|2000-03-01
+quarterly_dash|1950-Q1|1950-Q2|1950-Q3
+monthly_dash|1950-01|1950-02|1950-03
+not_contiguous|1950Q1|1950Q3|1951Q1
+word|first|second|third

@@ -282,6 +282,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_stoch_simul = true
         elseif statementname == "dsample"
             dsample!(context, field)
+        elseif statementname == "estimation_data"
+            # the command data(file = ...) (src/estimation/data.jl)
+            data_command!(context, field)
         elseif statementname == "dynasave"
             dynasave!(context, field)
         elseif statementname == "dynatype"
@@ -324,6 +327,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_histval = true
         elseif statementname == "homotopy"
             homotopy_setup!(context, field)
+        elseif statementname == "init2shocks"
+            init2shocks!(context, field)
         elseif statementname == "initial_condition_decomposition"
             initial_condition_decomposition!(context, field)
         elseif statementname == "initval"

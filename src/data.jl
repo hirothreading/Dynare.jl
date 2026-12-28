@@ -17,12 +17,22 @@ function data!(datafile::AbstractString;
                                          last,
                                          nobs
                                          )
-    if length(variables) == 0
-        context.work.data = copy(aat[startperiod:lastperiod, :])
-    else
-        context.work.data = copy(aat[startperiod:lastperiod, Symbol.(variables)])
-    end
+    context.work.data = data_periods(aat, startperiod, lastperiod, variables)
     return context.work.data
+end
+
+# the rows of `aat` from period `start` to period `last` (by their labels, whatever the first label is) and the columns
+# `variables` (all if empty)
+function data_periods(aat::AxisArrayTable, start, last, variables)
+    labels = row_labels(aat)
+    row1, row2 = findfirst(==(start), labels), findfirst(==(last), labels)
+    (row1 === nothing || row2 === nothing) &&
+        error("the periods $start to $last are not all in the data ($(labels[1]) to $(labels[end]))")
+    names = column_labels(aat)
+    columns = isempty(variables) ? collect(eachindex(names)) : [findfirst(==(Symbol(v)), names) for v in variables]
+    any(isnothing, columns) &&
+        error("the variable(s) $(join(variables[isnothing.(columns)], ", ")) are not in the data")
+    return AxisArrayTable(Matrix(aat)[row1:row2, columns], labels[row1:row2], names[columns])
 end
 
 function data_(datafile::AbstractString,
@@ -41,6 +51,17 @@ function data_(datafile::AbstractString,
     else
         error("Unrecognized type")
     end 
+    if Ta != Int && start isa Int && start > typemin(Int)
+        # a data file with dates and the option first_obs = INTEGER: the row of the file (makedataset.m:
+        # dataset_.dates(options_.first_obs))
+        1 <= start <= size(aat, 1) ||
+            error("first_obs = $start is not a row of the data file $datafile ($(size(aat, 1)) observations)")
+        # the trends are counted from the first row of the file, but the sample doesn't keep the row number
+        # when it has dates (likelihood_first_period)
+        start > 1 && has_measurement_trends(context) &&
+            error("first_obs = $start with deterministic or observation trends and a data file with dates ($datafile) is not supported yet")
+        start = row_labels(aat)[start]
+    end
     Ts = typeof(start)
     Tl = typeof(last)
     ny = length(variables)
@@ -98,7 +119,7 @@ function get_data!(context::Context,
     elseif !isempty(data)
         first_obs == Undated(typemin(Int)) && (first_obs = row_labels(data)[1])
         last_obs == Undated(typemin(Int)) && (last_obs = row_labels(data)[end])
-        context.work.data = copy(data[first_obs:last_obs, Symbol.(variables)])
+        context.work.data = data_periods(data, first_obs, last_obs, variables)
     else
         error("needs datafile or data argument")
     end
@@ -125,7 +146,7 @@ function get_transposed_data!(context::Context,
     elseif !isempty(data)
         first_obs == Undated(typemin(Int)) && (first_obs = row_labels(data)[1])
         last_obs == Undated(typemin(Int)) && (last_obs = row_labels(data)[end])
-        context.work.data = copy(data[first_obs:last_obs, Symbol.(variables)])
+        context.work.data = data_periods(data, first_obs, last_obs, variables)
     else
         error("needs datafile or data argument")
     end
@@ -298,15 +319,15 @@ function periodparse(period::Union{AbstractString, Number, Date})::ExtendedDates
 end
 
 """
-    resolve_datafile(datafile)
+    resolve_datafile(datafile; readable = (".csv", ".mat"))
 
 The file that MATLAB Dynare 7.2 reads for the `datafile` option (matlab/utilities/dataset/
 makedataset.m): `datafile` itself if it has an extension; otherwise the only file of its folder
 (the current folder for a bare name) named `datafile` plus one of the extensions m, mat, csv,
-xls, xlsx, with an error if there is none or more than one. Dynare.jl reads .csv and .mat files;
-the other extensions raise an error.
+xls, xlsx, with an error if there is none or more than one. The files with an extension outside
+`readable` raise an error (Dynare.jl reads .csv and .mat files, and .m files in the `data` command).
 """
-function resolve_datafile(datafile::AbstractString)
+function resolve_datafile(datafile::AbstractString; readable = (".csv", ".mat"))
     allowed = ("m", "mat", "csv", "xls", "xlsx")
     path = datafile
     if isempty(splitext(datafile)[2])
@@ -322,8 +343,8 @@ function resolve_datafile(datafile::AbstractString)
         path = "$datafile.$(only(available))"
     end
     ext = lowercase(splitext(path)[2])
-    ext in (".csv", ".mat") ||
-        error("datafile: $path: only .csv and .mat data files are supported yet (not $ext)")
+    ext in readable ||
+        error("datafile: $path: only $(join(readable, ", ", " and ")) data files are supported yet (not $ext)")
     return path
 end
 
@@ -356,19 +377,28 @@ function read_datafile(datafile::AbstractString, variables::AbstractVector = Str
     return AxisArrayTable(data, Undated(1):Undated(nobs), Symbol.(names))
 end
 
+"""
+    MyAxisArrayTable(filename)
+
+The data of a CSV file. The dates of the observations are in a column named date, dates, period, periods or time, or
+in the first column if it has no name or holds text, as in MATLAB (dseries/src/read/load_csv_file_data.m, Dynare 7.2,
+takes a first column of text for dates). They are written as Dynare writes them ([`datafile_date`](@ref): `1901Y`, `1901A`,
+`1950S1` or `1950H1`, `1950Q1`, `1950M1`, `1950W1`, in capitals or not, `1950-01-31`), or `1901`, `1950-Q1`, `1950-M01`, which
+MATLAB doesn't accept. As MATLAB, the first date dates the first row and the next rows follow it (with a warning if
+the dates of the file say otherwise). Without dates, the rows are 1, 2, ... (undated).
+"""
 function MyAxisArrayTable(filename)
-    table = CSV.File(filename)
+    table = CSV.File(filename; stringtype = String)
     cols = AxisArrayTables.Tables.columnnames(table)
     data = (AxisArrayTables.Tables.matrix((;ntuple(i -> Symbol(i) => Tables.getcolumn(table, i), length(cols))...)))
     for (icol, name) in enumerate(cols)
-        if uppercase(String(name)) in ["DATE", "DATES", "PERIOD", "PERIODS", "TIME", "COLUMN1"]
-            periodtype = typeof(periodparse(data[1, icol]))
-            rows = []
-            if periodtype == YearSE
-                foreach(x -> push!(rows, periodtype(Int(x))), data[:, icol])
-            else
-                foreach(x -> push!(rows, periodtype(x)), data[:, icol])
-            end 
+        if uppercase(String(name)) in ["DATE", "DATES", "PERIOD", "PERIODS", "TIME", "COLUMN1"] ||
+           (icol == 1 && !isempty(data) && data[1, 1] isa Union{AbstractString, Date})
+            labels = data[:, icol]
+            # the text of the file: CSV reads 1950-01 as the day 1950-01-01
+            any(x -> x isa Date, labels) &&
+                (labels = collect(Tables.getcolumn(CSV.File(filename; stringtype = String, types = String, select = [icol]), 1)))
+            rows = datafile_periods(labels, filename)
             k = union(1:icol-1, icol+1:size(data,2))
             aat = AxisArrayTable(Matrix{Union{Float64, Missing}}(data[:, k]), rows, cols[k])
             return aat
@@ -377,6 +407,38 @@ function MyAxisArrayTable(filename)
     rows = Undated(1):Undated(size(data,1))
     aat = AxisArrayTable(data, rows, cols)
     return aat
+end
+
+# a date written as MATLAB's dates class accepts it: dseries_date, and the letters A (year) and H (half-year)
+function datafile_date(s::AbstractString)
+    m = match(r"^(-?\d+)(?:([Aa])|[Hh]([12]))$", strip(s))
+    m === nothing && return dseries_date(s)
+    y = parse(Int, m.captures[1])
+    return m.captures[2] !== nothing ? YearSE(y) : SemesterSE(y, parse(Int, m.captures[3]))
+end
+
+# the periods of the rows of a data file from its column of dates
+function datafile_periods(labels, filename)
+    period(x::AbstractString) = datafile_date(x)
+    period(x) = periodparse(x)
+    first_period = try
+        period(labels[1])
+    catch
+        error("$filename: $(labels[1]) in the column of dates is not a date")
+    end
+    # (Undated is Int)
+    step(i) = first_period isa Int ? i : typeof(first_period).parameters[1](i)
+    rows = [first_period + step(i - 1) for i in eachindex(labels)]
+    same(i) = try
+        x = labels[i]
+        (x isa Number && !(first_period isa Int) ? typeof(first_period)(Int(x)) : x isa Number ? Int(x) : period(x)) == rows[i]
+    catch
+        false
+    end
+    i = findfirst(!same, eachindex(labels))
+    i === nothing ||
+        @warn "$filename: row $i is dated $(labels[i]) in the file, but the rows are numbered from the first date ($(labels[1])), as in MATLAB Dynare: $(rows[i])"
+    return rows
 end
 
 function is_continuous(periods::Vector{ExtendedDates.DatePeriod})

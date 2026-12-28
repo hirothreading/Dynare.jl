@@ -1,5 +1,5 @@
 # Historical shock decompositions: shock_decomposition, realtime_shock_decomposition,
-# initial_condition_decomposition, squeeze_shock_decomposition, the shock_groups block and the
+# initial_condition_decomposition, squeeze_shock_decomposition, the shock_groups and init2shocks blocks and the
 # numerical part of plot_shock_decomposition.
 # Ported from matlab/shock_decomposition/shock_decomposition.m, realtime_shock_decomposition.m,
 # initial_condition_decomposition.m, squeeze_shock_decomposition.m, plot_shock_decomposition.m
@@ -168,6 +168,34 @@ function decomposition_options(field::Dict{String, Any}, command::AbstractString
     return opts, other
 end
 
+# MATLAB's options_ persist: the data file, the sample and the parameter set that a decomposition command doesn't set are
+# those of the decomposition commands before it. An estimation or a calib_smoother in between (which replaces
+# context.work.data) sets the sample again
+function keep_decomposition_options!(context::Context, opts::SmootherCommandOptions)
+    context.workspaces[:decomposition_options] =
+        (parameter_set = opts.parameter_set, datafile = opts.datafile, first_obs = opts.first_obs, nobs = opts.nobs,
+         data = context.work.data)
+    return nothing
+end
+
+function use_last_decomposition_options!(context::Context, opts::SmootherCommandOptions)
+    last_opts = get(context.workspaces, :decomposition_options, nothing)
+    last_opts === nothing && return opts
+    isempty(opts.parameter_set) && (opts.parameter_set = last_opts.parameter_set)
+    if last_opts.data === context.work.data
+        isempty(opts.datafile) && (opts.datafile = last_opts.datafile)
+        opts.first_obs == 0 && (opts.first_obs = last_opts.first_obs)
+        opts.nobs == 0 && (opts.nobs = last_opts.nobs)
+    end
+    return opts
+end
+
+# the data of a decomposition: those of the data command, if there was one (src/estimation/data.jl)
+function decomposition_dataset(context::Context, opts::SmootherCommandOptions, command::AbstractString)
+    data = data_command_dataset(context, opts, command)
+    return data === nothing ? smoother_dataset(context, opts, command) : data
+end
+
 """
     shock_groups!(context, field)
 
@@ -221,6 +249,57 @@ function shock_groups_of(context::Context, use_shock_groups, command::AbstractSt
 end
 
 """
+    init2shocks!(context, field)
+
+Handles the `init2shocks` block (MATLAB's `M_.init2shocks.<name>`, default name `default`): pairs of an endogenous
+variable and the shock to which the option `init2shocks` of `plot_shock_decomposition` attributes the contribution of
+its initial value. A block with the name of an earlier one replaces it. Stored in `context.workspaces[:init2shocks]`.
+"""
+function init2shocks!(context::Context, field::Dict{String, Any})
+    pairs = Pair{String, String}[]
+    for g in field["groups"]
+        endogenous, exogenous = String(g["endogenous"]), String(g["exogenous"])
+        is_endogenous(endogenous, context.symboltable) || error("init2shocks: $endogenous is not an endogenous variable")
+        is_exogenous(exogenous, context.symboltable) || error("init2shocks: $exogenous is not an exogenous variable")
+        push!(pairs, endogenous => exogenous)
+    end
+    blocks = get!(() -> Dict{String, Vector{Pair{String, String}}}(), context.workspaces, :init2shocks)
+    blocks[String(get(field, "name", "default"))] = pairs
+    return nothing
+end
+
+function init2shocks_of(context::Context, name::AbstractString, command::AbstractString)
+    blocks = get(context.workspaces, :init2shocks, nothing)
+    (blocks === nothing || !haskey(blocks, name)) && error("$command: there is no init2shocks block named $name")
+    return blocks[name]
+end
+
+"""
+    init2shocks_decomposition(z, initval, pairs, endogenous_names, exogenous_names) -> (z, labels)
+
+The step `init2shocks` of plot_shock_decomposition.m (Dynare 7.2) on the shock decomposition `z` (variable × (shocks,
+initial values, smoothed) × period): for each pair of `pairs`, the contribution of the initial value of the endogenous
+variable (its column of the decomposition of the initial conditions `initval`) goes from the initial values to the shock.
+`labels`: the names of the shocks, `<shock> + <variable>` for those of the pairs.
+"""
+function init2shocks_decomposition(z::Array{Float64, 3}, initval::Array{Float64, 3}, pairs, endogenous_names, exogenous_names)
+    T = size(z, 3)
+    size(initval, 3) >= T ||
+        error("plot_shock_decomposition: init2shocks: the decomposition of the initial conditions has $(size(initval, 3)) periods, " *
+              "the shock decomposition $T (it was computed on another sample)")
+    z = copy(z)
+    labels = String.(exogenous_names)
+    for (endogenous, exogenous) in pairs
+        j = findfirst(==(endogenous), endogenous_names)
+        k = findfirst(==(exogenous), exogenous_names)
+        labels[k] *= " + $endogenous"
+        z[:, k, :] .+= view(initval, :, j, 1:T)
+        z[:, end - 1, :] .-= view(initval, :, j, 1:T)
+    end
+    return z, labels
+end
+
+"""
     shock_decomposition!(context, field)
 
 Handles `shock_decomposition`. Ported from matlab/shock_decomposition/shock_decomposition.m
@@ -242,13 +321,15 @@ function shock_decomposition!(context::Context, field::Dict{String, Any})
                                         ("no_graph.shock_decomposition", "shock_decomp.init_state",
                                          "plot_shock_decomp.use_shock_groups"))
     check_not_squeezed(context, command, (REALTIME_DECOMPOSITIONS..., :initval_decomposition))
+    use_last_decomposition_options!(context, opts)
     endo = String.(get_endogenous(context.symboltable))
     varlist = String.(get(field, "symbol_list", String[]))
     isempty(varlist) && (varlist = endo[1:context.models[1].original_endogenous_nbr])
     varlist = endo[varlist_indices(varlist, endo)]
     init_state = Int(get(other, "shock_decomp.init_state", 0))
     parameter_set = shock_decomposition_parameter_set(context, opts.parameter_set, command)
-    data = smoother_dataset(context, opts, command)
+    data = decomposition_dataset(context, opts, command)
+    keep_decomposition_options!(context, opts)
     varobs = context.work.observed_variables
     s, _, dr = evaluate_smoother!(context, data.Y, varobs, opts; command = command, parameter_set = parameter_set,
                                   first_obs = data.first_obs, store = false)
@@ -290,6 +371,7 @@ function realtime_shock_decomposition!(context::Context, field::Dict{String, Any
                                          "shock_decomp.save_realtime", "shock_decomp.fast_realtime",
                                          "plot_shock_decomp.use_shock_groups"))
     check_not_squeezed(context, command, (REALTIME_DECOMPOSITIONS..., :shock_decomposition, :initval_decomposition))
+    use_last_decomposition_options!(context, opts)
     endo = String.(get_endogenous(context.symboltable))
     varlist = String.(get(field, "symbol_list", String[]))
     isempty(varlist) && (varlist = endo[1:context.models[1].original_endogenous_nbr])
@@ -305,8 +387,11 @@ function realtime_shock_decomposition!(context::Context, field::Dict{String, Any
     fast_realtime = tolist(get(other, "shock_decomp.fast_realtime", Int[]))
     (opts.nobs == 0 && (isempty(context.work.data) || size(context.work.data, 1) == 0)) &&
         error("realtime_shock_decomposition: the nobs-option must be set.")
-    data = smoother_dataset(context, opts, command)
-    nobs = data.nobs
+    data = decomposition_dataset(context, opts, command)
+    keep_decomposition_options!(context, opts)
+    # after a data command, nobs limits the vintages (MATLAB runs the smoother on the whole sample for each of them:
+    # makedataset.m doesn't read options_.nobs then)
+    nobs = opts.nobs > 0 ? min(opts.nobs, data.nobs) : data.nobs
     varobs = context.work.observed_variables
     n = context.models[1].endogenous_nbr
     nshocks = context.models[1].exogenous_nbr
@@ -456,30 +541,7 @@ function initial_condition_decomposition!(context::Context, field::Dict{String, 
     varlist = endo[varlist_indices(varlist, endo)]
     sd0 = context.results.model_results[1].estimation.shock_decomposition
     if sd0 === nothing || sd0.initval_decomposition === nothing
-        check_not_squeezed(context, command, (REALTIME_DECOMPOSITIONS..., :shock_decomposition))
-        parameter_set = shock_decomposition_parameter_set(context, opts.parameter_set, command)
-        data = smoother_dataset(context, opts, command)
-        varobs = context.work.observed_variables
-        s, _, dr = evaluate_smoother!(context, data.Y, varobs, opts; command = command, parameter_set = parameter_set,
-                                      first_obs = data.first_obs, store = false)
-        s === nothing && error("$command: the smoother failed")
-        dev = smoothed_deviations(s, dr)
-        n, gend = size(dev)
-        z = zeros(n, n + 2, gend)
-        z[:, n + 2, :] .= dev
-        for i in 1:n
-            z[i, i, 1] = dev[i, 1]
-        end
-        for i in 1:gend
-            if i > 1
-                z[:, 1:n, i] .= dr.ghx * z[dr.states, 1:n, i - 1]
-            end
-            z[:, n + 1, i] .= z[:, n + 2, i] .- vec(sum(z[:, 1:n, i], dims = 2))
-        end
-        sd = shock_decomposition_results(context)
-        sd.initval_decomposition = z
-        sd.parameter_set["initval_decomposition"] = parameter_set
-        sd.periods = collect(Any, data.periods)
+        compute_initval_decomposition!(context, opts, command)
     end
     plot_shock_decomposition_core(context, varlist; initval = true,
                                   steadystate = get(other, "initial_condition_decomp.steadystate", false) != false,
@@ -489,6 +551,37 @@ function initial_condition_decomposition!(context::Context, field::Dict{String, 
                                   fig_name = String(get(other, "initial_condition_decomp.fig_name", "")),
                                   formats = graph_formats(get(other, "initial_condition_decomp.graph_format", "eps")),
                                   display = !get(other, "initial_condition_decomp.nodisplay", false), record = false)
+    return nothing
+end
+
+# The computation of initial_condition_decomposition.m, stored in `initval_decomposition` (without a graph: MATLAB's call
+# with varlist = 0).
+function compute_initval_decomposition!(context::Context, opts::SmootherCommandOptions, command::AbstractString)
+    check_not_squeezed(context, command, (REALTIME_DECOMPOSITIONS..., :shock_decomposition))
+    use_last_decomposition_options!(context, opts)
+    parameter_set = shock_decomposition_parameter_set(context, opts.parameter_set, command)
+    data = decomposition_dataset(context, opts, command)
+    varobs = context.work.observed_variables
+    s, _, dr = evaluate_smoother!(context, data.Y, varobs, opts; command = command, parameter_set = parameter_set,
+                                  first_obs = data.first_obs, store = false)
+    s === nothing && error("$command: the smoother failed")
+    dev = smoothed_deviations(s, dr)
+    n, gend = size(dev)
+    z = zeros(n, n + 2, gend)
+    z[:, n + 2, :] .= dev
+    for i in 1:n
+        z[i, i, 1] = dev[i, 1]
+    end
+    for i in 1:gend
+        if i > 1
+            z[:, 1:n, i] .= dr.ghx * z[dr.states, 1:n, i - 1]
+        end
+        z[:, n + 1, i] .= z[:, n + 2, i] .- vec(sum(z[:, 1:n, i], dims = 2))
+    end
+    sd = shock_decomposition_results(context)
+    sd.initval_decomposition = z
+    sd.parameter_set["initval_decomposition"] = parameter_set
+    sd.periods = collect(Any, data.periods)
     return nothing
 end
 
@@ -531,12 +624,14 @@ graph_formats(v) = v isa AbstractVector ? String.(v) : [String(v)]
 """
     plot_shock_decomposition_core(context, varlist; realtime = 0, vintage = 0, use_shock_groups = "",
                                   type = "", diff = false, flip = false, initval = false, graph = true,
-                                  display = true, record = true, formats = ["png"], fig_name = "")
+                                  display = true, record = true, formats = ["png"], fig_name = "", init2shocks = "")
 
 The numerical steps of matlab/shock_decomposition/plot_shock_decomposition.m (Dynare 7.2) and the
 graphs (`graph`): the decomposition to plot (`realtime` 0: `shock_decomposition` (or, with
 `initval`, `initval_decomposition`); 1: the realtime pool or vintage `time_<vintage>`; 2: the
-conditional (one-step ahead) pool or vintage; 3: the forecast pool or vintage), the grouping of
+conditional (one-step ahead) pool or vintage; 3: the forecast pool or vintage), the attribution of
+initial values to shocks (`init2shocks`: the name of a block, [`init2shocks_decomposition`](@ref); as in MATLAB, only
+with `realtime` 0, and the decomposition of the initial conditions is computed and stored if it wasn't), the grouping of
 the shocks (`use_shock_groups`: [`shock_groups_decomposition`](@ref)), `diff` (first
 differences), `type` (`qoq`, default: as is; `yoy`: sums of four periods; `aoa` is not supported
 yet), `flip` (sign change). One graph per variable of `varlist`, saved in the model's `graphs`
@@ -548,7 +643,8 @@ function plot_shock_decomposition_core(context::Context, varlist; realtime::Int 
                                        use_shock_groups = "", type::AbstractString = "", diff::Bool = false,
                                        flip::Bool = false, initval::Bool = false, graph::Bool = true,
                                        display::Bool = true, record::Bool = true, formats = ["png"],
-                                       fig_name::AbstractString = "", steadystate::Bool = false)
+                                       fig_name::AbstractString = "", steadystate::Bool = false,
+                                       init2shocks::AbstractString = "")
     command = "plot_shock_decomposition"
     sd = context.results.model_results[1].estimation.shock_decomposition
     sd === nothing && error("$command: no shock decomposition is stored (run shock_decomposition first)")
@@ -583,6 +679,18 @@ function plot_shock_decomposition_core(context::Context, varlist; realtime::Int 
     end
     labels = initval ? vcat(sd.endogenous_names, ["Shocks", "Smoothed"]) :
              vcat(sd.exogenous_names, ["Initial values", "Smoothed"])
+    init2shocks != "" && (initval || realtime != 0) && (init2shocks = "")
+    if init2shocks != ""
+        pairs = init2shocks_of(context, init2shocks, command)
+        if sd.initval_decomposition === nothing
+            opts = SmootherCommandOptions(parameter_set = parameter_set)
+            periods0 = sd.periods
+            compute_initval_decomposition!(context, opts, "initial_condition_decomposition")
+            sd.periods = periods0
+        end
+        z, shock_labels = init2shocks_decomposition(z, sd.initval_decomposition, pairs, sd.endogenous_names, sd.exogenous_names)
+        labels = vcat(shock_labels, ["Initial values", "Smoothed"])
+    end
     if !initval && use_shock_groups != "" && use_shock_groups != false
         z, labels = shock_groups_decomposition(z, shock_groups_of(context, use_shock_groups, command), sd.exogenous_names)
     end
@@ -609,11 +717,12 @@ function plot_shock_decomposition_core(context::Context, varlist; realtime::Int 
         mkpath(path)
         what = initval ? "initval_decomposition" : "shock_decomposition"
         title0 = (initval ? "Initial condition decomposition" : "Historical shock decomposition") *
-                 (isempty(fig_name) ? "" : " $fig_name") * (isempty(parameter_set) ? "" : " ($parameter_set)")
+                 (isempty(fig_name) ? "" : " $fig_name") * (isempty(init2shocks) ? "" : " init2shocks") *
+                 (isempty(parameter_set) ? "" : " ($parameter_set)")
         for i in i_var
             name = rows[i]
             plot_shock_decomposition_graph(z[i, :, :], labels, labs, "$title0: $name",
-                                           joinpath(path, "$(basename(context.modfileinfo.modfilepath))_$(what)$(isempty(type) ? "" : "_" * type)_$(name)");
+                                           joinpath(path, "$(basename(context.modfileinfo.modfilepath))_$(what)$(isempty(type) ? "" : "_" * type)$(isempty(init2shocks) ? "" : "_init2shocks")_$(name)");
                                            formats = formats, display = display)
         end
     end
@@ -624,29 +733,30 @@ end
     plot_shock_decomposition!(context, field)
 
 Handles `plot_shock_decomposition` ([`plot_shock_decomposition_core`](@ref)): options `realtime`,
-`vintage`, `use_shock_groups`, `type` (`qoq`, `yoy`), `diff`, `flip`, `fig_name`,
+`vintage`, `use_shock_groups`, `init2shocks`, `type` (`qoq`, `yoy`), `diff`, `flip`, `fig_name`,
 `graph_format`, `nodisplay`, `nograph` (the plotted variables are still recorded, as in MATLAB);
 the others raise an error. As MATLAB's set_default_plot_shock_decomposition_options.m, the
-options don't persist from one call to the next.
+options don't persist from one call to the next. Returns what
+[`plot_shock_decomposition_core`](@ref) returns.
 """
 function plot_shock_decomposition!(context::Context, field::Dict{String, Any})
     command = "plot_shock_decomposition"
     o = Dict{String, Any}()
     for (k, v) in get(field, "options", Dict{String, Any}())
         key = replace(k, r"^plot_shock_decomp\." => "")
-        key in ("realtime", "vintage", "use_shock_groups", "type", "diff", "flip", "fig_name", "graph_format",
+        key in ("realtime", "vintage", "use_shock_groups", "init2shocks", "type", "diff", "flip", "fig_name", "graph_format",
                 "nodisplay", "no_graph.plot_shock_decomposition") ||
             error("$command: option $key is not supported yet")
         o[key] = v
     end
     tobool(v) = v != false && v != 0
-    plot_shock_decomposition_core(context, String.(get(field, "symbol_list", String[]));
+    return plot_shock_decomposition_core(context, String.(get(field, "symbol_list", String[]));
                                   realtime = Int(get(o, "realtime", 0)), vintage = Int(get(o, "vintage", 0)),
                                   use_shock_groups = get(o, "use_shock_groups", ""), type = String(get(o, "type", "")),
                                   diff = tobool(get(o, "diff", false)), flip = tobool(get(o, "flip", false)),
                                   fig_name = String(get(o, "fig_name", "")),
                                   formats = graph_formats(get(o, "graph_format", "eps")),
                                   display = !tobool(get(o, "nodisplay", false)),
-                                  graph = !tobool(get(o, "no_graph.plot_shock_decomposition", false)))
-    return nothing
+                                  graph = !tobool(get(o, "no_graph.plot_shock_decomposition", false)),
+                                  init2shocks = String(get(o, "init2shocks", "")))
 end

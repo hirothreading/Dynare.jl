@@ -373,6 +373,8 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     elseif !isempty(sampler.scale_file)
         opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, dirname(context.modfileinfo.modfilepath))
     end
+    # the sample of the data command in the place of datafile, first_obs and nobs (data.jl)
+    data_command_options!(context, opt)
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     check_posterior_sampler(sampler, options)

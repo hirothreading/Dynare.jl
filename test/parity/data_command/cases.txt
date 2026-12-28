@@ -1,0 +1,32 @@
+# The option and error cases of the data command: name|statements after toy_common.inc (make_fixtures.m and the test
+# write <name>.mod from each line; EST stands for the options mode_compute=0, mh_replic=0, plot_priors=0, nograph)
+toy_plain|data(file='nkm_data.csv'); estimation(EST);
+toy_no_extension|data(file=nkm_dated); estimation(EST);
+toy_two_commands|data(file='nkm_data.csv', nobs=40); data(file='nkm_dated.csv', first_obs=1911Y); estimation(EST);
+toy_nobs_first_command|data(file='nkm_data.csv', nobs=40, first_obs=5Y); data(file='nkm_data.csv'); estimation(EST);
+toy_last_and_nobs|data(file='nkm_data.csv', first_obs=11Y, last_obs=20Y, nobs=10); estimation(EST);
+toy_last_and_nobs_inconsistent|data(file='nkm_data.csv', first_obs=11Y, last_obs=20Y, nobs=12); estimation(EST);
+toy_last_beyond|data(file='nkm_data.csv', last_obs=121Y); estimation(EST);
+toy_nobs_beyond|data(file='nkm_data.csv', first_obs=11Y, nobs=111); estimation(EST);
+toy_first_before|data(file='nkm_dated.csv', first_obs=1900Y); estimation(EST);
+toy_last_before_first|data(file='nkm_data.csv', first_obs=20Y, last_obs=10Y); estimation(EST);
+toy_frequency|data(file='nkm_dated.csv', first_obs=1911Q1); estimation(EST);
+toy_no_file|data(file='no_such_file.csv'); estimation(EST);
+toy_no_file_no_extension|data(file=no_such_file); estimation(EST);
+toy_unused|data(file='no_such_file.csv');
+toy_datafile_too|data(file='nkm_data.csv'); estimation(datafile='nkm_data.csv', EST);
+toy_datafile_before|estimation(datafile='nkm_data.csv', EST); data(file='nkm_data.csv'); estimation(EST);
+toy_xls_options|data(file='nkm_data.csv', xls_sheet=s, xls_range=A1:B2); estimation(EST);
+toy_series_unknown|data(series=no_such_series); estimation(EST);
+toy_trend|observation_trends; yg (0.0001); end; data(file='nkm_data.csv', first_obs=11Y, nobs=100); estimation(diffuse_filter, EST);
+toy_trend_datafile|observation_trends; yg (0.0001); end; estimation(datafile='nkm_data.csv', first_obs=11, nobs=100, diffuse_filter, EST);
+toy_trend_first_obs|observation_trends; yg (0.0001); end; data(file='nkm_data.csv', first_obs=11Y, nobs=100); estimation(diffuse_filter, first_obs=11, EST);
+toy_trend_datafile_dated|observation_trends; yg (0.0001); end; estimation(datafile='nkm_dated.csv', first_obs=11, nobs=100, diffuse_filter, EST);
+toy_calib_smoother|data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); calib_smoother(parameter_set=calibration);
+toy_calib_smoother_options|data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); calib_smoother(parameter_set=calibration, first_obs=5, nobs=20);
+toy_calib_smoother_datafile|data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); calib_smoother(parameter_set=calibration, datafile='nkm_data.csv');
+toy_calib_smoother_trend|observation_trends; yg (0.0001); end; data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); calib_smoother(parameter_set=calibration);
+toy_calib_smoother_trend_first|observation_trends; yg (0.0001); end; data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); calib_smoother(parameter_set=calibration, first_obs=5);
+toy_bvar|data(file='nkm_data.csv'); bvar_density(first_obs=5, nobs=50) 2;
+toy_het|heteroskedastic_shocks; var e; periods 1913Y:1920Y; values 0.03; end; data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); estimation(heteroskedastic_filter, EST);
+toy_het_rows|heteroskedastic_shocks; var e; periods 3:10; values 0.03; end; data(file='nkm_dated.csv', first_obs=1911Y, nobs=50); estimation(heteroskedastic_filter, EST);
