@@ -38,7 +38,7 @@ The commands of the test suite have `optim=('NumgradAlgorithm',3)` and `silent_o
 - The MCMC on MATLAB's random numbers (as `../mcmc`: draws 1e-10, log posterior 1e-6, modified harmonic mean 1e-8).
 - The posterior IRFs of the DSGE model and of the VAR on MATLAB's parameter draws and normal numbers: mean, median, variance, HPD interval, deciles.
 - The smoother of the DSGE model at MATLAB's mode (`sw_calibrated`), on the sample with its initial observations.
-- `behaviour_cases.txt`, `matlab_behaviour.txt`: other options and what MATLAB rejects. MATLAB's messages are compared as text (its dates `1Y`, `2Y` of a file without
+- `behaviour_cases.txt`, `matlab_behaviour.txt`, `behaviour_noise.csv`: other options and what MATLAB rejects. Where a case runs, the value of the objective at the starting values is compared: it is a point of the likelihood of `growth.mod`, listed as ill conditioned below, so with the measured-noise criterion and MATLAB's own move at that point (`behaviour_noise.csv`, written by `make_behaviour.m`; 6.3e-7 for the four cases with three lags, where the plain tolerance is 4.2e-7; the case without lags moves by 1.5e-11 and keeps the plain rule). MATLAB's messages are compared as text (its dates `1Y`, `2Y` of a file without
   dates are the numbers of the rows here).
 
 ## Listed as ill conditioned

@@ -3661,7 +3661,12 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     regressors, and hessian.m divides rounding of 1e-11 by the product of two small steps: gap 2e-4 against 1e-6); the end of the newrat search with an infinite
     weight, on the upper bound of a prior (8.5e-5 against 1e-6; Dynare.jl's value is the lower one); the points of the small model in levels (moments not centred, a
     covariance matrix that is a difference of numbers 1e4 times larger: 4.5e-9 against 1e-9 at the weight 25). The ends of the other searches keep the plain
-    tolerances: the Mac Pro must say whether they hold there.
+    tolerances, and hold on the Mac Pro too.
+  - *Found by the first run on the Mac Pro* (2026-12-28, both Julia versions, both preprocessors): four checks of "other options" compared the objective of
+    `growth.mod` at its starting values with the plain rule, and missed it there (-419.6924032721556 against MATLAB's -419.69240393481948 of the M4: 1.6e-9
+    relative; 6.8e-10 on the M4). They are points of the same likelihood as the group listed above and were left out of it by oversight: `make_behaviour.m` now
+    measures MATLAB's own move there (`behaviour_noise.csv`: 6.3e-7 under the standard perturbation, the size of the gap), and the test applies the measured-noise
+    criterion to them. `matlab_behaviour.txt` came out identical in that run. The case without lags moves by 1.5e-11 and keeps the plain rule.
   - *Faults of Dynare's code, reproduced*: the sample size of the likelihood counts the initial observations (`nobs + dsge_varlag`), while the sums of the sample
     moments have `nobs` terms, so that the prior has `weight*(nobs + lags)` artificial observations; the VAR always has a constant (`dynare_estimation_init.m` sets
     `options_.noconstant = 0` in both branches of its test: the option `noconstant` has no effect, and Dynare.jl refuses it); `relative_irf` changes the IRFs of the
@@ -3680,7 +3685,7 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
   get_minimal_state_representation.m, numerical_objective.m, checks.m, checks_via_subsets.m, bruteforce.m, cosn.m, display.m and
   +pruned_SS/pruned_state_space_system.m at order 1 (Dynare 7.2) in `src/identification/`. The Jacobians of the moments (Iskrev), of the spectrum (Qu and
   Tkachenko), of the minimal system (Komunjer and Ng), of the reduced form and of the model; ranks, unidentified and collinear parameters, the subset checks, the
-  brute-force search, MATLAB's report. 12 models of Dynare's test suite, Smets and Wouters and the NKM without its constraint (41 cases): Jacobians and collinearity
+  brute-force search, MATLAB's report. 12 models of Dynare's test suite, Smets and Wouters and the NKM without its constraint (40 cases): Jacobians and collinearity
   coefficients at 1e-9 of the largest element of each column; ranks, sets and the text of the report exactly; condition numbers 1e-6 relative (or 1e-13 on their
   inverse, which decides for a singular matrix).
   - *The minimal system: the reference is MATLAB with a correction of three lines* (`fixed_minimal.m`; the stock ranks and sets are in the fixtures too). When the

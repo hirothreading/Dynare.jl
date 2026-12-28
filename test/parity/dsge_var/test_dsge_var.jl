@@ -397,7 +397,10 @@ end
                     @test message == "runs"
                     sample = D.DsgeVarSample(permutedims(Matrix(context.work.data)), context.workspaces[:dsge_varlag])
                     f = D.newrat_objective(context, sample, context.work.observed_variables)
-                    @test dv_close([f(D.get_initial_value_or_mean(context = context))[1]], [parse(Float64, m.captures[1])])
+                    # a point of the likelihood of growth.mod, listed as ill conditioned (DV_NOISY_POINTS): the measured-noise criterion with MATLAB's own
+                    # move at this point (behaviour_noise.csv, by make_behaviour.m); a point whose move is small keeps the plain rule
+                    @test measured_noise_check("behaviour $name", f(D.get_initial_value_or_mean(context = context))[1], parse(Float64, m.captures[1]),
+                                               only(t.move for t in dv_csv("behaviour_noise.csv") if t.case == name)).ok
                 elseif startswith(name, "irf_")
                     # MATLAB stops with an error of its own arithmetic; a message that says why here
                     @test occursin("is not supported", message)

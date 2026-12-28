@@ -1,0 +1,9 @@
+# Moves of the objective of the cases of matlab_behaviour.txt that run, parameters times (1 + 1e-13 s), 4 runs, seed 20261222
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+case,move
+runs,6.279e-07
+diffuse_filter,6.279e-07
+kalman_algo,6.279e-07
+lik_init,6.279e-07
+no_lags,1.529e-11
