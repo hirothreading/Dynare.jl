@@ -1,0 +1,10 @@
+# The estimation cases of the test of simulated annealing (mode_compute = 2): name|model file of ../simplex|flags|options of the estimation command.
+# Flags: 2: the command is in the file twice.
+# The keys of optim make the searches shorter than MATLAB's default (at least 11 temperatures with 100 evaluations for each parameter).
+sw_four_iter|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=2, optim=('MaxIter',250)
+sw_four_twice|sw_four|2|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=2, optim=('MaxIter',60)
+sw_four_trunc|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=2, prior_trunc=0.001, optim=('MaxIter',250,'initial_temperature',100)
+sw_four_all|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=2, optim=('nt',4,'neps',3,'TolFun',1e-6)
+sw_five|sw_few||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=2, optim=('nt',4,'neps',3,'TolFun',1e-6,'initial_step_length',0.1)
+sw_all_iter|sw_all||datafile='usmodel_data.csv', first_obs=1, mode_compute=2, optim=('nt',2,'ns',3,'MaxIter',1000,'initial_step_length',0.05,'initial_temperature',1)
+nkm_iter|nkm||datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=2, prior_trunc=0.2, optim=('MaxIter',60,'ns',2,'nt',1,'initial_step_length',0.01,'initial_temperature',1)

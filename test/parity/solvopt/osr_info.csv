@@ -1,0 +1,121 @@
+# Information on the osr runs: osr,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+osr,basic,failed,0
+osr,basic,lastwarn,
+osr,basic,run1_message,SolvOpt: Normal termination.
+osr,basic,order,1
+osr,basic,optim_message,SolvOpt: Normal termination.
+osr,two_params,failed,0
+osr,two_params,lastwarn,
+osr,two_params,run1_message,SolvOpt: Normal termination.
+osr,two_params,order,1
+osr,two_params,optim_message,SolvOpt: Normal termination.
+osr,covariance,failed,0
+osr,covariance,lastwarn,
+osr,covariance,run1_message,SolvOpt: Normal termination.
+osr,covariance,order,1
+osr,covariance,optim_message,SolvOpt: Normal termination.
+osr,suite_commands,failed,0
+osr,suite_commands,lastwarn,
+osr,suite_commands,run1_message,SolvOpt: Normal termination.
+osr,suite_commands,run2_message,SolvOpt: Normal termination.
+osr,suite_commands,order,1
+osr,suite_commands,optim_message,SolvOpt: Normal termination.
+osr,two_commands,failed,0
+osr,two_commands,lastwarn,
+osr,two_commands,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,two_commands,run2_message,SolvOpt warning: Iterations limit exceeded.
+osr,two_commands,order,1
+osr,two_commands,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_maxiter,failed,0
+osr,optim_maxiter,lastwarn,
+osr,optim_maxiter,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_maxiter,order,1
+osr,optim_maxiter,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_all,failed,0
+osr,optim_all,lastwarn,
+osr,optim_all,run1_message,SolvOpt: Normal termination.
+osr,optim_all,order,1
+osr,optim_all,optim_message,SolvOpt: Normal termination.
+osr,gradient_step,failed,0
+osr,gradient_step,lastwarn,
+osr,gradient_step,run1_message,SolvOpt: Normal termination.
+osr,gradient_step,order,1
+osr,gradient_step,optim_message,SolvOpt: Normal termination.
+osr,optim_unknown,failed,0
+osr,optim_unknown,lastwarn,solveopt: Unknown option (NumgradEpsilon)!
+osr,optim_unknown,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_unknown,order,1
+osr,optim_unknown,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,not_linear,failed,0
+osr,not_linear,lastwarn,
+osr,not_linear,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,not_linear,order,1
+osr,not_linear,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,unit_root_free,failed,0
+osr,unit_root_free,lastwarn,
+osr,unit_root_free,run1_message,SolvOpt: Normal termination.
+osr,unit_root_free,order,1
+osr,unit_root_free,optim_message,SolvOpt: Normal termination.
+osr,unit_root_weighted,failed,0
+osr,unit_root_weighted,lastwarn,
+osr,unit_root_weighted,run1_message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+osr,unit_root_weighted,order,1
+osr,unit_root_weighted,optim_message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+osr,taylor_weights,failed,0
+osr,taylor_weights,lastwarn,
+osr,taylor_weights,run1_message,SolvOpt: Normal termination.
+osr,taylor_weights,order,1
+osr,taylor_weights,optim_message,SolvOpt: Normal termination.
+osr,taylor_iter,failed,0
+osr,taylor_iter,lastwarn,
+osr,taylor_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,taylor_iter,order,1
+osr,taylor_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,taylor_numerical,failed,0
+osr,taylor_numerical,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,taylor_numerical,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,taylor_numerical,order,1
+osr,taylor_numerical,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,planner_o1,failed,0
+osr,planner_o1,lastwarn,
+osr,planner_o1,run1_message,SolvOpt: Normal termination.
+osr,planner_o1,order,1
+osr,planner_o1,optim_message,SolvOpt: Normal termination.
+osr,planner_o2,failed,0
+osr,planner_o2,lastwarn,
+osr,planner_o2,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,planner_o2,order,2
+osr,planner_o2,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,planner_costpush,failed,0
+osr,planner_costpush,lastwarn,
+osr,planner_costpush,run1_message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+osr,planner_costpush,order,2
+osr,planner_costpush,optim_message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+osr,planner_costpush_iter,failed,0
+osr,planner_costpush_iter,lastwarn,
+osr,planner_costpush_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,planner_costpush_iter,order,2
+osr,planner_costpush_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,planner_lq,failed,0
+osr,planner_lq,lastwarn,
+osr,planner_lq,run1_message,SolvOpt: Normal termination.
+osr,planner_lq,order,2
+osr,planner_lq,optim_message,SolvOpt: Normal termination.
+osr,start_no_solution,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+osr,start_no_solution,failed,1
+osr,start_no_solution,lastwarn,
+osr,start_no_solution,run1_message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+osr,one_param,message,Output argument "f" (and possibly others) not assigned a value in the execution with "solvopt" function.
+osr,one_param,failed,1
+osr,one_param,lastwarn,
+osr,bounds,message,OSR: OSR with bounds on parameters requires a constrained optimizer i.e. opt_algo= 1 2 or 9.
+osr,bounds,failed,1
+osr,bounds,lastwarn,
+osr,maxit,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+osr,maxit,failed,1
+osr,maxit,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.
+osr,tolf,message,OSR: The maxit and tolf options are not supported when not using the default opt_algo=4. Use the optim-option instead.
+osr,tolf,failed,1
+osr,tolf,lastwarn,OSR: The use of maxit and tolf is now deprecated. Please use the optim-option instead.

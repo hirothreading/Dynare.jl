@@ -1,0 +1,27 @@
+# The osr cases of the SolvOpt test (opt_algo = 101): name|model file of ../osr|macro definitions|flags|commands added at the end of the model file.
+# Flags: 7: needs the preprocessor of Dynare 7.2 (osr with a planner_objective).
+basic|osr_example|||optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr(order=1,irf=0,opt_algo=101);
+two_params|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gamma_inf_ gammax0; osr(order=1,irf=0,opt_algo=101,silent_optimizer) y inflation;
+covariance|osr_example|||optim_weights; inflation 1; y 1; y,inflation 0.5; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+suite_commands|osr_example|||osr_params gammax0 gammac0 gamma_y_ gamma_inf_; optim_weights; inflation 1; y 1; dummy_var 1; end; osr(opt_algo=101,silent_optimizer,order=1,irf=0); optim_weights; inflation 1; y 1; dummy_var 1; y,inflation 0.5; end; osr(silent_optimizer,order=1,irf=0);
+two_commands|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('MaxIter',4)); osr_params gammac0 gamma_y_; osr(irf=0);
+optim_maxiter|osr_example|||optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('MaxIter',6));
+optim_all|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,optim=('MaxIter',40,'TolFun',1e-4,'TolX',1e-3,'SpaceDilation',3,'LBGradientStep',1e-6,'verbosity',0));
+gradient_step|osr_example|||optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('LBGradientStep',1e-5));
+optim_unknown|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('NumgradEpsilon',1e-5,'MaxIter',5));
+not_linear|osr_example|-DNL=1||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('MaxIter',8));
+unit_root_free|osr_example|-DROOT=1||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+unit_root_weighted|osr_example|-DROOT=1||optim_weights; inflation 1; dummy_var 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+taylor_weights|taylor_rule|-DCOSTPUSH=1||optim_weights; pi 1; y_gap 0.05; end; osr_params alpha phi_y; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+taylor_iter|taylor_rule|-DCOSTPUSH=1||optim_weights; pi 1; y_gap 0.05; end; osr_params alpha phi_y; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('MaxIter',5));
+taylor_numerical|taylor_rule|-DCOSTPUSH=1 -DBLOCK=0||steady; optim_weights; pi 1; y_gap 0.05; end; osr_params alpha phi_y; osr(order=1,irf=0,opt_algo=101,silent_optimizer,optim=('MaxIter',5));
+planner_o1|taylor_rule|-DBLOCK=2|7|planner_objective log(C)-chi/2*h^2; osr_params pi_star alpha; pi_star=1.01; osr(order=1,opt_algo=101,planner_discount=beta,irf=0,silent_optimizer); evaluate_planner_objective;
+planner_o2|taylor_rule|-DBLOCK=2|7|planner_objective log(C)-chi/2*h^2; osr_params pi_star alpha; pi_star=1.003; osr(order=2,opt_algo=101,planner_discount=beta,irf=0,silent_optimizer,optim=('MaxIter',10)); evaluate_planner_objective;
+planner_costpush|taylor_rule|-DCOSTPUSH=1|7|planner_objective log(C)-chi/2*h^2; osr_params alpha phi_y; osr(order=2,opt_algo=101,planner_discount=beta,irf=0,silent_optimizer); evaluate_planner_objective;
+planner_costpush_iter|taylor_rule|-DCOSTPUSH=1|7|planner_objective log(C)-chi/2*h^2; osr_params alpha phi_y; osr(order=2,opt_algo=101,planner_discount=beta,irf=0,silent_optimizer,optim=('MaxIter',6)); evaluate_planner_objective;
+planner_lq|osr_example||7|planner_objective -(y^2+inflation^2+dummy_var^2); osr_params gammax0 gammac0; osr(planner_discount=0.99,opt_algo=101,irf=0,silent_optimizer); evaluate_planner_objective;
+start_no_solution|osr_example|||gammac0=-40; optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+one_param|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer);
+bounds|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr_params_bounds; gamma_inf_, 0, 2.5; end; osr(order=1,irf=0,opt_algo=101);
+maxit|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,maxit=5);
+tolf|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,tolf=1e-5);

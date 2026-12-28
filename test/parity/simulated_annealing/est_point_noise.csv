@@ -1,0 +1,9 @@
+# Moves of dsge_likelihood.m at points of est_points.csv under parameters times (1 + 1e-13 s), 4 runs, seed 20261222: case,run,evaluation,move.
+# Written by make_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+sw_four_iter,1,22,5.751e-07
+sw_four_iter,1,82,0.003522
+sw_four_twice,1,22,5.751e-07
+sw_four_trunc,1,10,1.422e-06
+sw_four_all,1,22,5.751e-07
+sw_four_all,1,82,0.003522

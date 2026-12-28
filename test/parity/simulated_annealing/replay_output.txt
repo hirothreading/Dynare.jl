@@ -1,0 +1,242 @@
+# What simulated_annealing.m prints on the cases of replays.txt.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+=== display_1
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   -4.9657
+Total moves                 200
+Downhill                    91
+Accepted uphill             89
+Rejected uphill             20
+Trials out of bounds        2
+New minima this temperature 6
+Current optimal x1           0.35896
+Current optimal x2           0.50023
+Strength(vm)                2.2046      1.9153
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   -4.9823
+Total moves                 200
+Downhill                    26
+Accepted uphill             25
+Rejected uphill             149
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.27375
+Current optimal x2           0.50023
+Strength(vm)                1.7253      1.1237
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   -4.9847
+Total moves                 200
+Downhill                    4
+Accepted uphill             2
+Rejected uphill             194
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.23684
+Current optimal x2           0.50732
+Strength(vm)                0.72924     0.45361
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   -4.9853
+Total moves                 200
+Downhill                    6
+Accepted uphill             0
+Rejected uphill             194
+Trials out of bounds        0
+New minima this temperature 6
+Current optimal x1           0.20589
+Current optimal x2           0.49448
+Strength(vm)                0.30123     0.18737
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   -4.9854
+Total moves                 200
+Downhill                    4
+Accepted uphill             1
+Rejected uphill             195
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.22177
+Current optimal x2           0.49348
+Strength(vm)                0.1216    0.077398
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   -4.9854
+Total moves                 200
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.21865
+Current optimal x2           0.49348
+Strength(vm)                0.049088     0.02984
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   -4.9854
+Total moves                 200
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.21865
+Current optimal x2           0.49295
+Strength(vm)                0.018926    0.012046
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   -4.9854
+Total moves                 200
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.21921
+Current optimal x2           0.4931
+Strength(vm)                0.00764   0.0048628
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   -4.9854
+Total moves                 200
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.21918
+Current optimal x2           0.49314
+Strength(vm)                0.003014   0.0020087
+
+SA achieved termination criteria.
+=== display_3
+  
+initial x    0.9           2
+initial f    5.1475
+Current x    0.9           2
+Current f   5.1475
+Trial x     0.90216           2
+Resulting f 5.1509
+though higher, point accepted
+Current x    0.90216           2
+Current f   5.1509
+Trial x     0.90216      2.8268
+Resulting f 11.5716
+though higher, point accepted
+Current x    0.90216      2.8268
+Current f   11.5716
+Trial x     0.097244      2.8268
+Resulting f 10.8852
+point accepted
+Current x    0.097244      2.8268
+Current f   10.8852
+Trial x     0.097244      2.3837
+Resulting f 7.1493
+point accepted
+Current x    0.097244      2.3837
+Current f   7.1493
+Trial x     0.19101      2.3837
+Resulting f 7.1574
+though higher, point accepted
+
+Current x    0.19101      2.3837
+Current f    7.1574
+Trial x      0.19101     0.47284
+Point rejected since out of bounds
+Current x    0.19101      2.3837
+Current f   7.1574
+Trial x     0.19101     0.47284
+Resulting f 0.016245
+point accepted
+new optimum
+
+Current x    0.19101     0.47284
+Current f    0.016245
+Trial x      1.0101     0.47284
+Point rejected since out of bounds
+Current x    0.19101     0.47284
+Current f   0.016245
+Trial x     1.0101     0.47284
+Resulting f 100000000
+higher point rejected
+Current x    0.19101     0.47284
+Current f   0.016245
+Trial x     0.19101      1.0734
+Resulting f 0.68668
+though higher, point accepted
+Current x    0.19101      1.0734
+Current f   0.68668
+Trial x     0.034529      1.0734
+Resulting f 0.70864
+though higher, point accepted
+Current x    0.034529      1.0734
+Current f   0.70864
+Trial x     0.034529      1.6578
+Resulting f 2.7347
+higher point rejected
+Current x    0.034529      1.0734
+Current f   0.70864
+Trial x     0.34601      1.0734
+Resulting f 0.71322
+though higher, point accepted
+Current x    0.34601      1.0734
+Current f   0.71322
+Trial x     0.34601      1.7717
+Resulting f 3.3201
+higher point rejected
+Current x    0.34601      1.0734
+Current f   0.71322
+Trial x     0.70348      1.0734
+Resulting f 0.95761
+though higher, point accepted
+Current x    0.70348      1.0734
+Current f   0.95761
+Trial x     0.70348      1.5597
+Resulting f 2.5886
+though higher, point accepted
+Current x    0.70348      1.5597
+Current f   2.5886
+Trial x     1.0144      1.5597
+Resulting f 100000000
+higher point rejected
+Current x    0.70348      1.5597
+Current f   2.5886
+Trial x     0.70348      1.9718
+Resulting f 4.7112
+though higher, point accepted
+Current x    0.70348      1.9718
+Current f   4.7112
+Trial x     0.25733      1.9718
+Resulting f 4.3956
+point accepted
+Current x    0.25733      1.9718
+Current f   4.3956
+Trial x     0.25733      1.0641
+Resulting f 0.6707
+point accepted
+Current x    0.25733      1.0641
+Current f   0.6707
+Trial x     -0.54841      1.0641
+Resulting f 1.2009
+
+Too many function evaluations; consider increasing optim.MaxIter or optim.TolFun or decreasing optim.nt or optim.rt. These results are likely to be poor

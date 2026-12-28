@@ -1,0 +1,36 @@
+# Information on the estimation runs: estimation,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+estimation,sw_four_iter,failed,0
+estimation,sw_four_iter,lastwarn,Some of the parameters have no value (ccs cinvs crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.
+estimation,sw_four_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+estimation,sw_four_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+estimation,sw_four_iter,parameters,stderr ea stderr em cprobp crpi
+estimation,sw_four_step,failed,0
+estimation,sw_four_step,lastwarn,Some of the parameters have no value (ccs cinvs crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.
+estimation,sw_four_step,run1_message,SolvOpt: Normal termination.
+estimation,sw_four_step,optim_message,SolvOpt: Normal termination.
+estimation,sw_four_step,parameters,stderr ea stderr em cprobp crpi
+estimation,sw_four_all,failed,0
+estimation,sw_four_all,lastwarn,Some of the parameters have no value (ccs cinvs crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.
+estimation,sw_four_all,run1_message,SolvOpt: Termination warning: Premature stop is possible. Try to re-run the routine from the obtained point. The above warning may be reasoned by inaccurate gradient approximation.
+estimation,sw_four_all,optim_message,SolvOpt: Termination warning: Premature stop is possible. Try to re-run the routine from the obtained point. The above warning may be reasoned by inaccurate gradient approximation.
+estimation,sw_four_all,parameters,stderr ea stderr em cprobp crpi
+estimation,sw_five,failed,0
+estimation,sw_five,lastwarn,Matrix is singular close to singular or badly scaled. Results may be inaccurate. RCOND = NaN.
+estimation,sw_five,run1_message,SolvOpt: Normal termination.
+estimation,sw_five,optim_message,SolvOpt: Normal termination.
+estimation,sw_five,parameters,stderr ea stderr em crhoa cprobp crpi
+estimation,sw_all_iter,failed,0
+estimation,sw_all_iter,lastwarn,The results below are most likely wrong!
+estimation,sw_all_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+estimation,sw_all_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+estimation,sw_all_iter,parameters,stderr ea stderr eb stderr eg stderr eqs stderr em stderr epinf stderr ew crhoa crhob crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa
+estimation,nkm_iter,failed,0
+estimation,nkm_iter,lastwarn,The results below are most likely wrong!
+estimation,nkm_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+estimation,nkm_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+estimation,nkm_iter,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+estimation,sw_one,message,Output argument "f" (and possibly others) not assigned a value in the execution with "solvopt" function.
+estimation,sw_one,failed,1
+estimation,sw_one,lastwarn,Some of the parameters have no value (ccs cinvs crdpi) when using initial_estimation_checks. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.

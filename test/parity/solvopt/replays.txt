@@ -1,0 +1,59 @@
+# The replays of solvopt.m on analytic objectives: name|objective (solvopt_objective.m, SV_OBJECTIVES in test_solvopt.jl)|start|flags|options
+# Flags: o: what the routine prints is kept (replay_output.txt). The options are fields of MATLAB's options_.solveopt, on top of its defaults.
+rosenbrock|rosenbrock|-1.2 1||
+rosenbrock_tight|rosenbrock|-1.2 1||TolX=1e-9;TolFun=1e-12
+rosenbrock_5|rosenbrock|0.3 -0.4 0.5 0.6 -0.7||
+rosenbrock_far|rosenbrock|-40 25 3||
+quadratic_2|quadratic|7 3|o|
+quadratic_3|quadratic|2 -1 30||
+quadratic_10|quadratic|1 -2 3 -4 5 -6 7 -8 9 -10||
+zeros|quadratic|0 1 0||
+zeros_all|quadratic|0 0||
+scales|scales|0.3 4 5||
+kink|kink|3 -2|o|
+kink_4|kink|3 -2 7 1||
+ravine|ravine|-1 2||MaxIter=150
+ravine_far|ravine|5 -30||MaxIter=100
+ravine_steep|ravine|1.02 1||TolX=1e-3;TolFun=1e-9
+ravine_loose|ravine|-1 2||TolX=1e-2;TolFun=1e-3
+corner|corner|4 -3 2||
+wall_inf|wall_inf|0.99 2|o|
+wall_big|wall_big|0.99 2|o|
+start_big|wall_big|1.05 2|o|
+wall_nan|wall_nan|0.5 2||
+start_inf|wall_inf|1.05 2|o|
+start_nan|wall_nan|1.05 2||
+gradient_inf|wall_inf|1 2|o|
+gradient_nan|wall_nan|1 2||
+cliff|cliff|0.9 3|o|
+cliff_far|cliff_far|2 3|o|
+waves|waves|9.3 -4.4|o|
+waves_3|waves|3.3 7.9 -5.2||
+unused|unused|2 -1 1.5|o|
+unused_4|unused|2 -1 30 7||
+plateau|plateau|2 -1 1.5|o|
+flat|flat|0.7 -0.4||
+flat_far|flat|30 -20 4||
+tub|tub|4 -3|o|
+tub_3|tub|14 -3 0.7||
+constant|constant|4 -3||
+descent|descent|4 -3|o|
+steps|steps|-1.2 1|o|
+plateau_shift|plateau|0.41 1.6|o|TolX=0.01;TolFun=0.1
+unused_steep|unused|2.52 3.92|o|TolX=1e-9;TolFun=1e-9
+unused_ravine|unused|0.57 -3.11|o|TolFun=1e-9
+steps_late|steps|-0.4 -1.11|o|TolX=0.01
+stripes|stripes|1.74 -3.03|o|TolFun=1e-9
+stripes_tight|stripes|2.18 -1.16||TolX=1e-9
+stripes_steep|stripes|-2.75 -0.07||TolFun=1e-9
+maxiter_1|rosenbrock|-1.2 1|o|MaxIter=1
+maxiter_7|rosenbrock|-1.2 1||MaxIter=7
+maxiter_half|quadratic|2 -1 30||MaxIter=7.5
+dilation_4|rosenbrock|-1.2 1||SpaceDilation=4
+dilation_1|rosenbrock|-1.2 1||SpaceDilation=1
+gradient_step|rosenbrock|-1.2 1||LBGradientStep=1e-7
+gradient_step_big|quadratic|2 -1 30||LBGradientStep=0.05
+tolerances_loose|rosenbrock|0.3 -0.4 0.5 0.6 -0.7||TolX=0.5;TolFun=2
+display_5|quadratic|2 -1 30|o|verbosity=5
+display_0|kink|3 -2|o|verbosity=0
+silent|kink|3 -2|o|verbosity=-1

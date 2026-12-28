@@ -1,0 +1,40 @@
+# The searches of simulated_annealing.m on analytic objectives: name|objective (annealing_objective.m, SA_OBJECTIVES in
+# test_simulated_annealing.jl)|start|lower bounds|upper bounds|flags|options
+# Flags: o: what the routine prints is kept (replay_output.txt). The options are fields of MATLAB's options_.saopt, on top of its defaults
+# (verbosity 0 here).
+rosenbrock|rosenbrock|-1.2 1|-1e7 -1e7|1e7 1e7||MaxIter=5000
+rosenbrock_3|rosenbrock|-1.2 1 0.3|-3 -3 -3|3 3 3||MaxIter=8000;rt=0.5
+quadratic_1|quadratic|7|-1e7|1e7||
+quadratic_3|quadratic|2 -1 30|-1e7 -1e7 -1e7|1e7 1e7 1e7||
+quadratic_6|quadratic|1 -2 3 -4 5 -6|-10 -10 -10 -10 -10 -10|10 10 10 10 10 10||
+binds|quadratic|2 -1 3|0.5 -2 1|4 4 4||
+binds_start|quadratic|0.5 4 1|0.5 -2 1|4 4 4||
+one_sided|quadratic|2 -1|1 -1e7|1e7 1e7||
+equal_bounds|quadratic|2 -1|2 -5|2 5||
+kink|kink|3 -2|-10 -10|10 10||
+waves|waves|9.3 -4.4|-20 -20|20 20||
+waves_3|waves|3.3 7.9 -5.2|-20 -20 -20|20 20 20||
+wall_inf|wall_inf|0.99 2|-5 -5|5 5||
+wall_big|wall_big|0.99 2|-5 -5|5 5||
+wall_nan|wall_nan|0.99 2|-5 -5|5 5||
+start_big|wall_big|1.5 2|-5 -5|5 5||
+start_inf|wall_inf|1.5 2|-5 -5|5 5||
+start_nan|wall_nan|1.5 2|-5 -5|5 5||MaxIter=500
+constant|constant|4 -3|-5 -5|5 5||
+steps|steps|2 -1|-5 -5|5 5||
+maxiter_1|quadratic|2 -1|-5 -5|5 5||MaxIter=1
+maxiter_2|quadratic|2 -1|-5 -5|5 5||MaxIter=2
+maxiter_777|quadratic|2 -1|-5 -5|5 5||MaxIter=777.5
+neps_1|quadratic|2 -1|-5 -5|5 5||neps=1
+neps_3|quadratic|2 -1|-5 -5|5 5||neps=3
+rt_half|quadratic|2 -1|-5 -5|5 5||rt=0.5
+rt_heating|quadratic|2 -1|-5 -5|5 5||rt=1.5;MaxIter=1500
+temperature|quadratic|2 -1|-5 -5|5 5||initial_temperature=0.01
+cycles|quadratic|2 -1|-5 -5|5 5||ns=3;nt=4
+cycles_half|quadratic|2 -1|-5 -5|5 5||ns=2.5;nt=3.5
+steps_c|quadratic|2 -1|-5 -5|5 5||step_length_c=2
+steps_small|quadratic|2 -1|-5 -5|5 5||initial_step_length=0.001
+steps_big|quadratic|2 -1|-5 -5|5 5||initial_step_length=50
+tolerance|quadratic|2 -1|-5 -5|5 5||TolFun=0.01
+display_1|quadratic|2 -1|-5 -5|5 5|o|verbosity=1;rt=0.01;neps=2
+display_3|wall_big|0.9 2|-1 0|1.1 3|o|verbosity=3;MaxIter=20

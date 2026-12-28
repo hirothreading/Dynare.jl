@@ -1,0 +1,61 @@
+# The messages of solvopt.m on the cases of replays.txt: replays,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+replays,rosenbrock,message,SolvOpt: Normal termination.
+replays,rosenbrock_tight,message,SolvOpt: Normal termination.
+replays,rosenbrock_5,message,SolvOpt: Normal termination.
+replays,rosenbrock_far,message,SolvOpt: Normal termination.
+replays,quadratic_2,message,SolvOpt: Normal termination.
+replays,quadratic_3,message,SolvOpt: Normal termination.
+replays,quadratic_10,message,SolvOpt: Normal termination.
+replays,zeros,message,SolvOpt: Normal termination.
+replays,zeros_all,message,SolvOpt: Normal termination.
+replays,scales,message,SolvOpt: Normal termination.
+replays,kink,message,SolvOpt: Normal termination.
+replays,kink_4,message,SolvOpt: Normal termination.
+replays,ravine,message,SolvOpt warning: Iterations limit exceeded.
+replays,ravine_far,message,SolvOpt warning: Iterations limit exceeded.
+replays,ravine_steep,message,SolvOpt: Normal termination.
+replays,ravine_loose,message,SolvOpt: Normal termination.
+replays,corner,message,SolvOpt: Normal termination.
+replays,wall_inf,message,SolvOpt: Normal termination.
+replays,wall_big,message,SolvOpt: Normal termination.
+replays,start_big,message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+replays,wall_nan,message,SolvOpt: Normal termination.
+replays,start_inf,message,SolvOpt error: Function equals infinity at the point. Choose another starting point.
+replays,start_nan,message,SolvOpt error: Function value does not exist (NaN is returned). Choose another starting point.
+replays,gradient_inf,message,SolvOpt error: Gradient equals infinity at the starting point. Choose another starting point.
+replays,gradient_nan,message,SolvOpt error: Gradient does not exist (NaN is returned by <grad>). Choose another starting point.
+replays,cliff,message,SolvOpt warning: Function equals infinity at the point.
+replays,cliff_far,message,SolvOpt warning: Function value does not exist (NaN is returned).
+replays,waves,message,SolvOpt: Normal termination.
+replays,waves_3,message,SolvOpt: Normal termination.
+replays,unused,message,SolvOpt: Normal termination.
+replays,unused_4,message,SolvOpt: Normal termination.
+replays,plateau,message,SolvOpt: Termination warning: Premature stop is possible. Try to re-run the routine from the obtained point. The above warning may be reasoned by inaccurate gradient approximation.
+replays,flat,message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+replays,flat_far,message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+replays,tub,message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+replays,tub_3,message,SolvOpt warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+replays,constant,message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+replays,descent,message,SolvOpt error: Function is unbounded.
+replays,steps,message,SolvOpt error: Gradient equals zero at the starting point. Choose another starting point.
+replays,plateau_shift,message,SolvOpt: Termination warning: Premature stop is possible. Try to re-run the routine from the obtained point. The above warning may be reasoned by inaccurate gradient approximation.
+replays,unused_steep,message,SolvOpt: Termination warning: Result may be inaccurate in a function value. The function is extremely steep at the optimum.
+replays,unused_ravine,message,SolvOpt: Normal termination.
+replays,steps_late,message,SolvOpt: Termination warning: Gradient is zero at the point, but stopping criteria are not fulfilled.
+replays,stripes,message,SolvOpt: Termination warning: Result may not provide the optimum. The function apparently has many extremum points. The above warning may be reasoned by inaccurate gradient approximation.
+replays,stripes_tight,message,SolvOpt: Termination warning: Result may be inaccurate in a function value. The function is extremely steep at the optimum.
+replays,stripes_steep,message,SolvOpt: Termination warning: Result may be inaccurate in a function value. The function is extremely steep at the optimum.
+replays,maxiter_1,message,SolvOpt warning: Iterations limit exceeded.
+replays,maxiter_7,message,SolvOpt warning: Iterations limit exceeded.
+replays,maxiter_half,message,SolvOpt: Normal termination.
+replays,dilation_4,message,SolvOpt: Normal termination.
+replays,dilation_1,message,SolvOpt: Normal termination.
+replays,gradient_step,message,SolvOpt: Normal termination.
+replays,gradient_step_big,message,SolvOpt: Normal termination.
+replays,tolerances_loose,message,SolvOpt: Normal termination.
+replays,display_5,message,SolvOpt: Normal termination.
+replays,display_0,message,SolvOpt: Normal termination.
+replays,silent,message,SolvOpt: Normal termination.
+replays,one_param,printed,SolvOpt error: Argument X has to be a row or column vector of dimension > 1. Output argument "f" (and possibly others) not assigned a value in the execution with "solvopt" function.

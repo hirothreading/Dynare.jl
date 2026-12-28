@@ -472,8 +472,7 @@ end
         state = Dynare.osr_state(context)
         state.maxit = nothing
         params = copy(context.work.params)
-        for (a, name) in (1 => "fmincon", 2 => "simulated annealing", 3 => "fminunc", 7 => "fminsearch", 12 => "particleswarm",
-                          101 => "SolvOpt", 102 => "simulannealbnd")
+        for (a, name) in (1 => "fmincon", 3 => "fminunc", 7 => "fminsearch", 12 => "particleswarm", 102 => "simulannealbnd")
             @test_throws name command("osr.opt_algo" => a)
         end
         @test_throws "analytic_derivation is not supported" command("osr.opt_algo" => 4, "analytic_derivation" => true)

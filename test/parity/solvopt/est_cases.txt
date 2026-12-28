@@ -1,0 +1,8 @@
+# The estimation cases of the SolvOpt test (mode_compute = 101): name|model file (of this folder or ../simplex)|flags|options of the estimation command.
+sw_four_iter|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101, optim=('MaxIter',4)
+sw_four_step|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101, optim=('LBGradientStep',1e-6)
+sw_four_all|sw_four||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101
+sw_five|sw_few||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101
+sw_all_iter|sw_all||datafile='usmodel_data.csv', first_obs=1, mode_compute=101, optim=('MaxIter',10)
+nkm_iter|nkm||datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=101, optim=('MaxIter',2)
+sw_one|sw_one||datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101

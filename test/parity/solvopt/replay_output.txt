@@ -1,0 +1,773 @@
+# What solvopt.m prints on the cases of replays.txt.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+=== quadratic_2
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.87760e+00     6.37803e+00       6.42836e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.57993e+00     4.53282e+00       6.14073e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3    -4.67956e+00     2.76969e+00       1.28560e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4    -4.53110e+00     1.12073e+00       1.36640e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5    -4.15192e+00     9.34631e-01       2.58021e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6    -4.96632e+00     7.28415e-01       3.68101e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7    -4.96662e+00     2.13965e-01       2.77535e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8    -4.98142e+00     1.51507e-01       1.79498e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9    -4.98406e+00     6.71278e-02       9.00611e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10    -4.98502e+00     4.75846e-02       4.45391e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11    -4.98530e+00     2.14258e-02       3.40619e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12    -4.98543e+00     1.13736e-02       7.99622e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13    -4.98544e+00     5.27439e-03       7.10262e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14    -4.98544e+00     2.46739e-03       2.49111e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15    -4.98544e+00     1.24855e-03       1.10335e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16    -4.98545e+00     6.66356e-04       6.11046e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17    -4.98545e+00     2.29426e-04       4.08381e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18    -4.98545e+00     1.75648e-04       9.10654e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19    -4.98545e+00     6.77671e-05       1.24127e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20    -4.98545e+00     3.58588e-05       2.82617e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21    -4.98545e+00     1.96006e-05       2.10650e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22    -4.98545e+00     1.15318e-05       7.02167e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23    -4.98545e+00     2.55212e-06       4.78299e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24    -4.98545e+00     2.24118e-06       1.11094e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   25    -4.98545e+00     6.88303e-07       1.33233e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   26    -4.98545e+00     4.60140e-07       3.14018e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   27    -4.98545e+00     2.21854e-07       9.42055e-08
+SolvOpt: Normal termination.
+=== kink
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.05723e+00     3.39676e+00       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     6.89106e-01     1.11803e+00       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     5.95463e-01     2.16354e-01       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     3.29660e-01     5.02276e-01       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     3.09600e-01     4.45229e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     8.86870e-02     2.89252e-01       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     8.66222e-02     1.31721e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     5.59610e-02     7.46008e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     5.52062e-02     4.31009e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     2.79549e-02     5.43879e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     2.77512e-02     2.89240e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.90639e-02     2.39390e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.69745e-02     2.50405e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.02170e-02     1.73243e-02       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     8.91856e-03     1.53324e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     5.41258e-03     7.25595e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     5.45165e-03     4.45962e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     3.36067e-03     5.56443e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     2.94069e-03     4.75484e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20     2.02258e-03     2.50268e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21     1.78732e-03     2.46188e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22     1.07209e-03     1.79948e-03       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23     1.01906e-03     1.10955e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24     6.17908e-04     8.24072e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   25     6.07805e-04     4.68685e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   26     3.70832e-04     6.15078e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   27     3.49891e-04     3.63877e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   28     2.20340e-04     2.86875e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   29     2.12436e-04     1.76562e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   30     1.44463e-04     2.24199e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   31     1.23730e-04     1.99154e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   32     8.00338e-05     1.02484e-04       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   33     7.68743e-05     6.63654e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   34     4.72564e-05     7.79617e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   35     4.47569e-05     4.52134e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   36     2.85757e-05     3.68794e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   37     2.70524e-05     2.18398e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   38     1.84296e-05     2.85633e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   39     1.64305e-05     2.59838e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   40     1.01428e-05     1.33633e-05       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   41     9.60535e-06     8.65363e-07       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   42     6.17231e-06     9.90826e-06       2.23607e+00
+SolvOpt warning:
+Normal re-setting of a transformation matrix.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   43     1.26854e-06     3.32765e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   44     1.33510e-06     2.64160e-07       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   45     5.73458e-07     1.10929e-06       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   46     5.66056e-07     9.52906e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   47     1.96653e-07     3.57054e-07       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   48     1.64152e-07     3.11401e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   49     1.01915e-07     1.60827e-07       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   50     9.85617e-08     1.10875e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   51     5.54925e-08     7.55906e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   52     4.96838e-08     5.96957e-09       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   53     3.53124e-08     5.25116e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   54     3.08732e-08     5.16555e-09       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   55     1.90260e-08     2.48639e-08       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   56     1.75846e-08     2.30771e-09       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   57     9.80039e-09     1.70828e-08       2.11822e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   58     9.65369e-09     1.89586e-09       2.23607e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   59     7.58503e-10     4.66045e-09       1.08796e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   60     6.07480e-10     7.26369e-10       2.00025e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   61     1.57084e-10     3.69898e-10       6.97439e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   62     7.55841e-11     1.16000e-10       3.67719e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   63     5.46350e-11     8.01308e-11       2.60374e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   64     1.16401e-12     2.62867e-11       4.25619e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   65     7.66942e-13     1.31312e-12       3.02288e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   66     1.20348e-13     5.98130e-13       5.75712e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   67     4.61298e-14     6.99518e-14       1.72671e-04
+SolvOpt: Normal termination.
+=== wall_inf
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.37419e-01     1.69738e+00       7.63061e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.95748e-02     3.73161e-01       1.74188e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.84290e-02     1.04085e-01       1.71654e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.60713e-02     5.73321e-02       8.73229e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.49568e-02     4.63313e-02       5.07999e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.45720e-02     1.96348e-02       1.14275e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.45632e-02     3.34494e-03       5.80997e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.45561e-02     3.98084e-03       2.36057e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.45552e-02     1.50266e-03       1.62744e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.45550e-02     4.46832e-04       9.37800e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.45548e-02     5.74350e-04       3.33405e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.45548e-02     1.24374e-04       2.70360e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.45548e-02     1.24563e-04       6.60508e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.45548e-02     4.05338e-05       6.52670e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.45548e-02     2.16840e-05       2.68242e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     1.45548e-02     1.33656e-05       1.23793e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     1.45548e-02     6.58545e-06       9.42250e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     1.45548e-02     3.33479e-06       3.82956e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     1.45548e-02     2.03376e-06       2.51889e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20     1.45548e-02     1.03335e-06       1.28189e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21     1.45548e-02     4.28365e-07       5.03537e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22     1.45548e-02     3.32996e-07       3.14411e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23     1.45548e-02     1.03604e-07       1.15476e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24     1.45548e-02     6.69927e-08       6.56278e-08
+SolvOpt: Normal termination.
+=== wall_big
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.37419e-01     1.69738e+00       7.63061e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.95748e-02     3.73161e-01       1.74188e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.84290e-02     1.04085e-01       1.71654e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.60713e-02     5.73321e-02       8.73229e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.49568e-02     4.63313e-02       5.07999e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.45720e-02     1.96348e-02       1.14275e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.45632e-02     3.34494e-03       5.80997e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.45561e-02     3.98084e-03       2.36057e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.45552e-02     1.50266e-03       1.62744e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.45550e-02     4.46832e-04       9.37800e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.45548e-02     5.74350e-04       3.33405e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.45548e-02     1.24374e-04       2.70360e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.45548e-02     1.24563e-04       6.60508e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.45548e-02     4.05338e-05       6.52670e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.45548e-02     2.16840e-05       2.68242e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     1.45548e-02     1.33656e-05       1.23793e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     1.45548e-02     6.58545e-06       9.42250e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     1.45548e-02     3.33479e-06       3.82956e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     1.45548e-02     2.03376e-06       2.51889e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20     1.45548e-02     1.03335e-06       1.28189e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21     1.45548e-02     4.28365e-07       5.03537e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22     1.45548e-02     3.32996e-07       3.14411e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23     1.45548e-02     1.03604e-07       1.15476e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24     1.45548e-02     6.69927e-08       6.56278e-08
+SolvOpt: Normal termination.
+=== start_big
+SolvOpt error:
+Gradient equals zero at the starting point.
+Choose another starting point.
+=== start_inf
+SolvOpt error:
+Function equals infinity at the point.
+Choose another starting point.
+=== gradient_inf
+SolvOpt error:
+Gradient equals infinity at the starting point.
+Choose another starting point.
+=== cliff
+SolvOpt warning:
+Function equals infinity at the point.
+SolvOpt warning:
+Function equals infinity at the point.
+SolvOpt warning:
+Function equals infinity at the point.
+SolvOpt warning:
+Function equals infinity at the point.
+SolvOpt warning:
+Function equals infinity at the point.
+SolvOpt warning:
+Function equals infinity at the point.
+=== cliff_far
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1    -1.10784e+01     4.40815e+00       3.74388e+00
+SolvOpt warning:
+Function value does not exist (NaN is returned).
+SolvOpt warning:
+Function value does not exist (NaN is returned).
+SolvOpt warning:
+Function value does not exist (NaN is returned).
+SolvOpt warning:
+Function value does not exist (NaN is returned).
+SolvOpt warning:
+Function value does not exist (NaN is returned).
+=== waves
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.29483e+00     8.29723e-01       1.50675e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.27273e+00     5.36455e-01       1.20129e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.07119e+00     4.26355e-01       3.83914e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.06317e+00     1.14048e-01       2.66909e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.05621e+00     8.18264e-02       7.74276e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.05595e+00     3.39650e-02       8.38002e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.05529e+00     1.93724e-02       1.99142e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.05528e+00     8.67111e-03       1.52682e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.05525e+00     6.02297e-03       8.16566e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.05524e+00     1.86820e-03       3.50293e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.05524e+00     1.32120e-03       7.80549e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.05524e+00     2.92185e-04       7.75391e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.05524e+00     2.40792e-04       3.96415e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.05524e+00     1.26100e-04       2.37470e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.05524e+00     5.84820e-05       5.84319e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     1.05524e+00     1.88731e-05       2.78055e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     1.05524e+00     1.25710e-05       2.90838e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     1.05524e+00     6.75324e-06       6.00445e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     1.05524e+00     2.93478e-06       4.47545e-06
+SolvOpt: Normal termination.
+=== unused
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     7.53010e-01     2.08114e+00       1.97760e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.82076e-02     8.20736e-01       1.41044e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.51502e-02     7.22945e-02       6.53562e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.52743e-02     3.03229e-02       6.72016e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.49766e-02     3.87003e-02       4.26811e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.46147e-02     1.98495e-02       2.14497e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.45626e-02     7.78345e-03       6.29789e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.45571e-02     3.88172e-03       3.24497e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.45563e-02     1.59143e-03       3.35895e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.45550e-02     1.26559e-03       1.14118e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.45549e-02     5.13283e-04       7.46079e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.45548e-02     3.06016e-04       3.21753e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.45548e-02     1.13061e-04       1.24506e-04
+SolvOpt warning:
+The function is flat in certain directions.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.45548e-02     7.77493e-05       1.17251e-04
+SolvOpt warning:
+The function is flat in certain directions.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.45548e-02     5.11924e-05       4.30460e-05
+SolvOpt warning:
+The function is flat in certain directions.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     1.45548e-02     1.28311e-05       2.12432e-05
+SolvOpt warning:
+The function is flat in certain directions.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     1.45548e-02     1.27759e-05       5.49892e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     1.45548e-02     3.15980e-06       5.68622e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     1.45548e-02     1.84595e-06       2.66409e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20     1.45548e-02     1.58105e-06       6.96325e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21     1.45548e-02     3.28017e-07       6.82989e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22     1.45548e-02     2.87220e-07       2.86525e-07
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23     1.45548e-02     1.90061e-07       1.98974e-07
+SolvOpt: Normal termination.
+=== plateau
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.75301e+00     2.08114e+00       1.97760e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.02304e+00     8.67835e-01       1.85033e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.04503e+00     2.55583e-01       3.82925e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.02432e+00     1.35702e-01       2.41897e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.01600e+00     1.19957e-01       8.85671e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.01480e+00     4.88676e-02       3.48730e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.01461e+00     1.63042e-02       1.95387e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.01457e+00     7.94386e-03       1.11456e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.01456e+00     4.42729e-03       6.61968e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.01456e+00     2.15629e-03       2.19412e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.01456e+00     1.62979e-03       1.92089e-03
+SolvOpt warning:
+The function is flat in certain directions.
+Trying to recover by shifting insensitive variables.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.21972e-01     6.85175e-02       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.33418e-01     2.66230e-02       1.00011e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.30286e-01     9.33153e-02       1.05788e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.26281e-01     1.46462e-01       1.02861e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16     1.28522e-01     1.12309e-01       1.02550e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17     1.18906e-01     1.55685e-01       1.00758e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18     1.20773e-01     2.23656e-02       1.00639e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19     1.15334e-01     5.74250e-02       1.00028e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20     1.14831e-01     9.06378e-03       1.00012e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21     1.14733e-01     6.83574e-03       1.00021e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22     1.14619e-01     9.56407e-03       1.00013e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23     1.14613e-01     1.26560e-03       1.00009e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24     1.14567e-01     3.57101e-03       1.00001e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   25     1.14560e-01     1.42810e-03       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   26     1.14558e-01     1.97409e-03       1.00001e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   27     1.14556e-01     1.62088e-03       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   28     1.14556e-01     5.03465e-04       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   29     1.14555e-01     4.49466e-04       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   30     1.14555e-01     2.66717e-04       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   31     1.14555e-01     2.53872e-04       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   32     1.14555e-01     6.72729e-05       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   33     1.14555e-01     1.10780e-04       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   34     1.14555e-01     1.65720e-05       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   35     1.14555e-01     3.56167e-05       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   36     1.14555e-01     3.50863e-05       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   37     1.14555e-01     5.41757e-06       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   38     1.14555e-01     1.15954e-05       3.91753e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   39     1.14555e-01     1.04215e-05       3.78211e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   40     1.14555e-01     2.02490e-06       1.30451e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   41     1.14555e-01     1.63026e-06       6.73650e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   42     1.14555e-01     2.91095e-06       1.56669e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   43     1.14555e-01     1.51659e-06       3.73895e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   44     1.14555e-01     1.78133e-07       8.87068e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   45     1.14555e-01     2.00459e-07       1.38839e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   46     1.14555e-01     1.25743e-07       4.68514e-03
+SolvOpt: Termination warning:
+Premature stop is possible. Try to re-run the routine from the obtained point.               
+The above warning may be reasoned by inaccurate gradient approximation.
+=== tub
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     0.00000e+00     5.08242e+00       2.00000e-16
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     0.00000e+00     1.19195e+00       2.00000e-16
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     0.00000e+00     1.42567e+00       2.00000e-16
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+=== descent
+SolvOpt error:
+Function is unbounded.
+=== steps
+SolvOpt error:
+Gradient equals zero at the starting point.
+Choose another starting point.
+=== plateau_shift
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.15934e+00     5.59174e-01       7.98349e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     1.01423e+00     5.18454e-01       2.38559e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.00016e+00     1.32034e-01       2.55090e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.00001e+00     1.52744e-02       5.03986e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.00000e+00     3.15847e-03       1.27676e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.00000e+00     7.39767e-04       2.02061e-04
+SolvOpt warning:
+The function is flat in certain directions.
+Trying to recover by shifting insensitive variables.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     1.04505e-01     6.96785e-02       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     1.09169e-01     1.36767e-02       1.00000e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.17190e-01     3.40794e-02       1.00097e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     1.18950e-01     6.54257e-02       1.00376e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11     1.36103e-01     1.96092e-01       1.04555e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12     1.19454e-01     2.51184e-01       1.01923e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13     1.05032e-01     6.49830e-02       1.00244e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14     1.01016e-01     4.05756e-02       1.00006e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15     1.00549e-01     2.29620e-03       1.00010e+00
+SolvOpt: Termination warning:
+Premature stop is possible. Try to re-run the routine from the obtained point.               
+The above warning may be reasoned by inaccurate gradient approximation.
+=== unused_steep
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     5.77622e-03     2.34600e+00       1.52003e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     3.05938e-04     9.34926e-02       3.49822e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.31691e-05     2.11200e-02       7.25785e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     1.88841e-17     3.62892e-03       8.69116e-09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     3.28014e-20     4.52669e-09       3.62223e-10
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     1.48775e-20     3.03085e-10       2.43946e-10
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     2.49601e-31     1.21974e-10       1.02696e-15
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     2.78104e-31     1.02696e-15       1.05471e-15
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     1.11242e-30     1.58207e-15       2.13718e-15
+SolvOpt: Termination warning:
+Result may be inaccurate in a function value. The function is extremely steep at the optimum.
+=== unused_ravine
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     1.19224e-03     3.54529e-01       6.90577e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2     8.82153e-04     6.42299e-02       5.94021e-02
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3     1.06770e-08     2.98044e-02       2.06659e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4     9.14824e-10     1.33575e-04       6.04921e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5     1.28455e-11     3.38301e-05       7.16812e-06
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6     8.59489e-16     3.61337e-06       5.86341e-08
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7     2.58388e-18     3.09245e-08       3.21489e-09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8     2.47220e-18     3.17977e-09       3.14465e-09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9     2.17022e-20     1.71964e-09       2.94633e-10
+SolvOpt warning:
+Ravine with a flat bottom is detected.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10     6.28191e-22     1.72380e-10       5.01275e-11
+SolvOpt: Normal termination.
+=== steps_late
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     2.40625e+01     1.51623e+00       2.00000e-16
+SolvOpt warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+SolvOpt: Termination warning:
+Gradient is zero at the point, but stopping criteria are not fulfilled.
+=== stripes
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1    -2.18179e+00     3.82425e+00       1.96566e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    2    -1.96834e+00     1.84267e+00       2.03339e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    3    -2.03638e+00     3.50012e-02       1.96608e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    4    -2.03775e+00     8.47908e-04       1.96443e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5    -2.03776e+00     5.68874e-06       1.96442e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    6    -2.03776e+00     7.16524e-08       1.96442e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    7    -2.03776e+00     2.31910e-09       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    8    -2.03776e+00     7.44789e-09       1.96442e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    9    -2.03776e+00     4.58732e-07       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10    -2.03776e+00     1.03538e-09       1.96442e+00
+SolvOpt warning:
+Re-run from recorded point.
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   11    -2.26432e+00     4.32581e-02       1.85025e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   12    -2.26436e+00     3.60985e-05       1.85021e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   13    -2.26436e+00     1.22776e-08       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   14    -1.92788e+00     1.96440e-01       2.18103e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15    -1.44843e+00     7.96657e-01       2.90773e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   16    -2.18824e+00     6.91298e-01       1.82944e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   17    -2.36442e+00     1.03630e-01       1.59998e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   18    -2.36450e+00     6.55418e-05       1.59991e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   19    -2.36450e+00     7.37573e-07       1.59991e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20    -2.36450e+00     3.88985e-09       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   21    -2.36449e+00     3.10314e-06       1.59992e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   22    -2.36454e+00     1.48076e-04       1.59978e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   23    -2.36454e+00     1.57132e-09       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   24    -2.36454e+00     9.18949e-07       1.59978e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   25    -2.36463e+00     2.73814e-04       1.59953e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   26    -2.36463e+00     5.95695e-08       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   27    -2.36463e+00     4.51392e-07       1.59953e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   28    -2.36489e+00     8.37858e-04       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   29    -2.36489e+00     2.90889e-07       1.59877e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   30    -2.37050e+00     2.08571e-02       1.58210e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   31    -2.37050e+00     1.86648e-06       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   32    -2.37049e+00     5.40137e-06       1.58211e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   33    -2.37668e+00     6.83159e-02       1.55785e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   34    -2.37692e+00     1.50631e-02       1.55911e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   35    -2.37695e+00     1.97943e-03       1.55880e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   36    -2.37695e+00     1.52040e-08       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   37    -2.37695e+00     7.01000e-07       1.55880e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   38    -2.37695e+00     1.01553e-03       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   39    -2.37695e+00     8.17483e-08       1.55867e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   40    -2.37695e+00     7.17367e-04       1.55857e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   41    -2.37695e+00     4.31062e-05       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   42    -2.37695e+00     9.43471e-09       1.55858e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   43    -2.37695e+00     1.59519e-04       1.55860e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   44    -2.37695e+00     5.27572e-06       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   45    -2.37695e+00     5.94383e-10       1.55860e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   46    -2.37695e+00     2.83546e-05       7.50000e+09
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   47    -2.37695e+00     5.56699e-11       7.50000e+09
+SolvOpt: Termination warning:
+Result may not provide the optimum. The function apparently has many extremum points.        
+The above warning may be reasoned by inaccurate gradient approximation.
+=== maxiter_1
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    1     4.77730e+00     2.19255e-01       3.61100e+01
+SolvOpt warning:
+Iterations limit exceeded.
+=== display_5
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+    5    -4.11568e+00     1.53444e+00       2.52470e+00
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   10    -4.93903e+00     1.03322e-01       1.32968e-01
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   15    -4.94059e+00     3.75951e-03       8.31962e-03
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   20    -4.94060e+00     2.45340e-04       1.43541e-04
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   25    -4.94060e+00     5.29634e-06       1.36877e-05
+Iter.# ..... Function ... Step Value ... Gradient Norm 
+   30    -4.94060e+00     3.81323e-07       4.70504e-07
+SolvOpt warning:
+The function is flat in certain directions.
+SolvOpt: Normal termination.
+=== display_0
+SolvOpt warning:
+Normal re-setting of a transformation matrix.
+SolvOpt: Normal termination.
+=== silent

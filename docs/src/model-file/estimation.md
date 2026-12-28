@@ -472,7 +472,10 @@ MATLAB Dynare ships it, with MATLAB's random perturbation of its "cliff"
 step), `8` (Dynare's own Nelder-Mead simplex), `9` (CMA-ES, an evolution
 strategy that searches at random within the bounds of the parameters; its
 draws are not MATLAB's, so it ends at the same mode only up to its
-tolerances) or `0` (no mode search: the
+tolerances), `2` (simulated annealing, a random search within the bounds of
+the parameters, with MATLAB's draws; it needs many evaluations), `101`
+(SolvOpt, for two parameters or more; it stops with an error message in
+its result when a point next to its last one has no likelihood) or `0` (no mode search: the
 mode comes from `mode_file`; without `mode_file`, no MCMC is run). After a
 search, the posterior covariance is the inverse of MATLAB Dynare's
 numerical Hessian.
@@ -494,6 +497,15 @@ parameters), which hold for each of the at most three rounds of the search,
 `'MaxFunEvals'` (tested at the end of a generation), `'TolFun'` and `'TolX'`
 (1e-7), `'verbosity'`, `'SaveFiles'` (no effect: no file is written) and
 `'CMAESResume'` (0 only). The generations are printed only with
+`'verbosity'`. With `mode_compute = 2` (simulated annealing): `'MaxIter'`
+(evaluations, 100000), `'initial_temperature'` (15), `'rt'` (0.1, the
+factor of the temperature), `'ns'` (10 cycles over the parameters between
+two adjustments of the steps), `'nt'` (10 adjustments for each
+temperature), `'neps'` (10) and `'TolFun'` (1e-8; the search ends when the
+values at the end of the last `neps` temperatures are within `TolFun`),
+`'initial_step_length'` (1), `'step_length_c'` (0.1) and `'verbosity'`.
+With `mode_compute = 101` (SolvOpt): `'MaxIter'` (15000), `'TolFun'` and
+`'TolX'` (1e-6), `'SpaceDilation'` (2.5), `'LBGradientStep'` (1e-11) and
 `'verbosity'`. An unknown name
 gives a warning, as in MATLAB Dynare; `optim` is ignored with
 `mode_compute = 0`.

@@ -27,6 +27,8 @@ include("priors.jl")
 include("newrat.jl")
 include("csminwel.jl")
 include("simplex.jl")
+include("solvopt.jl")
+include("simulated_annealing.jl")
 include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
@@ -410,8 +412,9 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
     forecast_var_list = String.(get(field, "symbol_list", String[]))
     initial_parameter_values = get_initial_value_or_mean(context = context)
-    options.mode_compute in (0, 4, 5, 8, 9) ||
-        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 4 (csminwel), 5 (newrat), 8 (simplex) and 9 (CMA-ES))")
+    options.mode_compute in (0, 2, 4, 5, 8, 9, 101) ||
+        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 2 (simulated annealing), 4 (csminwel), " *
+              "5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt))")
     # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
     # mode_compute = 0
     newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim) : NewratOptions()
@@ -419,6 +422,8 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         csminwel_options_from_optim(options.optim, length(context.work.estimated_parameters)) : CsminwelOptions()
     simplex_options = options.mode_compute == 8 ? simplex_options_from_optim(options.optim) : SimplexOptions()
     cmaes_options = options.mode_compute == 9 ? estimation_cmaes_options(options.optim) : CmaesOptions()
+    annealing_options = options.mode_compute == 2 ? estimation_annealing_options(options.optim) : AnnealingOptions()
+    solvopt_options = options.mode_compute == 101 ? estimation_solvopt_options(options.optim) : SolvoptOptions()
     mode_file_covariance = nothing
     if !isempty(options.mode_file)
         # as MATLAB's dynare_estimation_init.m: the mode file gives the mode (mode_compute = 0) or
@@ -462,7 +467,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         return nothing
     end
     mode = mode_covariance = nothing
-    if options.mode_compute in (4, 5, 8, 9)
+    if options.mode_compute in (2, 4, 5, 8, 9, 101)
         if options.mode_compute == 5
             (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations,
                                                                          varobs; options = newrat_options)
@@ -477,6 +482,16 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
             (res, mode, tstdh, mode_covariance) = posterior_mode_cmaes!(context, initial_parameter_values, observations,
                                                                         varobs; options = cmaes_options, rng = cmaes_rng)
             options.display && println("cmaes: $(res.message) ($(res.iterations) iterations, " *
+                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
+        elseif options.mode_compute == 2
+            (res, mode, tstdh, mode_covariance) = posterior_mode_annealing!(context, initial_parameter_values, observations,
+                                                                            varobs; options = annealing_options)
+            options.display && println("simulated annealing: $(res.message) ($(res.fcount) evaluations; " *
+                                       "minus log posterior $(res.fval))")
+        elseif options.mode_compute == 101
+            (res, mode, tstdh, mode_covariance) = posterior_mode_solvopt!(context, initial_parameter_values, observations,
+                                                                          varobs; options = solvopt_options)
+            options.display && println("solvopt: $(res.message) ($(res.iterations) iterations, " *
                                        "$(res.fcount) evaluations; minus log posterior $(res.fval))")
         else
             (res, mode, tstdh, mode_covariance) = posterior_mode_csminwel!(context, initial_parameter_values, observations,
