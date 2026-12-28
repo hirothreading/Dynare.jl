@@ -51,7 +51,10 @@ MATLAB R2026a may crash or hang at exit after the last line of a script: judge a
 - The end of Dynare.jl's own searches: the measured-noise criterion of `../measured_noise.jl`. All five searches are listed, by their cause: newrat and csminwel work with finite
   differences of the objective and stop when the improvement is small. `make_noise.m` measured how far MATLAB's own ends move when the parameters and the starting values are
   nudged by 1e-13. For `sw_gmm` that is a lot (the objective moves by 3.8 around 47, `csadjcost` by 0.7, half its standard error): its check at the end asserts
-  little, the replay asserts the logic. One quantity fails the criterion and is marked broken on arm64: a model moment at the end of `ansch_prior` (gap 2.0e-3, bound 7.5e-4).
+  little, the replay asserts the logic. Which listed quantities fail the criterion depends on the rounding of the build (the processor, the Julia
+  version, and `--check-bounds`, which `Pkg.test` forces up to Julia 1.12 and not in 1.13); they are marked broken where they fail (`GS_END_BROKEN`, measured in the six
+  settings): a model moment at the end of `ansch_prior` (gap 2.0e-3, bound 7.5e-4) on arm64 with bounds checking and on x86_64 under Julia 1.10 without it; the six
+  quantities at the end of `ansch_gmm` on x86_64 under Julia 1.13 without bounds checking, where the search ends at an objective of 0.0266 against MATLAB's 0.0062.
 - The comparison table: the same text as MATLAB's. `mode_check`: the grids and the objective at 1e-9.
 - MATLAB's error messages (`matlab_behaviour.txt`): Dynare.jl's message contains MATLAB's.
 - The other optimizers (2, 8, 9, 101) on the small model: not above the minimum of csminwel by more than 1e-4.

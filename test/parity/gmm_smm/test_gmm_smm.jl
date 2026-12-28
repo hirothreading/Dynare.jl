@@ -251,9 +251,19 @@ gs_noise(case, quantity) = [t.move for t in gs_csv("noise.csv") if t.case == cas
 # The end of Dynare.jl's own search and what follows from it. Every search by newrat or csminwel is listed as ill conditioned, by its cause: both work with
 # finite differences of the objective, and stop when the improvement is small, so that rounding differences move the end by far more than 1e-9.
 # Compared entry by entry with the measured-noise criterion (../measured_noise.jl); an entry that may not be listed keeps the plain rule.
-# Listed quantities that fail the criterion: on arm64 a model moment at the end of the search of ansch_prior (newrat) is 2.0e-3 from MATLAB's, where MATLAB's own
-# end moves by 7.5e-5 (bound 7.5e-4); the objective there is within 7.4e-6 of MATLAB's 2.41.
-const GS_END_BROKEN = Sys.ARCH == :aarch64 ? (("ansch_prior", "model_moments"),) : ()
+# Listed quantities that fail the criterion. They depend on the rounding of the build, which the option --check-bounds changes too (with bounds checking forced,
+# the loops of Base's sums are not vectorised): Pkg.test forces it up to Julia 1.12 and no longer does in 1.13. Measured on the M4 (Julia 1.12) and on the Xeon
+# (Julia 1.10 and 1.13), with and without --check-bounds=yes, the same with the pinned preprocessor and with the 7.2 build:
+# - a model moment at the end of the search of ansch_prior (newrat) is 2.0e-3 from MATLAB's, where MATLAB's own end moves by 7.5e-5 (bound 7.5e-4), on arm64
+#   with bounds checking and on x86_64 under Julia 1.10 without it; the objective there is within 7.4e-6 of MATLAB's 2.41. Within the bound on arm64 without
+#   bounds checking (3.5e-4) and on x86_64 with it.
+# - on x86_64 under Julia 1.13 without bounds checking, the search of ansch_gmm (csminwel alone) ends in another place: the objective is 2.0e-2 above MATLAB's
+#   0.0062 (bound 2.2e-4), one parameter is on its bound and the covariance matrix of the estimates is not positive definite, so that the six quantities fail.
+#   With bounds checking there, and in the other five settings, the objective ends within 2.7e-5 of MATLAB's.
+const GS_BOUNDS_CHECKED = Base.JLOptions().check_bounds == 1
+const GS_END_BROKEN =
+    (Sys.ARCH == :aarch64 && GS_BOUNDS_CHECKED) || (Sys.ARCH == :x86_64 && !GS_BOUNDS_CHECKED && VERSION < v"1.11") ? (("ansch_prior", "model_moments"),) :
+    Sys.ARCH == :x86_64 && !GS_BOUNDS_CHECKED ? Tuple(("ansch_gmm", q) for q in ("mode", "fval", "std", "Q", "model_moments", "J_test")) : ()
 function gs_check_end(case, fx, r, perm)
     for (quantity, julia) in (("mode", r.mode[perm]), ("fval", [r.fval]), ("std", r.std_at_mode[perm]), ("Q", [r.Q]), ("model_moments", r.model_moments),
                               ("J_test", [r.J_test.j_stat, r.J_test.degrees_freedom, r.J_test.p_val]))

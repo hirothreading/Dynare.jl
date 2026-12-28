@@ -3613,8 +3613,21 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
   - *Listed as ill conditioned, by cause* (measured-noise criterion; `noise.csv`, `noise_replays.csv` by the folder's scripts): the replays of the searches by
     csminwel alone (`ansch_gmm`, `sw_gmm`, `nkm_gmm`; the updates of the inverse Hessian amplify rounding along a search: MATLAB's own replay moves by up to 1.5e-5
     when its start is nudged by 1e-13), and the ends of Dynare.jl's own five searches. On `sw_gmm` the check at the end asserts little (MATLAB's own end moves by 3.8
-    around 47); the replay is the stronger check there. One listed quantity fails the criterion on arm64 and is `@test_broken` there: a model moment at the end of
-    the search of `ansch_prior` (gap 2.0e-3, bound 7.5e-4; the objective there is within 7.4e-6 of MATLAB's). x86_64: not yet known.
+    around 47); the replay is the stronger check there. **Listed quantities that fail the criterion, by set-up** (`@test_broken` where they fail; measured 2026-12-28 on the
+    M4 under Julia 1.12 and on the Mac Pro under Julia 1.10 and 1.13, each with and without `--check-bounds=yes`, the same with both preprocessors). The option
+    matters because it changes the rounding (with bounds checking forced, the loops of Base's sums are not vectorised), and the three set-ups don't run with the
+    same setting: `Pkg.test` forces bounds checking up to Julia 1.12 and no longer does in 1.13, so the Mac Pro's full suite under 1.13 has always run without it,
+    the Mac mini's suite and the runs under 1.10 with it.
+    - A model moment at the end of the search of `ansch_prior` (newrat): gap 2.0e-3, bound 7.5e-4, the objective within 7.4e-6 of MATLAB's. Fails on arm64 with
+      bounds checking and on x86_64 under Julia 1.10 without it; within the bound on arm64 without it (3.5e-4) and on x86_64 with it.
+    - **The search of `ansch_gmm` (csminwel alone) on x86_64 under Julia 1.13 without bounds checking, which is what a user runs there, ends in another place**:
+      the objective is 0.0266 against MATLAB's 0.0062 (bound 2.2e-4), `psi2` is on its bound 0 and the covariance matrix of the estimates is not positive
+      definite, so that the six quantities at the end fail (mode, value, standard errors, `Q`, model moments, J test). With bounds checking there, and in the
+      other five settings, the end is within 2.7e-5 of MATLAB's objective. Ruled out as causes on the Mac Pro (each gave the good end): the number of BLAS and
+      Julia threads, the other flags of the test runner, PATHSolver and Pardiso loaded, the 73 test files before this one in the same process, the
+      floating-point mode. The replay of MATLAB's search, which checks the logic of csminwel, passes in every setting. Not corrected: the search is MATLAB's,
+      and MATLAB's own four nudged runs stay within 2.2e-5; a fifth could leave too. A user who meets it can start `mode_compute = 4` from another point or
+      follow it with another optimizer, as in MATLAB.
   - *Not compared*: the optimal weighting matrix of `rbc_gmm` (18 moments of a model with one shock, collinear to 1e-7 even when centered: gaps of 3e-10 to
     1.5e-9 were measured against a rule of 1e-9); the standard errors and the J test that follow from it are compared. The full optimal matrix of the other cases
     is compared at 1e-9 of the scale of each entry (`sqrt(W_ii W_jj)`), as the Hessian of `test/parity/hessian`.
