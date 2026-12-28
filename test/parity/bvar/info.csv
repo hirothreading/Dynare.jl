@@ -1,0 +1,42 @@
+# Errors of the BVAR commands: case,failed,message.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+sw7_density,0,
+sw7_presample,0,
+sw3_defaults,0,
+sw3_square_root,0,
+sw3_tau_decay,0,
+sw3_no_lambda,0,
+sw3_negative_lambda,0,
+sw3_no_mu,0,
+sw3_no_omega,0,
+sw3_omega_3,0,
+sw3_flat_train,0,
+sw3_noconstant,0,
+sw3_prefilter,0,
+sw3_to_the_end,0,
+sw3_one_period,0,
+sw3_options_stay,0,
+sw1_one_variable,0,
+pyd_basic,0,
+pyd_lambda0,0,
+pyd_loglinear,0,
+pyd_noconstant,0,
+pyd_prefilter,0,
+pyd_priors,0,
+pyd_negative,0,
+suite_standalone,0,
+suite_dsge,0,
+error_no_first_obs,1,Nonfinite endpoints or increment for colon operator in index.
+error_nobs_range,1,Colon operands must be real scalars.
+error_nobs,1,Inconsistent number of observations.
+error_nobs_stays,1,Inconsistent number of observations.
+error_first_obs,1,first_obs+presample should be > nlags (for initializing the VAR)
+error_train,1,first_obs+presample-train should be > nlags (for initializating the VAR)
+error_flat,1,Too few degrees of freedom in the inverse-Wishart part of prior distribution. You should increase training sample size.
+error_no_forecast,1,bvar.forecast: you must specify "forecast" option
+error_identification,1,Unknown identification option. Valid choices are 'Cholesky' and 'SquareRoot'.
+error_replic,1,Index in position 3 is invalid. Array indices must be positive integers or logical values.
+error_no_datafile,1,Can't find datafile: .{m mat xls xlsx csv}
+error_missing_variable,1,pinfobz not found in usmodel_data.csv
+error_missing_value,0,

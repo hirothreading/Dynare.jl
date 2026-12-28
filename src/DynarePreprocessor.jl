@@ -108,6 +108,9 @@ function preprocessor_accepts(text::AbstractString)
     end
 end
 
+# the .mod file (absolute path) of the last run of the preprocessor and its -D and -I arguments, for bvar_arguments (src/bvar.jl)
+const LAST_PREPROCESSOR_ARGUMENTS = Ref{Tuple{String, Vector{String}}}(("", String[]))
+
 function dynare_preprocess(modfilename::String, args::Vector{Any})
     dynare_args = [basename(modfilename), "language=julia", "json=compute"]
     offset = 0
@@ -118,6 +121,7 @@ function dynare_preprocess(modfilename::String, args::Vector{Any})
         end
     end
     @info dynare_args
+    LAST_PREPROCESSOR_ARGUMENTS[] = (abspath(modfilename), filter(a -> startswith(a, "-D") || startswith(a, "-I"), dynare_args))
     run_dynare(modfilename, dynare_args)
     println("")
 end

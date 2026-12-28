@@ -261,7 +261,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
         statementname = field["statementName"]
         is_discretionary_policy(context) && statementname in NOT_WITH_DISCRETIONARY_POLICY &&
             error_with_discretionary_policy(statementname)
-        if statementname == "calib_smoother"
+        if statementname in ("bvar_density", "bvar_forecast", "bvar_irf")
+            # with all the statements: the options of the commands before are in force, as in MATLAB (src/bvar.jl)
+            bvar_command!(context, field, statements)
+        elseif statementname == "calib_smoother"
             calib_smoother!(context, field)
             modfileinfo.has_calib_smoother = true
         elseif statementname == "check"
@@ -359,6 +362,9 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # Dynare.jl's switch of the rejection of implausible OccBin PKF likelihoods
                 # (set_occbin_likelihood_trap!), passed through as a native statement
                 set_occbin_likelihood_trap!(context, field["string"])
+            elseif is_bvar_option_line(field, statements)
+                # MATLAB's `options_.irf = <value>;`, ... before BVAR commands: read by the next one (src/bvar.jl)
+                nothing
             else
                 try
                     dynare_parse_eval(field["string"], context)

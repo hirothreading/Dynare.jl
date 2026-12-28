@@ -99,6 +99,7 @@ include("occbin/smoother_plots.jl")
 include("conditional_forecast.jl")
 include("small_commands.jl")
 include("osr.jl")
+include("bvar.jl")
 export forecasting!, recursive_forecasting!
 export @dynare, dynare
 include("macros.jl")

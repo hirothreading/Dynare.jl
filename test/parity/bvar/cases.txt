@@ -1,0 +1,46 @@
+# Cases of the BVAR parity test: name|model|varobs|commands, one command between " / ".
+# model: "-", a model block made from the varobs list (the commands don't use it), or a .mod file of this folder (its own varobs).
+# The random commands (bvar_forecast, bvar_irf) run on the recorded draws. Files: SOURCE.md.
+# --- Smets and Wouters' data (../sw2007/usmodel_data.csv)
+sw7_density|-|dy dc dinve labobs pinfobs dw robs|bvar_density(datafile = usmodel_data, first_obs = 71) 4;
+sw7_presample|-|dy dc dinve labobs pinfobs dw robs|bvar_density(datafile = usmodel_data, first_obs = 67, presample = 4, nobs = 120, bvar_prior_train = 6) 2;
+sw3_defaults|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60) 3; / bvar_forecast(forecast = 4, bvar_replic = 40) 2; / bvar_irf(2, 'Cholesky');
+sw3_square_root|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60) 1; / options_.irf = 6; / options_.bvar_replic = 41; / options_.bvar.conf_sig = 0.8; / bvar_irf(2, 'SquareRoot');
+sw3_tau_decay|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_tau = 1.5, bvar_prior_decay = 1.2) 3; / bvar_forecast(forecast = 3, bvar_replic = 25, conf_sig = 0.9) 3;
+sw3_no_lambda|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_lambda = 0) 2;
+sw3_negative_lambda|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_lambda = -2.5) 2;
+sw3_no_mu|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_mu = 0) 2;
+sw3_no_omega|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_omega = 0, bvar_prior_train = 3) 2;
+sw3_omega_3|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_omega = 3) 2;
+sw3_flat_train|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, bvar_prior_flat, bvar_prior_train = 10) 3; / options_.bvar_replic = 30; / bvar_irf(1, 'cholesky');
+sw3_noconstant|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, noconstant) 2; / bvar_forecast(forecast = 3, bvar_replic = 30) 2; / bvar_density(constant) 2;
+sw3_prefilter|-|dy pinfobs robs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60, prefilter = 1) 2; / bvar_forecast(forecast = 3, bvar_replic = 30) 1;
+sw3_to_the_end|-|dy pinfobs robs|bvar_forecast(datafile = usmodel_data, first_obs = 171, forecast = 3, bvar_replic = 30) 2;
+sw3_one_period|-|dy pinfobs robs|bvar_forecast(datafile = usmodel_data, first_obs = 71, nobs = 60, forecast = 1, bvar_replic = 20) 2;
+sw3_options_stay|-|robs dy|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 50, bvar_prior_tau = 2, bvar_prior_flat, bvar_prior_train = 8) 1; / bvar_forecast(forecast = 2, bvar_replic = 30, nobs = 70, bvar_prior_mu = 1) 2; / options_.bvar_prior_lambda = 4; options_.irf = 5; / bvar_irf(1, 'SquareRoot'); / bvar_density(presample = 2) 2;
+sw1_one_variable|-|dy|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 60) 2; / bvar_forecast(forecast = 2, bvar_replic = 30) 1;
+# --- pydynare's models (bvar_data.mat)
+pyd_basic|-|ya yb yc|bvar_density(datafile = bvar_data, first_obs = 20, bvar_prior_train = 10) 3; / bvar_forecast(forecast = 4, bvar_replic = 20, nobs = 120) 2;
+pyd_lambda0|-|ya yb|bvar_density(datafile = bvar_data, bvar_prior_lambda = 0, bvar_prior_mu = 2, first_obs = 3) 1;
+pyd_loglinear|-|ya yb yc|options_.loglinear = true; / bvar_density(datafile = bvar_data, first_obs = 15, bvar_prior_train = 5) 1; / bvar_forecast(forecast = 5, bvar_replic = 20, nobs = 100) 1;
+pyd_noconstant|-|yc ya|bvar_density(datafile = bvar_data, noconstant, first_obs = 30, nobs = 100) 4;
+pyd_prefilter|-|ya yb|bvar_density(datafile = bvar_data, prefilter = 1, first_obs = 10, bvar_prior_flat, bvar_prior_train = 3) 2;
+pyd_priors|-|ya yb yc|bvar_density(datafile = bvar_data, bvar_prior_tau = 5, bvar_prior_decay = 0.8, bvar_prior_lambda = 3, bvar_prior_mu = 1, bvar_prior_omega = 2, presample = 3, first_obs = 5) 2;
+pyd_negative|-|ya yb yc|bvar_density(datafile = bvar_data, bvar_prior_lambda = -2, bvar_prior_mu = 0, first_obs = 4) 2;
+# --- Dynare's test suite, bvar_a_la_sims (bvar_sample.csv)
+suite_standalone|-|dx dy|bvar_density(datafile = bvar_sample, first_obs = 20, bvar_prior_flat, bvar_prior_train = 10) 2; / bvar_forecast(forecast = 2, bvar_replic = 12, nobs = 200) 2; / bvar_irf(2,'Cholesky');
+suite_dsge|bvar_and_dsge.mod|dx dy|estimation(datafile = bvar_sample, mh_replic = 0, mode_compute = 4, first_obs = 20, nobs = 300, presample = 2, nograph); / bvar_density(bvar_prior_train = 10) 3; / stoch_simul(order = 1, irf = 7, nograph); / bvar_forecast(forecast = 3, bvar_replic = 12, nobs = 200) 2; / bvar_irf(1, 'Cholesky');
+# --- errors
+error_no_first_obs|-|dy pinfobs|bvar_density(datafile = usmodel_data, nobs = 100) 1;
+error_nobs_range|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = [50:52]) 1;
+error_nobs|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 71, nobs = 500) 1;
+error_nobs_stays|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 71) 1; / bvar_density(first_obs = 80) 1;
+error_first_obs|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 2) 2;
+error_train|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 5, bvar_prior_train = 4) 2;
+error_flat|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 71, bvar_prior_flat, bvar_prior_lambda = 0, bvar_prior_mu = 0, bvar_prior_omega = 0, bvar_prior_train = 2) 2;
+error_no_forecast|-|dy pinfobs|bvar_forecast(datafile = usmodel_data, first_obs = 71, bvar_replic = 10) 1;
+error_identification|-|dy pinfobs|bvar_density(datafile = usmodel_data, first_obs = 71) 1; / bvar_irf(1, 'Unknown');
+error_replic|-|dy pinfobs|bvar_forecast(datafile = usmodel_data, first_obs = 71, forecast = 2, bvar_replic = 1) 1;
+error_no_datafile|-|dy pinfobs|bvar_density(first_obs = 71) 1;
+error_missing_variable|-|dy pinfobz|bvar_density(datafile = usmodel_data, first_obs = 71) 1;
+error_missing_value|-|dx dy|bvar_density(datafile = with_missing, first_obs = 20) 1;
