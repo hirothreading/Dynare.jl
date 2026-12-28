@@ -1103,17 +1103,17 @@ end
 
 """
     posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions(),
-                             ntasks = mode_search_default_ntasks())
+                             ntasks = mode_search_default_ntasks(), rng = MatlabTwister(0))
 
 The posterior mode search of `estimation` with `mode_compute = 4`: csminwel from `initialvalue`,
 on the parameters in MATLAB's order (as newrat). The mode, its standard deviations and
 covariance (the inverse of MATLAB's hessian.m Hessian, as dynare_estimation_1.m computes it after
 csminwel) and the Laplace approximation are stored as for newrat. With `ntasks > 1`, the numerical
-gradient (numgrad2) and the Hessian are evaluated in parallel, as for newrat. With the option
-`analytic_derivation` ([`set_analytic_derivation!`](@ref)) both are analytic.
+gradient ([`numgrad`](@ref)) and the Hessian are evaluated in parallel, as for newrat. With the option
+`analytic_derivation` ([`set_analytic_derivation!`](@ref)) both are analytic. `rng`: see [`csminwel1`](@ref).
 """
 function posterior_mode_csminwel!(context, initialvalue, observations, varobs; options = CsminwelOptions(),
-                                  ntasks::Integer = mode_search_default_ntasks())
+                                  ntasks::Integer = mode_search_default_ntasks(), rng = MatlabTwister(0))
     ep = context.work.estimated_parameters
     start = mode_search_steady_state_start(context)
     f = newrat_objective(context, observations, varobs; steady_state_start = start)
@@ -1124,7 +1124,7 @@ function posterior_mode_csminwel!(context, initialvalue, observations, varobs; o
     return with_one_blas_thread(ntasks > 1) do
         derivatives = mode_search_derivatives(context, observations, varobs, start, perm)
         gradient = derivatives === nothing ? nothing : x -> ((g, _, ok) = derivatives(x); (g, !ok))
-        res = csminwel1(f_matlab_order, Float64.(collect(initialvalue))[perm], options; workers = search, gradient = gradient)
+        res = csminwel1(f_matlab_order, Float64.(collect(initialvalue))[perm], options; workers = search, gradient = gradient, rng = rng)
         mode = res.x[iperm]
         (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
                                            steady_state_start = start)...)
@@ -1140,10 +1140,12 @@ objective, `dynare_hessian`; the analytic Hessian with the option `analytic_deri
 [`posterior_mode!`](@ref) does. Returns the mode, its standard deviations and covariance. With
 `workers` ([`mode_search_workers`](@ref)), the Hessian's evaluations are made in parallel. Every
 evaluation starts its steady-state computation from `steady_state_start` (see
-[`newrat_objective`](@ref)).
+[`newrat_objective`](@ref)). With `context.workspaces[:hessian_after_search] = false` (`cova_compute = 0`, or another search follows:
+[`estimation_mode_search!`](@ref)) there is no Hessian: standard deviations `NaN`, no covariance, no Laplace approximation.
 """
 function posterior_mode_after_search!(context, mode, observations, varobs; workers = nothing,
                                       steady_state_start = mode_search_steady_state_start(context))
+    get(context.workspaces, :hessian_after_search, true) || return store_mode_without_hessian!(context, mode)
     results = context.results.model_results[1].estimation
     objective = bounded_minus_log_posterior(context, observations, varobs, steady_state_start)
     # the posterior variance: MATLAB's hessian.m on the objective (newrat.hess = 1, the default)

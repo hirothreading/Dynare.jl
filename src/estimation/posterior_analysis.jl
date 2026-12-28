@@ -294,7 +294,7 @@ The results of the last `estimation(moments_varendo)`
 posterior_moments_results(context::Context = context) = get(context.workspaces, :posterior_moments, nothing)
 
 """
-    estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, var_list)
+    estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, var_list; mcmc_mode = false)
 
 The MCMC part of the `estimation` command (matlab/estimation/dynare_estimation_1.m, Dynare 7.2,
 lines 432-590): the tuning of the proposal's scale (`mh_tune_jscale`), the sampler (a new run, or
@@ -305,9 +305,14 @@ completed; the files are in `<model>/metropolis`), the posterior statistics, the
 `filter_step_ahead`, `forecast`). The IRFs and moments are stored in `context.workspaces`
 (accessors [`posterior_irf_results`](@ref), [`posterior_moments_results`](@ref)); with OccBin
 constraints MATLAB skips them with a message, as here.
+
+With `mh_initialize_from_previous_mcmc` a new run starts from the last points of another ([`read_previous_mcmc`](@ref)). With
+`load_results_after_load_mh` (`load_mh_file`, `mh_replic = 0`) the results of the previous estimation take the place of the statistics of its draws
+([`read_mcmc_results`](@ref)): they are returned, `nothing` otherwise. `mcmc_mode`: with `mh_posterior_mode_estimation`, only the posterior mode
+is computed from the draws ([`store_mcmc_mode!`](@ref)).
 """
 function estimation_mcmc!(context::Context, observations, varobs, mode, mode_covariance, options::EstimationOptions,
-                          var_list::Vector{String})
+                          var_list::Vector{String}; mcmc_mode::Bool = false)
     results = context.results.model_results[1]
     ep = context.work.estimated_parameters
     mh_kw = (replic = options.mcmc_replic, nblck = options.mcmc_chains, init_scale_factor = options.mcmc_init_scale,
@@ -328,12 +333,24 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
             mh_options = MHOptions(; jscale = jscale, mh_kw...)
         end
     end
+    previous = options.mh_initialize_from_previous_mcmc && !load && !recover ?
+               read_previous_mcmc(options, model_folder(context)) : nothing
+    previous === nothing || !options.display || println("Initializing from past Metropolis-Hastings simulations ($(previous.path))")
+    # the results of the previous estimation, before the files of this one
+    loaded = load && options.load_results_after_load_mh && options.mcmc_replic == 0 && !mcmc_mode ? read_mcmc_results(context) : nothing
     chain = posterior_sampler!(context, observations, varobs, mode, proposal_covariance; options = mh_options,
-                               storage = MHStorage(context), load = load, recover = recover, display = options.display)
+                               storage = MHStorage(context), load = load, recover = recover, display = options.display,
+                               previous = previous, statistics = !mcmc_mode)
+    if mcmc_mode
+        output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
+        store_mcmc_mode!(context, mh_options; display = options.display)
+        return nothing
+    end
+    loaded === nothing || apply_mcmc_results!(context, loaded)
     options.display && display_mh_results(context, mh_options)
     output_MCMCChains(context, chain, options.display, options.display && !options.nograph)
     # oo_.posterior_density and, unless nograph, PlotPosteriorDistributions (posterior_graphs.jl)
-    posterior_distributions!(context, options)
+    loaded === nothing && posterior_distributions!(context, options)
 
     # the posterior analyses, at sub_draws draws (set_number_of_subdraws.m)
     chains = results.estimation.mh_chains
@@ -348,7 +365,7 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
     if B == 0
         options.display && (options.bayesian_irf || options.moments_varendo || pps) &&
             println("Estimation::mcmc: sub_draws was set to 0. Skipping posterior computations.")
-        return nothing
+        return loaded
     end
     occbin = !isempty(context.work.occbin.constraints)
     endo = String.(get_endogenous(context.symboltable))
@@ -399,5 +416,5 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
         plot_posterior_smoother!(context, results.estimation.posterior_smoother, variables, options)
         results.estimation.smoother = nothing
     end
-    return nothing
+    return loaded
 end

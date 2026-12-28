@@ -55,13 +55,8 @@ using Test
         end
         @test err isa ErrorException && occursin(msg, err.msg)
     end
-    err = try
-        D.translate_estimation_options(Dict{String, Any}("endo_vars_for_moment_computations_in_estimation" => "only_observed_variables"))
-        nothing
-    catch e
-        e
-    end
-    @test err isa ErrorException && err.msg == "estimation: option consider_only_observed is not supported yet"
+    # (consider_only_observed raised an error until 2026-12-28: test/parity/estimation_options4)
+    @test tr(Dict{String, Any}("endo_vars_for_moment_computations_in_estimation" => "only_observed_variables")).endo_vars == "only_observed_variables"
     # MCMC convergence diagnostics (2026-12-22, test/parity/mcmc_diagnostics): nodiagnostic,
     # taper_steps, geweke_interval, raftery_lewis_diagnostics, raftery_lewis_qrs,
     # brooks_gelman_plotrows, graph_format (the JSON names of the pinned preprocessor)
@@ -88,12 +83,11 @@ using Test
     # 2026-12-20 and 21; mode_check and filter_decomposition until 2026-12-21)
     # (mh_recover was in this list until it was ported, 2026-12-21: test/parity/mcmc_options;
     # diffuse_filter and kalman_algo until the Kalman filter options were ported, 2026-12-21;
-    # graph_format until the MCMC convergence diagnostics were ported, 2026-12-22)
+    # graph_format until the MCMC convergence diagnostics were ported, 2026-12-22;
+    # load_results_after_load_mh and mh_posterior_mode_estimation until 2026-12-28: test/parity/estimation_options4)
     for (json, name) in (("fast_kalman_filter", "fast_kalman_filter"),
                          ("lyapunov_db", "lyapunov = doubling"),
-                         ("TeX", "tex"),
-                         ("load_results_after_load_mh", "load_results_after_load_mh"),
-                         ("mh_posterior_mode_estimation", "mh_posterior_mode_estimation"))
+                         ("TeX", "tex"))
         err = try
             D.translate_estimation_options(Dict{String, Any}(json => true))
             nothing

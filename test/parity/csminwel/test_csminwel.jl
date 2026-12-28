@@ -157,7 +157,7 @@ maxdiff(a, b) = maximum(abs.(a .- b))
         end
         @test_logs (:warn, r"Unknown option") D.newrat_options_from_optim("''NoSuchKey'',1")
         @test D.csminwel_options_from_optim("''InitialInverseHessian'',''eye(3)*1e-3''", 3).H0 == 1e-3 * Matrix(I, 3, 3)
-        for optim in ("''NumgradAlgorithm'',3", "''SaveFiles'',1", "''InitialInverseHessian'',''diag([1 2 3])''")
+        for optim in ("''NumgradAlgorithm'',4", "''SaveFiles'',1", "''InitialInverseHessian'',''diag([1 2 3])''")
             @test_throws ErrorException D.csminwel_options_from_optim(optim, 3)
         end
     end

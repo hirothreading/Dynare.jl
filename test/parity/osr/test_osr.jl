@@ -478,7 +478,7 @@ end
         # (analytic_derivation and analytic_derivation_mode: ../analytic_derivation); opt_algo stays that of the last command, also of one that stops
         state.opt_algo = 4
         @test_throws "is unknown" command("no_such_option" => 1)
-        @test_throws "osr: optim: 'NumgradAlgorithm' = 3.0 (csminwel) is not supported" command("optim_opt" => "''NumgradAlgorithm'',3")
+        @test_throws "osr: optim: 'NumgradAlgorithm' = 4.0 (csminwel): Unknown method" command("optim_opt" => "''NumgradAlgorithm'',4")
         @test_throws "the number of parameters of osr_params is 4" command("optim_opt" => "''InitialInverseHessian'',''eye(3)*1e-4''")
         # a command that stops leaves the parameters as they were
         @test context.work.params == params

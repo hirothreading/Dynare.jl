@@ -1,6 +1,6 @@
 # The csminwel optimizer (mode_compute = 4) and the `optim` option of the estimation command.
 # Ported from Dynare 7.2's matlab/optimization/ (Dynare Team, GPL-3+; csminwel is Christopher
-# Sims' optimizer): csminwel1.m, numgrad2.m, the csminwel and newrat branches of
+# Sims' optimizer): csminwel1.m, numgrad2.m, numgrad3.m, numgrad3_.m, numgrad5.m, numgrad5_.m, the csminwel and newrat branches of
 # dynare_minimize_objective.m and matlab/utilities/general/read_key_value_string.m. csminit1.m and
 # bfgsi1.m are shared with newrat (newrat.jl).
 #
@@ -104,7 +104,7 @@ end
 Options of csminwel (mode_compute = 4), with the defaults of matlab/default_option_values.m and
 dynare_minimize_objective.m (Dynare 7.2): `H0` the initial inverse Hessian (`1e-4 I`), `crit`
 (`options_.csminwel.tolerance.f`), `nit` (`options_.csminwel.maxiter`), the numerical gradient
-`method` (`options_.gradient_method`, 2: numgrad2.m) and its step `epsilon`
+`method` (`options_.gradient_method`, 2: numgrad2.m; 3, 5, 13, 15: see [`numgrad`](@ref)) and its step `epsilon`
 (`options_.gradient_epsilon`).
 """
 Base.@kwdef struct CsminwelOptions
@@ -122,7 +122,7 @@ end
 The options of csminwel with the keys of `optim` that the csminwel branch of
 dynare_minimize_objective.m reads (Dynare 7.2): `MaxIter`, `TolFun`, `NumgradEpsilon`,
 `verbosity`, `InitialInverseHessian` (a string MATLAB evaluates: here `eye(n)*c`, `c*eye(n)` or
-a number `c` times the identity), `NumgradAlgorithm` (2 only: 3, 5, 13 and 15 are not ported) and
+a number `c` times the identity), `NumgradAlgorithm` (2, 3, 5, 13 or 15: [`numgrad`](@ref)) and
 `SaveFiles` (0 only). A key MATLAB doesn't know gives a warning, as in MATLAB.
 """
 function csminwel_options_from_optim(optim::AbstractString, n::Integer)
@@ -138,8 +138,9 @@ function csminwel_options_from_optim(optim::AbstractString, n::Integer)
         elseif key == "verbosity"
             kw[:verbose] = optim_number(key, v) != 0
         elseif key == "NumgradAlgorithm"
-            optim_number(key, v) == 2 ||
-                error("estimation: optim: 'NumgradAlgorithm' = $v (csminwel) is not supported yet (only 2)")
+            optim_number(key, v) in (2, 3, 5, 13, 15) ||
+                error("estimation: optim: 'NumgradAlgorithm' = $v (csminwel): Unknown method for gradient evaluation! (the values are 2, 3, 5, 13 and 15)")
+            kw[:method] = Int(v)
         elseif key == "SaveFiles"
             optim_number(key, v) == 0 || error("estimation: optim: 'SaveFiles' = $v (csminwel) is not supported yet (only 0)")
         elseif key == "InitialInverseHessian"
@@ -218,6 +219,77 @@ function numgrad2_parallel(f0, x, penalty, epsilon, workers)
 end
 
 """
+    numgrad(method, f, f0, x, penalty, epsilon; workers = nothing, verbose = false)
+
+The numerical gradient of the penalized objective that csminwel1.m's `get_num_grad` calls for the value `method` of
+`NumgradAlgorithm` (`options_.gradient_method`). Returns `(g, badg)`. Ported from matlab/optimization/ (Dynare 7.2):
+
+- 2: numgrad2.m, forward differences ([`numgrad2`](@ref));
+- 3: numgrad3.m, `(f(x+h) - f(x-h)) / 2h`;
+- 5: numgrad5.m, `(8(f(x+h) - f(x-h)) + f(x-2h) - f(x+2h)) / 12h`;
+- 13: numgrad3_.m, as 3, but 0 where `f0` is below both values;
+- 15: numgrad5_.m, as 5, but 0 where the values increase on both sides of `x`. numgrad5_.m doesn't put a parameter back to its value
+  after its derivative: the derivatives of the parameters after it are taken with it at `x - 2h` (a fault of Dynare's, reproduced: with
+  `h = 1e-6` it changes the gradient little).
+
+numgrad3_.m prints a message for each zero derivative: here with `verbose` only. With `workers` (an [`FDWorkers`](@ref)), the evaluations
+are made in parallel, then combined as in the serial code (same result).
+"""
+function numgrad(method::Integer, f, f0, x, penalty, epsilon; workers = nothing, verbose::Bool = false)
+    method == 2 && return numgrad2(f, f0, x, penalty, epsilon; workers = workers)
+    method in (3, 5, 13, 15) || error("csminwel1: Unknown method for gradient evaluation!")
+    n = length(x)
+    h = epsilon
+    steps = method in (3, 13) ? (h, -h) : (h, -h, 2 * h, -2 * h)
+    # the points, in MATLAB's order
+    points = Vector{Float64}[]
+    y = collect(Float64, x)
+    for i in 1:n
+        for s in steps
+            p = copy(y)
+            p[i] = y[i] + s
+            push!(points, p)
+        end
+        method == 15 && (y[i] += last(steps))
+    end
+    values = zeros(length(points))
+    if fd_parallel(workers, length(points))
+        logs = fd_run!(length(points), workers) do k, g
+            values[k], _, _ = newrat_penalty_objective(g, points[k], penalty)
+        end
+        fd_record!(workers, logs)
+    else
+        for (k, p) in enumerate(points)
+            values[k], _, _ = newrat_penalty_objective(f, p, penalty)
+        end
+    end
+    g = zeros(n)
+    badg = false
+    for i in 1:n
+        v = view(values, (i-1)*length(steps)+1:i*length(steps))
+        g0 = if method in (3, 13)
+            (v[1] - v[2]) / (2 * h)
+        else
+            (8 * (v[1] - v[2]) + v[4] - v[3]) / (12 * h)
+        end
+        if (method == 13 && f0 < v[1] && f0 < v[2]) || (method == 15 && f0 < v[1] < v[3] && f0 < v[2] < v[4])
+            verbose && @printf("Gradient w.r.t. parameter number %3d (x=%16.8f,h=%16.8f): set to 0 (f0=%16.8f,g0=%16.8f)\n", i, x[i], h, f0, g0)
+            g0 = 0.0
+        end
+        if abs(g0) < 1e15
+            g[i] = g0
+        else
+            g[i] = 0.0
+            badg = true
+        end
+    end
+    return g, badg
+end
+
+"The evaluations that csminwel1.m counts for a gradient of `n` parameters ([`numgrad`](@ref))."
+numgrad_count(method::Integer, n::Integer) = method == 2 ? n : method in (3, 13) ? 2n : 4n
+
+"""
     MatlabTwister(seed = 0)
 
 MATLAB's `rand` with `rng(seed, 'twister')`: the Mersenne Twister MT19937 (Matsumoto and
@@ -290,7 +362,7 @@ const CSMINWEL_MESSAGES = Dict(0 => "normal step", 1 => "zero gradient",
     csminwel1(f, x0, options = CsminwelOptions(); rng = MatlabTwister(0), gradient = nothing)
 
 Ported from matlab/optimization/csminwel1.m (Dynare 7.2), as dynare_minimize_objective.m calls
-it for `mode_compute = 4`: numerical gradient (numgrad2.m), or with `gradient`, `x -> (g, badg)`, the
+it for `mode_compute = 4`: numerical gradient ([`numgrad`](@ref), numgrad2.m by default), or with `gradient`, `x -> (g, badg)`, the
 analytic gradient of the option `analytic_derivation`. Minimizes `f`
 (see the top of this file) from `x0`. The "cliff" branch perturbs the search direction with
 random numbers (MATLAB's `rand`), drawn from `rng`: by default MATLAB's own stream with seed 0
@@ -301,7 +373,6 @@ branch are taken at `x1` (a fault of csminwel1.m, lines 167, 200 and 254).
 """
 function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = CsminwelOptions();
                    rng = MatlabTwister(0), workers = nothing, gradient = nothing)
-    options.method == 2 || error("csminwel1: only the numerical gradient method 2 (numgrad2) is ported")
     nx = length(x0)
     H0 = options.H0 === nothing ? 1e-4 * Matrix{Float64}(I, nx, nx) : options.H0
     crit = options.crit
@@ -316,10 +387,10 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
         verbose && println("Bad initial parameter.")
         return CsminwelResult(f0, collect(x0), Float64[], H0, 0, fcount, -1, "Bad initial parameter.")
     end
-    numgrad(fx, x) = gradient === nothing ? numgrad2(f, fx, x, penalty, epsilon; workers = workers) : gradient(x)
-    ngrad = gradient === nothing ? nx : 1      # evaluations that MATLAB counts for a gradient
-    g, badg = numgrad(f0, x0)
-    fcount += gradient === nothing ? nx : 0    # MATLAB: the gradient comes with the first evaluation
+    grad(fx, x) = gradient === nothing ? numgrad(options.method, f, fx, x, penalty, epsilon; workers = workers, verbose = verbose) : gradient(x)
+    ngrad = gradient === nothing ? numgrad_count(options.method, nx) : 1      # evaluations that MATLAB counts for a gradient
+    g, badg = grad(f0, x0)
+    fcount += gradient === nothing ? ngrad : 0    # MATLAB: the gradient comes with the first evaluation
     x = collect(x0)
     fx = f0
     H = copy(H0)
@@ -344,7 +415,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                 wall1 = true
                 badg1 = true
             else
-                g1, badg1 = numgrad(f1, x1)
+                g1, badg1 = grad(f1, x1)
                 fcount += ngrad
                 wall1 = badg1
             end
@@ -358,7 +429,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                         wall2 = true
                         badg2 = true
                     else
-                        g2, badg2 = numgrad(f2, gradient === nothing ? x2 : x1)
+                        g2, badg2 = grad(f2, gradient === nothing ? x2 : x1)
                         fcount += ngrad
                         wall2 = badg2
                     end
@@ -374,7 +445,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
                             if retcode3 == 2 || retcode3 == 4
                                 badg3 = true
                             else
-                                g3, badg3 = numgrad(f3, gradient === nothing ? x3 : x1)
+                                g3, badg3 = grad(f3, gradient === nothing ? x3 : x1)
                                 fcount += ngrad
                             end
                         end
@@ -410,7 +481,7 @@ function csminwel1(f, x0::AbstractVector{Float64}, options::CsminwelOptions = Cs
             nogh = isempty(gh)
             badgh = true
             if nogh
-                gh, badgh = numgrad(fh, gradient === nothing ? xh : x1)
+                gh, badgh = grad(fh, gradient === nothing ? xh : x1)
                 fcount += ngrad
             end
         end

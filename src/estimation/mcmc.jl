@@ -679,7 +679,7 @@ end
     posterior_sampler!(context, observations, varobs, mode, invhess; options = MHOptions(),
                        rng = MHDefaultRandom(), threaded = nothing, storage = nothing,
                        load = false, recover = false, interrupt = nothing, display = true,
-                       sampler = current_posterior_sampler(context))
+                       sampler = current_posterior_sampler(context), previous = nothing, statistics = true)
 
 The MCMC of MATLAB Dynare 7.2's `estimation` command after the posterior mode search: random-walk
 Metropolis-Hastings from the posterior `mode` (in Dynare.jl's order of the estimated parameters),
@@ -710,12 +710,17 @@ place of the random-walk Metropolis-Hastings: `mode` and `invhess` are then the 
 [`slice_start`](@ref) or the mode search gives. Several chains start from draws of the prior, unless
 `slice_initialize_with_mode` or `mode_files`. The random stream of each chain is MATLAB's (`set_dynare_seed`, seed 0 by default),
 whatever `rng`, which gives the initial points and the draws from priors that aren't uniform.
+
+`previous` (a [`PreviousMCMC`](@ref), `mh_initialize_from_previous_mcmc`): a new run whose chains, as many as the previous one's, start from the
+last points of that MCMC ([`mh_previous_initial_values`](@ref)) and, with Dynare.jl's files, go on with its random streams.
+`statistics = false` (`mh_posterior_mode_estimation`): only the chains are stored.
 """
 function posterior_sampler!(context::Context, observations, varobs, mode, invhess;
                             options::MHOptions = MHOptions(), rng::MHRandomSource = MHDefaultRandom(),
                             threaded::Union{Nothing, Bool} = nothing, storage::Union{Nothing, MHStorage} = nothing,
                             load::Bool = false, recover::Bool = false, interrupt = nothing, display::Bool = true,
-                            sampler::Union{SliceOptions, RWMHOptions} = current_posterior_sampler(context))
+                            sampler::Union{SliceOptions, RWMHOptions} = current_posterior_sampler(context),
+                            previous::Union{Nothing, PreviousMCMC} = nothing, statistics::Bool = true)
     slice = sampler isa SliceOptions
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation
@@ -746,14 +751,20 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     else
         outside = (mode[perm] .< lb) .| (mode[perm] .> ub)
         any(outside) && error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[perm][outside], ", ")) are outside the prior bounds")
-        nblck = options.nblck
+        nblck = previous === nothing ? options.nblck : size(previous.last, 1)
+        if nblck != options.nblck && display
+            println("The specified number of blocks doesn't match with the previous number of blocks!")
+            println("You declared $(options.nblck) blocks, but the previous number of blocks was $nblck.")
+            println("I will run the Metropolis-Hastings with $nblck blocks.")
+        end
         jscale = mh_jscale(options, npar)
-        covariance = slice ? slice_covariance(sampler, Matrix{Float64}(invhess)[perm, perm]) : invhess
+        covariance = !slice ? invhess : isempty(invhess) ? nothing : slice_covariance(sampler, Matrix{Float64}(invhess)[perm, perm])
     end
     if load || recover
         # done
     elseif covariance === nothing
         # the slice sampler from the prior (posterior_sampler_initialization.m)
+        previous === nothing || error("estimation: mh_initialize_from_previous_mcmc with the slice sampler from the prior is not supported yet")
         d = zeros(0, 0)
         if nblck == 1
             ix2 = Matrix(transpose(collect(Float64, mode)[perm]))
@@ -767,12 +778,16 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
         F = cholesky(Symmetric(Matrix{Float64}(invhess)[perm, perm], :U); check = false)
         issuccess(F) || error("MCMC: the proposal covariance (inverse Hessian at the mode) is not positive definite")
         d = Matrix(F.U)
-        ix2, ilogpo2 = mh_initial_values(s.logpost, collect(Float64, mode)[perm], d, jscale, lb, ub, options, rng)
+        x0 = collect(Float64, mode)[perm]
+        ix2, ilogpo2 = previous === nothing ? mh_initial_values(s.logpost, x0, d, jscale, lb, ub, options, rng) :
+                       mh_previous_initial_values(s.logpost, previous, estimated_matlab_names(ep)[perm], x0, d, jscale, lb, ub, options, rng)
     end
     if !(load || recover)
         record = MHRecord(npar, nblck, [options.replic], d, jscale, copy(ix2), copy(ilogpo2), Any[], zeros(Int, nblck), false)
         state = MHState([zeros(0, npar) for _ in 1:nblck], [Float64[] for _ in 1:nblck], ix2, ilogpo2,
-                        Any[nothing for _ in 1:nblck], zeros(Int, nblck), fill(options.replic, nblck), options.replic, record)
+                        previous === nothing || slice || !(rng isa MHDefaultRandom) ? Any[nothing for _ in 1:nblck] :
+                        Any[r === nothing ? nothing : mh_copy_rng(r) for r in previous.rngs],
+                        zeros(Int, nblck), fill(options.replic, nblck), options.replic, record)
     end
     # Each chain draws from its own random stream, seeded from `rng` after the initial points (as
     # MATLAB gives each chain its own seed): the draws don't depend on the number of threads. With
@@ -804,14 +819,15 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     # each chain's random stream at the start of the session (for mh_recover)
     recover || (state.record.start_rngs = Any[mh_copy_rng(r) for r in rngs])
     if !(load || recover)
-        storage === nothing || mh_new_files!(storage, state.record; slice = slice)
+        storage === nothing || mh_new_files!(storage, state.record; slice = slice, names = estimated_matlab_names(ep)[perm])
     elseif storage !== nothing && load && !recover && options.replic > 0
         mh_save(mh_history_file(storage), slice ? SliceHistory(state.record, fill(NaN, nblck)) : state.record)    # the new session
+        mh_save(mh_names_file(storage), estimated_matlab_names(ep)[perm])
     end
     setup = nothing
     if slice
         modes = isempty(sampler.mode_files) ? Vector{Float64}[] :
-                read_mode_files(sampler.mode_files, dirname(context.modfileinfo.modfilepath), npar)
+                read_mode_files(sampler.mode_files, model_folder(context), npar)
         setup = SliceSetup(sampler, s.proposal_bounds..., [matlab_parameter_name(n) for n in get_parameter_names(ep)[perm]], prior_draw;
                            modes = modes, covariance = covariance)
     end
@@ -847,7 +863,7 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
         new_draws && (context.workspaces[:slice_function_evaluations] = evaluations ./ state.session_replic)
         store_slice_mode!(context, chains_m, options, iperm; new_draws = new_draws, alone = !sampler.slice_initialize_with_mode)
     end
-    return store_mh_results!(context, chains_m, options, iperm)
+    return store_mh_results!(context, chains_m, options, iperm; statistics = statistics)
 end
 
 """
@@ -950,34 +966,46 @@ function mh_run_chains(state::MHState, logposts, rngs, lb, ub; threaded::Bool = 
 end
 
 """
-    store_mh_results!(context, chains_m, options, iperm)
+    store_mh_results!(context, chains_m, options, iperm; statistics = true)
 
 The posterior statistics of the chains `chains_m` (MATLAB's order of the parameters; `iperm` back
-to Dynare.jl's), stored as [`posterior_sampler!`](@ref) describes. Returns the chains as an
+to Dynare.jl's), stored as [`posterior_sampler!`](@ref) describes (`statistics = false`: the chains only). Returns the chains as an
 `MCMCChains.Chains`.
 """
-function store_mh_results!(context::Context, chains_m::MHChains, options::MHOptions, iperm)
+function store_mh_results!(context::Context, chains_m::MHChains, options::MHOptions, iperm; statistics::Bool = true)
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation
-    stats_m = mh_posterior_statistics(chains_m, options)
     # back to Dynare.jl's order
     chains = MHChains(chains_m.draws[:, iperm, :], chains_m.logpost, chains_m.initial[:, iperm],
                       chains_m.initial_logpost, chains_m.accepted, chains_m.jscale, chains_m.session_replic)
-    stats = MHPosteriorStatistics(stats_m.mean[iperm], stats_m.median[iperm], stats_m.var[iperm],
-                                  stats_m.hpd_lb[iperm], stats_m.hpd_ub[iperm], stats_m.deciles[iperm, :],
-                                  stats_m.log_marginal_density_mhm, stats_m.acceptance_ratio)
+    results.mh_chains = chains
+    if statistics
+        stats_m = mh_posterior_statistics(chains_m, options)
+        stats = MHPosteriorStatistics(stats_m.mean[iperm], stats_m.median[iperm], stats_m.var[iperm],
+                                      stats_m.hpd_lb[iperm], stats_m.hpd_ub[iperm], stats_m.deciles[iperm, :],
+                                      stats_m.log_marginal_density_mhm, stats_m.acceptance_ratio)
+        store_mh_parameter_statistics!(ep, stats)
+        results.mh_statistics = stats
+        results.marginal_density["ModifiedHarmonicMean"] = stats.log_marginal_density_mhm
+    else
+        results.mh_statistics = nothing
+        delete!(results.marginal_density, "ModifiedHarmonicMean")
+        foreach(empty!, (ep.posterior_mean, ep.posterior_median, ep.posterior_sd, ep.posterior_hpdi_lb, ep.posterior_hpdi_ub))
+    end
+    names = vcat(Symbol.(get_parameter_names(ep)), :lp)
+    data = cat([hcat(chains.draws[:, :, b], chains.logpost[:, b]) for b in 1:size(chains.draws, 3)]...; dims = 3)
+    return Chains(data, names, Dict(:internals => [:lp]))
+end
+
+# the posterior statistics of the parameters in `ep` (Dynare.jl's order)
+function store_mh_parameter_statistics!(ep::EstimatedParameters, stats::MHPosteriorStatistics)
     for (field, value) in ((ep.posterior_mean, stats.mean), (ep.posterior_median, stats.median),
                            (ep.posterior_sd, sqrt.(stats.var)), (ep.posterior_hpdi_lb, stats.hpd_lb),
                            (ep.posterior_hpdi_ub, stats.hpd_ub))
         resize!(field, length(value))
         field .= value
     end
-    results.mh_chains = chains
-    results.mh_statistics = stats
-    results.marginal_density["ModifiedHarmonicMean"] = stats.log_marginal_density_mhm
-    names = vcat(Symbol.(get_parameter_names(ep)), :lp)
-    data = cat([hcat(chains.draws[:, :, b], chains.logpost[:, b]) for b in 1:size(chains.draws, 3)]...; dims = 3)
-    return Chains(data, names, Dict(:internals => [:lp]))
+    return nothing
 end
 
 function display_mh_results(context::Context, options::MHOptions)

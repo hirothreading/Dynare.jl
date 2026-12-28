@@ -31,7 +31,7 @@ struct MHStorage
     fname::String
 end
 MHStorage(context::Context) = MHStorage(joinpath(context.modfileinfo.modfilepath, "metropolis"),
-                                        basename(context.modfileinfo.modfilepath))
+                                        results_fname(context))
 mh_history_file(s::MHStorage) = joinpath(s.dir, "$(s.fname)_mh_history.jls")
 mh_chain_file(s::MHStorage, b) = joinpath(s.dir, "$(s.fname)_mh_blck$(b).jls")
 # the first draw kept by mh_drop in the last estimation (MATLAB: record.KeepedDraws, CutSample.m), for use_mh_covariance_matrix
@@ -117,6 +117,21 @@ struct MHState
     record::MHRecord
 end
 
+"""
+    PreviousMCMC
+
+What a new MCMC takes from a previous one (`mh_initialize_from_previous_mcmc`): the names of its parameters in MATLAB's spelling, the last point of
+each chain (chains × parameters, in the order of `names`) with its log posterior, the random streams after it (Dynare.jl's
+files only, `nothing` with MATLAB's), and the history file read.
+"""
+struct PreviousMCMC
+    names::Vector{String}
+    last::Matrix{Float64}
+    last_logpost::Vector{Float64}
+    rngs::Vector{Any}
+    path::String
+end
+
 mh_copy_rng(r::MHDefaultRandom) = MHDefaultRandom(copy(r.rng))   # copy(TaskLocalRNG) is a Xoshiro
 mh_copy_rng(r::MHRandomSource) = deepcopy(r)
 
@@ -130,12 +145,13 @@ function mh_save(path::AbstractString, x)
 end
 
 """
-    mh_new_files!(storage, record; slice = false)
+    mh_new_files!(storage, record; slice = false, names = String[])
 
 Starts the files of a new run (MATLAB: posterior_sampler_initialization.m erases the old mh files
-and writes a new history file).
+and writes a new history file). `names`: the names of the parameters, for `mh_initialize_from_previous_mcmc` (MATLAB:
+`<model>/prior/definition.mat`).
 """
-function mh_new_files!(storage::MHStorage, record::MHRecord; slice::Bool = false)
+function mh_new_files!(storage::MHStorage, record::MHRecord; slice::Bool = false, names::Vector{String} = String[])
     mkpath(storage.dir)
     for f in readdir(storage.dir)
         if startswith(f, "$(storage.fname)_mh_blck") && (endswith(f, ".jls") || endswith(f, ".jls.tmp"))
@@ -143,6 +159,8 @@ function mh_new_files!(storage::MHStorage, record::MHRecord; slice::Bool = false
         end
     end
     rm(mh_kept_file(storage); force = true)
+    rm(mh_results_file(storage); force = true)
+    isempty(names) || mh_save(mh_names_file(storage), names)
     mh_save(mh_history_file(storage), slice ? SliceHistory(record, fill(NaN, record.nblck)) : record)
     return nothing
 end

@@ -132,11 +132,31 @@ Base.@kwdef struct EstimationOptions
     raftery_lewis_diagnostics::Bool = false
     raftery_lewis_qrs::Vector{Float64} = [0.025, 0.005, 0.95]
     brooks_gelman_plotrows::Int = 3
+    # the mode search (estimation_steps.jl)
+    additional_optimizer_steps::Vector{Int} = Int[]   # optimizers run after mode_compute, each from the end of the one before
+    silent_optimizer::Bool = false        # the optimizers print nothing
+    cova_compute::Bool = true             # the Hessian after the search
+    huge_number::Float64 = 1e7            # in the place of infinite bounds (simulated annealing)
+    # the variables and the folder of the results (estimation_steps.jl)
+    endo_vars::String = ""                # consider_all_endogenous, consider_all_endogenous_and_auxiliary, consider_only_observed
+    selected_variables_only::Bool = false # the classical smoother's results for the variables listed after the command only
+    dirname::String = ""                  # the folder of the results in the place of the model's name
+    # the MCMC from the results of a previous one (mcmc_restart.jl)
+    mh_initialize_from_previous_mcmc::Bool = false
+    mh_initialize_from_previous_mcmc_directory::String = ""
+    mh_initialize_from_previous_mcmc_record::String = ""
+    mh_initialize_from_previous_mcmc_prior::String = ""
+    load_results_after_load_mh::Bool = false
+    mh_posterior_mode_estimation::Bool = false
+    endogenous_prior::Bool = false        # the variances of the observed variables in the prior (endogenous_prior.jl)
 end
 
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
 # EstimationOptions, which it uses)
 include("posterior_analysis.jl")
+include("estimation_steps.jl")
+include("mcmc_restart.jl")
+include("recursive_estimation.jl")
 include("initial_estimation_checks.jl")
 
 # The options of the estimation command that Dynare.jl supports: the preprocessor's JSON name and
@@ -183,8 +203,8 @@ const ESTIMATION_OPTIONS = Dict(
     "mode_check.neighbourhood_size" => :mode_check_neighbourhood_size,
     "mode_check.symmetric_plots" => :mode_check_symmetric_plots,
     "mode_check.number_of_points" => :mode_check_number_of_points,
-    # consider_all_endogenous: the smoother covers all endogenous variables in any case
-    "endo_vars_for_moment_computations_in_estimation" => nothing,
+    # consider_all_endogenous, consider_all_endogenous_and_auxiliary, consider_only_observed (estimation_variables)
+    "endo_vars_for_moment_computations_in_estimation" => :endo_vars,
     # phase 1 step 3 (2026-12-21): MCMC options and the posterior analyses
     "mh_tune_jscale.status" => :mh_tune_jscale,
     "mh_tune_jscale.target" => :mh_tune_target,
@@ -225,6 +245,21 @@ const ESTIMATION_OPTIONS = Dict(
     "convergence.rafterylewis.indicator" => :raftery_lewis_diagnostics,
     "convergence.rafterylewis.qrs" => :raftery_lewis_qrs,
     "convergence.brooksgelman.plotrows" => :brooks_gelman_plotrows,
+    # the mode search and the results (estimation_steps.jl)
+    "additional_optimizer_steps" => :additional_optimizer_steps,
+    "silent_optimizer" => :silent_optimizer,
+    "cova_compute" => :cova_compute,
+    "huge_number" => :huge_number,
+    "selected_variables_only" => :selected_variables_only,
+    "dirname" => :dirname,
+    # the MCMC from the results of a previous one (mcmc_restart.jl)
+    "mh_initialize_from_previous_mcmc.status" => :mh_initialize_from_previous_mcmc,
+    "mh_initialize_from_previous_mcmc.directory" => :mh_initialize_from_previous_mcmc_directory,
+    "mh_initialize_from_previous_mcmc.record" => :mh_initialize_from_previous_mcmc_record,
+    "mh_initialize_from_previous_mcmc.prior" => :mh_initialize_from_previous_mcmc_prior,
+    "load_results_after_load_mh" => :load_results_after_load_mh,
+    "mh_posterior_mode_estimation" => :mh_posterior_mode_estimation,
+    "endogenous_prior" => :endogenous_prior,
 )
 
 # the option names of the manual for the preprocessor's JSON names that differ
@@ -275,14 +310,22 @@ function translate_estimation_options(options)
             error("estimation: option $(get(ESTIMATION_OPTION_NAMES, k, k)) is not supported yet")
         end
         if k in ("first_obs", "nobs")
-            # a range ([INTEGER1:INTEGER2]) asks for recursive estimation
+            # several values ask for one estimation for each (recursive_estimation!), whose options have one
             v isa AbstractVector && length(v) > 1 &&
-                error("estimation: $k = [$(first(v)):$(last(v))] (recursive estimation) is not supported yet")
+                error("estimation: $k = [$(first(v)):$(last(v))] (recursive estimation): one estimation has one value")
             v = v isa AbstractVector ? only(v) : v
         elseif k == "order"
             v == 1 || error("estimation: order = $v is not supported yet (only order = 1)")
         elseif k == "mode_compute"
             v isa Integer || error("estimation: mode_compute = $v (a user-defined optimizer) is not supported yet")
+        elseif k == "additional_optimizer_steps"
+            v = [estimation_optimizer(a, "additional_optimizer_steps") for a in (v isa AbstractVector ? v : [v])]
+        elseif k == "cova_compute"
+            v in (0, 1) || error("estimation: cova_compute must be 0 or 1")
+            v = v == 1
+        elseif k == "huge_number"
+            (v isa Real && v > 0) || error("estimation: huge_number must be positive")
+            v = Float64(v)
         elseif k == "plot_priors"
             v = v != 0
         elseif k == "graph_format"
@@ -318,7 +361,9 @@ function translate_estimation_options(options)
             (v isa Integer && v >= 0) || error("estimation: presample must be a nonnegative integer")
         elseif k in ("mh_tune_jscale.status", "load_mh_file", "mh_recover", "bayesian_irf", "relative_irf",
                      "moments_varendo", "contemporaneous_correlation", "nodecomposition",
-                     "no_init_estimation_check_first_obs")
+                     "no_init_estimation_check_first_obs", "silent_optimizer", "selected_variables_only",
+                     "mh_initialize_from_previous_mcmc.status", "load_results_after_load_mh", "mh_posterior_mode_estimation",
+                     "endogenous_prior")
             v = v != false && v != 0
         elseif k == "mh_tune_jscale.target"
             (v isa Real && 0 < v < 1) || error("estimation: mh_tune_jscale must be in (0, 1)")
@@ -349,8 +394,8 @@ function translate_estimation_options(options)
         elseif k == "convergence.brooksgelman.plotrows"
             (v isa Integer && v > 0) || error("estimation: brooks_gelman_plotrows must be a positive integer")
         elseif k == "endo_vars_for_moment_computations_in_estimation"
-            v == "all_endogenous_variables" ||
-                error("estimation: option $(v == "all_endogenous_and_auxiliary_variables" ? "consider_all_endogenous_and_auxiliary" : "consider_only_observed") is not supported yet")
+            v in ("all_endogenous_variables", "all_endogenous_and_auxiliary_variables", "only_observed_variables") ||
+                error("estimation: Unknown option (endo_vars_for_moment_computations_in_estimation = $v)")
         end
         f = ESTIMATION_OPTIONS[k]
         f === nothing || (new_options[String(f)] = v)
@@ -358,10 +403,38 @@ function translate_estimation_options(options)
     return new_options
 end
 
-# cmaes_rng: the source of the draws of mode_compute = 9 (posterior_mode_cmaes!); the parity tests give MATLAB's
+"""
+    estimation!(context, field; cmaes_rng = Random.default_rng())
+
+The `estimation` command. With several values of `nobs` (recursive estimation) or of `first_obs` (rolling window), one
+estimation for each ([`recursive_estimation!`](@ref)); otherwise [`estimation_run!`](@ref). `cmaes_rng`: the source of the draws
+of `mode_compute = 9` ([`posterior_mode_cmaes!`](@ref)); the parity tests give MATLAB's.
+"""
 function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.default_rng())
+    several(k) = (v = get(field["options"], k, nothing); v isa AbstractVector && length(v) > 1)
+    several("nobs") || several("first_obs") || return estimation_run!(context, field; cmaes_rng = cmaes_rng)
+    return recursive_estimation!(context, field; cmaes_rng = cmaes_rng)
+end
+
+"""
+    estimation_run!(context, field; cmaes_rng = Random.default_rng(), start = nothing)
+
+One estimation (matlab/estimation/dynare_estimation_1.m, Dynare 7.2), its results in the folder of the option `dirname`
+([`with_results_folder`](@ref)). `start`: the starting point of the mode search (Dynare.jl's order), as a mode file gives it, for the
+recursive estimation.
+"""
+function estimation_run!(context, field::Dict{String, Any}; cmaes_rng = Random.default_rng(), start = nothing)
     occbin_fast_kalman_filter_check(context, field["options"])
     opt = translate_estimation_options(field["options"])
+    # options_.dirname and options_.huge_number persist, as in MATLAB
+    opt["dirname"] = context.workspaces[:estimation_dirname] = get(opt, "dirname", get(context.workspaces, :estimation_dirname, ""))
+    opt["huge_number"] = context.workspaces[:huge_number] = get(opt, "huge_number", current_huge_number(context))
+    return with_results_folder(context, opt["dirname"]) do
+        estimation_run!(context, field, opt; cmaes_rng = cmaes_rng, start = start)
+    end
+end
+
+function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, Any}; cmaes_rng = Random.default_rng(), start = nothing)
     dsge_var_options!(context, opt, field["options"])
     # dynare_estimation_init.m: filtered_vars implies filter_step_ahead = 1 (and filter_step_ahead
     # implies filtered_vars)
@@ -386,16 +459,23 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
             opt["mh_tune_jscale"] = false
         end
     elseif !isempty(sampler.scale_file)
-        opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, dirname(context.modfileinfo.modfilepath))
+        opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, model_folder(context))
     end
     # the sample of the data command in the place of datafile, first_obs and nobs (data.jl); the initial observations of
     # a DSGE-VAR
     dsge_var_data_options!(context, opt)
+    estimation_m_datafile!(context, opt)
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
     check_posterior_sampler(sampler, options)
     # the slice sampler starts from the prior: no mode search, whatever mode_compute is
     slice_alone = slice_runs_alone(sampler, options)
+    # mh_posterior_mode_estimation: neither mode search nor mode file, the MCMC starts from the prior and gives the mode
+    # (check_posterior_sampler_options.m sets the option to false with the slice sampler)
+    mcmc_mode = options.mh_posterior_mode_estimation && !(sampler isa SliceOptions)
+    prior_start = slice_alone || mcmc_mode
+    prior_start || estimation_optimizer(options.mode_compute, "mode_compute")
+    check_estimation_steps(context, options, sampler; prior_start = prior_start)
     symboltable = context.symboltable
     results = context.results.model_results[1]
     lre_results = results.linearrationalexpectations
@@ -434,7 +514,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # follows, nor the smoother after an MCMC
     if likelihood_options.lik_init == 3 && !occbin
         diffuse = "the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4)"
-        mcmc = options.mcmc_replic > 0 && (slice_alone || !(options.mode_compute == 0 && isempty(options.mode_file)))
+        mcmc = options.mcmc_replic > 0 && !mcmc_mode && (slice_alone || !(options.mode_compute == 0 && isempty(options.mode_file)))
         mcmc && (options.smoother || !isempty(options.filter_step_ahead)) &&
             error("estimation: the smoother after an MCMC (smoother or filter_step_ahead with mh_replic > 0) with $diffuse is not supported yet")
         options.forecast > 0 && error("estimation: the forecast option with $diffuse is not supported yet")
@@ -445,7 +525,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         (options.loglinear || options.prefilter == 1) &&
             error("estimation: loglinear and prefilter = 1 with $diffuse are not supported yet")
     end
-    estimation_check_data_options(context, options; slice_alone = slice_alone)
+    estimation_check_data_options(context, options; slice_alone = slice_alone, mcmc_mode = mcmc_mode)
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
     options.nodisplay && (GRAPH_DISPLAY[] = false)
     context.work.likelihood = likelihood_options
@@ -458,33 +538,29 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     data_mean = options.prefilter == 1 ? demean_observations!(observations) : nothing
     # with dsge_var, the observations with the moments of the VAR: the methods for this type give its likelihood (dsge_var.jl)
     observations = dsge_var_sample(context, options, observations)
+    observations = endogenous_prior_sample(context, options, observations)
     estimated_parameters = context.work.estimated_parameters
     # forecast option: after the classical smoother (src/forecast.jl), or per posterior draw after
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
-    forecast_var_list = dsge_var_variables(context, options, String.(get(field, "symbol_list", String[])))
+    forecast_var_list = estimation_variables(context, options, String.(get(field, "symbol_list", String[])))
     initial_parameter_values = get_initial_value_or_mean(context = context)
-    slice_alone || options.mode_compute in (0, 2, 4, 5, 8, 9, 101) ||
-        error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 2 (simulated annealing), 4 (csminwel), " *
-              "5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt))")
-    # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
+    # the optimizers and their optim keys (dynare_minimize_objective.m); MATLAB ignores optim and additional_optimizer_steps with
     # mode_compute = 0
-    newrat_options = options.mode_compute == 5 ? newrat_options_from_optim(options.optim; analytic_derivation = options.analytic_derivation) : NewratOptions()
-    csminwel_options = options.mode_compute == 4 ?
-        csminwel_options_from_optim(options.optim, length(context.work.estimated_parameters)) : CsminwelOptions()
-    simplex_options = options.mode_compute == 8 ? simplex_options_from_optim(options.optim) : SimplexOptions()
-    cmaes_options = options.mode_compute == 9 ? estimation_cmaes_options(options.optim) : CmaesOptions()
-    annealing_options = options.mode_compute == 2 ? estimation_annealing_options(options.optim) : AnnealingOptions()
-    solvopt_options = options.mode_compute == 101 ? estimation_solvopt_options(options.optim) : SolvoptOptions()
+    searches = prior_start || options.mode_compute == 0 ? [] :
+               [estimation_optimizer_options(k, options, length(context.work.estimated_parameters)) for k in vcat(options.mode_compute, options.additional_optimizer_steps)]
     mode_file_covariance = nothing
-    if !isempty(options.mode_file)
+    if start !== nothing && options.mode_compute != 0 && !prior_start
+        # recursive estimation: the mode of the first sample (dynare_estimation.m sets options_.mode_file to its file)
+        initial_parameter_values = collect(Float64, start)
+    elseif !isempty(options.mode_file) && !mcmc_mode
         # as MATLAB's dynare_estimation_init.m: the mode file gives the mode (mode_compute = 0) or
         # the starting point of the mode search
         # in MATLAB's order of the estimated parameters, as the names are compared
-        path = resolve_mode_file(options.mode_file, dirname(context.modfileinfo.modfilepath))
+        path = resolve_mode_file(options.mode_file, model_folder(context))
         perm = matlab_parameter_order(estimated_parameters)
         iperm = invperm(perm)
         names = matlab_parameter_name.(get_parameter_names(estimated_parameters))
-        x, invhess = check_mode_file(initial_parameter_values[perm], names[perm], read_mode_file(path),
+        x, invhess = check_mode_file(initial_parameter_values[perm], names[perm], estimation_mode_file(path, options),
                                      options.mode_compute; display = options.display)
         initial_parameter_values = x[iperm]
         mode_file_covariance = invhess === nothing ? nothing : invhess[iperm, iperm]
@@ -497,6 +573,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # mode_compute is (PYDYNARE_TRIAGE.md #977)
     initial_estimation_checks(context, initial_parameter_values, observations, varobs; options = options)
     set_analytic_derivation!(context, options, initial_parameter_values, observations)
+    previous_smoother = results.estimation.smoother
     # MATLAB says so at the end of initial_estimation_checks.m
     !isempty(options.conditional_variance_decomposition) && !options.moments_varendo &&
         println("The conditional_variance_decomposition-option will be ignored. You need to set moments_varendo")
@@ -504,7 +581,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
     estimation_graph_setup!(context, options)
     options.plot_priors && !options.nograph && plot_priors(context = context, formats = options.graph_format)
-    if options.mode_compute == 0 && isempty(options.mode_file) && !slice_alone
+    if options.mode_compute == 0 && isempty(options.mode_file) && !prior_start
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
         # stops there (no MCMC)
@@ -512,6 +589,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
                                                  observed_constant = data_mean)
         options.smoother && options.forecast > 0 &&
             estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
+        options.smoother && select_smoother_variables!(context, options, forecast_var_list, previous_smoother)
         (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
             @info "estimation: no MCMC with mode_compute = 0 and no mode_file (as in MATLAB Dynare)"
         options.mode_check &&
@@ -519,51 +597,26 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         return nothing
     end
     mode = mode_covariance = nothing
-    if slice_alone
+    if prior_start
         mode, mode_covariance = slice_start(context)
-    elseif options.mode_compute in (2, 4, 5, 8, 9, 101)
-        if options.mode_compute == 5
-            (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations,
-                                                                         varobs; options = newrat_options)
-            options.display && println("newrat: $(res.message) ($(res.iterations) iterations, " *
-                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
-        elseif options.mode_compute == 8
-            (res, mode, tstdh, mode_covariance) = posterior_mode_simplex!(context, initial_parameter_values, observations,
-                                                                          varobs; options = simplex_options)
-            options.display && println("simplex: $(res.message) ($(res.iterations) iterations, " *
-                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
-        elseif options.mode_compute == 9
-            (res, mode, tstdh, mode_covariance) = posterior_mode_cmaes!(context, initial_parameter_values, observations,
-                                                                        varobs; options = cmaes_options, rng = cmaes_rng)
-            options.display && println("cmaes: $(res.message) ($(res.iterations) iterations, " *
-                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
-        elseif options.mode_compute == 2
-            (res, mode, tstdh, mode_covariance) = posterior_mode_annealing!(context, initial_parameter_values, observations,
-                                                                            varobs; options = annealing_options)
-            options.display && println("simulated annealing: $(res.message) ($(res.fcount) evaluations; " *
-                                       "minus log posterior $(res.fval))")
-        elseif options.mode_compute == 101
-            (res, mode, tstdh, mode_covariance) = posterior_mode_solvopt!(context, initial_parameter_values, observations,
-                                                                          varobs; options = solvopt_options)
-            options.display && println("solvopt: $(res.message) ($(res.iterations) iterations, " *
-                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
-        else
-            (res, mode, tstdh, mode_covariance) = posterior_mode_csminwel!(context, initial_parameter_values, observations,
-                                                                           varobs; options = csminwel_options)
-            options.display && println("csminwel: $(res.message) ($(res.iterations) iterations, " *
-                                       "$(res.fcount) evaluations; minus log posterior $(res.fval))")
-        end
+        mcmc_mode && clear_posterior_mode!(results.estimation)
+    elseif !isempty(searches)
+        mode, tstdh, mode_covariance = estimation_mode_search!(context, searches, initial_parameter_values, observations, varobs, options;
+                                                               cmaes_rng = cmaes_rng)
         estimation_result_table(
             get_parameter_names(estimated_parameters),
             mode,
             tstdh,
             "Posterior mode"
         )
-        options.display && @printf("Log data density [Laplace approximation] is %f.\n",
-                                   results.estimation.marginal_density["LaplaceApproximation"])
+        options.display && options.cova_compute && @printf("Log data density [Laplace approximation] is %f.\n",
+                                                           results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    if options.mode_compute == 0 && mode_file_covariance !== nothing && !slice_alone
+    if options.mode_compute == 0 && mode_file_covariance !== nothing && !prior_start && !options.cova_compute
+        (mode, tstdh, mode_covariance) = store_mode_without_hessian!(context, initial_parameter_values)
+        estimation_result_table(get_parameter_names(estimated_parameters), mode, tstdh, "Posterior mode")
+    elseif options.mode_compute == 0 && mode_file_covariance !== nothing && !prior_start
         (mode, tstdh, mode_covariance) = posterior_mode_from_file!(context, initial_parameter_values,
                                                                     mode_file_covariance, observations, varobs)
         estimation_result_table(get_parameter_names(estimated_parameters), mode, tstdh, "Posterior mode")
@@ -571,10 +624,10 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    mode === nothing || slice_alone || store_dsge_var_mode!(context, mode, observations, varobs)
+    mode === nothing || prior_start || store_dsge_var_mode!(context, mode, observations, varobs)
 
     # mode_check plots (dynare_estimation_1.m: after the mode search or at the mode file's point)
-    mode_check_runs = options.mode_check && !slice_alone     # MATLAB makes none without a mode
+    mode_check_runs = options.mode_check && !prior_start     # MATLAB makes none without a mode
     mode_check_runs && mode === nothing &&
         error("estimation: mode_check needs a posterior mode: a mode search (mode_compute > 0) or a mode_file with the Hessian at the mode")
     if mode_check_runs
@@ -593,10 +646,22 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     if mcmc
         context.workspaces[:posterior_sampler] = sampler
         try
-            estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
+            loaded = estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list; mcmc_mode = mcmc_mode)
+            if mcmc_mode
+                # dynare_estimation_1.m returns there: neither posterior statistics nor smoother
+                set_estimated_parameters!(context, initial_parameter_values)
+                return nothing
+            end
             plot_dsge_var_irf!(context, observations, options)
             # MCMC convergence diagnostics (dynare_estimation_1.m: before the posterior statistics, here after)
-            options.nodiagnostic || estimation_mcmc_diagnostics!(context, options)
+            if options.nodiagnostic
+                # none
+            elseif loaded !== nothing && loaded.convergence !== nothing
+                results.estimation.convergence = loaded.convergence
+            else
+                estimation_mcmc_diagnostics!(context, options)
+            end
+            loaded === nothing && save_mcmc_results(context)
         finally
             delete!(context.workspaces, :posterior_sampler)
         end
@@ -624,20 +689,23 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
     options.forecast > 0 && !mcmc &&
         estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
+    options.frequentist_smoother && !(mcmc && options.smoother) && select_smoother_variables!(context, options, forecast_var_list, previous_smoother)
     return nothing
 end
 
 """
-    estimation_check_data_options(context, options; slice_alone = false)
+    estimation_check_data_options(context, options; slice_alone = false, mcmc_mode = false)
 
 The combinations of `prefilter`, `loglinear`, `logdata`, `filter_covariance`,
 `filter_decomposition` with other options and model features that MATLAB Dynare 7.2 rejects
 (with its message) or that Dynare.jl doesn't support yet. `slice_alone`: see [`slice_runs_alone`](@ref).
+`mcmc_mode`: with `mh_posterior_mode_estimation` nothing follows the MCMC.
 """
-function estimation_check_data_options(context::Context, options::EstimationOptions; slice_alone::Bool = false)
+function estimation_check_data_options(context::Context, options::EstimationOptions; slice_alone::Bool = false,
+                                       mcmc_mode::Bool = false)
     occbin = !isempty(context.work.occbin.constraints)
     # an MCMC runs (or a previous one is loaded): not with mode_compute = 0 and no mode_file
-    mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
+    mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) && !mcmc_mode &&
            (slice_alone || !(options.mode_compute == 0 && isempty(options.mode_file)))
     occbin && options.loglinear && error("estimation: loglinear is not supported yet with OccBin constraints")
     options.logdata && !options.loglinear &&
@@ -1278,6 +1346,9 @@ include("kalman_derivatives.jl")
 include("analytic_derivation.jl")
 # estimation(dsge_var, dsge_varlag)
 include("dsge_var.jl")
+# estimation(endogenous_prior), and a .m file as datafile
+include("endogenous_prior.jl")
+include("m_datafile.jl")
 
 function get_symbol(symboltable, indx)
     for k in symboltable

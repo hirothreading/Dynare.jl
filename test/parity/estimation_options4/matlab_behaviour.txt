@@ -1,0 +1,64 @@
+# What MATLAB does with the commands of behaviour_cases.txt.
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+mcmc_without_hessian
+  error: check_posterior_sampler_options:: MCMC cannot start
+  in check_posterior_sampler_options, line 577
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state
+  new folders: mcmc_without_hessian
+observed_and_list
+  error: You cannot use the consider_all_endogenous, consider_all_endogenous_and_auxiliary or consider_all_observed options when listing variables after the estimation command
+  in check_list_of_variables, line 62
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, steady_state
+  new folders: observed_and_list
+rolling_without_nobs
+  error: makedataset: Given first_obs=75 and 230 total observations in the dataset, the current nobs of 160 must not be greater than 156!
+  in makedataset, line 247
+  oo_: MarginalDensity, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state
+  new folders: rolling_without_nobs, rolling_without_nobs_71, rolling_without_nobs_75
+rolling_and_recursive
+  error: You cannot simultaneously do rolling window and recursive estimation
+  in dynare_estimation, line 56
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, steady_state
+  new folders: rolling_and_recursive
+optimizer_zero
+  error: Optimization algorithm 0 is unknown!
+  in dynare_minimize_objective, line 845
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, prior, steady_state
+  new folders: optimizer_zero
+gradient_method_4
+  error: csminwel1: Unknown method for gradient evaluation!
+  in get_num_grad, line 328
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, prior, steady_state
+  new folders: gradient_method_4
+chains_1
+  runs
+  oo_: MarginalDensity, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, steady_state, time
+  new folders: chains_1
+previous_two_chains
+  error: Scalar structure required for this assignment.
+  in posterior_sampler_initialization, line 316
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state
+  new folders: previous_two_chains
+previous_without_directory
+  error: Estimation::load_mh_file: I cannot find any mh-history file in /metropolis!
+  in load_last_mh_history_file, line 40
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state
+  new folders: previous_without_directory
+previous_not_asked
+  runs
+  oo_: MarginalDensity, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, steady_state, time
+  new folders: previous_not_asked
+load_without_results
+  runs
+  oo_: MarginalDensity, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, steady_state, time
+  new folders: chains_copy, load_without_results
+mode_without_mcmc
+  runs
+  oo_: SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, prior, steady_state, time
+  new folders: mode_without_mcmc
+mode_file_no_hessian
+  error: Arrays have incompatible sizes for this operation.
+  in display_estimation_results_table, line 43
+  oo_: SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state
+  new folders: mode_file_no_hessian

@@ -1,0 +1,26 @@
+# case | model | recorded | the commands after the model
+# recorded: s the evaluations of the mode searches, v the results in oo_, w those of the smoother too
+# sw_mode, the first case, writes the mode file sw_few_mode.mat, which the others read
+sw_mode | sw_few | v | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, mh_replic=0, plot_priors=0, nograph);
+sw_ng3 | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, optim=('NumgradAlgorithm',3,'MaxIter',5), mh_replic=0, plot_priors=0, nograph);
+sw_ng5 | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, optim=('NumgradAlgorithm',5,'MaxIter',4), mh_replic=0, plot_priors=0, nograph);
+sw_ng13 | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, optim=('NumgradAlgorithm',13,'MaxIter',5,'NumgradEpsilon',1e-5), mh_replic=0, plot_priors=0, nograph);
+sw_ng15 | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, optim=('NumgradAlgorithm',15,'MaxIter',4,'NumgradEpsilon',1e-5), mh_replic=0, plot_priors=0, nograph);
+sw_steps | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, additional_optimizer_steps=[8 5], silent_optimizer, optim=('MaxIter',3), mh_replic=0, plot_priors=0, nograph);
+sw_steps_nohess | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=8, additional_optimizer_steps=[4:5], cova_compute=0, optim=('MaxIter',2,'NumgradAlgorithm',3), mh_replic=0, plot_priors=0, nograph);
+nkm_steps | nkm_few | sv | estimation(datafile='nkm_data.csv', nobs=60, mode_compute=4, additional_optimizer_steps=[5], silent_optimizer, optim=('MaxIter',2), mh_replic=0, plot_priors=0, nograph);
+nkm_nohess | nkm_few | sv | estimation(datafile='nkm_data.csv', nobs=60, mode_compute=5, cova_compute=0, optim=('MaxIter',1), mh_replic=0, plot_priors=0, nograph);
+nkm_huge | nkm_few | sv | estimation(datafile='nkm_data.csv', nobs=60, mode_compute=2, huge_number=3, cova_compute=0, silent_optimizer, optim=('MaxIter',150,'ns',2,'nt',2), mh_replic=0, plot_priors=0, nograph);
+sw_file_nohess | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=30, mode_compute=0, mode_file=sw_few_mode, cova_compute=0, smoother, selected_variables_only, filter_step_ahead=[1 3], filter_covariance, filter_decomposition, mh_replic=0, plot_priors=0, nograph) y pinf robs;
+sw_file_hess | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=30, mode_compute=0, mode_file=sw_few_mode, selected_variables_only, mh_replic=0, plot_priors=0, nograph);
+sw_observed | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=30, mode_compute=0, mode_file=sw_few_mode, selected_variables_only, consider_only_observed, smoother, mh_replic=0, plot_priors=0, nograph);
+sw_observed_forecast | sw_few | v | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=30, mode_compute=0, mode_file=sw_few_mode, consider_only_observed, forecast=4, mh_replic=0, plot_priors=0, nograph);
+sw_select_forecast | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=30, mode_compute=0, mode_file=sw_few_mode, selected_variables_only, forecast=3, mh_replic=0, plot_priors=0, nograph) y robs;
+nkm_select | nkm_few | vw | occbin_setup(smoother_piecewise_kalman_filter); estimation(datafile='nkm_data.csv', nobs=60, mode_compute=0, smoother, selected_variables_only, filter_step_ahead=[1 2], mh_replic=0, plot_priors=0, nograph) inom pi k;
+sw_recursive | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=[60,64,70], mode_compute=0, mode_file=sw_few_mode, forecast=4, selected_variables_only, mh_replic=0, plot_priors=0, nograph) robs y pinf;
+sw_recursive_search | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=[60:62], mode_compute=4, cova_compute=0, optim=('MaxIter',1), forecast=2, mh_replic=0, plot_priors=0, nograph) robs;
+sw_rolling | sw_few | vw | estimation(datafile='usmodel_data.csv', first_obs=[75,71], nobs=40, mode_compute=0, mode_file=sw_few_mode, smoother, selected_variables_only, mh_replic=0, plot_priors=0, nograph) robs y;
+nkm_recursive | nkm_few | vw | estimation(datafile='nkm_data.csv', nobs=[50,60], mode_compute=0, smoother, selected_variables_only, forecast=3, mh_replic=0, plot_priors=0, nograph) inom y;
+sw_mfile | sw_few | vw | estimation(datafile='sw_sample.m', first_obs=3, nobs=30, mode_compute=0, mode_file=sw_few_mode, smoother, selected_variables_only, mh_replic=0, plot_priors=0, nograph) y labobs robs;
+sw_endogenous | sw_few | sv | estimation(datafile='usmodel_data.csv', first_obs=71, nobs=60, mode_compute=4, endogenous_prior, optim=('MaxIter',2), mh_replic=0, plot_priors=0, nograph);
+nkm_endogenous | nkm_few | sv | estimation(datafile='nkm_data.csv', nobs=60, mode_compute=4, endogenous_prior, cova_compute=0, optim=('MaxIter',1), mh_replic=0, plot_priors=0, nograph);
