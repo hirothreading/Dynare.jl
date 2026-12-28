@@ -488,7 +488,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     `prior`, `search`, `internals`, `dplot`, `set_dynare_threads`, `send_*_to_workspace`, `dynare_version`, `estimation_info`,
     `clean_current_folder`; the reporting toolbox and `dseries` (MATLAB objects).
   **Order of work** (lead, 2026-12-28; each step with its parity test; "E" serves estimation):
-  1. Done 2026-12-28: `model_comparison` (E2), models without lags (found on the way).
+  1. Done 2026-12-28: `model_comparison` (E2), models without lags (found on the way), BVAR (E5), `heteroskedastic_shocks` (E1, with the
+     OccBin PKF), the LaTeX commands (L1), `model_info`/`model_diagnostics` (S1), the small commands (S2), the parameter derivatives at
+     order 1 (I0).
   2. In hand: BVAR (E5), `heteroskedastic_shocks`/`heteroskedastic_filter` with a check of OccBin (E1), the slice sampler and the
      sampler options (E4), the parameter derivatives at order 1 (I0), the LaTeX commands (L1), `model_info`/`model_diagnostics`
      (S1), the small commands `rplot`, `dynatype`, `dynasave`, save/load of parameters (S2).
@@ -3346,6 +3348,44 @@ Still open:
     `realtime_shock_decomposition` and `initial_condition_decomposition` were not tried with the option.
   - Noticed on the way, not changed: Dynare.jl's CSV reader doesn't parse Dynare's own dates (`1901Y`, `1950Q1`), only `1901` and
     `1950-Q1` (`src/data.jl`); the test rewrites the dates in its copy.
+
+- **I0, derivatives of the first-order solution with respect to the parameters** (2026-12-28; `test/parity/params_derivs`). Ported from
+matlab/+identification/get_perturbation_params_derivs.m, get_perturbation_params_derivs_numerical_objective.m, fjaco.m, sylvester3.m and sylvester3a.m
+(Dynare 7.2) in `src/params_derivs.jl`, at order 1 without the second derivatives (`d2flag`). A kernel, no command yet. The four modes of
+`analytic_derivation_mode`; fs2000, Smets and Wouters (36 parameters), the NKM without its constraint, correlated shocks, a unit root, purely forward and purely backward
+models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the measured-noise criterion. Not supported (errors): order above 1, `loglinear`,
+`varexo_det`, `ramsey_policy` and `discretionary_policy` (which MATLAB allows in mode -1), models where a variable has no current value. (Agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the committed fixtures; 739 + 87 + 16 checks pass
+  with both preprocessors, M4.)
+  - *The model's own derivatives* come by default from forward differentiation of the generated functions (`source = :forward`, a small
+    number type with a derivative, no dependency), not from the preprocessor's `*ParamsDerivs.jl` files (`source = :preprocessor`,
+    supported): both binaries abort when they write those files for a model with `STEADY_STATE()` (the NKM is one), the pinned build
+    writes them with zeros only unless a command needs them, and with temporary terms both write the dynamic file wrongly for Julia.
+    The two sources agree with each other and with MATLAB at 1e-9. For the commands to come (`identification`,
+    `analytic_derivation`): pass `params_derivs_order=0` to the preprocessor, which avoids the abort.
+  - *Measured-noise criterion in one place:* `dghx` and `dghu` of the finite differences (mode -1), where the rounding of the QZ
+    decomposition is divided by the distance of 2e-5 between the two points; MATLAB's own moves are in `noise.csv`.
+  - `sylvester3` is ported (one Schur decomposition for all the parameters, with the refinement of `sylvester3a`); the sibling packages
+    have no solver for these equations with several right-hand sides.
+  - `params_derivs`, where MATLAB 7.2 fails: static models (`get_perturbation_params_derivs.m:216`), models with one endogenous variable (`legacy_dynamic_g1.m:29`, pydynare
+    #868, confirmed in MATLAB), purely forward models in mode -1 (`:301`), modes -1 and -2 with `estim_params_ = []`, which `+osr/objective.m` passes (`:253`).
+    Dynare.jl gives the derivatives.
+  - A singular static Jacobian: MATLAB uses its Schur decomposition only when the division gives a NaN; Dynare.jl also for an infinite value or a reciprocal condition
+    number below `eps()`. With a unit root and an empty `qz_criterium` (it becomes 1-1e-6 inside the routine) MATLAB's `dYss` is NaN.
+  - Modes -1 and -2 with a numerically computed steady state are wrong in MATLAB, by up to 100 %, and reproduced: with steps of 1e-5 the solver accepts its
+    starting point (tolerance 6e-6). They must not be used as a check of the analytic ones there.
+  - Mode -1 keeps calibrated covariances constant when a correlation is estimated, modes 0, 1 and -2 the correlations: reproduced.
+  - `sylvester3.m` (pydynare #101) confirmed in MATLAB: a residual of 0.3 with a 2 x 2 block at column n. Not reachable at order 1; not copied.
+  - The header of get_perturbation_params_derivs.m says that `dg1` is in DR order; its columns are in the order of `lead_lag_incidence`.
+  - The steady state of auxiliary variables after a numerical solution: MATLAB computes them from the other variables, Dynare.jl keeps the solver's values
+    (8e-9 apart in fs2000 with an `initval` block). Seen here, not caused or changed by this step.
+  - `DynamicParamsDerivs.jl` and `StaticParamsDerivs.jl`: the pinned build writes them for every model, with zeros only unless the file has a command that needs
+    them; the 7.2 build only then, in another format (rows `(equation, column, parameter, value)`, columns of the sparse Jacobian). Both abort when they write them
+    for a model with `STEADY_STATE()`; `params_derivs_order=0` avoids it. With temporary terms the dynamic file is wrong in both (`T` never computed; `T` not declared).
+  - `occbin_constraints` is rejected beside `identification`.
+  - Not done: orders 2 and 3, the second derivatives (`d2flag`, for `analytic_derivation = 2`); `ramsey_policy` and
+    `discretionary_policy` (errors; MATLAB's identification runs them in mode -1). Candidates for reports: modes -1 and -2 with a
+    numerical steady state; static, one-variable and purely forward models; `estim_params_ = []` from `+osr/objective.m`; `sylvester3`;
+    the preprocessor's abort on `STEADY_STATE()` and its temporary terms in Julia's parameter-derivative files.
 
 ## Known bugs found while porting (not yet fixed)
 

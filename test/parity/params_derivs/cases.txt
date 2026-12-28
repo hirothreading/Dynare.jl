@@ -1,0 +1,17 @@
+# case | model | macro variables | standard errors | correlations (a:b) | parameters | modes | commands: the .mod file of a case is the @#define lines, the model file and the commands
+fs2000 | fs2000 |  | e_a e_m |  | alp bet gam mst rho psi del | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+fs2000_subset | fs2000 |  | e_m |  | psi alp | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+fs2000_numerical | fs2000 | NUMERICAL_STEADY_STATE=1 | e_a e_m |  | alp bet gam mst rho psi del | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+sw2007 | sw2007 |  | ea eb eg eqs em epinf ew |  | crhoa crhob crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nkm | nkm |  | epsg epsi epss |  | varphip phipi phiy h rhos rhoi sigz sigs sigi | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nkm_params | nkm |  |  |  | beta thetap thetaw nbar eta delta alpha gbar pibar sbar varphiw nu sigups chi inombar | 0 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nk_corr | nk |  | e_a e_r e_g | e_a:e_g | beta kappa sigma phi_pi phi_y rho_a rho_r rho_g abar | 0 1 -1 -2 | shocks; var e_a; stderr 0.7; var e_r; stderr 0.25; var e_g; stderr 0.4; corr e_a, e_g = 0.35; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nk_corr_kept | nk |  | e_g e_a | e_g:e_a | kappa rho_g | 0 1 -1 -2 | shocks; var e_a; stderr 0.7; var e_r; stderr 0.25; var e_g; stderr 0.4; corr e_a, e_g = 0.35; corr e_a, e_r = -0.2; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nk_corr_calibrated | nk |  | e_a |  | kappa rho_g | 0 -1 | shocks; var e_a; stderr 0.7; var e_r; stderr 0.25; var e_g; stderr 0.4; corr e_a, e_g = 0.35; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nk_cov | nk |  | e_a e_g |  | kappa rho_g | 0 1 | shocks; var e_a; stderr 0.7; var e_r; stderr 0.25; var e_g; stderr 0.4; var e_a, e_g = 0.098; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+nk_only_shocks | nk |  | e_r e_a | e_a:e_g |  | 0 -1 | shocks; var e_a; stderr 0.7; var e_r; stderr 0.25; var e_g; stderr 0.4; corr e_a, e_g = 0.35; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+unit_root | unit_root |  | ex ez |  | rho_z mu beta gamma | 0 1 -1 -2 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+fwd | ../no_lags/fwd |  | e u |  | beta alpha delta phi | 0 1 -1 -2 | shocks; var e; stderr 0.02; var u; stderr 0.01; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+bwd | ../no_lags/bwd |  | e u |  | s alpha delta rho | 0 1 -1 -2 | shocks; var e; stderr 0.02; var u; stderr 0.01; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+static | static |  | e u |  | alpha chi eta | 0 -1 | shocks; var e; stderr 0.02; var u; stderr 0.01; end; steady; stoch_simul(order=1, irf=0, noprint, nomoments, nograph);
+one_variable | one_variable |  | e |  | rho mu | 0 -1 | stoch_simul(order=1, irf=0, noprint, nomoments, nograph);

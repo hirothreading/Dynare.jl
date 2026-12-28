@@ -1,0 +1,10 @@
+# Faults of get_perturbation_params_derivs.m and sylvester3.m seen in MATLAB.
+# Written by check_faults.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+1. estim_params_ = [] (as +osr/objective.m), mode 0: runs
+1. estim_params_ = [] (as +osr/objective.m), mode -1: Unrecognized field name "param_vals". (get_perturbation_params_derivs:253)
+1. estim_params_ = [] (as +osr/objective.m), mode -2: Unrecognized field name "param_vals". (get_perturbation_params_derivs:253)
+2. unit root, qz_criterium = [], mode 0: 15 of 20 elements of dYss are NaN
+2. unit root, qz_criterium = [1.000001], mode 0: 0 of 20 elements of dYss are NaN
+3. sylvester3, 2 x 2 block at columns 3, n = 3: largest residual 0.295
+3. sylvester3, 2 x 2 block at columns 2, n = 3: largest residual 2.89e-15
