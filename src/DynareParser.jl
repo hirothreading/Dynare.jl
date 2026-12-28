@@ -282,6 +282,12 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_stoch_simul = true
         elseif statementname == "dsample"
             dsample!(context, field)
+        elseif statementname == "dynasave"
+            dynasave!(context, field)
+        elseif statementname == "dynatype"
+            dynatype!(context, field)
+        elseif statementname == "rplot"
+            rplot!(context, field)
         elseif statementname == "endval" && haskey(field, "learnt_in")
             learnt_endval!(context, field)
         elseif statementname == "endval"
@@ -347,6 +353,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # MATLAB's `options_.riccati_tol = <value>;` (the switch to the steady-state
                 # Kalman filter), passed through as a native statement
                 set_riccati_tol!(context, field["string"])
+            elseif is_matlab_command_line(field["string"])
+                # MATLAB commands (dynare_version, set_param_value, ...) and options_.rplottype
+                # (src/small_commands.jl)
+                matlab_command_line!(context, field["string"])
             elseif startswith(lstrip(field["string"]), "options_.noprint")
                 # MATLAB's `options_.noprint = <value>;` (src/small_commands.jl)
                 set_noprint!(context, field["string"])
@@ -469,6 +479,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
         else
             error("""Unrecognized statement $(statementname)""")
         end
+        # MATLAB's oo_.endo_simul and oo_.exo_simul after this statement (src/small_commands.jl)
+        record_oo_simul!(context, statementname)
     end
     last_steps(context)
     @info "$(now()): End $(nameof(var"#self#"))"

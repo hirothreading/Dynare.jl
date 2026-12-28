@@ -1115,48 +1115,89 @@ function load_steadystate!(context::Context, filename::String)
     DFunctions.static_auxiliary_variables!(endogenous, exogenous, parameters)
 end
 
+"""
+    load_params_and_steady_state(context, field)
+
+`load_params_and_steady_state(FILENAME);`: the preprocessor reads the file (lines `name value`, as
+`save_params_and_steady_state` writes them; it warns about unknown names) when it processes the
+`.mod` file, and writes the values as assignments in MATLAB's driver: parameters (`M_.params`), steady state
+of the endogenous and exogenous variables (`oo_.steady_state`, `oo_.exo_steady_state`,
+`oo_.exo_det_steady_state`), then the auxiliary variables are completed. Names that the file does not
+give keep their values. Ported from the driver code of Dynare 7.2's preprocessor.
+"""
 function load_params_and_steady_state(context::Context, field)
     ensure_model_functions!(context)
     st = context.symboltable
     work = context.work
-    wendo = work.initval_endogenous
-    wexo = work.initval_exogenous
-    isempty(wendo) && (work.initval_endogenous = zeros(context.models[1].endogenous_nbr, 1))
-    isempty(wexo) && (work.initval_exogenous = zeros(context.models[1].exogenous_nbr, 1))
-    wendo = work.initval_endogenous
-    wexo = work.initval_exogenous
+    m = context.models[1]
+    trends = context.results.model_results[1].trends
+    endval = context.modfileinfo.has_endval
+    ys, xs = current_steady_state(context)
+    xds = isempty(trends.exogenous_det_steady_state) ? zeros(m.exogenous_deterministic_nbr) :
+          Vector{Float64}(trends.exogenous_det_steady_state)
     for v in field["values"]
-        vname = v["name"]
+        symb = st[v["name"]]
         value = dynare_parse_eval(v["value"], context)
-        symb = st[vname]
         if symb.symboltype == Endogenous
-            wendo[symb.orderintype] = value
+            ys[symb.orderintype] = value
         elseif symb.symboltype == Exogenous
-            wexo[symb.orderintype] = value
-        else symb.symboltype == Parameter
+            xs[symb.orderintype] = value
+        elseif symb.symboltype == ExogenousDeterministic
+            xds[symb.orderintype] = value
+        elseif symb.symboltype == Parameter
             work.params[symb.orderintype] = value
         end
     end
-    DFunctions.static_auxiliary_variables!(wendo, wexo, context.work.params)
- end
+    DFunctions.static_auxiliary_variables!(ys, xs, work.params)
+    if endval
+        trends.endogenous_terminal_steady_state = ys
+        trends.exogenous_terminal_steady_state = xs
+    else
+        trends.endogenous_steady_state = ys
+        trends.exogenous_steady_state = xs
+        work.initval_endogenous = reshape(Vector{Union{Float64,Missing}}(ys), :, 1)
+        work.initval_exogenous = reshape(Vector{Union{Float64,Missing}}(xs), :, 1)
+    end
+    trends.exogenous_det_steady_state = xds
+    return nothing
+end
 
+"""
+    save_params_and_steady_state(context, field)
+
+`save_params_and_steady_state(FILENAME);` (ported from matlab/save_params_and_steady_state.m, Dynare
+7.2): writes to `FILENAME` (relative to the current folder) a line `name value` (format `%.16g`) for
+each parameter, endogenous (auxiliary ones included), exogenous and deterministic exogenous variable,
+each in declaration order. The values are the current parameters and MATLAB's `oo_.steady_state`,
+`oo_.exo_steady_state` and `oo_.exo_det_steady_state` (of the last `initval`/`endval` block or
+`steady`; the terminal side after an `endval`).
+"""
 function save_params_and_steady_state(context, field)
-    iow = open(field["filename"], "w")
+    m = context.models[1]
     st = context.symboltable
     trends = context.results.model_results[1].trends
-    endost = trends.endogenous_steady_state 
-    exost = trends.exogenous_steady_state
-    params = context.work.params
-    for s in st
-        ot = s[2].orderintype
-        type = s[2].symboltype
-        type == Parameter && println(iow, "$(s[1]) $(params[ot])") 
-        type == Endogenous && println(iow, "$(s[1]) $(endost[ot])") 
-        type == Exogenous && println(iow, "$(s[1]) $(exost[ot])") 
+    ys, xs = current_steady_state(context)
+    xds = isempty(trends.exogenous_det_steady_state) ? zeros(m.exogenous_deterministic_nbr) :
+          trends.exogenous_det_steady_state
+    filename = String(field["filename"])
+    io = try
+        open(filename, "w")
+    catch
+        error("SAVE_PARAMS_AND_STEADY_STATE: Can't open $filename")
     end
-    close(iow)
+    try
+        for (names, values) in ((get_parameter(st), context.work.params), (get_endogenous(st), ys),
+                                (get_exogenous(st), xs), (get_exogenousdeterministic(st), xds))
+            for (i, name) in enumerate(names)
+                @printf(io, "%s %.16g\n", name, coalesce(values[i], NaN))
+            end
+        end
+    finally
+        close(io)
+    end
+    return nothing
 end
-                                      
+
 function homotopy_setup!(context, field)
     st = context.symboltable
     hs = context.work.homotopy_setup

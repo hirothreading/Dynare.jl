@@ -1,0 +1,10 @@
+rho 0.5
+a 1
+b 2
+y 0
+x 0
+AUX_ENDO_LEAD_24 0
+AUX_ENDO_LAG_0_1 0
+AUX_EXO_LAG_2_0 0
+e 0
+d 0

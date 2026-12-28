@@ -1,0 +1,95 @@
+# rplot file names, titles, styles and errors: run,call,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+all,0,dynare_version,7.2
+pf,1,file,SimulatedTrajectory_y
+pf,1,formats,eps
+pf,1,nodisplay,0
+pf,1,title1,Plot of y c
+pf,1,lines1,2
+pf,1,style1_1,-
+pf,1,style1_2,-
+pf,1,legend,y c
+pf,2,file,SimulatedTrajectory_c
+pf,2,formats,eps
+pf,2,nodisplay,0
+pf,2,title1,Plot of c a e
+pf,2,lines1,3
+pf,2,style1_1,-
+pf,2,style1_2,-
+pf,2,style1_3,-
+pf,2,legend,c a e
+pf,3,file,SimulatedTrajectory_y
+pf,3,formats,eps
+pf,3,nodisplay,0
+pf,3,title1,Plot of y
+pf,3,lines1,1
+pf,3,style1_1,-
+pf,4,file,SimulatedTrajectory_k
+pf,4,formats,eps
+pf,4,nodisplay,0
+pf,4,title1,Plot of k
+pf,4,lines1,1
+pf,4,style1_1,-
+pf,5,file,SimulatedTrajectory_y
+pf,5,formats,eps
+pf,5,nodisplay,0
+pf,5,title1,Plot of y
+pf,5,lines1,2
+pf,5,style1_1,-
+pf,5,style1_2,:
+pf,5,title2,Plot of c
+pf,5,lines2,2
+pf,5,style2_1,-
+pf,5,style2_2,:
+pf,5,title3,Plot of k
+pf,5,lines3,2
+pf,5,style3_1,-
+pf,5,style3_2,:
+pf,5,title4,Plot of a
+pf,5,lines4,2
+pf,5,style4_1,-
+pf,5,style4_2,:
+pf,5,title5,Plot of e
+pf,5,lines5,2
+pf,5,style5_1,-
+pf,5,style5_2,:
+ss,1,file,SimulatedTrajectory_y
+ss,1,formats,pdf
+ss,1,nodisplay,0
+ss,1,title1,Plot of y k e
+ss,1,lines1,3
+ss,1,style1_1,-
+ss,1,style1_2,-
+ss,1,style1_3,-
+ss,1,legend,y k e
+ss,2,file,SimulatedTrajectory_y
+ss,2,formats,pdf
+ss,2,nodisplay,0
+ss,2,title1,Plot of y
+ss,2,lines1,2
+ss,2,style1_1,-
+ss,2,style1_2,:
+ss,2,title2,Plot of c
+ss,2,lines2,2
+ss,2,style2_1,-
+ss,2,style2_2,:
+ss,2,title3,Plot of u
+ss,2,lines3,2
+ss,2,style3_1,-
+ss,2,style3_2,:
+ep,1,file,SimulatedTrajectory_y
+ep,1,formats,eps
+ep,1,nodisplay,0
+ep,1,title1,Plot of y k e
+ep,1,lines1,3
+ep,1,style1_1,-
+ep,1,style1_2,-
+ep,1,style1_3,-
+ep,1,legend,y k e
+ss_short,0,error,The logical indices in position 1 contain a true value outside of the array bounds.
+err_dynatype,0,error,The logical indices in position 1 contain a true value outside of the array bounds.
+err_dynasave,0,error,dynasave:: The results structure does not contain simulated series. Maybe the periods option has not been set.
+err_rplot,0,error,rplot: oo_.endo_simul is empty.
+acc_err,0,error,Parameter name nope doesn't exist
+acc_err2,0,error,Shock name nope doesn't exist

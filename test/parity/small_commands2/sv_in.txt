@@ -1,0 +1,7 @@
+b 3
+rho 0.25
+zzz 5
+y 7
+e 0.125
+d 0.75
+AUX_EXO_LAG_0_1 3

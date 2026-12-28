@@ -1,8 +1,12 @@
 # Small commands of MATLAB Dynare 7.2: `dsample`, `set_dynare_seed`, `estimated_params_bounds`,
-# `estimated_params_remove` (`histval` and `histval_file` are in initialization.jl).
+# `estimated_params_remove`, `rplot`, `dynatype`, `dynasave` and the MATLAB commands that reach Dynare.jl
+# as native lines (`histval` and `histval_file` are in initialization.jl, `save_params_and_steady_state`
+# and `load_params_and_steady_state` too).
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/dsample.m, matlab/dyn2vec.m,
-# matlab/set_dynare_seed.m, matlab/set_dynare_seed_local_options.m, and the code the preprocessor
+# matlab/set_dynare_seed.m, matlab/set_dynare_seed_local_options.m, matlab/rplot.m, matlab/dynatype.m,
+# matlab/dynasave.m, matlab/dyn_saveas.m, matlab/dynare_version.m, matlab/set_dynare_threads.m,
+# matlab/accessors/set_param_value.m and set_shock_stderr_value.m, and the code the preprocessor
 # writes for the estimated_params_bounds and estimated_params_remove blocks (edits of estim_params_).
 # Parity test: test/parity/small_commands.
 
@@ -283,5 +287,370 @@ function set_noprint!(context::Context, statement::AbstractString)
     m = match(r"^\s*options_\.noprint\s*=\s*(true|false|0|1)\s*;?\s*$", statement)
     m === nothing && error("Unrecognized statement $statement: expected options_.noprint = true, false, 0 or 1")
     context.workspaces[:noprint] = m.captures[1] in ("true", "1")
+    return nothing
+end
+
+#############################################################################################
+# MATLAB's oo_.endo_simul and oo_.exo_simul (read by rplot, dynatype and dynasave)
+#############################################################################################
+
+"""
+    record_oo_simul!(context, statementname)
+
+Called after each statement of the `.mod` file: keeps in `context.workspaces[:oo_simul]` what
+MATLAB Dynare 7.2 has in `oo_.endo_simul` (variables x periods) and `oo_.exo_simul` (periods x
+shocks) after the statement, for [`rplot!`](@ref), [`dynatype!`](@ref) and [`dynasave!`](@ref).
+- `stoch_simul` (and `osr`, `ramsey_policy`, `discretionary_policy`) with `periods`: the simulation,
+  without the initial value; without `periods`, `endo_simul` keeps its value and `exo_simul` becomes
+  `max(periods, 1) + maximum_lag + maximum_lead` rows of the exogenous steady state (stoch_simul.m).
+  With `0 < periods <= drop` MATLAB simulates nothing; Dynare.jl keeps its simulation.
+- `perfect_foresight_setup`, the solvers, `simul` and the `..._with_expectation_errors` commands: the
+  paths, with the initial and terminal periods.
+- `extended_path`: the initial value and the simulated periods.
+"""
+function record_oo_simul!(context::Context, statementname::AbstractString)
+    ws = context.workspaces
+    store(endo, exo) = (ws[:oo_simul] = (endo = copy(endo), exo = copy(exo)); nothing)
+    if statementname == "perfect_foresight_setup"
+        s = ws[:perfect_foresight_setup]
+        store(s.endo_simul, s.exo_simul)
+    elseif statementname in ("perfect_foresight_solver", "simul")
+        haskey(ws, :perfect_foresight_state) || return nothing
+        s = ws[:perfect_foresight_state]
+        store(s.endo_simul, s.exo_simul)
+    elseif statementname == "perfect_foresight_with_expectation_errors_setup"
+        s = ws[:pfwee].setup
+        store(s.endo_simul, s.exo_simul)
+    elseif statementname == "perfect_foresight_with_expectation_errors_solver"
+        r = ws[:deterministic_simulation]
+        store(r.endo_simul, r.exo_simul)
+    elseif statementname == "extended_path"
+        r = ws[:extended_path]
+        store(r.endo_simul, r.exo_simul)
+    elseif statementname in ("stoch_simul", "osr", "ramsey_policy", "discretionary_policy")
+        ss = context.results.model_results[1].stoch_simul
+        if !isempty(ss.endo_simul)
+            store(ss.endo_simul, ss.exo_simul)
+        elseif haskey(ws, :oo_simul)
+            m = context.models[1]
+            _, xs = current_steady_state(context)
+            store(ws[:oo_simul].endo, repeat(transpose(xs), 1 + m.maximum_lag + m.maximum_lead, 1))
+        end
+    end
+    return nothing
+end
+
+# MATLAB's oo_.endo_simul and oo_.exo_simul, or nothing
+oo_simul(context::Context) = get(context.workspaces, :oo_simul, nothing)
+
+# the row (endogenous) or column (exogenous) of oo_.endo_simul / oo_.exo_simul of the variable `name`
+function simulated_variable(context::Context, name::AbstractString, command::AbstractString)
+    sim = oo_simul(context)
+    j = findfirst(==(name), get_endogenous(context.symboltable))
+    j === nothing || return (endogenous = true, index = j, values = sim.endo[j, :])
+    j = findfirst(==(name), get_exogenous(context.symboltable))
+    j === nothing && error("$command: $name is not an endogenous or exogenous variable")
+    return (endogenous = false, index = j, values = sim.exo[:, j])
+end
+
+# the variables of dynatype and dynasave: the list of the command, else the declared endogenous variables
+# (M_.endo_names(1:M_.orig_endo_nbr))
+function simulation_var_list(context::Context, field::Dict{String,Any})
+    list = String.(get(field, "symbol_list", String[]))
+    isempty(list) || return list
+    return get_endogenous(context.symboltable)[1:context.models[1].original_endogenous_nbr]
+end
+
+function check_simulation(context::Context, command::AbstractString)
+    sim = oo_simul(context)
+    (sim === nothing || isempty(sim.endo)) &&
+        error("$command: The results structure does not contain simulated series. Maybe the periods option " *
+              "has not been set. (Run stoch_simul with periods, perfect_foresight_solver or extended_path first.)")
+    return sim
+end
+
+#############################################################################################
+# dynatype, dynasave
+#############################################################################################
+
+"""
+    dynatype!(context, field)
+
+`dynatype(FILENAME) [VARIABLE...];` (ported from matlab/dynatype.m, Dynare 7.2): writes to `FILENAME`
+(relative to the current folder), for each variable, its name and then its values of the last
+simulation, one per line in the format `%15.8g`; without variables, all declared endogenous variables.
+The whole series is written, whatever `dsample`. Without a simulation it is an error (MATLAB stops too,
+with an index error).
+"""
+function dynatype!(context::Context, field::Dict{String,Any})
+    list = simulation_var_list(context, field)
+    check_simulation(context, "dynatype")
+    open(String(field["filename"]), "w") do io
+        for name in list
+            v = simulated_variable(context, name, "dynatype").values
+            println(io, name)
+            foreach(x -> @printf(io, "%15.8g\n", x), v)
+        end
+    end
+    return nothing
+end
+
+"""
+    dynasave!(context, field)
+
+`dynasave(FILENAME) [VARIABLE...];` (ported from matlab/dynasave.m, Dynare 7.2): writes the series of
+the last simulation to a MAT file with one variable per name (endogenous: a row, exogenous: a column,
+as MATLAB's `oo_.endo_simul` and `oo_.exo_simul`); without variables, all declared endogenous variables.
+As MATLAB's `save`, `.mat` is added to a name without an extension.
+"""
+function dynasave!(context::Context, field::Dict{String,Any})
+    list = simulation_var_list(context, field)
+    check_simulation(context, "dynasave")
+    file = String(field["filename"])
+    isempty(splitext(file)[2]) && (file *= ".mat")
+    data = Dict{String,Any}()
+    for name in list
+        v = simulated_variable(context, name, "dynasave")
+        data[name] = v.endogenous ? reshape(v.values, 1, :) : reshape(v.values, :, 1)
+    end
+    MAT.matwrite(file, data)
+    return nothing
+end
+
+#############################################################################################
+# rplot
+#############################################################################################
+
+# MATLAB R2026a's default color order (the colors of the lines of rplot)
+const RPLOT_COLORS = [(0.066, 0.443, 0.745), (0.866, 0.329, 0.0), (0.929, 0.694, 0.125), (0.521, 0.086, 0.819),
+                      (0.231, 0.666, 0.196), (0.184, 0.745, 0.937), (0.819, 0.015, 0.545)]
+
+# options_.rplottype (0: one plot, 1: one figure per variable, 2: one subplot per variable)
+rplot_type(context::Context) = get(context.workspaces, :rplottype, 0)
+
+"""
+    rplot_figures(context, list) -> Vector{GraphFigure}
+
+The figures of MATLAB's `rplot` (matlab/rplot.m, Dynare 7.2) for the variables `list` (endogenous or
+exogenous), from the last simulation: MATLAB plots `oo_.endo_simul` / `oo_.exo_simul` against
+`(1 - maximum_lag):(n - maximum_lag)`, over `max(1, maximum_lag):n` or the sample of `dsample`, in one
+figure (`rplottype` 0), one figure each (1) or one subplot each with the steady state in red (2).
+"""
+function rplot_figures(context::Context, list::AbstractVector{<:AbstractString})
+    sim = oo_simul(context)
+    (sim === nothing || isempty(sim.endo)) && error("rplot: oo_.endo_simul is empty.")
+    isempty(list) && error("rplot: no variable given")
+    vars = [simulated_variable(context, String(n), "rplot") for n in list]
+    ml = context.models[1].maximum_lag
+    n = size(sim.endo, 2)
+    all(length(v.values) == n for v in vars) ||
+        error("rplot: the simulated exogenous variables have a length other than the endogenous ones ($n periods)")
+    smpl = get(context.workspaces, :dsample, nothing)
+    i = smpl === nothing ? (max(1, ml):n) : ((smpl[1] + ml):(smpl[2] + ml))
+    (first(i) >= 1 && last(i) <= n) || error("rplot: the sample of dsample is outside the $n simulated periods")
+    x = collect(Float64, i .- ml)
+    isempty(x) && error("rplot: the sample of dsample is empty")
+    xlim = extrema(x)
+    name = "Simulated Trajectory"
+    graphs = joinpath(basename(context.modfileinfo.modfilepath), "graphs")
+    figure(file, nr, nc, panels) = GraphFigure(name, file, joinpath(graphs, file), nr, nc, panels, String[])
+    series(k, color) = GraphSeries(x, vars[k].values[i]; color = color)
+    rtype = rplot_type(context)
+    if rtype == 0
+        lines = [series(k, RPLOT_COLORS[mod1(k, length(RPLOT_COLORS))]) for k in eachindex(vars)]
+        panel = GraphPanel(1, "Plot of " * join(list, ' '), lines, xlim, nothing)
+        return [figure("SimulatedTrajectory_$(list[1])", 1, 1, [panel])]
+    elseif rtype == 1
+        return [figure("SimulatedTrajectory_$(list[k])", 1, 1,
+                       [GraphPanel(1, "Plot of $(list[k])", [series(k, RPLOT_COLORS[1])], xlim, nothing)])
+                for k in eachindex(vars)]
+    else
+        nv = length(vars)
+        nr = max(1, nv ÷ 4)
+        nc = ceil(Int, nv / nr)
+        ys, xs = current_steady_state(context)
+        panels = map(eachindex(vars)) do k
+            v = vars[k]
+            s = v.endogenous ? ys[v.index] : xs[v.index]
+            GraphPanel(k, "Plot of $(list[k])",
+                       [series(k, RPLOT_COLORS[1]),
+                        GraphSeries(x, fill(s, length(x)); color = (1.0, 0.0, 0.0), linestyle = ":")],
+                       xlim, nothing)
+        end
+        return [figure("SimulatedTrajectory_$(list[1])", nr, nc, panels)]
+    end
+end
+
+# draws and saves a figure of rplot; the legend (rplottype 0 with several variables) is the variables
+function draw_rplot_figure!(fig, path::AbstractString, list, formats; nodisplay::Bool)
+    sp = [blank_panel() for _ in 1:(fig.nr * fig.nc)]
+    labels = fig.nr * fig.nc == 1 && length(fig.panels[1].series) > 1
+    for panel in fig.panels
+        p = Plots.plot(title = panel.title, titlefontsize = 9, xlabel = "Periods", legend = labels ? :best : false)
+        for (k, s) in enumerate(panel.series)
+            Plots.plot!(p, s.x, s.y, color = Plots.RGB(s.color...), linestyle = s.linestyle == ":" ? :dot : :solid,
+                        linewidth = s.width, label = labels ? String(list[k]) : "")
+        end
+        panel.xlim[1] < panel.xlim[2] && Plots.plot!(p, xlims = panel.xlim)
+        sp[panel.position] = p
+    end
+    pl = Plots.plot(sp..., layout = (fig.nr, fig.nc), size = (900, fig.nr == 1 ? 600 : 900))
+    nodisplay || graph_display(pl)
+    for ext in graph_file_extensions(formats)
+        file = joinpath(path, "$(fig.file).$(ext)")
+        Plots.savefig(pl, file)
+        push!(fig.files, file)
+    end
+    return fig.files
+end
+
+"""
+    rplot!(context, field)
+
+`rplot VARIABLE...;` (matlab/rplot.m, Dynare 7.2): draws [`rplot_figures`](@ref) and saves them as
+`<model>/graphs/SimulatedTrajectory_<variable>` (MATLAB's names; Dynare.jl saves PNG files for MATLAB's
+eps and fig, see [`graph_file_extensions`](@ref)). As MATLAB, the files are written whatever `nograph`;
+`nodisplay` and `graph_format` are those of the commands before. `options_.rplottype` (0, 1 or 2) may be
+set in the `.mod` file. The figures are appended to `context.workspaces[:rplot_figures]`. MATLAB's TeX
+loader file (option `TeX`) is not written.
+"""
+function rplot!(context::Context, field::Dict{String,Any})
+    list = String.(get(field, "symbol_list", String[]))
+    figs = rplot_figures(context, list)
+    options = persistent_graph_options(context)
+    path = estimation_graph_path(context)
+    for fig in figs
+        draw_rplot_figure!(fig, path, list, options.graph_format; nodisplay = options.nodisplay)
+    end
+    append!(get!(context.workspaces, :rplot_figures, GraphFigure[]), figs)
+    return figs
+end
+
+#############################################################################################
+# MATLAB commands that reach Dynare.jl as native lines
+#############################################################################################
+
+"""
+    dynare_version() -> String
+
+The version of MATLAB Dynare whose behaviour Dynare.jl follows (matlab/dynare_version.m, Dynare 7.2).
+"""
+dynare_version() = "7.2"
+
+# MATLAB commands of the manual that Dynare.jl doesn't have, with what to use instead
+const MATLAB_COMMANDS_NOT_IN_JULIA = Dict{String,String}(
+    "print_bytecode_dynamic_model" => "Dynare.jl has no bytecode.",
+    "print_bytecode_static_model" => "Dynare.jl has no bytecode.",
+    "prior" => "",
+    "search" => "",
+    "internals" => "",
+    "dplot" => "",
+    "clean_current_folder" => "Delete the folder <model> that the run creates.",
+    "send_endogenous_variables_to_workspace" => "The simulations are in context.results.model_results[1].simulations.",
+    "send_exogenous_variables_to_workspace" => "The simulations are in context.results.model_results[1].simulations.",
+    "send_irfs_to_workspace" => "The IRFs are in context.results.model_results[1].irfs.",
+    "get_mean" => "",
+    "get_param_by_name" => "The parameters are in context.work.params.",
+    "get_shock_stderr_by_name" => "The covariance matrix of the shocks is context.models[1].Sigma_e.",
+    "get_shock_skew_by_name" => "Skewed shocks are not ported.",
+    "set_shock_skew_value" => "Skewed shocks are not ported.",
+    "set_param_value_locally" => "",
+    "set_shock_stderr_value_locally" => "",
+    "get_irf" => "The IRFs are in context.results.model_results[1].irfs.",
+    "get_smooth" => "",
+    "get_update" => "",
+    "get_posterior_irf" => "",
+    "get_posterior_covariance" => "",
+    "get_posterior_timeseries" => "",
+    "pac.initialize" => "PAC models are not ported.",
+    "pac.update" => "PAC models are not ported.",
+    "pac.estimate.nls" => "PAC models are not ported.",
+    "pac.estimate.iterative_ols" => "PAC models are not ported.",
+    "var_expectation.initialize" => "VAR expectations are not ported.",
+    "var_expectation.update" => "VAR expectations are not ported.",
+)
+
+const MATLAB_COMMANDS_PORTED = ("dynare_version", "set_dynare_threads", "set_param_value", "set_shock_stderr_value")
+
+# `name ...`, `name(...)`, `x = name...`, `[a, b] = name...` (not `name = value`)
+const MATLAB_COMMAND_LINE =
+    r"^\s*(?:([A-Za-z_]\w*|\[[^\]]*\])\s*=\s*)?([A-Za-z_][\w.]*)(?=\s*(?:\(|;|,|$)|\s+(?:--|[A-Za-z_'\"\[]))"
+
+"""
+    is_matlab_command_line(statement) -> Bool
+
+Whether a native line of the `.mod` file is one of the MATLAB commands that
+[`matlab_command_line!`](@ref) handles.
+"""
+function is_matlab_command_line(statement::AbstractString)
+    startswith(lstrip(statement), "options_.rplottype") && return true
+    m = match(MATLAB_COMMAND_LINE, statement)
+    m === nothing && return false
+    return m.captures[2] in MATLAB_COMMANDS_PORTED || haskey(MATLAB_COMMANDS_NOT_IN_JULIA, m.captures[2])
+end
+
+"""
+    matlab_command_line!(context, statement)
+
+A MATLAB command of Dynare that the preprocessor passes through as a native line:
+- `dynare_version` (also `v = dynare_version;`): "7.2";
+- `set_dynare_threads('name', n)`: the arguments are checked as MATLAB does and the number is
+  ignored with a warning (Dynare.jl takes its threads from Julia: `julia --threads`, and
+  `BLAS.set_num_threads`);
+- `set_param_value('name', value)` and `set_shock_stderr_value('name', value)` (matlab/accessors);
+- `options_.rplottype = 0, 1 or 2;` (for `rplot`);
+- the other commands of the manual that Dynare.jl doesn't have raise an error that names them.
+"""
+function matlab_command_line!(context::Context, statement::AbstractString)
+    if startswith(lstrip(statement), "options_.rplottype")
+        m = match(r"^\s*options_\.rplottype\s*=\s*([012])\s*;?\s*$", statement)
+        m === nothing && error("Unrecognized statement $statement: expected options_.rplottype = 0, 1 or 2")
+        context.workspaces[:rplottype] = parse(Int, m.captures[1])
+        return nothing
+    end
+    m = match(MATLAB_COMMAND_LINE, statement)
+    target, command = m.captures[1], String(m.captures[2])
+    if haskey(MATLAB_COMMANDS_NOT_IN_JULIA, command)
+        hint = MATLAB_COMMANDS_NOT_IN_JULIA[command]
+        error("$command is a MATLAB command of Dynare that Dynare.jl doesn't have (line: $(strip(statement)))." *
+              (isempty(hint) ? "" : " " * hint))
+    elseif command == "dynare_version"
+        occursin(r"dynare_version\s*(\(\s*\))?\s*;?\s*$", statement) ||
+            error("dynare_version takes no argument (line: $(strip(statement)))")
+        if target !== nothing
+            startswith(target, "[") && error("dynare_version has one output (line: $(strip(statement)))")
+            Core.eval(@__MODULE__, :($(Symbol(target)) = dynare_version()))
+        elseif !endswith(rstrip(statement), ';')
+            println(dynare_version())
+        end
+        return nothing
+    end
+    target === nothing || error("$command has no output (line: $(strip(statement)))")
+    a = match(r"^\s*\w+\s*\(\s*(['\"])([^'\"]*)\1\s*,(.*)\)\s*;?\s*$"s, statement)
+    if a === nothing
+        command == "set_dynare_threads" && error("set_dynare_threads:: First argument has to be a string!")
+        error("$command: expected $command('name', value) (line: $(strip(statement)))")
+    end
+    name, expression = String(a.captures[2]), String(strip(a.captures[3]))
+    value = dynare_parse_eval(expression, context)
+    value isa Real || error("$command: the value $expression can't be evaluated")
+    if command == "set_dynare_threads"
+        isinteger(value) || error("set_dynare_threads:: Second argument has to be an integer!")
+        if name in ("sparse_hessian_times_B_kronecker_C", "local_state_space_iteration_2",
+                    "local_state_space_iteration_3", "local_state_space_iteration_k",
+                    "perfect_foresight_problem", "k_order_perturbation", "pardiso")
+            @warn "set_dynare_threads: Dynare.jl has no MEX files; the number of threads of $name is ignored (start Julia with --threads)"
+        else
+            @warn "$name is not a known parallel mex file."
+        end
+    elseif command == "set_param_value"
+        s = get(context.symboltable, name, nothing)
+        (s === nothing || s.symboltype != Parameter) && error("Parameter name $name doesn't exist")
+        context.work.params[s.orderintype] = value
+    else
+        s = get(context.symboltable, name, nothing)
+        (s === nothing || s.symboltype != Exogenous) && error("Shock name $name doesn't exist")
+        context.models[1].Sigma_e[s.orderintype, s.orderintype] = value^2
+    end
     return nothing
 end
