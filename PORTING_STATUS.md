@@ -422,6 +422,21 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     for 876).
   - LinearRationalExpectations at the new pin: the package's tests pass on the Mac mini; the three bits scripts print
     the same lines with the old and the new pin on the M4 (7929, 12231 and 11887 lines).
+  **Second batch of phase 5** (2026-12-27 and 28, branch `followups-2027-01-04`: the simplex and CMA-ES in `osr` and `estimation`,
+  `ramsey_constraints` with MATLAB's LMMCP solver), **tested on the three set-ups** (the lead's runs):
+  - Mac mini (Julia 1.12), full suite in a clean copy at the head `1d80f6b`: "Testing Dynare tests passed" with the pinned
+    preprocessor and with the 7.2 build, 98 test sets each.
+  - Mac Pro, Julia 1.13, full suite at `1d80f6b`: passed with the pinned preprocessor and with the 7.2 build, 98 test sets each.
+  - Mac Pro, Julia 1.10, every file of the suite run separately: no file fails, 98 test sets, with the pinned preprocessor (at
+    `2c932d4`, which differs from the head by the last lines of `test/runtests.jl` and one model file, not run by this protocol)
+    and with the 7.2 build (at the head).
+  - New differences between set-ups, recorded with their tests: one check of the CMA-ES test (`scales_wide`, generations)
+    fails the measured-noise criterion on x86_64 and is `@test_broken` there; `g04` (Stock_SIR_2020) fails in its first Newton
+    solve on arm64 and solves on x86_64, where its path is 3.6e-4 from MATLAB's (`@test_broken` on the path); the
+    `ramsey_constraints` test has one more check where PATHSolver loads (`Pkg.test()`). The older ones are unchanged
+    (csminwel, newrat, `stoch_simul`, the planner objective, the estimation options and one `osr` count under Julia 1.10).
+  - Speed: not measured again; the batch adds commands and optimizers and doesn't touch the likelihood code
+    (`benchmark/RESULTS.md` stands).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
 
