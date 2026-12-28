@@ -27,8 +27,11 @@
 # - `json_model_comparison` (#625): the models of `model_comparison`, written as repeated keys of one object without a
 #   comma between a name and its prior (`{"name": "m1""prior": "0.5", "name": "m2""prior": "0.5"}`): read as a list of
 #   objects, with the backslashes of a name taken as typed.
+# - `json_matched_irfs` (#450): in `matched_irfs`, the closing brace of an element written before its last period
+#   (`{"period1": 1, "period2": }4, "value": ...`), and in `matched_irfs_weights` the names of the shocks without their opening
+#   quote (`"exo1": e", "endo2": ...`): the brace dropped, the quote added.
 # Not repaired (the statements are not supported by Dynare.jl): `shock_paths` (#409),
-# `matched_irfs` (#450), `subsamples` (#621), `markov_switching` (#940); the parameter
+# `subsamples` (#621), `markov_switching` (#940); the parameter
 # derivative files (#100, #104) and `dynamic.json`/`static.json` (#250) are not read by Dynare.jl.
 
 # the strings that stand for ±Inf between the repair and the walk that restores them
@@ -42,6 +45,8 @@ const JSON_PLANNER_OPTIONS =
     r",(\s*)\"options\"\s*:\s*(\{[^{}]*\})\s*\{\s*\"statementName\"\s*:\s*\"evaluate_planner_objective\"\s*\}"
 const JSON_MODEL_COMPARISON = r"\"filename_list\"\s*:\s*\{((?:[\s,]*\"name\"\s*:\s*\"[^\"]*\"\s*\"prior\"\s*:\s*\"[^\"]*\")+)\s*\}"
 const JSON_MODEL_AND_PRIOR = r"\"name\"\s*:\s*\"([^\"]*)\"\s*\"prior\"\s*:\s*\"([^\"]*)\""
+const JSON_MATCHED_IRFS_PERIOD = r"(\"period1\"\s*:\s*-?[0-9]+\s*,\s*\"period2\"\s*:\s*)\}\s*(-?[0-9]+)"
+const JSON_MATCHED_IRFS_SHOCK = r"(\"exo[12]\"\s*:\s*)([A-Za-z_][A-Za-z_0-9]*)\"(\s*,\s*\"(?:endo2|weight)\"\s*:)"
 const JSON_BARE_NAME = r"^[A-Za-z_][A-Za-z_0-9]*$"
 
 """
@@ -79,7 +84,7 @@ function parse_preprocessor_json(text::AbstractString; file::AbstractString = ""
         end
     end
     msg = "the Dynare preprocessor wrote invalid JSON" * (isempty(file) ? "" : " in $file") *
-          " that Dynare.jl can't repair (the statements shock_paths, matched_irfs, subsamples " *
+          " that Dynare.jl can't repair (the statements shock_paths, subsamples " *
           "and markov_switching are " *
           "known to cause it): " * first(sprint(showerror, first_error), 600)
     error(msg)
@@ -101,6 +106,11 @@ function repair_preprocessor_json(text::String)
     if occursin(JSON_MODEL_COMPARISON, text)
         text = replace(text, JSON_MODEL_COMPARISON => json_model_list)
         push!(repairs, "json_model_comparison (#625)")
+    end
+    if occursin(JSON_MATCHED_IRFS_PERIOD, text) || occursin(JSON_MATCHED_IRFS_SHOCK, text)
+        text = replace(text, JSON_MATCHED_IRFS_PERIOD => s"\1\2")
+        text = replace(text, JSON_MATCHED_IRFS_SHOCK => s"\1\"\2\"\3")
+        push!(repairs, "json_matched_irfs (#450)")
     end
     bytes = codeunits(text)
     n = length(bytes)

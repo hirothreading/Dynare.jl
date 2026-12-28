@@ -91,9 +91,9 @@ file).
 | `bvar_density` | command | ported |  | `test/parity/bvar` (log marginal density, prior and posterior at 1e-9) | 2026-12-28. From matlab/+bvar/density.m and toolbox.m (`src/bvar.jl`). An improper prior gives NaN with a message (Known discrepancies, "BVAR"). |
 | `bvar_irf` | command | ported |  | `test/parity/bvar` (on MATLAB's draws, 1e-9) | 2026-12-28. From matlab/+bvar/irf.m. MATLAB's responses after the first period are not those of the VAR: reproduced (Known discrepancies, "BVAR"). |
 | `matched_moments` | block | missing |  | |  |
-| `matched_irfs` | block | missing |  | |  |
-| `matched_irfs_weights` | block | missing |  | |  |
-| `method_of_moments` | command | missing |  | |  |
+| `matched_irfs` | block | ported |  | `test/parity/irf_matching/test_irf_matching.jl` | Values and weights, `overwrite`, several blocks (`src/mom/matched_irfs.jl`). An expression in parentheses is evaluated as Julia code (a vector defined on a line of the `.mod` file works; MATLAB indexing `x(1:3)` and anonymous functions don't). |
+| `matched_irfs_weights` | block | ported |  | `test/parity/irf_matching/test_irf_matching.jl` | 2026-12-28. |
+| `method_of_moments` | command | partial |  | `test/parity/irf_matching/test_irf_matching.jl` | `mom_method = irf_matching` at orders 1 and 2, with or without priors: mode search (`mode_compute` and `additional_optimizer_steps` 0, 2, 4, 5, 8, 9, 101), `mode_file`, `mode_check`, `verbose`, Hessian, standard errors, Laplace approximation, random-walk MCMC with `mh_tune_jscale`, diagnostics and modified harmonic mean, the table and the graphs. Results: `Dynare.method_of_moments_results()`. Errors: `GMM`, `SMM` and their options, `irf_matching_file`, order 3 and `k_order_solver` (MATLAB stops too), `tex`, `dirname`, `load_mh_file`, `mh_recover`, `load_results_after_load_mh`, `mh_initialize_from_previous_mcmc*`, `mh_posterior_mode_estimation`, other samplers, `posterior_sampler_options`, `qz_zero_threshold`, optimizers 1, 3, 6, 7, 10, 12, 102. No effect in MATLAB either (a message): `lyapunov*`, `schur_vec_tol`, `posterior_max_subsample_draws`, `no_posterior_kernel_density`. |
 | `model_comparison` | command | ported |  | `test/parity/model_comparison` (31 cases on MATLAB's densities, 1e-9, and the printed text; SW2007 with four parameters against a restricted version, and NKM with the PKF against linear NKM, estimated by Dynare.jl at MATLAB's modes, 1e-9; three models with Dynare.jl's own modes, 1e-2) | From matlab/estimation/model_comparison.m (`src/estimation/model_comparison.jl`, `model_comparison!`). Results in `context.workspaces[:model_comparison]` (`ModelComparisonResults`; `r["m1"].Posterior_Model_Probability`). The densities of the other models come from `<model>/output/<model>.jls` (Dynare.jl) or, if there is none, `<model>/Output/<model>_results.mat` (MATLAB). `marginal_density` holds for the later `model_comparison` commands of the file, as in MATLAB. Not ported: the LaTeX table (no `tex` option in Dynare.jl). |
 | `shock_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (17 MATLAB runs, fs2000 and SW2007), `test/parity/sw2007/test_sw2007.jl` | Ported 2026-12-20 from matlab/shock_decomposition/shock_decomposition.m (`src/shock_decomposition.jl`); results in `results.estimation.shock_decomposition`, accessor `Dynare.shock_decomposition(var)`. Tested: `parameter_set`, `datafile`, `first_obs`, `nobs`, `init_state`, `use_shock_groups`, `nograph`, the `prefilter` error. `with_epilogue` raises an error (the preprocessor's JSON has no epilogue block; `fs_sd_epilogue` is `@test_broken`); `loglinear`, `diffuse_filter`, `diffuse_kalman_tol`, `xls_sheet`, `xls_range` raise errors; the pinned preprocessor rejects `kalman_algo`, `kalman_tol`, `forecast_type` and `use_shock_groups=default` here. Graphs through the smoother (2026-12-23, `test/parity/shock_decomposition_graphs`): as MATLAB (shock_decomposition.m sets `options_.nograph = true`, `plot_priors = 0` before evaluate_smoother.m) no prior densities and no smoother graphs; with OccBin, the OccBin smoother's figures "OccBin smoothed shocks" (whatever `nograph`), compared value by value (NKM: within 6.0e-13). SW2007: the graph files other than the decomposition's own charts equal MATLAB's (prior_mean without `nograph`, calibration, after an estimation). |
 | `shock_groups` | block | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (3 runs) | Grouping as plot_shock_decomposition.m's `make_the_groups`. |
@@ -494,8 +494,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   2. In hand: BVAR (E5), `heteroskedastic_shocks`/`heteroskedastic_filter` with a check of OccBin (E1), the slice sampler and the
      sampler options (E4), the parameter derivatives at order 1 (I0), the LaTeX commands (L1), `model_info`/`model_diagnostics`
      (S1), the small commands `rplot`, `dynatype`, `dynasave`, save/load of parameters (S2).
-  3. Next: `analytic_derivation` (E8, after I0); `data(file=)`, `init2shocks` (E3); `dsge_var` (E5b); IRF matching (E6, E7: JSON
-     repair #450); `perfect_foresight_controlled_paths` (P1); identification (I1 to I3); GMM/SMM (E9, E10); GSA (G1 to G3);
+     Done 2026-12-28, second batch: the slice sampler and the sampler options (E4), `data(file=)` and `init2shocks` (E3),
+     `perfect_foresight_controlled_paths` (P1), IRF matching (E6, E7).
+  3. Next: `analytic_derivation` (E8); `dsge_var` (E5b); identification (I1 to I3); GMM/SMM (E9, E10); GSA (G1 to G3);
      `shock_paths` (P2); particle filters and recursive estimation.
   4. Need the user's decision: the Julia form of MATLAB user functions and objects (`posterior_function(function=)`, IRF
      transformation files, `data(series=)`, `database`); a Sobol sequence and a least-squares optimizer (new dependencies or
@@ -910,9 +911,9 @@ Found in the step-0 baseline (2026-12-19). Details and output are in `BASELINE.m
   `$\beta$`, is valid JSON and is read with a backspace: not repairable). `read_preprocessor_json` (`src/preprocessor_json.jl`) parses
   strictly first and repairs these cases only when that fails (the values are those of MATLAB's
   `driver.m`: `Inf`, `.3`, `(-0.5)` evaluated). Not repaired (the statements are unsupported):
-  `shock_paths` (#409), `matched_irfs` (#450), `subsamples` (#621),
+  `shock_paths` (#409), `subsamples` (#621),
   `markov_switching` (#940) (`evaluate_planner_objective` with options, #626, is repaired since 2026-12-27, and
-  `model_comparison`, #625, since 2026-12-28); the error then says
+  `model_comparison`, #625, and `matched_irfs`, #450, since 2026-12-28); the error then says
   that the preprocessor wrote invalid JSON and names the file. `mh_jscale = .3` in a `.mod` file
   (common in published models) failed before this reader (JSON.jl 1.13.4, strict, rejects `.3`,
   `1.`, `01`, `Inf`, `(-0.5)`, `jet` and `"$\Delta$"`; checked 2026-12-22).
@@ -3520,6 +3521,45 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     (`_perfect_foresight!`: no homotopy, no MATLAB status) and is untouched. `perfect_foresight_solver` raises an error when both are given.
     The keyword function `perfect_foresight!` doesn't read the block (nor did it read the other blocks' `learnt_in`); not changed.
   - Not done: the block with the expectation-errors `datafile` (coded, no case); `shock_paths` with `exogenize` (step P2).
+
+- **IRF matching (`matched_irfs`, `matched_irfs_weights`, `method_of_moments(mom_method = irf_matching)`)** (2026-12-28; agent's port,
+  inspected by the lead: the four MATLAB scripts rerun by the lead give the committed inputs, fixtures, noise measurements and
+  behaviour record; `test/parity/irf_matching`, 581 checks pass with both preprocessors, M4). Ported from matlab/+mom/run.m (the
+  IRF-matching path), matched_irfs_blocks.m, objective_function.m, mode_compute_irf_matching.m and the files they call, in `src/mom/`;
+  the priors, optimizers, Hessian, Laplace approximation and MCMC are those of `estimation`. Models: Dynare's own example (two
+  estimations and an MCMC), Smets and Wouters (9 parameters, 120 IRFs), NKM without its constraint (8 parameters, 72 IRFs). The
+  objective, error codes and IRFs at 1e-9; newrat and csminwel replayed at 1e-10 and the MCMC draws at 1e-10; Dynare.jl's own four
+  searches with the measured-noise criterion, listed by cause (finite-difference optimizers; worst gap 0.47 of its bound; on NKM
+  MATLAB's own end moves by 1.6e-3). GMM and SMM raise an error (a later step).
+  Preprocessor:
+  - `json_matched_irfs` (#450) repaired: the misplaced brace in `matched_irfs`, and in `matched_irfs_weights` the missing quote before the shocks. Both binaries.
+  - The pinned build rejects one weight for several elements of `periods` ("not followed by the same number of elements"), which 7.2 accepts, and `hp_filter` in `method_of_moments`.
+  - Both binaries: `estimated_params(overwrite)` is written in the JSON without the flag, so Dynare.jl adds the second block to the first (existing behaviour, not changed; the
+    installed `rbc_irf_matching.mod` uses it, so it doesn't run as it is). `estimated_params_init(use_calibration)` is in the JSON; `method_of_moments` honours it, `estimation` still ignores it silently (not my file).
+  - `occbin_constraints` is rejected with `method_of_moments`: the NKM test uses a copy of the model without the constraint.
+
+  Known discrepancies (faults of Dynare 7.2, seen in MATLAB: `matlab_behaviour.txt`, `noise.csv`):
+  - `display_comparison_moments_irfs.m` writes the names in the order of the block beside values in the order shocks, `varobs`, periods: wrong names whenever the two differ (also in Dynare's own example 1). Dynare.jl gives each value its own name. **Worth a report to Dynare.**
+  - `matched_irfs_blocks.m` tests duplicate periods element by element (`irf_periods` instead of `IRF_PERIODS`), so the last value wins silently. Dynare.jl: MATLAB's intended error. Across two blocks the later value wins, as in MATLAB.
+  - `order = 3` and `k_order_solver` stop with `Unrecognized field name "verbosity"` (pydynare #884, confirmed for IRF matching). Dynare.jl: error.
+  - `GetPosteriorMeanVariance.m`: the recursion over the chains omits the difference between their means; Dynare.jl stores the covariance of `compute_mh_covariance_matrix.m`.
+  - MATLAB ignores `burnin`, `penalized_estimator` and the other GMM/SMM options with IRF matching; Dynare.jl raises an error, as the brief asks.
+  - At order 2 the objective is random in both (new shocks at every evaluation).
+  By reading only, not run: `run.m` ends with `rmpath(options_mom_.irf_matching_file.path)`, a field that doesn't exist (should be `options_mom_.mom...`): an error at the end when the file is in another folder.
+  pydynare #453 (bounds of the last correlation) has no effect here: `set_prior.m` already limits them to [-1, 1] (by reading).
+
+  Manual against code: `irf_model_varobs` is periods × observed variables × shocks (the manual: observables × shocks × horizon); `verbose` results are in `oo_.mom.verbose.iter_<k>` (or `posterior_iter_<k>`), not prefixed `verbose_`; the columns
+  of `M_.matched_irfs_weights` are variable, period, shock (the manual: variable, shock, period); "an arbitrary order" for IRF matching stops at 3; `use_pct` is documented, but the preprocessor's grammar doesn't have it; `NK_irf_matching_file.m` doesn't exist in the examples.
+  `irf_matching_file` (a user's MATLAB file that transforms the IRFs) raises an error; the interface is the user's decision. A
+  proposal: MATLAB calls `[irf, check] = f(irf, M_, options_mom_, ys)` with the array periods × all endogenous variables × shocks. In Dynare.jl a Julia function `f(irf, context) -> irf` (or `nothing` for a failure, code 182), named by the
+  option and defined in a `.jl` file of that name beside the `.mod` file, would fit: the array has the same layout, and `context` gives the names, parameters and steady state. The call belongs in `irf_matching_objective` before the matched
+  IRFs are picked. The objective now keeps only the observed variables and, at order 1, only the matched shocks: both would have to be all of them then. Until then: define the transformed variable in the model block. All of Dynare's CET tests need it.
+  Not done or not checked:
+  - GMM and SMM; the options listed as errors above; MATLAB's `_mode.mat` and `_mom_results.mat` are not written; no LaTeX.
+  - The test-suite files (CET): all use an `irf_matching_file`, so none is in the tests. The slice sampler of the installed example's second estimation: replaced by the mode search and by the random walk.
+  - Julia 1.10 and 1.13, and the Mac Pro: not run. The replays of the searches are compared at 1e-10; they may need the measured-noise listing on another machine.
+  - `mh_tune_jscale` and `mcmc_jumping_covariance = prior_variance` run in the test but are not compared with MATLAB here; the MCMC and the mode search at order 2 have no test. Measurement errors in `estimated_params` don't change the IRFs and are not tested.
+  - `mode_check` is not compared with MATLAB's grid values here (its grid function is tested in `estimation`'s tests). No timing was made.
 
 ## Known bugs found while porting (not yet fixed)
 

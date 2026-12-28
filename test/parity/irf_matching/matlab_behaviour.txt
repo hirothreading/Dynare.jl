@@ -1,0 +1,27 @@
+# method_of_moments(mom_method = irf_matching): variations of one model, one line each: name | outcome
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+reference | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.40000000000000002 0.40000000000000002 1.3999999999999999]; W diagonal = [1 1 1 1 1 1 1]; Q = 0.13732499999999997; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c u (1) 0.4000000; y e (1) 0.4000000; y e (2) 0.4000000; y e (3) 1.4000000
+order3 | error: Unrecognized field name "verbosity".
+k_order_solver | error: Unrecognized field name "verbosity".
+order2_k_order_solver | error: Unrecognized field name "verbosity".
+lsqnonlin | error: method_of_moments: lsqnonlin (mode_compute=13) is not yet supported for IRF matching!
+hp_filter | error: method_of_moments: HP filtering of data is only supported for SMM.
+burnin | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.40000000000000002 0.40000000000000002 1.3999999999999999]; W diagonal = [1 1 1 1 1 1 1]; Q = 0.13732499999999997; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c u (1) 0.4000000; y e (1) 0.4000000; y e (2) 0.4000000; y e (3) 1.4000000
+penalized_estimator | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.40000000000000002 0.40000000000000002 1.3999999999999999]; W diagonal = [1 1 1 1 1 1 1]; Q = 0.13732499999999997; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c u (1) 0.4000000; y e (1) 0.4000000; y e (2) 0.4000000; y e (3) 1.4000000
+no_matched_irfs | error: method_of_moments: You need to provide a 'matched_irfs' block for 'mom_method=IRF_MATCHING'!
+not_observed | error: method_of_moments: You specified an IRF matching involving variable x, but it is not declared as a varobs!
+mixed_priors | error: method_of_moments: Estimation must be either fully Frequentist or fully Bayesian. Maybe you forgot to specify a prior distribution!
+not_initialized | error: method_of_moments: Frequentist IRF_MATCHING requires all estimated parameters to be initialized, either in an estimated_params or estimated_params_init-block!
+outside_bounds | error: Initial value(s) of rho are outside parameter bounds. Potentially, you should set prior_trunc = 0. If you used the mode_file-option, check whether your mode-file is consistent with the priors.
+few_moments | error: method_of_moments: There must be at least as many moments as parameters for a IRF_MATCHING estimation!
+duplicate_periods | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.69999999999999996 0.40000000000000002]; W diagonal = [1 1 1 1 1 1]; Q = 0.12732499999999991; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c e (2) 0.4000000; y e (1) 0.7000000; y e (2) 0.4000000
+duplicate_entries | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.69999999999999996 0.40000000000000002 1.3999999999999999]; W diagonal = [1 1 1 1 1 1 1]; Q = 0.13732499999999995; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c u (1) 0.4000000; y e (1) 0.7000000; y e (2) 0.4000000; y e (3) 1.4000000
+values_length | error: method_of_moments: You specified an IRF matching involving variable c and shock e, but the length of 'periods' does not match the length of 'values'!
+weights_length | error: method_of_moments: You specified an IRF matching involving variable c and shock e, but the length of 'periods' does not match the length of 'weights'!
+negative_weight | error: method_of_moments: Something wrong while computing log(det(inv(W))), check your weighting matrix!
+zero_weight | error: method_of_moments: There are NaN or Inf values in inv(W), check your weighting matrix!
+weight_horizon | error: method_of_moments: You specified a 'matched_irfs_weights' entry for an IRF matching involving c/e and y/e, but the horizon is larger than the maximum one declared in the 'matched_irfs' block!
+weight_not_observed | error: method_of_moments: You specified a weight for an IRF matching involving variable x, but it is not a varobs!
+weight_not_matched | runs: data = [0.90000000000000002 0.90000000000000002 0.90000000000000002 0.40000000000000002 0.40000000000000002 0.40000000000000002 1.3999999999999999]; W diagonal = [1 1 1 1 1 1 1]; Q = 0.13732499999999997; labels = c e (1) 0.9000000; c e (2) 0.9000000; c e (3) 0.9000000; c u (1) 0.4000000; y e (1) 0.4000000; y e (2) 0.4000000; y e (3) 1.4000000
+bad_start | error: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.

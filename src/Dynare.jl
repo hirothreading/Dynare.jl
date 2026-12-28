@@ -103,6 +103,7 @@ include("latex_write.jl")
 include("osr.jl")
 include("bvar.jl")
 include("params_derivs.jl")
+include("mom/mom.jl")
 export forecasting!, recursive_forecasting!
 export @dynare, dynare
 include("macros.jl")

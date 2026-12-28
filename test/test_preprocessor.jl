@@ -221,6 +221,28 @@ end
             @test isempty(Dynare.repair_preprocessor_json(s)[2])
         end
 
+        @testset "json_matched_irfs (#450): matched_irfs and matched_irfs_weights" begin
+            # driver.m: M_.matched_irfs = [M_.matched_irfs; {'c', 'u', {3:3, (-0.5), 1; }}];
+            # M_.matched_irfs = [M_.matched_irfs; {'y', 'e', {1:1, 0.20, 360; 2:4, xx, 1e3; }}];
+            # M_.matched_irfs_weights = {}; M_.matched_irfs_weights = [M_.matched_irfs_weights; {'y', 1, 'e', 'c', 2, 'u', 0.3}];
+            st = ppt_statements(tmp, "j_irfs", PPT_MODEL * "varobs y c;\nmatched_irfs; var y; varexo e; periods 1, 2:4; values 0.20, (xx); " *
+                                "weights 360, 1e3; var c; varexo u; periods 3; values -0.5; end;\n" *
+                                "matched_irfs_weights(overwrite); y(1), e, c(2), u, 0.3; end;\n")
+            @test ppt_repairs(tmp, "j_irfs") == ["json_matched_irfs (#450)"]
+            m = ppt_statement(st, "matched_irfs")
+            @test m["overwrite"] == false
+            entry(p1, p2, v, w) = Dict{String, Any}("period1" => p1, "period2" => p2, "value" => v, "weight" => w)
+            @test [(c["var"], c["varexo"], c["periods_values_weights"]) for c in m["contents"]] ==
+                  [("c", "u", [entry(3, 3, "(-0.5)", "1")]), ("y", "e", [entry(1, 1, "0.20", "360"), entry(2, 4, "xx", "1e3")])]
+            w = ppt_statement(st, "matched_irfs_weights")
+            @test w["overwrite"] == true
+            @test only(w["contents"]) == Dict{String, Any}("endo1" => "y", "periods1" => "1", "exo1" => "e", "endo2" => "c", "periods2" => "2",
+                                                           "exo2" => "u", "weight" => "0.3")
+            # as the preprocessor would write it if it were JSON: nothing to repair
+            s = """{"a": [{"period1": 1, "period2": 4, "value": "xx"}, {"endo1": "y", "periods1": "1", "exo1": "e", "endo2": "c"}]}"""
+            @test isempty(Dynare.repair_preprocessor_json(s)[2])
+        end
+
         @testset "what can't be repaired: the first error, with the file" begin
             e = try Dynare.parse_preprocessor_json("""{"a": {{"b": 1}}}""", file = "x.json"); nothing catch err; err end
             @test e isa ErrorException && occursin("x.json", e.msg) && occursin("invalid JSON", e.msg)

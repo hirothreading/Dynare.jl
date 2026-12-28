@@ -257,6 +257,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
     # MATLAB's driver sets options_.ramsey_policy before the first command (the instruments and the planner's discount
     # factor only at the statement): a steady command before ramsey_policy is about the planner's problem
     any(s -> s["statementName"] in ("ramsey_model", "ramsey_policy"), statements) && (modfileinfo.has_ramsey_model = true)
+    # estimated_params without priors is accepted only with this command (src/mom/irf_objective.jl)
+    context.workspaces[:has_method_of_moments] = any(s -> s["statementName"] == "method_of_moments", statements)
     for field in statements
         statementname = field["statementName"]
         is_discretionary_policy(context) && statementname in NOT_WITH_DISCRETIONARY_POLICY &&
@@ -308,6 +310,7 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "estimated_params_remove"
             estimated_params_remove!(context, field)
         elseif statementname == "estimation"
+            check_estimation_priors(context)
             estimation!(context, field)
         elseif statementname == "evaluate_planner_objective"
             evaluate_planner_objective!(context, field)
@@ -342,6 +345,12 @@ function parse_statements!(context::Context, statements::Vector{Any})
             initval_file!(context, field)
             modfileinfo.has_initval_file = true
             @debug "$(now()): end initval"
+        elseif statementname == "matched_irfs"
+            matched_irfs!(context, field)
+        elseif statementname == "matched_irfs_weights"
+            matched_irfs_weights!(context, field)
+        elseif statementname == "method_of_moments"
+            method_of_moments!(context, field, statements)
         elseif statementname == "model_comparison"
             model_comparison!(context, field)
         elseif statementname == "mshocks"

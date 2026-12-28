@@ -1,0 +1,120 @@
+# IRF matching, case rbc_order2
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+quantity,index,name,value
+x0,1,stderr eps_g,0.02
+x0,2,stderr eps_z,0.01
+x0,3,corr eps_z eps_g,0.29999999999999999
+x0,4,root_g_1,0.90000000000000002
+lb,1,stderr eps_g,0
+lb,2,stderr eps_z,0
+lb,3,corr eps_z eps_g,-1
+lb,4,root_g_1,0
+ub,1,stderr eps_g,1
+ub,2,stderr eps_z,1
+ub,3,corr eps_z eps_g,1
+ub,4,root_g_1,1
+data_moments,1,,0.01
+data_moments,2,,0.0089999999999999993
+data_moments,3,,0.017999999999999999
+data_moments,4,,0.017999999999999999
+data_moments,5,,0.017999999999999999
+data_moments,6,,0.017999999999999999
+data_moments,7,,0.0040000000000000001
+data_moments,8,,0.0040000000000000001
+data_moments,9,,0.0040000000000000001
+data_moments,10,,0.0040000000000000001
+irf_index,1,,14
+irf_index,2,,18
+irf_index,3,,19
+irf_index,4,,20
+irf_index,5,,21
+irf_index,6,,22
+irf_index,7,,25
+irf_index,8,,26
+irf_index,9,,27
+irf_index,10,,28
+horizon,1,,6
+W_row,1,,1
+W_row,2,,2
+W_row,3,,3
+W_row,4,,4
+W_row,5,,5
+W_row,6,,6
+W_row,7,,7
+W_row,8,,8
+W_row,9,,9
+W_row,10,,10
+W_column,1,,1
+W_column,2,,2
+W_column,3,,3
+W_column,4,,4
+W_column,5,,5
+W_column,6,,6
+W_column,7,,7
+W_column,8,,8
+W_column,9,,9
+W_column,10,,10
+W_value,1,,100000
+W_value,2,,100000
+W_value,3,,100000
+W_value,4,,100000
+W_value,5,,100000
+W_value,6,,100000
+W_value,7,,100000
+W_value,8,,100000
+W_value,9,,100000
+W_value,10,,100000
+Winv_logdet,1,,-115.12925464970226
+mode,1,stderr eps_g,0.02
+mode,2,stderr eps_z,0.01
+mode,3,corr eps_z eps_g,0.29999999999999999
+mode,4,root_g_1,0.90000000000000002
+fval,1,,-43.976761282517543
+Q,1,,9.1776239650762133
+model_moments,1,,0.014080486488604049
+model_moments,2,,0.012970917192897446
+model_moments,3,,0.019078784028338916
+model_moments,4,,0.01717090562550503
+model_moments,5,,0.015453815062954526
+model_moments,6,,0.013908433556659078
+model_moments,7,,0.0012778829775338778
+model_moments,8,,0.0011426305043172515
+model_moments,9,,0.0010103114447703176
+model_moments,10,,0.00087432871488781622
+irf_model_varobs,1,,0.0060000000000000001
+irf_model_varobs,2,,0.0054000000000000003
+irf_model_varobs,3,,0.0048600000000000015
+irf_model_varobs,4,,0.0043740000000000029
+irf_model_varobs,5,,0.0039366000000000054
+irf_model_varobs,6,,0.0035429400000000152
+irf_model_varobs,7,,0.013502444501298805
+irf_model_varobs,8,,0.013158757876949275
+irf_model_varobs,9,,0.012835464903123601
+irf_model_varobs,10,,0.012525061838580119
+irf_model_varobs,11,,0.01220567083940171
+irf_model_varobs,12,,0.011900627025564513
+irf_model_varobs,13,,0.014361254325460648
+irf_model_varobs,14,,0.014080486488604049
+irf_model_varobs,15,,0.013800355345386595
+irf_model_varobs,16,,0.013458315475073257
+irf_model_varobs,17,,0.013243353502530697
+irf_model_varobs,18,,0.012970917192897446
+irf_model_varobs,19,,0.019078784028338916
+irf_model_varobs,20,,0.01717090562550503
+irf_model_varobs,21,,0.015453815062954526
+irf_model_varobs,22,,0.013908433556659078
+irf_model_varobs,23,,0.012517590200993165
+irf_model_varobs,24,,0.011265831180893852
+irf_model_varobs,25,,0.0012778829775338778
+irf_model_varobs,26,,0.0011426305043172515
+irf_model_varobs,27,,0.0010103114447703176
+irf_model_varobs,28,,0.00087432871488781622
+irf_model_varobs,29,,0.00076687227068699022
+irf_model_varobs,30,,0.00067090638618538465
+irf_model_varobs,31,,0.001292649375031929
+irf_model_varobs,32,,0.0011577904710373677
+irf_model_varobs,33,,0.001035227154451368
+irf_model_varobs,34,,0.00089811934214190092
+irf_model_varobs,35,,0.00079477232671654185
+irf_model_varobs,36,,0.00070131981086063444
