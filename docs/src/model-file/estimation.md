@@ -317,19 +317,93 @@ draws). `mh_drop` applies to all the draws. The draws are read from
 random stream, so that a run of `n` draws continued by `m` gives the
 draws of a run of `n + m`), or, if Dynare.jl has no files there, MATLAB
 Dynare's files (`<model>_mh_history_<k>.mat`, `<model>_mh<f>_blck<b>.mat`;
-the chains then continue with new random streams). As in MATLAB, the
+the chains then continue with new random streams, those of the slice
+sampler with MATLAB's). As in MATLAB, the
 previous run must have ended, and `load_mh_file` is ignored with
-`mode_compute = 0` and no `mode_file` (no MCMC). `load_results_after_load_mh`
+`mode_compute = 0` and no `mode_file` (no MCMC), except with the slice
+sampler. `load_results_after_load_mh`
 raises an error.
 
 - `mh_recover`
 
 Complete an MCMC that was interrupted (Dynare.jl's files only): the
 chains that ended are kept, the others continue from their last saved
-draw (each chain's file is saved every 1000 draws and at its end) with
+draw (each chain's file is saved every 1000 draws, or as they are drawn
+with the slice sampler, and at its end) with
 their saved random stream, so that the result is the uninterrupted
 run's. `mh_replic` is the interrupted run's. MATLAB's error if the run
 ended ("mh_recover option not required!").
+
+- `posterior_sampling_method = NAME`
+
+The sampler of the posterior distribution:
+`'random_walk_metropolis_hastings'` (the default) or `'slice'`, the
+slice sampler (Neal, 2003; Planas and Rossi, 2014). Dynare's other
+samplers (`'tailored_random_block_metropolis_hastings'`,
+`'independent_metropolis_hastings'`, `'dime_mcmc'`, `'hssmc'`,
+`'dsmh'`, `'online'`) raise an error.
+
+The slice sampler draws the parameters one after the other, each from
+its conditional distribution, and has no scale to tune: every draw is
+accepted. One draw takes several evaluations of the posterior for each
+parameter (their number is displayed), so `mh_replic` should be much
+smaller than with the Metropolis-Hastings; its default is the same,
+`20000`. It works with OccBin's likelihoods. As in MATLAB:
+no mode search runs, whatever `mode_compute` is, unless
+`slice_initialize_with_mode` is given; one chain starts from the prior
+mode, several start from draws of the prior; `prior_trunc` becomes
+`1e-10` if it is 0, for this and the following commands; and
+`oo_.posterior_mode` is the draw with the largest posterior. The bounds of
+`estimated_params` bound the draws. The uniform random numbers of each
+chain are those of MATLAB Dynare for the same seed (`set_dynare_seed`), so
+that one chain, or several with uniform priors, give MATLAB's draws, except
+with OccBin's inversion filter and with `'rotated'`; the starting points of
+several chains with other priors differ.
+
+- `posterior_sampler_options = (NAME, VALUE, ...)`
+
+The options of the sampler. An option that Dynare.jl doesn't support raises
+an error, one that Dynare doesn't know a warning. With `'slice'`:
+
+  - `'initial_step_size'`: the initial size of the interval around the last
+    draw, as a share of the distance between the bounds, strictly between
+    0 and 1. Default: `0.8`.
+  - `'rotated'`: `1` to draw along the eigenvectors of a covariance matrix
+    in the place of the parameters. It needs `'use_mh_covariance_matrix'` with
+    `load_mh_file`, or `'slice_initialize_with_mode'`. Default: `0`.
+  - `'use_mh_covariance_matrix'`: `1` to use, with `load_mh_file` and
+    `'rotated'`, the covariance matrix of the draws of the previous run
+    (of either sampler) that its `mh_drop` kept. Default: `0`.
+  - `'slice_initialize_with_mode'`: `1` to run the mode search
+    (`mode_compute`, or `mode_file`) first and start the chains from the mode;
+    with `'rotated'`, the inverse Hessian there gives the directions.
+    Default: `0`.
+  - `'mode_files'`: for a posterior with several modes, a `.mat` file
+    with a matrix `xparams`, one mode in each column (at least two), the parameters
+    in MATLAB's order. Each iteration then also draws along the
+    lines between the nearest mode and the others.
+  - `'use_prior_draws'`: `1` to try up to 10 draws from the prior
+    before each iteration, until an iteration accepts none. Default: `0`.
+  - `'fast_likelihood_evaluation_for_rejection'`,
+    `'fast_likelihood_evaluation_for_rejection_penalty'`: accepted; Dynare.jl
+    evaluates the likelihood completely, which gives the same draws.
+  - `'save_tmp_file'`: `1` (the default) to save the chains as they are
+    drawn, for `mh_recover`; with `0`, every 1000 draws and at the end.
+  - `'save_iter_info_file'`: `1` (the default) to save information on the last
+    iteration in `<model>/metropolis/slice_iter_info_<chain>.jls`.
+
+With `'random_walk_metropolis_hastings'`:
+
+  - `'proposal_distribution'`: `'rand_multivariate_normal'` (the default) or
+    `'rand_multivariate_student'`, with `'student_degrees_of_freedom'`
+    (default: `3`).
+  - `'use_mh_covariance_matrix'`: `1` to use, with `load_mh_file`, the
+    covariance matrix of the previous draws for the proposal, with the scale
+    `mh_jscale` of this command. Default: `0`.
+  - `'scale_file'`: a `.mat` file with the scale (`Scale`) of the proposal, which
+    replaces `mh_jscale`.
+  - `'save_tmp_file'`: `1` to save the chains every 20 draws (less often in long
+    chains) in the place of every 1000. Default: `0`.
 
 - `sub_draws = INTEGER`, `posterior_max_subsample_draws = INTEGER`
 

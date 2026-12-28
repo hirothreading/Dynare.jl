@@ -9,7 +9,8 @@
 # (an MHChainFile), written at the start of the run, every MH_CHECKPOINT draws of each chain and at
 # its end. Each chain file holds the random stream of the chain after its last draw, so that a
 # chain continued with load_mh_file or mh_recover draws what an uninterrupted run would have.
-# load_mh_file also reads MATLAB's files (MAT.jl).
+# load_mh_file also reads MATLAB's files (MAT.jl). The slice sampler (slice_sampler.jl) has the same files; they
+# hold a SliceHistory and SliceChainFiles.
 
 """
     MH_CHECKPOINT
@@ -33,6 +34,8 @@ MHStorage(context::Context) = MHStorage(joinpath(context.modfileinfo.modfilepath
                                         basename(context.modfileinfo.modfilepath))
 mh_history_file(s::MHStorage) = joinpath(s.dir, "$(s.fname)_mh_history.jls")
 mh_chain_file(s::MHStorage, b) = joinpath(s.dir, "$(s.fname)_mh_blck$(b).jls")
+# the first draw kept by mh_drop in the last estimation (MATLAB: record.KeepedDraws, CutSample.m), for use_mh_covariance_matrix
+mh_kept_file(s::MHStorage) = joinpath(s.dir, "$(s.fname)_mh_kept.jls")
 
 """
     MHRecord
@@ -73,6 +76,28 @@ struct MHChainFile
 end
 
 """
+    SliceHistory(record, evaluations)
+    SliceChainFile(chain, evaluations, try_prior_draws)
+
+The history file and the chain files of a run of the slice sampler: those of [`MHRecord`](@ref) and [`MHChainFile`](@ref), with the
+evaluations of the posterior per iteration of each chain in the last completed session (MATLAB: `record.FunctionEvalPerIteration`), and, for a
+chain, its evaluations in the current session and whether it still tries draws from the prior (`use_prior_draws`).
+"""
+struct SliceHistory
+    record::MHRecord
+    evaluations::Vector{Float64}
+end
+struct SliceChainFile
+    chain::MHChainFile
+    evaluations::Int
+    try_prior_draws::Bool
+end
+mh_record(h::MHRecord) = h
+mh_record(h::SliceHistory) = h.record
+mh_chain(f::MHChainFile) = f
+mh_chain(f::SliceChainFile) = f.chain
+
+"""
     MHState
 
 Where the chains of a session start or continue from: the draws already made (per chain, MATLAB's
@@ -105,20 +130,63 @@ function mh_save(path::AbstractString, x)
 end
 
 """
-    mh_new_files!(storage, record)
+    mh_new_files!(storage, record; slice = false)
 
 Starts the files of a new run (MATLAB: posterior_sampler_initialization.m erases the old mh files
 and writes a new history file).
 """
-function mh_new_files!(storage::MHStorage, record::MHRecord)
+function mh_new_files!(storage::MHStorage, record::MHRecord; slice::Bool = false)
     mkpath(storage.dir)
     for f in readdir(storage.dir)
         if startswith(f, "$(storage.fname)_mh_blck") && (endswith(f, ".jls") || endswith(f, ".jls.tmp"))
             rm(joinpath(storage.dir, f))
         end
     end
-    mh_save(mh_history_file(storage), record)
+    rm(mh_kept_file(storage); force = true)
+    mh_save(mh_history_file(storage), slice ? SliceHistory(record, fill(NaN, record.nblck)) : record)
     return nothing
+end
+
+"""
+    mh_save_due(i, last, saved, refresh) -> Bool
+
+Whether the file of a chain is saved after draw `i` of the session (the last save was after draw `last`; `saved` draws come from the sessions
+before): every [`MH_CHECKPOINT`](@ref) draws, or, with the option `save_tmp_file` of the sampler, every `refresh` draws (MATLAB's
+refresh rates of the status bar: 1 for the slice sampler, 20 for the random-walk Metropolis-Hastings), less often in a long
+chain, whose file is written again as a whole: after 1% more draws.
+"""
+mh_save_due(i::Int, last::Int, saved::Int, refresh::Int) =
+    refresh == 0 ? i % MH_CHECKPOINT == 0 : i - last >= max(refresh, (saved + last) ÷ 100)
+
+"""
+    mh_previous_covariance(draws, first, last)
+
+The covariance matrix of the draws `first` to `last` of all the chains (matlab/estimation/compute_mh_covariance_matrix.m, Dynare 7.2), for the
+option `use_mh_covariance_matrix`.
+"""
+function mh_previous_covariance(draws::Vector{Matrix{Float64}}, first::Int, last::Int)
+    npar = size(draws[1], 2)
+    mu, sigma, offset = zeros(npar), zeros(npar, npar), 0
+    for x in draws
+        mu, sigma, offset = mh_recursive_moments(mu, sigma, x[first:last, :], offset)
+    end
+    return sigma
+end
+
+"""
+    mh_first_kept_draw(storage, draws, drop)
+
+The first draw of each chain that the last estimation kept: Dynare.jl's or MATLAB's record of it (`record.KeepedDraws`), else that of `drop`.
+"""
+function mh_first_kept_draw(storage::MHStorage, draws::Int, drop::Real)
+    isfile(mh_kept_file(storage)) && return deserialize(mh_kept_file(storage))::Int
+    path = isfile(mh_history_file(storage)) ? nothing : matlab_mh_history_file(storage)
+    path === nothing && return mh_first_draw(draws, drop)
+    rec = MAT.matread(path)["record"]
+    haskey(rec, "KeepedDraws") || return mh_first_draw(draws, drop)
+    kept = rec["KeepedDraws"]
+    max_nruns = matlab_matrix(rec["MAX_nruns"])[end]
+    return Int((matlab_number(kept["FirstMhFile"]) - 1) * max_nruns + matlab_number(kept["FirstLine"]))
 end
 
 # MATLAB's history and draw files of the model (load_last_mh_history_file.m)
@@ -135,7 +203,17 @@ function matlab_mh_history_file(storage::MHStorage)
 end
 
 matlab_number(x) = x isa AbstractArray ? only(x) : x
-matlab_matrix(x) = x isa AbstractArray ? Matrix{Float64}(reshape(x, size(x, 1), :)) : fill(Float64(x), 1, 1)
+matlab_matrix(x) = x isa AbstractArray ? (isempty(x) ? zeros(0, 0) : Matrix{Float64}(reshape(x, size(x, 1), :))) : fill(Float64(x), 1, 1)
+
+# the uniform streams at the end of each chain of a MATLAB run (record.LastSeeds(b).Unifor, the state of mt19937ar: the 624
+# words and the number of those used), or nothing for another generator
+function matlab_last_streams(rec, nblck::Int)
+    seeds = get(rec, "LastSeeds", nothing)
+    seeds === nothing && return nothing
+    states = nblck == 1 && seeds isa AbstractDict ? [seeds["Unifor"]] : [seeds[b]["Unifor"] for b in 1:nblck]
+    all(x -> x isa AbstractArray && length(x) == 625, states) || return nothing
+    return [MatlabTwister(UInt32.(vec(x)[1:624]), Int(x[625]) + 1) for x in states]
+end
 
 """
     read_matlab_mh_files(storage, npar) -> (record, draws, logpost)
@@ -172,7 +250,7 @@ function read_matlab_mh_files(storage::MHStorage, npar::Int)
 end
 
 """
-    mh_load_state(storage, npar, replic, nblck; recover = false, display = true) -> MHState
+    mh_load_state(storage, npar, replic, nblck; recover = false, display = true, slice = false) -> MHState
 
 The state the chains continue from, as matlab/estimation/posterior_sampler_initialization.m sets
 it (Dynare 7.2):
@@ -183,20 +261,24 @@ it (Dynare 7.2):
   ended (MATLAB's error otherwise). Dynare.jl's own files continue each chain's random stream, so
   that a run of `n` draws continued with `m` gives the draws of a run of `n + m`; MATLAB's files
   (read when Dynare.jl has none) give the draws but not the random streams, and each chain then
-  gets a new stream.
+  gets a new stream, except with the slice sampler (`slice`), whose uniform numbers continue MATLAB's.
 - `mh_recover`: the run that did not end (Dynare.jl's files only): the chains that ended are kept,
   the others continue from their last saved draw with their saved random stream, so that the
   recovered run gives the draws of an uninterrupted one. `replic` is replaced by the run's (MATLAB's
   message).
 """
 function mh_load_state(storage::MHStorage, npar::Int, replic::Int, nblck::Int; recover::Bool = false,
-                       display::Bool = true)
+                       display::Bool = true, slice::Bool = false)
     native = isfile(mh_history_file(storage))
     if !native
         recover && error("estimation: mh_recover: no MCMC files of Dynare.jl in $(storage.dir) (recovering a run of MATLAB Dynare is not supported yet)")
-        return mh_load_matlab_state(storage, npar, replic, nblck; display = display)
+        return mh_load_matlab_state(storage, npar, replic, nblck; display = display, slice = slice)
     end
-    record = deserialize(mh_history_file(storage))::MHRecord
+    history = deserialize(mh_history_file(storage))::Union{MHRecord, SliceHistory}
+    record = mh_record(history)
+    recover && (history isa SliceHistory) != slice &&
+        error("estimation: mh_recover: the interrupted run used posterior_sampling_method = '$(slice ? "random_walk_metropolis_hastings" : "slice")'")
+    mh_sampler_warning(history isa SliceHistory ? "slice" : "random_walk_metropolis_hastings", slice)
     record.npar == npar ||
         error("estimation: the MCMC files of $(storage.dir) have $(record.npar) parameters, the model estimates $npar")
     if record.nblck != nblck && display
@@ -205,7 +287,7 @@ function mh_load_state(storage::MHStorage, npar::Int, replic::Int, nblck::Int; r
         println("I will run the Metropolis-Hastings with $(record.nblck) blocks.")
     end
     nb = record.nblck
-    files = [isfile(mh_chain_file(storage, b)) ? deserialize(mh_chain_file(storage, b))::MHChainFile : nothing for b in 1:nb]
+    files = [isfile(mh_chain_file(storage, b)) ? mh_chain(deserialize(mh_chain_file(storage, b))) : nothing for b in 1:nb]
     if !recover
         record.completed ||
             error("estimation: You are trying to load an MCMC that did not finish successfully. Please use mh_recover.")
@@ -272,9 +354,20 @@ function mh_load_state(storage::MHStorage, npar::Int, replic::Int, nblck::Int; r
     return MHState(draws, logpost, x, lp, rngs, accepted, remaining, session, record)
 end
 
-function mh_load_matlab_state(storage::MHStorage, npar::Int, replic::Int, nblck::Int; display::Bool = true)
+# MATLAB's warning (set_proposal_density_to_previous_value in posterior_sampler_initialization.m)
+function mh_sampler_warning(previous::AbstractString, slice::Bool)
+    current = slice ? "slice" : "random_walk_metropolis_hastings"
+    previous == current ||
+        @warn "The posterior_sampling_method $current selected differs from the $previous of the original chain. This may create problems with the convergence diagnostics."
+    return nothing
+end
+
+function mh_load_matlab_state(storage::MHStorage, npar::Int, replic::Int, nblck::Int; display::Bool = true, slice::Bool = false)
     rec, draws, logpost = read_matlab_mh_files(storage, npar)
     nb = length(draws)
+    haskey(rec, "Sampler") && mh_sampler_warning(string(rec["Sampler"]), slice)
+    streams = slice ? matlab_last_streams(rec, nb) : nothing
+    rngs = streams === nothing ? Any[nothing for _ in 1:nb] : Any[SliceRandom(t, Xoshiro(rand(UInt64))) for t in streams]
     if nb != nblck && display
         println("The specified number of blocks doesn't match with the previous number of blocks!")
         println("You declared $nblck blocks, but the previous number of blocks was $nb.")
@@ -295,12 +388,12 @@ function mh_load_matlab_state(storage::MHStorage, npar::Int, replic::Int, nblck:
     lp = vec(matlab_matrix(rec["LastLogPost"]))
     accepted = round.(Int, vec(matlab_matrix(rec["AcceptanceRatio"])) .* sessions[end])
     display && println("Loading the MCMC draws of MATLAB Dynare ($(sum(sessions)) draws per chain); " *
-                       "the chains continue with new random streams")
+                       "the chains continue with $(streams === nothing ? "new" : "MATLAB's") random streams")
     record = MHRecord(npar, nb, sessions, d, jscales[1], copy(x), copy(lp), Any[nothing for _ in 1:nb], accepted, true)
     if replic > 0
         push!(record.sessions, replic)
         record.completed = false
-        return MHState(draws, logpost, x, lp, Any[nothing for _ in 1:nb], zeros(Int, nb), fill(replic, nb), replic, record)
+        return MHState(draws, logpost, x, lp, rngs, zeros(Int, nb), fill(replic, nb), replic, record)
     end
-    return MHState(draws, logpost, x, lp, Any[nothing for _ in 1:nb], accepted, zeros(Int, nb), sessions[end], record)
+    return MHState(draws, logpost, x, lp, rngs, accepted, zeros(Int, nb), sessions[end], record)
 end

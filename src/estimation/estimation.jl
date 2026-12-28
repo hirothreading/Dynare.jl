@@ -95,6 +95,9 @@ Base.@kwdef struct EstimationOptions
     load_mh_file::Bool = false        # continue the MCMC of the previous run (<model>/metropolis)
     frequentist_smoother::Bool = true # the classical smoother where the posterior smoother doesn't run
     mh_recover::Bool = false          # complete an interrupted MCMC
+    # the posterior sampler and its options as the preprocessor writes them (slice_sampler.jl)
+    posterior_sampling_method::String = "random_walk_metropolis_hastings"
+    posterior_sampler_options::String = ""
     # posterior analyses after the MCMC
     sub_draws::Int = -1               # -1: min(posterior_max_subsample_draws, kept draws)
     posterior_max_subsample_draws::Int = 1200
@@ -184,6 +187,8 @@ const ESTIMATION_OPTIONS = Dict(
     "load_mh_file" => :load_mh_file,
     "frequentist_smoother" => :frequentist_smoother,
     "mh_recover" => :mh_recover,
+    "posterior_sampler_options.posterior_sampling_method" => :posterior_sampling_method,
+    "posterior_sampler_options.sampling_opt" => :posterior_sampler_options,
     "sub_draws" => :sub_draws,
     "posterior_max_subsample_draws" => :posterior_max_subsample_draws,
     "bayesian_irf" => :bayesian_irf,
@@ -351,8 +356,28 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     persistent_graph_options(context).nodisplay && (opt["nodisplay"] = true)
     # and options_.prior_trunc (generalized_priors.jl: mode_search_bounds, mcmc_prior_bounds)
     opt["prior_trunc"] = context.workspaces[:prior_trunc] = get(opt, "prior_trunc", current_prior_trunc(context))
+    # the posterior sampler (slice_sampler.jl)
+    sampler = posterior_sampler_options(get(opt, "posterior_sampling_method", "random_walk_metropolis_hastings"),
+                                        get(opt, "posterior_sampler_options", ""))
+    if sampler isa SliceOptions
+        # dynare_estimation_init.m
+        if opt["prior_trunc"] == 0
+            println("\ndynare_estimation_init: slice requires bounded support. Setting options_.prior_trunc=1e-10.")
+            opt["prior_trunc"] = context.workspaces[:prior_trunc] = 1e-10
+        end
+        # dynare_estimation_1.m
+        if get(opt, "mh_tune_jscale", false)
+            @warn "mh_tune_jscale is only available with Random Walk Metropolis Hastings!"
+            opt["mh_tune_jscale"] = false
+        end
+    elseif !isempty(sampler.scale_file)
+        opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, dirname(context.modfileinfo.modfilepath))
+    end
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
+    check_posterior_sampler(sampler, options)
+    # the slice sampler starts from the prior: no mode search, whatever mode_compute is
+    slice_alone = slice_runs_alone(sampler, options)
     symboltable = context.symboltable
     results = context.results.model_results[1]
     lre_results = results.linearrationalexpectations
@@ -391,7 +416,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # follows, nor the smoother after an MCMC
     if likelihood_options.lik_init == 3 && !occbin
         diffuse = "the diffuse filter (lik_init = 3, diffuse_filter, kalman_algo = 3 or 4)"
-        mcmc = options.mcmc_replic > 0 && !(options.mode_compute == 0 && isempty(options.mode_file))
+        mcmc = options.mcmc_replic > 0 && (slice_alone || !(options.mode_compute == 0 && isempty(options.mode_file)))
         mcmc && (options.smoother || !isempty(options.filter_step_ahead)) &&
             error("estimation: the smoother after an MCMC (smoother or filter_step_ahead with mh_replic > 0) with $diffuse is not supported yet")
         options.forecast > 0 && error("estimation: the forecast option with $diffuse is not supported yet")
@@ -402,7 +427,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         (options.loglinear || options.prefilter == 1) &&
             error("estimation: loglinear and prefilter = 1 with $diffuse are not supported yet")
     end
-    estimation_check_data_options(context, options)
+    estimation_check_data_options(context, options; slice_alone = slice_alone)
     # nodisplay: graphs are saved but not displayed (MATLAB's options_.nodisplay)
     options.nodisplay && (GRAPH_DISPLAY[] = false)
     context.work.likelihood = likelihood_options
@@ -418,7 +443,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
     forecast_var_list = String.(get(field, "symbol_list", String[]))
     initial_parameter_values = get_initial_value_or_mean(context = context)
-    options.mode_compute in (0, 2, 4, 5, 8, 9, 101) ||
+    slice_alone || options.mode_compute in (0, 2, 4, 5, 8, 9, 101) ||
         error("estimation: mode_compute = $(options.mode_compute) is not supported yet (only 0, 2 (simulated annealing), 4 (csminwel), " *
               "5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt))")
     # the optim keys of the optimizer (dynare_minimize_objective.m); MATLAB ignores optim with
@@ -458,7 +483,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
     estimation_graph_setup!(context, options)
     options.plot_priors && !options.nograph && plot_priors(context = context, formats = options.graph_format)
-    if options.mode_compute == 0 && isempty(options.mode_file)
+    if options.mode_compute == 0 && isempty(options.mode_file) && !slice_alone
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
         # stops there (no MCMC)
@@ -473,7 +498,9 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
         return nothing
     end
     mode = mode_covariance = nothing
-    if options.mode_compute in (2, 4, 5, 8, 9, 101)
+    if slice_alone
+        mode, mode_covariance = slice_start(context)
+    elseif options.mode_compute in (2, 4, 5, 8, 9, 101)
         if options.mode_compute == 5
             (res, mode, tstdh, mode_covariance) = posterior_mode_newrat!(context, initial_parameter_values, observations,
                                                                          varobs; options = newrat_options)
@@ -515,7 +542,7 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
                                    results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    if options.mode_compute == 0 && mode_file_covariance !== nothing
+    if options.mode_compute == 0 && mode_file_covariance !== nothing && !slice_alone
         (mode, tstdh, mode_covariance) = posterior_mode_from_file!(context, initial_parameter_values,
                                                                     mode_file_covariance, observations, varobs)
         estimation_result_table(get_parameter_names(estimated_parameters), mode, tstdh, "Posterior mode")
@@ -524,9 +551,10 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     end
 
     # mode_check plots (dynare_estimation_1.m: after the mode search or at the mode file's point)
-    options.mode_check && mode === nothing &&
+    mode_check_runs = options.mode_check && !slice_alone     # MATLAB makes none without a mode
+    mode_check_runs && mode === nothing &&
         error("estimation: mode_check needs a posterior mode: a mode search (mode_compute > 0) or a mode_file with the Hessian at the mode")
-    if options.mode_check
+    if mode_check_runs
         results.estimation.mode_check = mode_check(context, mode, observations, varobs;
                                                     neighbourhood_size = options.mode_check_neighbourhood_size,
                                                     symmetric_plots = options.mode_check_symmetric_plots,
@@ -538,10 +566,17 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     # the MCMC (mh_replic > 0, or the draws of a previous run with load_mh_file) and the posterior
     # analyses (dynare_estimation_1.m)
     mcmc = options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover
-    mcmc && estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
-    # MCMC convergence diagnostics (dynare_estimation_1.m: before the posterior statistics, here after)
     results.estimation.convergence = nothing
-    mcmc && !options.nodiagnostic && estimation_mcmc_diagnostics!(context, options)
+    if mcmc
+        context.workspaces[:posterior_sampler] = sampler
+        try
+            estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list)
+            # MCMC convergence diagnostics (dynare_estimation_1.m: before the posterior statistics, here after)
+            options.nodiagnostic || estimation_mcmc_diagnostics!(context, options)
+        finally
+            delete!(context.workspaces, :posterior_sampler)
+        end
+    end
     # as MATLAB (dynare_estimation_1.m; frequentist_smoother, true by default): the classical
     # smoother at the mode, or at the posterior mean after an MCMC; not after an MCMC with the
     # smoother option (the posterior smoother then ran: "Bayesian smoother requested before:
@@ -569,17 +604,17 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
 end
 
 """
-    estimation_check_data_options(context, options)
+    estimation_check_data_options(context, options; slice_alone = false)
 
 The combinations of `prefilter`, `loglinear`, `logdata`, `filter_covariance`,
 `filter_decomposition` with other options and model features that MATLAB Dynare 7.2 rejects
-(with its message) or that Dynare.jl doesn't support yet.
+(with its message) or that Dynare.jl doesn't support yet. `slice_alone`: see [`slice_runs_alone`](@ref).
 """
-function estimation_check_data_options(context::Context, options::EstimationOptions)
+function estimation_check_data_options(context::Context, options::EstimationOptions; slice_alone::Bool = false)
     occbin = !isempty(context.work.occbin.constraints)
     # an MCMC runs (or a previous one is loaded): not with mode_compute = 0 and no mode_file
     mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
-           !(options.mode_compute == 0 && isempty(options.mode_file))
+           (slice_alone || !(options.mode_compute == 0 && isempty(options.mode_file)))
     occbin && options.loglinear && error("estimation: loglinear is not supported yet with OccBin constraints")
     options.logdata && !options.loglinear &&
         @info "estimation: logdata has no effect without loglinear (as in MATLAB Dynare)"

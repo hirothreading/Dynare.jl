@@ -137,13 +137,14 @@ function mh_initial_values(logpost, mode, d, jscale, lb, ub, options::MHOptions,
 end
 
 """
-    mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng; trace = nothing)
+    mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng; trace = nothing, student_df = 0)
 
 Runs one random-walk Metropolis-Hastings chain from `x0` (log posterior kernel `lp0`), filling
 `draws` (replic × npar) and `logpo2` (matlab/estimation/posterior_sampler_core.m and
 posterior_sampler_iteration.m, Dynare 7.2). `P` is the transpose of the proposal's upper Cholesky
 factor: the proposal is `last_draw + P * z` with `z` standard normal (MATLAB: `last_draw + z' *
-chol`). A proposal outside the bounds (strict inequalities) or whose log posterior kernel isn't
+chol`), or, with `student_df > 0`, `last_draw + P * z * sqrt(student_df / sum(abs2, w))`, `w` having `student_df` standard
+normals (matlab/distributions/rand_multivariate_student.m). A proposal outside the bounds (strict inequalities) or whose log posterior kernel isn't
 finite is rejected without drawing the uniform of the acceptance test, as in MATLAB. Errors in the
 log posterior give `-Inf`, except `OccbinUnsupportedError`. If `trace` is a vector, the log
 posterior kernel of each proposal and the uniform of its acceptance test (`NaN` if none is drawn)
@@ -151,9 +152,10 @@ are pushed to it. `after_draw(i, accepted)`, if given, is called after draw `i` 
 (`accepted`: the accepted proposals so far). Returns the number of accepted proposals.
 """
 function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRandomSource; trace = nothing,
-                          after_draw = nothing)
+                          after_draw = nothing, student_df::Int = 0)
     npar = length(x0)
     z = zeros(npar)
+    w = zeros(student_df)
     par = zeros(npar)
     last_draw = collect(Float64, x0)
     last_posterior = lp0
@@ -161,6 +163,10 @@ function mh_sample_chain!(draws, logpo2, logpost, x0, lp0, P, lb, ub, rng::MHRan
     for i in axes(draws, 1)
         mh_randn!(rng, z)
         mul!(par, P, z)
+        if student_df > 0
+            mh_randn!(rng, w)
+            par .*= sqrt(student_df / sum(abs2, w))
+        end
         par .+= last_draw
         lp = -Inf
         if all(par .> lb) && all(par .< ub)
@@ -600,6 +606,7 @@ function mcmc_jumping_covariance(invhess, ep::EstimatedParameters, choice::Abstr
 end
 
 include("mh_files.jl")
+include("slice_sampler.jl")
 
 # ---------------------------------------------------------------------------------------------
 # The estimation command
@@ -671,7 +678,8 @@ end
 """
     posterior_sampler!(context, observations, varobs, mode, invhess; options = MHOptions(),
                        rng = MHDefaultRandom(), threaded = nothing, storage = nothing,
-                       load = false, recover = false, interrupt = nothing, display = true)
+                       load = false, recover = false, interrupt = nothing, display = true,
+                       sampler = current_posterior_sampler(context))
 
 The MCMC of MATLAB Dynare 7.2's `estimation` command after the posterior mode search: random-walk
 Metropolis-Hastings from the posterior `mode` (in Dynare.jl's order of the estimated parameters),
@@ -696,30 +704,72 @@ the chains of the previous run with `options.replic` more draws each (0: the pre
 `recover = true` (`mh_recover`) completes a run that was interrupted ([`mh_load_state`](@ref));
 `mode` and `invhess` are then not used. `interrupt(b, i)`, for tests, is called after draw `i` of
 chain `b` is stored; if it returns `true` the run stops with an error (as a crash would).
+
+`sampler`: the options of the sampler. With [`SliceOptions`](@ref) the slice sampler (slice_sampler.jl) runs in the
+place of the random-walk Metropolis-Hastings: `mode` and `invhess` are then the point and the covariance that
+[`slice_start`](@ref) or the mode search gives. Several chains start from draws of the prior, unless
+`slice_initialize_with_mode` or `mode_files`. The random stream of each chain is MATLAB's (`set_dynare_seed`, seed 0 by default),
+whatever `rng`, which gives the initial points and the draws from priors that aren't uniform.
 """
 function posterior_sampler!(context::Context, observations, varobs, mode, invhess;
                             options::MHOptions = MHOptions(), rng::MHRandomSource = MHDefaultRandom(),
                             threaded::Union{Nothing, Bool} = nothing, storage::Union{Nothing, MHStorage} = nothing,
-                            load::Bool = false, recover::Bool = false, interrupt = nothing, display::Bool = true)
+                            load::Bool = false, recover::Bool = false, interrupt = nothing, display::Bool = true,
+                            sampler::Union{SliceOptions, RWMHOptions} = current_posterior_sampler(context))
+    slice = sampler isa SliceOptions
     ep = context.work.estimated_parameters
     results = context.results.model_results[1].estimation
     npar = length(ep)
     s = mh_setup(context, observations, varobs)
     perm, iperm, lb, ub = s.perm, s.iperm, s.lb, s.ub
+    prior_draw = slice ? slice_prior_draw(context, perm) : nothing
+    covariance = nothing     # the covariance matrix of the rotated slice sampler
     if load || recover
         storage === nothing && error("posterior_sampler!: load_mh_file and mh_recover need the MCMC files (storage)")
-        state = mh_load_state(storage, npar, options.replic, options.nblck; recover = recover, display = display)
+        state = mh_load_state(storage, npar, options.replic, options.nblck; recover = recover, display = display, slice = slice)
         nblck = state.record.nblck
+        previous = sum(state.record.sessions) - (recover || options.replic > 0 ? state.record.sessions[end] : 0)
+        if sampler.use_mh_covariance_matrix && previous > 0
+            covariance = mh_previous_covariance(state.draws, mh_first_kept_draw(storage, previous, options.drop), previous)
+            if !slice && load
+                # posterior_sampler_initialization.m: the proposal is the previous draws' covariance with the current scale
+                F = cholesky(Symmetric(covariance, :U); check = false)
+                issuccess(F) || error("MCMC: the covariance of the previous draws (use_mh_covariance_matrix) is not positive definite")
+                state.record.proposal_chol = Matrix(F.U)
+                state.record.jscale = mh_jscale(options, npar)
+            end
+        elseif slice
+            covariance = Matrix{Float64}(invhess)[perm, perm]
+        end
+        !slice && isempty(state.record.proposal_chol) && options.replic > 0 &&
+            error("MCMC: the previous run (slice sampler) has no proposal density; use the option use_mh_covariance_matrix of posterior_sampler_options")
     else
         outside = (mode[perm] .< lb) .| (mode[perm] .> ub)
         any(outside) && error("MCMC: mode value(s) of $(join(get_parameter_names(ep)[perm][outside], ", ")) are outside the prior bounds")
         nblck = options.nblck
+        jscale = mh_jscale(options, npar)
+        covariance = slice ? slice_covariance(sampler, Matrix{Float64}(invhess)[perm, perm]) : invhess
+    end
+    if load || recover
+        # done
+    elseif covariance === nothing
+        # the slice sampler from the prior (posterior_sampler_initialization.m)
+        d = zeros(0, 0)
+        if nblck == 1
+            ix2 = Matrix(transpose(collect(Float64, mode)[perm]))
+            ilogpo2 = [s.logpost(ix2[1, :])]
+        else
+            source = rng isa MHDefaultRandom ? SliceRandom(slice_twister(slice_seed(context)), Xoshiro(rand(rng.rng, UInt64))) : rng
+            ix2, ilogpo2 = slice_initial_values(s.logpost, prior_draw, lb, ub, nblck, source)
+        end
+    else
         all(isfinite, invhess) || error("MCMC: the proposal covariance (inverse Hessian at the mode) has non-finite entries")
         F = cholesky(Symmetric(Matrix{Float64}(invhess)[perm, perm], :U); check = false)
         issuccess(F) || error("MCMC: the proposal covariance (inverse Hessian at the mode) is not positive definite")
         d = Matrix(F.U)
-        jscale = mh_jscale(options, npar)
         ix2, ilogpo2 = mh_initial_values(s.logpost, collect(Float64, mode)[perm], d, jscale, lb, ub, options, rng)
+    end
+    if !(load || recover)
         record = MHRecord(npar, nblck, [options.replic], d, jscale, copy(ix2), copy(ilogpo2), Any[], zeros(Int, nblck), false)
         state = MHState([zeros(0, npar) for _ in 1:nblck], [Float64[] for _ in 1:nblck], ix2, ilogpo2,
                         Any[nothing for _ in 1:nblck], zeros(Int, nblck), fill(options.replic, nblck), options.replic, record)
@@ -741,15 +791,29 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     threaded = threaded && rng isa MHDefaultRandom && nrun > 1
     rngs = Vector{Any}(undef, nblck)
     for b in 1:nblck
+        if slice && state.rngs[b] === nothing && rng isa MHDefaultRandom
+            # MATLAB's stream
+            seed = slice_chain_seeds(slice_seed(context), nblck)[b]
+            rngs[b] = SliceRandom(slice_twister(seed), Xoshiro(rand(rng.rng, UInt64)))
+            continue
+        end
         rngs[b] = state.rngs[b] !== nothing ? state.rngs[b] :
                   (rng isa MHDefaultRandom && nblck > 1) ? MHDefaultRandom(Xoshiro(rand(rng.rng, UInt64))) : rng
+        slice && (rngs[b] = slice_random(rngs[b]))
     end
     # each chain's random stream at the start of the session (for mh_recover)
     recover || (state.record.start_rngs = Any[mh_copy_rng(r) for r in rngs])
     if !(load || recover)
-        storage === nothing || mh_new_files!(storage, state.record)
+        storage === nothing || mh_new_files!(storage, state.record; slice = slice)
     elseif storage !== nothing && load && !recover && options.replic > 0
-        mh_save(mh_history_file(storage), state.record)    # the new session
+        mh_save(mh_history_file(storage), slice ? SliceHistory(state.record, fill(NaN, nblck)) : state.record)    # the new session
+    end
+    setup = nothing
+    if slice
+        modes = isempty(sampler.mode_files) ? Vector{Float64}[] :
+                read_mode_files(sampler.mode_files, dirname(context.modfileinfo.modfilepath), npar)
+        setup = SliceSetup(sampler, s.proposal_bounds..., [matlab_parameter_name(n) for n in get_parameter_names(ep)[perm]], prior_draw;
+                           modes = modes, covariance = covariance)
     end
     logposts = fill(s.logpost, nblck)
     if threaded
@@ -762,51 +826,97 @@ function posterior_sampler!(context::Context, observations, varobs, mode, invhes
     end
     old_blas_threads = BLAS.get_num_threads()
     threaded && BLAS.set_num_threads(1)
+    evaluations = zeros(Int, nblck)
     chains_m = try
-        mh_run_chains(state, logposts, rngs, s.proposal_bounds...; threaded = threaded, storage = storage, interrupt = interrupt)
+        mh_run_chains(state, logposts, rngs, s.proposal_bounds...; threaded = threaded, storage = storage, interrupt = interrupt,
+                      student_df = slice ? 0 : sampler.student_degrees_of_freedom, refresh = sampler.save_tmp_file ? (slice ? 1 : 20) : 0,
+                      slice = setup, evaluations = evaluations)
     finally
         threaded && BLAS.set_num_threads(old_blas_threads)
     end
     if storage !== nothing && (any(>(0), state.remaining) || recover)
         state.record.accepted = copy(chains_m.accepted)
         state.record.completed = true
-        mh_save(mh_history_file(storage), state.record)
+        mh_save(mh_history_file(storage),
+                slice ? SliceHistory(state.record, evaluations ./ state.session_replic) : state.record)
+    end
+    # CutSample.m: record.KeepedDraws
+    storage === nothing || mh_save(mh_kept_file(storage), mh_first_draw(size(chains_m.draws, 1), options.drop))
+    if slice
+        new_draws = any(>(0), state.remaining)
+        new_draws && (context.workspaces[:slice_function_evaluations] = evaluations ./ state.session_replic)
+        store_slice_mode!(context, chains_m, options, iperm; new_draws = new_draws, alone = !sampler.slice_initialize_with_mode)
     end
     return store_mh_results!(context, chains_m, options, iperm)
 end
 
 """
     mh_run_chains(state, logposts, rngs, lb, ub; threaded = false, storage = nothing,
-                  interrupt = nothing, trace = nothing) -> MHChains
+                  interrupt = nothing, trace = nothing, student_df = 0, refresh = 0, slice = nothing,
+                  evaluations = zeros(Int, nblck)) -> MHChains
 
 Runs the draws left in each chain of `state` (an [`MHState`](@ref)) with log posterior
 `logposts[b]` and random numbers from `rngs[b]` (see [`mh_sample`](@ref) for `threaded`), with
 the proposal of `state.record`, and returns all the draws (MATLAB's order of the parameters). With
-`storage`, each chain's file is saved every [`MH_CHECKPOINT`](@ref) draws and at the end.
+`storage`, each chain's file is saved every [`MH_CHECKPOINT`](@ref) draws (or as `refresh` says: [`mh_save_due`](@ref)) and at
+the end. With `slice` (a [`SliceSetup`](@ref)), the chains are those of the slice sampler ([`slice_sample_chain!`](@ref)), and the
+evaluations of each in the session are put in `evaluations`. `student_df`: see [`mh_sample_chain!`](@ref).
 """
 function mh_run_chains(state::MHState, logposts, rngs, lb, ub; threaded::Bool = false,
-                       storage::Union{Nothing, MHStorage} = nothing, interrupt = nothing, trace = nothing)
+                       storage::Union{Nothing, MHStorage} = nothing, interrupt = nothing, trace = nothing,
+                       student_df::Int = 0, refresh::Int = 0, slice::Union{Nothing, SliceSetup} = nothing,
+                       evaluations::Vector{Int} = zeros(Int, state.record.nblck))
     record = state.record
     nblck = record.nblck
     npar = record.npar
-    P = Matrix(transpose(record.proposal_chol * record.jscale))
+    P = slice === nothing ? Matrix(transpose(record.proposal_chol * record.jscale)) : zeros(0, 0)
     new_draws = [Matrix{Float64}(undef, state.remaining[b], npar) for b in 1:nblck]
     new_lp = [Vector{Float64}(undef, state.remaining[b]) for b in 1:nblck]
     function run_chain(b)
         n = state.remaining[b]
-        n == 0 && return state.accepted[b]
+        if n == 0
+            if slice !== nothing && storage !== nothing && isfile(mh_chain_file(storage, b))
+                file = deserialize(mh_chain_file(storage, b))
+                file isa SliceChainFile && (evaluations[b] = file.evaluations)
+            end
+            return state.accepted[b]
+        end
         rng = rngs[b]
+        last_save = 0
+        chain = before = nothing
+        if slice !== nothing
+            chain = SliceChain(slice)
+            before = 0
+            if state.accepted[b] > 0 && storage !== nothing
+                # mh_recover: the chain goes on within its session
+                file = deserialize(mh_chain_file(storage, b))::SliceChainFile
+                before = file.evaluations
+                chain.try_prior_draws = file.try_prior_draws
+            end
+        end
+        # acc: the accepted proposals so far, or the evaluations of the slice sampler, which accepts every draw
         after = (i, acc) -> begin
-            if storage !== nothing && (i % MH_CHECKPOINT == 0 || i == n)
+            if storage !== nothing && (i == n || mh_save_due(i, last_save, size(state.draws[b], 1), refresh))
+                last_save = i
+                file = MHChainFile(vcat(state.draws[b], new_draws[b][1:i, :]), vcat(state.logpost[b], new_lp[b][1:i]),
+                                   state.accepted[b] + (slice === nothing ? acc : i), mh_copy_rng(rng))
                 mh_save(mh_chain_file(storage, b),
-                        MHChainFile(vcat(state.draws[b], new_draws[b][1:i, :]), vcat(state.logpost[b], new_lp[b][1:i]),
-                                    state.accepted[b] + acc, mh_copy_rng(rng)))
+                        slice === nothing ? file : SliceChainFile(file, before + acc, chain.try_prior_draws))
+                if slice !== nothing && slice.options.save_iter_info_file
+                    mh_save(joinpath(storage.dir, "slice_iter_info_$b.jls"),
+                            (mytxt = chain.messages, neval = chain.evaluations, it = chain.it, theta = chain.theta, fxsim = chain.logpost))
+                end
             end
             (interrupt !== nothing && interrupt(b, i)) && error("MCMC: chain $b interrupted after draw $i")
             return nothing
         end
+        if slice !== nothing
+            evaluations[b] = before + slice_sample_chain!(new_draws[b], new_lp[b], logposts[b], state.x[b, :], slice, rng;
+                                                          chain = chain, after_draw = after)
+            return state.accepted[b] + n
+        end
         acc = mh_sample_chain!(new_draws[b], new_lp[b], logposts[b], state.x[b, :], state.lp[b], P, lb, ub, rng;
-                               trace = trace, after_draw = after)
+                               trace = trace, after_draw = after, student_df = student_df)
         return state.accepted[b] + acc
     end
     accepted = zeros(Int, nblck)
@@ -875,6 +985,11 @@ function display_mh_results(context::Context, options::MHOptions)
     stats = context.results.model_results[1].estimation.mh_statistics
     for (b, a) in enumerate(stats.acceptance_ratio)
         println("Acceptance ratio chain $b: $(round(a, digits = 4))")
+    end
+    if current_posterior_sampler(context) isa SliceOptions && slice_function_evaluations(context) !== nothing
+        for (b, a) in enumerate(slice_function_evaluations(context))
+            println("Function evaluations per iteration chain $b: $(round(a, digits = 4))")
+        end
     end
     println()
     println("ESTIMATION RESULTS")

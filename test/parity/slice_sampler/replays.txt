@@ -1,0 +1,25 @@
+# The cases on the analytic objectives of slice_objective.m: name|objective|bounds lb ub of the 3 parameters|start|prior (u: uniform on the bounds,
+# n: normal)|options (fields of options_.posterior_sampler_options.slice)|iterations
+plain|quadratic|-3 3;-3 3;-3 3|0 0 0|u||40
+step|quadratic|-3 3;-3 3;-3 3|0 0 0|u|initial_step_size=0.1|20
+small_step|quadratic|-3 3;-3 3;-3 3|1 1 1|u|initial_step_size=0.002|5
+wall|wall|-3 3;-3 3;-3 3|0 0 0|u||30
+flat_edge|flat_edge|-1 1;-1 1;-1 1|0 0 0|u|initial_step_size=0.01|3
+flat_wide_edge|flat_wide_edge|-1 1;-1 1;-1 1|0 0 0|u|initial_step_size=0.01|2
+fixed|quadratic|-3 3;1 1;-3 3|0 1 0|u||10
+bad_start|wall|-3 3;-3 3;-3 3|2 0 0|u||10
+bad_start_normal|wall|-3 3;-3 3;-3 3|2 0 0|n||10
+at_bound|quadratic|-3 3;-3 3;0 3|0 0 0|u||10
+outside|quadratic|1 3;-3 3;-3 3|0 0 0|u||10
+island|island|-1 1;-1 1;-1 1|0 0 0|u||12
+island_normal|island|-1 1;-1 1;-1 1|0 0 0|n||12
+prior_draws|quadratic|-3 3;-3 3;-3 3|0 0 0|u|use_prior_draws.status=1|15
+prior_draws_normal|quadratic|-3 3;-3 3;-3 3|2 -2 2|n|use_prior_draws.status=1|15
+prior_draws_stop|narrow|-3 3;-3 3;-3 3|0 0 0|u|use_prior_draws.status=1|5
+prior_draws_bad|wall|-3 3;-3 3;-3 3|2 0 0|u|use_prior_draws.status=1|3
+rotated|quadratic|-3 3;-3 3;-3 3|0 0 0|u|rotated=1|25
+rotated_wall|wall|-3 3;-3 3;-3 3|0 0 0|u|rotated=1|25
+rotated_bound|quadratic|-3 3;-3 3;0 3|0 0 0|u|rotated=1|15
+modes2|two_modes|-3 3;-3 3;-3 3|0 0 0|u|modes=2|15
+modes4|two_modes|-3 3;-3 3;-3 3|0 0 0|u|modes=4|15
+modes_prior|two_modes|-3 3;-3 3;-3 3|0 0 0|u|modes=3;use_prior_draws.status=1|10

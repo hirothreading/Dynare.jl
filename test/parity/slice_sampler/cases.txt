@@ -1,0 +1,19 @@
+# The estimation cases of the slice sampler test: name|model|sessions of the estimation command, separated by ';;'.
+# <o> stands for the common options of the model (make_fixtures.m and test_slice_sampler.jl).
+one|sw_four|<o>, mode_compute=5, mh_replic=50, mh_nblocks=1, mh_drop=0.2, posterior_sampling_method='slice'
+two|sw_four|<o>, mode_compute=0, mh_replic=30, mh_nblocks=2, mh_drop=0.3, posterior_sampling_method='slice', posterior_sampler_options=('initial_step_size',0.4);;<o>, mode_compute=0, mh_replic=20, mh_nblocks=2, load_mh_file, posterior_sampling_method='slice'
+uniform|sw_uniform|<o>, mode_compute=0, mh_replic=8, mh_nblocks=3, mh_drop=0.25, posterior_sampling_method='slice'
+bound|sw_bound|<o>, mode_compute=0, mh_replic=12, mh_nblocks=1, posterior_sampling_method='slice', posterior_sampler_options=('save_tmp_file',0,'save_iter_info_file',0)
+bad_start|sw_bad|<o>, mode_compute=0, mh_replic=8, mh_nblocks=1, posterior_sampling_method='slice'
+small_step|sw_four|<o>, mode_compute=0, mh_replic=4, mh_nblocks=1, posterior_sampling_method='slice', posterior_sampler_options=('initial_step_size',0.003)
+prior_draws|sw_four|<o>, mode_compute=0, mh_replic=10, mh_nblocks=2, posterior_sampling_method='slice', posterior_sampler_options=('use_prior_draws',1)
+mh_cov|sw_four|<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=300, mh_nblocks=2, mh_drop=0.25;;<o>, mode_compute=0, mh_replic=15, mh_nblocks=2, load_mh_file, posterior_sampling_method='slice', posterior_sampler_options=('rotated',1,'use_mh_covariance_matrix',1)
+hessian|sw_four|<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=20, mh_nblocks=1, posterior_sampling_method='slice', posterior_sampler_options=('rotated',1,'slice_initialize_with_mode',1)
+from_mode|sw_four|<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=10, mh_nblocks=2, posterior_sampling_method='slice', posterior_sampler_options=('slice_initialize_with_mode',1)
+modes|sw_four|<o>, mode_compute=0, mh_replic=12, mh_nblocks=1, posterior_sampling_method='slice', posterior_sampler_options=('mode_files','sw_four_modes')
+nkm_pkf|nkm_pkf|<o>, mode_compute=0, mh_replic=12, mh_nblocks=1, mh_drop=0.25, posterior_sampling_method='slice'
+nkm_pkf_fast|nkm_pkf|<o>, mode_compute=0, mh_replic=12, mh_nblocks=1, mh_drop=0.25, posterior_sampling_method='slice', posterior_sampler_options=('fast_likelihood_evaluation_for_rejection',1)
+nkm_ivf|nkm_ivf|<o>, mode_compute=0, mh_replic=8, mh_nblocks=2, mh_drop=0.25, posterior_sampling_method='slice'
+rwmh_cov|sw_four|<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=300, mh_nblocks=2, mh_drop=0.25;;<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=60, mh_nblocks=2, mh_jscale=0.8, load_mh_file, posterior_sampler_options=('use_mh_covariance_matrix',1)
+rwmh_student|sw_four|<o>, mode_compute=0, mode_file=sw_four_mode, mh_replic=80, mh_nblocks=2, posterior_sampler_options=('proposal_distribution','rand_multivariate_student','student_degrees_of_freedom',4,'scale_file','sw_four_scale','save_tmp_file',1)
+recover|sw_four|<o>, mode_compute=0, mh_replic=20, mh_nblocks=1, posterior_sampling_method='slice';;<o>, mode_compute=0, mh_replic=20, mh_nblocks=1, mh_recover, posterior_sampling_method='slice'

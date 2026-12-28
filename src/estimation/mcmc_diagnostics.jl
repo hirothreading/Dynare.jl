@@ -432,7 +432,7 @@ chains). In MATLAB's order:
    the log posterior kernel.
 Invalid `geweke_interval` and `raftery_lewis_qrs` are replaced by the defaults with MATLAB's
 message. Parameters are processed in parallel on Julia's threads (the results don't depend on
-their number). `display` prints MATLAB's messages and `tables` its tables (dyntable.m prints none with
+their number). With `slice` (the slice sampler) steps 2 and 3 run whatever the number of draws. `display` prints MATLAB's messages and `tables` its tables (dyntable.m prints none with
 `noprint`, which persists from the commands before).
 """
 function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::AbstractMatrix{<:Real};
@@ -442,7 +442,7 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
                                       raftery_lewis::Bool = false,
                                       raftery_lewis_qrs::AbstractVector{<:Real} = [0.025, 0.005, 0.95],
                                       max_nruns::Integer = typemax(Int), order::AbstractVector{<:Integer} = collect(1:size(draws, 2)),
-                                      display::Bool = true, tables::Bool = display)
+                                      display::Bool = true, tables::Bool = display, slice::Bool = false)
     T, npar, nblck = size(draws)
     length(names) == npar || error("mcmc_convergence_diagnostics: $npar parameters, $(length(names)) names")
     size(logpost) == (T, nblck) || error("mcmc_convergence_diagnostics: the log posterior has size $(size(logpost)), the draws $(size(draws))")
@@ -466,7 +466,7 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
         end
         dynare_table(table, "MCMC Inefficiency factors per block"; fmt = "%12.3f")
     end
-    if T <= 2000
+    if T <= 2000 && !slice
         @warn "MCMC convergence diagnostics are not computed because the total number of iterations is not bigger than 2000!"
         return MCMCDiagnosticsResults(names, collect(Int, order), ifac, nothing, nothing, nothing)
     end
@@ -549,9 +549,8 @@ function mcmc_convergence_diagnostics(draws::AbstractArray{<:Real,3}, logpost::A
     end
     nblck == 1 && return MCMCDiagnosticsResults(names, collect(Int, order), ifac, geweke, rl, nothing)
 
-    # Brooks and Gelman (RWMH: origin 1000, at most about 100 iterations)
-    origin = 1000
-    stepsize = cld(T - origin, 100)
+    # Brooks and Gelman (origin 1000, at most about 100 iterations; the slice sampler with fewer than 2000 draws: every iteration)
+    origin, stepsize = slice && T < 2000 ? (1, 1) : (1000, cld(T - 1000, 100))
     iterations = collect(origin:stepsize:T)
     display && println("Univariate convergence diagnostic, Brooks and Gelman (1998):")
     udiag = zeros(length(iterations), 6, npar)
@@ -651,6 +650,7 @@ function estimation_mcmc_diagnostics!(context::Context, options)
                                      raftery_lewis = options.raftery_lewis_diagnostics,
                                      raftery_lewis_qrs = options.raftery_lewis_qrs,
                                      max_nruns = mh_max_nruns(npar, MHOptions()), order = perm,
+                                     slice = current_posterior_sampler(context) isa SliceOptions,
                                      display = options.display, tables = options.display && !current_noprint(context))
     results.convergence = d
     modfilepath = context.modfileinfo.modfilepath

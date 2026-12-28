@@ -1,0 +1,6 @@
+# Moves of MATLAB's log posterior at the starting points under parameters times (1 + 1e-13 s), 4 runs, seed 20261222: case,chain,quantity,base,move.
+# Written by make_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+one,1,initial_logpost,-8819.4181695040879,4.1708944991114549e-05
+two,1,initial_logpost,-4281.2183776872271,3.080738679273054e-06
+two,2,initial_logpost,-12712.215330818741,0.00025045426809811033

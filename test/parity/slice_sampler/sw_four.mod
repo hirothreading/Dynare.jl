@@ -1,0 +1,11 @@
+// Smets and Wouters (2007) with four estimated parameters: ../simplex/sw_four.mod.
+// sw2007_model.inc: ../sw2007/sw2007_common.inc down to its estimated_params block (cut by run_matlab.sh and test_slice_sampler.jl).
+// The estimation command is added from cases.txt.
+@#include "sw2007_model.inc"
+estimated_params;
+stderr ea,0.4618,0.01,3,INV_GAMMA_PDF,0.1,2;
+stderr em,0.2397,0.01,3,INV_GAMMA_PDF,0.1,2;
+cprobp,0.7813,0.5,0.95,BETA_PDF,0.5,0.10;
+crpi,1.7985,1.0,3,NORMAL_PDF,1.5,0.25;
+end;
+varobs dy dc dinve labobs pinfobs dw robs;
