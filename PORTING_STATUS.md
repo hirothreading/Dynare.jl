@@ -480,6 +480,26 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     PATHSolver loads).
   - Speed: not measured again; the batch adds commands and a sampler and doesn't touch the likelihood code (`benchmark/RESULTS.md`
     stands).
+  **Third batch of phase 6** (2026-12-28, branch `followups-2027-01-07`: `analytic_derivation` in estimation and `osr`, GMM and SMM,
+  DSGE-VAR, identification at order 1), **tested on the three set-ups** (the lead's runs, at `8933665`; the GMM test alone again at
+  `6f8fbf5`):
+  - Mac mini (Julia 1.12), full suite in a clean copy: "Testing Dynare tests passed" with the pinned preprocessor and with
+    the 7.2 build, 127 test sets each.
+  - Mac Pro, Julia 1.10, every file of the suite run separately: no file fails, 127 test sets, with each preprocessor.
+  - Mac Pro, Julia 1.13: the full suite stopped at the GMM and SMM test with both preprocessors (83 test sets passed before it): six checks
+    at the end of the search of `ansch_gmm` failed. The same file run alone there passed. **The cause is the option `--check-bounds`**:
+    `Pkg.test` passes `--check-bounds=yes` up to Julia 1.12 and no longer does in 1.13, the lead's separate runs pass it, and the option changes
+    the rounding of the build. The test now marks the quantities that fail by set-up, without a change of a tolerance (entry "GMM and SMM"
+    below, with the finding that matters to a user: on x86_64 under Julia 1.13 as a user runs it, that search ends at a worse point than
+    MATLAB's). After the change (`6f8fbf5`) the file gives, with and without the option: 1549 and 1548 + 1 broken on the M4; 1543 + 6 broken
+    and 1549 under Julia 1.13, 1548 + 1 broken and 1549 under 1.10 on the Mac Pro (1546 + 6 broken of 1552 with the 7.2 build under 1.13).
+    The 44 test sets after it were run separately under Julia 1.13 with each preprocessor: none fails. The full suite under 1.13 to its
+    end is the one of the fourth batch, whose branch contains this one.
+  - The four new tests have the same counts on the three set-ups (`analytic_derivation` 488, DSGE-VAR 957 and 104, identification 2310),
+    except the GMM and SMM test as above. On x86_64 the four points of "DSGE-VAR: other options" that MATLAB's noise decides pass.
+  - Differences between set-ups besides these: the known ones (as for the second batch).
+  - Speed: not measured again; the batch adds commands and doesn't change the likelihood code that `benchmark/RESULTS.md` times
+    (`analytic_derivation` is an option, off by default as in MATLAB).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
