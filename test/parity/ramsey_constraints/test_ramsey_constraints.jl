@@ -143,10 +143,6 @@ const RC_HAS_PATH = Base.get_extension(Dynare, :PathSolver) !== nothing
             # MATLAB stops on an unset field ("lb"); Dynare.jl solves the problem
             @test failed && r isa Dynare.Context && Dynare.deterministic_simulation(r).status
             @test rc_path_gap("zlb_linear_no_bound_newton", r) <= RC_TOL
-        elseif case == "forward"
-            # Dynare.jl can't build a model without lags, whatever the command (assemble_lead_lag_incidence_2 doesn't exist)
-            @test !failed
-            @test_broken r isa Dynare.Context
         elseif haskey(RC_ERRORS, case)
             @test r isa Exception && occursin(RC_ERRORS[case], sprint(showerror, r))
             @test failed || RC_INFO[(case, "status")] == "0"

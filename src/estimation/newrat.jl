@@ -899,7 +899,8 @@ function blanchard_kahn_rcond(context::Context; qz_criterium::Float64)
     g1 = dynamic_jacobian_dense(context, ys, exogenous_with_det(context, Vector{Float64}(results.trends.exogenous_steady_state)))
     # the variables present at each lag, as compute_first_order_solution!
     lli = m.lead_lag_incidence
-    cols = [(i - 1) * n + j for i in axes(lli, 1) for j in 1:n if lli[i, j] > 0]
+    # (without lags the first row of the lead-lag incidence is the current period, the second block of the Jacobian)
+    cols = [(i - m.maximum_endo_lag) * n + j for i in axes(lli, 1) for j in 1:n if lli[i, j] > 0]
     compressed = g1[:, vcat(cols, 3n .+ (1:m.exogenous_nbr))]
     ws = LRE.LinearRationalExpectationsWs("GS", workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS").ids)
     options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(criterium = qz_criterium,

@@ -621,7 +621,8 @@ function sim1_linear!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float
     for c in 1:3n+sm.nx, k in sm.colptr[c]:sm.colptr[c+1]-1
         g1[sm.rowval[k], c] = sm.nzval[k]
     end
-    res = copy(d1)
+    # linear_perfect_foresight_problem.m leaves out d1, which is zero to the tolerance of the steady state only
+    res = zeros(n * periods)
     Y = endo .- ybar
     X = exo .- xbar
     for t in 1:periods
@@ -652,7 +653,9 @@ end
 
 Purely backward (`sim1_purely_backward.m`), purely forward (`sim1_purely_forward.m`) and purely
 static (`sim1_purely_static.m`) models: one nonlinear solve per period with `dynare_solve`
-(`solve_algo`, `maxit`, `tolf`, `tolx` of the solver), from the previous period's values.
+(`solve_algo`, `maxit`, `tolf`, `tolx` of the solver), from the values of the period solved before (the first period
+of a static model: from its own start values). A failure stops the simulation, except for a static model, whose
+other periods are solved all the same.
 """
 function sim1_period_by_period!(sm::StackedModel, endo::Matrix{Float64}, exo::Matrix{Float64},
                                 steadystate::Vector{Float64}, periods::Int,
@@ -663,7 +666,7 @@ function sim1_period_by_period!(sm::StackedModel, endo::Matrix{Float64}, exo::Ma
     success = true
     for t in order
         col = ml + t
-        guess = direction == :backward ? endo[:, col-1] : direction == :forward ? endo[:, col+1] : endo[:, col]
+        guess = direction == :forward ? endo[:, col+1] : endo[:, direction == :backward ? col-1 : max(col-1, 1)]
         function f!(r, y)
             endo[:, col] .= y
             fill_y3!(sm, endo, col)
@@ -686,7 +689,7 @@ function sim1_period_by_period!(sm::StackedModel, endo::Matrix{Float64}, exo::Ma
         if errorflag
             success = false
             println("sim1_purely_$(direction): Nonlinear solver routine failed in period $t")
-            break
+            direction == :static || break
         end
     end
     return success

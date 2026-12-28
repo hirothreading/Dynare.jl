@@ -1,0 +1,206 @@
+# Information on the runs: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+fwd_o1,failed,0
+fwd_o1_korder,failed,0
+fwd_o1_cr,failed,0
+fwd_o1_loglinear,failed,0
+fwd_o1_hp,failed,0
+fwd_o1_list,failed,0
+fwd_o2,failed,1
+fwd_o2,message,2nd and 3rd order approximation not implemented for purely forward models
+fwd_o2_korder,failed,1
+fwd_o2_korder,message,2nd and 3rd order approximation not implemented for purely forward models
+fwd_o3,failed,1
+fwd_o3,message,2nd and 3rd order approximation not implemented for purely forward models
+fwd_lin_o1,failed,0
+fwd_lin_o2,failed,0
+fwd_det,failed,1
+fwd_det,message,var_exo_det not implemented for purely forward models
+fwd_unit_check,failed,0
+fwd_unit,failed,1
+fwd_unit,message,Blanchard & Kahn conditions are not satisfied: indeterminacy.
+fwd_root_check,failed,0
+fwd_root,failed,1
+fwd_root,message,Blanchard & Kahn conditions are not satisfied: indeterminacy.
+fwd_pf,failed,0
+fwd_pf,status,1
+fwd_pf_lin,failed,0
+fwd_pf_lin,status,1
+fwd_pf_endval,failed,0
+fwd_pf_endval,status,1
+fwd_pf_lmmcp,failed,0
+fwd_pf_lmmcp,status,1
+fwd_pf_linapprox,failed,1
+fwd_pf_linapprox,message,perfect_foresight_solver: option linear_approximation is not available with purely backward purely forward or static models
+fwd_pf_algo7,failed,0
+fwd_pf_algo7,status,1
+fwd_pf_solve12,failed,1
+fwd_pf_solve12,message,Too many output arguments.
+fwd_pf_terminal,failed,1
+fwd_pf_terminal,message,perfect_foresight_solver: option endogenous_terminal_period is not available with purely backward purely forward or static models
+fwd_simul,failed,0
+fwd_simul,status,1
+fwd_pfwee,failed,0
+fwd_pfwee,status,1
+fwd_ep,failed,1
+fwd_ep,message,Dynare: preprocessing failed
+fwd_fc,failed,1
+fwd_fc,message,Unable to perform assignment because the size of the left side is 4-by-1 and the size of the right side is 4-by-0.
+fwd_est,failed,0
+fwd_smoother,failed,0
+bwd_o1,failed,0
+bwd_o1_korder,failed,0
+bwd_o1_cr,failed,0
+bwd_o1_loglinear,failed,0
+bwd_o1_hp,failed,0
+bwd_o1_list,failed,0
+bwd_o2,failed,1
+bwd_o2,message,2nd and 3rd order approximation not implemented for purely backward models
+bwd_o2_korder,failed,1
+bwd_o2_korder,message,2nd and 3rd order approximation not implemented for purely backward models
+bwd_o3,failed,1
+bwd_o3,message,2nd and 3rd order approximation not implemented for purely backward models
+bwd_lin_o1,failed,0
+bwd_lin_o2,failed,0
+bwd_det,failed,1
+bwd_det,message,var_exo_det not implemented for purely backwards models
+bwd_unit_check,failed,0
+bwd_unit,failed,0
+bwd_root_check,failed,0
+bwd_root,failed,1
+bwd_root,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+bwd_pf,failed,0
+bwd_pf,status,1
+bwd_pf_lin,failed,0
+bwd_pf_lin,status,1
+bwd_pf_endval,failed,0
+bwd_pf_endval,status,1
+bwd_pf_lmmcp,failed,0
+bwd_pf_lmmcp,status,1
+bwd_pf_linapprox,failed,1
+bwd_pf_linapprox,message,perfect_foresight_solver: option linear_approximation is not available with purely backward purely forward or static models
+bwd_pf_algo7,failed,0
+bwd_pf_algo7,status,1
+bwd_pf_solve12,failed,0
+bwd_pf_solve12,status,1
+bwd_pf_terminal,failed,1
+bwd_pf_terminal,message,perfect_foresight_solver: option endogenous_terminal_period is not available with purely backward purely forward or static models
+bwd_simul,failed,0
+bwd_simul,status,1
+bwd_pfwee,failed,0
+bwd_pfwee,status,1
+bwd_ep,failed,0
+bwd_fc,failed,0
+bwd_est,failed,0
+bwd_smoother,failed,0
+static_o1,failed,0
+static_o1_korder,failed,0
+static_o1_cr,failed,0
+static_o1_loglinear,failed,0
+static_o1_hp,failed,0
+static_o1_list,failed,0
+static_o2,failed,1
+static_o2,message,2nd and 3rd order approximation not implemented for purely forward models
+static_o2_korder,failed,1
+static_o2_korder,message,2nd and 3rd order approximation not implemented for purely forward models
+static_o3,failed,1
+static_o3,message,2nd and 3rd order approximation not implemented for purely forward models
+static_lin_o1,failed,0
+static_lin_o2,failed,0
+static_det,failed,1
+static_det,message,var_exo_det not implemented for purely forward models
+static_pf,failed,0
+static_pf,status,1
+static_pf_lin,failed,0
+static_pf_lin,status,0
+static_pf_endval,failed,0
+static_pf_endval,status,1
+static_pf_lmmcp,failed,0
+static_pf_lmmcp,status,1
+static_pf_linapprox,failed,1
+static_pf_linapprox,message,perfect_foresight_solver: option linear_approximation is not available with purely backward purely forward or static models
+static_pf_algo7,failed,0
+static_pf_algo7,status,1
+static_pf_solve12,failed,0
+static_pf_solve12,status,1
+static_pf_terminal,failed,1
+static_pf_terminal,message,perfect_foresight_solver: option endogenous_terminal_period is not available with purely backward purely forward or static models
+static_simul,failed,0
+static_simul,status,1
+static_pfwee,failed,0
+static_pfwee,status,1
+static_ep,failed,1
+static_ep,message,Dynare: preprocessing failed
+static_fc,failed,1
+static_fc,message,Unable to perform assignment because the size of the left side is 3-by-1 and the size of the right side is 3-by-0.
+static_est,failed,0
+static_smoother,failed,0
+mixed_o1,failed,0
+mixed_o1_korder,failed,0
+mixed_o1_cr,failed,0
+mixed_o1_loglinear,failed,0
+mixed_o1_hp,failed,0
+mixed_o1_list,failed,0
+mixed_o2,failed,0
+mixed_o2_korder,failed,0
+mixed_o3,failed,0
+mixed_lin_o1,failed,0
+mixed_lin_o2,failed,0
+mixed_unit_check,failed,0
+mixed_unit,failed,0
+mixed_root_check,failed,0
+mixed_root,failed,1
+mixed_root,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+mixed_pf,failed,0
+mixed_pf,status,1
+mixed_pf_lin,failed,0
+mixed_pf_lin,status,1
+mixed_pf_endval,failed,0
+mixed_pf_endval,status,1
+mixed_pf_lmmcp,failed,0
+mixed_pf_lmmcp,status,1
+mixed_pf_linapprox,failed,0
+mixed_pf_linapprox,status,1
+mixed_pf_algo7,failed,0
+mixed_pf_algo7,status,1
+mixed_pf_solve12,failed,0
+mixed_pf_solve12,status,1
+mixed_pf_terminal,failed,0
+mixed_pf_terminal,status,1
+mixed_simul,failed,0
+mixed_simul,status,1
+mixed_pfwee,failed,0
+mixed_pfwee,status,1
+mixed_fc,failed,0
+mixed_est,failed,0
+mixed_smoother,failed,0
+fwd_ramsey,failed,0
+fwd_ramsey_policy,failed,0
+fwd_discretion,failed,0
+fwd_osr,failed,0
+bwd_ramsey,failed,0
+bwd_ramsey_policy,failed,0
+bwd_discretion,failed,0
+bwd_osr,failed,1
+bwd_osr,message,OSR: Backward or static model: no point in using OSR
+static_ramsey,failed,0
+static_ramsey_policy,failed,0
+static_discretion,failed,0
+static_osr,failed,1
+static_osr,message,OSR: Backward or static model: no point in using OSR
+mixed_ramsey,failed,0
+mixed_ramsey_policy,failed,0
+mixed_discretion,failed,0
+mixed_osr,failed,0
+fwd_sim,failed,0
+bwd_sim,failed,0
+static_sim,failed,0
+mixed_sim,failed,0
+static_pf_solve12_tight,failed,0
+static_pf_solve12_tight,status,1
+static_pf_tight,failed,0
+static_pf_tight,status,1
+fwd_pf_tight,failed,0
+fwd_pf_tight,status,1
+fwd_unit_est,failed,0

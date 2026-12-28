@@ -112,14 +112,27 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
     nx = m.exogenous_nbr
     lli = m.lead_lag_incidence
     g1 = dynamic_jacobian_dense(context, ys, xs)
+    if m.maximum_endo_lead == 0
+        # purely backward and static models: stochastic_solvers.m takes the eigenvalues of the transition matrix of
+        # the states, and the rank condition holds
+        results = LRE.LinearRationalExpectationsResults(n, nx, m.n_states)
+        qz_criterium = LRE.GeneralizedSchurOptions().criterium
+        try
+            backward_first_order!(results, g1, m, qz_criterium)
+        catch e
+            e isa UnstableSystemException || rethrow()
+        end
+        n_explosive = count(>(qz_criterium), abs.(results.eigenvalues))
+        return CheckResults(results.eigenvalues, 0, n_explosive, true, n_explosive == 0, qz_criterium)
+    end
     # the Jacobian restricted to the variables present at each lag (as Dynare.jl's stoch_simul)
     cols = Int[]
     for i in axes(lli, 1), j in 1:n
-        lli[i, j] > 0 && push!(cols, (i - 1) * n + j)
+        lli[i, j] > 0 && push!(cols, (i - m.maximum_endo_lag) * n + j)
     end
     append!(cols, 3n .+ (1:nx))
     compressed = g1[:, cols]
-    n_forward = size(lli, 1) >= 3 ? count(>(0), view(lli, 3, :)) : 0
+    n_forward = m.n_fwrd + m.n_both
     # the whole pencil: the rank condition reads its Schur vectors
     options = LRE.LinearRationalExpectationsOptions(generalized_schur = LRE.GeneralizedSchurOptions(deflation = false))
     qz_criterium = options.generalized_schur.criterium

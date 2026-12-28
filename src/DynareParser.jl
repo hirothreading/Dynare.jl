@@ -47,8 +47,7 @@ function get_model(
     static_g1_sparse_rowval::Vector{Int},
     static_g1_sparse_colptr::Vector{Int},
     dynamic_tmp_nbr::Vector{Int},
-    static_tmp_nbr::Vector{Int};
-    discretionary_policy::Bool = false
+    static_tmp_nbr::Vector{Int}
 )
     model_info = get_model_info(dynare_model_info)
     NNZDerivatives = Vector{Int}(undef, length(model_info.NNZDerivatives))
@@ -100,8 +99,7 @@ function get_model(
         static_g1_sparse_rowval,
         static_g1_sparse_colptr,
         dynamic_tmp_nbr,
-        static_tmp_nbr;
-        discretionary_policy = discretionary_policy
+        static_tmp_nbr
     )
     return model
 end
@@ -201,8 +199,7 @@ function make_context(modeljson, modfilename, commandlineoptions)
         Vector{Int}(modeljson["static_g1_sparse_rowval"]),
         Vector{Int}(modeljson["static_g1_sparse_colptr"]),
         Vector{Int}(modeljson["dynamic_tmp_nbr"]),
-        Vector{Int}(modeljson["static_tmp_nbr"]);
-        discretionary_policy = discretion,
+        Vector{Int}(modeljson["static_tmp_nbr"])
     )
     varobs = get_varobs(modeljson)
     @debug "$(now()): make_container"

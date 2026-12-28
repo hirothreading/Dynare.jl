@@ -192,11 +192,8 @@ end
         # purely forward and purely backward models: MATLAB's error (stochastic_solvers.m)
         ctx, err = fc_run("det_bwd")
         @test err !== nothing && occursin(fc_info("det_bwd", "error", "dynare"), err)
-        # Dynare.jl can't load purely forward models at all (UndefVarError:
-        # assemble_lead_lag_incidence_2 in the model set-up, with or without varexo_det), so it
-        # stops before MATLAB's error
         ctx, err = fc_run("det_fwd")
-        @test_broken err !== nothing && occursin(fc_info("det_fwd", "error", "dynare"), err)
+        @test err !== nothing && occursin(fc_info("det_fwd", "error", "dynare"), err)
         # the check command with varexo_det: the moduli of the eigenvalues (MATLAB's oo_.dr.eigval
         # of det2's stoch_simul, the same first-order problem)
         write(joinpath(FC_TMP, "det2_check.mod"), "@#include \"det2_common.inc\"\nsteady;\ncheck;\n")

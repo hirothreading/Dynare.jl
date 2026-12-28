@@ -429,8 +429,7 @@ function Model(
     static_g1_sparse_rowval::Vector{Int},
     static_g1_sparse_colptr::Vector{Int},
     dynamic_tmp_nbr::Vector{Int},
-    static_tmp_nbr::Vector{Int};
-    discretionary_policy::Bool = false
+    static_tmp_nbr::Vector{Int}
 )
     i_static = Vector{Int}(undef, 0)
     p_static = similar(i_static)
@@ -478,13 +477,13 @@ function Model(
     forward_indices_d = similar(i_static)
     backward_indices_d = similar(i_static)
     current_dynamic_indices_d = similar(i_static)
-    # a purely forward or static model under discretion: as a model with a lag and a lead that no variable has (the first-order
-    # solvers of the other commands are not tested on such models, which stay unsupported there)
-    padded = discretionary_policy && maximum_endo_lag == 0
+    # a purely forward or static model: classified as a model with a lag and a lead that no variable has.
+    # `Model.lead_lag_incidence` keeps the rows of MATLAB's M_.lead_lag_incidence: the current period, then the lead if any
+    padded = maximum_endo_lag == 0
     if padded
         lead_lag_incidence = [vcat(0, v, zeros(Int, 1 - maximum_endo_lead)) for v in lead_lag_incidence]
     end
-    if maximum_endo_lag == 1 || padded
+    if maximum_endo_lag <= 1 && maximum_endo_lead <= 1
         if maximum_endo_lead == 1 || padded
             # backward and forward
             lead_lag_incidence_matrix = zeros(Int, 3, endogenous_nbr)
@@ -558,12 +557,10 @@ function Model(
             i_fwrd_b = i_fwrd
             p_fwrd_b = p_fwrd
         end
-    elseif maximum_endo_lead == 1
-        # purely forward
-        assemble_lead_lag_incidence_2()
     else
-        # static
-        assemble_lead_lag_incidence_0()
+        # the preprocessor replaces longer lags and leads with auxiliary variables
+        error("a model with a lag or a lead of more than one period is not supported (maximum lag $maximum_endo_lag, " *
+              "maximum lead $maximum_endo_lead)")
     end
     padded && (lead_lag_incidence_matrix = lead_lag_incidence_matrix[2:2+maximum_endo_lead, :])
     n_bkwrd = length(i_bkwrd)
@@ -1276,6 +1273,9 @@ function workspace(::Type{LRE.LinearRationalExpectationsWs}, c::Context; model_i
     if !haskey(c.workspaces, LRE.LinearRationalExpectationsWs)
         c.workspaces[LRE.LinearRationalExpectationsWs] = Dict{String, LRE.LinearRationalExpectationsWs}()
     end
+    # static model: the workspace of the generalized Schur decomposition can't be built for an empty pencil (LAPACK's gges
+    # needs a leading dimension of at least 1), and nothing uses it (backward_first_order!, perturbations.jl)
+    m.n_states + m.n_fwrd == 0 && (algo = "CR")
     if !haskey(c.workspaces[LRE.LinearRationalExpectationsWs], algo)
         if algo == "GS"
             solver_ws = workspace(LRE.LinearGsSolverWs, c; model_id=model_id)

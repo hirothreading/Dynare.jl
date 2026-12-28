@@ -589,6 +589,14 @@ function compute_stoch_simul!(
     model = context.models[1]
     order = options.order
     results = context.results.model_results[1]
+    # stochastic_solvers.m (Dynare 7.2): before anything is solved, for static models too; not when the Hessian is
+    # structurally zero (order 1 is used then)
+    if order >= 2 && model.maximum_endo_lag == 0 && !hessian_eq_zero(model)
+        println("\nSTOCHASTIC_SOLVER: Dynare does not solve purely forward models at higher order.")
+        println("STOCHASTIC_SOLVER: To circumvent this restriction, you can add a backward-looking dummy equation of the form:")
+        println("STOCHASTIC_SOLVER: junk=0.9*junk(-1);")
+        error("2nd and 3rd order approximation not implemented for purely forward models")
+    end
     # the steady state and the derivatives are evaluated at the exogenous steady state set by
     # initval/endval/steady (MATLAB's oo_.exo_steady_state: resol.m, evaluate_steady_state call, and
     # stochastic_solvers.m, exo_ss), not at zero; don't check the steady state if the model is
@@ -654,11 +662,13 @@ function set_compressed_jacobian!(compressed_jacobian, jacobian, context)
     n = model.endogenous_nbr
     nx = model.exogenous_nbr
     lli = model.lead_lag_incidence
+    # without lags the first row of the lead-lag incidence is the current period, the second block of the Jacobian
+    offset = (1 - model.maximum_endo_lag)*n
     k = 1
     for i in axes(lli, 1)
         for j = 1:n
             if lli[i, j] > 0
-                copy_columns!(compressed_jacobian, k, jacobian, (i - 1)*n + j, 1)
+                copy_columns!(compressed_jacobian, k, jacobian, offset + (i - 1)*n + j, 1)
                 k += n
             end
         end
@@ -666,6 +676,41 @@ function set_compressed_jacobian!(compressed_jacobian, jacobian, context)
     # jacobian has 3*n + nx columns
     copy_columns!(compressed_jacobian, k, jacobian, 3*n + 1, nx)
     return nothing
+end
+
+"""
+    backward_first_order!(results, jacobian, model, qz_criterium)
+
+The first-order solution of a model without leads (purely backward, or static: then no state variable and no
+eigenvalue): `ghx = -b \\ a`, `ghu = -b \\ c` with `a`, `b`, `c` the derivatives with respect to the lagged and the current
+variables and to the shocks; the eigenvalues are those of the transition matrix of the states, and one of modulus above
+`qz_criterium` is MATLAB's error 3 (`UnstableSystemException`, as in LinearRationalExpectations). `jacobian`
+is the dynamic Jacobian (`n x (3n + nx)`, more columns are ignored).
+Ported from matlab/stochastic_solver/stochastic_solvers.m (Dynare 7.2, "backward models").
+"""
+function backward_first_order!(results::LRE.LinearRationalExpectationsResults, jacobian::AbstractMatrix{Float64},
+                               model::Model, qz_criterium::Float64)
+    n = model.endogenous_nbr
+    # MATLAB warns (check_model.m) and fails
+    model.n_current == n ||
+        error("Problem in the model specification: some variables don't appear as current. " *
+              "A purely backward or static model can't be solved then")
+    b = lu!(Matrix{Float64}(jacobian[:, n+1:2n]); check = false)
+    issuccess(b) || error("The Jacobian of the model with respect to the current variables is singular")
+    results.g1_1 .= jacobian[:, model.i_bkwrd_b]
+    results.g1_2 .= jacobian[:, 3n+1:3n+model.exogenous_nbr]
+    ldiv!(b, results.g1_1)
+    ldiv!(b, results.g1_2)
+    results.g1_1 .*= -1
+    results.g1_2 .*= -1
+    ids = model.ids
+    results.gs1 .= view(results.g1_1, ids.backward, :)
+    results.hs1 .= view(results.g1_2, ids.backward, :)
+    results.gns1 .= view(results.g1_1, ids.non_backward, :)
+    results.hns1 .= view(results.g1_2, ids.non_backward, :)
+    results.eigenvalues = all(isfinite, results.gs1) ? ComplexF64.(eigvals(results.gs1)) : fill(complex(NaN), model.n_states)
+    any(x -> abs(x) > qz_criterium, results.eigenvalues) && throw(UnstableSystemException())
+    return results
 end
 
 function compute_first_order_solution!(
@@ -697,7 +742,12 @@ function compute_first_order_solution!(
     set_compressed_jacobian!(css_ws.compressed_jacobian, jacobian, context)
 
     lre_ws = workspace(LRE.LinearRationalExpectationsWs, context, algo=options.dr_algo)
-    if options.dr_algo == "CR"
+    if model.maximum_endo_lead == 0
+        # whatever the algorithm asked for, as MATLAB
+        criterium = options.LRE_options.generalized_schur.criterium
+        backward_first_order!(LRE_results, jacobian, model, criterium)
+        options.k_order_solver && dynarepp_first_order!(LRE_results, jacobian, model, criterium)
+    elseif options.dr_algo == "CR"
         cycle_reduction_first_order!(LRE_results, css_ws.compressed_jacobian, options.LRE_options,
                                      lre_ws, model)
     else

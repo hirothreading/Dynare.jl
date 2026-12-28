@@ -38,7 +38,7 @@ equations (`M_.dynamic_mcp_equations_reordering`), the welfare, and the decision
 | `zlb_empty`, `zlb_complex_*`, `zlb_path`, `zlb_terminal_period`, `zlb_linear_*` | failures and refusals |
 | `zlb_twice_i`, `zlb_two_lines`, `zlb_not_constant`, `zlb_linear_model`, `zlb_discretionary_policy`, `zlb_osr` | what the preprocessors (all three) reject: two conditions on a variable, a bound that is a variable, `model(linear)` with the block, the block without `ramsey_model` or `ramsey_policy` |
 | `cross*` | a model without a planner whose conditions exchange its equations (the order of the equations for the solver) |
-| `backward`, `forward` | Dynare's tests of `lmmcp` on models without leads, without lags (`forward`: `@test_broken`, Dynare.jl can't build a model without lags, whatever the command) |
+| `backward`, `forward` | Dynare's tests of `lmmcp` on models without leads, without lags (`forward` is an ordinary case since 2026-12-28, when models without lags could be built) |
 | `zlb_stoch_simul*`, `zlb_ramsey_policy` | the block has no effect on them, in both programs |
 
 ## The sign: write the objective as a loss

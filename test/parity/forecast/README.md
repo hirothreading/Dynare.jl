@@ -94,7 +94,7 @@ Tolerance in `test_forecast.jl`: `|Δ| <= 1e-9 max(1, |MATLAB|)`, as the other c
 | `det2_short` | the same model, `forecast(periods=2, conf_sig=0.8) y w`: horizon shorter than the deterministic path (MATLAB's quirk 1 below changes the result) |
 | `det2_noperiods` | the same model, `forecast(nograph);` without `periods`: horizon 5, the path starts with `maximum_lag + maximum_lead` = 2 rows at the steady state and grows with zeros (quirk 1: `g` is 0 in periods 2 and 4, `tau` in period 3) |
 | `det_xshock` | a deterministic shock on the **stochastic** `e` in period 6 next to `tau` in periods 2 and 3: `exo_det_length = 6` (quirk 2) |
-| `det_fwd`, `det_bwd` | purely forward and purely backward models: MATLAB's errors "var_exo_det not implemented for purely forward models" / "... purely backwards models" (`error,dynare` rows of the info file). Dynare.jl gives the second; it can't load a purely forward model at all (`UndefVarError: assemble_lead_lag_incidence_2`, with or without varexo_det), so `det_fwd` is `@test_broken` |
+| `det_fwd`, `det_bwd` | purely forward and purely backward models: MATLAB's errors "var_exo_det not implemented for purely forward models" / "... purely backwards models" (`error,dynare` rows of the info file). Dynare.jl gives both (purely forward models can be built since 2026-12-28) |
 
 Files: `fixtures_exodet_dr.csv` (`run,object,index,values`: `order_var`, `state_var`, `ys`, `counts` = `nstatic npred nboth nfwrd`, `eigval_abs` (sorted moduli
 of `oo_.dr.eigval`; `test_forecast.jl` compares them with Dynare.jl's `check` on det2, and the steady state of a `steady` on det2 with `ys`), `ghx` and `ghu` one row per

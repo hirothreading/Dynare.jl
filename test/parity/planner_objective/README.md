@@ -29,7 +29,7 @@ draw (`exo_first`) is given to Dynare.jl (`ex_periods_*`, `osr_o1`).
 | `lq_*` | zero Hessian of the model: linear-quadratic formulas at order 2 (`lq_bare`: a bare `stoch_simul`); `hp_filter` (the welfare then uses filtered moments); discount factor 1 (Inf, NaN); `lq_lyapunov_fallback`: 2000 iterations are not enough, exact method |
 | `det_*` | perfect foresight, with `histval`, several shocks, `endval` |
 | `gali64_*`, `gali5` | published models (Gali 2015, ch. 6.4; Gali 2008, ch. 5) |
-| `no_state_*` | models without lead or lag: `@test_broken`, Dynare.jl can't build such a model (any command) |
+| `no_state_*` | models without lead or lag (built since 2026-12-28: ordinary cases) |
 
 pydynare's #810 and #872 concern `k_order_welfare`, which MATLAB calls at order 3 and above only.
 

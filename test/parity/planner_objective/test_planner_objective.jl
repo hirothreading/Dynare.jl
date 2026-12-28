@@ -170,9 +170,6 @@ end
 # case => the case of the same model whose MATLAB values it must give
 const PO_JULIA_ONLY = Dict("two_det_range_wrong" => "two_det_range_right", "two_det_range_stop" => "two_det_range_ok",
                            "lq_quartic_o2" => "lq_quartic_nonlinear_o2")
-# models without any lead or lag: Dynare.jl can't build their Model (assemble_lead_lag_incidence_0 doesn't exist), whatever
-# the command
-const PO_NOT_SUPPORTED = ("no_state_lq_o1", "no_state_lq_o2", "no_state_o1", "no_state_o2")
 # the unconditional welfare depends on which variables count as nonstationary (their NaN moments are replaced by 1e7), and
 # here the test of th_autocovariances.m, abs(ghx*u) < 1e-11, is decided by rounding: at gali64_lq_1 the largest of the
 # numbers that should be 0 is 5e-12 in MATLAB (nothing nonstationary) and 1.02e-11 in Dynare.jl on the M4 (README.md)
@@ -186,13 +183,13 @@ const PO_THRESHOLD_AS_MATLAB = Sys.ARCH == :x86_64 && VERSION >= v"1.11" ? ("ex_
 @testset verbose = true "evaluate_planner_objective and ramsey_policy (MATLAB Dynare 7.2)" begin
     @testset "welfare values" begin
         for (case, _, _) in PO_CASE_LIST
-            (PO_INFO[(case, "failed")] == "1" || haskey(PO_JULIA_ONLY, case) || case in PO_NOT_SUPPORTED) && continue
+            (PO_INFO[(case, "failed")] == "1" || haskey(PO_JULIA_ONLY, case)) && continue
             po_check(case)
         end
     end
     @testset "MATLAB stops" begin
         for (case, _, _) in PO_CASE_LIST
-            (PO_INFO[(case, "failed")] == "0" || haskey(PO_JULIA_ONLY, case) || case in PO_NOT_SUPPORTED) && continue
+            (PO_INFO[(case, "failed")] == "0" || haskey(PO_JULIA_ONLY, case)) && continue
             @testset "$case" begin
                 e = po_run(case)
                 println("  ", rpad(case, 26), " ", e isa Exception ? first(sprint(showerror, e), 120) : "no error")
@@ -212,17 +209,6 @@ const PO_THRESHOLD_AS_MATLAB = Sys.ARCH == :x86_64 && VERSION >= v"1.11" ? ("ex_
         k = "conditional.steady_initial_multiplier"
         @test po_gap(PO_FX[("two_det_range_wrong", "welfare", k)], PO_FX[("two_det_range_right", "welfare", k)]) > 1e-3
         @test PO_INFO[("two_det_range_stop", "failed")] == PO_INFO[("lq_quartic_o2", "failed")] == "1"
-    end
-    @testset "models without lead or lag" begin
-        for case in PO_NOT_SUPPORTED
-            e = po_run(case)
-            if PO_INFO[(case, "failed")] == "0"
-                @test_broken e isa Dynare.Context
-            else
-                # MATLAB's error is about order 2
-                @test_broken e isa ErrorException
-            end
-        end
     end
     @testset "ramsey_policy is the three commands" begin
         warnings, policy = Test.collect_test_logs(() -> po_run("policy_block_o2"))
