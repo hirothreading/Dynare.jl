@@ -1,0 +1,27 @@
+# case | model | macro variables | options of the identification command. The cases of a model with the same macro variables run in one .mod file, one command after the other
+sw_point | sw2007 | | analytic_derivation_mode=0
+sw_mc | sw2007 | | analytic_derivation_mode=0, prior_mc=6, grid_nbr=100, tol_rank=1e-8
+nkm_point | nkm | |
+nkm_mode_0 | nkm | | analytic_derivation_mode=0, grid_nbr=100
+nkm_advanced | nkm | | advanced=1, grid_nbr=100, periods=120
+nkm_mc | nkm | | prior_mc=120, grid_nbr=100, advanced=1, tol_rank=1e-9
+as2007_point | as2007 | |
+as2007_raw | as2007 | | normalize_jacobians=0, grid_nbr=100, tol_rank=1e-9, parameter_set=calibration
+as2007_univariate | as2007 | | kalman_algo=2, grid_nbr=100, tol_rank=1e-9
+as2007_mc_raw | as2007 | | prior_mc=5, normalize_jacobians=0, grid_nbr=100, tol_rank=1e-9
+as2007_mc_range | as2007 | | prior_mc=5, prior_range=1, prior_trunc=0.05, grid_nbr=100, tol_rank=1e-9
+as2007_simulated | as2007 | NO_ESTIMATED_PARAMS=1 | grid_nbr=100, tol_rank=1e-9, periods=125, replic=60
+as2007_simulated_autocorr | as2007 | NO_ESTIMATED_PARAMS=1 | useautocorr=1, grid_nbr=100, tol_rank=1e-9, periods=125, replic=10
+kim2_point | kim2 | | advanced=1, max_dim_cova_group=1, tol_rank=1e-8, analytic_derivation_mode=0
+kim2_mc | kim2 | | prior_mc=12, tol_rank=1e-8, analytic_derivation_mode=0, prior_range=1, grid_nbr=100
+fs2000_corr | fs2000_corr | | advanced=1, grid_nbr=100
+unit_root | unit_root | | diffuse_filter, prior_trunc=0, periods=125, replic=10, grid_nbr=100
+switch_point | switch | | tol_rank=1e-9, grid_nbr=100
+switch_mc | switch | | tol_rank=1e-9, grid_nbr=100, prior_mc=12, advanced=1
+switch_mc_subsets | switch | | tol_rank=1e-9, grid_nbr=100, prior_mc=4, checks_via_subsets=1
+switch_mc_no_reducedform | switch | | tol_rank=1e-9, grid_nbr=100, prior_mc=4, no_identification_strength, no_identification_reducedform, no_identification_moments
+switch_first_draws | switch | THETA="-0.2,0.4" | tol_rank=1e-9, grid_nbr=100, prior_mc=12
+switch_mc_lags | switch | OBSY=1 | tol_rank=1e-9, grid_nbr=100, prior_mc=4
+switch_one | switch | ONE=1 | tol_rank=1e-9, grid_nbr=100
+switch_no_solution | switch | RHO="1.2,0.3" | tol_rank=1e-9, grid_nbr=100
+switch_no_prior | switch | NOPRIOR=1 | tol_rank=1e-9, grid_nbr=100, advanced=1

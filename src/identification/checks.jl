@@ -48,12 +48,15 @@ function pairwise_collinearity(X::Matrix{Float64}, rest::Matrix{Float64})
 end
 
 """
-    gram_multicollinearity(X, tol_sv) -> Mco
+    gram_multicollinearity(X, tol_sv) -> Mco, Pco
 
 The multicollinearity coefficients `1 - 1/diag(inv(X))` of a normalized Gram matrix, from its eigenvalues. When the matrix is singular (eigenvalues within the rounding errors, those of the
 `robust` tolerance of the rank), the coefficient of a parameter with an element above `tol_sv` in the null space is 1, its value for an exact zero, and the null space
 doesn't count for the others. MATLAB's checks.m uses `inv`: the same for a regular matrix, but the inverse of a singular one is made of rounding errors, and a collinear parameter can
 come out as not collinear (as2007_kronflags at the prior mean: 0.90 instead of 1).
+
+`Pco`: the absolute correlations of the inverse. For a singular matrix their limit when all the zero eigenvalues go to zero together: those of the projection on the null space
+for two parameters in it, 0 for a parameter in it and another one, and without the null space for two others.
 """
 function gram_multicollinearity(X::Matrix{Float64}, tol_sv::Float64)
     F = eigen(Symmetric((X + X')/2))
@@ -61,14 +64,20 @@ function gram_multicollinearity(X::Matrix{Float64}, tol_sv::Float64)
     V2 = abs2.(F.vectors)
     diagonal = vec(sum(V2[:, .!null] ./ F.values[.!null]'; dims = 2))
     collinear = vec(any(>(tol_sv^2), V2[:, null]; dims = 2))
-    return [c ? 1.0 : 1 - 1/d for (c, d) in zip(collinear, diagonal)]
+    Mco = [c ? 1.0 : 1 - 1/d for (c, d) in zip(collinear, diagonal)]
+    regular, zero = F.vectors[:, .!null], F.vectors[:, null]
+    inverse, projection = (regular ./ F.values[.!null]')*regular', zero*zero'
+    correlation(P, i, j) = min(abs(P[i, j])/sqrt(P[i, i]*P[j, j]), 1.0)
+    Pco = [i == j ? 1.0 : collinear[i] != collinear[j] ? 0.0 : correlation(collinear[i] ? projection : inverse, i, j) for i in axes(X, 1), j in axes(X, 1)]
+    return Mco, Pco
 end
 
 """
     identification_checks(X, flag, tol_rank, tol_sv, npar) -> named tuple
 
 The rank of the matrix `X` and the parameters behind a lack of rank, from the null space (the singular vectors of the zero singular values), and the
-collinearity coefficients. `flag`: 1, a Jacobian; 2, the Jacobian of the minimal system, whose first `npar` columns are the parameters; 3, a Gram matrix.
+collinearity coefficients. `flag`: 0, the information matrix; 1, a Jacobian; 2, the Jacobian of the minimal system, whose first `npar` columns are the parameters; 3, a
+Gram matrix. For the information matrix `Pco` are the correlations of its inverse, and `jweak` and `jweak_pair` are not computed (all false).
 Ported from matlab/+identification/checks.m (Dynare 7.2); the fields are described in [`IdentificationResults`](@ref).
 """
 function identification_checks(X::Matrix{Float64}, flag::Int, tol_rank::Union{Nothing, Float64}, tol_sv::Float64, npar::Int)
@@ -109,10 +118,13 @@ function identification_checks(X::Matrix{Float64}, flag::Int, tol_rank::Union{No
     n1 = length(ind1)
 
     Mco = fill(NaN, npar)
-    if flag == 3
+    Pco = fill(NaN, npar, npar)
+    if flag in (0, 3)
         if n1 > 0
-            δ = sqrt.(diag(Xnz))
-            Mco[ind1] = gram_multicollinearity(Xnz ./ (δ*δ'), tol_sv)
+            G = Xpar[ind1, ind1]
+            δ = sqrt.(diag(G))
+            Mco[ind1], P = gram_multicollinearity(G ./ (δ*δ'), tol_sv)
+            flag == 0 && (Pco[ind1, ind1] = P)
         end
     else
         for k in 1:n1
@@ -131,10 +143,9 @@ function identification_checks(X::Matrix{Float64}, flag::Int, tol_rank::Union{No
     end
     indno = isempty(sets) ? falses(1, npar) : BitMatrix(reduce(hcat, sets)')
 
-    Pco = fill(NaN, npar, npar)
-    n1 > 0 && (Pco[ind1, ind1] = pairwise_collinearity(Xnz, rest))
+    n1 > 0 && flag != 0 && (Pco[ind1, ind1] = pairwise_collinearity(Xnz, rest))
     weak(x) = x > 1 - tol
-    jweak = weak.(Mco)
+    jweak = flag == 0 ? falses(npar) : weak.(Mco)
     pairs = [i != j && jweak[min(i, j)] && weak(Pco[i, j]) for i in 1:npar, j in 1:npar]
     return (cond = condX, rank = rankX, ind0 = ind0, indno = indno, ino = length(sets), Mco = Mco, Pco = Pco, jweak = jweak, jweak_pair = identification_vech(pairs))
 end

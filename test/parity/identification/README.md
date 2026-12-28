@@ -60,9 +60,10 @@ explains with the rounding errors of their difference.
 - **`checks_via_subsets` with the default `tol_rank`** (#111, confirmed): MATLAB compares the diagonal of the spectrum's matrix with the characters of `'robust'`, and reports every parameter as not identified
   when the rank is deficient. Dynare.jl uses the tolerance of the rank.
 - **`Mco` and `jweak` of the spectrum where its matrix is singular** come from the eigenvalues, not from `inv` of a singular matrix (`gram_multicollinearity`).
-- **The strength analysis** isn't available. In MATLAB it also takes out of the reduced form and of the dynamic model the rows that depend only on parameters which its information matrix doesn't identify
-  (`kron_strength`: `cond`, `Mco`, `Pco` and the rows differ from `kron_mode_0`). Dynare.jl gives the two criteria as with `no_identification_strength`; in the `*_strength` cases their Jacobians, ranks and
-  sets are compared.
+- **The strength analysis** (since 2026-12-28, `../identification_strength`, where the strengths, the Monte Carlo sample and the figures are compared). It also takes out of the reduced form and of the
+  dynamic model the rows that depend only on parameters which its information matrix doesn't identify (`kron_strength`: `cond`, `Mco`, `Pco` and the rows differ from `kron_mode_0`). In the `*_strength` cases here every
+  field of the two criteria is compared but the vectors `REDUCEDFORM` and `DYNAMIC`, from which MATLAB doesn't take the rows out. The commands of this test run with `nograph`, and the lines of the reports
+  about the simulated moments are left out on both sides (the two sides simulate other samples).
 - **MATLAB fails, Dynare.jl doesn't**: `checks_via_subsets` with one parameter (#112) or when the moments are left out (`display.m`: no field `si_dMOMENTS`); models of one endogenous variable (#868).
 - **No solution at the point**: MATLAB draws up to 50 points from the prior; Dynare.jl stops with MATLAB's message.
 - `load_ident_files` fails in MATLAB (#410): an error here.

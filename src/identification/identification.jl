@@ -6,12 +6,13 @@
 # (checks.jl) and display.m (display.jl), and the part of matlab/+pruned_SS/pruned_state_space_system.m for order 1. The derivatives of the
 # solution are those of params_derivs (src/params_derivs.jl).
 #
-# Not ported: orders 2 and 3, the Monte Carlo analysis, the identification strength (the asymptotic Hessian of the likelihood, or simulated
-# moments) and the graphs.
+# The identification strength: strength.jl; the Monte Carlo sample of parameters: sample.jl; the figures: graphs.jl. Not ported: orders 2 and 3.
 
+include("graphs.jl")
 include("options.jl")
 include("jacobians.jl")
 include("checks.jl")
+include("strength.jl")
 include("display.jl")
 
 # whether the steady_state_model block changes parameters, or some are NaN (dynare_estimation_init.m): evaluated with the studied parameters (all
@@ -66,32 +67,31 @@ function check_identification_start(context::Context, p::IdentificationParameter
 end
 
 """
-    identification!(context, field) -> IdentificationResults
+    identification!(context, field; draws = IdentificationDraws()) -> IdentificationResults
 
-The command `identification` at order 1 and at one point of the parameter space (`parameter_set`; the starting values when `estimated_params` has no
-priors; the current values of all the standard errors and parameters without `estimated_params`). It prints MATLAB's report and stores the
-results ([`identification_results`](@ref)); the model, its parameters and its solution are not changed. Ported from matlab/+identification/run.m and
-analysis.m (Dynare 7.2).
+The command `identification` at order 1: at one point of the parameter space (`parameter_set`; the starting values when `estimated_params` has no priors; the current values of
+all the standard errors and parameters without `estimated_params`), then with `prior_mc > 1` for a sample of parameters from the priors (or with `prior_range` uniform
+between their bounds). It prints MATLAB's report, draws the figures and stores the results ([`identification_results`](@ref)); the model, its parameters and its
+solution are not changed. `draws`: the random numbers ([`IdentificationDraws`](@ref)). Ported from matlab/+identification/run.m and analysis.m (Dynare 7.2).
 
-Not available yet, with an error: `order = 2` and `3`, `prior_mc > 1`, `prior_range`, `gsa_sample_file`, and the options of the identification strength. The
-strength itself (part of the command unless `no_identification_strength` is given) and the graphs are left out with a warning.
+Not available, with an error: `order = 2` and `3`, `gsa_sample_file`, `load_ident_files`, `ramsey_policy` and `discretionary_policy`.
 
-Differences from MATLAB:
-- its strength analysis takes out of the reduced form and of the dynamic model the rows that depend only on parameters which the moments don't identify, so
-  that these parameters look unidentified there too. Here the two criteria are those of `no_identification_strength`;
-- where the model has no solution at the point MATLAB draws up to 50 points from the prior; here it is an error;
+Where the model has no solution at the point, up to 50 points are drawn from the priors, as in MATLAB. Differences from MATLAB:
 - the derivatives of a minimal system smaller than the solution: [`minimal_state_space`](@ref); `checks_via_subsets` with the default `tol_rank`:
-  [`identification_checks_via_subsets`](@ref).
+  [`identification_checks_via_subsets`](@ref);
+- the strength: [`identification_strength`](@ref), [`asymptotic_information`](@ref), [`simulated_moment_uncertainty`](@ref); the sample: [`identification_sample`](@ref).
 """
-function identification!(context0::Context, field::AbstractDict)
+function identification!(context0::Context, field::AbstractDict; draws::IdentificationDraws = IdentificationDraws())
     o = identification_options(get(field, "options", Dict{String, Any}()))
     isempty(context0.work.observed_variables) && error("identification: VAROBS statement is missing!")
     (is_discretionary_policy(context0) || context0.modfileinfo.has_ramsey_model) &&
         error("identification: discretionary_policy and ramsey_policy are not supported by Dynare.jl yet")
     isempty(context0.work.occbin.constraints) || error("identification: not compatible with occbin_constraints")
-    missing_parts = o.no_identification_strength ? "" :
-        "the identification strength (the option no_identification_strength leaves it out)" * (o.nograph ? "" : " and the graphs (nograph)")
-    isempty(missing_parts) || @warn "identification: not available in Dynare.jl yet, left out: $missing_parts. The other criteria are computed."
+    g = persistent_graph_options(context0)
+    o.nograph |= g.nograph
+    o.nodisplay |= g.nodisplay
+    o.graph_format === nothing && (o.graph_format = g.graph_format)
+    o.prior_trunc === nothing && (o.prior_trunc = current_prior_trunc(context0))
     if isodd(o.grid_nbr)
         o.grid_nbr += 1
         println("IDENTIFICATION: 'grid_nbr' needs to be even, hence it is reset to $(o.grid_nbr)")
@@ -112,6 +112,10 @@ function identification!(context0::Context, field::AbstractDict)
     bayesian = !isempty(p.perm) && !any(d -> d isa NoPrior, ep.prior)
     bayesian || isempty(p.perm) || all(d -> d isa NoPrior, ep.prior) ||
         error("Estimation must be either fully ML or fully Bayesian. Maybe you forgot to specify a prior distribution.")
+    if o.prior_mc > 1 && !bayesian
+        @warn "identification: prior_mc needs priors in an estimated_params block: only the point is analysed, as in MATLAB Dynare."
+        o.prior_mc = 1
+    end
     options = StochSimulOptions(Dict{String, Any}("order" => 1, "qz_criterium" => o.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6))
 
     # dynare_estimation_init.m: the starting values, the derivation mode and the steady state there
@@ -163,8 +167,30 @@ function identification!(context0::Context, field::AbstractDict)
 
     params, label, text = identification_point(context, p, o.parameter_set, x0, bayesian)
     println(text)
-    results = identification_analysis(context, p, params, label, o, options, start)
+    setup = IdentificationSetup(context, p, o, options, start, bayesian, draws, IdentificationRows())
+    results = identification_analysis(setup, params, label)
+    if results isa Tuple
+        failure = "The model does not solve for $label (info = $(results[1]): $(irf_matching_error_message(results[1])))"
+        bayesian || error("identification: $failure")
+        println("-----------\n$failure\n-----------\nTry sampling up to 50 parameter sets from the prior.")
+        label = "Random_prior_params"
+        for _ in 1:50
+            params = prior_parameters(setup)
+            results = identification_analysis(setup, params, label)
+            results isa Tuple || break
+        end
+        results isa Tuple &&
+            error("identification: $failure\nIdentification stopped:\nThe model did not solve for any of 50 attempts of random samples from the prior")
+        print("Found a random draw from the priors that solves the model:\n", dyntable_text("Feasible draw", ["Name", "Value"], p.names, reshape(params, :, 1),
+              maximum(length, p.names) + 2, 10, 6), "Identification now continues for this draw.")
+    end
     display_identification(stdout, results)
+    show_figures!(context, results.figures, results, o)
+    if o.prior_mc > 1
+        println("\nMonte Carlo Testing")
+        results.sample = identification_sample(setup)
+        report_sample!(setup, results)
+    end
     println("\n==== Identification analysis completed ====\n")
     push!(get!(() -> IdentificationResults[], context0.workspaces, :identification), results)
     return results
@@ -219,14 +245,41 @@ nonzero_rows(X::AbstractMatrix{Float64}, tol::Float64) = findall(r -> maximum(ab
 row_norms(X::AbstractMatrix{Float64}) = Float64[maximum(abs, r; init = 0.0) for r in eachrow(X)]
 
 """
-    identification_analysis(context, p, params, label, o, options, start) -> IdentificationResults
+    IdentificationRows
 
-The analysis at the values `params` of the parameters `p`. Ported from matlab/+identification/analysis.m (Dynare 7.2), without the
-identification strength. The matrices that a condition rules out (a unit root, too few moments, more shocks than observed variables) leave
-their criterion empty, with MATLAB's messages.
+What the analysis of the point fixes for the draws of the sample (the persistent variables of analysis.m): the rows of the Jacobians of the moments, the reduced form
+and the dynamic model that are used, the number of lags `nlags` (0 before the point) and whether the moments and the spectrum could be used.
 """
-function identification_analysis(context::Context, p::IdentificationParameters, params::Vector{Float64}, label::String, o::IdentificationOptions,
-                                 options::StochSimulOptions, start::Vector{Float64})
+Base.@kwdef mutable struct IdentificationRows
+    moments::Vector{Int} = Int[]
+    reducedform::Vector{Int} = Int[]
+    dynamic::Vector{Int} = Int[]
+    nlags::Int = 0
+    moments_failed::Bool = false
+    spectrum_failed::Bool = false
+end
+
+# what does not change from one point to the next
+struct IdentificationSetup
+    context::Context
+    p::IdentificationParameters
+    o::IdentificationOptions
+    options::StochSimulOptions
+    start::Vector{Float64}
+    bayesian::Bool
+    draws::IdentificationDraws
+    rows::IdentificationRows
+end
+
+"""
+    identification_analysis(setup, params, label; init = true, o = setup.o) -> IdentificationResults, or (info, penalty) where the model has no solution
+
+The analysis at the values `params` of the parameters. With `init = false`, for a draw of the sample: no strength, no order conditions, and the rows of the Jacobians that the
+analysis of the point has chosen. Ported from matlab/+identification/analysis.m (Dynare 7.2). The matrices that a condition rules out (a unit root, too few moments, more
+shocks than observed variables) leave their criterion empty, with MATLAB's messages.
+"""
+function identification_analysis(setup::IdentificationSetup, params::Vector{Float64}, label::String; init::Bool = true, o::IdentificationOptions = setup.o)
+    (; context, p, options, start, rows) = setup
     n = length(p)
     ws, css_ws = StochSimulWs(context, 1).dynamicws, ComputeStochSimulWs(context)
     set_identification_parameters!(context, p, params)
@@ -235,14 +288,14 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
     catch e
         info = osr_failure(e, context, options)
         info === nothing && rethrow()
-        error("identification: The model does not solve for $label (info = $(info[1]): $(irf_matching_error_message(info[1])))")
+        return Tuple(info)
     end
-    J = identification_jacobians(context, p, params, dr, o, options, start)
-    failed = Dict(:strength => !o.no_identification_strength, :reducedform => false, :moments => false, :minimal => J.dMINIMAL === nothing, :spectrum => false)
-
+    J = identification_jacobians(context, p, params, dr, o, options, start; nlags = init ? o.ar : rows.nlags)
+    failed = Dict(:strength => false, :reducedform => false, :moments => !init && rows.moments_failed, :minimal => J.dMINIMAL === nothing,
+                  :spectrum => !init && rows.spectrum_failed)
     nlags = o.ar
     moments, dmoments = J.MOMENTS, J.dMOMENTS
-    if !o.no_identification_moments
+    if init && !o.no_identification_moments
         if any(isnan, moments)
             error(o.lik_init == 3 && o.diffuse_filter ?
                   "There are NaN's in the theoretical moments. Make sure that for non-stationary models stationary transformations of non-stationary observables " *
@@ -251,7 +304,7 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
         end
         any(isnan, dmoments) && error("There are NaN in the dMOMENTS matrix.")
     end
-    if !o.no_identification_spectrum && any(isnan, J.dSPECTRUM)
+    if init && !o.no_identification_spectrum && any(isnan, J.dSPECTRUM)
         print("WARNING: There are NaN in the dSPECTRUM matrix. Note that identification based on spectrum does not support non-stationary models (yet).\n",
               "         Skip identification analysis based on spectrum.\n")
         failed[:spectrum] = true
@@ -262,8 +315,8 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
         failed[:minimal] = true
     end
     # the order conditions
-    ind_dMOMENTS = Int[]
-    if !o.no_identification_moments
+    ind_dMOMENTS = rows.moments
+    if init && !o.no_identification_moments
         ind_dMOMENTS = nonzero_rows(dmoments, o.tol_deriv)
         while length(ind_dMOMENTS) < n && nlags < 10
             println("The number of moments with non-zero derivative is smaller than the number of parameters")
@@ -280,11 +333,12 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
                   "         Skip identification strength analysis.\n")
             failed[:moments] = failed[:strength] = true
         end
+        rows.moments, rows.nlags = ind_dMOMENTS, nlags
     end
     ind_dMINIMAL = Int[]
     if !o.no_identification_minimal && !failed[:minimal]
         ind_dMINIMAL = nonzero_rows(J.dMINIMAL, o.tol_deriv)
-        if length(ind_dMINIMAL) < size(J.dMINIMAL, 2)
+        if init && length(ind_dMINIMAL) < size(J.dMINIMAL, 2)
             print("WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.\n",
                   "         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.\n",
                   "         Either reduce the list of parameters, or increase number of observables.\n",
@@ -294,24 +348,41 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
     end
     failed[:moments] && failed[:minimal] && failed[:spectrum] && error("identification_analyis: Order condition(s) failed")
 
-    normalized(X) = (s = o.normalize_jacobians ? row_norms(X) : ones(size(X, 1)); (s, X ./ s))
+    if init
+        rows.moments_failed, rows.spectrum_failed = failed[:moments], failed[:spectrum]
+        rows.reducedform = o.no_identification_reducedform ? Int[] : nonzero_rows(J.dREDUCEDFORM, o.tol_deriv)
+        rows.dynamic = nonzero_rows(J.dDYNAMIC, o.tol_deriv)
+    end
+    ide_hess, si_norms = (;), Dict{Symbol, NamedTuple}(:moments => (;), :reducedform => (;), :dynamic => (;))
+    if init && !o.no_identification_strength && !failed[:strength]
+        strength = identification_strength(context, p, params, dr, J.obs, dmoments[ind_dMOMENTS, :], ind_dMOMENTS, nlags, J.dREDUCEDFORM[rows.reducedform, :],
+                                           J.dDYNAMIC[rows.dynamic, :], o, setup.bayesian, start, setup.draws)
+        ide_hess = strength.ide_hess
+        rows.reducedform, rows.dynamic = rows.reducedform[strength.reducedform_rows], rows.dynamic[strength.dynamic_rows]
+        si_norms[:moments] = (si_dMOMENTSnorm = strength.si_dMOMENTSnorm,)
+        si_norms[:reducedform] = (si_dREDUCEDFORMnorm = strength.si_dREDUCEDFORMnorm,)
+        si_norms[:dynamic] = (si_dDYNAMICnorm = strength.si_dDYNAMICnorm,)
+    end
+
+    # (a row of the point can be zero at a draw: it stays zero)
+    normalized(X) = (s = o.normalize_jacobians ? [x == 0 ? 1.0 : x for x in row_norms(X)] : ones(size(X, 1)); (s, X ./ s))
     subsets = o.checks_via_subsets
     checks(X, flag, npar) = identification_checks(X, flag, o.tol_rank, o.tol_sv, npar)
 
     np = length(p.parameters)
-    ind = nonzero_rows(J.dDYNAMIC, o.tol_deriv)
+    ind = rows.dynamic
     si = J.dDYNAMIC[ind, :]
     s, X = normalized(si)
     ide_dynamic = (ind_dDYNAMIC = ind, norm_dDYNAMIC = s, si_dDYNAMIC = si, dDYNAMIC = J.dDYNAMIC, DYNAMIC = J.DYNAMIC[ind])
-    ide_dynamic = merge(ide_dynamic, subsets ? subsets_dynamic(X, J.dDYNAMIC, n, o) : checks(X, 1, np))
+    ide_dynamic = merge(ide_dynamic, subsets ? subsets_dynamic(X, J.dDYNAMIC, n, o) : checks(X, 1, np), si_norms[:dynamic])
 
     ide_reducedform = (;)
     if !o.no_identification_reducedform
-        ind = nonzero_rows(J.dREDUCEDFORM, o.tol_deriv)
+        ind = rows.reducedform
         si = J.dREDUCEDFORM[ind, :]
         s, X = normalized(si)
         ide_reducedform = (ind_dREDUCEDFORM = ind, norm_dREDUCEDFORM = s, si_dREDUCEDFORM = si, dREDUCEDFORM = J.dREDUCEDFORM, REDUCEDFORM = J.REDUCEDFORM[ind])
-        ide_reducedform = merge(ide_reducedform, subsets ? identification_checks_via_subsets(X, zeros(length(ind), 0), size(J.dREDUCEDFORM, 1), false, o) : checks(X, 1, n))
+        ide_reducedform = merge(ide_reducedform, subsets ? identification_checks_via_subsets(X, zeros(length(ind), 0), size(J.dREDUCEDFORM, 1), false, o) : checks(X, 1, n), si_norms[:reducedform])
     end
 
     ide_moments = (;)
@@ -328,7 +399,7 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
             o.TeX && write_collinearity_tables(context, pars, cosnJ, p.names_tex, label)
             ide_moments = merge(ide_moments, (pars = pars, cosndMOMENTS = cosnJ))
         end
-        ide_moments = merge(ide_moments, subsets ? identification_checks_via_subsets(X, zeros(length(ind_dMOMENTS), 0), size(dmoments, 1), false, o) : checks(X, 1, n))
+        ide_moments = merge(ide_moments, subsets ? identification_checks_via_subsets(X, zeros(length(ind_dMOMENTS), 0), size(dmoments, 1), false, o) : checks(X, 1, n), si_norms[:moments])
     end
 
     ide_minimal = (;)
@@ -359,8 +430,10 @@ function identification_analysis(context::Context, p::IdentificationParameters, 
     end
     indicator = (identification_strength = failed[:strength], identification_reducedform = failed[:reducedform], identification_moments = failed[:moments],
                  identification_minimal = failed[:minimal], identification_spectrum = failed[:spectrum])
-    return IdentificationResults(parameters = label, names = p.names, params = params, options = o, error_indicator = indicator, ide_moments = ide_moments,
-                                 ide_spectrum = ide_spectrum, ide_minimal = ide_minimal, ide_reducedform = ide_reducedform, ide_dynamic = ide_dynamic)
+    r = IdentificationResults(parameters = label, names = p.names, params = params, options = o, error_indicator = indicator, ide_hess = ide_hess, ide_moments = ide_moments,
+                              ide_spectrum = ide_spectrum, ide_minimal = ide_minimal, ide_reducedform = ide_reducedform, ide_dynamic = ide_dynamic)
+    init && append!(r.figures, identification_figures(r; advanced = o.advanced))
+    return r
 end
 
 # the subset checks of the dynamic model: zero columns stand for the standard errors and the correlations, which are taken out of the sets of
@@ -371,3 +444,5 @@ function subsets_dynamic(X::Matrix{Float64}, dDYNAMIC::Matrix{Float64}, n::Int, 
     r.problpars[1] = r.problpars[1][vec(r.problpars[1]) .> shocks, :]
     return r
 end
+
+include("sample.jl")

@@ -1,0 +1,60 @@
+# Where the stock files give another result: case,part,field or case,ERROR,message
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder), with the changes of recorded_identification.m
+sw_point,report,
+sw_point,dynamic,si_dDYNAMICnorm
+sw_point,minimal,ino
+sw_point,minimal,rank
+sw_point,moments,si_dMOMENTSnorm
+sw_point,reducedform,si_dREDUCEDFORMnorm
+sw_mc,ERROR,[run:707] Conversion to cell from double is not possible.
+nkm_point,reducedform,si_dREDUCEDFORMnorm
+nkm_mc,report,
+nkm_mc,mc_minimal,ind_dMINIMAL
+nkm_mc,mc_minimal,Mco
+nkm_mc,mc_minimal,cond
+nkm_mc,min_reducedform,si_dREDUCEDFORMnorm
+nkm_mc,reducedform,si_dREDUCEDFORMnorm
+as2007_mc_raw,ERROR,[analysis:509] Unrecognized function or variable 'ind_dMINIMAL'.
+as2007_mc_range,ERROR,[run:343] ident_record: the loop of Prior.draw() never ends: it draws between bounds of which one is infinite
+as2007_simulated,FALLBACK,[check_bounds_and_definiteness_estimation:42] Arrays have incompatible sizes for this operation.
+as2007_simulated,report,
+as2007_simulated,minimal,ino
+as2007_simulated,minimal,rank
+as2007_simulated_autocorr,FALLBACK,[check_bounds_and_definiteness_estimation:42] Arrays have incompatible sizes for this operation.
+as2007_simulated_autocorr,report,
+as2007_simulated_autocorr,hess,AHess
+as2007_simulated_autocorr,hess,Mco
+as2007_simulated_autocorr,hess,Pco
+as2007_simulated_autocorr,hess,cond
+as2007_simulated_autocorr,hess,deltaM
+as2007_simulated_autocorr,hess,ide_strength_dMOMENTS
+as2007_simulated_autocorr,hess,identified_parameter_indices
+as2007_simulated_autocorr,hess,indno
+as2007_simulated_autocorr,hess,ino
+as2007_simulated_autocorr,hess,rank
+as2007_simulated_autocorr,minimal,ino
+as2007_simulated_autocorr,minimal,rank
+kim2_point,FALLBACK,[dsge_likelihood:764] Brace indexing is not supported for variables of type double.
+kim2_point,dynamic,si_dDYNAMICnorm
+kim2_point,reducedform,si_dREDUCEDFORMnorm
+kim2_mc,FALLBACK,[dsge_likelihood:764] Brace indexing is not supported for variables of type double.
+kim2_mc,report,
+kim2_mc,mc_minimal,ind_dMINIMAL
+kim2_mc,dynamic,si_dDYNAMICnorm
+kim2_mc,reducedform,si_dREDUCEDFORMnorm
+unit_root,FALLBACK,[analysis:295] no asymptotic Hessian
+unit_root,hess,AHess
+unit_root,hess,Mco
+unit_root,hess,Pco
+unit_root,hess,cond
+unit_root,hess,deltaM
+unit_root,hess,ide_strength_dMOMENTS
+switch_mc,ERROR,[rank:17] Input matrix must not contain NaN or Inf values.
+switch_mc_subsets,ERROR,[rank:17] Input matrix must not contain NaN or Inf values.
+switch_mc_no_reducedform,ERROR,[run:570] Unrecognized field name "si_dREDUCEDFORM".
+switch_first_draws,ERROR,[run:707] Unable to perform assignment because the size of the left side is 14-by-9 and the size of the right side is 9-by-8.
+switch_mc_lags,ERROR,[analysis:256] Index exceeds the number of array elements. Index must not exceed 3.
+switch_one,reducedform,ind_dREDUCEDFORM
+switch_one,reducedform,si_dREDUCEDFORMnorm
+switch_no_prior,FALLBACK,[prior_bounds:101] prior_bounds: unknown distribution shape (index 1, type 0)

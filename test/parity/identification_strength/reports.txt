@@ -1,0 +1,2280 @@
+# What the identification commands print.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder), with the changes of recorded_identification.m
+##### sw_point
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+[Warning: Some of the parameters have no value (ccs, cinvs, crdpi) when using
+stoch_simul. If these parameters are not initialized in a steadystate file or a
+steady_state_model-block, Dynare may not be able to solve the model. Note that
+simul, perfect_foresight_setup, and perfect_foresight_solver do not
+automatically call the steady state file.] 
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_point:stock
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+[Warning: Some of the parameters have no value (ccs, cinvs, crdpi) when using
+stoch_simul. If these parameters are not initialized in a steadystate file or a
+steady_state_model-block, Dynare may not be able to solve the model. Note that
+simul, perfect_foresight_setup, and perfect_foresight_solver do not
+automatically call the steady state file.] 
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_mc
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+[Warning: Some of the parameters have no value (ccs, cinvs, crdpi) when using
+stoch_simul. If these parameters are not initialized in a steadystate file or a
+steady_state_model-block, Dynare may not be able to solve the model. Note that
+simul, perfect_foresight_setup, and perfect_foresight_solver do not
+automatically call the steady state file.] 
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+Monte Carlo Testing
+WARNING: Komunjer and Ng (2011) failed:
+         Conditions for minimality are not fullfilled:
+         Skip identification analysis based on minimal state space system.
+WARNING: Komunjer and Ng (2011) failed:
+         Conditions for minimality are not fullfilled:
+         Skip identification analysis based on minimal state space system.
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+
+    The minimal state space could not be computed for 2 out of 6 cases.
+
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-08).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-08).
+
+==== Identification analysis completed ====
+
+
+##### nkm_point
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_mode_0
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_advanced
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phiy           ]      0.7661646
+phipi           [ sigs           ]      0.8794405
+phiy            [ rhoi           ]      0.9933155
+h               [ sigs           ]      0.8205086
+rhos            [ sigs           ]      0.9476056
+rhoi            [ phiy           ]      0.9933155
+sigz            [ h              ]      0.7948434
+sigs            [ rhos           ]      0.9476056
+sigi            [ rhos           ]      0.4987542
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhos            sigs           ]      0.9422177
+phipi           [ rhos            rhoi           ]      0.9179445
+phiy            [ rhos            rhoi           ]      0.9995101
+h               [ rhos            sigs           ]      0.9900403
+rhos            [ h               sigs           ]      0.9969004
+rhoi            [ phiy            rhos           ]      0.9995772
+sigz            [ phipi           h              ]      0.8104987
+sigs            [ h               rhos           ]      0.9984170
+sigi            [ phipi           rhos           ]      0.6505021
+
+
+==== Identification analysis completed ====
+
+
+##### nkm_mc
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phiy           ]      0.7661646
+phipi           [ sigs           ]      0.8794405
+phiy            [ rhoi           ]      0.9933155
+h               [ sigs           ]      0.8205086
+rhos            [ sigs           ]      0.9476056
+rhoi            [ phiy           ]      0.9933155
+sigz            [ h              ]      0.7948434
+sigs            [ rhos           ]      0.9476056
+sigi            [ rhos           ]      0.4987542
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhos            sigs           ]      0.9422177
+phipi           [ rhos            rhoi           ]      0.9179445
+phiy            [ rhos            rhoi           ]      0.9995101
+h               [ rhos            sigs           ]      0.9900403
+rhos            [ h               sigs           ]      0.9969004
+rhoi            [ phiy            rhos           ]      0.9995772
+sigz            [ phipi           h              ]      0.8104987
+sigs            [ h               rhos           ]      0.9984170
+sigi            [ phipi           rhos           ]      0.6505021
+
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 103 out of 120 effective MC runs!
+
+    varphip is not identified for 85.8333% of MC runs!
+    phipi is not identified for 19.1667% of MC runs!
+    phiy is not identified for 19.1667% of MC runs!
+    h is not identified for 0.83333% of MC runs!
+    rhos is not identified for 0.83333% of MC runs!
+    rhoi is not identified for 6.6667% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+
+Smirnov statistics in driving MC Highest Condition Number LRE Model
+Parameter            d-stat         p-value
+rhoi                  0.981           0.000
+phipi                 0.500           0.005
+phiy                  0.407           0.039
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for LOW condition nbr
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+
+
+Smirnov statistics in driving MC Highest Condition Number Model Solution
+Parameter            d-stat         p-value
+h                     0.565           0.001
+varphip               0.519           0.003
+phipi                 0.361           0.091
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for LOW condition nbr
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+
+
+Smirnov statistics in driving MC Highest Condition Number Model Moments
+Parameter            d-stat         p-value
+rhoi                  0.574           0.001
+rhos                  0.565           0.001
+sigs                  0.361           0.091
+
+
+
+Correlation analysis for LOW condition nbr
+Parameters      corrcoef
+[phipi,rhoi]       0.345
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+Testing Draw with HIGHEST condition number.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phiy           ]      0.7099106
+phipi           [ sigs           ]      0.9398686
+phiy            [ rhoi           ]      0.9700644
+h               [ sigz           ]      0.7130847
+rhos            [ sigs           ]      0.9880071
+rhoi            [ phiy           ]      0.9700644
+sigz            [ h              ]      0.7130847
+sigs            [ rhos           ]      0.9880071
+sigi            [ rhos           ]      0.5348755
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhos            sigs           ]      0.9666843
+phipi           [ phiy            rhoi           ]      0.9600154
+phiy            [ phipi           rhoi           ]      0.9920696
+h               [ rhoi            sigs           ]      0.9488225
+rhos            [ varphip         sigs           ]      0.9990275
+rhoi            [ phiy            sigs           ]      0.9959902
+sigz            [ h               rhoi           ]      0.7741406
+sigs            [ varphip         rhos           ]      0.9988413
+sigi            [ phipi           sigs           ]      0.6571301
+
+Testing Draw with SMALLEST condition number.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+    phipi is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phipi          ]      0.7844552
+phipi           [ varphip        ]      0.7844552
+phiy            [ sigz           ]      0.8267761
+h               [ sigs           ]      0.8578843
+rhos            [ sigs           ]      0.9544087
+rhoi            [ h              ]      0.5195971
+sigz            [ phiy           ]      0.8267761
+sigs            [ rhos           ]      0.9544087
+sigi            [ rhoi           ]      0.3125165
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhoi            sigz           ]      0.9642615
+phipi           [ varphip         phiy           ]      0.8893460
+phiy            [ phipi           sigs           ]      0.9337010
+h               [ rhos            sigs           ]      0.9538956
+rhos            [ h               sigs           ]      0.9846824
+rhoi            [ varphip         sigz           ]      0.9114268
+sigz            [ varphip         h              ]      0.9565496
+sigs            [ h               rhos           ]      0.9922216
+sigi            [ rhos            rhoi           ]      0.4789975
+
+
+==== Identification analysis completed ====
+
+
+##### nkm_mc:stock
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phiy           ]      0.7661646
+phipi           [ sigs           ]      0.8794405
+phiy            [ rhoi           ]      0.9933155
+h               [ sigs           ]      0.8205086
+rhos            [ sigs           ]      0.9476056
+rhoi            [ phiy           ]      0.9933155
+sigz            [ h              ]      0.7948434
+sigs            [ rhos           ]      0.9476056
+sigi            [ rhos           ]      0.4987542
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhos            sigs           ]      0.9422177
+phipi           [ rhos            rhoi           ]      0.9179445
+phiy            [ rhos            rhoi           ]      0.9995101
+h               [ rhos            sigs           ]      0.9900403
+rhos            [ h               sigs           ]      0.9969004
+rhoi            [ phiy            rhos           ]      0.9995772
+sigz            [ phipi           h              ]      0.8104987
+sigs            [ h               rhos           ]      0.9984170
+sigi            [ phipi           rhos           ]      0.6505021
+
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 103 out of 120 effective MC runs!
+
+    varphip is not identified for 85.8333% of MC runs!
+    phipi is not identified for 19.1667% of MC runs!
+    phiy is not identified for 19.1667% of MC runs!
+    h is not identified for 0.83333% of MC runs!
+    rhos is not identified for 0.83333% of MC runs!
+    rhoi is not identified for 6.6667% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+
+Smirnov statistics in driving MC Highest Condition Number LRE Model
+Parameter            d-stat         p-value
+rhoi                  0.981           0.000
+phipi                 0.500           0.005
+phiy                  0.407           0.039
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for LOW condition nbr
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+
+
+Smirnov statistics in driving MC Highest Condition Number Model Solution
+Parameter            d-stat         p-value
+h                     0.565           0.001
+varphip               0.519           0.003
+phipi                 0.361           0.091
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for LOW condition nbr
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+
+
+Smirnov statistics in driving MC Highest Condition Number Model Moments
+Parameter            d-stat         p-value
+rhoi                  0.574           0.001
+rhos                  0.565           0.001
+sigs                  0.361           0.091
+
+
+
+Correlation analysis for LOW condition nbr
+Parameters      corrcoef
+[phipi,rhoi]       0.345
+
+No correlation term with pvalue <0.001 and |corr. coef.| >0 found for HIGH condition nbr
+
+
+Testing Draw with HIGHEST condition number.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phiy           ]      0.7099106
+phipi           [ sigs           ]      0.9398686
+phiy            [ rhoi           ]      0.9700644
+h               [ sigz           ]      0.7130847
+rhos            [ sigs           ]      0.9880071
+rhoi            [ phiy           ]      0.9700644
+sigz            [ h              ]      0.7130847
+sigs            [ rhos           ]      0.9880071
+sigi            [ rhos           ]      0.5348755
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhos            sigs           ]      0.9666843
+phipi           [ phiy            rhoi           ]      0.9600154
+phiy            [ phipi           rhoi           ]      0.9920696
+h               [ rhoi            sigs           ]      0.9488225
+rhos            [ varphip         sigs           ]      0.9990275
+rhoi            [ phiy            sigs           ]      0.9959902
+sigz            [ h               rhoi           ]      0.7741406
+sigs            [ varphip         rhos           ]      0.9988413
+sigi            [ phipi           sigs           ]      0.6571301
+
+Testing Draw with SMALLEST condition number.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+    phipi is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+varphip         [ phipi          ]      0.7844552
+phipi           [ varphip        ]      0.7844552
+phiy            [ sigz           ]      0.8267761
+h               [ sigs           ]      0.8578843
+rhos            [ sigs           ]      0.9544087
+rhoi            [ h              ]      0.5195971
+sigz            [ phiy           ]      0.8267761
+sigs            [ rhos           ]      0.9544087
+sigi            [ rhoi           ]      0.3125165
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+varphip         [ rhoi            sigz           ]      0.9642615
+phipi           [ varphip         phiy           ]      0.8893460
+phiy            [ phipi           sigs           ]      0.9337010
+h               [ rhos            sigs           ]      0.9538956
+rhos            [ h               sigs           ]      0.9846824
+rhoi            [ varphip         sigz           ]      0.9114268
+sigz            [ varphip         h              ]      0.9565496
+sigs            [ h               rhos           ]      0.9922216
+sigi            [ rhos            rhoi           ]      0.4789975
+
+
+==== Identification analysis completed ====
+
+
+##### as2007_point
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_raw
+
+======== Identification Analysis ========
+
+Testing calibration
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_univariate
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_mc_raw
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_mc_range
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_simulated
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+Evaluating simulated moment uncertainty ... please wait
+Doing 60 replicas of length 125 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### as2007_simulated:stock
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+Evaluating simulated moment uncertainty ... please wait
+Doing 60 replicas of length 125 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### as2007_simulated_autocorr
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+Evaluating simulated moment uncertainty ... please wait
+Doing 54 replicas of length 125 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### as2007_simulated_autocorr:stock
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+Evaluating simulated moment uncertainty ... please wait
+Doing 54 replicas of length 125 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### kim2_point
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    dumpy is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+alph            [ phi            ]      0.7152939
+phi             [ theta          ]      1.0000000
+theta           [ phi            ]      1.0000000
+dumpy           [ --             ]      0.0000000
+
+
+==== Identification analysis completed ====
+
+
+##### kim2_mc
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    dumpy is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+    [theta,phi] are PAIRWISE collinear for 100% of MC runs!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+    [theta,phi] are PAIRWISE collinear for 100% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+    [theta,phi] are PAIRWISE collinear for 100% of MC runs!
+
+==== Identification analysis completed ====
+
+
+##### kim2_mc:stock
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    dumpy is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+    [theta,phi] are PAIRWISE collinear for 100% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient for 12 out of 12 effective MC runs!
+
+    dumpy is not identified for 100% of MC runs!
+    [theta,phi] are PAIRWISE collinear for 100% of MC runs!
+
+==== Identification analysis completed ====
+
+
+##### fs2000_corr
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_e_a          [ CC_e_m_e_a     ]      0.5563067
+SE_e_m          [ CC_e_m_e_a     ]      0.7501980
+CC_e_m_e_a      [ SE_e_m         ]      0.7501980
+gam             [ SE_e_a         ]      0.0002783
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a     ]      0.6003767
+SE_e_m          [ SE_e_a          CC_e_m_e_a     ]      0.7714089
+CC_e_m_e_a      [ SE_e_a          SE_e_m         ]      0.8359076
+gam             [ SE_e_a          CC_e_m_e_a     ]      0.0004915
+
+
+==== Identification analysis completed ====
+
+
+##### unit_root
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+WARNING: There are NaN in the dSPECTRUM matrix. Note that identification based on spectrum does not support non-stationary models (yet).
+         Skip identification analysis based on spectrum.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+Evaluating simulated moment uncertainty ... please wait
+Doing 10 replicas of length 125 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### switch_point
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### switch_mc
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+rho             [ theta          ]      0.9041944
+theta           [ rho            ]      0.9041944
+mu              [ --             ]      0.0000000
+sig             [ theta          ]      0.5000000
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+rho             [ theta           sig            ]      0.9153348
+theta           [ rho             sig            ]      0.9293204
+mu              [ --              --             ]      0.0000000
+sig             [ rho             theta          ]      0.5773503
+
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 3 out of 12 effective MC runs!
+
+    theta is not identified for 25% of MC runs!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient for 3 out of 12 effective MC runs!
+
+    rho is not identified for 25% of MC runs!
+    theta is not identified for 25% of MC runs!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 3 out of 12 effective MC runs!
+
+    rho is not identified for 25% of MC runs!
+    theta is not identified for 25% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient for 3 out of 12 effective MC runs!
+
+    rho is not identified for 25% of MC runs!
+    theta is not identified for 25% of MC runs!
+
+
+
+Smirnov statistics in driving MC Highest Condition Number Model Solution
+Parameter            d-stat         p-value
+theta                 1.000           0.023
+
+
+Testing Rank deficient draw nr. 1.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    theta is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    rho is not identified!
+    theta is not identified!
+
+Testing Rank deficient draw nr. 2.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    theta is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    rho is not identified!
+    theta is not identified!
+
+Testing Rank deficient draw nr. 3.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    theta is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    rho is not identified!
+    theta is not identified!
+
+==== Identification analysis completed ====
+
+
+##### switch_mc_subsets
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 2 out of 4 effective MC runs!
+
+    theta is not identified for 50% of MC runs!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient for 2 out of 4 effective MC runs!
+
+    rho is not identified for 50% of MC runs!
+    theta is not identified for 50% of MC runs!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 2 out of 4 effective MC runs!
+
+    rho is not identified for 50% of MC runs!
+    theta is not identified for 50% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient for 2 out of 4 effective MC runs!
+
+    rho is not identified for 50% of MC runs!
+    theta is not identified for 50% of MC runs!
+
+==== Identification analysis completed ====
+
+
+##### switch_mc_no_reducedform
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### switch_first_draws
+
+======== Identification Analysis ========
+
+Testing prior mean
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    theta is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    rho is not identified!
+    theta is not identified!
+
+Monte Carlo Testing
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 12 out of 12 effective MC runs!
+
+    theta is not identified for 75% of MC runs!
+    [sig,theta] are PAIRWISE collinear for 25% of MC runs!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient for 9 out of 12 effective MC runs!
+
+    rho is not identified for 75% of MC runs!
+    theta is not identified for 75% of MC runs!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 9 out of 12 effective MC runs!
+
+    rho is not identified for 75% of MC runs!
+    theta is not identified for 75% of MC runs!
+
+==== Identification analysis completed ====
+
+
+##### switch_mc_lags
+
+======== Identification Analysis ========
+
+Testing prior mean
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+Monte Carlo Testing
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+
+Testing MC sample
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient for 2 out of 4 effective MC runs!
+
+    theta is not identified for 50% of MC runs!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+
+    The minimal state space could not be computed for 4 out of 4 cases.
+
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient for 2 out of 4 effective MC runs!
+
+    rho is not identified for 50% of MC runs!
+    theta is not identified for 50% of MC runs!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient for 2 out of 4 effective MC runs!
+
+    rho is not identified for 50% of MC runs!
+    theta is not identified for 50% of MC runs!
+
+==== Identification analysis completed ====
+
+
+##### switch_one
+
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### switch_no_solution
+
+======== Identification Analysis ========
+
+Testing prior mean
+-----------
+The model does not solve for prior_mean (info = 3: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.)
+-----------
+Try sampling up to 50 parameter sets from the prior.
+Found a random draw from the priors that solves the model:
+
+
+Feasible draw
+Name        Value
+rho      0.807694
+theta    0.126563
+mu       0.234262
+sig      0.734594
+Identification now continues for this draw.  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### switch_no_prior
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+rho             [ sig            ]      0.3287980
+mu              [ --             ]      0.0000000
+sig             [ rho            ]      0.3287980
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+rho             [ sig             --             ]      0.3287980
+mu              [ --              --             ]      0.0000000
+sig             [ rho             --             ]      0.3287980
+
+IDENTIFICATION: Skipping sensitivity plot, because standard deviation of parameters is NaN, possibly due to the use of ML.
+
+
+==== Identification analysis completed ====
+
+

@@ -156,7 +156,7 @@ function id_compare(name, criterion, ide, fx, mode; fields = keys(fx))
     end
 end
 
-# the report without what MATLAB prints about the identification strength, which Dynare.jl doesn't compute (sw_strength, kim2_strength)
+# the report without what is printed about the simulated moments of the identification strength (compared in ../identification_strength; here the two sides simulate other samples)
 function id_report(text)
     text = replace(text, r"^(Evaluating simulated moment uncertainty|Doing \d+ replicas|Simulated moment uncertainty).*\n"m => "", r"^\[Warning: Some of the parameters.*?\]\s*?\n"ms => "")
     return strip(text)
@@ -201,13 +201,12 @@ id_quiet(f, text, command = "") = id_run(f, "", "", [command]; text = text)
 @testset "identification" begin
     @testset "$model $defines" for (model, defines) in unique((c.model, c.defines) for c in ID_CASES)
         cases = [c for c in ID_CASES if (c.model, c.defines) == (model, defines)]
-        id_run(model, defines, [id_command(c.options) for c in cases]) do context, text
+        id_run(model, defines, [id_command(occursin("nograph", c.options) ? c.options : isempty(c.options) ? "nograph" : c.options * ", nograph") for c in cases]) do context, text
             reports = id_reports(text)
             @test length(reports) == length(cases)
             @testset "$(c.name)" for (k, c) in enumerate(cases)
                 r = Dynare.identification_results(context; command = k)
                 fx = ID_FX[c.name]
-                strength = !occursin("no_identification_strength", c.options)
                 @test values_ok("point", as_matrix(r.params), vec(fx["point"]["params"])[:, :], zeros(length(r.params)))
                 @test r.options.analytic_derivation_mode == only(fx["point"]["analytic_derivation_mode"])
                 # the minimal system with fewer states than the solution: MATLAB with the fixed derivatives
@@ -219,12 +218,12 @@ id_quiet(f, text, command = "") = id_run(f, "", "", [command]; text = text)
                         @test !haskey(ide, :rank)
                         continue
                     end
-                    # the strength analysis takes rows out of these two
-                    fields = strength && criterion in ("reducedform", "dynamic") ? ("dREDUCEDFORM", "dDYNAMIC", "rank", "ind0", "ino", "jweak", "jweak_pair") : keys(f)
+                    # with the strength MATLAB takes rows out of these Jacobians, but leaves their elements in REDUCEDFORM and DYNAMIC
+                    fields = occursin("no_identification_strength", c.options) ? keys(f) : setdiff(keys(f), ("REDUCEDFORM", "DYNAMIC"))
                     id_compare(c.name, criterion, ide, f, r.options.analytic_derivation_mode; fields = fields)
                 end
                 model == "sw2007" && id_check_sw(r)
-                @test reports[k] == id_report(ID_REPORTS[c.name * (fixed ? ":fixed" : "")])
+                @test id_report(reports[k]) == id_report(ID_REPORTS[c.name * (fixed ? ":fixed" : "")])
             end
         end
     end
@@ -237,10 +236,9 @@ end
             Dynare.identification!(context, Dict{String, Any}("options" => Dict{String, Any}("no_identification_strength" => true, options...)))
         end
         @testset "not supported: $(first(option))" for (option, message) in (
-                ("order" => 2) => "order = 2 is not supported", ("order" => 3) => "order = 3 is not supported", ("prior_mc" => 10) => "prior_mc = 10 is not supported",
-                ("prior_range" => 1) => "prior_range is not supported", ("gsa_sample_file" => 1) => "gsa_sample_file is not supported",
-                ("load_ident_files" => 1) => "load_ident_files is not supported", ("periods" => 200) => "option periods is not supported",
-                ("replic" => 10) => "option replic is not supported", ("kalman_algo" => 1) => "option kalman_algo is not supported",
+                ("order" => 2) => "order = 2 is not supported", ("order" => 3) => "order = 3 is not supported",
+                ("gsa_sample_file" => 1) => "gsa_sample_file is not supported",
+                ("load_ident_files" => 1) => "load_ident_files is not supported",
                 ("unknown" => 1) => "option unknown is not supported", ("analytic_derivation_mode" => 2) => "the modes are 0, 1, -1 and -2",
                 ("parameter_set" => "mle_mode") => "The option parameter_set has to be equal to", ("parameter_set" => "posterior_mode") => "needs the posterior mode",
                 ("lik_init" => 6) => "a number from 1 to 5", ("max_dim_subsets_groups" => 0) => "a positive number is needed")
@@ -252,10 +250,6 @@ end
         @test context.work.params == params && context.models[1].Sigma_e == Σ
         @test r === Dynare.identification_results(context) && r.names == ["rho", "mu"] && r.params == [0.5, 0.2]
         @test r.ide_moments.rank == 2 && r.ide_moments.dMOMENTS[1, :] ≈ [0.2/0.25, 2.0]   # the mean, mu/(1 - rho)
-        # what is left out is said
-        @test_logs (:warn, r"left out: the identification strength .* and the graphs") match_mode = :any redirect_stdout(devnull) do
-            Dynare.identification!(context, Dict{String, Any}())
-        end
         @test_logs min_level = Dynare.Logging.Warn run()
     end
     failure(text, options, message) = @test_throws message id_quiet((c, t) -> nothing, text, id_command("no_identification_strength" * options))

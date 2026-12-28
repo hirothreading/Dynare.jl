@@ -366,16 +366,16 @@ function identification_moments(context::Context, p::IdentificationParameters, p
 end
 
 """
-    identification_jacobians(context, p, params, dr, o, options, start) -> named tuple
+    identification_jacobians(context, p, params, dr, o, options, start; nlags = o.ar) -> named tuple
 
 The five Jacobians at the parameters and solution `dr` of `context` (the matrices that the options leave out are empty, `dMINIMAL` is `nothing` when it can't be
 computed). Ported from matlab/+identification/get_jacobians.m at order 1. Rows: `dDYNAMIC`: the steady state (order of the decision rule), then the Jacobian of the
 model, column by column (equations x variables in the order of `lead_lag_incidence`); `dREDUCEDFORM`: the steady state, `ghx`, the upper triangle of
-`ghu*Sigma_e*ghu'`; `dMOMENTS`: the mean, the upper triangle of the covariance matrix, the autocovariances at lags 1 to `ar` (observed variables in the order
+`ghu*Sigma_e*ghu'`; `dMOMENTS`: the mean, the upper triangle of the covariance matrix, the autocovariances at lags 1 to `nlags` (observed variables in the order
 of `varobs`).
 """
 function identification_jacobians(context::Context, p::IdentificationParameters, params::Vector{Float64}, dr::StochSimulDecisionRule, o::IdentificationOptions,
-                                  options::StochSimulOptions, start::Vector{Float64})
+                                  options::StochSimulOptions, start::Vector{Float64}; nlags::Int = o.ar)
     m = context.models[1]
     qz_criterium = options.LRE_options.generalized_schur.criterium
     obs = dr.inv_order_var[[context.symboltable[v].orderintype for v in context.work.observed_variables]]
@@ -390,7 +390,7 @@ function identification_jacobians(context::Context, p::IdentificationParameters,
     d = SystemDerivatives(s, D, dr, obs, qz_criterium)
     J = (system = s, derivatives = d, obs = obs, DYNAMIC = [Yss; vec(compact_jacobian(context, dr.ys))], dDYNAMIC = dDYNAMIC,
          REDUCEDFORM = [Yss; vec(dr.ghx); identification_vech(dr.ghu*m.Sigma_e*dr.ghu')], dREDUCEDFORM = dREDUCEDFORM)
-    MOMENTS, dMOMENTS = o.no_identification_moments ? (Float64[], zeros(0, np)) : identification_moments(context, p, params, J, o.ar, o, options, start)
+    MOMENTS, dMOMENTS = o.no_identification_moments ? (Float64[], zeros(0, np)) : identification_moments(context, p, params, J, nlags, o, options, start)
     dSPECTRUM = dSPECTRUM_NO_MEAN = zeros(0, 0)
     if !o.no_identification_spectrum
         n2 = length(obs)^2
