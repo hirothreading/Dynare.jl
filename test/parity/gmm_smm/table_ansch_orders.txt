@@ -1,0 +1,21 @@
+# the table of display_comparison_moments_irfs.m, case ansch_orders
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder); +mom/default_option_mom_values.m with options_mom_.verbosity
+
+
+Comparison of matched data moments and model moments (GMM)
+Moment                    Data       Model
+E[YGR]               0.2255274   0.7500000
+E[INFL]              2.1320093   3.0568532
+E[INT]               4.5939266   7.0282238
+E[YGR*YGR]           2.4824203   1.2659971
+E[YGR*INFL]          5.0631834   3.9709908
+E[INT*YGR]           5.4406533   7.8104599
+E[INFL*INFL]        18.3448012  14.6803031
+E[INFL*INT]         22.7233516  29.0632999
+E[INT*INT]          40.6340755  64.0292436
+E[YGR*YGR(-1)]       0.8577622   0.9212966
+E[INT*INT(-5)]      34.7697848  58.3493134
+E[INFL*INFL(-2)]    12.0773826  13.0112659
+E[YGR*INFL(-8)]      1.7998507   2.9157045
+E[INFL*INT(-1)]     20.2682892  28.1202095

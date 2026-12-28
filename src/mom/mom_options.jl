@@ -4,7 +4,7 @@
 """
     MomOptions
 
-The options of `method_of_moments(mom_method = irf_matching)` that Dynare.jl supports, with the defaults of MATLAB Dynare 7.2
+The options of `method_of_moments` that Dynare.jl supports, with the defaults of MATLAB Dynare 7.2
 (default_option_mom_values.m). [`mom_options`](@ref) builds them from the preprocessor's JSON.
 """
 Base.@kwdef struct MomOptions
@@ -49,6 +49,30 @@ Base.@kwdef struct MomOptions
     raftery_lewis_diagnostics::Bool = false
     raftery_lewis_qrs::Vector{Float64} = [0.025, 0.005, 0.95]
     brooks_gelman_plotrows::Int = 3
+    # GMM and SMM: the data (nobs = 0: to the last observation)
+    datafile::String = ""
+    first_obs::Int = 1
+    nobs::Int = 0
+    prefilter::Bool = false
+    # the filters of the data and of the simulated series (SMM)
+    hp_filter::Float64 = 0.0
+    one_sided_hp_filter::Float64 = 0.0
+    bandpass_filter::Bool = false
+    bandpass_passband::Vector{Float64} = [6.0, 32.0]
+    # the distance, one element of weighting_matrix per stage: DIAGONAL, OPTIMAL, IDENTITY_MATRIX or a file
+    weighting_matrix::Vector{String} = ["DIAGONAL", "OPTIMAL"]
+    weighting_matrix_scaling_factor::Float64 = 1.0
+    bartlett_kernel_lag::Int = 20
+    penalized_estimator::Bool = false
+    se_tolx::Float64 = 1e-5
+    # the unconditional moments of GMM at order 1
+    schur_vec_tol::Float64 = 1e-11
+    lyapunov_complex_threshold::Float64 = 1e-15
+    # the simulation of SMM
+    burnin::Int = 500
+    bounded_shock_support::Bool = false
+    seed::Int = 24051986
+    simulation_multiple::Float64 = 7.0
 end
 
 # the options that hold a value as it is: JSON name => (field of MomOptions, conversion)
@@ -104,6 +128,60 @@ const MOM_GMM_SMM_OPTIONS = Dict(
     "mom.bounded_shock_support" => "bounded_shock_support", "mom.seed" => "seed", "mom.simulation_multiple" => "simulation_multiple",
     "mom.analytic_standard_errors" => "analytic_standard_errors", "mom.analytic_jacobian" => "analytic_jacobian")
 
+# an option of one value that the preprocessor writes as a vector (nobs = [100])
+function mom_single_value(v, option::AbstractString)
+    v isa AbstractVector || return v
+    length(v) == 1 || error("method_of_moments: Recursive estimation is not supported. Please set an integer as '$option'!")
+    return only(v)
+end
+
+# the options of GMM and SMM that hold a value as it is: JSON name => (field of MomOptions, conversion)
+const MOM_GMM_SMM_FIELDS = Dict{String, Tuple{Symbol, Any}}(
+    "datafile" => (:datafile, String),
+    "first_obs" => (:first_obs, v -> Int(mom_single_value(v, "first_obs"))),
+    "nobs" => (:nobs, v -> Int(mom_single_value(v, "nobs"))),
+    "prefilter" => (:prefilter, v -> !(v in (false, 0))),
+    "mom.penalized_estimator" => (:penalized_estimator, v -> !(v in (false, 0))),
+    "mom.weighting_matrix" => (:weighting_matrix, v -> String.(v isa AbstractVector ? v : [v])),
+    "mom.weighting_matrix_scaling_factor" => (:weighting_matrix_scaling_factor, Float64),
+    "mom.bartlett_kernel_lag" => (:bartlett_kernel_lag, Int),
+    "mom.se_tolx" => (:se_tolx, Float64),
+    "schur_vec_tol" => (:schur_vec_tol, Float64),
+    "lyapunov_complex_threshold" => (:lyapunov_complex_threshold, Float64))
+const MOM_SMM_FIELDS = Dict{String, Tuple{Symbol, Any}}(
+    "mom.burnin" => (:burnin, Int),
+    "mom.bounded_shock_support" => (:bounded_shock_support, v -> !(v in (false, 0))),
+    "mom.seed" => (:seed, Int),
+    "mom.simulation_multiple" => (:simulation_multiple, Float64),
+    "hp_filter" => (:hp_filter, Float64),
+    "one_sided_hp_filter" => (:one_sided_hp_filter, Float64),
+    "bandpass.indicator" => (:bandpass_filter, v -> !(v in (false, 0))),
+    "bandpass.passband" => (:bandpass_passband, v -> collect(Float64, v)))
+
+# the options that MATLAB's code accepts with GMM and SMM and doesn't use (the names of the manual): those of IRF matching, those of the
+# chains (an error with mh_replic > 0 and priors), logdata (it matters with loglinear only)
+const MOM_UNUSED_GMM_SMM_OPTIONS = Dict(
+    "logdata" => "logdata", "relative_irf" => "relative_irf", "replic" => "replic", "drop" => "drop",
+    "add_tiny_number_to_cholesky" => "add_tiny_number_to_cholesky", "mom.simulation_method" => "simulation_method",
+    "mom.irf_matching_file.name" => "irf_matching_file", "cova_compute" => "cova_compute",
+    "mh_nblck" => "mh_nblocks", "mh_conf_sig" => "mh_conf_sig", "mh_drop" => "mh_drop", "mh_init_scale_factor" => "mh_init_scale_factor",
+    "mh_jscale" => "mh_jscale", "MCMC_jumping_covariance" => "mcmc_jumping_covariance", "mh_tune_jscale.status" => "mh_tune_jscale",
+    "mh_tune_jscale.target" => "mh_tune_jscale", "mh_tune_jscale.guess" => "mh_tune_guess", "sub_draws" => "sub_draws",
+    "posterior_max_subsample_draws" => "posterior_max_subsample_draws", "nodiagnostic" => "nodiagnostic",
+    "convergence.geweke.taper_steps" => "taper_steps", "convergence.geweke.geweke_interval" => "geweke_interval",
+    "convergence.rafterylewis.indicator" => "raftery_lewis_diagnostics", "convergence.rafterylewis.qrs" => "raftery_lewis_qrs",
+    "convergence.brooksgelman.plotrows" => "brooks_gelman_plotrows",
+    "estimation.moments_posterior_density.indicator" => "no_posterior_kernel_density",
+    "posterior_sampler_options.posterior_sampling_method" => "posterior_sampling_method",
+    "posterior_sampler_options.sampling_opt" => "posterior_sampler_options",
+    "lyapunov_db" => "lyapunov", "lyapunov_fp" => "lyapunov", "lyapunov_srs" => "lyapunov",
+    "lyapunov_fixed_point_tol" => "lyapunov_fixed_point_tol")
+# with GMM, those of SMM too; with SMM, those of the unconditional moments
+const MOM_UNUSED_GMM_OPTIONS = Dict("mom.burnin" => "burnin", "mom.bounded_shock_support" => "bounded_shock_support", "mom.seed" => "seed",
+                                    "mom.simulation_multiple" => "simulation_multiple")
+const MOM_UNUSED_SMM_OPTIONS = Dict("schur_vec_tol" => "schur_vec_tol", "lyapunov_complex_threshold" => "lyapunov_complex_threshold",
+                                    "lyapunov_doubling_tol" => "lyapunov_doubling_tol")
+
 # MATLAB's errors for the filters of the data (GMM or IRF_MATCHING)
 const MOM_FILTER_OPTIONS = Dict("hp_filter" => "HP filtering of data is only supported for SMM.",
                                 "one_sided_hp_filter" => "One-sided HP filtering of data is only supported for SMM.",
@@ -144,6 +222,8 @@ const MOM_OPTIMIZER_NAMES = Dict(0 => "no minimization", 2 => "continuous simula
 
 mom_flag(v) = !(v in (false, 0))
 
+const MOM_OPTIMIZERS_TEXT = "0, 2 (simulated annealing), 4 (csminwel), 5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt)"
+
 # `f()` with the messages of the functions of another command naming this one
 function mom_messages(f)
     return try
@@ -155,28 +235,30 @@ function mom_messages(f)
 end
 
 # an optimizer (mode_compute or an element of additional_optimizer_steps): the number, or the error for one that can't run
-function mom_optimizer(a, option::AbstractString)
+function mom_optimizer(a, option::AbstractString, method::AbstractString = "IRF_MATCHING")
     n = a isa Real ? Int(a) : tryparse(Int, String(a))
     n === nothing &&
         error("method_of_moments: $option = $a: an optimizer given by the name of a function is not supported by Dynare.jl")
     haskey(MOM_OPTIMIZER_NAMES, n) && return n
     n == 11 && error("method_of_moments: online_auxiliary_filter (mode_compute=11) is only supported with likelihood-based estimation techniques!")
-    n == 13 && error("method_of_moments: lsqnonlin (mode_compute=13) is not yet supported for IRF matching!")
+    n == 13 && method == "IRF_MATCHING" && error("method_of_moments: lsqnonlin (mode_compute=13) is not yet supported for IRF matching!")
+    n == 13 &&
+        error("method_of_moments: $option = 13 (lsqnonlin, of MATLAB's Optimization Toolbox, the default of mode_compute for $method in MATLAB Dynare) " *
+              "is not supported by Dynare.jl: choose mode_compute = $MOM_OPTIMIZERS_TEXT")
     haskey(MOM_OPTIMIZERS_NOT_PORTED, n) || error("method_of_moments: Unknown optimizer! ($option = $n)")
-    error("method_of_moments: $option = $n ($(MOM_OPTIMIZERS_NOT_PORTED[n])) is not supported by Dynare.jl (only 0, 2 (simulated annealing), " *
-          "4 (csminwel), 5 (newrat), 8 (simplex), 9 (CMA-ES) and 101 (SolvOpt))")
+    error("method_of_moments: $option = $n ($(MOM_OPTIMIZERS_NOT_PORTED[n])) is not supported by Dynare.jl (only " *
+          "$MOM_OPTIMIZERS_TEXT)")
 end
 
 """
     mom_options(options) -> MomOptions
 
-The options of `method_of_moments` from the preprocessor's JSON. An option that Dynare.jl doesn't support, or that only GMM and SMM
-use, raises an error; one that has no effect on IRF matching in MATLAB either gives a message.
+The options of `method_of_moments` from the preprocessor's JSON. An option that Dynare.jl doesn't support, or with IRF matching one that only GMM
+and SMM use, raises an error; one that has no effect with `mom_method` in MATLAB either gives a message.
 """
 function mom_options(options::AbstractDict)
     method = uppercase(String(options["mom.mom_method"]))
-    method in ("GMM", "SMM") &&
-        error("method_of_moments: mom_method = $method is not supported by Dynare.jl yet (only irf_matching)")
+    method in ("GMM", "SMM") && return gmm_smm_options(options, method)
     method == "IRF_MATCHING" || error("method_of_moments: unknown mom_method = $method")
     kw = Dict{Symbol, Any}()
     solution = Dict{String, Any}()
@@ -229,7 +311,10 @@ function mom_options(options::AbstractDict)
     get!(solution, "qz_criterium", 1 - 1e-6)
     get!(solution, "replic", order == 1 ? 1 : 50)
     kw[:solution] = mom_messages(() -> (o = StochSimulOptions(solution); check_stoch_simul_options(o); o))
-    o = MomOptions(; kw...)
+    return check_mom_options(MomOptions(; kw...))
+end
+
+function check_mom_options(o::MomOptions)
     for f in o.graph_format
         f in ("eps", "pdf", "fig", "none") || error("method_of_moments: graph_format = $f: the formats are eps, pdf, fig and none")
     end
@@ -239,4 +324,89 @@ function mom_options(options::AbstractDict)
     o.mode_check_number_of_points > 0 || error("method_of_moments: mode_check_number_of_points must be a positive integer")
     o.mode_check_neighbourhood_size > 0 || error("method_of_moments: mode_check_neighbourhood_size must be positive")
     return o
+end
+
+# the options of GMM and SMM (default_option_mom_values.m)
+function gmm_smm_options(options::AbstractDict, method::AbstractString)
+    kw = Dict{Symbol, Any}(:method => String(method))
+    solution = Dict{String, Any}()
+    unused = merge(MOM_UNUSED_GMM_SMM_OPTIONS, method == "GMM" ? MOM_UNUSED_GMM_OPTIONS : MOM_UNUSED_SMM_OPTIONS)
+    fields = merge(MOM_OPTIONS, MOM_GMM_SMM_FIELDS, method == "SMM" ? MOM_SMM_FIELDS : empty(MOM_SMM_FIELDS))
+    doubling_tol = 1e-16
+    for (k, v) in options
+        if k == "mom.mom_method"
+            continue
+        elseif haskey(unused, k)
+            @info "method_of_moments: the option $(unused[k]) has no effect with mom_method = $method (as in MATLAB Dynare)"
+        elseif haskey(fields, k)
+            field, convert_value = fields[k]
+            kw[field] = convert_value(v)
+        elseif k in MOM_SOLUTION_OPTIONS
+            solution[k] = v
+        elseif k == "mode_compute"
+            kw[:mode_compute] = v
+        elseif k == "additional_optimizer_steps"
+            kw[:additional_steps] = v isa AbstractVector ? v : [v]
+        elseif k == "lyapunov_doubling_tol"
+            doubling_tol = Float64(v)
+        elseif k == "hessian.use_penalized_objective"
+            mom_flag(v) && @warn "method_of_moments: The 'use_penalized_objective_for_hessian' option is not supported yet and will be skipped."
+        elseif haskey(MOM_FILTER_OPTIONS, k)
+            mom_flag(v) && error("method_of_moments: " * MOM_FILTER_OPTIONS[k])
+        elseif k in ("mom.analytic_standard_errors", "mom.analytic_jacobian")
+            name = MOM_GMM_SMM_OPTIONS[k]
+            if !mom_flag(v)
+                continue
+            elseif method == "SMM"
+                # MATLAB says so for analytic_jacobian and ignores the other
+                @info "method_of_moments: the option $name has no effect with mom_method = SMM (as in MATLAB Dynare)"
+            else
+                error("method_of_moments: the option $name is not supported by Dynare.jl yet (it needs the derivatives of the pruned state space with " *
+                      "respect to the parameters): without it the standard errors come from finite differences (se_tolx)")
+            end
+        elseif k in ("xls_sheet", "xls_range")
+            error("method_of_moments: the option $k is not supported by Dynare.jl (it reads .csv and .mat data files)")
+        elseif haskey(MOM_UNSUPPORTED_OPTIONS, k)
+            mom_flag(v) && error("method_of_moments: the option $(MOM_UNSUPPORTED_OPTIONS[k]) is not supported by Dynare.jl yet")
+        else
+            error("method_of_moments: the option $k is unknown")
+        end
+    end
+    kw[:optimizers] = vcat(mom_optimizer(pop!(kw, :mode_compute, 13), "mode_compute", method),
+                           Int[mom_optimizer(a, "additional_optimizer_steps", method) for a in pop!(kw, :additional_steps, [])])
+    order = Int(get!(solution, "order", 1))
+    order < 1 && error("method_of_moments: The order of the Taylor approximation cannot be 0!")
+    if order > 3
+        method == "GMM" &&
+            error("method_of_moments: Perturbation orders higher than 3 are not implemented for GMM estimation, try using SMM!")
+        error("method_of_moments: order = $order is not supported by Dynare.jl (only 1 to 3)")
+    end
+    order > 2 && println("Dynare will use 'k_order_solver' as the order>2")
+    if method == "GMM" && order > 1 && !mom_flag(get(solution, "pruning", false))
+        println("GMM at higher order only works with pruning, so we set pruning option to 1.")
+        solution["pruning"] = true
+    end
+    if method == "GMM" && order > 1
+        # the solver of the pruned state space has MATLAB's default tolerances built in
+        doubling_tol == 1e-16 || error("method_of_moments: lyapunov_doubling_tol = $doubling_tol is not supported by Dynare.jl at order $order (only 1e-16)")
+        get(kw, :lyapunov_complex_threshold, 1e-15) == 1e-15 ||
+            error("method_of_moments: lyapunov_complex_threshold = $(kw[:lyapunov_complex_threshold]) is not supported by Dynare.jl at order $order (only 1e-15)")
+    end
+    get!(solution, "qz_criterium", 1 - 1e-6)
+    kw[:solution] = mom_messages(() -> (o = StochSimulOptions(solution); check_stoch_simul_options(o); o))
+    if get(kw, :simulation_multiple, 7.0) < 1
+        println("The simulation horizon is shorter than the data. Dynare resets the simulation_multiple to 7.")
+        kw[:simulation_multiple] = 7.0
+    end
+    haskey(kw, :bandpass_passband) && (kw[:bandpass_filter] = true)
+    o = MomOptions(; kw...)
+    count((o.hp_filter > 0, o.one_sided_hp_filter > 0, o.bandpass_filter)) > 1 &&
+        error("method_of_moments: You cannot use more than one filter at the same time")
+    o.bartlett_kernel_lag >= 0 || error("method_of_moments: bartlett_kernel_lag must not be negative")
+    o.weighting_matrix_scaling_factor > 0 || error("method_of_moments: weighting_matrix_scaling_factor must be positive")
+    o.se_tolx > 0 || error("method_of_moments: se_tolx must be positive")
+    o.burnin >= 0 || error("method_of_moments: burnin must not be negative")
+    0 <= o.seed < 2^32 || error("method_of_moments: seed must be an integer between 0 and 2^32 - 1")
+    isempty(o.weighting_matrix) && error("method_of_moments: weighting_matrix is empty")
+    return check_mom_options(o)
 end

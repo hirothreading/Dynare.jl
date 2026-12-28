@@ -349,6 +349,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             matched_irfs!(context, field)
         elseif statementname == "matched_irfs_weights"
             matched_irfs_weights!(context, field)
+        elseif statementname == "matched_moments"
+            matched_moments!(context, field)
         elseif statementname == "method_of_moments"
             method_of_moments!(context, field, statements)
         elseif statementname == "model_comparison"

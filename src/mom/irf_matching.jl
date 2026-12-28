@@ -62,7 +62,8 @@ end
 """
     method_of_moments_results(context = context)
 
-The results of the last `method_of_moments` command ([`IRFMatchingResults`](@ref)), `nothing` if there is none.
+The results of the last `method_of_moments` command ([`IRFMatchingResults`](@ref), or [`MomentsResults`](@ref) for GMM and SMM), `nothing` if there is
+none.
 """
 method_of_moments_results(context::Context = context) = get(context.workspaces, :method_of_moments, nothing)
 
@@ -95,9 +96,35 @@ function calibrated_estimated_parameters(context::Context)
     end
 end
 
+# the checks of run.m that all the methods share: the priors (returns whether there are any), varobs, loglinear, trends
+function check_mom_inputs(context::Context, method::AbstractString)
+    varobs = context.work.observed_variables
+    without_prior = [p isa NoPrior for p in context.work.estimated_parameters.prior]
+    bayesian = !any(without_prior)
+    bayesian || all(without_prior) ||
+        error("method_of_moments: Estimation must be either fully Frequentist or fully Bayesian. Maybe you forgot to specify a prior distribution!")
+    isempty(varobs) && error("method_of_moments: VAROBS statement is missing!")
+    for v in varobs
+        is_endogenous(v, context.symboltable) || error("method_of_moments: $v (varobs) is not an endogenous variable")
+    end
+    allunique(varobs) || error("method_of_moments: a variable is declared more than once in varobs")
+    context.work.likelihood.loglinear &&
+        error("method_of_moments: The loglinear option is not supported. Please append the required logged variables as auxiliary equations.")
+    trends = context.modfileinfo.has_trends || !isempty(get(context.workspaces, :observation_trends, []))
+    trends && error("method_of_moments: $method does not allow for trend in data")
+    return bayesian
+end
+
+# the starting values with those of the option mode_file (Dynare.jl's order)
+function mom_mode_file(context::Context, options, names::Vector{String}, perm::Vector{Int}, x0::Vector{Float64})
+    path = mom_messages(() -> resolve_mode_file(options.mode_file, dirname(context.modfileinfo.modfilepath)))
+    x, _ = mom_messages(() -> check_mode_file(x0[perm], matlab_parameter_name.(names)[perm], read_mode_file(path), options.optimizers[1]))
+    return x[invperm(perm)]
+end
+
 # the starting values: estimated_params or estimated_params_init, then with use_calibration the calibrated values
 # (do_parameter_initialization.m; not a zero for an inverse gamma prior), then the prior means
-function irf_matching_initial_values(context::Context, use_calibration::Bool, bayesian::Bool)
+function irf_matching_initial_values(context::Context, use_calibration::Bool, bayesian::Bool, method::AbstractString = "IRF_MATCHING")
     ep = context.work.estimated_parameters
     x0 = [ismissing(v) ? NaN : Float64(v) for v in ep.initialvalue]
     if use_calibration
@@ -109,7 +136,7 @@ function irf_matching_initial_values(context::Context, use_calibration::Bool, ba
     end
     bayesian && (x0 = [isnan(v) ? μ : v for (v, μ) in zip(x0, declared_prior_means(ep))])
     any(isnan, x0) &&
-        error("method_of_moments: Frequentist IRF_MATCHING requires all estimated parameters to be initialized, either in an estimated_params or estimated_params_init-block!")
+        error("method_of_moments: Frequentist $method requires all estimated parameters to be initialized, either in an estimated_params or estimated_params_init-block!")
     return x0
 end
 
@@ -355,45 +382,37 @@ end
 
 """
     method_of_moments!(context, field, statements = []; irf_draws = nothing, optimize = irf_matching_optimize,
-                       cmaes_rng = Random.default_rng(), mh_rng = MHDefaultRandom(), ntasks = mode_search_default_ntasks())
+                       cmaes_rng = Random.default_rng(), mh_rng = MHDefaultRandom(), smm_shocks = nothing, ntasks = mode_search_default_ntasks())
 
-The command `method_of_moments` with `mom_method = irf_matching`: the parameters of `estimated_params` that bring the model's impulse responses
+The command `method_of_moments`. With `mom_method = GMM` or `SMM`: [`gmm_smm_estimation!`](@ref). With `mom_method = irf_matching`: the parameters of `estimated_params` that bring the model's impulse responses
 closest to those of the block `matched_irfs`, weighted by it and by `matched_irfs_weights`; with priors, the mode of the
 posterior kernel and, with `mh_replic > 0`, its MCMC. Ported from matlab/+mom/run.m (Dynare 7.2). The results are an
 [`IRFMatchingResults`](@ref) ([`method_of_moments_results`](@ref)); the parameters and the variances of the shocks are left at the mode, or at the
 posterior mean after an MCMC. `statements`: all those of the `.mod` file, for the option `use_calibration` of `estimated_params_init`, which
 MATLAB keeps in `options_`.
 
-`mom_method = GMM` and `SMM`, `irf_matching_file` and the options listed in `mom_options.jl` raise an error.
+`irf_matching_file` and the options listed in `mom_options.jl` raise an error.
 
 The other keywords are for the parity tests: MATLAB's shocks of the IRFs at order 2 ([`irf_matching_objective`](@ref)), its optimizer's
-path, its draws of CMA-ES and of the MCMC; `ntasks`: the parallel tasks of the finite differences.
+path, its draws of CMA-ES and of the MCMC; `smm_shocks`: the normal numbers of SMM ([`SMMShocks`](@ref)), for example MATLAB's; `ntasks`: the parallel tasks of the finite differences.
 """
 function method_of_moments!(context::Context, field::AbstractDict, statements::AbstractVector = []; irf_draws = nothing,
                             optimize = irf_matching_optimize, cmaes_rng = Random.default_rng(), mh_rng::MHRandomSource = MHDefaultRandom(),
-                            ntasks::Integer = mode_search_default_ntasks())
+                            smm_shocks = nothing, ntasks::Integer = mode_search_default_ntasks())
     is_discretionary_policy(context) && error_with_discretionary_policy("method_of_moments")
     options = mom_options(field["options"])
+    # estimated_params_init(use_calibration), which MATLAB keeps in options_
+    before = collect(Iterators.takewhile(s -> s !== field, statements))
+    use_calibration = any(s -> s["statementName"] == "estimated_params_init" && get(s, "use_calibration_initialization", false) in (true, 1), before)
+    options.method == "IRF_MATCHING" ||
+        return gmm_smm_estimation!(context, options, before, use_calibration; smm_shocks = smm_shocks, optimize = optimize, cmaes_rng = cmaes_rng, ntasks = ntasks)
     ep = context.work.estimated_parameters
-    varobs = context.work.observed_variables
     println("\n==== Method of Moments Estimation (IRF_MATCHING) ====\n")
     # the checks of run.m, in its order
     length(ep) == 0 && error("method_of_moments: You need to provide an 'estimated_params' block!")
     isempty(matched_irfs(context)) &&
         error("method_of_moments: You need to provide a 'matched_irfs' block for 'mom_method=IRF_MATCHING'!")
-    without_prior = [p isa NoPrior for p in ep.prior]
-    bayesian = !any(without_prior)
-    bayesian || all(without_prior) ||
-        error("method_of_moments: Estimation must be either fully Frequentist or fully Bayesian. Maybe you forgot to specify a prior distribution!")
-    isempty(varobs) && error("method_of_moments: VAROBS statement is missing!")
-    for v in varobs
-        is_endogenous(v, context.symboltable) || error("method_of_moments: $v (varobs) is not an endogenous variable")
-    end
-    allunique(varobs) || error("method_of_moments: a variable is declared more than once in varobs")
-    context.work.likelihood.loglinear &&
-        error("method_of_moments: The loglinear option is not supported. Please append the required logged variables as auxiliary equations.")
-    trends = context.modfileinfo.has_trends || !isempty(get(context.workspaces, :observation_trends, []))
-    trends && error("method_of_moments: IRF_MATCHING does not allow for trend in data")
+    bayesian = check_mom_inputs(context, "IRF_MATCHING")
     options.nodisplay && (GRAPH_DISPLAY[] = false)
     data = irf_matching_data(context)
     length(data.data) < length(ep) &&
@@ -402,14 +421,10 @@ function method_of_moments!(context::Context, field::AbstractDict, statements::A
     names = String.(get_parameter_names(ep))
     results = IRFMatchingResults(names = names, data = data, bayesian = bayesian)
     # the starting values
-    use_calibration = any(s -> s["statementName"] == "estimated_params_init" && get(s, "use_calibration_initialization", false) in (true, 1),
-                          Iterators.takewhile(s -> s !== field, statements))
     x0 = irf_matching_initial_values(context, use_calibration, bayesian)
     perm = matlab_parameter_order(ep)
     if !isempty(options.mode_file)
-        path = mom_messages(() -> resolve_mode_file(options.mode_file, dirname(context.modfileinfo.modfilepath)))
-        x, _ = mom_messages(() -> check_mode_file(x0[perm], matlab_parameter_name.(names)[perm], read_mode_file(path), options.optimizers[1]))
-        x0 = x[invperm(perm)]
+        x0 = mom_mode_file(context, options, names, perm, x0)
     end
     if bayesian && options.plot_priors && !options.nograph
         append!(results.files, plot_priors(context = context, formats = options.graph_format).files)

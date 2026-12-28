@@ -465,7 +465,7 @@ im_behaviour() = Dict(split(l, " | "; limit = 2)[1] => String(split(l, " | "; li
             for a in (1, 3, 6, 7, 10, 12, 102)
                 @test occursin("mode_compute = $a", message(estimated, irfs, replace(command, "mode_compute = 0" => "mode_compute = $a")))
             end
-            @test occursin("mom_method = GMM is not supported", message(estimated, irfs, "method_of_moments(mom_method = GMM, datafile = 'x.csv');\nmatched_moments; y; end;\n"))
+            @test occursin("mode_compute = 13 (lsqnonlin", message(estimated, irfs, "method_of_moments(mom_method = GMM, datafile = 'x.csv');\nmatched_moments; y; end;\n"))
             # options without effect are accepted
             @test message(estimated, irfs, option("lyapunov = doubling, schur_vec_tol = 1e-10")) == "no error"
             # no priors: only for this command

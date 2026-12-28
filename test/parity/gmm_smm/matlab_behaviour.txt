@@ -1,0 +1,39 @@
+# method_of_moments(mom_method = GMM or SMM): variations of one model, one line each: name | outcome
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+reference | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055317046380615569; J = 3.3190227828369343; model = [2.7777777777777786 3.7176274018379285 1.4619883040935677 0]
+reference_smm | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055533567506443136; J = 3.808016057584672; model = [3.4904552333594183 3.5062862721646768 1.691961030204689 -0.14364477419016655]
+order2_linear | error: Unrecognized field name "ghxx".
+order2_linear_smm | error: Unrecognized field name "ghs2".
+order3 | error: Unrecognized field name "verbosity".
+order4 | error: method_of_moments: Perturbation orders higher than 3 are not implemented for GMM estimation, try using SMM!
+k_order_solver | error: Unrecognized field name "verbosity".
+hp_filter | error: method_of_moments: HP filtering of data is only supported for SMM.
+one_sided_hp_filter | error: method_of_moments: One-sided HP filtering of data is only supported for SMM.
+bandpass_filter | error: method_of_moments: Bandpass filtering of data is only supported for SMM.
+bandpass_default | error: Unrecognized field name "passband".
+two_filters | error: Dynare: preprocessing failed
+no_matched_moments | error: method_of_moments: You need to provide a 'matched_moments' block for 'mom_method=GMM'!
+not_observed | error: method_of_moments: You specified moments involving x, but it is not a varobs!
+third_moment | error: method_of_moments: GMM does not yet support product moments higher than 2. Change your 'matched_moments' block!
+mixed_priors | error: method_of_moments: Estimation must be either fully Frequentist or fully Bayesian. Maybe you forgot to specify a prior distribution!
+measurement_error | error: method_of_moments: GMM estimation does not support measurement error(s) yet. Please specify them as a structural shock!
+calibrated_measurement_error | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055317046380615569; J = 3.3190227828369343; model = [2.7777777777777786 3.7176274018379285 1.4619883040935677 0]
+not_initialized | error: method_of_moments: Frequentist GMM requires all estimated parameters to be initialized, either in an estimated_params or estimated_params_init-block!
+outside_bounds | error: Initial value(s) of rho are outside parameter bounds. Potentially, you should set prior_trunc = 0. If you used the mode_file-option, check whether your mode-file is consistent with the priors.
+few_moments | error: method_of_moments: There must be at least as many moments as parameters for a GMM estimation!
+two_blocks | runs: data = [0.53450364508417003 0.60095223149167509 -0.0021979679492802415]; Q = 0.055101589116747215; J = 3.3060953470048329; model = [2.7777777777777786 3.7176274018379285 1.8462823725981625]
+just_identified | runs: data = [0.53450364508417003 0.60095223149167509]; Q = 0.054314420457365412; J = none; model = [2.7777777777777786 3.7176274018379285]
+nobs_vector | error: method_of_moments: Recursive estimation is not supported. Please set an integer as 'nobs'!
+nobs_too_large | error: makedataset: nobs (100) cannot be greater than the last date in the dataset (60)!
+no_datafile | error: Dynare: preprocessing failed
+weights_size | error: method_of_moments: 'weighting_matrix' must be square and have 4 rows and columns!
+weights_negative | error: method_of_moments: Specified 'weighting_matrix' is not positive definite. Check whether your model implies stochastic singularity!
+weights_name | error: Unrecognized function or variable 'weighting_matrix'.
+bad_start | error: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+penalized_no_prior | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055317046380615569; J = 3.3190227828369343; model = [2.7777777777777786 3.7176274018379285 1.4619883040935677 0]
+prior | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055317046380615569; J = 3.3190227828369343; model = [2.7777777777777786 3.7176274018379285 1.4619883040935677 0]
+prior_mh_replic | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.15191259283440775; J = 9.1147555700644656; model = [2.285919616795228 3.0854821778128962 1.1061399917215775 0]
+mh_replic | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055317046380615569; J = 3.3190227828369343; model = [2.7777777777777786 3.7176274018379285 1.4619883040935677 0]
+search | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.05515684561996085; J = 3.3094107371976511; model = [1.0000065807380163 0.59189973384633821 0.0012836395503373194 0]
+smm_correlation_bounds | runs: data = [0.53450364508417003 0.60095223149167509 0.11415717188779116 0.013417063549200022]; Q = 0.055407078298580575; J = 3.799342511902668; model = [3.4904552333594183 3.7508223926942157 1.8796685537749325 -0.14086587160703928]

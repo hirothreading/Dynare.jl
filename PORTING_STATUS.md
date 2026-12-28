@@ -90,10 +90,10 @@ file).
 | `filter_initial_state` | block | partial |  | `test/parity/calib_smoother` (`fs_cs_initstate`) | For `calib_smoother` and the shock decompositions. `estimation` raises an error; not supported with OccBin or `smoother_redux`. |
 | `bvar_density` | command | ported |  | `test/parity/bvar` (log marginal density, prior and posterior at 1e-9) | 2026-12-28. From matlab/+bvar/density.m and toolbox.m (`src/bvar.jl`). An improper prior gives NaN with a message (Known discrepancies, "BVAR"). |
 | `bvar_irf` | command | ported |  | `test/parity/bvar` (on MATLAB's draws, 1e-9) | 2026-12-28. From matlab/+bvar/irf.m. MATLAB's responses after the first period are not those of the VAR: reproduced (Known discrepancies, "BVAR"). |
-| `matched_moments` | block | missing |  | |  |
+| `matched_moments` | block | ported |  | `test/parity/gmm_smm/test_gmm_smm.jl` | Duplicates dropped as MATLAB; a second block replaces the first (as MATLAB's driver). |
 | `matched_irfs` | block | ported |  | `test/parity/irf_matching/test_irf_matching.jl` | Values and weights, `overwrite`, several blocks (`src/mom/matched_irfs.jl`). An expression in parentheses is evaluated as Julia code (a vector defined on a line of the `.mod` file works; MATLAB indexing `x(1:3)` and anonymous functions don't). |
 | `matched_irfs_weights` | block | ported |  | `test/parity/irf_matching/test_irf_matching.jl` | 2026-12-28. |
-| `method_of_moments` | command | partial |  | `test/parity/irf_matching/test_irf_matching.jl` | `mom_method = irf_matching` at orders 1 and 2, with or without priors: mode search (`mode_compute` and `additional_optimizer_steps` 0, 2, 4, 5, 8, 9, 101), `mode_file`, `mode_check`, `verbose`, Hessian, standard errors, Laplace approximation, random-walk MCMC with `mh_tune_jscale`, diagnostics and modified harmonic mean, the table and the graphs. Results: `Dynare.method_of_moments_results()`. Errors: `GMM`, `SMM` and their options, `irf_matching_file`, order 3 and `k_order_solver` (MATLAB stops too), `tex`, `dirname`, `load_mh_file`, `mh_recover`, `load_results_after_load_mh`, `mh_initialize_from_previous_mcmc*`, `mh_posterior_mode_estimation`, other samplers, `posterior_sampler_options`, `qz_zero_threshold`, optimizers 1, 3, 6, 7, 10, 12, 102. No effect in MATLAB either (a message): `lyapunov*`, `schur_vec_tol`, `posterior_max_subsample_draws`, `no_posterior_kernel_density`. |
+| `method_of_moments` | command | partial |  | `test/parity/irf_matching/test_irf_matching.jl`, `test/parity/gmm_smm/test_gmm_smm.jl` | **`mom_method = GMM`** (orders 1 to 3, pruned) **and `SMM`** (orders 1 to 3, with or without pruning, measurement errors, filters), 2026-12-28: `weighting_matrix` (`DIAGONAL`, `OPTIMAL`, `IDENTITY_MATRIX`, a `.mat` file) in stages, `weighting_matrix_scaling_factor`, `bartlett_kernel_lag`, `penalized_estimator`, `prefilter`, `first_obs`, `nobs`, missing data, optimizers 0, 2, 4, 5, 8, 9, 101, `mode_file`, `mode_check`, `verbose`, standard errors by finite differences (`se_tolx`), J test, table; results in a `MomentsResults`. Errors: `mode_compute = 13` (lsqnonlin, MATLAB's default with the Optimization Toolbox: `mode_compute` must be given), 1, 3, 6, 7, 10, 12, 102, `analytic_standard_errors`, `analytic_jacobian`, order 4 and above, `mh_replic > 0` with priors, `xls_*`, `tex`, `dirname`, `lyapunov_doubling_tol` and `lyapunov_complex_threshold` other than the default for GMM at orders 2 and 3. No effect in MATLAB either (a message): `logdata`, `lyapunov`, `cova_compute`, the options of IRF matching and of the MCMC, those of SMM with GMM. **`mom_method = irf_matching`** at orders 1 and 2, with or without priors: mode search (`mode_compute` and `additional_optimizer_steps` 0, 2, 4, 5, 8, 9, 101), `mode_file`, `mode_check`, `verbose`, Hessian, standard errors, Laplace approximation, random-walk MCMC with `mh_tune_jscale`, diagnostics and modified harmonic mean, the table and the graphs. Results: `Dynare.method_of_moments_results()`. Errors (IRF matching): `irf_matching_file`, order 3 and `k_order_solver` (MATLAB stops too), `tex`, `dirname`, `load_mh_file`, `mh_recover`, `load_results_after_load_mh`, `mh_initialize_from_previous_mcmc*`, `mh_posterior_mode_estimation`, other samplers, `posterior_sampler_options`, `qz_zero_threshold`, optimizers 1, 3, 6, 7, 10, 12, 102. No effect in MATLAB either (a message): `lyapunov*`, `schur_vec_tol`, `posterior_max_subsample_draws`, `no_posterior_kernel_density`. |
 | `model_comparison` | command | ported |  | `test/parity/model_comparison` (31 cases on MATLAB's densities, 1e-9, and the printed text; SW2007 with four parameters against a restricted version, and NKM with the PKF against linear NKM, estimated by Dynare.jl at MATLAB's modes, 1e-9; three models with Dynare.jl's own modes, 1e-2) | From matlab/estimation/model_comparison.m (`src/estimation/model_comparison.jl`, `model_comparison!`). Results in `context.workspaces[:model_comparison]` (`ModelComparisonResults`; `r["m1"].Posterior_Model_Probability`). The densities of the other models come from `<model>/output/<model>.jls` (Dynare.jl) or, if there is none, `<model>/Output/<model>_results.mat` (MATLAB). `marginal_density` holds for the later `model_comparison` commands of the file, as in MATLAB. Not ported: the LaTeX table (no `tex` option in Dynare.jl). |
 | `shock_decomposition` | command | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (17 MATLAB runs, fs2000 and SW2007), `test/parity/sw2007/test_sw2007.jl` | Ported 2026-12-20 from matlab/shock_decomposition/shock_decomposition.m (`src/shock_decomposition.jl`); results in `results.estimation.shock_decomposition`, accessor `Dynare.shock_decomposition(var)`. Tested: `parameter_set`, `datafile`, `first_obs`, `nobs`, `init_state`, `use_shock_groups`, `nograph`, the `prefilter` error. `with_epilogue` raises an error (the preprocessor's JSON has no epilogue block; `fs_sd_epilogue` is `@test_broken`); `loglinear`, `diffuse_filter`, `diffuse_kalman_tol`, `xls_sheet`, `xls_range` raise errors; the pinned preprocessor rejects `kalman_algo`, `kalman_tol`, `forecast_type` and `use_shock_groups=default` here. Graphs through the smoother (2026-12-23, `test/parity/shock_decomposition_graphs`): as MATLAB (shock_decomposition.m sets `options_.nograph = true`, `plot_priors = 0` before evaluate_smoother.m) no prior densities and no smoother graphs; with OccBin, the OccBin smoother's figures "OccBin smoothed shocks" (whatever `nograph`), compared value by value (NKM: within 6.0e-13). SW2007: the graph files other than the decomposition's own charts equal MATLAB's (prior_mean without `nograph`, calibration, after an estimation). |
 | `shock_groups` | block | ported |  | `test/parity/shock_decomposition/test_shock_decomposition.jl` (3 runs) | Grouping as plot_shock_decomposition.m's `make_the_groups`. |
@@ -518,8 +518,8 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
      (S1), the small commands `rplot`, `dynatype`, `dynasave`, save/load of parameters (S2).
      Done 2026-12-28, second batch: the slice sampler and the sampler options (E4), `data(file=)` and `init2shocks` (E3),
      `perfect_foresight_controlled_paths` (P1), IRF matching (E6, E7).
-     Done 2026-12-28, third batch: `analytic_derivation` in `estimation` and `osr` (E8).
-  3. Next: `dsge_var` (E5b); identification (I1 to I3); GMM/SMM (E9, E10); GSA (G1 to G3);
+     Done 2026-12-28, third batch: `analytic_derivation` in `estimation` and `osr` (E8); GMM and SMM (E9, E10).
+  3. Next: `dsge_var` (E5b); identification (I1 to I3); GSA (G1 to G3);
      `shock_paths` (P2); particle filters and recursive estimation.
   4. Need the user's decision: the Julia form of MATLAB user functions and objects (`posterior_function(function=)`, IRF
      transformation files, `data(series=)`, `database`); a Sobol sequence and a least-squares optimizer (new dependencies or
@@ -3592,6 +3592,53 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
   - *Not done*: SolvOpt (101) with the gradient (MATLAB uses it there too: an error here); second derivatives in mode -1; `lik_init` 4 and 5; the
     maximum-likelihood parts of Dynare's test files (no estimation without priors here); where newrat is stopped after two iterations (NKM, Smets and Wouters) only
     the replay is tested.
+- **E9 and E10, GMM and SMM (`matched_moments`, `method_of_moments(mom_method = GMM | SMM)`)** (2026-12-28; agent's port, inspected by the lead;
+  `test/parity/gmm_smm`: 1548 checks and 1 broken with the pinned preprocessor, 1551 and 1 with the 7.2 build, on the M4). Ported from matlab/+mom/run.m,
+  matched_moments_block.m, get_data_moments.m, objective_function.m (without the analytic derivatives), optimal_weighting_matrix.m, mode_compute_gmm_smm.m,
+  standard_errors.m (finite differences), Jtest.m, transform_prior_to_laplace_prior.m, default_option_mom_values.m, print_info_on_estimation_settings.m,
+  display_comparison_moments_irfs.m (Dynare 7.2) in `src/mom/` (`matched_moments.jl`, `moments_objective.jl`, `gmm_smm.jl`, `gmm_smm_display.jl`). The pruned
+  state space at orders 2 and 3, the simulation, the filters and the optimizers are those of the other commands. Nine models (An and Schorfheide's, an RBC with
+  measurement errors and missing data, Smets and Wouters with 9 parameters and 22 moments, the NKM without its constraint at order 2). The moments of the data,
+  the weighting matrices, the bounds, and the objective with its error codes and model moments at 7 or 8 fixed points of each variant: 1e-9. At MATLAB's
+  estimates: standard errors and covariance 1e-5, the J statistic and its p-value 1e-9. MATLAB's searches replayed stage by stage. SMM gets MATLAB's normal numbers
+  from files. Results: `Dynare.method_of_moments_results()`, a `MomentsResults`.
+  - *Fixtures from MATLAB with a correction of one line*, named in the file headers (`use_replaced_dynare72.m`): the cases at order 3 (`ansch_orders`, `ansch_smm`,
+    `rbc_gmm`), because stock Dynare 7.2 stops at order 3 and with `k_order_solver` with `Unrecognized field name "verbosity"` (pydynare #884, confirmed; the copy of
+    default_option_mom_values.m sets that field, which only decides what is printed); `rbc_me`, where `bounded_shock_support` cuts the lower tail of the measurement
+    errors twice in stock run.m (#452, read in the code) and both tails in the copy, as Dynare.jl.
+  - *The fixtures of the three order-3 cases are not reproducible to the bit* (the lead's rerun of the scripts, 2026-12-28): MATLAB's results at order 3 differ in
+    the last bit between two runs (1e-16 in the moments and the objective), which becomes 4e-11 and 4e-10 in the standard errors and covariances (compared at
+    1e-5), 3e-10 in the J statistic of `rbc_gmm` (compared at 1e-9: a thin margin) and 6e-8 in its optimal weighting matrix (not compared). The test passes
+    with either set (1548 and 1 broken). All the other files of the folder came out identical.
+  - *Listed as ill conditioned, by cause* (measured-noise criterion; `noise.csv`, `noise_replays.csv` by the folder's scripts): the replays of the searches by
+    csminwel alone (`ansch_gmm`, `sw_gmm`, `nkm_gmm`; the updates of the inverse Hessian amplify rounding along a search: MATLAB's own replay moves by up to 1.5e-5
+    when its start is nudged by 1e-13), and the ends of Dynare.jl's own five searches. On `sw_gmm` the check at the end asserts little (MATLAB's own end moves by 3.8
+    around 47); the replay is the stronger check there. One listed quantity fails the criterion on arm64 and is `@test_broken` there: a model moment at the end of
+    the search of `ansch_prior` (gap 2.0e-3, bound 7.5e-4; the objective there is within 7.4e-6 of MATLAB's). x86_64: not yet known.
+  - *Not compared*: the optimal weighting matrix of `rbc_gmm` (18 moments of a model with one shock, collinear to 1e-7 even when centered: gaps of 3e-10 to
+    1.5e-9 were measured against a rule of 1e-9); the standard errors and the J test that follow from it are compared. The full optimal matrix of the other cases
+    is compared at 1e-9 of the scale of each entry (`sqrt(W_ii W_jj)`), as the Hessian of `test/parity/hessian`.
+  - *Settings of the test models changed after a first run* (README of the folder), because the case was degenerate in MATLAB itself or its weighting matrix was
+    rounding noise: the parameters of `ansch_smm_search` (MATLAB's search ended on two bounds), the sample and scaling of `sw_gmm` and `nkm_gmm`, `prefilter = 1` in
+    the RBC cases, `mode_check_neighbourhood_size = 0.3` in `ansch_prior`.
+  - *Known discrepancies*: a linear model with `order = 2` stops in MATLAB (`Unrecognized field name "ghxx"`, SMM `"ghs2"`): Dynare.jl gives the moments of the
+    linear solution. `mode_check` with `penalized_estimator`: mode_check.m adds the change of the penalty to its second curve instead of taking it out; Dynare.jl
+    takes it out. `bandpass_filter` without values with SMM stops in MATLAB (`"passband"`): Dynare.jl uses [6, 32]. Calibrated measurement errors are ignored by GMM
+    without a word in MATLAB: Dynare.jl warns. With priors, `mh_replic > 0` runs an MCMC on the distance in MATLAB (undocumented for GMM and SMM): an error here. A
+    `.mat` file without the variable `weighting_matrix`: MATLAB's own message isn't reached; Dynare.jl gives it. The default `mode_compute` is 13 (lsqnonlin) in the
+    manual, 5 in MATLAB without the Optimization Toolbox: an error here unless the option is given.
+  - *For the user's decision*: the factor `1 + 1/simulation_multiple` of SMM (pydynare #454, read in the code). MATLAB's standard errors lack it (its line would
+    make them smaller, where the asymptotic covariance of SMM is larger by that factor), and Jtest.m multiplies the statistic by it where the usual statistic is divided by
+    it. Dynare.jl gives MATLAB's numbers for now.
+  - *SMM's random numbers*: Dynare.jl draws from `MersenneTwister(seed)`: the same numbers in every run and evaluation, but not MATLAB's;
+    `method_of_moments!(context, field; smm_shocks = SMMShocks(structural, measurement))` takes MATLAB's. The stream may change between Julia versions.
+  - *Manual against code*: "For SMM and IRF matching, you can choose an arbitrary order": stock 7.2 stops at order 3 and above. `oo_.mom.weighting_info` holds `Sw`
+    and `Woptflag` only with GMM and SMM. The results of `verbose` are in `oo_.mom.verbose.gmm_stage_<i>_iter_<j>`. (`docs/src/orig` of this repository is an older
+    manual, with other names for the results.)
+  - *Test changed by the lead*: the check of `test/parity/irf_matching` that `mom_method = GMM` is refused now checks the error on `mode_compute = 13`.
+  - *Not done*: `analytic_standard_errors`, `analytic_jacobian`, lsqnonlin, the MCMC with GMM or SMM, order 4 and above for SMM. Codes 180, 43, 44, 71 and 72 have
+    no parity point here. No benchmark: the moments of the shocks (`gaussian_moments_kron`) are recomputed at every evaluation at orders 2 and 3, a place to look
+    for speed.
 - **IRF matching (`matched_irfs`, `matched_irfs_weights`, `method_of_moments(mom_method = irf_matching)`)** (2026-12-28; agent's port,
   inspected by the lead: the four MATLAB scripts rerun by the lead give the committed inputs, fixtures, noise measurements and
   behaviour record; `test/parity/irf_matching`, 581 checks pass with both preprocessors, M4). Ported from matlab/+mom/run.m (the

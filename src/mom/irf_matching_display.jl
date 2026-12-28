@@ -4,14 +4,20 @@
 function print_irf_matching_settings(options::MomOptions, npar::Int, nmoments::Int, bayesian::Bool)
     println("---------------------------------------------------")
     println("$(bayesian ? "Bayesian" : "Frequentist") Impulse Response Function Matching with")
+    print_mom_optimizers(options)
+    println("  - number of matched IRFs: $nmoments")
+    println("  - number of parameters: $npar\n")
+    return nothing
+end
+
+# the optimizers and the order of the solution
+function print_mom_optimizers(options::MomOptions)
     for (k, a) in enumerate(options.optimizers)
         println("  $(k == 1 ? "- optimizer (mode_compute" : "            (additional_optimizer_steps")=$a): $(MOM_OPTIMIZER_NAMES[a])" *
                 (options.silent_optimizer ? " (silent)" : ""))
     end
     o = options.solution
     println("  - stochastic simulations with perturbation order: $(o.order)" * (o.order > 1 && o.pruning ? " (with pruning)" : ""))
-    println("  - number of matched IRFs: $nmoments")
-    println("  - number of parameters: $npar\n")
     return nothing
 end
 

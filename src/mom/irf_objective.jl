@@ -131,6 +131,7 @@ end
 # MATLAB's get_error_message.m for the codes of this objective
 function irf_matching_error_message(code::Integer)
     code == 8 && return "NaN or Inf values in the derivatives of the model"
+    code == 9 && return "k_order_pert was unable to compute the solution"
     code == 19 && return "The steadystate file did not compute the steady state"
     code == 22 && return "The steady state has NaNs or Inf."
     code == 20 && return "Impossible to find the steady state. Either the model doesn't have a steady state, there are an infinity of steady states, or the guess values are too far from the solution"
@@ -140,6 +141,9 @@ function irf_matching_error_message(code::Integer)
     code == 41 && return "one (many) parameter(s) do(es) not satisfy the lower bound"
     code == 42 && return "one (many) parameter(s) do(es) not satisfy the upper bound"
     code == 50 && return "Likelihood is Inf"
+    code == 177 && return "the sum of squared residuals is Inf"
+    code == 178 && return "the sum of squared residuals is NaN"
+    code == 180 && return "SMM: simulation resulted in NaN/Inf. You may need to enable pruning."
     code == 181 && return "IRF Matching: simulated IRFs were explosive. Either reduce the shock size, use pruning, or set the approximation order to 1."
     return estimation_error_message(code)
 end

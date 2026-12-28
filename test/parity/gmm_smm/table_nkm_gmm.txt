@@ -1,0 +1,23 @@
+# the table of display_comparison_moments_irfs.m, case nkm_gmm
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+
+
+Comparison of matched data moments and model moments (GMM)
+Moment                   Data      Model
+E[yg]               0.9995881  1.0000052
+E[inom]             1.0100628  1.0077933
+E[pi]               1.0062614  1.0051815
+E[yg*yg]            0.0000352  0.0000353
+E[inom*inom]        0.0000338  0.0000337
+E[pi*pi]            0.0000087  0.0000085
+E[yg*inom]          0.0000048  0.0000046
+E[yg*pi]            0.0000082  0.0000079
+E[inom*pi]          0.0000143  0.0000142
+E[yg*yg(-1)]        0.0000148  0.0000180
+E[inom*inom(-1)]    0.0000272  0.0000272
+E[pi*pi(-1)]        0.0000070  0.0000072
+E[inom*pi(-1)]      0.0000145  0.0000145
+E[pi*inom(-1)]      0.0000113  0.0000117
+E[inom*inom(-4)]    0.0000173  0.0000180
+E[pi*pi(-4)]        0.0000032  0.0000037
