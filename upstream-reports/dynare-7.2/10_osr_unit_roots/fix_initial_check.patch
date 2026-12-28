@@ -1,0 +1,11 @@
+--- a/matlab/+osr/run.m	2026-12-28 00:52:45
++++ b/matlab/+osr/run.m	2026-12-28 00:52:45
+@@ -133,7 +133,7 @@
+     %% do initial checks
+     [loss,info]=osr.objective(par_0,M_,oo_,options_,i_params,inv_order_var(i_var),W(i_var,i_var));
+ end
+-if info~=0
++if info(1)~=0
+     print_info(info, options_.noprint, options_);
+ else
+     if ~options_.noprint

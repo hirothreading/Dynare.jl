@@ -1,0 +1,9 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare discretion_welfare
+CHECK ERROR: Unrecognized field name "ghxx".
+CHECK in evaluate_planner_objective line 155
+CHECK in driver line 160
+CHECK in dynare line 300
+== dynare discretion_welfare -DORDER=1
+CHECK conditional welfare 0.0097178642, unconditional 0.0098160651

@@ -1,0 +1,14 @@
+--- a/matlab/optimal_policy/dyn_ramsey_static.m	2026-12-28 00:45:56
++++ b/matlab/optimal_policy/dyn_ramsey_static.m	2026-12-28 00:45:56
+@@ -149,7 +149,10 @@
+ if inst_nbr == 1
+     r1 = sqrt(resids1'*resids1);
+ else
+-    [~,r] = qr([A y]');
++    % put first the rows of A that determine the multipliers (column pivoting of A'), so that the last row of
++    % the R factor is the residual of the other first order conditions, whatever the order of declaration
++    [~,~,p] = qr(full(A)',0);
++    [~,r] = qr([A(p,:) y(p)]');
+     k = size(A,1)+(1-inst_nbr:0);
+     r1 = r(end,k)';
+ end

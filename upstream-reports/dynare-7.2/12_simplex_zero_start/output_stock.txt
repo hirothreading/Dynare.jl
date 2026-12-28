@@ -1,0 +1,7 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== simplex_loop
+CHECK stopped: more than 2000 evaluations
+CHECK evaluations: 2001, distinct points: 2
+CHECK   x = 0 1
+CHECK   x = 0.00025 1

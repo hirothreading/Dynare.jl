@@ -1,0 +1,11 @@
+--- a/matlab/optimal_policy/evaluate_planner_objective.m	2026-12-28 00:48:10
++++ b/matlab/optimal_policy/evaluate_planner_objective.m	2026-12-28 00:48:10
+@@ -425,7 +425,7 @@
+         fprintf(['\nevaluate_planner_objective: Shock values for periods not contained in the initial information set (t=1) have been provided.\n' ...
+             'evaluate_planner_objective: Note that they will be ignored.\n'])
+     end
+-    shock_indices=find(periods==1);
++    shock_indices=find(arrayfun(@(s) any(s.periods==1), M_.det_shocks)); % positions in det_shocks, not in the list of periods
+     if any(cellfun(@(x) ~strcmp(x, 'level'), { M_.det_shocks(shock_indices).type }))
+         fprintf('\nevaluate_planner_objective: Shock values need to be specified in level.\n')
+     end

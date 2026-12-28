@@ -1,0 +1,12 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare lagged_instrument
+CHECK r on s(-1):  -0.341921
+CHECK r on x(-1):   0.390767
+CHECK r on ex   :   0.976916
+CHECK s on s(-1):  -0.069842
+CHECK s on x(-1):   0.079820
+CHECK s on ex   :   0.199549
+CHECK x on s(-1):  -0.091276
+CHECK x on x(-1):   0.104316
+CHECK x on ex   :   0.260789

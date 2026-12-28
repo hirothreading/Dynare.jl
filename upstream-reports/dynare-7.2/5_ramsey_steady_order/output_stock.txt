@@ -1,0 +1,13 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare ramsey_order
+CHECK c = 1.02455917
+CHECK k = 3.11139028
+CHECK n = 0.88069577
+CHECK y = 1.33569820
+CHECK z = 0.00000000
+== dynare ramsey_order -DZFIRST=0
+CHECK ERROR: Ramsey: The solution to the static first order conditions for optimal policy could not be found. Either the model doesn't have a steady state, there are an infinity of steady states,  or the guess values are too far from the solution
+CHECK in print_info line 33
+CHECK in steady line 143
+CHECK in driver line 397

@@ -1,0 +1,12 @@
+--- a/matlab/optimal_policy/evaluate_planner_objective.m	2026-12-28 00:48:53
++++ b/matlab/optimal_policy/evaluate_planner_objective.m	2026-12-28 00:48:53
+@@ -77,6 +77,9 @@
+ % along with Dynare.  If not, see <https://www.gnu.org/licenses/>.
+ 
+ dr = oo_.dr;
++if options_.discretionary_policy
++    options_.order = 1; % the solution is linear; discretionary_policy.m has restored the order of the file
++end
+ if isempty(options_.qz_criterium)
+     options_.qz_criterium = 1+1e-6;
+ end

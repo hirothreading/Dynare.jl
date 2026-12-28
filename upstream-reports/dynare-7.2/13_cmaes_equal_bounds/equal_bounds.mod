@@ -1,0 +1,23 @@
+// OSR with CMA-ES (opt_algo = 9) and equal bounds for one of the two parameters (gy is kept at 0.5).
+var pi y i;
+varexo e;
+parameters g gy;
+g = 1.5; gy = 0.5;
+model(linear);
+pi = 0.99*pi(+1) + 0.1*y + e;
+y = y(+1) - (i - pi(+1));
+i = g*pi + gy*y;
+end;
+shocks;
+var e; stderr 1;
+end;
+optim_weights;
+pi 1;
+y 1;
+end;
+osr_params g gy;
+osr_params_bounds;
+g, 1.1, 3;
+gy, 0.5, 0.5;
+end;
+osr(order=1, irf=0, nograph, opt_algo=9);

@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== sylvester_check
+CHECK residual of v = d + beta*H1'*v*H1 (the equation wanted):  1.93
+CHECK residual of v = d + beta*H1*v*H1  (H1 for H1'):           4.46e-16
+CHECK with g = beta*H1: residual of the equation wanted:         4.44e-16
+CHECK engine: retcode 0
+CHECK engine: largest root of the rule 0.5807, residual of the model equations 1.11e-12

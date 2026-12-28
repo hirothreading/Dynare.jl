@@ -2799,8 +2799,10 @@ Still open:
   - *MATLAB fault, reproduced so that the iterations match:* where the doubling algorithm diverges, the fallback
     `SylvesterHessenbergSchur` is called with `beta*H1'` but solves `v = d + g'*v*h`: it uses `H1` in the place of
     `H1'` (checked by running MATLAB's own routine: residual 1.6e-15 with `g'`, 0.15 with `g`). It changes the path of
-    the iterations, and the result only if `qz_criterium` accepts an explosive rule. Reached in 34 of the 98 random
-    problems. Not in pydynare's list. A candidate for a report.
+    the iterations and can change the outcome at the default `qz_criterium` (corrected 2026-12-28: on the 3-equation problem of
+    `upstream-reports/dynare-7.2/9_discretion_sylvester_fallback` the installed engine ends with info 62 where the corrected one finds a
+    stable rule that satisfies the model; a random search also gave the opposite case). Reached in 34 of the 98 random
+    problems. Not in pydynare's list. Report drafted.
   - #320 confirmed: when both Sylvester solvers fail MATLAB stops on an unset output; Dynare.jl has its own message.
     #322 confirmed: the test of the order in `stoch_simul.m` can't fail; the preprocessor rejects `order > 1` and
     `loglinear` before.
@@ -3049,6 +3051,15 @@ Still open:
     stop the others, as `sim1_purely_static.m`.
   - Not tried on models without lags: OccBin, an MCMC and the optimizers, `conditional_forecast`, `shock_decomposition`. The global
     methods (`src/global/`) and the old GMRES code read row 3 of the lead-lag incidence and will fail without a clear error.
+
+- **Draft reports of the faults of Dynare 7.2 found in optimal policy and the optimizers** (2026-12-28, the user's request;
+  `upstream-reports/dynare-7.2/5_...` to `14_...`, drafted by an agent and read by the lead; none posted). All ten faults, and the two
+  small ones folded into reports 5 and 10, were confirmed again on the stock files with a minimal reproducer each. Fixes tested on the
+  reproducers only for 5 to 10, 12 and 14; none for 11 (the sign is set in the preprocessor) and 13 (a choice). Two are in pydynare's
+  list and credited (#324, #90). Corrections to earlier notes of this file: the wrong initial shock (report 6) concerns the approximated
+  welfare after `stoch_simul` with deterministic shocks (`get_initial_state`), not the perfect foresight branch; the missing `phi` of
+  the installed `nk_ramsey_osr.mod` is in its `steady_state_model` block; for report 8 the order must be set to 1 for discretion (leaving
+  discretion out of the test of line 148 alone fails on `ghs2`). Dynare's `master` and its issue tracker were not read for these ten.
 
 ## Known bugs found while porting (not yet fixed)
 

@@ -1,0 +1,11 @@
+--- a/matlab/optimization/cmaes.m	2026-12-28 01:05:05
++++ b/matlab/optimization/cmaes.m	2026-12-28 01:05:05
+@@ -427,7 +427,7 @@
+     flgWarnOnEqualFunctionValues = myevalbool(opts.WarnOnEqualFunctionValues);
+     flgEvalParallel = myevalbool(opts.EvalParallel);
+     stopOnEqualFunctionValues = myeval(opts.StopOnEqualFunctionValues);
+-    arrEqualFunvals = zeros(1,10+N);
++    arrEqualFunvals = -inf(1,10+N); % no generation recorded yet
+     flgDiagonalOnly = myeval(opts.DiagonalOnly);
+     flgActiveCMA = myeval(opts.CMA.active);
+     noiseHandling = myevalbool(opts.Noise.on);

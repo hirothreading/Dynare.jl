@@ -1,0 +1,14 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== TWO=0, UTILITY=0
+CHECK status = 1
+CHECK r, periods 1 to 8:  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100
+== TWO=0, UTILITY=1
+CHECK status = 0
+CHECK r, periods 1 to 8:  -0.0033  -0.0062  -0.0085  -0.0099  -0.0084  -0.0067  -0.0053  -0.0042
+== TWO=1, UTILITY=0
+CHECK status = 1
+CHECK r, periods 1 to 8:  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100  -0.0100
+== TWO=1, UTILITY=1
+CHECK status = 1
+CHECK r, periods 1 to 8:   0.0020   0.0020   0.0020   0.0020   0.0020   0.0020   0.0020   0.0020

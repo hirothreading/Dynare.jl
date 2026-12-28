@@ -1,0 +1,7 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== equalfunvals_start
+CHECK seed 34: x =  2.00000, f = 1.3198e-14  generations  42, stop: tolfun
+CHECK seed 41: x =  2.00000, f = 5.128e-13   generations  54, stop: tolfun
+CHECK seed 47: x =  2.00000, f = 2.4603e-15  generations  45, stop: tolfun
+CHECK seed 53: x =  2.00000, f = 2.2109e-12  generations  45, stop: tolfun

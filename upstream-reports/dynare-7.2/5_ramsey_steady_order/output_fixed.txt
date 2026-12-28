@@ -1,0 +1,14 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare ramsey_order
+CHECK c = 1.02455933
+CHECK k = 3.11139182
+CHECK n = 0.88069586
+CHECK y = 1.33569851
+CHECK z = 0.00000000
+== dynare ramsey_order -DZFIRST=0
+CHECK c = 1.02455933
+CHECK k = 3.11139182
+CHECK n = 0.88069586
+CHECK y = 1.33569851
+CHECK z = 0.00000000

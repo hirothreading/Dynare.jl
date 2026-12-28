@@ -1,0 +1,11 @@
+--- a/matlab/discretionary_policy/discretionary_policy_engine.m	2026-12-28 00:45:57
++++ b/matlab/discretionary_policy/discretionary_policy_engine.m	2026-12-28 00:45:57
+@@ -216,7 +216,7 @@
+ Q=bigw(instr_id,instr_id);
+ % Adjust for possible lags in instruments by creating auxiliary equations
+ A6=-AAlag(:,instr_id);
+-aux=any(A6);
++aux=any(A6,1);
+ AuxiliaryVariables_nbr=sum(aux);
+ ny=eq_nbr;
+ m=eq_nbr+AuxiliaryVariables_nbr;

@@ -1,0 +1,7 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare equal_bounds (stopped after 120 s)
+OPTIMAL SIMPLE RULE
+OSR: Initial value of the objective function: 1.65289
+== h0_loop
+CHECK after 1000000 steps: H0 = [2.47033e-323 0], max(H0)/min(H0) = Inf

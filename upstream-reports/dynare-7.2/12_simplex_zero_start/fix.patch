@@ -1,0 +1,11 @@
+--- a/matlab/optimization/simplex_optimization_routine.m	2026-12-28 00:48:10
++++ b/matlab/optimization/simplex_optimization_routine.m	2026-12-28 00:48:10
+@@ -564,7 +564,7 @@
+     fc_init = fc_init + 1;
+     if check_delta
+         while ~nopenalty_flag
+-            if y(j)~=0
++            if point(j)~=0
+                 delta(j) = delta(j)/1.1;
+             else
+                 zero_delta = zero_delta/1.1;

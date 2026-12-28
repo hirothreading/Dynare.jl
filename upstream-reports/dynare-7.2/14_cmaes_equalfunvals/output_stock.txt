@@ -1,0 +1,7 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== equalfunvals_start
+CHECK seed 34: x =  2.29793, f = 0.088764    generations   2, stop: equalfunvals
+CHECK seed 41: x =  1.20000, f = 0.64        generations   1, stop: equalfunvals
+CHECK seed 47: x =  1.20000, f = 0.64        generations   1, stop: equalfunvals
+CHECK seed 53: x =  1.20000, f = 0.64        generations   1, stop: equalfunvals

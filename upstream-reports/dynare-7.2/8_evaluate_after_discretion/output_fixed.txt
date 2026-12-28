@@ -1,0 +1,4 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== dynare discretion_welfare
+CHECK conditional welfare 0.0097178642, unconditional 0.0098160651

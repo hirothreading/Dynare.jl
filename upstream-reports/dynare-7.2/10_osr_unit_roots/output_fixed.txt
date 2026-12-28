@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== ROOTS=1
+CHECK objective at the end: 100000000.100000, g = 1.5000
+CHECK theoretical variance of r1 in stoch_simul: Inf
+== ROOTS=2
+CHECK objective at the end: 100000000.100000, g = 1.5000
+CHECK theoretical variance of r1 in stoch_simul: NaN
