@@ -340,6 +340,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "mshocks"
             mshocks!(context, field)
             modfileinfo.has_shocks = true
+        elseif statementname == "model_diagnostics"
+            model_diagnostics!(context, field)
+        elseif statementname == "model_info"
+            model_info!(context, field)
         elseif statementname == "load_params_and_steady_state"
             load_params_and_steady_state(context, field)
         elseif statementname in LATEX_MODEL_STATEMENTS

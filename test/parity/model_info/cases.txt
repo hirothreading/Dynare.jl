@@ -1,0 +1,59 @@
+# name|model file|statements added before the commands|commands, separated by blanks
+basic|basic||model_diagnostics model_info model_info(block_static) model_info(block_dynamic) model_info(block_static,incidence) model_info(block_dynamic,incidence)
+basic_order1|basic|stoch_simul(order=1,irf=0,noprint,nomoments);|model_diagnostics
+sw2007|sw2007||model_diagnostics model_info model_info(block_static,incidence) model_info(block_dynamic,incidence)
+nkm|nkm||model_diagnostics model_info model_info(block_static,incidence) model_info(block_dynamic,incidence)
+bkk|bkk||model_info model_info(incidence,block_dynamic) model_info(incidence,block_static) model_diagnostics
+nkm3_back|NKM_3_back||model_info model_info(block_static,incidence) model_info(block_dynamic,incidence) model_diagnostics
+nkm3_forward|NKM_3_forward||model_info model_info(block_static,incidence) model_info(block_dynamic,incidence) model_diagnostics
+example2_suite|example2_block_model_diag||model_diagnostics
+example2_block|example2_block_start||model_diagnostics
+example2_noblock|example2_block_start||model_diagnostics
+bkk_noblock|bkk||model_diagnostics
+absent|absent||model_diagnostics model_info model_info(block_static) model_info(block_dynamic)
+collinear_names|md_collinear_names||model_diagnostics
+redundant|md_redundant||model_diagnostics model_info(block_static,incidence)
+unit_root|unit_root||model_diagnostics
+zero_coefficient|zero_coefficient||model_diagnostics
+wrong_ss|wrong_ss||model_diagnostics
+wrong_ss_nocheck|wrong_ss|steady(nocheck);|model_diagnostics
+no_steady_state|no_steady_state||model_diagnostics
+inf_ss|md_inf_ss||model_diagnostics
+ss_inf|md_ss_inf||model_diagnostics
+ss_nan|md_ss_nan||model_diagnostics
+ss_model|ss_model||model_diagnostics
+undefined_parameter|undefined_parameter||model_diagnostics
+inf_jacobian|inf_jacobian||model_diagnostics
+nan_jacobian|nan_jacobian||model_diagnostics
+complex_jacobian|complex_jacobian||model_diagnostics
+inf_exo|inf_exo||model_diagnostics
+inf_aux_exo|md_inf_aux_exo||model_diagnostics
+inf_exo_lag|inf_exo_lag||model_diagnostics
+hessian_inf|hessian_inf||model_diagnostics
+trends|trends||model_diagnostics model_info model_info(block_static,incidence) model_info(block_dynamic,incidence)
+loglinear|ss_model|stoch_simul(loglinear,order=1,irf=0,nomoments,noprint);|model_diagnostics
+occbin_exo|md_occbin_exo||model_diagnostics
+static_dynamic|static_dynamic||model_diagnostics
+block_recursive|md_block_recursive||model_diagnostics
+ramsey|ramsey||model_diagnostics model_info
+ramsey_inf|ramsey_inf||model_diagnostics model_info
+ramsey_inst_equal|md_ramsey_inst_equal||model_diagnostics
+ramsey_inst_fewer|md_ramsey_inst_fewer||model_diagnostics
+ramsey_no_inst|md_ramsey_ssm_no_inst||model_diagnostics
+ramsey_multipliers|mi_ramsey_multipliers||model_info
+ramsey_no_orig_expr|mi_ramsey_no_orig_expr||model_info
+aux|mi_aux||model_info model_info(block_static) model_info(block_dynamic)
+static_aux|mi_static_aux||model_info
+diff_lags_leads|diff_lags_leads||model_info
+diff_lead|diff_lead||model_info
+exo_lag|mi_exo_lag||model_info
+log_variable|mi_log_variable||model_info
+no_static_variable|mi_no_static||model_info
+no_static|mi_no_static_option||model_info(block_static) model_info(block_dynamic)
+lead_no_derivative|mi_block_lead_no_derivative||model_info(block_dynamic)
+singular_dynamic|mi_singular_block_dynamic||model_info(block_dynamic) model_info
+state_order|mi_static_incidence_state_order||model_info(block_static,incidence) model_info(block_dynamic,incidence)
+static_only|mi_static_only||model_info
+static_only_block|mi_static_model_block_incidence||model_info(block_dynamic,incidence)
+both|basic||model_info(block_static,block_dynamic,incidence)
+incidence_only|basic||model_info(incidence)

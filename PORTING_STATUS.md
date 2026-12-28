@@ -60,8 +60,8 @@ file).
 | `homotopy_setup` | block | partial |  | | JSON statement name: `homotopy`. |
 | `steady_state_model` | block | ported |  | `test/parity/steady_check` (b01, b03-b07, p01-p06), `test/parity/resid`, `test/test_steadystate.jl` | Complete blocks and blocks that set parameters as MATLAB 7.2. **Deliberate difference, partial blocks** (a block that does not assign every endogenous variable): Dynare.jl solves the unassigned variables numerically from their `initval` values, re-evaluating the block at each iterate (a documented Dynare.jl feature, `solve_partial_block!`); MATLAB 7.2 raises an error (fixtures b03, p03), so those two cases are compared with MATLAB's steady state of the same model from the complete-block cases (b01, p04). With `nocheck` a partial block behaves as in MATLAB (block values, the others at `initval`, no solve; p01, p05). With `ramsey_model` the block is conditional on `instruments`; without `instruments` a partial block is solved numerically, as for other models (MATLAB: info 85). |
 | `check` | command | ported |  | `test/parity/steady_check` (eigenvalues of 30 cases, counts, rank) | `dynare_check!` (`src/check.jl`): eigenvalues from LinearRationalExpectations' `first_order_solver!`, rank condition from its Schur vectors; printed as MATLAB; `Dynare.check_results(context)`. Option `solve_algo` supported, `qz_zero_threshold` raises an error. Eigenvalues of modulus >= 1e6 (Inf in MATLAB) are only counted. `noprint` (and `print`) stays in force for the commands that follow, as MATLAB's `options_.noprint` (2026-12-24, `test/parity/noprint`). |
-| `model_diagnostics` | command | missing |  | |  |
-| `model_info` | command | missing |  | |  |
+| `model_diagnostics` | command | ported |  | `test/parity/model_info` (text line by line, ranks and singular values 1e-9) | Ported from matlab/model_diagnostics.m, display_problematic_vars_Jacobian.m, test_for_deep_parameters_calibration.m, compute_nullspace.m (`src/model_info.jl`). Stores nothing in MATLAB; here `context.workspaces[:model_diagnostics]` (`ModelDiagnosticsResults`). No option. `model(block)`: whole Jacobian, by blocks with the keyword `block = true`. External `_steadystate.m`: clear error (2026-12-28) |
+| `model_info` | command | ported |  | `test/parity/model_info` (text line by line; blocks exactly) | Ported from matlab/model_info.m, subst_auxvar.m (`src/model_info.jl`). `block_static`, `block_dynamic`, `incidence`; the blocks are those of the preprocessor binary that ran, read from its bytecode. Stores nothing in MATLAB; here `context.workspaces[:model_info]` (`ModelInfoResults`) (2026-12-28) |
 | `print_bytecode_dynamic_model` | command | missing |  | `test/parity/small_commands2` (the error) | 2026-12-28: a clear error naming the command (bytecode files: nothing to port). |
 | `print_bytecode_static_model` | command | missing |  | `test/parity/small_commands2` (the error) | 2026-12-28: a clear error naming the command. |
 | `perfect_foresight_setup` | command | ported |  | `test/parity/perfect_foresight` (setup_endo/setup_exo/terminal of groups s, g) | `periods`, `first/last_simulation_period`, `datafile` (CSV twin), `endval_steady`, `endval_steady_nocheck` (rejected by the 7.0 jll: s07 `@test_broken`). Without `steady` the terminal point is the `initval` point (MATLAB). |
@@ -2666,7 +2666,8 @@ Decided by the user on 2026-12-22:
     (930), the pinned build 907. On the 924, `model/json` and `model/julia` of the new build are byte-identical to the
     stock binary's. The new build rejects one file that the pinned build accepts (`s17_solver_without_setup`, which
     MATLAB rejects too) and accepts 24 that the pinned build rejects (7.2 options).
-  - Different from the stock binary, in what Dynare.jl doesn't read: the bytecode files, and for 59 models the block
+  - Different from the stock binary (corrected 2026-12-28: `model_info` now reads the block bytecode, and on Dynare's test suite 332 of 802
+    models have other blocks, see "`model_info` and `model_diagnostics`"): the bytecode files, and for 59 models the block
     decomposition that the preprocessor prints (for example 7 feedback variables against 5): the stock binary is
     built with GCC, this one with clang, and the heuristic depends on the standard library's containers. A MATLAB
     Dynare run with `block` would get other blocks from this build. The warning about variables that
@@ -3243,6 +3244,41 @@ Still open:
   - **A weakness of some tests, noticed by the agent, to check:** a preprocessor error under `dynare(..., "stoponerror")` returns no
     context without throwing, so a test that only looks for an error message could pass falsely; the new test also checks the
     context.
+
+- **`model_info` and `model_diagnostics`** (2026-12-28; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the
+  committed fixtures; `test/parity/model_info`, 58 cases, 719 checks pass and 2 are broken with the pinned preprocessor, 697 and 2 with
+  the 7.2 build, plus 4 + 7 checks, M4).
+  - *The block decomposition* is in neither the JSON nor the Julia files; both binaries write the block bytecode
+    (`<model>/model/bytecode/block/{static,dynamic}.cod`), which `read_block_bytecode` reads (checked on Dynare's test suite with the
+    local 7.2 build: all 1415 files give the blocks that the same binary writes in `driver.m`). The blocks are those of the binary that
+    ran. **The local 7.2 build differs from the stock binary for 332 of 802 models of the test suite** (type, content or order inside a
+    block; the 59 noted on 2026-12-27 counted only what the preprocessor prints on this repository's files), 9 of them in the new
+    folder, `sw2007` and `nkm` included: for those MATLAB's blocks are compared with the pinned binary only. Not checked: whether the
+    x86_64 pinned binary gives the same blocks.
+  - `model(block)` can't be known from the Julia output: the command always checks the whole Jacobian;
+    `model_diagnostics!(context; block = true)` does MATLAB's check by blocks.
+  Known discrepancies (all in MATLAB's text; Dynare.jl prints the right name where MATLAB prints a wrong one or stops):
+  - `subst_auxvar.m` (`model_info`): (a) type 3, the auxiliary variable of the first lag of a shock is shown one lag too far (`e(-1)` in the model: `e(-2)`);
+    (b) type 8 without `orig_index` (`diff(log(y))`): `diff(`; (c) type 9 (lag of a `diff`): `orig_index`, the number of a variable, is used as a position in
+    `M_.aux_vars`: characters that are no name, or "Index exceeds the number of array elements"; (d) type 11, from reading only (no test model has it: the preprocessor
+    turned `diff(y(+1))` and `diff(y(+2))` into leads of `y`): the same, and the undefined variable `lags`. Kept as MATLAB: type 8 is shown without its lag (`diff(y)` for `diff(y(-1))`).
+  - `model_info.m`: stops ("Unrecognized field name "orig_expr"") for a Ramsey model none of whose auxiliary variables has an original expression; stops ("Index
+    exceeds...") in `block_dynamic` when the only lead is inside `steady_state()`.
+  - `display_problematic_vars_Jacobian.m`: before a shock it prints the `lag of`/`lead of` of the line before, or stops ("Unrecognized function or variable
+    'type_string'") when there is none; the auxiliary variable of a lagged shock gets the name of the endogenous variable with the shock's number, that of a lead
+    an incomplete line; in the dynamic model the equation of a multiplier is printed with `%s` (from reading only: no test).
+  - `evaluate_steady_state.m` in debug mode (which `model_diagnostics` sets): reproduced for the numerical solver (number of blocks, return code of `trust_region.m`, Inf/NaN
+    in the start values), not for `ramsey_model`, nor for `model(linear)`, which MATLAB solves directly (the JSON doesn't tell). For solve_algo 1, 2, 6, 7, 8, 12 the
+    line says that the solver failed, without a code.
+
+  Manual against code: none found for the two commands (`incidence` alone is an error in the code, as the survey said).
+  pydynare's `DYNARE_BUGS.md` has no entry on `model_info` or `model_diagnostics`: the faults above were found here, each but (d) and the `%s` in a MATLAB run.
+  Found on the way, not changed:
+  - `steady` on `example2_block_model_diag.mod` (Dynare's test, `rho = 1`): the static equations of `a` and `b` are `0 = 0`. MATLAB's `dynare_solve.m` passes over a
+    non-square block that holds at the start; Dynare.jl's `block_solve!` gives up the decomposition when the pattern is structurally singular, solves the whole model and
+    fails (`example2_suite`, `@test_broken`).
+  - `ramsey_inst_equal` (`@test_broken`: the steady state only): the start values are the solution, and the function that `csolve` solves is 1e-17 for every value of
+    the instrument. MATLAB stays at the start; Dynare.jl moves `c` by 3e-6 (within `solve_tolf`). With `steady(tolf=1e-11)` MATLAB succeeds and Dynare.jl raises error 81.
 
 ## Known bugs found while porting (not yet fixed)
 
