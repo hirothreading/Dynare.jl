@@ -458,6 +458,28 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     PATHSolver loads), and the `model_info` one above.
   - Speed: the ordinary likelihood was checked before and after the heteroskedastic filter, bits and time
     (`benchmark/RESULTS.md`, 2026-12-28): unchanged.
+  **Second batch of phase 6** (2026-12-28, branch `followups-2027-01-06`: the parameter derivatives at order 1, the slice sampler and the
+  sampler options, `data(file=)` and `init2shocks`, `perfect_foresight_controlled_paths`, IRF matching), **tested on the three set-ups**
+  (the lead's runs, all at the head `dd1ee4c`, except the Mac mini's full suite, at `c061fa4`, before the change of the two test files, which
+  were then run again there: 581 and 739 + 87 + 16):
+  - Mac mini (Julia 1.12), full suite in a clean copy: "Testing Dynare tests passed" with the pinned preprocessor and with
+    the 7.2 build, 122 test sets each.
+  - Mac Pro, Julia 1.13, full suite: passed with the pinned preprocessor and with the 7.2 build, 122 test sets each.
+  - Mac Pro, Julia 1.10, every file of the suite run separately: no file fails, 122 test sets, with each preprocessor.
+  - Found by the first run of the new tests on the Mac Pro (at `c061fa4`) and handled in the tests before the full runs (`dd1ee4c`), without a
+    change of a tolerance: a point of the IRF-matching test on the edge of the Blanchard and Kahn conditions, where rounding decides whether
+    the model has a solution, and the standard deviation at the end of one search, which fails the measured-noise criterion under Julia 1.13
+    on x86_64 (`@test_broken` there; entry "IRF matching" below); the finite-difference self-check of the parameter derivatives of Smets
+    and Wouters (`@test_broken` on x86_64; entry I0 below). The comparison rule of the IRF-matching test let an infinite value of MATLAB
+    match any value: corrected.
+  - The slice sampler, the sampler options, the `data` command, `init2shocks` and the controlled paths have the same counts on the three
+    set-ups. Parameter derivatives: 739 on the M4, 735 and 4 broken (Julia 1.13) and 737 and 2 broken (1.10) on the Mac Pro. IRF
+    matching: 581 on the M4, 577 and 2 broken of 579 (1.13) and 578 and 1 broken of 579 (1.10) on the Mac Pro.
+  - Differences between set-ups besides these: the known ones (csminwel, newrat, `stoch_simul`, the planner objective, `model_info`, the
+    estimation options and one `osr` count under Julia 1.10, the CMA-ES check and `g04` on x86_64, one `ramsey_constraints` check where
+    PATHSolver loads).
+  - Speed: not measured again; the batch adds commands and a sampler and doesn't touch the likelihood code (`benchmark/RESULTS.md`
+    stands).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
@@ -3357,6 +3379,12 @@ matlab/+identification/get_perturbation_params_derivs.m, get_perturbation_params
 models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the measured-noise criterion. Not supported (errors): order above 1, `loglinear`,
 `varexo_det`, `ramsey_policy` and `discretionary_policy` (which MATLAB allows in mode -1), models where a variable has no current value. (Agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the committed fixtures; 739 + 87 + 16 checks pass
   with both preprocessors, M4.)
+  - *The self-check against finite differences on x86_64* (the lead's runs on the Mac Pro, 2026-12-28): for Smets and Wouters the test compares the analytic derivatives with
+  Richardson-extrapolated finite differences of Dynare.jl's own solution, at the larger of 1e-9 and the distance of two extrapolations. Both are at the rounding floor of these
+  finite differences (about 1e-13 over a step of 1e-4), so the comparison is decided by noise: on the M4 `dghx` is 3.7e-9 from them against an estimate of 4.0e-9; on the Mac Pro
+  6.3e-9 against 5.2e-9 and `dOm` 1.72e-9 against 1.67e-9 under Julia 1.13, `dghx` 1.03e-8 against 9.3e-9 under Julia 1.10. `@test_broken` on x86_64 for these. The derivatives
+  themselves are within 5e-12 of MATLAB's on the three set-ups (modes 0 and 1). A bound with a stated margin for the rounding of the reference would be the sound test; changing
+  the criterion is a weakening of a test, so it waits for the user's yes.
   - *The model's own derivatives* come by default from forward differentiation of the generated functions (`source = :forward`, a small
     number type with a derivative, no dependency), not from the preprocessor's `*ParamsDerivs.jl` files (`source = :preprocessor`,
     supported): both binaries abort when they write those files for a model with `STEADY_STATE()` (the NKM is one), the pinned build
@@ -3557,7 +3585,19 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
   Not done or not checked:
   - GMM and SMM; the options listed as errors above; MATLAB's `_mode.mat` and `_mom_results.mat` are not written; no LaTeX.
   - The test-suite files (CET): all use an `irf_matching_file`, so none is in the tests. The slice sampler of the installed example's second estimation: replaced by the mode search and by the random walk.
-  - Julia 1.10 and 1.13, and the Mac Pro: not run. The replays of the searches are compared at 1e-10; they may need the measured-noise listing on another machine.
+  - On the Mac Pro (x86_64, Julia 1.13 and 1.10; the lead's runs of 2026-12-28): the replays of the searches hold at 1e-10 there too. Three things differ from the M4:
+    - *A point on the edge of the Blanchard and Kahn conditions* (`rbc_ml`, point `near3`): `make_fixtures.m` keeps its points 1e-6 inside the bounds, which puts the first
+      autoregressive root at 0.999999, the value of `qz_criterium`, so that the last bit of the eigenvalue decides. MATLAB counts it as explosive (code 3) on arm64 (the fixture)
+      and on x86_64 (R2025b on the Mac Pro, the same script run in a temporary folder); Dynare.jl gives code 3 on arm64, finds the eigenvalue equal to the criterium and solves the
+      model on x86_64 under Julia 1.13 (OpenBLAS 0.3.30), and under Julia 1.10 (OpenBLAS 0.3.23) LAPACK's `dgges` cannot reorder the decomposition (its error `n + 2`).
+      The selection rule is the same as in Dynare's `mjdgges` (`αr² + αi² < criterium² β²`): only the rounding of the QZ step differs. `@test_broken` on x86_64.
+    - *A failed generalized Schur decomposition is reported as code 8* ("NaN or Inf values in the derivatives of the model", `osr_failure` in `src/osr.jl`, which the objectives
+      of `osr` and of IRF matching share) where MATLAB's `dyn_first_order_solver.m` gives code 2 ("mjdgges dll returned an error"). The penalty is the same (0.1) and the objective
+      infinite in both; only the code and its message differ. Seen only at the point above under Julia 1.10. Not corrected yet.
+    - *The end of Dynare.jl's own search of `rbc_bayes`*: on x86_64 under Julia 1.13 one standard deviation at the mode is 4.5e-6 from MATLAB's where MATLAB's own end moves by
+      2.0e-7 (bound 2.0e-6): it fails the measured-noise criterion and is `@test_broken` there (6.7e-7 under Julia 1.10 on that machine, 9.3e-7 on the M4, within the bound; the
+      mode, the value, `Q` and the Laplace approximation are within their bounds on the three set-ups).
+    `im_close` of the test let an infinite value of MATLAB match any value of Dynare.jl (it hid the first case's finite objective): corrected, no other check changed.
   - `mh_tune_jscale` and `mcmc_jumping_covariance = prior_variance` run in the test but are not compared with MATLAB here; the MCMC and the mode search at order 2 have no test. Measurement errors in `estimated_params` don't change the IRFs and are not tested.
   - `mode_check` is not compared with MATLAB's grid values here (its grid function is tested in `estimation`'s tests). No timing was made.
 
