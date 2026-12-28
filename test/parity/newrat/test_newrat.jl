@@ -173,8 +173,9 @@ end
                        join([@sprintf("%.4f", d) for d in distance], ", "))
         # The end point depends on the platform's rounding (README.md): on x86_64 (Mac Pro, Julia
         # 1.13) newrat ends within 0.003 sd of MATLAB's despite the early divergence; on aarch64
-        # (Mac mini) it ends farther away, as measured
-        if Sys.ARCH == :x86_64
+        # (Mac mini) it ends farther away, as measured, with --check-bounds=yes (what Pkg.test passes up to
+        # Julia 1.12; the option changes the rounding) and within 0.01 sd without it (Julia 1.12)
+        if Sys.ARCH == :x86_64 || Base.JLOptions().check_bounds != 1
             @test all(abs.(distance) .<= 0.01)
         else
             @test_broken all(abs.(distance) .<= 0.01)
