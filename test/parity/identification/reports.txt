@@ -1,0 +1,3451 @@
+# What the identification commands print.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+##### as2007_prior_mean
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_strength
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_prior_mode
+
+======== Identification Analysis ========
+
+Testing prior mode
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_autocorr
+IDENTIFICATION: 'grid_nbr' needs to be even, hence it is reset to 102
+
+======== Identification Analysis ========
+
+Testing calibration
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-08).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-08).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-08).
+
+==== Identification analysis completed ====
+
+
+##### as2007_advanced
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+tau             [ kap            ]      0.9119105
+kap             [ tau            ]      0.9119105
+psi1            [ std_R          ]      0.8037188
+psi2            [ rhoR           ]      0.5516893
+rhoR            [ kap            ]      0.7101830
+rhog            [ rhoz           ]      0.5158590
+rhoz            [ std_z          ]      0.9473102
+rr_steady       [ gam_steady     ]      0.9330780
+pi_steady       [ gam_steady     ]      0.6859943
+gam_steady      [ rr_steady      ]      0.9330780
+std_R           [ psi1           ]      0.8037188
+std_g           [ std_z          ]      0.8499801
+std_z           [ rhoz           ]      0.9473102
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+tau             [ kap             std_R          ]      0.9416776
+kap             [ tau             psi2           ]      0.9356891
+psi1            [ tau             std_R          ]      0.9368966
+psi2            [ rhoR            std_z          ]      0.6438960
+rhoR            [ psi1            rhoz           ]      0.9195120
+rhog            [ rhoz            std_z          ]      0.7034319
+rhoz            [ rhoR            std_z          ]      0.9703651
+rr_steady       [ kap             gam_steady     ]      0.9698682
+pi_steady       [ kap             rr_steady      ]      0.7052259
+gam_steady      [ kap             rr_steady      ]      0.9675619
+std_R           [ tau             psi1           ]      0.9637309
+std_g           [ rhog            rhoz           ]      0.8761284
+std_z           [ psi2            rhoz           ]      0.9658982
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+tau             [ kap             rhoR            std_R          ]      0.9577068
+kap             [ tau             psi1            psi2           ]      0.9396830
+psi1            [ tau             rhog            std_R          ]      0.9482663
+psi2            [ rhog            rhoz            std_z          ]      0.7301332
+rhoR            [ tau             rhoz            std_R          ]      0.9528278
+rhog            [ psi2            rhoz            std_z          ]      0.7901271
+rhoz            [ psi2            rhog            std_z          ]      0.9861369
+rr_steady       [ kap             pi_steady       gam_steady     ]      0.9714254
+pi_steady       [ kap             rr_steady       std_z          ]      0.7056611
+gam_steady      [ kap             rr_steady       std_z          ]      0.9681591
+std_R           [ tau             psi1            rhoR           ]      0.9704389
+std_g           [ psi1            rhoR            rhog           ]      0.9174719
+std_z           [ psi2            rhog            rhoz           ]      0.9826881
+
+==== Identification analysis completed ====
+
+
+##### as2007_subsets
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_subsets_robust
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_no_estimated
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### qt_command
+
+======== Identification Analysis ========
+
+Testing calibration
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-10
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [nu,phi] are collinear!
+    [nu,pistar] are collinear!
+    [phi,pistar] are collinear!
+    [psi1,psi2,rhor,sig2r] are collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [nu,phi] are collinear!
+    [nu,pistar] are collinear!
+    [phi,pistar] are collinear!
+    [psi1,psi2,rhor,sig2r] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### qt_prior_mean
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [nu,betta] are PAIRWISE collinear!
+    [phi,betta] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,betta] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    [psi2,psi1] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [nu,betta] are PAIRWISE collinear!
+    [phi,betta] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,betta] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    [psi2,psi1] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [nu,betta] are PAIRWISE collinear!
+    [phi,betta] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,betta] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    [psi2,psi1] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [nu,betta] are PAIRWISE collinear!
+    [phi,betta] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,betta] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    [psi2,psi1] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### qt_ar10
+
+======== Identification Analysis ========
+
+Testing calibration
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+    sig2r is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+    sig2r is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [phi,nu] are PAIRWISE collinear!
+    [pistar,nu] are PAIRWISE collinear!
+    [pistar,phi] are PAIRWISE collinear!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+    sig2r is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_m2
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_m1
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-07
+    Tolerance level for selecting nonzero columns:         1e-05
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_1
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using kronecker products
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_0
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_prior_mean
+
+======== Identification Analysis ========
+
+Testing prior mean
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_strength
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kim2_prior_mean
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    dumpy is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+alph            [ theta          ]      0.7152939
+phi             [ theta          ]      1.0000000
+theta           [ phi            ]      1.0000000
+dumpy           [ --             ]      0.0000000
+
+==== Identification analysis completed ====
+
+
+##### kim2_strength
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    dumpy is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    dumpy is not identified!
+    [theta,phi] are PAIRWISE collinear!
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+alph            [ theta          ]      0.7152939
+phi             [ theta          ]      1.0000000
+theta           [ phi            ]      1.0000000
+dumpy           [ --             ]      0.0000000
+
+==== Identification analysis completed ====
+
+
+##### kim2_no_estimated
+
+The steadystate file changed the values for the following parameters: 
+s
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    s is not identified!
+    dumpy is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    s is not identified!
+    dumpy is not identified!
+    [phi,theta] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    s is not identified!
+    dumpy is not identified!
+    [phi,theta] are PAIRWISE collinear!
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_ea           [ as             ]      0.9997120
+alph            [ as             ]      0.9984362
+betae           [ alph           ]      0.9869770
+delta           [ as             ]      0.9920337
+as              [ SE_ea          ]      0.9997120
+s               [ --             ]      0.0000000
+theta           [ phi            ]      1.0000000
+phi             [ theta          ]      1.0000000
+dumpy           [ --             ]      0.0000000
+
+==== Identification analysis completed ====
+
+
+##### cgg_raw
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-13).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### cgg_normalized
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-13).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### cgg_raw_subsets
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-13).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### cgg_normalized_subsets
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-13).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### cgg_no_estimated
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+WARNING: Order condition for dMINIMAL failed: There are too many parameters or too few observable variables.
+         The number of minimal system elements with non-zero derivative is smaller than the number of parameters.
+         Either reduce the list of parameters, or increase number of observables.
+         Skip identification analysis based on minimal state space system.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    SIGR is not identified!
+    SIGA is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    SIGR is not identified!
+    SIGA is not identified!
+    [ETA,SUBSIDY] are collinear!
+    [THETA,PSI] are collinear!
+    [SE_epsa,SE_epsR,BETA] are collinear!
+    [SE_epsa,SE_epsR,PSIPIE] are collinear!
+    [SE_epsa,SE_epsR,PSIY] are collinear!
+    [SE_epsa,SE_epsR,THETA] are collinear!
+    [SE_epsa,SE_epsR,PSI] are collinear!
+    [SE_epsa,BETA,PSIPIE] are collinear!
+    [SE_epsa,BETA,PSIY] are collinear!
+    [SE_epsa,BETA,THETA] are collinear!
+    [SE_epsa,BETA,PSI] are collinear!
+    [SE_epsa,PSIPIE,PSIY] are collinear!
+    [SE_epsa,PSIPIE,THETA] are collinear!
+    [SE_epsa,PSIPIE,PSI] are collinear!
+    [SE_epsa,PSIY,THETA] are collinear!
+    [SE_epsa,PSIY,PSI] are collinear!
+    [SE_epsR,BETA,PSIPIE] are collinear!
+    [SE_epsR,BETA,PSIY] are collinear!
+    [SE_epsR,BETA,THETA] are collinear!
+    [SE_epsR,BETA,PSI] are collinear!
+    [SE_epsR,PSIPIE,PSIY] are collinear!
+    [SE_epsR,PSIPIE,THETA] are collinear!
+    [SE_epsR,PSIPIE,PSI] are collinear!
+    [SE_epsR,PSIY,THETA] are collinear!
+    [SE_epsR,PSIY,PSI] are collinear!
+    [BETA,PSIPIE,PSIY] are collinear!
+    [BETA,PSIPIE,THETA] are collinear!
+    [BETA,PSIPIE,PSI] are collinear!
+    [BETA,PSIY,THETA] are collinear!
+    [BETA,PSIY,PSI] are collinear!
+    [PSIPIE,PSIY,THETA] are collinear!
+    [PSIPIE,PSIY,PSI] are collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    SIGR is not identified!
+    SIGA is not identified!
+    [ETA,SUBSIDY] are collinear!
+    [THETA,PSI] are collinear!
+    [SE_epsa,SE_epsR,BETA] are collinear!
+    [SE_epsa,SE_epsR,PSIPIE] are collinear!
+    [SE_epsa,SE_epsR,PSIY] are collinear!
+    [SE_epsa,SE_epsR,THETA] are collinear!
+    [SE_epsa,SE_epsR,PSI] are collinear!
+    [SE_epsa,BETA,PSIPIE] are collinear!
+    [SE_epsa,BETA,PSIY] are collinear!
+    [SE_epsa,BETA,THETA] are collinear!
+    [SE_epsa,BETA,PSI] are collinear!
+    [SE_epsa,PSIPIE,PSIY] are collinear!
+    [SE_epsa,PSIPIE,THETA] are collinear!
+    [SE_epsa,PSIPIE,PSI] are collinear!
+    [SE_epsa,PSIY,THETA] are collinear!
+    [SE_epsa,PSIY,PSI] are collinear!
+    [SE_epsR,BETA,PSIPIE] are collinear!
+    [SE_epsR,BETA,PSIY] are collinear!
+    [SE_epsR,BETA,THETA] are collinear!
+    [SE_epsR,BETA,PSI] are collinear!
+    [SE_epsR,PSIPIE,PSIY] are collinear!
+    [SE_epsR,PSIPIE,THETA] are collinear!
+    [SE_epsR,PSIPIE,PSI] are collinear!
+    [SE_epsR,PSIY,THETA] are collinear!
+    [SE_epsR,PSIY,PSI] are collinear!
+    [BETA,PSIPIE,PSIY] are collinear!
+    [BETA,PSIPIE,THETA] are collinear!
+    [BETA,PSIPIE,PSI] are collinear!
+    [BETA,PSIY,THETA] are collinear!
+    [BETA,PSIY,PSI] are collinear!
+    [PSIPIE,PSIY,THETA] are collinear!
+    [PSIPIE,PSIY,PSI] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### fs2000_corr
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_e_a          [ CC_e_m_e_a     ]      0.5563067
+SE_e_m          [ CC_e_m_e_a     ]      0.7501980
+CC_e_m_e_a      [ SE_e_m         ]      0.7501980
+gam             [ SE_e_a         ]      0.0002783
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a     ]      0.6003767
+SE_e_m          [ SE_e_a          CC_e_m_e_a     ]      0.7714089
+CC_e_m_e_a      [ SE_e_a          SE_e_m         ]      0.8359076
+gam             [ SE_e_a          CC_e_m_e_a     ]      0.0004915
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a      gam            ]      0.6003768
+SE_e_m          [ SE_e_a          CC_e_m_e_a      gam            ]      0.7714090
+CC_e_m_e_a      [ SE_e_a          SE_e_m          gam            ]      0.8359077
+gam             [ SE_e_a          SE_e_m          CC_e_m_e_a     ]      0.0006396
+
+==== Identification analysis completed ====
+
+
+##### fs2000_corr_strength
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_e_a          [ CC_e_m_e_a     ]      0.5563067
+SE_e_m          [ CC_e_m_e_a     ]      0.7501980
+CC_e_m_e_a      [ SE_e_m         ]      0.7501980
+gam             [ SE_e_a         ]      0.0002783
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a     ]      0.6003767
+SE_e_m          [ SE_e_a          CC_e_m_e_a     ]      0.7714089
+CC_e_m_e_a      [ SE_e_a          SE_e_m         ]      0.8359076
+gam             [ SE_e_a          CC_e_m_e_a     ]      0.0004915
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a      gam            ]      0.6003768
+SE_e_m          [ SE_e_a          CC_e_m_e_a      gam            ]      0.7714090
+CC_e_m_e_a      [ SE_e_a          SE_e_m          gam            ]      0.8359077
+gam             [ SE_e_a          SE_e_m          CC_e_m_e_a     ]      0.0006396
+
+==== Identification analysis completed ====
+
+
+##### rbc_parameter
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+eps_z_sigma     [ eps_g_sigma    ]      0.4091946
+eps_g_sigma     [ eps_z_sigma    ]      0.4091946
+
+==== Identification analysis completed ====
+
+
+##### rbc_varexo
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_eps_z        [ SE_eps_g       ]      0.4091946
+SE_eps_g        [ SE_eps_z       ]      0.4091946
+
+==== Identification analysis completed ====
+
+
+##### fwd_empty_ghx
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    BETA is not identified!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    BETA is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    BETA is not identified!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    BETA is not identified!
+
+==== Identification analysis completed ====
+
+
+##### fwd_varobs_x
+
+======== Identification Analysis ========
+
+Testing prior mean
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    BETA is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    BETA is not identified!
+    [TAU,PSI] are PAIRWISE collinear!
+    [KAPPA,PSI] are PAIRWISE collinear!
+    [KAPPA,TAU] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### unit_root
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+WARNING: There are NaN in the dSPECTRUM matrix. Note that identification based on spectrum does not support non-stationary models (yet).
+         Skip identification analysis based on spectrum.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+rho             [ sigma_z        ]      0.6660064
+sigma_z         [ sigma_x        ]      0.9977451
+sigma_x         [ sigma_z        ]      0.9977451
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+rho             [ sigma_z         sigma_x        ]      0.9990581
+sigma_z         [ rho             sigma_x        ]      0.9999932
+sigma_x         [ rho             sigma_z        ]      0.9999924
+
+==== Identification analysis completed ====
+
+
+##### brock_autocorr
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### brock_mean
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [sigA,SE_eps_A] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_prior_mean
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_mode_0
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-08).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_strength
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+[Warning: Some of the parameters have no value (ccs, cinvs, crdpi) when using
+stoch_simul. If these parameters are not initialized in a steadystate file or a
+steady_state_model-block, Dynare may not be able to solve the model. Note that
+simul, perfect_foresight_setup, and perfect_foresight_solver do not
+automatically call the steady state file.] 
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### nkm_prior_mean
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_mode_m1
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_mode_0
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_prior_mean:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_strength:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_prior_mode:fixed
+
+======== Identification Analysis ========
+
+Testing prior mode
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_autocorr:fixed
+IDENTIFICATION: 'grid_nbr' needs to be even, hence it is reset to 102
+
+======== Identification Analysis ========
+
+Testing calibration
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-08).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-08).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-08).
+
+==== Identification analysis completed ====
+
+
+##### as2007_advanced:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+tau             [ kap            ]      0.9119105
+kap             [ tau            ]      0.9119105
+psi1            [ std_R          ]      0.8037188
+psi2            [ rhoR           ]      0.5516893
+rhoR            [ kap            ]      0.7101830
+rhog            [ rhoz           ]      0.5158590
+rhoz            [ std_z          ]      0.9473102
+rr_steady       [ gam_steady     ]      0.9330780
+pi_steady       [ gam_steady     ]      0.6859943
+gam_steady      [ rr_steady      ]      0.9330780
+std_R           [ psi1           ]      0.8037188
+std_g           [ std_z          ]      0.8499801
+std_z           [ rhoz           ]      0.9473102
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+tau             [ kap             std_R          ]      0.9416776
+kap             [ tau             psi2           ]      0.9356891
+psi1            [ tau             std_R          ]      0.9368966
+psi2            [ rhoR            std_z          ]      0.6438960
+rhoR            [ psi1            rhoz           ]      0.9195120
+rhog            [ rhoz            std_z          ]      0.7034319
+rhoz            [ rhoR            std_z          ]      0.9703651
+rr_steady       [ kap             gam_steady     ]      0.9698682
+pi_steady       [ kap             rr_steady      ]      0.7052259
+gam_steady      [ kap             rr_steady      ]      0.9675619
+std_R           [ tau             psi1           ]      0.9637309
+std_g           [ rhog            rhoz           ]      0.8761284
+std_z           [ psi2            rhoz           ]      0.9658982
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+tau             [ kap             rhoR            std_R          ]      0.9577068
+kap             [ tau             psi1            psi2           ]      0.9396830
+psi1            [ tau             rhog            std_R          ]      0.9482663
+psi2            [ rhog            rhoz            std_z          ]      0.7301332
+rhoR            [ tau             rhoz            std_R          ]      0.9528278
+rhog            [ psi2            rhoz            std_z          ]      0.7901271
+rhoz            [ psi2            rhog            std_z          ]      0.9861369
+rr_steady       [ kap             pi_steady       gam_steady     ]      0.9714254
+pi_steady       [ kap             rr_steady       std_z          ]      0.7056611
+gam_steady      [ kap             rr_steady       std_z          ]      0.9681591
+std_R           [ tau             psi1            rhoR           ]      0.9704389
+std_g           [ psi1            rhoR            rhog           ]      0.9174719
+std_z           [ psi2            rhog            rhoz           ]      0.9826881
+
+==== Identification analysis completed ====
+
+
+##### as2007_subsets:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1e-09).
+
+==== Identification analysis completed ====
+
+
+##### as2007_subsets_robust:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### as2007_no_estimated:fixed
+
+======== Identification Analysis ========
+
+Testing all current stderr and model parameter values
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [std_R,SE_e_R] are PAIRWISE collinear!
+    [std_g,SE_e_g] are PAIRWISE collinear!
+    [std_z,SE_e_z] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_m2:fixed
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_m1:fixed
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-07
+    Tolerance level for selecting nonzero columns:         1e-05
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_1:fixed
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using kronecker products
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_mode_0:fixed
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_prior_mean:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### kron_strength:fixed
+
+======== Identification Analysis ========
+
+Testing calibration
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+Evaluating simulated moment uncertainty ... please wait
+Doing 100 replicas of length 300 periods.
+Simulated moment uncertainty ... done!
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-12
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+
+    cyst is not identified!
+    dumpy is not identified!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    cyst is not identified!
+    gamst is not identified!
+    dumpy is not identified!
+    [nu,pist] are PAIRWISE collinear!
+    [phi,pist] are PAIRWISE collinear!
+    [phi,nu] are PAIRWISE collinear!
+    [sigz,SE_e_z] are PAIRWISE collinear!
+    [dumpyrhog,rhog] are PAIRWISE collinear!
+    SE_e_r is collinear w.r.t. all other parameters!
+    psi1 is collinear w.r.t. all other parameters!
+    psi2 is collinear w.r.t. all other parameters!
+    rhor is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### cgg_raw:fixed
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### cgg_normalized:fixed
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    PIESTAR is collinear w.r.t. all other parameters!
+    PSIPIE is collinear w.r.t. all other parameters!
+    PSIY is collinear w.r.t. all other parameters!
+    RHOR is collinear w.r.t. all other parameters!
+    ETA is collinear w.r.t. all other parameters!
+
+==== Identification analysis completed ====
+
+
+##### cgg_raw_subsets:fixed
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   No
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### cgg_normalized_subsets:fixed
+
+======== Identification Analysis ========
+
+Testing ML Starting value
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-13
+    Tolerance level for selecting nonzero columns:         1e-06
+    Tolerance level for selecting nonzero singular values: 1e-02
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-13).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1e-13).
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 4):
+
+    [PSIPIE,PSIY,RHOR] are collinear!
+    [PIESTAR,PSIPIE,PSIY,ETA] are collinear!
+    [PIESTAR,PSIPIE,RHOR,ETA] are collinear!
+    [PIESTAR,PSIY,RHOR,ETA] are collinear!
+
+==== Identification analysis completed ====
+
+
+##### fs2000_corr:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_e_a          [ CC_e_m_e_a     ]      0.5563067
+SE_e_m          [ CC_e_m_e_a     ]      0.7501980
+CC_e_m_e_a      [ SE_e_m         ]      0.7501980
+gam             [ SE_e_a         ]      0.0002783
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a     ]      0.6003767
+SE_e_m          [ SE_e_a          CC_e_m_e_a     ]      0.7714089
+CC_e_m_e_a      [ SE_e_a          SE_e_m         ]      0.8359076
+gam             [ SE_e_a          CC_e_m_e_a     ]      0.0004915
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a      gam            ]      0.6003768
+SE_e_m          [ SE_e_a          CC_e_m_e_a      gam            ]      0.7714090
+CC_e_m_e_a      [ SE_e_a          SE_e_m          gam            ]      0.8359077
+gam             [ SE_e_a          SE_e_m          CC_e_m_e_a     ]      0.0006396
+
+==== Identification analysis completed ====
+
+
+##### fs2000_corr_strength:fixed
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+SE_e_a          [ CC_e_m_e_a     ]      0.5563067
+SE_e_m          [ CC_e_m_e_a     ]      0.7501980
+CC_e_m_e_a      [ SE_e_m         ]      0.7501980
+gam             [ SE_e_a         ]      0.0002783
+
+Collinearity patterns with 2 parameter(s)
+Parameter       [ Expl. params                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a     ]      0.6003767
+SE_e_m          [ SE_e_a          CC_e_m_e_a     ]      0.7714089
+CC_e_m_e_a      [ SE_e_a          SE_e_m         ]      0.8359076
+gam             [ SE_e_a          CC_e_m_e_a     ]      0.0004915
+
+Collinearity patterns with 3 parameter(s)
+Parameter       [ Expl. params                                   ]       cosn
+SE_e_a          [ SE_e_m          CC_e_m_e_a      gam            ]      0.6003768
+SE_e_m          [ SE_e_a          CC_e_m_e_a      gam            ]      0.7714090
+CC_e_m_e_a      [ SE_e_a          SE_e_m          gam            ]      0.8359077
+gam             [ SE_e_a          SE_e_m          CC_e_m_e_a     ]      0.0006396
+
+==== Identification analysis completed ====
+
+
+##### sw_prior_mean:fixed
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_mode_0:fixed
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-08
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1e-08).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### sw_strength:fixed
+
+After computing the steadystate, the following parameters are still NaN: 
+ccs  
+cinvs
+crdpi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+[Warning: Some of the parameters have no value (ccs, cinvs, crdpi) when using
+stoch_simul. If these parameters are not initialized in a steadystate file or a
+steady_state_model-block, Dynare may not be able to solve the model. Note that
+simul, perfect_foresight_setup, and perfect_foresight_solver do not
+automatically call the steady state file.] 
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+
+    [cmap,crhopinf] are PAIRWISE collinear!
+    [cmaw,crhow] are PAIRWISE collinear!
+
+==== Identification analysis completed ====
+
+
+##### nkm_prior_mean:fixed
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_mode_m1:fixed
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Numerical
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+
+##### nkm_mode_0:fixed
+
+The steadystate file changed the values for the following parameters: 
+chi
+The derivatives of Jacobian and steady-state will be computed numerically
+(re-set options_.analytic_derivation_mode= -2)
+
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+
+    varphip is not identified!
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+

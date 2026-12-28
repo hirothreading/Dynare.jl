@@ -1,0 +1,350 @@
+# What identification does in MATLAB where it fails or is doubtful.
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+
+===== unit_root_in_a_observed_variable: identification(diffuse_filter, prior_trunc=0, no_identification_strength)
+ERROR [analysis:156]: There are NaN's in the theoretical moments. Make sure that for non-stationary models stationary transformations of non-stationary observables are used for checking identification. [TIP: use first differences].
+======== Identification Analysis ========
+
+Testing ML Starting value
+
+===== unit_root_without_diffuse_filter: identification(prior_trunc=0, no_identification_strength)
+======== Identification Analysis ========
+
+Testing ML Starting value
+-----------
+The model does not solve for ML_Starting_value (info = 3: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.)
+-----------
+
+-----------
+Identification stopped:
+-----------
+
+===== unit_root_autocorrelations: identification(diffuse_filter, prior_trunc=0, no_identification_strength, useautocorr=1)
+ERROR [analysis:156]: There are NaN's in the theoretical moments. Make sure that for non-stationary models stationary transformations of non-stationary observables are used for checking identification. [TIP: use first differences].
+======== Identification Analysis ========
+
+Testing ML Starting value
+
+===== subsets_one_parameter: identification(no_identification_strength, checks_via_subsets=1)
+ERROR [checks_via_subsets:483]: Index exceeds array bounds.
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+
+===== one_parameter: identification(no_identification_strength, advanced=1)
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+===== two_parameters_advanced: identification(no_identification_strength, advanced=1, max_dim_cova_group=5)
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = robust).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+
+Collinearity patterns with 1 parameter(s)
+Parameter       [ Expl. params   ]       cosn
+rho             [ mu             ]      0.9993679
+mu              [ rho            ]      0.9993679
+
+==== Identification analysis completed ====
+
+===== one_endogenous_variable: identification(no_identification_strength)
+ERROR [legacy_dynamic_g1:29]: Dimensions of arrays being concatenated are not consistent.
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+
+===== subsets_moments_skipped: identification(no_identification_strength, checks_via_subsets=1, tol_rank=1e-9)
+ERROR [display:133]: Unrecognized field name "si_dMOMENTS".
+======== Identification Analysis ========
+
+Testing prior mean
+WARNING: Komunjer and Ng (2011) failed:
+       There are more shocks and measurement errors than observables, this is not implemented (yet).
+       Skip identification analysis based on minimal state space system.
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 2
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 3
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 4
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 5
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 6
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 7
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 8
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 9
+The number of moments with non-zero derivative is smaller than the number of parameters
+Try increasing ar = 10
+WARNING: Order condition for dMOMENTS failed: There are not enough moments and too many parameters.
+         The number of moments with non-zero derivative is smaller than the number of parameters up to 10 lags.
+         Either reduce the list of parameters, or further increase ar, or increase number of observables.
+         Skip identification analysis based on moments.
+         Skip identification strength analysis.
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1e-09
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 3):
+
+    BETA is not identified!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 3):
+
+    BETA is not identified!
+    [PSI,TAU] are collinear!
+    [PSI,KAPPA] are collinear!
+    [TAU,KAPPA] are collinear!
+
+===== subsets_spectrum_robust: identification(no_identification_strength, checks_via_subsets=1, max_dim_subsets_groups=2, grid_nbr=100)
+======== Identification Analysis ========
+
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Rank condition on all possible subsets
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    !!!WARNING!!!
+    The rank of Tau (Jacobian of steady state and reduced-form solution matrices) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 2):
+
+    [betta,nu] are collinear!
+    [betta,phi] are collinear!
+    [betta,pistar] are collinear!
+    [nu,phi] are collinear!
+    [nu,pistar] are collinear!
+    [phi,pistar] are collinear!
+    [psi1,psi2] are collinear!
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    !!!WARNING!!!
+    The rank of Deltabar (Jacobian of steady state and minimal system) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 2):
+
+    [betta,nu] are collinear!
+    [betta,phi] are collinear!
+    [betta,pistar] are collinear!
+    [nu,phi] are collinear!
+    [nu,pistar] are collinear!
+    [phi,pistar] are collinear!
+    [psi1,psi2] are collinear!
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    !!!WARNING!!!
+    The rank of Gbar (Jacobian of mean and spectrum) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 2):
+
+    tau is not identified!
+    betta is not identified!
+    nu is not identified!
+    phi is not identified!
+    pistar is not identified!
+    psi1 is not identified!
+    psi2 is not identified!
+    rhor is not identified!
+    rhog is not identified!
+    rhoz is not identified!
+    sig2r is not identified!
+    sig2g is not identified!
+    sig2z is not identified!
+
+MOMENTS (ISKREV, 2010):
+    !!!WARNING!!!
+    The rank of J (Jacobian of first two moments) is deficient!
+    Displaying problematic parameter combinations (with maximum dimension 2):
+
+    [betta,nu] are collinear!
+    [betta,phi] are collinear!
+    [betta,pistar] are collinear!
+    [nu,phi] are collinear!
+    [nu,pistar] are collinear!
+    [phi,pistar] are collinear!
+    [psi1,psi2] are collinear!
+
+==== Identification analysis completed ====
+
+===== load_ident_files: identification(no_identification_strength, load_ident_files=1)
+ERROR [run:865]: Unrecognized function or variable 'pdraws'.
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+
+===== no_solution_at_the_prior_mean: identification(no_identification_strength)
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+-----------
+The model does not solve for prior_mean (info = 3: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.)
+-----------
+Try sampling up to 50 parameter sets from the prior.
+
+-----------
+Identification stopped:
+The model did not solve for any of 50 attempts of random samples from the prior
+-----------
+
+===== no_varobs: identification(no_identification_strength)
+ERROR [dynare_estimation_init:78]: VAROBS statement is missing!
+
+
+===== measurement_error: identification(no_identification_strength)
+ERROR [run:375]: Identification does not (yet) support measurement errors. Instead, define them explicitly as varexo and provide measurement equations in the model definition.
+
+
+===== tolerances: identification(no_identification_strength, tol_deriv=0, tol_sv=1, tol_rank=1.23456789e-9)
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 1.2346e-09
+    Tolerance level for selecting nonzero columns:         
+    Tolerance level for selecting nonzero singular values: 1
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = 1.2346e-09).
+
+MINIMAL SYSTEM (KOMUNJER AND NG, 2011):
+    All parameters are identified in the Jacobian of steady state and minimal system (rank(Deltabar) is full with tol = 1.2346e-09).
+
+SPECTRUM (QU AND TKACHENKO, 2012):
+    All parameters are identified in the Jacobian of mean and spectrum (rank(Gbar) is full with tol = 1.2346e-09).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = 1.2346e-09).
+
+==== Identification analysis completed ====
+
+===== moments_and_reducedform_switches: identification(no_identification_moments, no_identification_reducedform, no_identification_minimal, no_identification_spectrum)
+======== Identification Analysis ========
+
+There is only one parameter to study for identitification. The advanced option is re-set to 0.
+Testing prior mean
+  
+Note that differences in the criteria could be due to numerical settings,
+numerical errors or the method used to find problematic parameter sets.
+Settings:
+    Derivation mode for Jacobians:                         Analytic using sylvester equations
+    Method to find problematic parameters:                 Nullspace and multicorrelation coefficients
+    Normalize Jacobians:                                   Yes
+    Tolerance level for rank computations:                 robust
+    Tolerance level for selecting nonzero columns:         1e-08
+    Tolerance level for selecting nonzero singular values: 1e-03
+
+REDUCED-FORM:
+    All parameters are identified in the Jacobian of steady state and reduced-form solution matrices (rank(Tau) is full with tol = robust).
+
+MOMENTS (ISKREV, 2010):
+    All parameters are identified in the Jacobian of first two moments (rank(J) is full with tol = robust).
+
+==== Identification analysis completed ====
+
+===== tex_table: identification(no_identification_strength, advanced=1, tex)
+% TeX-table generated by ident_bruteforce (Dynare).
+% Collinearity patterns with 1 parameter(s): prior_mean
+% DATE
+ 
+{\tiny 
+\begin{longtable}{llc} 
+\caption{Collinearity patterns with 1 parameter(s): prior_mean}
+ \label{Table:CollinearityPatterns:prior_mean:1}\\
+\toprule 
+  Parameter & Explanatory & cosn \\ 
+            & parameter(s)   &  \\ 
+\midrule \endfirsthead 
+\caption{(continued)}\\
+ \bottomrule 
+  Parameter & Explanatory & cosn \\ 
+            & parameter(s)   &  \\ 
+\midrule \endhead 
+\bottomrule \multicolumn{3}{r}{(Continued on next page)}\endfoot 
+\bottomrule\endlastfoot 
+$ rho $ & [ $ mu $\;\;  ] &   0.999 \\ 
+$ mu $ & [ $ rho $\;\;  ] &   0.999 \\ 
+\bottomrule 
+\end{longtable}
+} 
+% End of TeX file.

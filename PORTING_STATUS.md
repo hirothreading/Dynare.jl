@@ -122,7 +122,7 @@ file).
 | `sensitivity` | command | missing |  | |  |
 | `irf_calibration` | block | missing |  | |  |
 | `moment_calibration` | block | missing |  | |  |
-| `identification` | command | missing |  | |  |
+| `identification` | command | partial |  | `test/parity/identification` | Order 1, at one point (2026-12-28): the five Jacobians (moments, spectrum, minimal system, reduced form, dynamic model), ranks, unidentified and collinear parameters, `checks_via_subsets`, `advanced` (brute force), MATLAB's report, `tex`. Results: `Dynare.identification_results(context)`. Errors: `order` 2 and 3, `prior_mc > 1`, `prior_range`, `gsa_sample_file`, `load_ident_files`, the options of the identification strength, `ramsey_policy` and `discretionary_policy`. Left out with a warning: the identification strength and the graphs. |
 | `markov_switching` | command | missing |  | |  |
 | `svar` | command | missing |  | |  |
 | `sbvar` | command | missing |  | |  |
@@ -518,8 +518,8 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
      (S1), the small commands `rplot`, `dynatype`, `dynasave`, save/load of parameters (S2).
      Done 2026-12-28, second batch: the slice sampler and the sampler options (E4), `data(file=)` and `init2shocks` (E3),
      `perfect_foresight_controlled_paths` (P1), IRF matching (E6, E7).
-     Done 2026-12-28, third batch: `analytic_derivation` in `estimation` and `osr` (E8); GMM and SMM (E9, E10); DSGE-VAR (E5b).
-  3. Next: identification (I1 to I3); GSA (G1 to G3);
+     Done 2026-12-28, third batch: `analytic_derivation` in `estimation` and `osr` (E8); GMM and SMM (E9, E10); DSGE-VAR (E5b); identification at order 1, at one point (I1, I2).
+  3. Next: identification strength, Monte Carlo and orders 2 and 3 (I3); GSA (G1 to G3);
      `shock_paths` (P2); particle filters and recursive estimation.
   4. Need the user's decision: the Julia form of MATLAB user functions and objects (`posterior_function(function=)`, IRF
      transformation files, `data(series=)`, `database`); a Sobol sequence and a least-squares optimizer (new dependencies or
@@ -3675,6 +3675,52 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     `estimation`, and `datafile` doesn't read `.m` files): `cases.txt` replaces the command on both sides. Codes 52 and 53 are compared by their message only (only
     rounding can give them). With `dsge_var`: the slice sampler, `mode_check`, the optimizers other than csminwel and newrat, `load_mh_file`, forecasts, the errors
     for OccBin and unit roots. No benchmark: the likelihood allocates its matrices at each evaluation.
+- **I1 and I2, `identification` at order 1, at one point** (2026-12-28; agent's port, inspected by the lead: the five fixture files regenerated identical;
+  `test/parity/identification`, 2310 checks with each preprocessor). Ported from matlab/+identification/run.m, analysis.m, get_jacobians.m,
+  get_minimal_state_representation.m, numerical_objective.m, checks.m, checks_via_subsets.m, bruteforce.m, cosn.m, display.m and
+  +pruned_SS/pruned_state_space_system.m at order 1 (Dynare 7.2) in `src/identification/`. The Jacobians of the moments (Iskrev), of the spectrum (Qu and
+  Tkachenko), of the minimal system (Komunjer and Ng), of the reduced form and of the model; ranks, unidentified and collinear parameters, the subset checks, the
+  brute-force search, MATLAB's report. 12 models of Dynare's test suite, Smets and Wouters and the NKM without its constraint (41 cases): Jacobians and collinearity
+  coefficients at 1e-9 of the largest element of each column; ranks, sets and the text of the report exactly; condition numbers 1e-6 relative (or 1e-13 on their
+  inverse, which decides for a singular matrix).
+  - *The minimal system: the reference is MATLAB with a correction of three lines* (`fixed_minimal.m`; the stock ranks and sets are in the fixtures too). When the
+    solution has uncontrollable or unobservable states, get_minimal_state_representation.m takes the derivatives of the wrong states (the first rows of the
+    orthogonal matrix of the first staircase, which are the uncontrollable states; pydynare #729, confirmed). Stock MATLAB says that every parameter of Smets and
+    Wouters is identified by the minimal system at the prior mean (rank 281 of 281); with the correction the rank is 279, and the moments, the spectrum and the
+    minimal system all find `[cmap, crhopinf]` and `[cmaw, crhow]`, as the header of Dynare's own file says. The rank is also wrong in `cgg` (it is why the criteria
+    "differ due to numerical errors" in `cgg_criteria_differ.mod`), `as2007_kronflags` and `as2007` without `estimated_params`. Candidate for a report; **to confirm
+    with the user** (the rule: stock 7.2 is the target, and the fixes are implemented).
+  - *Other departures from MATLAB*: `checks_via_subsets` with the default `tol_rank` (#111, confirmed: MATLAB compares with the characters of `'robust'` and
+    reports every parameter as not identified in the spectrum when the rank is deficient; Dynare.jl uses the tolerance of the rank). `Mco` and `jweak` of a
+    singular spectrum matrix come from eigenvalues, not from `inv` of the singular matrix (0.90 for 1 in `as2007_kronflags` at the prior mean). No solution at
+    the point: an error with MATLAB's message, where MATLAB draws up to 50 points from the prior. MATLAB fails and Dynare.jl runs: one parameter with
+    `checks_via_subsets` (#112), `checks_via_subsets` when the moments are left out (`display.m:133`), one endogenous variable (#868). `load_ident_files` fails in
+    MATLAB (#410): refused here. With `diffuse_filter` or `lik_init = 3` MATLAB doesn't check whether the `steady_state_model` block changes parameters, and
+    stays in mode 0: reproduced, with a warning.
+  - *The identification strength and the graphs are left out with a warning*, not an error, because the strength is on by default and a plain `identification;`
+    would otherwise always fail. Missing outputs: `ide_hess` (except `params`), `si_dMOMENTSnorm`, `si_dREDUCEDFORMnorm`, `si_dDYNAMICnorm`. MATLAB's strength step
+    also takes rows out of the reduced form and of the dynamic model before their checks: their `cond`, `Mco` and `Pco` then differ from a default MATLAB run
+    (seen in `kron_strength`); Dynare.jl gives those of `no_identification_strength`.
+  - *Listed as ill conditioned, by cause* (measured-noise criterion, `noise.csv` by the folder's `make_noise.m`): everything in the modes with finite differences
+    (-1, -2), and `Mco` of the spectrum where its matrix is singular.
+  - *Not compared*: the elements of `dMINIMAL` and its `cond`, `Mco` and `Pco` when the minimal system has fewer states than the solution (they depend on an
+    arbitrary orthogonal basis); its singular values, ranks and sets are. With a null space of two or more vectors, only the number of `indno` sets and the
+    parameters in them.
+  - *Commands changed from Dynare's files* (README of the folder, `margins.csv`): another `tol_rank` in the cases where the default (`'robust'`, about 1e-14)
+    fell within rounding of a singular value (`kron_*`, `kim2_*`, `cgg_no_estimated`, `fwd_varobs_x`), `tol_deriv = 1e-5` in `kron_mode_m1`, `kron_prior_mean`
+    without the spectrum, the brute-force search of `kim2` up to groups of one. The rank closest to a rounding decision is the minimal system of `sw_prior_mean`
+    (5e-14 against a tolerance of 8.5e-13, in mode -2 because three parameters of Smets and Wouters have no value); `sw_mode_0` checks the same with exact
+    derivatives and `tol_rank = 1e-8`. To watch on the Mac Pro.
+  - `estimated_params` without priors is accepted when the `.mod` file has an `identification` command (the starting values are studied, as in MATLAB).
+  - *Manual against code*: the manual gives `tol_rank` a default of 1e-10, the code `'robust'`. `no_identification_moments` and `no_identification_reducedform` have
+    no effect unless `no_identification_strength` is given and `advanced` isn't (reproduced).
+  - *pydynare's entries*: #729, #111, #112, #868, #410 confirmed in MATLAB (above). #101 not reachable at order 1. #102, #103, #107, #982 (the strength) and #105,
+    #106, #114, #826, #978, #981 (the Monte Carlo analysis): not ported. #979, #880: orders 2 and 3. #108: 6.5 only. #109: Dynare.jl stops with MATLAB's message.
+    #113: only by calling `bruteforce` directly. #100, #104: files that are not used.
+  - *Kernel to move*: the Jacobian of the moments solves one Lyapunov equation per parameter, each with its own Schur decomposition; the solver with several
+    right-hand sides of E8 (`LyapunovSolver`) belongs in LinearRationalExpectations and would serve both.
+  - *Not done*: orders 2 and 3, the Monte Carlo analysis (`prior_mc > 1`), the strength, the graphs, `ramsey_policy` and `discretionary_policy`;
+    `parameter_set = posterior_*` has no parity test (only the error without an estimation). No benchmark.
 - **IRF matching (`matched_irfs`, `matched_irfs_weights`, `method_of_moments(mom_method = irf_matching)`)** (2026-12-28; agent's port,
   inspected by the lead: the four MATLAB scripts rerun by the lead give the committed inputs, fixtures, noise measurements and
   behaviour record; `test/parity/irf_matching`, 581 checks pass with both preprocessors, M4). Ported from matlab/+mom/run.m (the

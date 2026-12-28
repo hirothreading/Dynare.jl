@@ -1,0 +1,187 @@
+# The options, the studied parameters and the results of the command identification (matlab/+identification/run.m, Dynare 7.2).
+
+"""
+    IdentificationOptions
+
+The options of `identification` that Dynare.jl supports, with the defaults of MATLAB Dynare 7.2 (+identification/run.m). `tol_rank = nothing`
+is MATLAB's `'robust'`: the largest dimension of the matrix times `eps` of its norm. `analytic_derivation_mode = nothing`: 0, or -2 when the
+`steady_state_model` block changes parameters. `max_dim_cova_group = nothing`: 2 at most, `max_dim_subsets_groups = nothing`: 4 at most (less with
+fewer parameters).
+"""
+Base.@kwdef mutable struct IdentificationOptions
+    parameter_set::String = "prior_mean"
+    ar::Int = 1
+    useautocorr::Bool = false
+    advanced::Bool = false
+    normalize_jacobians::Bool = true
+    grid_nbr::Int = 5000
+    tol_rank::Union{Nothing, Float64} = nothing
+    tol_deriv::Float64 = 1e-8
+    tol_sv::Float64 = 1e-3
+    schur_vec_tol::Float64 = 1e-11
+    analytic_derivation::Bool = true
+    analytic_derivation_mode::Union{Nothing, Int} = nothing
+    checks_via_subsets::Bool = false
+    max_dim_subsets_groups::Union{Nothing, Int} = nothing
+    max_dim_cova_group::Union{Nothing, Int} = nothing
+    no_identification_strength::Bool = false
+    no_identification_reducedform::Bool = false
+    no_identification_moments::Bool = false
+    no_identification_minimal::Bool = false
+    no_identification_spectrum::Bool = false
+    diffuse_filter::Bool = false
+    lik_init::Int = 1
+    prior_trunc::Float64 = 1e-10
+    TeX::Bool = false
+    nograph::Bool = false
+end
+
+const IDENTIFICATION_STRENGTH_OPTIONS = ("periods", "replic", "kalman_algo", "kalman_tol", "diffuse_kalman_tol", "heteroskedastic_filter", "fast_kalman_filter",
+                                         "use_univariate_filters_if_singularity_is_detected")
+
+"""
+    identification_options(options) -> IdentificationOptions
+
+The options of the command from the preprocessor's JSON. An option that isn't supported raises an error.
+"""
+function identification_options(options::AbstractDict)
+    o = IdentificationOptions()
+    flag(v) = v in (true, 1)
+    for (k, v) in options
+        if k == "order"
+            Int(v) == 1 || error("identification: order = $v is not supported by Dynare.jl yet: only the analysis at order 1 is")
+        elseif k == "prior_mc"
+            Int(v) <= 1 || error("identification: prior_mc = $v is not supported by Dynare.jl yet: only the analysis at one point (prior_mc = 1) is, " *
+                                 "not the Monte Carlo sample of parameters")
+        elseif k == "prior_range"
+            flag(v) && error("identification: prior_range is not supported by Dynare.jl yet (it is about the Monte Carlo sample of parameters)")
+        elseif k == "gsa_sample_file"
+            v in (0, false) || error("identification: gsa_sample_file is not supported by Dynare.jl yet (a sample of parameters of the command sensitivity)")
+        elseif k == "load_ident_files"
+            v in (0, false) || error("identification: load_ident_files is not supported by Dynare.jl (MATLAB Dynare 7.2 fails with it)")
+        elseif k in IDENTIFICATION_STRENGTH_OPTIONS || startswith(k, "skewed_kalman")
+            error("identification: the option $k is not supported by Dynare.jl yet: it is about the identification strength (the Hessian of the " *
+                  "likelihood or the simulated moments), which is not available")
+        elseif k == "parameter_set"
+            o.parameter_set = String(v)
+        elseif k in ("ar", "lik_init", "grid_nbr", "max_dim_subsets_groups", "max_dim_cova_group", "analytic_derivation_mode")
+            setfield!(o, Symbol(k), Int(v))
+        elseif k in ("tol_deriv", "tol_sv", "schur_vec_tol", "prior_trunc", "tol_rank")
+            setfield!(o, Symbol(k), Float64(v))
+        elseif k in ("useautocorr", "advanced", "normalize_jacobians", "checks_via_subsets", "TeX", "nograph", "analytic_derivation")
+            setfield!(o, Symbol(k), flag(v))
+        elseif k in ("no_identification_strength", "no_identification_reducedform", "no_identification_moments", "no_identification_minimal",
+                     "no_identification_spectrum", "diffuse_filter")
+            # as in MATLAB, the option counts whatever its value
+            setfield!(o, Symbol(k), true)
+        elseif k in ("nodisplay", "graph_format")
+            # about the graphs, for which there is a message
+        else
+            error("identification: the option $k is not supported by Dynare.jl")
+        end
+    end
+    o.ar >= 0 || error("identification: ar = $(o.ar): a number of lags is needed")
+    o.grid_nbr >= 1 || error("identification: grid_nbr = $(o.grid_nbr): a positive number is needed")
+    o.lik_init in 1:5 || error("identification: lik_init = $(o.lik_init): it is a number from 1 to 5")
+    o.analytic_derivation_mode in (nothing, 0, 1, -1, -2) ||
+        error("identification: analytic_derivation_mode = $(o.analytic_derivation_mode): the modes are 0, 1, -1 and -2")
+    for k in (:max_dim_subsets_groups, :max_dim_cova_group)
+        v = getfield(o, k)
+        v === nothing || v >= 1 || error("identification: $k = $v: a positive number is needed")
+    end
+    return o
+end
+
+"""
+    IdentificationParameters
+
+The parameters whose identification is studied, in MATLAB's order: the standard errors of the shocks `stderr`, their correlations `corr`, the
+parameters of the model `parameters` (indices in declaration order, each group in the order of `estimated_params`), with MATLAB's `names`,
+the TeX names (empty without the option `tex`), and `perm`, their positions in `context.work.estimated_parameters` (empty without an `estimated_params`
+block: then all the standard errors and all the parameters of the model).
+"""
+struct IdentificationParameters
+    stderr::Vector{Int}
+    corr::Vector{Tuple{Int, Int}}
+    parameters::Vector{Int}
+    names::Vector{String}
+    names_tex::Vector{String}
+    perm::Vector{Int}
+end
+Base.length(p::IdentificationParameters) = length(p.names)
+shocks_nbr(p::IdentificationParameters) = length(p.stderr) + length(p.corr)
+
+function identification_parameters(context::Context, TeX::Bool)
+    ep = context.work.estimated_parameters
+    if isempty(ep.index)
+        m = context.models[1]
+        table = context.symboltable
+        exo, par = get_exogenous(table), get_parameter(table)
+        tex(names) = [table[String(n)].texname for n in names]
+        names_tex = TeX ? vcat(["\$ SE_{$t} \$" for t in tex(exo)], ["\$ $t \$" for t in tex(par)]) : String[]
+        any(!iszero, context.work.Sigma_m) &&
+            println("\nidentification.run:: Identification does not support measurement errors (yet) and will ignore them in the following. To test " *
+                    "their identifiability, instead define them explicitly as varexo and provide measurement equations in the model definition.")
+        return IdentificationParameters(collect(1:m.exogenous_nbr), Tuple{Int, Int}[], collect(1:m.parameter_nbr), vcat("SE_" .* exo, par), names_tex, Int[])
+    end
+    types = ep.parametertype
+    any(t -> t in (EstSDMeasurement, EstVarMeasurement, EstCorrMeasurement), types) &&
+        error("Identification does not (yet) support measurement errors. Instead, define them explicitly as varexo and provide measurement equations in the model definition.")
+    any(==(EstVarShock), types) &&
+        error("identification: a prior on the variance of a shock is not supported (MATLAB Dynare has none): declare it on the standard deviation")
+    perm = matlab_parameter_order(ep)
+    of_type(t) = [ep.index[k] for k in perm if types[k] == t]
+    return IdentificationParameters([i[1] for i in of_type(EstSDShock)], [(i[1], i[2]) for i in of_type(EstCorrShock)], Vector{Int}(of_type(EstParameter)),
+                                    [check_prior_bounds_name(types[k], ep.name[k]) for k in perm],
+                                    TeX ? [latex_estimated_name(context, ep.name[k], types[k]) for k in perm] : String[], perm)
+end
+
+"""
+    IdentificationResults
+
+The results of an `identification` command at one point, what MATLAB Dynare 7.2 saves in `<model>/identification/<model>_identif.mat`, with its field
+names. The columns of the Jacobians are the parameters `names` (`SE_x`: a standard error, `CC_x_y`: a correlation), in MATLAB's order: standard
+errors, correlations, parameters of the model. `parameters` says which point `params` is (`prior_mean`, `Current_params`...).
+
+- `ide_moments`: the first two moments (Iskrev, 2010); `ide_spectrum`: the spectrum (Qu and Tkachenko, 2012); `ide_minimal`: the minimal system
+  (Komunjer and Ng, 2011); `ide_reducedform`: steady state and decision rule; `ide_dynamic`: steady state and Jacobian of the model (parameters of
+  the model only). Each is a named tuple, empty when the criterion was not computed (an option, or a condition that fails: see `error_indicator`).
+- The Jacobian `dMOMENTS`, `dSPECTRUM` (a Gram matrix; `dSPECTRUM_NO_MEAN` without the mean, `tilda_dSPECTRUM` normalized), `dMINIMAL`, `dREDUCEDFORM`,
+  `dDYNAMIC`; the rows that are not zero `ind_dMOMENTS`...; the elements `MOMENTS`, `REDUCEDFORM`, `DYNAMIC` of these rows, the rows of the Jacobian
+  `si_dMOMENTS`... and what they are divided by, `norm_dMOMENTS`...
+- The checks: `cond`, `rank`; `ind0` (0: the parameter is not identified by itself), `indno` (each row a set of parameters that are not identified),
+  `ino` (their number); `Mco` and `Pco`, the multicollinearity and pairwise collinearity coefficients; `jweak` and `jweak_pair`, whether they are 1.
+  With `checks_via_subsets`: `rank` and `problpars`, for each size the sets of parameters that are not identified.
+- `ide_moments` also has the singular values `S` and vectors `V` of `dMOMENTS` (with more than 8 parameters the first and last 4) and, with `advanced`,
+  `pars` and `cosndMOMENTS`: for each parameter (rows) and size (columns) the group of other parameters that explains its moments best, and how well.
+
+Missing, compared with MATLAB (the identification strength): `ide_hess` (but for its `params`), `ide_moments.si_dMOMENTSnorm`,
+`ide_reducedform.si_dREDUCEDFORMnorm`, `ide_dynamic.si_dDYNAMICnorm`.
+"""
+Base.@kwdef struct IdentificationResults
+    parameters::String
+    names::Vector{String}
+    params::Vector{Float64}
+    options::IdentificationOptions
+    error_indicator::NamedTuple
+    ide_moments::NamedTuple = (;)
+    ide_spectrum::NamedTuple = (;)
+    ide_minimal::NamedTuple = (;)
+    ide_reducedform::NamedTuple = (;)
+    ide_dynamic::NamedTuple = (;)
+end
+Base.show(io::IO, r::IdentificationResults) =
+    print(io, "IdentificationResults at $(r.parameters): $(length(r.names)) parameters, ",
+          join(["$k: rank $(x.rank)" for (k, x) in (("moments", r.ide_moments), ("spectrum", r.ide_spectrum), ("minimal system", r.ide_minimal),
+                                                   ("reduced form", r.ide_reducedform), ("model", r.ide_dynamic)) if haskey(x, :rank)], ", "))
+
+"""
+    identification_results(context = context; command = nothing) -> IdentificationResults
+
+The results of the last `identification` command ([`IdentificationResults`](@ref)), or of the `command`-th one; `nothing` if there is none.
+"""
+function identification_results(context::Context = context; command::Union{Nothing, Integer} = nothing)
+    all_results = get(context.workspaces, :identification, IdentificationResults[])
+    isempty(all_results) && return nothing
+    return command === nothing ? all_results[end] : all_results[command]
+end

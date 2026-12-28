@@ -1,0 +1,41 @@
+# case | model | macro variables | options of the identification command. The cases of a model with the same macro variables run in one .mod file, one command after the other
+as2007_prior_mean | as2007 | | no_identification_strength
+as2007_strength | as2007 | |
+as2007_prior_mode | as2007 | | no_identification_strength, parameter_set=prior_mode, tol_rank=1e-9
+as2007_autocorr | as2007 | | no_identification_strength, parameter_set=calibration, normalize_jacobians=0, ar=3, useautocorr=1, tol_rank=1e-8, grid_nbr=101
+as2007_advanced | as2007 | | no_identification_strength, advanced=1, max_dim_cova_group=3, grid_nbr=100, tol_rank=1e-9
+as2007_subsets | as2007 | | no_identification_strength, checks_via_subsets=1, max_dim_subsets_groups=3, grid_nbr=1000, tol_rank=1e-9
+as2007_subsets_robust | as2007 | | no_identification_strength, checks_via_subsets=1, max_dim_subsets_groups=2, grid_nbr=100
+as2007_no_estimated | as2007 | NO_ESTIMATED_PARAMS=1 | no_identification_strength, grid_nbr=100, tol_rank=1e-9
+qt_command | as2007_QT | | parameter_set=calibration, grid_nbr=10000, no_identification_strength, no_identification_reducedform, no_identification_moments, checks_via_subsets=1, tol_rank=1e-10, max_dim_subsets_groups=4
+qt_prior_mean | as2007_QT | | no_identification_strength, tol_rank=1e-9
+qt_ar10 | as2007_QT | | no_identification_strength, parameter_set=calibration, useautocorr=0, ar=10, grid_nbr=100, no_identification_minimal, tol_rank=1e-9
+kron_mode_m2 | as2007_kronflags | | no_identification_strength, parameter_set=calibration, analytic_derivation_mode=-2, tol_rank=1e-12
+kron_mode_m1 | as2007_kronflags | | no_identification_strength, parameter_set=calibration, analytic_derivation_mode=-1, tol_rank=1e-7, tol_deriv=1e-5
+kron_mode_1 | as2007_kronflags | | no_identification_strength, parameter_set=calibration, analytic_derivation_mode=1, tol_rank=1e-12
+kron_mode_0 | as2007_kronflags | | no_identification_strength, parameter_set=calibration, analytic_derivation_mode=0, tol_rank=1e-12
+kron_prior_mean | as2007_kronflags | | no_identification_strength, no_identification_spectrum, tol_rank=1e-12
+kron_strength | as2007_kronflags | | parameter_set=calibration, tol_rank=1e-12
+kim2_prior_mean | kim2 | | no_identification_strength, advanced=1, max_dim_cova_group=1, tol_rank=1e-8
+kim2_strength | kim2 | | advanced=1, max_dim_cova_group=1, tol_rank=1e-8
+kim2_no_estimated | kim2 | NO_ESTIMATED_PARAMS=1 | no_identification_strength, advanced=1, max_dim_cova_group=1, tol_rank=1e-8
+cgg_raw | cgg | | no_identification_strength, tol_rank=1e-13, tol_sv=1e-2, tol_deriv=1e-6, normalize_jacobians=0, checks_via_subsets=0
+cgg_normalized | cgg | | no_identification_strength, tol_rank=1e-13, tol_sv=1e-2, tol_deriv=1e-6, normalize_jacobians=1, checks_via_subsets=0
+cgg_raw_subsets | cgg | | no_identification_strength, tol_rank=1e-13, tol_sv=1e-2, tol_deriv=1e-6, normalize_jacobians=0, checks_via_subsets=1
+cgg_normalized_subsets | cgg | | no_identification_strength, tol_rank=1e-13, tol_sv=1e-2, tol_deriv=1e-6, normalize_jacobians=1, checks_via_subsets=1
+cgg_no_estimated | cgg | NO_ESTIMATED_PARAMS=1 | no_identification_strength, checks_via_subsets=1, max_dim_subsets_groups=4, tol_rank=1e-9
+fs2000_corr | fs2000_corr | | no_identification_strength, advanced=1, max_dim_cova_group=3
+fs2000_corr_strength | fs2000_corr | | advanced=1, max_dim_cova_group=3
+rbc_parameter | rbc_std_as_parameter | | no_identification_strength, advanced=1
+rbc_varexo | rbc_varexo_only | | no_identification_strength, advanced=1
+fwd_empty_ghx | fwd_empty_ghx | | no_identification_strength
+fwd_varobs_x | fwd_varobs_x | | no_identification_strength, tol_rank=1e-9
+unit_root | ident_unit_root | | diffuse_filter, advanced=1, prior_trunc=0, no_identification_strength
+brock_autocorr | BrockMirman | | no_identification_strength, ar=3, useautocorr=1, nodisplay, nograph, parameter_set=calibration, analytic_derivation_mode=0, tol_rank=1e-8
+brock_mean | BrockMirman | | no_identification_strength, no_identification_spectrum
+sw_prior_mean | sw2007 | | no_identification_strength
+sw_mode_0 | sw2007 | | no_identification_strength, tol_rank=1e-8, analytic_derivation_mode=0
+sw_strength | sw2007 | |
+nkm_prior_mean | nkm | | no_identification_strength
+nkm_mode_m1 | nkm | | no_identification_strength, analytic_derivation_mode=-1, grid_nbr=100
+nkm_mode_0 | nkm | | no_identification_strength, analytic_derivation_mode=0, grid_nbr=100

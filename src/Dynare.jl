@@ -104,6 +104,7 @@ include("osr.jl")
 include("bvar.jl")
 include("params_derivs.jl")
 include("mom/mom.jl")
+include("identification/identification.jl")
 export forecasting!, recursive_forecasting!
 export @dynare, dynare
 include("macros.jl")

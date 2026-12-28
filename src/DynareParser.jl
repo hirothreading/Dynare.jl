@@ -257,8 +257,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
     # MATLAB's driver sets options_.ramsey_policy before the first command (the instruments and the planner's discount
     # factor only at the statement): a steady command before ramsey_policy is about the planner's problem
     any(s -> s["statementName"] in ("ramsey_model", "ramsey_policy"), statements) && (modfileinfo.has_ramsey_model = true)
-    # estimated_params without priors is accepted only with this command (src/mom/irf_objective.jl)
-    context.workspaces[:has_method_of_moments] = any(s -> s["statementName"] == "method_of_moments", statements)
+    # estimated_params without priors is accepted only with these commands (src/mom/irf_objective.jl)
+    context.workspaces[:has_method_of_moments] = any(s -> s["statementName"] in ("method_of_moments", "identification"), statements)
     for field in statements
         statementname = field["statementName"]
         is_discretionary_policy(context) && statementname in NOT_WITH_DISCRETIONARY_POLICY &&
@@ -330,6 +330,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             modfileinfo.has_histval = true
         elseif statementname == "homotopy"
             homotopy_setup!(context, field)
+        elseif statementname == "identification"
+            identification!(context, field)
         elseif statementname == "init2shocks"
             init2shocks!(context, field)
         elseif statementname == "initial_condition_decomposition"
