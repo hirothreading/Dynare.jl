@@ -1,0 +1,434 @@
+# Information on the runs with shock_paths: case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+suite_ramst,failed,0
+suite_ramst,status,1
+suite_ramst,iterations,4
+suite_ramst,homotopy_iterations,1
+suite_ramst,homotopy_completion_share,1
+suite_ramst_controlled,failed,0
+suite_ramst_controlled,status,1
+suite_ramst_controlled,iterations,5
+suite_ramst_controlled,homotopy_iterations,1
+suite_ramst_controlled,homotopy_completion_share,1
+suite_ramst_pfwee,failed,0
+suite_ramst_pfwee,status,1
+suite_ramst_pfwee,iterations,4
+suite_ramst_pfwee,homotopy_iterations,1
+suite_ramst_pfwee,homotopy_completion_share,1
+suite_ramst_pfwee,pfwee_changes,1
+suite_ramst_pfwee,info_changes,1 2 7
+manual_integers,failed,0
+manual_integers,status,1
+manual_integers,iterations,6
+manual_integers,homotopy_iterations,1
+manual_integers,homotopy_completion_share,1
+manual_dates,failed,0
+manual_dates,status,1
+manual_dates,iterations,6
+manual_dates,homotopy_iterations,1
+manual_dates,homotopy_completion_share,1
+manual_expectation_errors,failed,0
+manual_expectation_errors,status,1
+manual_expectation_errors,iterations,5
+manual_expectation_errors,homotopy_iterations,1
+manual_expectation_errors,homotopy_completion_share,1
+manual_expectation_errors,pfwee_changes,1
+manual_expectation_errors,info_changes,1 6
+pf_one_period,failed,0
+pf_one_period,status,1
+pf_one_period,iterations,4
+pf_one_period,homotopy_iterations,1
+pf_one_period,homotopy_completion_share,1
+pf_overlap,failed,0
+pf_overlap,status,1
+pf_overlap,iterations,4
+pf_overlap,homotopy_iterations,1
+pf_overlap,homotopy_completion_share,1
+pf_later_stanza,failed,0
+pf_later_stanza,status,1
+pf_later_stanza,iterations,4
+pf_later_stanza,homotopy_iterations,1
+pf_later_stanza,homotopy_completion_share,1
+pf_two_blocks,failed,0
+pf_two_blocks,status,1
+pf_two_blocks,iterations,4
+pf_two_blocks,homotopy_iterations,1
+pf_two_blocks,homotopy_completion_share,1
+pf_overwrite,failed,0
+pf_overwrite,status,1
+pf_overwrite,iterations,3
+pf_overwrite,homotopy_iterations,1
+pf_overwrite,homotopy_completion_share,1
+pf_overwrite_learnt_in,failed,0
+pf_overwrite_learnt_in,status,1
+pf_overwrite_learnt_in,iterations,4
+pf_overwrite_learnt_in,homotopy_iterations,1
+pf_overwrite_learnt_in,homotopy_completion_share,1
+pf_end_only,failed,0
+pf_end_only,status,1
+pf_end_only,iterations,4
+pf_end_only,homotopy_iterations,1
+pf_end_only,homotopy_completion_share,1
+pf_end_of_one_variable,failed,0
+pf_end_of_one_variable,status,1
+pf_end_of_one_variable,iterations,4
+pf_end_of_one_variable,homotopy_iterations,1
+pf_end_of_one_variable,homotopy_completion_share,1
+pf_end_of_second_block,failed,0
+pf_end_of_second_block,status,1
+pf_end_of_second_block,iterations,4
+pf_end_of_second_block,homotopy_iterations,1
+pf_end_of_second_block,homotopy_completion_share,1
+pf_beyond_periods,failed,0
+pf_beyond_periods,status,1
+pf_beyond_periods,iterations,4
+pf_beyond_periods,homotopy_iterations,1
+pf_beyond_periods,homotopy_completion_share,1
+pf_period_zero,failed,0
+pf_period_zero,status,1
+pf_period_zero,iterations,4
+pf_period_zero,homotopy_iterations,1
+pf_period_zero,homotopy_completion_share,1
+pf_range_over_the_end,failed,0
+pf_range_over_the_end,status,1
+pf_range_over_the_end,iterations,5
+pf_range_over_the_end,homotopy_iterations,1
+pf_range_over_the_end,homotopy_completion_share,1
+pf_first_period_lag,failed,1
+pf_first_period_lag,message,Index in position 2 is invalid. Array indices must be positive integers or logical values.
+pf_end_lag,failed,0
+pf_end_lag,status,1
+pf_end_lag,iterations,4
+pf_end_lag,homotopy_iterations,1
+pf_end_lag,homotopy_completion_share,1
+pf_expressions,failed,0
+pf_expressions,status,1
+pf_expressions,iterations,4
+pf_expressions,homotopy_iterations,1
+pf_expressions,homotopy_completion_share,1
+pf_parameter_changed,failed,0
+pf_parameter_changed,status,1
+pf_parameter_changed,iterations,5
+pf_parameter_changed,homotopy_iterations,1
+pf_parameter_changed,homotopy_completion_share,1
+pf_block_after_setup,failed,0
+pf_block_after_setup,status,1
+pf_block_after_setup,iterations,4
+pf_block_after_setup,homotopy_iterations,1
+pf_block_after_setup,homotopy_completion_share,1
+pf_second_setup,failed,0
+pf_second_setup,status,1
+pf_second_setup,iterations,4
+pf_second_setup,homotopy_iterations,1
+pf_second_setup,homotopy_completion_share,1
+pf_second_solver,failed,0
+pf_second_solver,status,1
+pf_second_solver,iterations,2
+pf_second_solver,homotopy_iterations,1
+pf_second_solver,homotopy_completion_share,1
+pf_steady_after_setup,failed,0
+pf_steady_after_setup,status,1
+pf_steady_after_setup,iterations,4
+pf_steady_after_setup,homotopy_iterations,1
+pf_steady_after_setup,homotopy_completion_share,1
+pf_block_before_steady,failed,0
+pf_block_before_steady,status,1
+pf_block_before_steady,iterations,5
+pf_block_before_steady,homotopy_iterations,1
+pf_block_before_steady,homotopy_completion_share,1
+pf_not_steady_setup,failed,0
+pf_not_steady_end,failed,0
+pf_not_steady_end,status,1
+pf_not_steady_end,iterations,5
+pf_not_steady_end,homotopy_iterations,3
+pf_not_steady_end,homotopy_completion_share,1
+pf_not_steady_no_end,failed,0
+pf_not_steady_no_end,status,1
+pf_not_steady_no_end,iterations,4
+pf_not_steady_no_end,homotopy_iterations,6
+pf_not_steady_no_end,homotopy_completion_share,1
+pf_dates_error,failed,1
+pf_dates_error,message,perfect_foresight_setup: the shock_paths block contains dates but neither first_simulation_period nor last_simulation_period option was passed
+pf_dates_controlled_error,failed,1
+pf_dates_controlled_error,message,perfect_foresight_setup: the shock_paths block contains dates but neither first_simulation_period nor last_simulation_period option was passed
+pf_dates_last_period,failed,0
+pf_dates_last_period,status,1
+pf_dates_last_period,iterations,4
+pf_dates_last_period,homotopy_iterations,1
+pf_dates_last_period,homotopy_completion_share,1
+pf_dates_sum,failed,0
+pf_dates_sum,status,1
+pf_dates_sum,iterations,4
+pf_dates_sum,homotopy_iterations,1
+pf_dates_sum,homotopy_completion_share,1
+pf_dates_before_first,failed,0
+pf_dates_before_first,status,1
+pf_dates_before_first,iterations,4
+pf_dates_before_first,homotopy_iterations,1
+pf_dates_before_first,homotopy_completion_share,1
+pf_histval,failed,0
+pf_histval,status,1
+pf_histval,iterations,4
+pf_histval,homotopy_iterations,1
+pf_histval,homotopy_completion_share,1
+pf_histval_end,failed,1
+pf_histval_end,message,histval and endval cannot be used simultaneously
+pf_endval_steady,failed,0
+pf_endval_steady,status,1
+pf_endval_steady,iterations,5
+pf_endval_steady,homotopy_iterations,1
+pf_endval_steady,homotopy_completion_share,1
+pf_ssa1,failed,0
+pf_ssa1,status,1
+pf_ssa1,iterations,4
+pf_ssa1,homotopy_iterations,1
+pf_ssa1,homotopy_completion_share,1
+pf_ssa6,failed,0
+pf_ssa6,status,1
+pf_ssa6,iterations,4
+pf_ssa6,homotopy_iterations,1
+pf_ssa6,homotopy_completion_share,1
+pf_ssa7,failed,0
+pf_ssa7,status,1
+pf_ssa7,homotopy_iterations,1
+pf_ssa7,homotopy_completion_share,1
+pf_homotopy,failed,0
+pf_homotopy,status,1
+pf_homotopy,iterations,5
+pf_homotopy,homotopy_iterations,4
+pf_homotopy,homotopy_completion_share,1
+pf_homotopy_linearization,failed,0
+pf_homotopy_linearization,status,1
+pf_homotopy_linearization,iterations,5
+pf_homotopy_linearization,homotopy_iterations,1
+pf_homotopy_linearization,homotopy_completion_share,0.80000000000000004
+pf_homotopy_marginal,failed,0
+pf_homotopy_marginal,status,1
+pf_homotopy_marginal,iterations,6
+pf_homotopy_marginal,homotopy_iterations,2
+pf_homotopy_marginal,homotopy_completion_share,0.80000000000000004
+pf_controlled_expressions,failed,0
+pf_controlled_expressions,status,1
+pf_controlled_expressions,iterations,4
+pf_controlled_expressions,homotopy_iterations,1
+pf_controlled_expressions,homotopy_completion_share,1
+pf_controlled_and_shock,failed,0
+pf_controlled_and_shock,status,1
+pf_controlled_and_shock,iterations,4
+pf_controlled_and_shock,homotopy_iterations,1
+pf_controlled_and_shock,homotopy_completion_share,1
+pf_controlled_end,failed,0
+pf_controlled_end,status,1
+pf_controlled_end,iterations,5
+pf_controlled_end,homotopy_iterations,1
+pf_controlled_end,homotopy_completion_share,1
+pf_controlled_two_blocks,failed,1
+pf_controlled_two_blocks,message,perfect_foresight_controlled_paths/shock_paths+exogenize: variable c is exogenized two times in period 3
+pf_learnt_in_no_ee,failed,1
+pf_learnt_in_no_ee,message,Dynare: preprocessing failed
+pf_with_shocks,failed,1
+pf_with_shocks,message,Dynare: preprocessing failed
+pf_with_endval,failed,1
+pf_with_endval,message,Dynare: preprocessing failed
+pf_options_comma,failed,1
+pf_options_comma,message,Dynare: preprocessing failed
+backward_temporary,failed,0
+backward_temporary,status,1
+backward_temporary,homotopy_iterations,1
+backward_temporary,homotopy_completion_share,1
+backward_end,failed,1
+backward_end,message,Index in position 1 exceeds array bounds. Index must not exceed 21.
+ee_first_block_only,failed,0
+ee_first_block_only,warning,perfect_foresight_with_expectation_errors_setup: there is no shocks(learnt_in=...) endval(learnt_in=...) shock_paths(learnt_in=...) or perfect_foresight_controlled_paths(learnt_in=...) block and you did not pass the datafile option so there is no point in using this command
+ee_first_block_only,status,1
+ee_first_block_only,iterations,4
+ee_first_block_only,homotopy_iterations,1
+ee_first_block_only,homotopy_completion_share,1
+ee_first_block_only,pfwee_changes,1
+ee_first_block_only,info_changes,1
+ee_no_first_block,failed,0
+ee_no_first_block,status,1
+ee_no_first_block,iterations,4
+ee_no_first_block,homotopy_iterations,1
+ee_no_first_block,homotopy_completion_share,1
+ee_no_first_block,pfwee_changes,1
+ee_no_first_block,info_changes,1 3
+ee_leads_and_lags,failed,0
+ee_leads_and_lags,status,1
+ee_leads_and_lags,iterations,4
+ee_leads_and_lags,homotopy_iterations,1
+ee_leads_and_lags,homotopy_completion_share,1
+ee_leads_and_lags,pfwee_changes,1
+ee_leads_and_lags,info_changes,1 3 5
+ee_period_before_learnt_in,failed,0
+ee_period_before_learnt_in,status,1
+ee_period_before_learnt_in,iterations,4
+ee_period_before_learnt_in,homotopy_iterations,1
+ee_period_before_learnt_in,homotopy_completion_share,1
+ee_period_before_learnt_in,pfwee_changes,1
+ee_period_before_learnt_in,info_changes,1 4
+ee_two_integer_blocks,failed,0
+ee_two_integer_blocks,status,1
+ee_two_integer_blocks,iterations,4
+ee_two_integer_blocks,homotopy_iterations,1
+ee_two_integer_blocks,homotopy_completion_share,1
+ee_two_integer_blocks,pfwee_changes,1
+ee_two_integer_blocks,info_changes,1 3
+ee_two_integer_blocks_dates,failed,0
+ee_two_integer_blocks_dates,status,1
+ee_two_integer_blocks_dates,iterations,4
+ee_two_integer_blocks_dates,homotopy_iterations,1
+ee_two_integer_blocks_dates,homotopy_completion_share,1
+ee_two_integer_blocks_dates,pfwee_changes,1
+ee_two_integer_blocks_dates,info_changes,1 3
+ee_two_date_blocks,failed,0
+ee_two_date_blocks,status,1
+ee_two_date_blocks,iterations,4
+ee_two_date_blocks,homotopy_iterations,1
+ee_two_date_blocks,homotopy_completion_share,1
+ee_two_date_blocks,pfwee_changes,1
+ee_two_date_blocks,info_changes,1 3
+ee_integer_and_date_block,failed,1
+ee_integer_and_date_block,message,Too many input arguments.
+ee_integer_and_date_block_reference,failed,0
+ee_integer_and_date_block_reference,status,1
+ee_integer_and_date_block_reference,iterations,4
+ee_integer_and_date_block_reference,homotopy_iterations,1
+ee_integer_and_date_block_reference,homotopy_completion_share,1
+ee_integer_and_date_block_reference,pfwee_changes,1
+ee_integer_and_date_block_reference,info_changes,1 3
+ee_overwrite,failed,0
+ee_overwrite,status,1
+ee_overwrite,iterations,3
+ee_overwrite,homotopy_iterations,1
+ee_overwrite,homotopy_completion_share,1
+ee_overwrite,pfwee_changes,1
+ee_overwrite,info_changes,1 3 5
+ee_overwrite_other_kind,failed,0
+ee_overwrite_other_kind,status,1
+ee_overwrite_other_kind,iterations,4
+ee_overwrite_other_kind,homotopy_iterations,1
+ee_overwrite_other_kind,homotopy_completion_share,1
+ee_overwrite_other_kind,pfwee_changes,1
+ee_overwrite_other_kind,info_changes,1 3 4 5
+ee_date_in_first_period,failed,0
+ee_date_in_first_period,status,1
+ee_date_in_first_period,iterations,3
+ee_date_in_first_period,homotopy_iterations,1
+ee_date_in_first_period,homotopy_completion_share,1
+ee_date_in_first_period,pfwee_changes,1
+ee_date_in_first_period,info_changes,1 2
+ee_prev_in_first_period,failed,1
+ee_prev_in_first_period,message,Index in position 3 is invalid. Array indices must be positive integers or logical values.
+ee_reference_to_later_information,failed,1
+ee_reference_to_later_information,message,perfect_foresight_with_expectation_errors_solver: failed to compute solution for information available at period 3
+ee_reference_before_first_period,failed,1
+ee_reference_before_first_period,message,Index in position 3 is invalid. Array indices must be positive integers or logical values.
+ee_lead_beyond_the_end,failed,1
+ee_lead_beyond_the_end,message,Index in position 2 exceeds array bounds. Index must not exceed 41.
+ee_dates_error,failed,1
+ee_dates_error,message,perfect_foresight_with_expectations_error_setup: at least one periods statement or learnt_in option or learnt_in() namespace in shock_paths block is specified using a date but neither first_simulation_period nor last_simulation_period option was passed
+ee_learnt_in_beyond_periods,failed,0
+ee_learnt_in_beyond_periods,status,1
+ee_learnt_in_beyond_periods,iterations,3
+ee_learnt_in_beyond_periods,homotopy_iterations,1
+ee_learnt_in_beyond_periods,homotopy_completion_share,1
+ee_learnt_in_beyond_periods,pfwee_changes,1
+ee_learnt_in_beyond_periods,info_changes,1 2
+ee_dates_sum,failed,0
+ee_dates_sum,status,1
+ee_dates_sum,iterations,3
+ee_dates_sum,homotopy_iterations,1
+ee_dates_sum,homotopy_completion_share,1
+ee_dates_sum,pfwee_changes,1
+ee_dates_sum,info_changes,1 2 4
+ee_controlled,failed,0
+ee_controlled,status,1
+ee_controlled,iterations,6
+ee_controlled,homotopy_iterations,1
+ee_controlled,homotopy_completion_share,1
+ee_controlled,pfwee_changes,1 3
+ee_controlled,info_changes,1 3
+ee_controlled_before_learnt_in,failed,1
+ee_controlled_before_learnt_in,message,perfect_foresight_controlled_paths(learnt_in=3)/shock_paths(learnt_in=3)+exogenize: the periods are inconsistent with the learnt_in value
+ee_constant_length,failed,0
+ee_constant_length,status,1
+ee_constant_length,iterations,4
+ee_constant_length,homotopy_iterations,1
+ee_constant_length,homotopy_completion_share,1
+ee_constant_length,pfwee_changes,1
+ee_constant_length,info_changes,1 3
+ee_marginal,failed,0
+ee_marginal,status,1
+ee_marginal,iterations,5
+ee_marginal,homotopy_iterations,1
+ee_marginal,homotopy_completion_share,0.80000000000000004
+ee_marginal,pfwee_changes,1
+ee_marginal,info_changes,1 3
+ee_histval,failed,0
+ee_histval,status,1
+ee_histval,iterations,4
+ee_histval,homotopy_iterations,1
+ee_histval,homotopy_completion_share,1
+ee_histval,pfwee_changes,1
+ee_histval,info_changes,1 3
+ee_not_steady,failed,0
+ee_not_steady,status,1
+ee_not_steady,iterations,4
+ee_not_steady,homotopy_iterations,1
+ee_not_steady,homotopy_completion_share,1
+ee_not_steady,pfwee_changes,1
+ee_not_steady,info_changes,1 3
+ee_homotopy,failed,0
+ee_homotopy,status,1
+ee_homotopy,iterations,6
+ee_homotopy,homotopy_iterations,5
+ee_homotopy,homotopy_completion_share,1
+ee_homotopy,pfwee_changes,1
+ee_homotopy,info_changes,1 3
+sw_policy_path,failed,0
+sw_policy_path,status,1
+sw_policy_path,homotopy_iterations,1
+sw_policy_path,homotopy_completion_share,1
+sw_policy_path_newton,failed,0
+sw_policy_path_newton,status,1
+sw_policy_path_newton,iterations,2
+sw_policy_path_newton,homotopy_iterations,1
+sw_policy_path_newton,homotopy_completion_share,1
+sw_rate_path,failed,0
+sw_rate_path,status,1
+sw_rate_path,homotopy_iterations,1
+sw_rate_path,homotopy_completion_share,1
+sw_ee,failed,0
+sw_ee,status,1
+sw_ee,homotopy_iterations,1
+sw_ee,homotopy_completion_share,1
+sw_ee,pfwee_changes,1
+sw_ee,info_changes,1 4
+nkm_risk_premium,failed,0
+nkm_risk_premium,status,1
+nkm_risk_premium,iterations,5
+nkm_risk_premium,homotopy_iterations,1
+nkm_risk_premium,homotopy_completion_share,1
+nkm_zlb_max,failed,0
+nkm_zlb_max,status,1
+nkm_zlb_max,iterations,6
+nkm_zlb_max,homotopy_iterations,1
+nkm_zlb_max,homotopy_completion_share,1
+nkm_zlb_mcp,failed,0
+nkm_zlb_mcp,status,1
+nkm_zlb_mcp,homotopy_iterations,1
+nkm_zlb_mcp,homotopy_completion_share,1
+nkm_rate_path,failed,0
+nkm_rate_path,status,1
+nkm_rate_path,iterations,4
+nkm_rate_path,homotopy_iterations,1
+nkm_rate_path,homotopy_completion_share,1
+nkm_ee_zlb_max,failed,0
+nkm_ee_zlb_max,status,1
+nkm_ee_zlb_max,iterations,5
+nkm_ee_zlb_max,homotopy_iterations,1
+nkm_ee_zlb_max,homotopy_completion_share,1
+nkm_ee_zlb_max,pfwee_changes,1
+nkm_ee_zlb_max,info_changes,1 3

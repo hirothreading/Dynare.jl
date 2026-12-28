@@ -30,7 +30,10 @@
 # - `json_matched_irfs` (#450): in `matched_irfs`, the closing brace of an element written before its last period
 #   (`{"period1": 1, "period2": }4, "value": ...`), and in `matched_irfs_weights` the names of the shocks without their opening
 #   quote (`"exo1": e", "endo2": ...`): the brace dropped, the quote added.
-# Not repaired (the statements are not supported by Dynare.jl): `shock_paths` (#409),
+# - `json_shock_paths` (#409): in `shock_paths`, a quote after the last period of every value (`{"period1" :1, "period2" :2", "value": ...`,
+#   `"period2" :"end"", "value": ...`): dropped. (The JSON of this block also lacks the lags of `prev.x(-1)` and `learnt_in(2).x(-1)`,
+#   which no repair of the text can give: src/perfectforesight/shock_paths.jl, restore_shock_paths_lags.)
+# Not repaired (the statements are not supported by Dynare.jl):
 # `subsamples` (#621), `markov_switching` (#940); the parameter
 # derivative files (#100, #104) and `dynamic.json`/`static.json` (#250) are not read by Dynare.jl.
 
@@ -47,6 +50,7 @@ const JSON_MODEL_COMPARISON = r"\"filename_list\"\s*:\s*\{((?:[\s,]*\"name\"\s*:
 const JSON_MODEL_AND_PRIOR = r"\"name\"\s*:\s*\"([^\"]*)\"\s*\"prior\"\s*:\s*\"([^\"]*)\""
 const JSON_MATCHED_IRFS_PERIOD = r"(\"period1\"\s*:\s*-?[0-9]+\s*,\s*\"period2\"\s*:\s*)\}\s*(-?[0-9]+)"
 const JSON_MATCHED_IRFS_SHOCK = r"(\"exo[12]\"\s*:\s*)([A-Za-z_][A-Za-z_0-9]*)\"(\s*,\s*\"(?:endo2|weight)\"\s*:)"
+const JSON_SHOCK_PATHS_PERIOD = r"(\"period2\"\s*:\s*(?:-?[0-9]+|\"[^\"]*\"))\"(\s*,\s*\"value\"\s*:)"
 const JSON_BARE_NAME = r"^[A-Za-z_][A-Za-z_0-9]*$"
 
 """
@@ -84,7 +88,7 @@ function parse_preprocessor_json(text::AbstractString; file::AbstractString = ""
         end
     end
     msg = "the Dynare preprocessor wrote invalid JSON" * (isempty(file) ? "" : " in $file") *
-          " that Dynare.jl can't repair (the statements shock_paths, subsamples " *
+          " that Dynare.jl can't repair (the statements subsamples " *
           "and markov_switching are " *
           "known to cause it): " * first(sprint(showerror, first_error), 600)
     error(msg)
@@ -111,6 +115,10 @@ function repair_preprocessor_json(text::String)
         text = replace(text, JSON_MATCHED_IRFS_PERIOD => s"\1\2")
         text = replace(text, JSON_MATCHED_IRFS_SHOCK => s"\1\"\2\"\3")
         push!(repairs, "json_matched_irfs (#450)")
+    end
+    if occursin(JSON_SHOCK_PATHS_PERIOD, text)
+        text = replace(text, JSON_SHOCK_PATHS_PERIOD => s"\1\2")
+        push!(repairs, "json_shock_paths (#409)")
     end
     bytes = codeunits(text)
     n = length(bytes)

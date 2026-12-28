@@ -327,3 +327,73 @@ end
         end
     end
 end
+
+# The block shock_paths (Dynare 7.0 and later): its JSON is invalid (#409) and lacks the lags of prev.x and learnt_in(...).x
+@testset verbose = true "the block shock_paths" begin
+    mktempdir() do tmp
+        PPT_PATHS = "shock_paths;\nvar e; periods 1, 2:3, 4:end; values 0.001 + rho/100, self.e(-1)*.5, 2.*initval.e;\n" *
+                    "exogenize c; periods 2; values 0.8; endogenize u; end;\n"
+        PPT_PATHS_EE = PPT_PATHS *
+                       "shock_paths(learnt_in = 3); var e; periods 3:10; values prev.e(+1) + self.e(-1)*learnt_in(1).e(-2) - prev.e; end;\n" *
+                       "shock_paths(learnt_in = 2001Q1+3); var u; periods 2002Q1:end; values learnt_in(2001Q2+1).e(-1) + prev.u; end;\n" *
+                       "perfect_foresight_with_expectation_errors_setup(periods = 20, first_simulation_period = 2001Q1);\n" *
+                       "perfect_foresight_with_expectation_errors_solver;\n"
+        paths(statements) = filter(s -> s["statementName"] == "shock_paths", statements)
+        @testset "the repair, on the texts of Dynare 7.2's preprocessor" begin
+            raw = """[{"statementName": "shock_paths", "learnt_in": 1, "overwrite": false, "exo_paths": [{"var": "e", "values": [{"period1" :1, "period2" :1", "value": "0.1+rho"}, {"period1" :"dates('2002Q1')", "period2" :"dates('2002Q3')+1"", "value": "x"}, {"period1" :4, "period2" :"end"", "value": "2.*initval.e"}]}], "controlled_paths": []}]"""
+            @test_throws Exception Dynare.JSON.parse(raw)
+            @test last(Dynare.repair_preprocessor_json(raw)) == ["json_shock_paths (#409)"]
+            v = Dynare.parse_preprocessor_json(raw)[1]["exo_paths"][1]["values"]
+            @test [(x["period1"], x["period2"], x["value"]) for x in v] ==
+                  [(1, 1, "0.1+rho"), ("dates('2002Q1')", "dates('2002Q3')+1", "x"), (4, "end", "2.*initval.e")]
+            # what is valid isn't touched
+            valid = """{"a": .5, "values": [{"period1": 2, "period2": 5, "value": "1"}, {"period1": "p", "period2": "q", "value": "2"}]}"""
+            text, repairs = Dynare.repair_preprocessor_json(valid)
+            @test repairs == ["json_number (#620)"]
+            @test text == replace(valid, ".5" => "0.5")
+        end
+        if PP_72
+            @testset "a file with the block" begin
+                s = paths(ppt_statements(tmp, "p_paths", PPT_MODEL * PPT_PATHS * "perfect_foresight_setup(periods = 20);\n"))
+                raw = read(joinpath(tmp, "p_paths", "model", "json", "modfile.json"), String)
+                @test_throws Exception Dynare.JSON.parse(raw)
+                @test last(Dynare.repair_preprocessor_json(raw)) == ["json_shock_paths (#409)"]
+                @test [(x["period1"], x["period2"]) for x in s[1]["exo_paths"][1]["values"]] == [(1, 1), (2, 3), (4, "end")]
+            end
+            @testset "the lags that the JSON leaves out" begin
+                s = paths(ppt_statements(tmp, "p_paths_ee", PPT_MODEL * PPT_PATHS_EE))
+                @test s[2]["exo_paths"][1]["values"][1]["value"] == "prev.e+self.e(-1)*learnt_in(1).e-prev.e"    # as the JSON has it
+                ctx = redirect_stderr(() -> ppt_dynare(tmp, "p_paths_ee", PPT_MODEL * PPT_PATHS_EE), devnull)
+                blocks = Dynare.shock_path_blocks(ctx)
+                @test blocks[2].entries[1].text == "prev.e(1)+self.e(-1)*learnt_in(1).e(-2)-prev.e(0)"
+                @test blocks[3].entries[1].text == "learnt_in(dates('2001Q2')+1).e(-1)+prev.u(0)"
+            end
+            @testset "a database: an error" begin
+                text = PPT_MODEL * "database db;\nshock_paths; var e; periods 1; values db.foo(+1); end;\nperfect_foresight_setup(periods = 20);\n"
+                e = try ppt_dynare(tmp, "p_database", text); nothing catch err; err end
+                @test e !== nothing && occursin("values taken from a database", sprint(showerror, e))
+            end
+            @testset "an external function: an error" begin
+                text = PPT_MODEL * "external_function(name = foo, nargs = 1);\nshock_paths; var e; periods 1; values foo(rho); end;\n" *
+                       "perfect_foresight_setup(periods = 20);\n"
+                e = try ppt_dynare(tmp, "p_external", text); nothing catch err; err end
+                @test e !== nothing && occursin("the function foo", sprint(showerror, e))
+            end
+        else
+            @testset "the preprocessor of DynarePreprocessor_jll" begin
+                # it passes on a block that begins with exogenize as native lines: Dynare.jl's error
+                text = PPT_MODEL * "shock_paths; exogenize c; periods 2; values 0.8; endogenize u; end;\nperfect_foresight_setup(periods = 20);\n"
+                e = try ppt_dynare(tmp, "p_native", text); nothing catch err; err end
+                @test e !== nothing && occursin("the block shock_paths is not known to the preprocessor in use", sprint(showerror, e))
+                @test e !== nothing && occursin("DYNARE_PREPROCESSOR", sprint(showerror, e))
+                # it stops on a stanza var at the start of a line (which it reads as a declaration)
+                r = redirect_stderr(() -> ppt_dynare(tmp, "p_var", PPT_MODEL * PPT_PATHS * "perfect_foresight_setup(periods = 20);\n"), devnull)
+                @test r == []
+                @test occursin("Symbol e declared twice", pp_last_error_message())
+                # the message then names the block and the preprocessor that it needs (DynarePreprocessorError, src/DynarePreprocessor.jl)
+                @test occursin("the block shock_paths is not known to this preprocessor", pp_last_error_message())
+                @test occursin("DYNARE_PREPROCESSOR", pp_last_error_message())
+            end
+        end
+    end
+end

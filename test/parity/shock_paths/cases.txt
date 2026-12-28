@@ -1,0 +1,702 @@
+# Cases of the parity test: each one is <base>.mod followed by the lines below its header, '### case,base,defines'.
+### suite_ramst,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  var x;
+  periods 2018Y, 2021Y, 2022Y, 2023Y:end;
+  values 1.2, 1.04, self.x(-1) + 0.01, initval.x + log(1.01);
+  var g;
+  periods 2019Y, 2020Y;
+  values self.x + 0.04, self.x(-1) + 0.05;
+end;
+perfect_foresight_setup(periods=200, first_simulation_period = 2018Y);
+perfect_foresight_solver(steady_tolf=1e-13);
+### suite_ramst_controlled,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  exogenize c;
+  periods 2019Y, 4:5;
+  values 1.6, 1.7;
+  endogenize x;
+end;
+perfect_foresight_setup(periods=200, first_simulation_period = 2018Y);
+perfect_foresight_solver(steady_tolf=1e-13);
+### suite_ramst_pfwee,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  var x;
+  periods 2018Y, 2019Y, 2020Y:end;
+  values 1.2, self.x(-1) + 0.01, initval.x + 0.02;
+end;
+shock_paths(learnt_in = 2);
+  var x;
+  periods 2019Y;
+  values prev.x + 0.03;
+end;
+shock_paths(learnt_in = 2024Y);
+  var x;
+  periods 2026Y, 2027Y:end;
+  values learnt_in(2019Y).x(+1) + 0.04, learnt_in(2018Y).x(-8);
+end;
+perfect_foresight_with_expectation_errors_setup(periods=200, first_simulation_period = 2018Y);
+perfect_foresight_with_expectation_errors_solver(steady_tolf=1e-13);
+### manual_integers,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  var x;
+  periods 1, 2:5, 6:end;
+  values initval.x*1.05, self.x(-1)*1.05, self.x(-1);
+  exogenize c;
+  periods 2, 4:5;
+  values 1.6, 1.7;
+  endogenize g;
+end;
+perfect_foresight_setup(periods = 100);
+perfect_foresight_solver(steady_tolf=1e-13);
+### manual_dates,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  var x;
+  periods 2000Q1, 2000Q2:2001Q1, 2001Q2:end;
+  values initval.x*1.05, self.x(-1)*1.05, self.x(-1);
+  exogenize c;
+  periods 2000Q2, 2000Q4:2001Q1;
+  values 1.6, 1.7;
+  endogenize g;
+end;
+perfect_foresight_setup(first_simulation_period = 2000Q1, periods = 100);
+perfect_foresight_solver(steady_tolf=1e-13);
+### manual_expectation_errors,ramst,NUMERICAL_STEADY_STATE
+shock_paths;
+  var x;
+  periods 1, 2:5, 6:end;
+  values initval.x*1.05, self.x(-1)*1.05, self.x(-1);
+end;
+shock_paths(learnt_in = 6);
+  var x;
+  periods 6:end;
+  values prev.x * 1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(first_simulation_period = 2000Q1, periods = 100);
+perfect_foresight_with_expectation_errors_solver(steady_tolf=1e-13);
+### pf_one_period,ramst,
+shock_paths;
+  var x; periods 3; values 1.1;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_overlap,ramst,
+shock_paths;
+  var x; periods 1:4, 3:6, 5; values 1.1, 1.05, 0.95;
+  var x; periods 6:7; values self.x(-1)*1.01;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_later_stanza,ramst,
+shock_paths;
+  var x; periods 1:5; values 1.05 + self.g;
+  var g; periods 1:3; values 0.02;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_two_blocks,ramst,
+shock_paths;
+  var x; periods 1:5; values 1.05;
+  var g; periods 2; values 0.01;
+end;
+shock_paths;
+  var x; periods 3; values self.x(-1) + self.g(-1);
+  var g; periods 4; values self.x(-3);
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_overwrite,ramst,
+shock_paths;
+  var x; periods 1:5; values 1.05;
+  exogenize c; periods 7; values 1.6; endogenize g;
+end;
+shock_paths(overwrite);
+  var g; periods 2; values 0.01;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_overwrite_learnt_in,ramst,
+shock_paths;
+  var x; periods 1:5; values 1.05;
+end;
+shock_paths(learnt_in=1 overwrite);
+  var g; periods 2:end; values 0.01;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_end_only,ramst,
+shock_paths;
+  var x; periods end; values 1.02;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_end_of_one_variable,ramst,
+shock_paths;
+  var x; periods 5:end; values 1.02;
+  var g; periods 2, 31; values 0.01, 0.03;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_end_of_second_block,ramst,
+shock_paths;
+  var g; periods 2, 31; values 0.01, 0.03;
+end;
+shock_paths;
+  var x; periods 5:end; values 1.02;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_beyond_periods,ramst,
+shock_paths;
+  var x; periods 2, 31, 40:50; values 1.1, 1.2, 1.3;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_period_zero,ramst,
+shock_paths;
+  var x; periods 0:2; values 1.1;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_range_over_the_end,ramst,
+shock_paths;
+  var x; periods 29:35; values 1.1;
+  var g; periods 3:end; values 0.01;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_first_period_lag,ramst,
+shock_paths;
+  var x; periods 2000Y; values self.x(-1);
+end;
+perfect_foresight_setup(periods=30, first_simulation_period=2000Y);
+perfect_foresight_solver;
+### pf_end_lag,ramst,
+shock_paths;
+  var x; periods 25:30, end; values 1.01, self.x(-1) - self.x(-20) + initval.x + 0.02;
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_expressions,ramst,
+shock_paths;
+  var x;
+  periods 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+  values 1.*initval.x + .5*alph^2 - 2.^bet/10, (1 + bet)^(gam^delt), 1 - (-(-self.x(-1)))^2/10 + (-self.x(-1))^2/10,
+         1 + (self.x(-1) > 0.1)/10, 1 + (initval.x == 1)/20 - (initval.x != 1), 1 + (alph <= gam)/30 + (alph < gam) + (alph >= 2),
+         max(self.x(-1), 1) + min(bet, delt), cbrt(1.05) + abs(-bet) + sign(-3)/50, sqrt(1.1) + exp(-3) + log(1.02) + ln(1.01) + log10(1.1),
+         1 + sin(bet) + cos(1.5) + tan(delt) - asin(bet) + acos(0.99)/10 - atan(delt), 1 + sinh(bet) + cosh(delt) - 1 - tanh(delt) + asinh(delt) - acosh(1.001) + atanh(delt),
+         1 + normcdf(0.1)/10 + normpdf(0.2, 0.1, 2)/10 + erf(0.1)/10 - erfc(0.1)/10;
+  var g; periods 1, 2, 3; values -1e-3, initval.c/100 - initval.k*1e-3, 2*(alph - (gam - (bet - delt)))/(aa/bet);
+end;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_parameter_changed,ramst,
+shock_paths;
+  var x; periods 1:3; values 1 + bet;
+  exogenize c; periods 5; values 1.5 + bet; endogenize g;
+end;
+bet = 0.04;
+perfect_foresight_setup(periods=30);
+perfect_foresight_solver;
+### pf_block_after_setup,ramst,
+shock_paths;
+  var x; periods 1:3; values 1.05;
+end;
+perfect_foresight_setup(periods=30);
+shock_paths;
+  var x; periods 2; values 1.2;
+end;
+perfect_foresight_solver;
+### pf_second_setup,ramst,
+shock_paths;
+  var x; periods 1:2, 3:end; values initval.x*1.02, self.x(-1);
+  var g; periods 2; values initval.c/100;
+end;
+perfect_foresight_setup(periods=40);
+perfect_foresight_solver;
+perfect_foresight_setup(periods=40);
+perfect_foresight_solver;
+### pf_second_solver,ramst,
+shock_paths;
+  var x; periods 1:2, 3:end; values initval.x*1.02, self.x(-1);
+end;
+perfect_foresight_setup(periods=40);
+perfect_foresight_solver;
+perfect_foresight_solver;
+### pf_steady_after_setup,ramst,
+shock_paths;
+  var x; periods 1:2, 3:end; values initval.x*1.02, self.x(-1);
+end;
+perfect_foresight_setup(periods=40);
+steady;
+perfect_foresight_solver;
+### pf_block_before_steady,rbc,
+shock_paths;
+  var e; periods 1; values initval.y/10;
+  exogenize c; periods 3; values initval.c; endogenize g;
+end;
+steady;
+perfect_foresight_setup(periods=40);
+perfect_foresight_solver;
+### pf_not_steady_setup,rbc,
+shock_paths;
+  var e; periods 2, 4:end; values 0.1, 0.2;
+end;
+perfect_foresight_setup(periods=6);
+### pf_not_steady_end,rbc,
+shock_paths;
+  var e; periods 2, 4:end; values 0.1, 0.05;
+end;
+perfect_foresight_setup(periods=100);
+perfect_foresight_solver;
+### pf_not_steady_no_end,rbc,
+shock_paths;
+  var e; periods 2; values 0.1;
+end;
+perfect_foresight_setup(periods=100);
+perfect_foresight_solver;
+### pf_dates_error,rbc,
+shock_paths;
+  var e; periods 2020Y; values 0.1;
+end;
+perfect_foresight_setup(periods=6);
+### pf_dates_controlled_error,rbc,
+shock_paths;
+  exogenize c; periods 2020Y; values 2; endogenize g;
+end;
+perfect_foresight_setup(periods=6);
+### pf_dates_last_period,ramst,
+shock_paths;
+  var x; periods 2000M11:2001M2, 2001M4, 2001M12:end; values 1.05, self.x(-3), 1.02;
+end;
+perfect_foresight_setup(first_simulation_period=2000M10, last_simulation_period=2004M1);
+perfect_foresight_solver;
+### pf_dates_sum,ramst,
+shock_paths;
+  var x; periods 2000Q1+2, 2001Q1+1:2001Q4; values 1.05, 1.02;
+  exogenize c; periods 2002Q1+1; values 1.55; endogenize g;
+end;
+perfect_foresight_setup(periods=40, last_simulation_period=2009Q4);
+perfect_foresight_solver;
+### pf_dates_before_first,ramst,
+shock_paths;
+  var x; periods 1999Y:2001Y; values 1.05;
+end;
+perfect_foresight_setup(periods=30, first_simulation_period=2000Y);
+perfect_foresight_solver;
+### pf_histval,ramst,
+histval; k(0) = 12.3; end;
+shock_paths;
+  var x; periods 1:3; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_histval_end,ramst,
+histval; k(0) = 12.3; end;
+shock_paths;
+  var x; periods 1:end; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_endval_steady,ramst,
+shock_paths;
+  var x; periods 5:end; values 1.05;
+end;
+perfect_foresight_setup(periods=60, endval_steady);
+perfect_foresight_solver;
+### pf_ssa1,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(stack_solve_algo=1);
+### pf_ssa6,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(stack_solve_algo=6);
+### pf_ssa7,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(stack_solve_algo=7);
+### pf_homotopy,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.5;
+  var g; periods 2:4; values 0.1;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(homotopy_initial_step_size=0.25);
+### pf_homotopy_linearization,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.5;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(homotopy_max_completion_share=0.8, homotopy_linearization_fallback);
+### pf_homotopy_marginal,ramst,
+shock_paths;
+  var x; periods 1, 5:end; values 1.2, 1.5;
+  exogenize c; periods 3; values 1.6; endogenize g;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver(homotopy_max_completion_share=0.8, homotopy_initial_step_size=0.4, homotopy_marginal_linearization_fallback);
+### pf_controlled_expressions,ramst,
+shock_paths;
+  exogenize c; periods 2, 4:5; values initval.c*1.01, init.c + bet/10; endogenize x;
+  exogenize k; periods 7; values initval.k + initval.x/10; endogenize x;
+  var g; periods 1:5; values 0.01;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_controlled_and_shock,ramst,
+shock_paths;
+  var x; periods 1:4; values 1.05;
+  exogenize c; periods 3; values 1.6; endogenize x;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_controlled_end,ramst,
+shock_paths;
+  var x; periods 10:end; values 1.05;
+  exogenize c; periods 3; values 1.6; endogenize g;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_controlled_two_blocks,ramst,
+shock_paths;
+  exogenize c; periods 3; values 1.6; endogenize g;
+end;
+shock_paths;
+  exogenize c; periods 3; values 1.55; endogenize g;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_learnt_in_no_ee,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 5; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_with_shocks,ramst,
+shocks; var g; stderr 0.01; end;
+shock_paths;
+  var x; periods 5; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_with_endval,ramst,
+endval; x = 1.02; end;
+shock_paths;
+  var x; periods 5; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### pf_options_comma,ramst,
+shock_paths(learnt_in=1, overwrite);
+  var x; periods 5; values 1.05;
+end;
+perfect_foresight_setup(periods=60);
+perfect_foresight_solver;
+### backward_temporary,backward,
+shock_paths;
+  var u; periods 1, 2:4; values 0.1, self.u(-1)/2;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### backward_end,backward,
+shock_paths;
+  var u; periods 3:end; values 0.1;
+end;
+perfect_foresight_setup(periods=20);
+perfect_foresight_solver;
+### ee_first_block_only,ramst,
+shock_paths;
+  var x; periods 1:3, 10:end; values 1.05, 1.02;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_no_first_block,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_leads_and_lags,ramst,
+shock_paths;
+  var x; periods 1, 2:20, 21:end; values 1.1, 1 + (self.x(-1) - 1)*0.9, 1.01;
+  var g; periods 5:8; values self.x(-3)/100;
+end;
+shock_paths(learnt_in=3);
+  var x; periods 3:6, 7:10; values prev.x(+2) + 0.01, self.x(-1)*0.99;
+  var g; periods 3, 4:9; values prev.g(+4), learnt_in(1).x(-2)/50 + prev.x/1000;
+end;
+shock_paths(learnt_in=5);
+  var x; periods 5:8, 12:end; values learnt_in(1).x(-3) + learnt_in(3).x(1) - prev.x(-1), prev.x*1.01;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_period_before_learnt_in,ramst,
+shock_paths(learnt_in=4);
+  var x; periods 2, 3:5; values 1.2, 1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_two_integer_blocks,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+end;
+shock_paths(learnt_in=3);
+  var x; periods 4:end; values prev.x*1.02;
+  var g; periods 5; values self.x(-1)/100;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_two_integer_blocks_dates,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+end;
+shock_paths(learnt_in=3);
+  var g; periods 5; values self.x(-1)/100;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_two_date_blocks,ramst,
+shock_paths(learnt_in=2002Y);
+  var x; periods 2002Y:2004Y; values 1.05;
+end;
+shock_paths(learnt_in=2002Y);
+  var g; periods 2004Y; values self.x(-1)/100;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_integer_and_date_block,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+end;
+shock_paths(learnt_in=2002Y);
+  var g; periods 2004Y; values self.x(-1)/100;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_integer_and_date_block_reference,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+  var g; periods 5; values self.x(-1)/100;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_overwrite,ramst,
+shock_paths(learnt_in=3);
+  var x; periods 3:5; values 1.05;
+  exogenize c; periods 8; values 1.6; endogenize g;
+end;
+shock_paths(learnt_in=2004Y);
+  var x; periods 8; values 1.04;
+end;
+shock_paths(learnt_in=3 overwrite);
+  var g; periods 5; values 0.01;
+end;
+shock_paths(overwrite learnt_in=2004Y);
+  var x; periods 9; values 1.03;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_overwrite_other_kind,ramst,
+shock_paths(learnt_in=5);
+  var x; periods 5:7; values 1.05;
+end;
+shock_paths(learnt_in=2002Y);
+  var x; periods 8; values 1.04;
+end;
+shock_paths(learnt_in=3 overwrite);
+  var x; periods 9; values 1.03;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=1999Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_date_in_first_period,ramst,
+shock_paths(learnt_in=2000Y);
+  var x; periods 2000Y:2002Y; values initval.x*1.05;
+end;
+shock_paths(learnt_in=2001Y);
+  var x; periods 2003Y; values prev.x(-1);
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_prev_in_first_period,ramst,
+shock_paths(learnt_in=2000Y);
+  var x; periods 2000Y:2002Y; values prev.x*1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_reference_to_later_information,ramst,
+shock_paths(learnt_in=2002Y);
+  var x; periods 2003Y; values learnt_in(2005Y).x*1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_reference_before_first_period,ramst,
+shock_paths(learnt_in=2002Y);
+  var x; periods 2003Y; values learnt_in(1999Y).x*1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Y);
+perfect_foresight_with_expectation_errors_solver;
+### ee_lead_beyond_the_end,ramst,
+shock_paths(learnt_in=2);
+  var x; periods 35:end; values prev.x(+1);
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_dates_error,ramst,
+shock_paths(learnt_in=2);
+  var x; periods 5; values 1.05;
+end;
+shock_paths(learnt_in=4);
+  var x; periods 5; values learnt_in(2001Y).x;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_learnt_in_beyond_periods,ramst,
+shock_paths(learnt_in=2);
+  var x; periods 5; values 1.05;
+end;
+shock_paths(learnt_in=41);
+  var x; periods 41:end; values 1.05;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_dates_sum,ramst,
+shock_paths(learnt_in=2000Q1+1);
+  var x; periods 2000Q3+1:2001Q3, 2002Q1:end; values 1.05, 1.02;
+end;
+shock_paths(learnt_in=2000Q4);
+  var x; periods 2001Q1, 2001Q2; values learnt_in(2000Q1+1).x(+1) + 0.01, learnt_in(2).x(-3) + 0.01;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40, first_simulation_period=2000Q1);
+perfect_foresight_with_expectation_errors_solver;
+### ee_controlled,ramst,
+shock_paths;
+  var x; periods 2:4; values 1.05;
+  exogenize c; periods 5:6; values initval.c*1.02; endogenize g;
+end;
+shock_paths(learnt_in=3);
+  var x; periods 3:end; values prev.x*1.01;
+  exogenize c; periods 6; values 1.6; endogenize g;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_controlled_before_learnt_in,ramst,
+shock_paths(learnt_in=3);
+  exogenize c; periods 2:6; values 1.6; endogenize g;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver;
+### ee_constant_length,ramst,
+shock_paths;
+  var x; periods 2:4; values 1.05;
+end;
+shock_paths(learnt_in=3);
+  var x; periods 5:end; values 1.02;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=40);
+perfect_foresight_with_expectation_errors_solver(constant_simulation_length);
+### ee_marginal,ramst,
+shock_paths;
+  var x; periods 2:4; values 1.05;
+end;
+shock_paths(learnt_in=3);
+  var x; periods 5:end; values 1.2;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=60);
+perfect_foresight_with_expectation_errors_solver(homotopy_max_completion_share=0.8, homotopy_marginal_linearization_fallback);
+### ee_histval,ramst,
+histval; k(0) = 12.3; end;
+shock_paths(learnt_in=3);
+  var x; periods 5:end; values 1.02;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=60);
+perfect_foresight_with_expectation_errors_solver;
+### ee_not_steady,rbc,
+shock_paths;
+  var e; periods 2; values 0.1;
+end;
+shock_paths(learnt_in=3);
+  var e; periods 5:end; values initval.e + 0.02;
+  var g; periods 6; values initval.k/1000;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=100);
+perfect_foresight_with_expectation_errors_solver;
+### ee_homotopy,rbc,STEADY
+shock_paths(learnt_in=3);
+  var e; periods 5:end; values 0.3;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=100);
+perfect_foresight_with_expectation_errors_solver(homotopy_initial_step_size=0.5);
+### sw_policy_path,sw2007,
+shock_paths;
+  var em; periods 1, 2:12; values 0.25, self.em(-1)*0.7;
+  var ea; periods 4:6; values -crhoa/2;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver;
+### sw_policy_path_newton,sw2007,
+shock_paths;
+  var em; periods 1, 2:12; values 0.25, self.em(-1)*0.7;
+  var ea; periods 4:6; values -crhoa/2;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver(stack_solve_algo=1);
+### sw_rate_path,sw2007,
+shock_paths;
+  var eb; periods 1:2; values -0.5;
+  exogenize r; periods 1:6; values initval.r - 0.2; endogenize em;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver;
+### sw_ee,sw2007,
+shock_paths;
+  var em; periods 1, 2:12; values 0.25, self.em(-1)*0.7;
+end;
+shock_paths(learnt_in=4);
+  var em; periods 4:12; values prev.em/2 + prev.em(-1)/10;
+  var eg; periods 6; values learnt_in(1).em(+2);
+end;
+perfect_foresight_with_expectation_errors_setup(periods=150);
+perfect_foresight_with_expectation_errors_solver;
+### nkm_risk_premium,nkm,
+shock_paths;
+  var epss; periods 1:3, 4:8; values 1.5, self.epss(-1)*rhos;
+  var epsi; periods 2; values -0.5;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver;
+### nkm_zlb_max,nkm,ZLB_MAX
+shock_paths;
+  var epss; periods 1:3, 4:8; values 0.9, self.epss(-1)*rhos;
+  var epsi; periods 2; values -0.5;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver;
+### nkm_zlb_mcp,nkm,ZLB_MCP
+shock_paths;
+  var epss; periods 1:3, 4:8; values 0.9, self.epss(-1)*rhos;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver(lmmcp);
+### nkm_rate_path,nkm,
+shock_paths;
+  var epsg; periods 1:4; values -0.5;
+  exogenize inom; periods 1:4; values initval.inom*0.999; endogenize epsi;
+end;
+perfect_foresight_setup(periods=150);
+perfect_foresight_solver;
+### nkm_ee_zlb_max,nkm,ZLB_MAX
+shock_paths;
+  var epss; periods 1:3; values 1.5;
+end;
+shock_paths(learnt_in=3);
+  var epss; periods 3:6; values prev.epss + 0.5;
+end;
+perfect_foresight_with_expectation_errors_setup(periods=150);
+perfect_foresight_with_expectation_errors_solver;

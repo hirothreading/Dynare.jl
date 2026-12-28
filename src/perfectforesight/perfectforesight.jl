@@ -205,6 +205,7 @@ include("conditional_simulation.jl")
 
 include("controlled_paths.jl")
 include("deterministic_simulation.jl")
+include("shock_paths.jl")
 include("lmmcp.jl")
 
 """

@@ -403,6 +403,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
                 # Dynare.jl's switch of the rejection of implausible OccBin PKF likelihoods
                 # (set_occbin_likelihood_trap!), passed through as a native statement
                 set_occbin_likelihood_trap!(context, field["string"])
+            elseif is_shock_paths_native_statement(field["string"])
+                # the block shock_paths and the command database, unknown to the pinned preprocessor: an error
+                # (src/perfectforesight/shock_paths.jl)
+                shock_paths_native_statement(field["string"])
             elseif is_bvar_option_line(field, statements)
                 # MATLAB's `options_.irf = <value>;`, ... before BVAR commands: read by the next one (src/bvar.jl)
                 nothing
@@ -480,6 +484,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             shock_decomposition!(context, field)
         elseif statementname == "shock_groups"
             shock_groups!(context, field)
+        elseif statementname == "shock_paths"
+            shock_paths!(context, field)
         elseif statementname == "shocks" && get(field, "surprise", false)
             surprise_shocks!(context, field)
         elseif statementname == "shocks"

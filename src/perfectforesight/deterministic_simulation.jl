@@ -89,6 +89,9 @@ const PF_SETUP_OPTIONS = ("periods", "datafile", "simul.first_simulation_period"
 # a period of the preprocessor's JSON: an integer or a date, annual ones (dates('2001Y')) included, which parse_dynare_date
 # doesn't read
 function simulation_date(s)
+    # a sum of a date and integers (2000Q1+2), which the preprocessor writes dates('2000Q1')+2
+    sum = s isa AbstractString ? match(r"^(dates\('[^']*'\))((?:\+\d+)+)$", s) : nothing
+    isnothing(sum) || return shift_date(simulation_date(sum.captures[1]), Base.sum(parse.(Int, split(sum.captures[2], '+'; keepempty = false))))
     m = s isa AbstractString ? match(r"^(?:dates\(')?(-?\d+)[YyAa]1?(?:'\))?$", s) : nothing
     return isnothing(m) ? parse_dynare_date(s) : YearSE(parse(Int, m.captures[1]))
 end
@@ -100,7 +103,9 @@ date_difference(d2, d1) = date_index(d2) - date_index(d1)
     perfect_foresight_setup!(context, field)
 
 `perfect_foresight_setup` command: builds the initial guess and the paths of the exogenous
-variables as `make_ex_.m` and `make_y_.m` do (Dynare 7.2).
+variables as `make_ex_.m` and `make_y_.m` do (Dynare 7.2). A `shock_paths` block with a period `end` leaves the state of an
+`endval` block, as in MATLAB: the steady state becomes the initial one, and the terminal values of the exogenous variables are those
+of the block.
 """
 function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     options = get(field, "options", Dict{String,Any}())
@@ -156,6 +161,8 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
         println("\nPERFECT_FORESIGHT_SETUP: Problem with the declaration of the expected shocks:\n", join(unique(mess), "\n"))
         error("PERFECT_FORESIGHT_SETUP: Please check the declaration of the shocks or increase the number of periods in the simulation.")
     end
+    isnothing(last_period) && any(b -> b.contains_date, shock_path_blocks(context)) &&
+        error("perfect_foresight_setup: the shock_paths block contains dates but neither first_simulation_period nor last_simulation_period option was passed")
     controlled = controlled_paths_by_period(context, periods, first_period)
     trends = context.results.model_results[1].trends
     ss, xss = current_steady_state(context)
@@ -165,6 +172,10 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     else
         initial_ss = Float64[]
         initial_xss = Float64[]
+    end
+    if any(b -> b.contains_endval, shock_path_blocks(context))
+        # a permanent shock in a shock_paths block: the current steady state becomes the initial one, as after an endval block
+        initial_ss, initial_xss = copy(ss), copy(xss)
     end
     ncol = ml + periods + mlead
     # initval_file (oo_.initval_series): rows orig_maximum_lag - maximum_lag + 1 to
@@ -204,6 +215,8 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
             end
         end
     end
+    terminal = shock_paths_exo_simul!(exo_simul, context, periods, first_period)
+    isnothing(terminal) || (xss = terminal)
     # make_y_.m
     if isnothing(series)
         endo_simul = repeat(ss, 1, ncol)
@@ -232,6 +245,14 @@ function perfect_foresight_setup!(context::Context, field = Dict{String,Any}())
     datafile = get(options, "datafile", "")
     if !isempty(datafile)
         read_pf_datafile!(context, datafile, endo_simul, exo_simul)
+    end
+    if !isnothing(terminal)
+        trends.endogenous_steady_state = copy(initial_ss)
+        trends.exogenous_steady_state = copy(initial_xss)
+        trends.endogenous_terminal_steady_state = copy(ss)
+        trends.exogenous_terminal_steady_state = copy(xss)
+        context.modfileinfo.has_endval = true
+        context.modfileinfo.initval_is_reset = false
     end
     setup = PerfectForesightSetup72(periods, first_period, endo_simul, exo_simul, ss, xss,
                                     initial_ss, initial_xss, endval_steady, endval_steady_nocheck, controlled)
@@ -1023,8 +1044,8 @@ function perfect_foresight_solver!(context::Context, field::Dict{String,Any})
     field = merge(field, Dict{String,Any}("options" => persistent_noprint!(context, get(field, "options", Dict{String,Any}()))))
     if !isempty(context.work.scenario)
         # conditional scenarios of the scenario! interface: former Dynare.jl code
-        isempty(controlled_path_list(context)) ||
-            error("perfect_foresight_solver: a perfect_foresight_controlled_paths block and scenario! can't be used together")
+        isempty(controlled_path_list(context)) && isempty(shock_path_blocks(context)) ||
+            error("perfect_foresight_solver: a perfect_foresight_controlled_paths or shock_paths block and scenario! can't be used together")
         options = PerfectForesightOptions(context, field)
         return _perfect_foresight!(context, options)
     end
@@ -1058,7 +1079,7 @@ function perfect_foresight_solver_72!(context::Context, setup::PerfectForesightS
         endobase = repeat(setup.initial_steady_state, 1, ncol)
         exobase = repeat(transpose(setup.initial_exo_steady_state), ncol, 1)
     end
-    if setup.endval_steady
+    if setup.endval_steady || !isempty(shock_path_blocks(context))
         recompute = true
     elseif !isempty(setup.initial_steady_state)
         recompute = true
@@ -1321,8 +1342,8 @@ guess (`oo_.endo_simul`: the initial steady state or `histval` in the lag column
 state elsewhere) and `oo_.exo_simul` (the steady state, the initial one in the lag row).
 Options: `periods`, `first_simulation_period`, `last_simulation_period`, `datafile`,
 `endval_steady_nocheck`. The `perfect_foresight_controlled_paths` blocks give the controlled paths known in
-each informational period (`controlled_paths_by_period`), also with `datafile`. The block `shock_paths` is not
-supported by Dynare.jl.
+each informational period (`controlled_paths_by_period`), also with `datafile`. The `shock_paths` blocks take the
+place of the blocks above (`shock_paths_information`); with `datafile` only their controlled paths are used.
 """
 function perfect_foresight_with_expectation_errors_setup!(context::Context, field::Dict{String,Any})
     options = get(field, "options", Dict{String,Any}())
@@ -1359,17 +1380,20 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
         isfile(candidate) && (datafile = candidate)
     end
     if !isempty(datafile) && isfile(datafile)
+        any(b -> !isempty(b.entries), shock_path_blocks(context)) &&
+            @warn "perfect_foresight_with_expectation_errors_setup: since you passed the datafile option, the shocks on exogenous variables of the shock_paths blocks will be ignored"
         if !isempty(shocks) || !isempty(initial_ss) || !isempty(learnt_endval)
             @warn "perfect_foresight_with_expectation_errors_setup: since you passed the datafile option, the contents of shocks and endval blocks will be ignored"
         end
         shocks_info, terminal_info = read_pfwee_datafile(datafile, get_exogenous(context.symboltable), periods)
     else
-        if isempty(learnt_shocks) && isempty(learnt_endval) && all(c -> isequal(c.learnt_in, 1), controlled_path_list(context))
+        if isempty(learnt_shocks) && isempty(learnt_endval) && all(b -> isequal(b.learnt_in, 1), shock_path_blocks(context)) &&
+            all(c -> isequal(c.learnt_in, 1), controlled_path_list(context))
             @warn "perfect_foresight_with_expectation_errors_setup: there is no shocks(learnt_in=...), endval(learnt_in=...), shock_paths(learnt_in=...) or perfect_foresight_controlled_paths(learnt_in=...) block, and you did not pass the datafile option, so there is no point in using this command"
         end
         isdate(p) = !(p isa Integer)
         if (any(s -> any(isdate, s.periods) || isdate(s.learnt_in), shocks) ||
-            any(e -> isdate(e[1]), learnt_endval)) && isnothing(first_period)
+            any(e -> isdate(e[1]), learnt_endval) || any(b -> b.contains_date, shock_path_blocks(context))) && isnothing(first_period)
             error("perfect_foresight_with_expectations_error_setup: at least one periods statement, or learnt_in option, or learnt_in() namespace in shock_paths block is specified using a date but neither first_simulation_period nor last_simulation_period option was passed")
         end
         shocks_info = fill(NaN, nx, periods, periods)
@@ -1421,6 +1445,10 @@ function perfect_foresight_with_expectation_errors_setup!(context::Context, fiel
                     error("Unknown type in M_.learnt_shocks")
                 end
             end
+        end
+        # the shock_paths blocks replace the other ones (the preprocessor refuses a file with both)
+        if !isempty(shock_path_blocks(context))
+            shocks_info, terminal_info = shock_paths_information(context, periods, first_period, xss)
         end
     end
     controlled = [controlled_paths_by_period(context, periods, first_period; info_period = p) for p in 1:periods]

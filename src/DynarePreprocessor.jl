@@ -74,6 +74,10 @@ function Base.showerror(io::IO, e::DynarePreprocessorError)
     isempty(errors) && (errors = lines[max(1, end - 4):end])
     print(io, "the Dynare preprocessor failed on $(e.modfile) (exit status $(e.status)):\n  ",
           join(errors, "\n  "), "\n  binary: ", e.binary)
+    if !e.external && isfile(e.modfile) && occursin(r"^\s*shock_paths\s*[(;]"m, read(e.modfile, String))
+        print(io, "\n  (the block shock_paths is not known to this preprocessor: it needs the one of Dynare 7.2; set the environment variable ",
+              "$(PREPROCESSOR_ENV) to its path)")
+    end
     if e.external
         print(io, "\n  (a stock preprocessor rejects the Julia-only syntax of DynarePreprocessor_jll: ",
               join(JULIA_ONLY_PREPROCESSOR_SYNTAX, "; "), ". Unset $(PREPROCESSOR_ENV) to use DynarePreprocessor_jll)")
