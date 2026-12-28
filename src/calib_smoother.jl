@@ -67,6 +67,7 @@ Base.@kwdef mutable struct SmootherCommandOptions
     smoother_redux::Bool = false
     kalman_algo::Int = 0
     prefilter::Int = 0
+    heteroskedastic_filter::Bool = false
 end
 
 # options of the manual that Dynare.jl doesn't support yet (calib_smoother and the shock
@@ -78,7 +79,6 @@ const SMOOTHER_UNSUPPORTED_OPTIONS = Dict(
     "diffuse_kalman_tol" => "diffuse_kalman_tol",
     "use_univariate_filters_if_singularity_is_detected" => "use_univariate_filters_if_singularity_is_detected",
     "use_univariate_smoother_if_singularity_is_detected" => "use_univariate_smoother_if_singularity_is_detected",
-    "heteroskedastic_filter" => "heteroskedastic_filter",
     "xls_sheet" => "xls_sheet",
     "xls_range" => "xls_range",
     "kalman_tol" => "kalman_tol",
@@ -139,6 +139,8 @@ function smoother_command_option!(opts::SmootherCommandOptions, k::AbstractStrin
     elseif k == "prefilter"
         v in (0, 1) || error("$command: prefilter must be 0 or 1")
         opts.prefilter = v
+    elseif k == "heteroskedastic_filter"
+        opts.heteroskedastic_filter = v != false && v != 0
     else
         return false
     end
@@ -199,6 +201,8 @@ function smoother_dataset(context::Context, opts::SmootherCommandOptions, comman
     last_row = first_row + nobs - 1
     (first_row >= 1 && last_row <= nrows) ||
         error("$command: first_obs = $first_obs and nobs = $nobs go beyond the $(nrows + offset) observations of the data")
+    # the option and the dates of the data for the heteroskedastic_shocks blocks (heteroskedastic.jl)
+    set_heteroskedastic_filter!(context, opts.heteroskedastic_filter, labels[1])
     data = Matrix(table)
     Y = Matrix{Union{Missing, Float64}}(undef, length(varobs), nobs)
     for (i, c) in enumerate(columns), t in 1:nobs
@@ -377,12 +381,17 @@ function smoother_filter_moments(context::Context, observations, varobs, s, a_in
     T = zeros(ns, ns)
     T[:, model.i_bkwrd_b] .= LRE_results.g1_1
     R = Matrix{Float64}(LRE_results.g1_2)
-    Q = Matrix{Float64}(model.Sigma_e)
-    QQ = R * Q * transpose(R)
-    QRt = Q * transpose(R)
+    Q0 = Matrix{Float64}(model.Sigma_e)
+    # heteroskedastic_filter: the covariance matrix of the shocks of each period; that of period t + 1 in every step of
+    # the forecasts made in t, and that of the period after the sample in the decomposition, as MATLAB
+    Qvec = heteroskedastic_covariances(context, Q0, nobs)
+    Q = Qvec === nothing ? Q0 : Qvec
+    periods = Qvec !== nothing
+    QQ = R * shock_covariance(Q, 1) * transpose(R)
+    QRt = shock_covariance(Q, 1) * transpose(R)
     likelihood_options = context.work.likelihood
     P0 = likelihood_options.lik_init == 1 ? Matrix{Float64}(LRE_results.endogenous_variance) :
-         likelihood_options.lik_init in (4, 5) ? smoother_initial_variance(context, T, R, Q, Z, H) :
+         likelihood_options.lik_init in (4, 5) ? smoother_initial_variance(context, T, R, Q0, Z, H) :
          likelihood_options.harvey_scale_factor * Matrix{Float64}(I, ns, ns)
     ys = results.trends.endogenous_steady_state
     # the predicted states a_t = E(y_t | data up to t - 1), deviations from the steady state
@@ -401,6 +410,7 @@ function smoother_filter_moments(context::Context, observations, varobs, s, a_in
         Pt = tril(Pt) + transpose(tril(Pt, -1))      # make sure P is symmetric
         P[:, :, t] .= Pt
         di = data_index[t]
+        periods && (QQ = R * shock_covariance(Q, t + 1) * transpose(R))
         if isempty(di)
             iF[t] = zeros(0, 0)
             P[:, :, t + 1] .= T * Pt * transpose(T) .+ QQ
@@ -438,6 +448,7 @@ function smoother_filter_moments(context::Context, observations, varobs, s, a_in
             isempty(di) && continue
             ZZ = Z[di, :]
             v = Float64.(Y[di, t]) - ZZ * a[:, t]
+            periods && (QRt = shock_covariance(Q, t) * transpose(R))
             eta_tm1t = QRt * transpose(ZZ) * iF[t] * v
             AAA = P[:, :, t] * transpose(ZZ) * ZRQinv[di, di] * ((ZZ * R) .* transpose(eta_tm1t))
             decomp[1, :, :, t + 1] .= AAA
@@ -490,6 +501,8 @@ function evaluate_smoother!(context::Context, observations::AbstractMatrix, varo
     results = context.results.model_results[1]
     work = context.work
     nobs = size(observations, 2)
+    # dynare_estimation_init.m: the variances of the shocks in each period of this sample
+    prepare_heteroskedastic_filter!(context, first_obs, nobs)
     occbin = !isempty(work.occbin.constraints)
     inversion_filter = occbin && work.occbin.smoother.inversion_filter
     # dynare_estimation_init.m: filtered_vars and filter_step_ahead imply each other
@@ -647,7 +660,8 @@ period t moves the state from t - 1 to t), `results.smoother` (smoothed variable
 `results.estimation.calib_smoother` ([`CalibSmootherInfo`](@ref)), and with OccBin constraints
 `results.occbin.smoother`. Options: `datafile`, `first_obs`, `nobs`, `parameter_set` (default
 `calibration`), `filtered_vars`, `filter_step_ahead`, `filter_covariance`,
-`filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`, `diffuse_filter` (with OccBin
+`filter_decomposition`, `smoother_redux`, `kalman_algo` (0 to 4), `prefilter = 0`, `heteroskedastic_filter`
+([`heteroskedastic_shocks!`](@ref)), `diffuse_filter` (with OccBin
 constraints as MATLAB, [`occbin_calib_smoother_diffuse!`](@ref); without them, with unit roots or trends, only
 `datafile`, `first_obs`, `nobs` and `kalman_algo = 3` beside it); the other
 options of the manual raise an error. `lik_init`, which the command doesn't have, is that of the last `estimation`
@@ -691,6 +705,7 @@ function calib_smoother!(context::Context, field::Dict{String, Any})
         # after an estimation, the solution at its parameters (without one, that of stoch_simul)
         (context.work.likelihood.lik_init == 3 || isempty(context.results.model_results[1].trends.endogenous_steady_state)) &&
             smoother_solve!(context)
+        prepare_heteroskedastic_filter!(context, data.first_obs, data.nobs)
         trend_calibsmoother!(context, data.Y; first_obs = data.first_obs)
         return nothing
     end

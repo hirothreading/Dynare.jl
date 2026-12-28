@@ -309,16 +309,20 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     data_pattern = [findall(.!ismissing.(view(Y, :, t))) for t in 1:nobs]
     # options_.qz_criterium: 1 + 1e-6 by default
     Pstar0, Pinf0 = compute_Pinf_Pstar(obs_ids, T, R, Q, 1 + 1e-6)
+    # heteroskedastic_filter: the covariance matrix of the shocks of each period (else Q itself)
+    Q0 = Q
+    Qvec = heteroskedastic_covariances(context, Q0, nobs)
+    Qvec === nothing || (Q = Qvec)
     Pstar = zeros(ns, ns, nobs + 1)
     Pstartt = zeros(ns, ns, nobs + 1)
-    period0_step = !iszero(Pinf0) && diffuse_start_matters(T, Z, Pinf0, data_pattern, 1 + 1e-6)
-    Pstar[:, :, 1] .= period0_step ? T * Pstar0 * transpose(T) .+ R * Q * transpose(R) : Pstar0
+    period0_step = !iszero(Pinf0) && (Qvec !== nothing || diffuse_start_matters(T, Z, Pinf0, data_pattern, 1 + 1e-6))
+    Pstar[:, :, 1] .= period0_step ? T * Pstar0 * transpose(T) .+ R * shock_covariance(Q, 1) * transpose(R) : Pstar0
     kalman_tol = context.work.likelihood.kalman_tol
     # MATLAB's options_.kalman_algo = 4 (that of an estimation command): the univariate smoother
     univariate_algo = context.work.likelihood.kalman_algo == 4
     if iszero(Pinf0)
         kws = KalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
-        run_smoother! = () -> kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pstar, Pstartt, alphah, epsilonh, etah,
+        run_smoother! = () -> kalman_smoother!(Y, c, Z, H, d, T, R, next_period_shocks(Q), a, att, Pstar, Pstartt, alphah, epsilonh, etah,
                                                Valpha, Vepsilon, Veta, 1, nobs, 0, kws, data_pattern;
                                                kalman_tol = kalman_tol, univariate = univariate_algo)
     else
@@ -327,7 +331,7 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
         Pinf[:, :, 1] .= Pinf0
         kws = DiffuseKalmanSmootherWs{Float64, Int64}(ny, ns, np, nobs)
         # options_.diffuse_kalman_tol (1e-6 by default) for the rank of Finf
-        run_smoother! = () -> diffuse_kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, Pinf, Pinftt, Pstar, Pstartt,
+        run_smoother! = () -> diffuse_kalman_smoother!(Y, c, Z, H, d, T, R, next_period_shocks(Q), a, att, Pinf, Pinftt, Pstar, Pstartt,
                                                        alphah, epsilonh, etah, Valpha, Vepsilon, Veta, 1, nobs, 0, 1e-6,
                                                        kws, data_pattern; kalman_tol = kalman_tol,
                                                        univariate = univariate_algo)
@@ -340,7 +344,7 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
         # measurement errors where the univariate smoother is needed
         univariate_smoother_needed(context, e)
         univariate = run_univariate_smoother(Y, Z, H, T, R, Q, zeros(ns), Pinf0, Pstar0, kalman_tol,
-                                             context.work.likelihood.diffuse_kalman_tol;
+                                             context.work.likelihood.diffuse_kalman_tol; Q0 = Q0,
                                              Pinf_Pstar = (T1, R1, Q1) -> compute_Pinf_Pstar(obs_ids, T1, R1, Q1, 1 + 1e-6))
         a, att, alphah, epsilonh = univariate.a1, univariate.att, univariate.alphahat, univariate.epsilonhat
     end
@@ -349,7 +353,7 @@ function diffuse_smoother_results(context::Context, observations::AbstractMatrix
     # left in the workspace's r_1
     shocks = zeros(nobs, np)
     if univariate === nothing
-        shocks[1, :] .= Q * transpose(R) * kws.r_1
+        shocks[1, :] .= shock_covariance(Q, 1) * transpose(R) * kws.r_1
         for t in 2:nobs
             shocks[t, :] .= view(etah, :, t - 1)
         end

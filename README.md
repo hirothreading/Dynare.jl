@@ -64,15 +64,17 @@ The complete table is in [`PORTING_STATUS.md`](PORTING_STATUS.md). In short:
 | Estimation | `estimation`: posterior mode with `newrat` and `csminwel`, Hessian and Laplace approximation, random-walk Metropolis-Hastings with MATLAB's convergence diagnostics, smoother, forecasts, `bayesian_irf`, `moments_varendo`, graphs; `mode_file` reads MATLAB's `_mode.mat` files; `estimated_params_bounds`, `estimated_params_remove`, `observation_trends` |
 | Smoother and decompositions | `calib_smoother`, `smoother2histval`, `shock_decomposition`, `realtime_shock_decomposition`, `initial_condition_decomposition`, `squeeze_shock_decomposition`, `shock_groups`, `plot_shock_decomposition` |
 | Forecasts | `forecast`, `conditional_forecast`, `conditional_forecast_paths`, `plot_conditional_forecast` |
-| Other | `set_dynare_seed`, `dsample`, `planner_objective`, `ramsey_model`, `ramsey_constraints`, `homotopy_setup` |
+| Optimal policy | `ramsey_model`, `ramsey_policy`, `ramsey_constraints`, `planner_objective`, `evaluate_planner_objective` (orders 1 and 2, perfect foresight), `discretionary_policy`, `osr` with `osr_params`, `osr_params_bounds` and `optim_weights` |
+| Around estimation | `heteroskedastic_shocks` (also with OccBin's piecewise Kalman filter), `model_comparison`, `bvar_density`, `bvar_irf`, `bvar_forecast`; the mode search with every optimizer of Dynare's own code (`mode_compute` 2, 4, 5, 8, 9, 101) |
+| Model information and output | `model_info`, `model_diagnostics`, the `write_latex_*` commands and `collect_latex_files`, `rplot`, `dynatype`, `dynasave`, `save_params_and_steady_state`, `load_params_and_steady_state` |
+| Other | `set_dynare_seed`, `dsample`, `homotopy_setup` |
 
 Some of these are still marked `partial` in the status file: they work and have parity tests, but
 an option or a branch is not covered yet.
 
-Not ported, among others: `method_of_moments`, `osr`, `identification`, `sensitivity`,
-`discretionary_policy`, `ramsey_policy`, `model_comparison`, `heteroskedastic_shocks`, the BVAR
-and Markov-switching commands, the heterogeneity commands, `var_model` and `pac_model`, and the
-`write_latex_*` commands. An unsupported command stops with an error, and so does an unsupported
+Not ported, among others: `method_of_moments`, `identification`, `sensitivity`, the
+Markov-switching commands, the heterogeneity commands, `var_model` and `pac_model`. An unsupported
+command stops with an error, and so does an unsupported
 option of a supported command: nothing is silently ignored.
 
 ## How the results are checked

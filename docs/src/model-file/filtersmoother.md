@@ -161,8 +161,9 @@ command had that option.
 
 `loglinear`, `diffuse_kalman_tol`,
 `use_univariate_smoother_if_singularity_is_detected`,
-`heteroskedastic_filter`, `xls_sheet` and `xls_range` are not supported
-yet (error). With OccBin, `filter_covariance`, `filter_decomposition`
+`xls_sheet` and `xls_range` are not supported
+yet (error). `heteroskedastic_filter` uses the `heteroskedastic_shocks`
+block, also with OccBin's piecewise Kalman filter. With OccBin, `filter_covariance`, `filter_decomposition`
 and `filter_initial_state` are not supported yet; with the inversion
 filter, `filtered_vars` and `filter_step_ahead` are disabled, as in
 MATLAB Dynare.

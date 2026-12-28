@@ -451,7 +451,7 @@ function loglikelihood(
         # from the matrices of the state space, in logarithms with loglinear (initial_variance.jl)
         ssws.P .= likelihood_initial_variance(context, ssws.T, ssws.R, ssws.Q, ssws.Z, ssws.H, ssws.state_ids)
     end
-    return filter_loglikelihood!(ssws, likelihood_options, nobs)
+    return filter_loglikelihood!(ssws, likelihood_options, nobs, heteroskedastic_covariances(context, ssws.Q, nobs))
 end
 
 # the row of the data file of the first observation of the sample (MATLAB's options_.first_obs),
@@ -538,12 +538,12 @@ function univariate_measurement(H, Z, T, R, Q)
     Z1 = hcat(Z, Matrix{Float64}(I, ny, ny))
     T1 = cat(T, zeros(ny, ny); dims = (1, 2))
     R1 = cat(R, Matrix{Float64}(I, ny, ny); dims = (1, 2))
-    Q1 = cat(Q, H; dims = (1, 2))
+    Q1 = append_measurement_errors(Q, H)
     return (zeros(ny), Z1, T1, R1, Q1, true)
 end
 
 """
-    filter_loglikelihood!(ssws, options, nobs)
+    filter_loglikelihood!(ssws, options, nobs, Qvec = nothing)
 
 The log likelihood of the state space in `ssws` (`Y` detrended, `Z`, `H`, `T`, `R`, `Q`, the
 initial variance `P` for `lik_init` 1, 2, 4 and 5) with the filters of MATLAB Dynare 7.2's
@@ -564,8 +564,13 @@ steady-state filter goes to `ssws.steady_state_start[]` (`nobs + 1`: none). Retu
 likelihood (`NaN` for MATLAB's info 45: a negative forecast error variance, or a diffuse filter
 that never ends; `-Inf` for info 50), throws a [`ComplexLikelihoodError`](@ref) for info 46 (a
 forecast error variance with a negative determinant) and stores MATLAB's per-period contributions in `ssws.lik`.
+
+With `Qvec` (the option `heteroskedastic_filter`: the covariance matrix of the shocks of each period,
+[`heteroskedastic_covariances`](@ref)), the filters use it from the prediction for period 2 on, and never switch to the
+steady-state filter; the initial variance is that of `ssws.Q`.
 """
-function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Integer)
+function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Integer,
+                               Qvec::Union{Nothing, Array{Float64, 3}} = nothing)
     Y = ssws.Y
     ny = size(Y, 1)
     ns = size(ssws.T, 1)
@@ -599,12 +604,13 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
             error("The model requires Diffuse filter, but you specified a different Kalman filter. You must set options_.kalman_algo to 0 (default), 3 or 4")
         Pstar, Pinf = compute_Pinf_Pstar(ssws.obs_idx_state, T, R, Q, 1 + 1e-6;
                                          restrict_columns = ssws.lagged_state_ids)
+        Qvec === nothing || (Q = Qvec)
         singular_diffuse_filter = false
         if kalman_algo == 3
-            dl, dv, a1, Pstar1, d1 = kalman_filter_d_likelihood(Y, Z, H, T, R, Q, zeros(ns), Pinf, Pstar, 1, nobs,
-                                                                presample, kalman_tol, options.diffuse_kalman_tol,
-                                                                pattern(); missing_observations = missing_observations,
-                                                                complex_likelihood = complex_dlik)
+            dl, dv, a1, Pstar1, d1 = filter_d_likelihood(Y, Z, H, T, R, Q, zeros(ns), Pinf, Pstar, 1, nobs,
+                                                         presample, kalman_tol, options.diffuse_kalman_tol,
+                                                         pattern(); missing_observations = missing_observations,
+                                                         complex_likelihood = complex_dlik)
             if dl == -Inf
                 singular_diffuse_filter = true
             else
@@ -617,9 +623,9 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
                 Pstar = cat(Pstar, H; dims = (1, 2))
                 Pinf = cat(Pinf, zeros(ny, ny); dims = (1, 2))
             end
-            dl, dv, a1, Pstar1, d1 = univariate_kalman_filter_d_likelihood(Y, Z, H1, T, R, Q, zeros(size(T, 1)), Pinf,
-                                                                           Pstar, 1, nobs, presample, kalman_tol,
-                                                                           options.diffuse_kalman_tol, pattern())
+            dl, dv, a1, Pstar1, d1 = univariate_filter_d_likelihood(Y, Z, H1, T, R, Q, zeros(size(T, 1)), Pinf,
+                                                                    Pstar, 1, nobs, presample, kalman_tol,
+                                                                    options.diffuse_kalman_tol, pattern())
             dloglik, dlik, a, P, d = dl, dv, a1, Pstar1, d1
             dlik_univariate = true
             complex_dlik[] = false
@@ -628,6 +634,8 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
     else
         error("estimation: lik_init = $lik_init is not supported yet")
     end
+    # (with lik_init = 3, Q is already Qvec, augmented where the state vector is)
+    Qvec === nothing || lik_init == 3 || (Q = Qvec)
     # presample periods left after the diffuse periods (dsge_likelihood.m: presample - diffuse_periods)
     presample1 = max(presample - d, 0)
     if kalman_algo in (1, 3)
@@ -690,7 +698,9 @@ function filter_loglikelihood!(ssws::SSWs, options::LikelihoodOptions, nobs::Int
             P = cat(P, H; dims = (1, 2))
         end
     end
-    ll, lik = univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern();
+    ll, lik = Q isa Array{Float64, 3} ?
+              heteroskedastic_univariate_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern()) :
+              univariate_kalman_likelihood(Y, Z, H1, T, R, Q, a, P, d + 1, nobs, presample1, kalman_tol, pattern();
                                            riccati_tol = riccati_tol, steady_state_start = ssws.steady_state_start)
     isnan(ll) && return NaN
     complex_dlik[] && throw(ComplexLikelihoodError())
@@ -709,7 +719,7 @@ lagged_range(ssws::SSWs) = isempty(ssws.lagged_state_ids) ? nothing : UnitRange(
 
 # KalmanFilterTools' multivariate filter (`Z`: a matrix, or the positions of the observed states), with `data_pattern`
 # if it isn't empty (missing observations)
-function multivariate_loglikelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern::Vector{Vector{Int}},
+function multivariate_loglikelihood(Y, Z, H, T, R, Q::AbstractMatrix, a, P, start, last, presample, ws, data_pattern::Vector{Vector{Int}},
                                     options::LikelihoodOptions, steady_state_start, complex_likelihood;
                                     lagged_states = nothing)
     kalman_tol, riccati_tol = options.kalman_tol, options.riccati_tol
@@ -722,6 +732,12 @@ function multivariate_loglikelihood(Y, Z, H, T, R, Q, a, P, start, last, presamp
                              riccati_tol = riccati_tol, steady_state_start = steady_state_start,
                              complex_likelihood = complex_likelihood, lagged_states = lagged_states)
 end
+
+multivariate_loglikelihood(Y, Z, H, T, R, Q::Array{Float64, 3}, a, P, start, last, presample, ws,
+                           data_pattern::Vector{Vector{Int}}, options::LikelihoodOptions, steady_state_start,
+                           complex_likelihood; lagged_states = nothing) =
+    heteroskedastic_multivariate_loglikelihood(Y, Z, H, T, R, Q, a, P, start, last, presample, ws, data_pattern, options,
+                                               steady_state_start, complex_likelihood; lagged_states = lagged_states)
 
 # MATLAB's DLIK(2:end): lik(presample + 1:end, :)(:)
 store_lik!(ssws::SSWs, lik::AbstractVector, presample) = append!(ssws.lik, view(lik, (presample + 1):length(lik)))

@@ -467,9 +467,7 @@ occbin_fixture_scalar(rg, run, name) = only(r.iteration for r in rg if r.run == 
                 @test occursin("option $(replace(json, "." => "_")) is not supported (MATLAB Dynare 7.2 ignores it", message(e))
             end
             # (smoother_redux was here until it was ported: see its testset)
-            # heteroskedastic_filter
-            e = run_variant("nkm_hetero", t -> replace(t, "smoothed_state_uncertainty);" => "smoothed_state_uncertainty, heteroskedastic_filter);"))
-            @test occursin("estimation: option heteroskedastic_filter is not supported yet", message(e))
+            # (heteroskedastic_filter was here until it was ported: see ../heteroskedastic)
             # (the posterior smoother, smoother with an MCMC, was here until it was ported: see
             # test_occbin_smoother_mcmc.jl)
             # occbin_write_regimes and smoother2histval before there are smoother results: MATLAB's

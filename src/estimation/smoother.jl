@@ -104,7 +104,11 @@ function smoother_state_space(context::Context, observations, varobs; loglinear:
     # lik_init 4 and 5: from the matrices of the state space (initial_variance.jl)
     likelihood_options.lik_init in (4, 5) && (P0 = smoother_initial_variance(context, T, R, Q, Z, H))
     constant = loglinear ? log.(ys) : copy(ys)
-    return (Y = Y, Z = Z, H = H, T = T, R = R, Q = Q, P0 = P0, obs_ids = obs_ids, ys = ys, constant = constant)
+    # the covariance matrix of the shocks of each period (heteroskedastic_filter; else Q itself): only the initial
+    # variance is that of Q
+    Qvec = heteroskedastic_covariances(context, Q, nobs)
+    return (Y = Y, Z = Z, H = H, T = T, R = R, Q = Qvec === nothing ? Q : Qvec, P0 = P0, obs_ids = obs_ids, ys = ys,
+            constant = constant)
 end
 
 """
@@ -123,6 +127,11 @@ function loglinear_check(context::Context)
         error("estimation: the loglinearization of the model cannot be performed, because the steady state is not strictly positive")
     return nothing
 end
+
+# the covariance matrices of the shocks for KalmanFilterTools' smoothers, whose shocks of period t move the state from t
+# to t + 1
+next_period_shocks(Q::AbstractMatrix) = Q
+next_period_shocks(Q::AbstractArray{Float64, 3}) = Q[:, :, 2:end]
 
 # the constant of each variable in the smoother's results (store_smoother_results.m): `constant`,
 # except for the observed variables with prefilter = 1, whose constant is the mean of the data
@@ -175,9 +184,11 @@ are taken out of the results again; the smoothed measurement errors are then tho
 periods without observation, otherwise `Y - Z alphahat` (NaN where not observed). `Pinf`: the diffuse initial
 variance (zeros without diffuse filter); `Pinf_Pstar` computes the initial variances of the augmented state
 vector from its `T`, `R`, `Q` (the diffuse filter), otherwise they are augmented with zeros and `H`.
+`Q` may be an array with the matrix of each period ([`heteroskedastic_covariances`](@ref)), then the initial variances are
+those of `Q0`, the shocks' own covariance matrix.
 """
 function run_univariate_smoother(Y, Z, H, T, R, Q, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol;
-                                 Pinf_Pstar = nothing, kwargs...)
+                                 Pinf_Pstar = nothing, Q0 = Q, kwargs...)
     ny, nobs = size(Y)
     ns, np = size(R)
     H1, Z1, T1, R1, Q1, expanded = univariate_measurement(H, Z, T, R, Q)
@@ -187,12 +198,12 @@ function run_univariate_smoother(Y, Z, H, T, R, Q, a1, Pinf, Pstar, kalman_tol, 
             Pstar = cat(Pstar, H; dims = (1, 2))
             Pinf = cat(Pinf, zeros(ny, ny); dims = (1, 2))
         else
-            Pstar, Pinf = Pinf_Pstar(T1, R1, Q1)
+            Pstar, Pinf = Pinf_Pstar(T1, R1, append_measurement_errors(Q0, H))
         end
     end
     data_pattern = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
-    s = univariate_kalman_smoother(Y, Z1, H1, T1, R1, Q1, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol,
-                                   data_pattern; kwargs...)
+    s = univariate_smoother(Y, Z1, H1, T1, R1, Q1, a1, Pinf, Pstar, kalman_tol, diffuse_kalman_tol,
+                            data_pattern; kwargs...)
     expanded || return s
     k = 1:ns
     kv = size(s.V, 1) == ns + ny ? k : vcat(k, (ns + ny) .+ (1:np))
@@ -284,7 +295,7 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     kalman_tol = context.work.likelihood.kalman_tol
     univariate = nothing
     try
-        kalman_smoother!(Y, c, Z, H, d, T, R, Q, a, att, P, Ptt, alphah, epsilonh, etah, Valpha,
+        kalman_smoother!(Y, c, Z, H, d, T, R, next_period_shocks(Q), a, att, P, Ptt, alphah, epsilonh, etah, Valpha,
                          Vepsilon, Veta, 1, nobs, 0, kws, data_pattern; kalman_tol = kalman_tol,
                          univariate = kalman_algo in (2, 4))
     catch e
@@ -299,7 +310,7 @@ function dsge_smoother(context::Context, observations, varobs; filter_step_ahead
     # e_t = eta_{t-1} and e_1 = Q R' r_0, r_0 being left in the workspace's r_1 at the end
     shocks = zeros(nobs, np)
     if univariate === nothing
-        shocks[1, :] .= Q * transpose(R) * kws.r_1
+        shocks[1, :] .= shock_covariance(Q, 1) * transpose(R) * kws.r_1
         for t in 2:nobs
             shocks[t, :] .= view(etah, :, t - 1)
         end
@@ -368,8 +379,11 @@ function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, deco
     ny, nobs = size(Y)
     ns = size(T, 1)
     np = size(Q, 1)
-    QQ = R * Q * transpose(R)
-    QRt = Q * transpose(R)
+    # with a covariance matrix per period, that of period t + 1 in every step of the forecasts made in t, and that of
+    # the period after the sample in the decomposition, as MATLAB
+    QQ = R * shock_covariance(Q, 1) * transpose(R)
+    QRt = shock_covariance(Q, 1) * transpose(R)
+    periods = Q isa AbstractArray{Float64, 3}
     data_index = [findall(!ismissing, view(Y, :, t)) for t in 1:nobs]
     P = zeros(ns, ns, nobs + 1)
     P[:, :, 1] .= P0
@@ -380,6 +394,7 @@ function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, deco
         Pt = tril(Pt) + transpose(tril(Pt, -1))      # make sure P is symmetric
         P[:, :, t] .= Pt
         di = data_index[t]
+        periods && (QQ = R * shock_covariance(Q, t + 1) * transpose(R))
         if isempty(di)
             iF[t] = zeros(0, 0)
             P[:, :, t + 1] .= T * Pt * transpose(T) .+ QQ
@@ -416,6 +431,7 @@ function filter_moments(Y, Z, H, T, R, Q, P0, a, nk::Int; covariance::Bool, deco
             isempty(di) && continue
             ZZ = Z[di, :]
             v = Float64.(Y[di, t]) - ZZ * a[:, t]
+            periods && (QRt = shock_covariance(Q, t) * transpose(R))
             eta_tm1t = QRt * transpose(ZZ) * iF[t] * v
             AAA = P[:, :, t] * transpose(ZZ) * ZRQinv[di, di] * ((ZZ * R) .* transpose(eta_tm1t))
             decomp[1, :, :, t + 1] .= AAA
@@ -472,6 +488,9 @@ deviations from the steady state, `data_index[t]` the observed rows of period t.
 dated as Dynare (`etahat[:, t]` moves the state from t - 1 to t). Throws KalmanFilterTools'
 `SingularForecastVariance` where MATLAB's smoother stops (code 422), and with `univariate` (MATLAB runs the
 univariate smoother) `UnivariateSmootherRequired` where a forecast error variance is not positive definite.
+`Q` may be an array with the covariance matrix of each period ([`heteroskedastic_covariances`](@ref)): then, unlike
+MATLAB, `eetahat` and `V` use the matrix of their period (MATLAB takes that of period 1 there, so that with the option
+its updated variables differ from those of the smoother without `smoother_redux`).
 """
 function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_uncertainty = false,
                                kalman_tol = 1e-10, univariate = false)
@@ -491,8 +510,9 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
     L = zeros(mm, mm, smpl)
     P = zeros(mm, mm, smpl + 1)
     P[:, :, 1] = P0
-    QQ = R * Q * transpose(R)
-    QRt = Q * transpose(R)
+    periods = Q isa AbstractArray{Float64, 3}
+    QQ = R * shock_covariance(Q, 1) * transpose(R)
+    QRt = shock_covariance(Q, 1) * transpose(R)
     alphahat = zeros(mm, smpl)
     etahat = zeros(rr, smpl)
     aalphahat = zeros(mm, smpl)
@@ -517,6 +537,10 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
         end
         copyto!(Pt, view(P, :, :, t))
         copyto!(at, view(a, :, t))
+        if periods
+            QQ = R * shock_covariance(Q, t + 1) * transpose(R)
+            QRt = shock_covariance(Q, t) * transpose(R)
+        end
         di = data_index[t]
         if isempty(di)
             atilde[:, t] = at
@@ -588,9 +612,10 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
     r = zeros(mm, smpl + 1)
     N = zeros(mm, mm, smpl + 1)
     V = state_uncertainty ? zeros(mm + rr, mm + rr, smpl) : zeros(0, 0, 0)
-    RQ = R * Q
+    Q1 = shock_covariance(Q, 1)
+    RQ = R * Q1
     if state_uncertainty
-        ptmp = [zeros(mm, mm) RQ; RQ' Q]
+        ptmp = [zeros(mm, mm) RQ; RQ' Q1]
         ntmp = zeros(mm + rr, mm + rr)
         Nt = zeros(mm, mm)
         Wv = zeros(mm + rr, mm + rr)
@@ -625,6 +650,15 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
         copyto!(rtmp2, view(r, :, t))
         mul!(rtmp, Pt, rtmp2)
         view(alphahat, :, t) .= view(a, :, t) .+ rtmp
+        if periods
+            Qt = shock_covariance(Q, t)
+            QRt = Qt * transpose(R)
+            if state_uncertainty
+                ptmp[1:mm, (mm + 1):end] = R * Qt
+                ptmp[(mm + 1):end, 1:mm] = transpose(R * Qt)
+                ptmp[(mm + 1):end, (mm + 1):end] = Qt
+            end
+        end
         mul!(view(etahat, :, t), QRt, rtmp2)
         if state_uncertainty
             ptmp[1:mm, 1:mm] = Pt
@@ -640,7 +674,7 @@ function redux_kalman_smoother(Y, data_index, Z, H, T, R, Q, a0, P0, nk; state_u
     V0 = zeros(0, 0)
     if state_uncertainty
         N0 = T' * N[:, :, 1] * T
-        ptmp = [P0 RQ; RQ' Q]
+        ptmp = [P0 RQ; RQ' Q1]
         ntmp = [N0 zeros(mm, rr); zeros(rr, mm + rr)]
         V0 = ptmp - ptmp * ntmp * ptmp
     end

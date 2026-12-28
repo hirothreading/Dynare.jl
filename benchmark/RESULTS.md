@@ -733,3 +733,26 @@ other work on the machine (higher in the patched rounds).
 Against MATLAB on the Mac Pro (its Hessians of 2026-12-20 with its default threads: 30.16 s NKM with the PKF, 48.89 s with
 the inversion filter, 19.51 s SW2007), the Hessian on 12 tasks: 444, 449 and 14.5 times faster with the patched library
 (109, 304 and 6.1 times with Julia's library at its best task count).
+
+## The ordinary likelihood after the heteroskedastic filter (2026-12-28)
+
+The port of `heteroskedastic_shocks` and `heteroskedastic_filter` (`src/estimation/heteroskedastic.jl`) passes through the
+likelihood and the OccBin filters. Checked on the M4 (Julia 1.12.5, one Julia and one BLAS thread, three agents at work on the
+machine) between clean copies of the commit before (`c559ed8`) and of the tree with the change:
+
+- **Results:** the three bit scripts print the same files (`benchmark/occbin_nkm/check_bits.jl` 7929 lines,
+  `check_bits_search.jl` 12231, `check_bits_filter.jl` 11887; 0 lines differ).
+- **Time of one evaluation of the NKM objective** (`benchmark/occbin_nkm/time_julia.jl`: 5 warm-up calls, 50 timed calls;
+  medians of two interleaved rounds, before / after):
+
+| Filter, point | Before | After |
+|---|---|---|
+| PKF, prior mean | 1.101 / 1.095 ms | 1.092 / 1.093 ms |
+| PKF, mode-file point | 1.174 / 1.173 ms | 1.182 / 1.178 ms |
+| Inversion filter, prior mean | 0.581 / 0.593 ms | 0.602 / 0.594 ms |
+| Inversion filter, mode-file point | 0.613 / 0.610 ms | 0.618 / 0.610 ms |
+
+Unchanged within the spread of the rounds. MATLAB Dynare 7.2 on the same machine (figures of 2026-12-25 above): 64.6 and
+61.7 ms for the PKF, 99.1 and 99.6 ms for the inversion filter, so the ratios stay at about 52 to 59 and 160 to 170. The
+agent's own measure of allocations on Smets and Wouters: 976 bytes per filter call and 85,952 per likelihood evaluation, before
+and after. The heteroskedastic path itself is not timed against MATLAB yet.

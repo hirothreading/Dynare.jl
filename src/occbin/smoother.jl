@@ -147,18 +147,19 @@ function occbin_kalman_update_univariate!(a, a1, P, P1, data_index, obs, v, Y, H
 end
 
 """
-    occbin_kalman_update_algo_3(m, a0, a1, P0, P1, data_index, v, Fi1, Ki1, Y, TT, RR, CC, regimes0, nk, kalman_tol; guess_regime = false)
+    occbin_kalman_update_algo_3(m, a0, a1, P0, P1, data_index, v, Fi1, Ki1, Y, TT, RR, CC, regimes0, nk, kalman_tol; guess_regime = false, t = 1)
 
 Ported from matlab/+occbin/kalman_update_algo_3.m (Dynare 7.2): the univariate counterpart of
 [`occbin_kalman_update_algo_1`](@ref), used by the OccBin smoother. Differences with algo_1, as
 in MATLAB: the update is univariate (`Fi`, `Ki`, `kalman_tol`), there is no check of the
 forecast-error variance (errors 325, 326), the guess-and-verify loop does not retry the solver
 without the regime guess, and the simulation has `max(3, 1 + nk)` shock periods so that the
-returned `a` and `P` hold the 1 to `nk` step ahead forecasts.
+returned `a` and `P` hold the 1 to `nk` step ahead forecasts. `t`: the period updated, for the covariance matrices of
+its shocks and of the next period's with `heteroskedastic_filter`.
 """
 function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data_index, vin, Fi1, Ki1, Y,
                                      TTin, RRin, CCin, regimes0::Union{Nothing, Vector{OccbinRegime}},
-                                     nk::Int, kalman_tol::Float64; guess_regime::Bool = false)
+                                     nk::Int, kalman_tol::Float64; guess_regime::Bool = false, t::Int = 1)
     mm = length(m.rv)
     pp = size(m.Z, 1)
     nexo = size(m.R0, 2)
@@ -182,7 +183,7 @@ function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     TT = copy(TTin)
     RR = copy(RRin)
     CC = copy(CCin)
-    Q = m.Q
+    Q = occbin_shock_covariance(m, t)
     if regimes0 === nothing
         # base regime for the second period (occbin.dynare_resolve with the base regime)
         TT[:, :, 2] = m.T0
@@ -294,7 +295,7 @@ function occbin_kalman_update_algo_3(m::OccbinPKFModel, a0, a1in, P0, P1in, data
     R = out.R[rv, :, :]
     C = out.C[rv, :]
     # the same QQ for every forecast step (R of the second period), as MATLAB
-    QQ = R[:, :, 2] * Q * transpose(R[:, :, 2])
+    QQ = R[:, :, 2] * occbin_shock_covariance(m, t + 1) * transpose(R[:, :, 2])
     Pk = zeros(mm, mm, nk + 1)
     Pk[:, :, 1] = P[:, :, 2]
     for j in 1:nk
@@ -362,8 +363,8 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
     Z = m.Z
     obs = occbin_observed_states(Z)
     H = diag(m.H)
-    Q = m.Q
-    rr = size(Q, 1)
+    Q(t) = occbin_shock_covariance(m, t)
+    rr = size(m.Q, 1)
     nk = max(nk, 1)
     base = occbin_base_regime(1)
     a = zeros(mm, smpl)
@@ -436,13 +437,13 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
                                                 Fi[:, 1], Ki[:, :, 1], hcat(fill(NaN, pp), Y[:, 1]),
                                                 cat(T, TT[:, :, 1], dims = 3), cat(R, RR[:, :, 1], dims = 3),
                                                 hcat(zeros(mm), CC[:, 1]), regimes0, nk, kalman_tol;
-                                                guess_regime = guess)
+                                                guess_regime = guess, t = 1)
             else
                 update_t = (regimes0, guess) ->
                     occbin_kalman_update_algo_3(m, a[:, t-1], a1[:, t-1:t], P[:, :, t-1], P1[:, :, t-1:t],
                                                 data_index[t-1:t], v[:, t-1:t], Fi[:, t-1], Ki[:, :, t-1],
                                                 Y[:, t-1:t], TT[:, :, t-1:t], RR[:, :, t-1:t], CC[:, t-1:t],
-                                                regimes0, nk, kalman_tol; guess_regime = guess)
+                                                regimes0, nk, kalman_tol; guess_regime = guess, t = t)
             end
             res, error_flag, _ = occbin_kalman_update_engine_core(update_t, regimes_[t:t+1])
             error_flag != 0 && return failed(error_flag)
@@ -473,7 +474,7 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
             end
         else
             if t == 1
-                QQ = RR[:, :, t] * Q * transpose(RR[:, :, t])
+                QQ = RR[:, :, t] * Q(t) * transpose(RR[:, :, t])
                 T = TT[:, :, t]
                 C = CC[:, t]
                 a1[:, t] = T * a[:, t] + C                   # (6.14) in DK (2012)
@@ -508,12 +509,12 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
                         aalphahat[:, st] = a1[:, st] + P1[:, :, st] * rj
                     else
                         T = TT[:, :, st]
-                        eetahat[:, st] = Q * transpose(RR[:, :, st]) * rj
+                        eetahat[:, st] = Q(st) * transpose(RR[:, :, st]) * rj
                     end
                     rj = transpose(T) * rj
                 end
             end
-            QQ = RR[:, :, t+1] * Q * transpose(RR[:, :, t+1])
+            QQ = RR[:, :, t+1] * Q(t + 1) * transpose(RR[:, :, t+1])
             T = TT[:, :, t+1]
             C = CC[:, t+1]
             a1[:, t+1] = T * a[:, t] + C
@@ -547,7 +548,7 @@ function occbin_univariate_smoother(m::OccbinPKFModel, Y::AbstractMatrix, data_i
         end
         alphahat[:, t] = a1[:, t] + P1[:, :, t] * ri
         T = TT[:, :, t]
-        etahat[:, t] = Q * transpose(RR[:, :, t]) * ri
+        etahat[:, t] = Q(t) * transpose(RR[:, :, t]) * ri
         ri = transpose(T) * ri
         if state_uncertainty
             V[:, :, t] = P1[:, :, t] - P1[:, :, t] * Ni * P1[:, :, t]       # KD (2000), eq. (7)
@@ -629,7 +630,7 @@ function occbin_smoother_setup(context::Context, observations::AbstractMatrix;
     results = context.results.model_results[1]
     # exogenous steady state as set by initval/endval (MATLAB's +occbin/DSGE_smoother.m passes oo_.exo_steady_state)
     # smoother_redux: the restricted state vector of the likelihood (observed and lagged variables)
-    m = OccbinPKFModel(context; all_endogenous = !redux)
+    m = OccbinPKFModel(context; all_endogenous = !redux, nobs = size(observations, 2))
     lik_init = context.work.likelihood.lik_init
     lik_init in 1:5 || throw(OccbinUnsupportedError("OccBin smoother: lik_init = $lik_init is not supported yet"))
     lik_init != 1 || count(results.linearrationalexpectations.stationary_variables) == context.models[1].endogenous_nbr ||

@@ -314,6 +314,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             forecast!(context, field)
         elseif statementname == "filter_initial_state"
             filter_initial_state!(context, field)
+        elseif statementname == "heteroskedastic_shocks"
+            heteroskedastic_shocks!(context, field)
         elseif statementname == "histval"
             histval!(context, field)
             modfileinfo.has_histval = true

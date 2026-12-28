@@ -97,7 +97,10 @@ mutable struct OccbinPKFWork
     slots::Vector{OccbinPKFSlot}
     previous::Int            # the slot of the update chosen in t-1 (0: t-1 wasn't updated here)
     lik::Union{Float64, ComplexF64}      # the likelihood contribution of the last occbin_kalman_update0!
-    QQ0::Matrix{Float64}     # QQ and QRt for the shock matrix of the reference regime
+    Q::Matrix{Float64}       # the covariance matrix of the shocks of the period being updated and of the next one:
+    Qnext::Matrix{Float64}   # the model's Q, except with heteroskedastic_filter (occbin_period_shocks!)
+    QQ0::Matrix{Float64}     # QQ (with Q, and with Qnext) and QRt for the shock matrix of the reference regime
+    QQ0next::Matrix{Float64}
     QRt0::Matrix{Float64}
     lapack::Vector{Float64}  # work array of occbin_inverse!
     opts::OccbinSimulOptions # the solver's options, set again by each update
@@ -131,7 +134,7 @@ function OccbinPKFWork(mm::Int, nexo::Int, n_vars::Int, Z::Matrix{Float64}, H::M
     B() = zeros(mm, nexo)
     none = OccbinPKFObserved(Z, H, Int[])
     return OccbinPKFWork(v(), M(), v(), M(), M(), B(), v(), none, none, 0, M(), v(), zeros(pp), 0, [OccbinPKFSlot(mm, nexo, pp) for _ in 1:4],
-                         0, 0.0, M(), zeros(nexo, mm), Float64[], OccbinSimulOptions(), OccbinRegime[], OccbinRegime[],
+                         0, 0.0, zeros(0, 0), zeros(0, 0), M(), zeros(0, 0), zeros(nexo, mm), Float64[], OccbinSimulOptions(), OccbinRegime[], OccbinRegime[],
                          M(), B(), v(), v(), B(), M(), M(), M(), M(), M(), zeros(nexo, mm), v(), v(), v(), v(), zeros(nexo),
                          zeros(3, nexo), zeros(n_vars), collect(1:nexo))
 end
@@ -146,11 +149,27 @@ struct OccbinPKFModel
     T0::Matrix{Float64}      # reference-regime transition and shock matrices, restricted
     R0::Matrix{Float64}
     Q::Matrix{Float64}
+    Qvec::Union{Nothing, Array{Float64, 3}}   # heteroskedastic_filter: the matrix of each period (heteroskedastic.jl)
     H::Matrix{Float64}
     Z::Matrix{Float64}
     simul::OccbinSimulOptions
     options::OccbinLikelihoodOptions
     work::OccbinPKFWork      # work arrays of the likelihood: one task at a time
+end
+
+# the covariance matrix of the shocks of period t
+occbin_shock_covariance(m, t::Integer) = m.Qvec === nothing ? m.Q : m.Qvec[:, :, t]
+
+# heteroskedastic_filter: the covariance matrices of the shocks for the update of period t (MATLAB's Qt: the pages t and
+# t + 1 of Qvec), and their products with the shock matrix of the reference regime
+function occbin_period_shocks!(m::OccbinPKFModel, Qvec::Array{Float64, 3}, t::Int)
+    w = m.work
+    copyto!(w.Q, view(Qvec, :, :, t))
+    copyto!(w.Qnext, view(Qvec, :, :, t + 1))
+    mul!(w.QQ0, mul!(w.RQ, m.R0, w.Q), transpose(m.R0))
+    mul!(w.QQ0next, mul!(w.RQ, m.R0, w.Qnext), transpose(m.R0))
+    mul!(w.QRt0, w.Q, transpose(m.R0))
+    return nothing
 end
 
 # minus twice the log density of a period, less a constant: complex where det(F) < 0 (an indefinite
@@ -188,7 +207,7 @@ kalman_update_algo_1.m doesn't use is left out: the updated state, the other smo
 """
 function occbin_kalman_update0!(m::OccbinPKFModel, slot::OccbinPKFSlot, T::Matrix{Float64}, R::Matrix{Float64}, C::Vector{Float64})
     w = m.work
-    Q = m.Q
+    Q = w.Q
     # every product below is the same call on the same operands as in the expression beside it
     reference = occbin_same_bits(R, m.R0)                                # the products of m.R0 are already known
     QQ = reference ? w.QQ0 : mul!(w.QQ, mul!(w.RQ, R, Q), transpose(R))  # R * Q * transpose(R)
@@ -478,7 +497,6 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, regimes0::Union{Nothing,
                                      guess_regime::Bool = false)
     w = m.work
     rv = m.rv
-    Q = m.Q
     # a period makes at most two updates before the brute-force guesses, which come in pairs of which the
     # last two are compared (occbin_kalman_update_engine_core): four sets of arrays
     w.updates += 1
@@ -583,7 +601,7 @@ function occbin_kalman_update_algo_1(m::OccbinPKFModel, regimes0::Union{Nothing,
         w.lik = Inf
     end
     T, R, _ = occbin_solution_matrices!(slot.T, slot.R, slot.C, out, rv, 2)
-    QQ = occbin_same_bits(R, m.R0) ? w.QQ0 : mul!(w.QQ, mul!(w.RQ, R, Q), transpose(R))
+    QQ = occbin_same_bits(R, m.R0) ? w.QQ0next : mul!(w.QQ, mul!(w.RQ, R, w.Qnext), transpose(R))
     mul!(slot.Pnext, mul!(w.TP, T, slot.P), transpose(T))
     slot.Pnext .+= QQ
     return OccbinPKFUpdate(slot, regimes_, error_flag, w.lik)
@@ -735,15 +753,16 @@ function occbin_kalman_update_engine(m::OccbinPKFModel, regimes_::Vector{OccbinR
 end
 
 """
-    OccbinPKFModel(context; all_endogenous = false)
+    OccbinPKFModel(context; all_endogenous = false, nobs = 0)
 
 The state space of the PKF at the current parameters: steady state, first-order solution and
 its variance (reference regime), OccBin regime matrices, and the restricted state vector
 (MATLAB's `dr.restrict_var_list` order: the observed variables, then the other state variables).
 With `all_endogenous = true` (the OccBin smoother), the state vector is all endogenous variables
-in declaration order.
+in declaration order. `nobs`: the number of observations, for the covariance matrices of the shocks of each period with
+`heteroskedastic_filter` ([`heteroskedastic_covariances`](@ref)).
 """
-function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
+function OccbinPKFModel(context::Context; all_endogenous::Bool = false, nobs::Int = 0)
     setup = context.work.occbin
     model = context.models[1]
     results = context.results.model_results[1]
@@ -787,8 +806,11 @@ function OccbinPKFModel(context::Context; all_endogenous::Bool = false)
     work = OccbinPKFWork(length(rv), size(DM.decruleb, 2), DM.n_vars, Z, H)
     mul!(work.QQ0, mul!(work.RQ, R0, Q), transpose(R0))
     mul!(work.QRt0, Q, transpose(R0))
+    Qvec = heteroskedastic_covariances(context, Q, nobs)
+    # one matrix for all periods: the same arrays; else those that occbin_period_shocks! fills
+    work.Q, work.Qnext, work.QQ0next = Qvec === nothing ? (Q, Q, work.QQ0) : (copy(Q), copy(Q), copy(work.QQ0))
     append!(work.base, fill(DM.work.relaxed, 3))
-    return OccbinPKFModel(DM, setup.difference, copy(context.work.params), ys, rv, DM.decrulea[rv, rv], R0, Q, H, Z,
+    return OccbinPKFModel(DM, setup.difference, copy(context.work.params), ys, rv, DM.decrulea[rv, rv], R0, Q, Qvec, H, Z,
                           simul, options, work)
 end
 
@@ -870,7 +892,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     # MATLAB's check_bounds_and_definiteness_estimation.m (dsge_likelihood.m): Sigma_e and H
     check_definiteness_estimation!(context)
     # exogenous steady state as set by initval/endval (MATLAB: oo_.exo_steady_state, dynare_resolve.m)
-    m = OccbinPKFModel(context)
+    m = OccbinPKFModel(context; nobs = size(observations, 2))
     obs_ids = m.rv[1:size(m.Z, 1)]
     # missing observations: NaN in Y, and the observed variables of each period in data_index
     # (MATLAB: missing_observations_kalman_filter.m)
@@ -914,6 +936,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     lik = zeros(last)
     lik_imag = zeros(last)
     first_period = 1
+    Qvec = m.Qvec
     if d > 0
         # after diffuse periods, one more period with the reference regime (missing_observations_kalman_filter.m:
         # first_period_occbin_update = max(t+1, 1))
@@ -926,6 +949,7 @@ function occbin_pkf_loglikelihood(θ, context::Context, observations::AbstractMa
     for t in first_period:last
         a1[:, t] = a
         P1[:, :, t] = P
+        Qvec === nothing || occbin_period_shocks!(m, Qvec, t)
         if t == 1
             # the window (0, 1): no observation in period 0, whose updated state and prediction are those given
             occbin_pkf_window!(m, a, P, a, P, view(vv, :, 1), view(Y, :, 1), (Int[], data_index[1]))

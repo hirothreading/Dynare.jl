@@ -1,0 +1,814 @@
+# Information on the heteroskedastic fixtures: run,kind,name,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-28
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+run,kind,name,value
+sw_value,parameter,1,stderr ea
+sw_value,parameter,2,stderr eb
+sw_value,parameter,3,stderr eg
+sw_value,parameter,4,stderr eqs
+sw_value,parameter,5,stderr em
+sw_value,parameter,6,stderr epinf
+sw_value,parameter,7,stderr ew
+sw_value,parameter,8,crhoa
+sw_value,parameter,9,crhob
+sw_value,parameter,10,crhog
+sw_value,parameter,11,crhoqs
+sw_value,parameter,12,crhoms
+sw_value,parameter,13,crhopinf
+sw_value,parameter,14,crhow
+sw_value,parameter,15,cmap
+sw_value,parameter,16,cmaw
+sw_value,parameter,17,csadjcost
+sw_value,parameter,18,csigma
+sw_value,parameter,19,chabb
+sw_value,parameter,20,cprobw
+sw_value,parameter,21,csigl
+sw_value,parameter,22,cprobp
+sw_value,parameter,23,cindw
+sw_value,parameter,24,cindp
+sw_value,parameter,25,czcap
+sw_value,parameter,26,cfc
+sw_value,parameter,27,crpi
+sw_value,parameter,28,crr
+sw_value,parameter,29,cry
+sw_value,parameter,30,crdy
+sw_value,parameter,31,constepinf
+sw_value,parameter,32,constebeta
+sw_value,parameter,33,constelab
+sw_value,parameter,34,ctrend
+sw_value,parameter,35,cgy
+sw_value,parameter,36,calfa
+sw_value,info,ka0/start,0
+sw_value,info,ka0/prior_mean,0
+sw_value,info,ka0_nouni/start,0
+sw_value,info,ka0_nouni/prior_mean,0
+sw_value,info,ka1/start,0
+sw_value,info,ka1/prior_mean,0
+sw_value,info,ka2/start,0
+sw_value,info,ka2/prior_mean,0
+sw_value,info,ka0_pre4/start,0
+sw_value,info,ka0_pre4/prior_mean,0
+sw_value,info,ka2_pre4/start,0
+sw_value,info,ka2_pre4/prior_mean,0
+sw_value,info,li2_ka0/start,0
+sw_value,info,li2_ka0/prior_mean,0
+sw_value,info,li2_ka2/start,0
+sw_value,info,li2_ka2/prior_mean,0
+sw_value,info,li3_ka3/start,0
+sw_value,info,li3_ka3/prior_mean,0
+sw_value,info,li3_ka4/start,0
+sw_value,info,li3_ka4/prior_mean,0
+sw_value,info,li4_ka0/start,0
+sw_value,info,li4_ka0/prior_mean,0
+sw_value,info,li5_ka0/start,0
+sw_value,info,li5_ka0/prior_mean,0
+sw_value,done,nobs,80
+sw_scale,parameter,1,stderr ea
+sw_scale,parameter,2,stderr eb
+sw_scale,parameter,3,stderr eg
+sw_scale,parameter,4,stderr eqs
+sw_scale,parameter,5,stderr em
+sw_scale,parameter,6,stderr epinf
+sw_scale,parameter,7,stderr ew
+sw_scale,parameter,8,crhoa
+sw_scale,parameter,9,crhob
+sw_scale,parameter,10,crhog
+sw_scale,parameter,11,crhoqs
+sw_scale,parameter,12,crhoms
+sw_scale,parameter,13,crhopinf
+sw_scale,parameter,14,crhow
+sw_scale,parameter,15,cmap
+sw_scale,parameter,16,cmaw
+sw_scale,parameter,17,csadjcost
+sw_scale,parameter,18,csigma
+sw_scale,parameter,19,chabb
+sw_scale,parameter,20,cprobw
+sw_scale,parameter,21,csigl
+sw_scale,parameter,22,cprobp
+sw_scale,parameter,23,cindw
+sw_scale,parameter,24,cindp
+sw_scale,parameter,25,czcap
+sw_scale,parameter,26,cfc
+sw_scale,parameter,27,crpi
+sw_scale,parameter,28,crr
+sw_scale,parameter,29,cry
+sw_scale,parameter,30,crdy
+sw_scale,parameter,31,constepinf
+sw_scale,parameter,32,constebeta
+sw_scale,parameter,33,constelab
+sw_scale,parameter,34,ctrend
+sw_scale,parameter,35,cgy
+sw_scale,parameter,36,calfa
+sw_scale,info,ka0/start,0
+sw_scale,info,ka0/prior_mean,0
+sw_scale,info,ka0_nouni/start,0
+sw_scale,info,ka0_nouni/prior_mean,0
+sw_scale,info,ka1/start,0
+sw_scale,info,ka1/prior_mean,0
+sw_scale,info,ka2/start,0
+sw_scale,info,ka2/prior_mean,0
+sw_scale,info,ka0_pre4/start,0
+sw_scale,info,ka0_pre4/prior_mean,0
+sw_scale,info,ka2_pre4/start,0
+sw_scale,info,ka2_pre4/prior_mean,0
+sw_scale,info,li2_ka0/start,0
+sw_scale,info,li2_ka0/prior_mean,0
+sw_scale,info,li2_ka2/start,0
+sw_scale,info,li2_ka2/prior_mean,0
+sw_scale,info,li3_ka3/start,0
+sw_scale,info,li3_ka3/prior_mean,0
+sw_scale,info,li3_ka4/start,0
+sw_scale,info,li3_ka4/prior_mean,0
+sw_scale,info,li4_ka0/start,0
+sw_scale,info,li4_ka0/prior_mean,0
+sw_scale,info,li5_ka0/start,0
+sw_scale,info,li5_ka0/prior_mean,0
+sw_scale,done,nobs,80
+sw_both,parameter,1,stderr ea
+sw_both,parameter,2,stderr eb
+sw_both,parameter,3,stderr eg
+sw_both,parameter,4,stderr eqs
+sw_both,parameter,5,stderr em
+sw_both,parameter,6,stderr epinf
+sw_both,parameter,7,stderr ew
+sw_both,parameter,8,crhoa
+sw_both,parameter,9,crhob
+sw_both,parameter,10,crhog
+sw_both,parameter,11,crhoqs
+sw_both,parameter,12,crhoms
+sw_both,parameter,13,crhopinf
+sw_both,parameter,14,crhow
+sw_both,parameter,15,cmap
+sw_both,parameter,16,cmaw
+sw_both,parameter,17,csadjcost
+sw_both,parameter,18,csigma
+sw_both,parameter,19,chabb
+sw_both,parameter,20,cprobw
+sw_both,parameter,21,csigl
+sw_both,parameter,22,cprobp
+sw_both,parameter,23,cindw
+sw_both,parameter,24,cindp
+sw_both,parameter,25,czcap
+sw_both,parameter,26,cfc
+sw_both,parameter,27,crpi
+sw_both,parameter,28,crr
+sw_both,parameter,29,cry
+sw_both,parameter,30,crdy
+sw_both,parameter,31,constepinf
+sw_both,parameter,32,constebeta
+sw_both,parameter,33,constelab
+sw_both,parameter,34,ctrend
+sw_both,parameter,35,cgy
+sw_both,parameter,36,calfa
+sw_both,info,ka0/start,0
+sw_both,info,ka0/prior_mean,0
+sw_both,info,ka0_nouni/start,0
+sw_both,info,ka0_nouni/prior_mean,0
+sw_both,info,ka1/start,0
+sw_both,info,ka1/prior_mean,0
+sw_both,info,ka2/start,0
+sw_both,info,ka2/prior_mean,0
+sw_both,info,ka0_pre4/start,0
+sw_both,info,ka0_pre4/prior_mean,0
+sw_both,info,ka2_pre4/start,0
+sw_both,info,ka2_pre4/prior_mean,0
+sw_both,info,li2_ka0/start,0
+sw_both,info,li2_ka0/prior_mean,0
+sw_both,info,li2_ka2/start,0
+sw_both,info,li2_ka2/prior_mean,0
+sw_both,info,li3_ka3/start,0
+sw_both,info,li3_ka3/prior_mean,0
+sw_both,info,li3_ka4/start,0
+sw_both,info,li3_ka4/prior_mean,0
+sw_both,info,li4_ka0/start,0
+sw_both,info,li4_ka0/prior_mean,0
+sw_both,info,li5_ka0/start,0
+sw_both,info,li5_ka0/prior_mean,0
+sw_both,done,nobs,80
+sw_overwrite,parameter,1,stderr ea
+sw_overwrite,parameter,2,stderr eb
+sw_overwrite,parameter,3,stderr eg
+sw_overwrite,parameter,4,stderr eqs
+sw_overwrite,parameter,5,stderr em
+sw_overwrite,parameter,6,stderr epinf
+sw_overwrite,parameter,7,stderr ew
+sw_overwrite,parameter,8,crhoa
+sw_overwrite,parameter,9,crhob
+sw_overwrite,parameter,10,crhog
+sw_overwrite,parameter,11,crhoqs
+sw_overwrite,parameter,12,crhoms
+sw_overwrite,parameter,13,crhopinf
+sw_overwrite,parameter,14,crhow
+sw_overwrite,parameter,15,cmap
+sw_overwrite,parameter,16,cmaw
+sw_overwrite,parameter,17,csadjcost
+sw_overwrite,parameter,18,csigma
+sw_overwrite,parameter,19,chabb
+sw_overwrite,parameter,20,cprobw
+sw_overwrite,parameter,21,csigl
+sw_overwrite,parameter,22,cprobp
+sw_overwrite,parameter,23,cindw
+sw_overwrite,parameter,24,cindp
+sw_overwrite,parameter,25,czcap
+sw_overwrite,parameter,26,cfc
+sw_overwrite,parameter,27,crpi
+sw_overwrite,parameter,28,crr
+sw_overwrite,parameter,29,cry
+sw_overwrite,parameter,30,crdy
+sw_overwrite,parameter,31,constepinf
+sw_overwrite,parameter,32,constebeta
+sw_overwrite,parameter,33,constelab
+sw_overwrite,parameter,34,ctrend
+sw_overwrite,parameter,35,cgy
+sw_overwrite,parameter,36,calfa
+sw_overwrite,info,ka0/start,0
+sw_overwrite,info,ka0/prior_mean,0
+sw_overwrite,info,ka0_nouni/start,0
+sw_overwrite,info,ka0_nouni/prior_mean,0
+sw_overwrite,info,ka1/start,0
+sw_overwrite,info,ka1/prior_mean,0
+sw_overwrite,info,ka2/start,0
+sw_overwrite,info,ka2/prior_mean,0
+sw_overwrite,info,ka0_pre4/start,0
+sw_overwrite,info,ka0_pre4/prior_mean,0
+sw_overwrite,info,ka2_pre4/start,0
+sw_overwrite,info,ka2_pre4/prior_mean,0
+sw_overwrite,info,li2_ka0/start,0
+sw_overwrite,info,li2_ka0/prior_mean,0
+sw_overwrite,info,li2_ka2/start,0
+sw_overwrite,info,li2_ka2/prior_mean,0
+sw_overwrite,info,li3_ka3/start,0
+sw_overwrite,info,li3_ka3/prior_mean,0
+sw_overwrite,info,li3_ka4/start,0
+sw_overwrite,info,li3_ka4/prior_mean,0
+sw_overwrite,info,li4_ka0/start,0
+sw_overwrite,info,li4_ka0/prior_mean,0
+sw_overwrite,info,li5_ka0/start,0
+sw_overwrite,info,li5_ka0/prior_mean,0
+sw_overwrite,done,nobs,80
+sw_two,parameter,1,stderr ea
+sw_two,parameter,2,stderr eb
+sw_two,parameter,3,stderr eg
+sw_two,parameter,4,stderr eqs
+sw_two,parameter,5,stderr em
+sw_two,parameter,6,stderr epinf
+sw_two,parameter,7,stderr ew
+sw_two,parameter,8,crhoa
+sw_two,parameter,9,crhob
+sw_two,parameter,10,crhog
+sw_two,parameter,11,crhoqs
+sw_two,parameter,12,crhoms
+sw_two,parameter,13,crhopinf
+sw_two,parameter,14,crhow
+sw_two,parameter,15,cmap
+sw_two,parameter,16,cmaw
+sw_two,parameter,17,csadjcost
+sw_two,parameter,18,csigma
+sw_two,parameter,19,chabb
+sw_two,parameter,20,cprobw
+sw_two,parameter,21,csigl
+sw_two,parameter,22,cprobp
+sw_two,parameter,23,cindw
+sw_two,parameter,24,cindp
+sw_two,parameter,25,czcap
+sw_two,parameter,26,cfc
+sw_two,parameter,27,crpi
+sw_two,parameter,28,crr
+sw_two,parameter,29,cry
+sw_two,parameter,30,crdy
+sw_two,parameter,31,constepinf
+sw_two,parameter,32,constebeta
+sw_two,parameter,33,constelab
+sw_two,parameter,34,ctrend
+sw_two,parameter,35,cgy
+sw_two,parameter,36,calfa
+sw_two,info,ka0/start,0
+sw_two,info,ka0/prior_mean,0
+sw_two,info,ka0_nouni/start,0
+sw_two,info,ka0_nouni/prior_mean,0
+sw_two,info,ka1/start,0
+sw_two,info,ka1/prior_mean,0
+sw_two,info,ka2/start,0
+sw_two,info,ka2/prior_mean,0
+sw_two,info,ka0_pre4/start,0
+sw_two,info,ka0_pre4/prior_mean,0
+sw_two,info,ka2_pre4/start,0
+sw_two,info,ka2_pre4/prior_mean,0
+sw_two,info,li2_ka0/start,0
+sw_two,info,li2_ka0/prior_mean,0
+sw_two,info,li2_ka2/start,0
+sw_two,info,li2_ka2/prior_mean,0
+sw_two,info,li3_ka3/start,0
+sw_two,info,li3_ka3/prior_mean,0
+sw_two,info,li3_ka4/start,0
+sw_two,info,li3_ka4/prior_mean,0
+sw_two,info,li4_ka0/start,0
+sw_two,info,li4_ka0/prior_mean,0
+sw_two,info,li5_ka0/start,0
+sw_two,info,li5_ka0/prior_mean,0
+sw_two,done,nobs,80
+sw_missing,parameter,1,stderr ea
+sw_missing,parameter,2,stderr eb
+sw_missing,parameter,3,stderr eg
+sw_missing,parameter,4,stderr eqs
+sw_missing,parameter,5,stderr em
+sw_missing,parameter,6,stderr epinf
+sw_missing,parameter,7,stderr ew
+sw_missing,parameter,8,crhoa
+sw_missing,parameter,9,crhob
+sw_missing,parameter,10,crhog
+sw_missing,parameter,11,crhoqs
+sw_missing,parameter,12,crhoms
+sw_missing,parameter,13,crhopinf
+sw_missing,parameter,14,crhow
+sw_missing,parameter,15,cmap
+sw_missing,parameter,16,cmaw
+sw_missing,parameter,17,csadjcost
+sw_missing,parameter,18,csigma
+sw_missing,parameter,19,chabb
+sw_missing,parameter,20,cprobw
+sw_missing,parameter,21,csigl
+sw_missing,parameter,22,cprobp
+sw_missing,parameter,23,cindw
+sw_missing,parameter,24,cindp
+sw_missing,parameter,25,czcap
+sw_missing,parameter,26,cfc
+sw_missing,parameter,27,crpi
+sw_missing,parameter,28,crr
+sw_missing,parameter,29,cry
+sw_missing,parameter,30,crdy
+sw_missing,parameter,31,constepinf
+sw_missing,parameter,32,constebeta
+sw_missing,parameter,33,constelab
+sw_missing,parameter,34,ctrend
+sw_missing,parameter,35,cgy
+sw_missing,parameter,36,calfa
+sw_missing,info,ka0/start,0
+sw_missing,info,ka0/prior_mean,0
+sw_missing,info,ka0_nouni/start,0
+sw_missing,info,ka0_nouni/prior_mean,0
+sw_missing,info,ka1/start,0
+sw_missing,info,ka1/prior_mean,0
+sw_missing,info,ka2/start,0
+sw_missing,info,ka2/prior_mean,0
+sw_missing,info,ka0_pre4/start,0
+sw_missing,info,ka0_pre4/prior_mean,0
+sw_missing,info,ka2_pre4/start,0
+sw_missing,info,ka2_pre4/prior_mean,0
+sw_missing,info,li2_ka0/start,0
+sw_missing,info,li2_ka0/prior_mean,0
+sw_missing,info,li2_ka2/start,0
+sw_missing,info,li2_ka2/prior_mean,0
+sw_missing,info,li3_ka3/start,0
+sw_missing,info,li3_ka3/prior_mean,0
+sw_missing,info,li3_ka4/start,0
+sw_missing,info,li3_ka4/prior_mean,0
+sw_missing,info,li4_ka0/start,0
+sw_missing,info,li4_ka0/prior_mean,0
+sw_missing,info,li5_ka0/start,0
+sw_missing,info,li5_ka0/prior_mean,0
+sw_missing,done,nobs,80
+sw_me,parameter,1,stderr ea
+sw_me,parameter,2,stderr eb
+sw_me,parameter,3,stderr eg
+sw_me,parameter,4,stderr eqs
+sw_me,parameter,5,stderr em
+sw_me,parameter,6,stderr epinf
+sw_me,parameter,7,stderr ew
+sw_me,parameter,8,crhoa
+sw_me,parameter,9,crhob
+sw_me,parameter,10,crhog
+sw_me,parameter,11,crhoqs
+sw_me,parameter,12,crhoms
+sw_me,parameter,13,crhopinf
+sw_me,parameter,14,crhow
+sw_me,parameter,15,cmap
+sw_me,parameter,16,cmaw
+sw_me,parameter,17,csadjcost
+sw_me,parameter,18,csigma
+sw_me,parameter,19,chabb
+sw_me,parameter,20,cprobw
+sw_me,parameter,21,csigl
+sw_me,parameter,22,cprobp
+sw_me,parameter,23,cindw
+sw_me,parameter,24,cindp
+sw_me,parameter,25,czcap
+sw_me,parameter,26,cfc
+sw_me,parameter,27,crpi
+sw_me,parameter,28,crr
+sw_me,parameter,29,cry
+sw_me,parameter,30,crdy
+sw_me,parameter,31,constepinf
+sw_me,parameter,32,constebeta
+sw_me,parameter,33,constelab
+sw_me,parameter,34,ctrend
+sw_me,parameter,35,cgy
+sw_me,parameter,36,calfa
+sw_me,info,ka0/start,0
+sw_me,info,ka0/prior_mean,0
+sw_me,info,ka0_nouni/start,0
+sw_me,info,ka0_nouni/prior_mean,0
+sw_me,info,ka1/start,0
+sw_me,info,ka1/prior_mean,0
+sw_me,info,ka2/start,0
+sw_me,info,ka2/prior_mean,0
+sw_me,info,ka0_pre4/start,0
+sw_me,info,ka0_pre4/prior_mean,0
+sw_me,info,ka2_pre4/start,0
+sw_me,info,ka2_pre4/prior_mean,0
+sw_me,info,li2_ka0/start,0
+sw_me,info,li2_ka0/prior_mean,0
+sw_me,info,li2_ka2/start,0
+sw_me,info,li2_ka2/prior_mean,0
+sw_me,info,li3_ka3/start,0
+sw_me,info,li3_ka3/prior_mean,0
+sw_me,info,li3_ka4/start,0
+sw_me,info,li3_ka4/prior_mean,0
+sw_me,info,li4_ka0/start,0
+sw_me,info,li4_ka0/prior_mean,0
+sw_me,info,li5_ka0/start,0
+sw_me,info,li5_ka0/prior_mean,0
+sw_me,done,nobs,80
+sw_ka2,done,nobs,80
+sw_ka4,done,nobs,80
+sw_li2,done,nobs,80
+sw_redux,done,nobs,80
+sw_noredux,done,nobs,80
+sw_nooption,done,nobs,80
+sw_persist,done,nobs,70
+cs_sw,done,nobs,80
+cs_singular,done,nobs,100
+cs_singular_ka0,error,dynare,Kalman filter: F is singular in stationary period. Stochastic singularity detected.
+cs_singular_redux,done,nobs,100
+cs_singular_estimation,parameter,1,stderr u
+cs_singular_estimation,parameter,2,a
+cs_singular_estimation,parameter,3,b
+cs_singular_estimation,info,ka0/start,0
+cs_singular_estimation,info,ka0/shifted,0
+cs_singular_estimation,info,ka2/start,0
+cs_singular_estimation,info,ka2/shifted,0
+cs_singular_estimation,done,nobs,100
+sd_sw,done,nobs,80
+sd_sw_option,done,nobs,80
+fs_corr,parameter,1,stderr e_a
+fs_corr,parameter,2,stderr e_m
+fs_corr,parameter,3,alp
+fs_corr,parameter,4,bet
+fs_corr,parameter,5,gam
+fs_corr,parameter,6,mst
+fs_corr,parameter,7,rho
+fs_corr,parameter,8,psi
+fs_corr,parameter,9,del
+fs_corr,info,ka0/start,0
+fs_corr,info,ka0/shifted,0
+fs_corr,info,ka0_nouni/start,0
+fs_corr,info,ka0_nouni/shifted,0
+fs_corr,info,ka1/start,0
+fs_corr,info,ka1/shifted,0
+fs_corr,info,ka2/start,0
+fs_corr,info,ka2/shifted,0
+fs_corr,info,ka0_pre4/start,0
+fs_corr,info,ka0_pre4/shifted,0
+fs_corr,info,ka2_pre4/start,0
+fs_corr,info,ka2_pre4/shifted,0
+fs_corr,info,li2_ka0/start,0
+fs_corr,info,li2_ka0/shifted,0
+fs_corr,info,li2_ka2/start,0
+fs_corr,info,li2_ka2/shifted,0
+fs_corr,info,li3_ka3/start,0
+fs_corr,info,li3_ka3/shifted,0
+fs_corr,info,li3_ka4/start,0
+fs_corr,info,li3_ka4/shifted,0
+fs_corr,info,li4_ka0/start,0
+fs_corr,info,li4_ka0/shifted,0
+fs_corr,info,li5_ka0/start,0
+fs_corr,info,li5_ka0/shifted,0
+fs_corr,done,nobs,192
+fs_corr_zero,parameter,1,stderr e_a
+fs_corr_zero,parameter,2,stderr e_m
+fs_corr_zero,parameter,3,alp
+fs_corr_zero,parameter,4,bet
+fs_corr_zero,parameter,5,gam
+fs_corr_zero,parameter,6,mst
+fs_corr_zero,parameter,7,rho
+fs_corr_zero,parameter,8,psi
+fs_corr_zero,parameter,9,del
+fs_corr_zero,info,ka0/start,0
+fs_corr_zero,info,ka0/shifted,0
+fs_corr_zero,info,ka0_nouni/start,0
+fs_corr_zero,info,ka0_nouni/shifted,0
+fs_corr_zero,info,ka1/start,0
+fs_corr_zero,info,ka1/shifted,0
+fs_corr_zero,info,ka2/start,0
+fs_corr_zero,info,ka2/shifted,0
+fs_corr_zero,info,ka0_pre4/start,0
+fs_corr_zero,info,ka0_pre4/shifted,0
+fs_corr_zero,info,ka2_pre4/start,0
+fs_corr_zero,info,ka2_pre4/shifted,0
+fs_corr_zero,info,li2_ka0/start,0
+fs_corr_zero,info,li2_ka0/shifted,0
+fs_corr_zero,info,li2_ka2/start,0
+fs_corr_zero,info,li2_ka2/shifted,0
+fs_corr_zero,info,li3_ka3/start,0
+fs_corr_zero,info,li3_ka3/shifted,0
+fs_corr_zero,info,li3_ka4/start,0
+fs_corr_zero,info,li3_ka4/shifted,0
+fs_corr_zero,info,li4_ka0/start,0
+fs_corr_zero,info,li4_ka0/shifted,0
+fs_corr_zero,info,li5_ka0/start,0
+fs_corr_zero,info,li5_ka0/shifted,0
+fs_corr_zero,done,nobs,192
+fs_corr_ka2,done,nobs,192
+fs_corr_ka4,done,nobs,192
+ts_het,parameter,1,stderr e_a
+ts_het,parameter,2,stderr e_m
+ts_het,parameter,3,alp
+ts_het,parameter,4,bet
+ts_het,parameter,5,gam
+ts_het,parameter,6,mst
+ts_het,parameter,7,rho
+ts_het,parameter,8,psi
+ts_het,parameter,9,del
+ts_het,info,ka0/start,0
+ts_het,info,ka0/shifted,0
+ts_het,info,ka0_nouni/start,0
+ts_het,info,ka0_nouni/shifted,0
+ts_het,info,ka1/start,0
+ts_het,info,ka1/shifted,0
+ts_het,info,ka2/start,0
+ts_het,info,ka2/shifted,0
+ts_het,info,ka0_pre4/start,0
+ts_het,info,ka0_pre4/shifted,0
+ts_het,info,ka2_pre4/start,0
+ts_het,info,ka2_pre4/shifted,0
+ts_het,info,li2_ka0/start,0
+ts_het,info,li2_ka0/shifted,0
+ts_het,info,li2_ka2/start,0
+ts_het,info,li2_ka2/shifted,0
+ts_het,info,li3_ka3/start,0
+ts_het,info,li3_ka3/shifted,0
+ts_het,info,li3_ka4/start,0
+ts_het,info,li3_ka4/shifted,0
+ts_het,info,li4_ka0/start,0
+ts_het,info,li4_ka0/shifted,0
+ts_het,info,li5_ka0/start,0
+ts_het,info,li5_ka0/shifted,0
+ts_het,done,nobs,192
+ts_het_sample,parameter,1,stderr e_a
+ts_het_sample,parameter,2,stderr e_m
+ts_het_sample,parameter,3,alp
+ts_het_sample,parameter,4,bet
+ts_het_sample,parameter,5,gam
+ts_het_sample,parameter,6,mst
+ts_het_sample,parameter,7,rho
+ts_het_sample,parameter,8,psi
+ts_het_sample,parameter,9,del
+ts_het_sample,info,ka0/start,0
+ts_het_sample,info,ka0/shifted,0
+ts_het_sample,info,ka0_nouni/start,0
+ts_het_sample,info,ka0_nouni/shifted,0
+ts_het_sample,info,ka1/start,0
+ts_het_sample,info,ka1/shifted,0
+ts_het_sample,info,ka2/start,0
+ts_het_sample,info,ka2/shifted,0
+ts_het_sample,info,ka0_pre4/start,0
+ts_het_sample,info,ka0_pre4/shifted,0
+ts_het_sample,info,ka2_pre4/start,0
+ts_het_sample,info,ka2_pre4/shifted,0
+ts_het_sample,info,li2_ka0/start,0
+ts_het_sample,info,li2_ka0/shifted,0
+ts_het_sample,info,li2_ka2/start,0
+ts_het_sample,info,li2_ka2/shifted,0
+ts_het_sample,info,li3_ka3/start,0
+ts_het_sample,info,li3_ka3/shifted,0
+ts_het_sample,info,li3_ka4/start,0
+ts_het_sample,info,li3_ka4/shifted,0
+ts_het_sample,info,li4_ka0/start,0
+ts_het_sample,info,li4_ka0/shifted,0
+ts_het_sample,info,li5_ka0/start,0
+ts_het_sample,info,li5_ka0/shifted,0
+ts_het_sample,done,nobs,182
+ts_het_dates,parameter,1,stderr e_a
+ts_het_dates,parameter,2,stderr e_m
+ts_het_dates,parameter,3,alp
+ts_het_dates,parameter,4,bet
+ts_het_dates,parameter,5,gam
+ts_het_dates,parameter,6,mst
+ts_het_dates,parameter,7,rho
+ts_het_dates,parameter,8,psi
+ts_het_dates,parameter,9,del
+ts_het_dates,info,ka0/start,0
+ts_het_dates,info,ka0/shifted,0
+ts_het_dates,info,ka0_nouni/start,0
+ts_het_dates,info,ka0_nouni/shifted,0
+ts_het_dates,info,ka1/start,0
+ts_het_dates,info,ka1/shifted,0
+ts_het_dates,info,ka2/start,0
+ts_het_dates,info,ka2/shifted,0
+ts_het_dates,info,ka0_pre4/start,0
+ts_het_dates,info,ka0_pre4/shifted,0
+ts_het_dates,info,ka2_pre4/start,0
+ts_het_dates,info,ka2_pre4/shifted,0
+ts_het_dates,info,li2_ka0/start,0
+ts_het_dates,info,li2_ka0/shifted,0
+ts_het_dates,info,li2_ka2/start,0
+ts_het_dates,info,li2_ka2/shifted,0
+ts_het_dates,info,li3_ka3/start,0
+ts_het_dates,info,li3_ka3/shifted,0
+ts_het_dates,info,li3_ka4/start,0
+ts_het_dates,info,li3_ka4/shifted,0
+ts_het_dates,info,li4_ka0/start,0
+ts_het_dates,info,li4_ka0/shifted,0
+ts_het_dates,info,li5_ka0/start,0
+ts_het_dates,info,li5_ka0/shifted,0
+ts_het_dates,done,nobs,192
+ts_het_xfail,error,dynare,initial_estimation_checks:: Estimation can't take place because too many shocks have been calibrated with a zero variance: Check heteroskedastic block and shocks calibration!
+ts_het_xfail2,error,dynare,Scale and value defined for the same shock in the same period with "heteroskedastic_shocks".
+ts_het_frequency,error,dynare,heteroskedastic_shocks: dates in "periods" do not have the same frequency as those in the dataset
+ts_het_undated,done,nobs,192
+mode_sw,parameter,1,stderr ea
+mode_sw,parameter,2,stderr eb
+mode_sw,parameter,3,stderr eg
+mode_sw,parameter,4,stderr eqs
+mode_sw,parameter,5,stderr em
+mode_sw,parameter,6,stderr epinf
+mode_sw,parameter,7,stderr ew
+mode_sw,parameter,8,crhoa
+mode_sw,parameter,9,crhob
+mode_sw,parameter,10,crhog
+mode_sw,parameter,11,crhoqs
+mode_sw,parameter,12,crhoms
+mode_sw,parameter,13,crhopinf
+mode_sw,parameter,14,crhow
+mode_sw,parameter,15,cmap
+mode_sw,parameter,16,cmaw
+mode_sw,parameter,17,csadjcost
+mode_sw,parameter,18,csigma
+mode_sw,parameter,19,chabb
+mode_sw,parameter,20,cprobw
+mode_sw,parameter,21,csigl
+mode_sw,parameter,22,cprobp
+mode_sw,parameter,23,cindw
+mode_sw,parameter,24,cindp
+mode_sw,parameter,25,czcap
+mode_sw,parameter,26,cfc
+mode_sw,parameter,27,crpi
+mode_sw,parameter,28,crr
+mode_sw,parameter,29,cry
+mode_sw,parameter,30,crdy
+mode_sw,parameter,31,constepinf
+mode_sw,parameter,32,constebeta
+mode_sw,parameter,33,constelab
+mode_sw,parameter,34,ctrend
+mode_sw,parameter,35,cgy
+mode_sw,parameter,36,calfa
+mode_sw,done,nobs,80
+mode_fs,parameter,1,stderr e_a
+mode_fs,parameter,2,stderr e_m
+mode_fs,parameter,3,alp
+mode_fs,parameter,4,bet
+mode_fs,parameter,5,gam
+mode_fs,parameter,6,mst
+mode_fs,parameter,7,rho
+mode_fs,parameter,8,psi
+mode_fs,parameter,9,del
+mode_fs,done,nobs,192
+tr_het,parameter,1,stderr eg
+tr_het,parameter,2,stderr ep
+tr_het,parameter,3,rho
+tr_het,parameter,4,phi
+tr_het,parameter,5,gamma
+tr_het,parameter,6,theta
+tr_het,info,li3_ka0/start,0
+tr_het,info,li3_ka0/shifted,0
+tr_het,info,li3_ka0_nouni/start,0
+tr_het,info,li3_ka0_nouni/shifted,0
+tr_het,info,li3_ka3/start,0
+tr_het,info,li3_ka3/shifted,0
+tr_het,info,li3_ka4/start,0
+tr_het,info,li3_ka4/shifted,0
+tr_het,info,li3_ka3_pre1/start,0
+tr_het,info,li3_ka3_pre1/shifted,0
+tr_het,info,li3_ka4_pre3/start,0
+tr_het,info,li3_ka4_pre3/shifted,0
+tr_het,done,nobs,100
+tr_missing,parameter,1,stderr eg
+tr_missing,parameter,2,stderr ep
+tr_missing,parameter,3,rho
+tr_missing,parameter,4,phi
+tr_missing,parameter,5,gamma
+tr_missing,parameter,6,theta
+tr_missing,info,li3_ka0/start,0
+tr_missing,info,li3_ka0/shifted,0
+tr_missing,info,li3_ka0_nouni/start,0
+tr_missing,info,li3_ka0_nouni/shifted,0
+tr_missing,info,li3_ka3/start,0
+tr_missing,info,li3_ka3/shifted,0
+tr_missing,info,li3_ka4/start,0
+tr_missing,info,li3_ka4/shifted,0
+tr_missing,info,li3_ka3_pre1/start,0
+tr_missing,info,li3_ka3_pre1/shifted,0
+tr_missing,info,li3_ka4_pre3/start,0
+tr_missing,info,li3_ka4_pre3/shifted,0
+tr_missing,done,nobs,100
+tr_mecorr,parameter,1,stderr eg
+tr_mecorr,parameter,2,stderr ep
+tr_mecorr,parameter,3,rho
+tr_mecorr,parameter,4,phi
+tr_mecorr,parameter,5,gamma
+tr_mecorr,parameter,6,theta
+tr_mecorr,info,li3_ka0/start,0
+tr_mecorr,info,li3_ka0/shifted,0
+tr_mecorr,info,li3_ka0_nouni/start,0
+tr_mecorr,info,li3_ka0_nouni/shifted,0
+tr_mecorr,info,li3_ka3/start,0
+tr_mecorr,info,li3_ka3/shifted,0
+tr_mecorr,info,li3_ka4/start,0
+tr_mecorr,info,li3_ka4/shifted,0
+tr_mecorr,info,li3_ka3_pre1/start,0
+tr_mecorr,info,li3_ka3_pre1/shifted,0
+tr_mecorr,info,li3_ka4_pre3/start,0
+tr_mecorr,info,li3_ka4_pre3/shifted,0
+tr_mecorr,done,nobs,100
+tr_mecorr_ka3,error,dynare,Arguments must be 2-dimensional; or at least one argument must be scalar. Use TIMES (.*) for elementwise multiplication; use PAGEMTIMES to apply matrix multiplication to the pages of N-D arrays; or use TENSORPROD to find a product between two N-D arrays.
+nkm_het,parameter,1,varphip
+nkm_het,parameter,2,phipi
+nkm_het,parameter,3,phiy
+nkm_het,parameter,4,h
+nkm_het,parameter,5,rhos
+nkm_het,parameter,6,rhoi
+nkm_het,parameter,7,sigz
+nkm_het,parameter,8,sigs
+nkm_het,parameter,9,sigi
+nkm_het,info,ka0/start,0
+nkm_het,info,ka0/prior_mean,0
+nkm_het,info,ka0_pre4/start,0
+nkm_het,info,ka0_pre4/prior_mean,0
+nkm_het,info,li2_ka0/start,0
+nkm_het,info,li2_ka0/prior_mean,0
+nkm_het,info,li3_ka0/start,0
+nkm_het,info,li3_ka0/prior_mean,0
+nkm_het,info,li4_ka0/start,0
+nkm_het,info,li4_ka0/prior_mean,0
+nkm_het,info,li5_ka0/start,0
+nkm_het,info,li5_ka0/prior_mean,0
+nkm_het,occbin,error_flag,0
+nkm_het,done,nobs,120
+nkm_zlb,parameter,1,varphip
+nkm_zlb,parameter,2,phipi
+nkm_zlb,parameter,3,phiy
+nkm_zlb,parameter,4,h
+nkm_zlb,parameter,5,rhos
+nkm_zlb,parameter,6,rhoi
+nkm_zlb,parameter,7,sigz
+nkm_zlb,parameter,8,sigs
+nkm_zlb,parameter,9,sigi
+nkm_zlb,info,ka0/start,0
+nkm_zlb,info,ka0/prior_mean,0
+nkm_zlb,info,ka0_pre4/start,0
+nkm_zlb,info,ka0_pre4/prior_mean,0
+nkm_zlb,info,li2_ka0/start,0
+nkm_zlb,info,li2_ka0/prior_mean,0
+nkm_zlb,info,li3_ka0/start,0
+nkm_zlb,info,li3_ka0/prior_mean,0
+nkm_zlb,info,li4_ka0/start,0
+nkm_zlb,info,li4_ka0/prior_mean,0
+nkm_zlb,info,li5_ka0/start,0
+nkm_zlb,info,li5_ka0/prior_mean,0
+nkm_zlb,occbin,error_flag,0
+nkm_zlb,done,nobs,120
+nkm_redux,occbin,error_flag,0
+nkm_redux,done,nobs,120
+nkm_li2,occbin,error_flag,0
+nkm_li2,done,nobs,120
+nkm_rw,parameter,1,varphip
+nkm_rw,parameter,2,phipi
+nkm_rw,parameter,3,phiy
+nkm_rw,parameter,4,h
+nkm_rw,parameter,5,rhos
+nkm_rw,parameter,6,rhoi
+nkm_rw,parameter,7,sigz
+nkm_rw,parameter,8,sigs
+nkm_rw,parameter,9,sigi
+nkm_rw,info,li2_ka0/start,0
+nkm_rw,info,li2_ka0/prior_mean,0
+nkm_rw,info,li3_ka0/start,0
+nkm_rw,info,li3_ka0/prior_mean,0
+nkm_rw,info,li3_ka0_pre2/start,0
+nkm_rw,info,li3_ka0_pre2/prior_mean,0
+nkm_rw,occbin,error_flag,0
+nkm_rw,done,nobs,60
+nkm_ivf,parameter,1,varphip
+nkm_ivf,parameter,2,phipi
+nkm_ivf,parameter,3,phiy
+nkm_ivf,parameter,4,h
+nkm_ivf,parameter,5,rhos
+nkm_ivf,parameter,6,rhoi
+nkm_ivf,parameter,7,sigz
+nkm_ivf,parameter,8,sigs
+nkm_ivf,parameter,9,sigi
+nkm_ivf,info,ka0/start,0
+nkm_ivf,info,ka0/prior_mean,0
+nkm_ivf,done,nobs,120
+nkm_cs,occbin,error_flag,0
+nkm_cs,done,nobs,120

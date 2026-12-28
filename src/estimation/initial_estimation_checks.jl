@@ -29,6 +29,8 @@ once the estimated parameters are set at the initial values:
   support, is rejected with MATLAB's message by [`occbin_fast_kalman_filter_check`](@ref));
   with the inversion filter (lines 97-108), messages when the number of shocks with a nonzero
   variance is not the number of observed variables, and for each variable with missing observations;
+- with `heteroskedastic_filter`, [`heteroskedastic_shocks_check`](@ref) in place of the check of the shocks with a variance
+  in the periods after the first;
 - the number of declared shocks, then of shocks with a nonzero variance (any sign), each plus the
   number of measurement errors (calibrated or estimated), against the largest number of variables
   observed in a period after the first, and in the first period (lines 130-164); with
@@ -39,7 +41,7 @@ once the estimated parameters are set at the initial values:
   `steady_state_model` block that changes an estimated parameter (line 186) and for parameters without a
   value (line 194).
 
-MATLAB's checks of features that Dynare.jl lacks are left out: `heteroskedastic_filter`, particle filters
+MATLAB's checks of features that Dynare.jl lacks are left out: particle filters
 (`order > 1`), `mode_compute = 11`, the slice sampler with `estimate_initial_states_endogenous_prior`,
 maximum likelihood.
 """
@@ -89,8 +91,12 @@ function initial_estimation_option_checks(context::Context, observations, option
             error(prefix * "Estimation can't take place because there are less declared shocks than observed variables in first period!")
         first_period_ignored = true
     end
-    maximum_observed > length(nonzero_shocks) + nonzero_me &&
+    # with heteroskedastic_filter, the shocks and the observed variables of each period (heteroskedastic.jl)
+    if heteroskedastic_filter(context)
+        heteroskedastic_shocks_check(context, observations, nonzero_me)
+    elseif maximum_observed > length(nonzero_shocks) + nonzero_me
         error(prefix * "Estimation can't take place because too many shocks have been calibrated with a zero variance!")
+    end
     if first_observed > length(nonzero_shocks) + nonzero_me
         options.no_init_estimation_check_first_obs ||
             error(prefix * "Estimation can't take place because too many shocks have been calibrated with a zero variance in first period!")

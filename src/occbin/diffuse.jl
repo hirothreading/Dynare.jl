@@ -83,17 +83,18 @@ function occbin_pkf_initial_state(context::Context, m, Y::Matrix{Float64}, obser
     Ym = Matrix{Union{Missing, Float64}}(Y)
     Ym[ismissing.(observations)] .= missing
     complex_dlik = Ref(false)
+    Q = m.Qvec === nothing ? m.Q : m.Qvec
     dloglik, dlik, a, P, d =
-        kalman_filter_d_likelihood(Ym, m.Z, m.H, m.T0, m.R0, m.Q, zeros(mm), Pinf, Pstar, 1, last, o.presample,
-                                   o.kalman_tol, o.diffuse_kalman_tol, data_index;
-                                   missing_observations = any(ismissing, observations), complex_likelihood = complex_dlik)
+        filter_d_likelihood(Ym, m.Z, m.H, m.T0, m.R0, Q, zeros(mm), Pinf, Pstar, 1, last, o.presample,
+                            o.kalman_tol, o.diffuse_kalman_tol, data_index;
+                            missing_observations = any(ismissing, observations), complex_likelihood = complex_dlik)
     if dloglik == -Inf
         # MATLAB augments the state vector for correlated measurement errors, not the matrices of the regimes: it stops there
         isdiag(m.H) ||
             throw(OccbinUnsupportedError("OccBin piecewise Kalman filter: the univariate diffuse filter with correlated measurement errors is not supported"))
         dloglik, dmat, a, P, d =
-            univariate_kalman_filter_d_likelihood(Ym, m.Z, diag(m.H), m.T0, m.R0, m.Q, zeros(mm), Pinf, Pstar, 1, last,
-                                                  o.presample, o.kalman_tol, o.diffuse_kalman_tol, data_index)
+            univariate_filter_d_likelihood(Ym, m.Z, diag(m.H), m.T0, m.R0, Q, zeros(mm), Pinf, Pstar, 1, last,
+                                           o.presample, o.kalman_tol, o.diffuse_kalman_tol, data_index)
         dlik = vec(sum(dmat; dims = 2))
         complex_dlik[] = false
     end
@@ -117,7 +118,7 @@ Without observations in `t`, `a0` and `P0` stay at zero, as MATLAB's code leaves
 """
 function occbin_pkf_linear_period!(m, t, a, P, Y, data_index, a0, a1, P0, P1, vv, kalman_tol)
     T = m.T0
-    QQ = m.R0 * m.Q * transpose(m.R0)
+    QQ = m.R0 * occbin_shock_covariance(m, t + 1) * transpose(m.R0)
     a1[:, t] = a
     P1[:, :, t] = P
     di = data_index[t]
@@ -196,7 +197,7 @@ function occbin_diffuse_forward!(m, Pstar0, Pinf0, Y, data_index, TT, RR, CC, a,
     end
     # the transition from period 0 (6.14 in DK (2012)); Pinf doesn't make it, as in MATLAB
     a1[:, 1] = TT[:, :, 1] * a[:, 1] + CC[:, 1]
-    Pstar = TT[:, :, 1] * Pstar0 * TT[:, :, 1]' + RR[:, :, 1] * m.Q * transpose(RR[:, :, 1])
+    Pstar = TT[:, :, 1] * Pstar0 * TT[:, :, 1]' + RR[:, :, 1] * occbin_shock_covariance(m, 1) * transpose(RR[:, :, 1])
     t = 0
     while newrank > 0 && t < smpl
         t += 1
@@ -228,7 +229,7 @@ function occbin_diffuse_forward!(m, Pstar0, Pinf0, Y, data_index, TT, RR, CC, a,
         for jnk in 2:nk
             aK[jnk, :, t+jnk] = T * aK[jnk-1, :, t+jnk-1]
         end
-        Pstar = T * Pstar * T' + RR[:, :, t+1] * m.Q * transpose(RR[:, :, t+1])
+        Pstar = T * Pstar * T' + RR[:, :, t+1] * occbin_shock_covariance(m, t + 1) * transpose(RR[:, :, t+1])
         Pinf = T * Pinf * T'
         newrank = observed_rank(Pinf)
     end
@@ -286,7 +287,7 @@ function occbin_diffuse_backward!(m, D::OccbinDiffusePeriods, ri, Ni, ainit, dat
         end
         Pstar, Pinf = D.Pstar1[:, :, t], D.Pinf1[:, :, t]
         alphahat[:, t] = a1[:, t] + Pstar * r0 + Pinf * r1                                      # KD (2000), eq. (26)
-        etahat[:, t] = m.Q * transpose(RR[:, :, t]) * r0                                        # KD (2000), eq. (27)
+        etahat[:, t] = occbin_shock_covariance(m, t) * transpose(RR[:, :, t]) * r0              # KD (2000), eq. (27)
         state_uncertainty && (V[:, :, t] = variance(Pstar, Pinf))
         T = TT[:, :, t]
         r0 = T' * r0

@@ -33,6 +33,7 @@ include("mcmc.jl")
 include("hessian.jl")
 include("mode_file.jl")
 include("model_comparison.jl")
+include("heteroskedastic.jl")
 include("smoother.jl")
 include("posterior_smoother.jl")
 include("mode_check.jl")
@@ -115,6 +116,7 @@ Base.@kwdef struct EstimationOptions
     use_univariate_filters_if_singularity_is_detected::Bool = true
     kalman_tol::Float64 = 1e-10
     diffuse_kalman_tol::Float64 = 1e-6
+    heteroskedastic_filter::Bool = false  # the heteroskedastic_shocks blocks (heteroskedastic.jl)
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     nodiagnostic::Bool = false
     taper_steps::Vector{Int} = [4, 8, 15]
@@ -201,6 +203,7 @@ const ESTIMATION_OPTIONS = Dict(
     "use_univariate_filters_if_singularity_is_detected" => :use_univariate_filters_if_singularity_is_detected,
     "kalman_tol" => :kalman_tol,
     "diffuse_kalman_tol" => :diffuse_kalman_tol,
+    "heteroskedastic_filter" => :heteroskedastic_filter,
     # MCMC convergence diagnostics (src/estimation/mcmc_diagnostics.jl)
     "convergence.geweke.taper_steps" => :taper_steps,
     "convergence.geweke.geweke_interval" => :geweke_interval,
@@ -281,7 +284,7 @@ function translate_estimation_options(options)
             v in 1:5 || error("estimation: lik_init = $v: unknown initialization of the Kalman filter (1 to 5)")
         elseif k == "kalman_algo"
             v in 0:4 || error("estimation: kalman_algo = $v is not supported yet")
-        elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected")
+        elseif k in ("diffuse_filter", "use_univariate_filters_if_singularity_is_detected", "heteroskedastic_filter")
             v = v != false && v != 0
         elseif k == "prefilter"
             v in (0, 1) || error("estimation: prefilter must be 0 or 1")
@@ -362,6 +365,8 @@ function estimation!(context, field::Dict{String, Any}; cmaes_rng = Random.defau
     isempty(context.work.filter_initial_state) ||
         error("estimation: the filter_initial_state block is not supported yet")
     nobs = size(observations, 2)
+    # dynare_estimation_init.m: the variances of the shocks in each period of the sample (heteroskedastic.jl)
+    estimation_heteroskedastic_filter!(context, options, nobs)
     options.presample < nobs ||
         error("estimation: presample = $(options.presample) leaves no observation for the likelihood ($nobs observations)")
     occbin = !isempty(context.work.occbin.constraints)
