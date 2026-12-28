@@ -440,6 +440,24 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     (csminwel, newrat, `stoch_simul`, the planner objective, the estimation options and one `osr` count under Julia 1.10).
   - Speed: not measured again; the batch adds commands and optimizers and doesn't touch the likelihood code
     (`benchmark/RESULTS.md` stands).
+  **End of phase 5 and first batch of phase 6** (2026-12-28, branch `followups-2027-01-05`: models without lags, simulated
+  annealing and SolvOpt, `model_comparison`, BVAR, the LaTeX commands, the small commands, `model_info`/`model_diagnostics`,
+  `heteroskedastic_shocks`, ten draft reports), **tested on the three set-ups** (the lead's runs, all at the head `0db7d42`):
+  - Mac mini (Julia 1.12), full suite in a clean copy: "Testing Dynare tests passed" with the pinned preprocessor and with
+    the 7.2 build, 112 test sets each.
+  - Mac Pro, Julia 1.13, full suite: passed with the pinned preprocessor and with the 7.2 build, 112 test sets each.
+  - Mac Pro, Julia 1.10, every file of the suite run separately: no file fails, 112 test sets, with each preprocessor.
+  - Found by the first run of the new tests on the Mac Pro and corrected before the full runs (`0db7d42`): the second run of the
+    preprocessor of the BVAR commands failed under Julia 1.10 (it now goes through `run_dynare`); the no-lags test compared a
+    near-infinite eigenvalue at 1e-9 (now counted, as in `test/parity/steady_check`); the steady state of `ramsey_inst_equal`
+    (`model_info` test) is MATLAB's on x86_64 and `@test_broken` on arm64 only. The heteroskedastic filter, both optimizers,
+    `model_comparison`, the LaTeX and the small commands have the same counts on the three set-ups; the pinned x86_64 binary gives
+    the blocks of the arm64 one on the models of the `model_info` test.
+  - Differences between set-ups: the known ones (csminwel, newrat, `stoch_simul`, the planner objective, the estimation
+    options and one `osr` count under Julia 1.10, the CMA-ES check and `g04` on x86_64, one `ramsey_constraints` check where
+    PATHSolver loads), and the `model_info` one above.
+  - Speed: the ordinary likelihood was checked before and after the heteroskedastic filter, bits and time
+    (`benchmark/RESULTS.md`, 2026-12-28): unchanged.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
@@ -3241,9 +3259,9 @@ Still open:
   - `save_params_and_steady_state` after `stoch_simul` without a `steady` before: by reading, MATLAB keeps the `initval` values in
     `oo_.steady_state` while Dynare.jl has the computed steady state. Read in the code, not run.
   - Manual against code: `rplot` "plotted in levels": with `loglinear` the code plots logs (read, not run).
-  - **A weakness of some tests, noticed by the agent, to check:** a preprocessor error under `dynare(..., "stoponerror")` returns no
-    context without throwing, so a test that only looks for an error message could pass falsely; the new test also checks the
-    context.
+  - The agent reported that a preprocessor error under `dynare(..., "stoponerror")` returns no context without throwing. Checked by the
+    lead (Mac Pro, Julia 1.13): a syntax error and a rejected option both throw an `ErrorException`. Not confirmed; the new test's
+    extra check of the context is harmless.
 
 - **`model_info` and `model_diagnostics`** (2026-12-28; agent's port, inspected by the lead: the MATLAB script rerun by the lead gives the
   committed fixtures; `test/parity/model_info`, 58 cases, 719 checks pass and 2 are broken with the pinned preprocessor, 697 and 2 with
