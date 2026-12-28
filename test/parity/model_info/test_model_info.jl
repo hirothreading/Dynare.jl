@@ -136,10 +136,10 @@ end
 function mi_test_numbers(context, case, res)
     haskey(MI_FX, (case, "ys", "all")) || return
     ys = MI_FX[(case, "ys", "all")]
-    if case == "ramsey_inst_equal"
+    if case == "ramsey_inst_equal" && Sys.ARCH != :x86_64
         # The start values solve the problem. The function that csolve solves for the instrument is the norm of a residual that is zero up to
-        # rounding (1e-17) for every value, so rounding decides whether it moves: MATLAB stays at the start, Dynare.jl moves c by 3e-6, within
-        # solve_tolf (6e-6)
+        # rounding (1e-17) for every value, so rounding decides whether it moves: MATLAB stays at the start; on arm64 Dynare.jl moves c by
+        # 3e-6, within solve_tolf (6e-6). On x86_64 (Julia 1.13 and 1.10) it stays at the start too, and the case is compared like the others
         @test_broken mi_gap(res.steady_state, ys) <= MI_TOL
     else
         @test mi_gap(res.steady_state, ys) <= MI_TOL

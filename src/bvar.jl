@@ -194,17 +194,22 @@ function bvar_arguments(modfilepath::AbstractString, commands::AbstractVector)
               "know the arguments given to dynare (-D). $hint")
     driver = mktempdir() do folder
         name = basename(modfile)
-        cp(modfile, joinpath(folder, name))
-        chmod(joinpath(folder, name), 0o644)
-        args = [name, "notmpterms", "-I" * dirname(modfile), extra...]
-        cmd = external_preprocessor() ? `$(preprocessor_path()) $args` : `$(dynare_preprocessor()) $args`
-        output = IOBuffer()
-        proc = run(pipeline(Cmd(ignorestatus(cmd); dir = folder), stdout = output, stderr = output))
+        copy = joinpath(folder, name)
+        cp(modfile, copy)
+        chmod(copy, 0o644)
+        args = String[name, "notmpterms", "-I" * dirname(modfile), extra...]
+        # the function of the first run (DynarePreprocessor.jl), without its messages
+        message = try
+            run_dynare(copy, args; echo = false)
+            ""
+        catch e
+            e isa DynarePreprocessorError || rethrow()
+            sprint(showerror, e)
+        end
         file = joinpath(folder, "+" * splitext(name)[1], "driver.m")
-        success(proc) && isfile(file) ||
+        isempty(message) && isfile(file) ||
             error("bvar: the second run of the preprocessor, which gives the number of lags of the BVAR commands, " *
-                  "failed. $hint.\n" *
-                  String(take!(output)))
+                  "failed. $hint.\n" * message)
         readlines(file)
     end
     arguments = parse_bvar_driver(driver)

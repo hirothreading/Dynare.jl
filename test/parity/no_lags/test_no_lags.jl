@@ -25,6 +25,13 @@ const NL_INFO = Dict((String(f[1]), String(f[2])) => String(f[3]) for f in (spli
 # equal infinite values, and NaN on both sides, are a match
 nl_gap(x::Real, y::Real) = isequal(x, y) || x == y ? 0.0 : (g = abs(x - y)/max(1.0, abs(y)); isnan(g) ? Inf : g)
 nl_gap(x, y) = length(x) == length(y) ? maximum(nl_gap(a, b) for (a, b) in zip(x, y); init = 0.0) : Inf
+# sorted moduli of eigenvalues, as ../steady_check compares them: those below 1e6 at the tolerance; the others (infinite, or huge
+# from rounding: 9.4e16 in MATLAB on arm64 for the mixed model, another number on x86_64) are only counted
+function nl_eigval_gap(x, y)
+    length(x) == length(y) || return Inf
+    finite(v) = filter(<(1e6), v)
+    return length(finite(x)) == length(finite(y)) ? nl_gap(finite(x), finite(y)) : Inf
+end
 
 # runs a case in a temporary folder, then f(context) there; returns the exception, or [] when the preprocessor stops
 function nl_run(f, case; commands = case.commands)
@@ -133,7 +140,7 @@ function nl_check(case, context)
     gaps = Dict{String, Float64}()
     for ((object, name), ref) in NL_FX[case.name]
         object in NL_NOT_COMPARED && continue
-        gaps[object] = max(get(gaps, object, 0.0), nl_gap(nl_value(context, case, object, name), ref))
+        gaps[object] = max(get(gaps, object, 0.0), (object == "eigval" ? nl_eigval_gap : nl_gap)(nl_value(context, case, object, name), ref))
     end
     if haskey(NL_INFO, (case.name, "status"))
         @test Dynare.deterministic_simulation(context).status == (NL_INFO[(case.name, "status")] == "1")
