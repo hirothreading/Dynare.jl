@@ -131,6 +131,11 @@ const PD_EXACT = ("fs2000", "sw2007", "nk_only_shocks", "unit_root", "static", "
 # Julia compiles its file for five minutes
 const PD_FILES = ("fs2000", "fs2000_subset", "unit_root", "fwd", "bwd", "static", "one_variable")
 pd_case(name) = only(c for c in PD_CASES if c.name == name)
+# Against the finite differences, Smets and Wouters on x86_64: these finite differences are at their rounding floor there (the rounding errors of the
+# solution over a step of 1e-4), and the distance of the two extrapolations, itself such an error, comes out below the gap: dghx 6.3e-9 against 5.2e-9
+# and dOm 1.72e-9 against 1.67e-9 under Julia 1.13, dghx 1.03e-8 against 9.3e-9 under Julia 1.10 (on arm64 dghx 3.7e-9 against 4.0e-9). The derivatives
+# themselves are within 5e-12 of MATLAB's on every set-up (the testsets "mode 0" and "mode 1").
+const PD_FD_BROKEN = Sys.ARCH != :x86_64 ? () : VERSION >= v"1.11" ? (("sw2007", :dghx), ("sw2007", :dOm)) : (("sw2007", :dghx),)
 
 @testset "derivatives of the solution with respect to the parameters" begin
     @test measured_noise_machine(joinpath(PD_DIR, "noise.csv")) == measured_noise_machine(joinpath(PD_DIR, "fixtures.csv")) !== nothing
@@ -164,7 +169,11 @@ pd_case(name) = only(c for c in PD_CASES if c.name == name)
                         g = pd_gap(getproperty(derivs[m], q), reference[q].value)
                         g > 1e-10 && @printf("  %-12s mode %2d %-8s against extrapolated finite differences: %.1e (their error: %.1e)\n",
                                              case.name, m, q, g, reference[q].error)
-                        @test g <= max(PD_TOL, reference[q].error)
+                        if (case.name, q) in PD_FD_BROKEN
+                            @test_broken g <= max(PD_TOL, reference[q].error)
+                        else
+                            @test g <= max(PD_TOL, reference[q].error)
+                        end
                         @test reference[q].error < 1e-6
                     end
                 end
