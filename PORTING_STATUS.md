@@ -500,6 +500,27 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   - Differences between set-ups besides these: the known ones (as for the second batch).
   - Speed: not measured again; the batch adds commands and doesn't change the likelihood code that `benchmark/RESULTS.md` times
     (`analytic_derivation` is an option, off by default as in MATLAB).
+  **Fourth batch of phase 6** (2026-12-28, branch `followups-2027-01-08`, on top of the third: the block `shock_paths`, a date plus an
+  integer as a period in `shocks`, `mshocks` and the controlled paths, the remaining options of `estimation` (E12), the identification
+  strength, sample and figures (I3)), **tested on the three set-ups** (the lead's runs):
+  - Mac mini (Julia 1.12), full suite in a clean copy of the tree of `8c4c50d` before the change of the GMM test: "Testing Dynare tests
+    passed" with the pinned preprocessor and with the 7.2 build, 132 test sets each.
+  - Mac Pro, Julia 1.13, full suite at `8c4c50d`: passed with the pinned preprocessor and with the 7.2 build, 132 test sets each. This
+    run is without bounds checking (what `Pkg.test` does in Julia 1.13), and it covers the third batch too.
+  - Mac Pro, Julia 1.10, every file of the suite run separately at `8c4c50d`: no file fails, 132 test sets, with each preprocessor.
+  - **The suite without `--check-bounds=yes` on the Mac mini** (new: the setting a user runs, never run there before, because `Pkg.test`
+    of Julia 1.12 forces the option; every file of the suite run separately, with each preprocessor): the same counts as the full suite
+    but for two tests whose listed points depend on the rounding, the GMM and SMM test (all pass there) and one end point of the newrat
+    test, marked broken on arm64, which passes there (the mark now depends on the option, `011df76`: 61 + 7 broken without it, 60 + 8
+    with it). The checks that need PATHSolver are not run by this runner (`test_sparsegrids.jl`, one check of `ramsey_constraints`).
+  - The new and changed tests have the same counts on the three set-ups: `shock_paths` 5 and 11 (pinned preprocessor: the errors) or 1584
+    and 13 (7.2 build), the estimation options 1388 and 50, the identification strength 3054 and 26, identification at order 1 2354,
+    the controlled paths 923 + 25 broken (pinned) or 1258 + 5 broken (7.2 build).
+  - Differences between set-ups: the known ones (csminwel, newrat, `stoch_simul`, the planner objective, `model_info`, the CMA-ES check,
+    the perfect foresight cases of x86_64, the parameter derivatives, IRF matching, the estimation options and one `osr` count under
+    Julia 1.10, the `ramsey_constraints` check where PATHSolver loads) and the GMM and SMM test as recorded for the third batch.
+  - Speed: not measured again; the batch adds commands and options and doesn't change the likelihood code that `benchmark/RESULTS.md`
+    times.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
