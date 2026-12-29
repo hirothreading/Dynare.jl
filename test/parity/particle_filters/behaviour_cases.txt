@@ -1,0 +1,36 @@
+# name | model | macro variable | options of estimation (the data are added): what MATLAB does with these commands (make_behaviour.m)
+missing_errors | nkm | ERRORS = 0 | order=2, mode_compute=0, mh_replic=0, cova_compute=0
+two_errors | nkm | ERRORS = 2 | order=2, mode_compute=0, mh_replic=0, cova_compute=0
+prefilter | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, prefilter=1
+loglinear | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, loglinear
+missing_data | nkm_missing | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0
+linear_model | sw | LINEAR = 1 | order=2, mode_compute=0, mh_replic=0, cova_compute=0
+order4 | nkm | - | order=4, mode_compute=0, mh_replic=0, cova_compute=0
+order4_pruning | nkm | - | order=4, mode_compute=0, mh_replic=0, cova_compute=0, particle_filter_options=('pruning',true)
+nlkf_pruning | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=nlkf, particle_filter_options=('pruning',true)
+gf_pruning | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=gf, particle_filter_options=('pruning',true)
+gmf_pruning | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=gmf, particle_filter_options=('pruning',true)
+cpf_pruning | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=cpf, particle_filter_options=('pruning',true)
+cpf_simulation_pruning | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=cpf, number_of_particles=20, pruning
+apf_pruning_order3 | nkm | - | order=3, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=apf, particle_filter_options=('pruning',true)
+apf_smooth | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=apf, resampling_method=smooth
+gmf_smooth | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=gmf, resampling_method=smooth
+method_residual | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=20, resampling_method=residual
+cpf_nodes | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, filter_algorithm=cpf, proposal_approximation=montecarlo, number_of_particles=85
+unknown_filter_option | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, particle_filter_options=('no_such_option',1)
+pruning_number | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, particle_filter_options=('pruning',1)
+negative_alpha | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, particle_filter_options=('unscented_alpha',-1)
+initialization4 | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, nonlinear_filter_initialization=4
+smoother | nkm | - | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, smoother
+smoother_search | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=8, optim=('MaxIter',1), mh_replic=0, cova_compute=0, smoother, forecast=3
+smoother_mcmc | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=0, cova_compute=0, mcmc_jumping_covariance=prior_variance, mh_replic=20, mh_nblocks=1, nodiagnostic, smoother
+no_covariance | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=0
+no_search | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=0, cova_compute=0
+mcmc_hessian | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=20, cova_compute=0
+unit_root | small | UNIT = 1 | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=0, cova_compute=0
+unit_root_init3 | small | UNIT = 1 | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=0, cova_compute=0, nonlinear_filter_initialization=3
+explosive_simulation | small | EXPLOSIVE = 1 | order=2, mode_compute=0, mh_replic=0, cova_compute=0, number_of_particles=50, nonlinear_filter_initialization=2
+kalman_options | nkm | - | order=2, filter_algorithm=nlkf, mode_compute=0, mh_replic=0, cova_compute=0, lik_init=2, kalman_algo=2
+order1 | nkm | - | order=1, filter_algorithm=nlkf, mode_compute=0, mh_replic=0, number_of_particles=50
+no_shock | nkm | NO_SHOCK = 1 | order=2, number_of_particles=50, mode_compute=0, mh_replic=0, cova_compute=0
+negative_correlation | nkm | CORR = -0.3 | order=2, filter_algorithm=gf, mode_compute=0, mh_replic=0, cova_compute=0

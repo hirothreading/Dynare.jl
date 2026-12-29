@@ -41,8 +41,8 @@ once the estimated parameters are set at the initial values:
   `steady_state_model` block that changes an estimated parameter (line 186) and for parameters without a
   value (line 194).
 
-MATLAB's checks of features that Dynare.jl lacks are left out: particle filters
-(`order > 1`), `mode_compute = 11`, the slice sampler with `estimate_initial_states_endogenous_prior`,
+With `order > 1`, [`nonlinear_estimation_checks`](@ref) comes after those of OccBin. MATLAB's checks of features that Dynare.jl lacks are
+left out: `mode_compute = 11`, the slice sampler with `estimate_initial_states_endogenous_prior`,
 maximum likelihood.
 """
 function initial_estimation_option_checks(context::Context, observations, options::EstimationOptions)
@@ -78,6 +78,8 @@ function initial_estimation_option_checks(context::Context, observations, option
             end
         end
     end
+    # order > 1 (nonlinear_filters/likelihood.jl)
+    nonlinear_estimation_checks(context, observations, options)
     # get_matrix_entries_for_psd_check.m: the measurement errors that are calibrated or estimated
     nonzero_me = length(psd_check_entries(work.calibrated_Sigma_m, ep, (EstSDMeasurement, EstVarMeasurement)))
     observed = [count(!ismissing, view(observations, :, t)) for t in axes(observations, 2)]

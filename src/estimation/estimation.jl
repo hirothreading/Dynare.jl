@@ -149,6 +149,10 @@ Base.@kwdef struct EstimationOptions
     load_results_after_load_mh::Bool = false
     mh_posterior_mode_estimation::Bool = false
     endogenous_prior::Bool = false        # the variances of the observed variables in the prior (endogenous_prior.jl)
+    # the order of approximation, with a nonlinear filter above 1, whose options are the preprocessor's (nonlinear_filters/options.jl)
+    order::Int = 1
+    particle::Dict{String, Any} = Dict{String, Any}()
+    pruning::Bool = false
 end
 
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
@@ -168,7 +172,8 @@ const ESTIMATION_OPTIONS = Dict(
     "plot_priors" => :plot_priors,
     "nograph" => :nograph,
     "nodiagnostic" => :nodiagnostic,
-    "order" => nothing,                  # 1 only, checked below
+    "order" => :order,                   # 1, or 2 and 3 with a nonlinear filter (nonlinear_filters/), whose options particle.* are read together
+    "pruning" => :pruning,
     "mode_compute" => :mode_compute,
     "mode_file" => :mode_file,
     "mh_replic" => :mcmc_replic,
@@ -306,6 +311,10 @@ function translate_estimation_options(options)
         if k == "mh_init_scale"
             error("estimation: the mh_init_scale option is deprecated in Dynare 7.2 and not supported; use mh_init_scale_factor")
         end
+        if startswith(k, "particle.")
+            get!(new_options, "particle", Dict{String, Any}())[k] = v
+            continue
+        end
         if !haskey(ESTIMATION_OPTIONS, k)
             error("estimation: option $(get(ESTIMATION_OPTION_NAMES, k, k)) is not supported yet")
         end
@@ -315,7 +324,7 @@ function translate_estimation_options(options)
                 error("estimation: $k = [$(first(v)):$(last(v))] (recursive estimation): one estimation has one value")
             v = v isa AbstractVector ? only(v) : v
         elseif k == "order"
-            v == 1 || error("estimation: order = $v is not supported yet (only order = 1)")
+            v == 0 && error("Estimation:: The order of the Taylor approximation cannot be 0!")
         elseif k == "mode_compute"
             v isa Integer || error("estimation: mode_compute = $v (a user-defined optimizer) is not supported yet")
         elseif k == "additional_optimizer_steps"
@@ -363,7 +372,7 @@ function translate_estimation_options(options)
                      "moments_varendo", "contemporaneous_correlation", "nodecomposition",
                      "no_init_estimation_check_first_obs", "silent_optimizer", "selected_variables_only",
                      "mh_initialize_from_previous_mcmc.status", "load_results_after_load_mh", "mh_posterior_mode_estimation",
-                     "endogenous_prior")
+                     "endogenous_prior", "pruning")
             v = v != false && v != 0
         elseif k == "mh_tune_jscale.target"
             (v isa Real && 0 < v < 1) || error("estimation: mh_tune_jscale must be in (0, 1)")
@@ -430,7 +439,12 @@ function estimation_run!(context, field::Dict{String, Any}; cmaes_rng = Random.d
     opt["dirname"] = context.workspaces[:estimation_dirname] = get(opt, "dirname", get(context.workspaces, :estimation_dirname, ""))
     opt["huge_number"] = context.workspaces[:huge_number] = get(opt, "huge_number", current_huge_number(context))
     return with_results_folder(context, opt["dirname"]) do
-        estimation_run!(context, field, opt; cmaes_rng = cmaes_rng, start = start)
+        try
+            estimation_run!(context, field, opt; cmaes_rng = cmaes_rng, start = start)
+        finally
+            # the lik_init that nonlinear_estimation_options sets doesn't stay for the commands after
+            get(opt, "order", 1) > 1 && (context.work.likelihood = with_fields(context.work.likelihood; lik_init = 1))
+        end
     end
 end
 
@@ -475,6 +489,7 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     mcmc_mode = options.mh_posterior_mode_estimation && !(sampler isa SliceOptions)
     prior_start = slice_alone || mcmc_mode
     prior_start || estimation_optimizer(options.mode_compute, "mode_compute")
+    options = nonlinear_estimation_options(context, options; prior_start = prior_start)
     check_estimation_steps(context, options, sampler; prior_start = prior_start)
     symboltable = context.symboltable
     results = context.results.model_results[1]
@@ -539,6 +554,8 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # with dsge_var, the observations with the moments of the VAR: the methods for this type give its likelihood (dsge_var.jl)
     observations = dsge_var_sample(context, options, observations)
     observations = endogenous_prior_sample(context, options, observations)
+    # with order > 1, the observations with the options of the nonlinear filter, whose methods give its likelihood (nonlinear_filters/)
+    observations = nonlinear_sample(context, options, observations)
     estimated_parameters = context.work.estimated_parameters
     # forecast option: after the classical smoother (src/forecast.jl), or per posterior draw after
     # an MCMC (oo_.PointForecast, oo_.MeanForecast: posterior_smoother.jl)
@@ -581,7 +598,7 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
     estimation_graph_setup!(context, options)
     options.plot_priors && !options.nograph && plot_priors(context = context, formats = options.graph_format)
-    if options.mode_compute == 0 && isempty(options.mode_file) && !prior_start
+    if options.mode_compute == 0 && isempty(options.mode_file) && !prior_start && options.order == 1
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and
         # stops there (no MCMC)
@@ -613,7 +630,9 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
                                                            results.estimation.marginal_density["LaplaceApproximation"])
     end
 
-    if options.mode_compute == 0 && mode_file_covariance !== nothing && !prior_start && !options.cova_compute
+    # with order > 1, mode_compute = 0 and no mode file, MATLAB takes the initial values for the mode (without Hessian) and goes on to the MCMC
+    initial_mode = options.order > 1 && options.mode_compute == 0 && isempty(options.mode_file) && !prior_start
+    if initial_mode || options.mode_compute == 0 && mode_file_covariance !== nothing && !prior_start && !options.cova_compute
         (mode, tstdh, mode_covariance) = store_mode_without_hessian!(context, initial_parameter_values)
         estimation_result_table(get_parameter_names(estimated_parameters), mode, tstdh, "Posterior mode")
     elseif options.mode_compute == 0 && mode_file_covariance !== nothing && !prior_start
@@ -671,6 +690,12 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # smoother option (the posterior smoother then ran: "Bayesian smoother requested before:
     # nothing to do"), and not with frequentist_smoother = false
     θ = mcmc ? collect(Float64, estimated_parameters.posterior_mean) : mode
+    if options.order > 1
+        # dynare_estimation_1.m: no smoother, no forecast
+        set_estimated_parameters!(context, θ)
+        results.estimation.posterior_smoother = nothing
+        return nothing
+    end
     if mcmc && options.smoother
         set_estimated_parameters!(context, θ)
     elseif !options.frequentist_smoother
@@ -792,6 +817,8 @@ function estimation_error_message(code::Integer)
     code == 53 && return "You are estimating a DSGE-VAR model, but the implied covariance matrix of the VAR's innovations, based on the artificial sample, is not positive definite!"
     code == 71 && return "Calibrated covariance of the structural errors implies correlation larger than +-1."
     code == 72 && return "Calibrated covariance of the measurement errors implies correlation larger than +-1."
+    code == 201 && return "Particle Filter: Initial covariance of the states is not positive definite. Try a different nonlinear_filter_initialization"
+    code == 202 && return "Particle Filter: Initial covariance of the states based on simulation resulted in NaN/Inf. Use pruning or try a different nonlinear_filter_initialization"
     code == 300 && return "IVF: The likelihood is a complex number."
     code == 301 && return "IVF: The likelihood is Inf."
     code == 302 && return "IVF: The likelihood is NaN."
@@ -924,6 +951,7 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
         trends.endogenous_steady_state = saved_steady_state
     end
     code == 0 && return nothing
+    nonlinear_initial_error(context, observations, code)
     if exception !== nothing
         # a failure that has no MATLAB code in Dynare.jl (steady state, solver, ...)
         println("Error in computing likelihood for initial parameter values")
@@ -1348,6 +1376,8 @@ include("analytic_derivation.jl")
 include("dsge_var.jl")
 # estimation(endogenous_prior), and a .m file as datafile
 include("endogenous_prior.jl")
+# estimation(order = 2) and estimation(order = 3)
+include("../nonlinear_filters/nonlinear_filters.jl")
 include("m_datafile.jl")
 
 function get_symbol(symboltable, indx)

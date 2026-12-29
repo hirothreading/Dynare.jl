@@ -1,0 +1,27 @@
+# Estimation at order 2 and 3, cases of commands.txt: names.
+# Written by make_commands.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+search_simplex,parameters,phipi;h;rhos;sigs;sigi
+search_simplex,oo_,MarginalDensity;dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+search_simplex,output,search_simplex_mode.mat;search_simplex_results.mat
+search_csminwel,parameters,phipi;h;rhos;sigs;sigi
+search_csminwel,oo_,dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+search_csminwel,output,search_csminwel_mode.mat;search_csminwel_results.mat
+search_newrat,parameters,phipi;h;rhos;sigs;sigi
+search_newrat,oo_,dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+search_newrat,output,search_newrat_mode.mat;search_newrat_results.mat
+search_sis,parameters,phipi;h;rhos;sigs;sigi
+search_sis,oo_,dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+search_sis,output,search_sis_mode.mat;search_sis_results.mat
+search_order3,parameters,phipi;h;rhos;sigs;sigi
+search_order3,oo_,dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+search_order3,output,search_order3_mode.mat;search_order3_results.mat
+mcmc_sis,parameters,phipi;h;rhos;sigs;sigi
+mcmc_sis,oo_,MarginalDensity;dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_deciles;posterior_density;posterior_hpdinf;posterior_hpdsup;posterior_mean;posterior_median;posterior_mode;posterior_std;posterior_std_at_mode;posterior_variance;prior;steady_state;time
+mcmc_sis,output,mcmc_sis_mean.mat;mcmc_sis_mh_mode.mat;mcmc_sis_results.mat
+mcmc_nlkf,parameters,phipi;h;rhos;sigs;sigi
+mcmc_nlkf,oo_,MarginalDensity;dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_deciles;posterior_density;posterior_hpdinf;posterior_hpdsup;posterior_mean;posterior_median;posterior_mode;posterior_std;posterior_std_at_mode;posterior_variance;prior;steady_state;time
+mcmc_nlkf,output,mcmc_nlkf_mean.mat;mcmc_nlkf_mh_mode.mat;mcmc_nlkf_results.mat
+mcmc_mode,parameters,phipi;h;rhos;sigs;sigi
+mcmc_mode,oo_,dr;dynare_version;endo_simul;exo_det_simul;exo_det_steady_state;exo_simul;exo_steady_state;gui;initial_exo_steady_state;initial_steady_state;initval_series;posterior;posterior_mode;posterior_std_at_mode;prior;steady_state;time
+mcmc_mode,output,mcmc_mode_mh_mode.mat;mcmc_mode_results.mat

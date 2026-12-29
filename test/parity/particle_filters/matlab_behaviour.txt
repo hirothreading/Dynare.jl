@@ -1,0 +1,115 @@
+# What MATLAB does with the commands of behaviour_cases.txt.
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+missing_errors
+  error: initial_estimation_checks:: particle filtering requires measurement error on the observables
+  in initial_estimation_checks, line 117
+two_errors
+  error: initial_estimation_checks:: particle filtering requires as many measurement errors as observed variables
+  in initial_estimation_checks, line 120
+prefilter
+  error: The option "prefilter" is inconsistent with the non-zero mean measurement equations in the model.
+  in dynare_estimation_init, line 559
+loglinear
+  error: non_linear_dsge_likelihood: It is not possible to use a non linear filter with the option loglinear!
+  in non_linear_dsge_likelihood, line 67
+missing_data
+  error: initial_estimation_checks:: particle filtering does not support missing observations
+  in initial_estimation_checks, line 63
+linear_model
+  error: Unrecognized field name "ghs2".
+  in non_linear_dsge_likelihood, line 126
+order4
+  error: Unrecognized function or variable 'pruning'.
+  in non_linear_dsge_likelihood, line 137
+order4_pruning
+  error: Higher order nonlinear filters are not compatible with pruning option.
+  in dynare_estimation_init, line 136
+nlkf_pruning
+  error: nonlinear_kalman_filter: pruning is not yet implemented.
+  in nonlinear_kalman_filter, line 56
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+gf_pruning
+  error: gaussian_filter: pruning is not yet implemented.
+  in gaussian_filter, line 54
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+gmf_pruning
+  error: gaussian_mixture_filter: pruning is not yet implemented.
+  in gaussian_mixture_filter, line 63
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+cpf_pruning
+  error: conditional_particle_filter: pruning is not yet implemented.
+  in conditional_particle_filter, line 56
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+cpf_simulation_pruning
+  error: iterate_law_of_motion: with pruning, the components of the augmented pruned state space are an required input
+  in iterate_law_of_motion, line 19
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+apf_pruning_order3
+  error: Unrecognized function or variable 'ghx'.
+  in auxiliary_particle_filter, line 86
+  last warning: initial_estimation_checks:: the pruning settings differ between the particle filter and the one used for IRFs/simulations. Make sure this is intended.
+apf_smooth
+  error: auxiliary_particle_filter: resampling_method=smooth is not supported.
+  in auxiliary_particle_filter, line 40
+gmf_smooth
+  error: Particle = 0 is incompatible with the resampling_method=smooth method!
+  in resample, line 44
+method_residual
+  error: Unknown sampling method!
+  in resample, line 48
+cpf_nodes
+  error: Size inputs must be integers.
+  in conditional_filter_proposal, line 145
+unknown_filter_option
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+  last warning: check_particle_filter_options: Unknown option (no_such_option)!
+pruning_number
+  error: check_particle_filter_options:: the pruning options takes only true or false
+  in check_particle_filter_options, line 68
+negative_alpha
+  error: check_particle_filter_options:: the unscented_alpha option takes a positive argument
+  in check_particle_filter_options, line 74
+initialization4
+  error: Unknown initialization option!
+  in non_linear_dsge_likelihood, line 190
+smoother
+  error: Estimation:: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 222
+smoother_search
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+smoother_mcmc
+  error: Estimation:: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 222
+no_covariance
+  error: Arrays have incompatible sizes for this operation.
+  in display_estimation_results_table, line 43
+no_search
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+mcmc_hessian
+  error: check_posterior_sampler_options:: MCMC cannot start
+  in check_posterior_sampler_options, line 577
+unit_root
+  error: Your model has at least one unit root and you are using a nonlinear filter. Please set nonlinear_filter_initialization=3.
+  in initial_estimation_checks, line 265
+unit_root_init3
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+explosive_simulation
+  error: initial_estimation_checks:: Particle Filter: Initial covariance of the states based on simulation resulted in NaN/Inf. Use pruning or try a different nonlinear_filter_initialization.
+  in initial_estimation_checks, line 238
+kalman_options
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+order1
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, prior, steady_state, time
+no_shock
+  error: Matrix must be positive definite.
+  in sequential_importance_particle_filter, line 69
+negative_correlation
+  error: Dimensions of arrays being concatenated are not consistent.
+  in gaussian_filter_bank, line 63

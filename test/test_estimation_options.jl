@@ -160,7 +160,8 @@ using Test
         e
     end
     @test err isa ErrorException && occursin("kalman_algo = 5 is not supported yet", err.msg)
-    @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("order" => 2))
+    # (order = 2 and 3: the nonlinear filters, test/parity/particle_filters)
+    @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("order" => 0))
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("nobs" => [100, 192]))
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("mode_compute" => "my_optimizer"))
     @test_throws ErrorException D.translate_estimation_options(Dict{String, Any}("mh_init_scale" => 0.5))

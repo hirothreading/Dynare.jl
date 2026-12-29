@@ -1,0 +1,73 @@
+# The evaluations of the likelihood of make_fixtures.m: name | model | macro variable | options of estimation (the data and what turns the search off are added
+# by the scripts). Each with the filter's own random numbers, recorded.
+nlkf | nkm | - | order=2, filter_algorithm=nlkf
+nlkf_cubature | nkm | - | order=2, filter_algorithm=nlkf, proposal_approximation=cubature
+nlkf_montecarlo | nkm | - | order=2, filter_algorithm=nlkf, proposal_approximation=montecarlo, number_of_particles=100
+nlkf_unscented | nkm | - | order=2, filter_algorithm=nlkf, particle_filter_options=('unscented_alpha',0.9,'unscented_beta',1,'unscented_kappa',3)
+nlkf_init3 | nkm | - | order=2, filter_algorithm=nlkf, nonlinear_filter_initialization=3, particle_filter_options=('initial_state_prior_std',0.0001)
+nlkf_init2 | nkm | - | order=2, filter_algorithm=nlkf, nonlinear_filter_initialization=2
+nlkf_presample | nkm | - | order=2, filter_algorithm=nlkf, presample=5
+nlkf_estimated_errors | nkm | ME = 1 | order=2, filter_algorithm=nlkf
+gf | nkm | - | order=2, filter_algorithm=gf
+gf_cubature | nkm | - | order=2, filter_algorithm=gf, proposal_approximation=cubature, distribution_approximation=cubature
+gf_cubature_unscented | nkm | - | order=2, filter_algorithm=gf, proposal_approximation=cubature
+gf_montecarlo_unscented | nkm | - | order=2, filter_algorithm=gf, proposal_approximation=montecarlo, number_of_particles=100
+gf_none | nkm | - | order=2, filter_algorithm=gf, distribution_approximation=montecarlo, resampling=none, number_of_particles=100
+sis | nkm | - | order=2, number_of_particles=200
+sis_none | nkm | - | order=2, filter_algorithm=sis, resampling=none, number_of_particles=200
+sis_generic | nkm | - | order=2, filter_algorithm=sis, resampling=generic, number_of_particles=200
+sis_threshold | nkm | - | order=2, filter_algorithm=sis, resampling=generic, resampling_threshold=0.05, number_of_particles=200
+sis_stratified | nkm | - | order=2, filter_algorithm=sis, resampling_method=stratified, number_of_particles=200
+sis_pruning | nkm | - | order=2, filter_algorithm=sis, pruning, particle_filter_options=('pruning',true), number_of_particles=200
+sis_init2 | nkm | - | order=2, filter_algorithm=sis, nonlinear_filter_initialization=2, number_of_particles=200
+sis_init2_pruning | nkm | - | order=2, filter_algorithm=sis, nonlinear_filter_initialization=2, particle_filter_options=('pruning',true), number_of_particles=200
+apf | nkm | - | order=2, filter_algorithm=apf, number_of_particles=200
+apf_none | nkm | - | order=2, filter_algorithm=apf, resampling=none, number_of_particles=200
+apf_generic | nkm | - | order=2, filter_algorithm=apf, resampling=generic, number_of_particles=200
+apf_stratified | nkm | - | order=2, filter_algorithm=apf, resampling_method=stratified, number_of_particles=200
+apf_pruning | nkm | - | order=2, filter_algorithm=apf, particle_filter_options=('pruning',true), number_of_particles=200
+gmf | nkm | - | order=2, filter_algorithm=gmf
+gmf_cubature | nkm | - | order=2, filter_algorithm=gmf, proposal_approximation=cubature, distribution_approximation=cubature
+gmf_mixtures | nkm | - | order=2, filter_algorithm=gmf, particle_filter_options=('mixture_state_variables',3,'mixture_structural_shocks',2,'mixture_measurement_shocks',4)
+gmf_stratified | nkm | - | order=2, filter_algorithm=gmf, resampling_method=stratified
+cpf | nkm | - | order=2, filter_algorithm=cpf, number_of_particles=100
+cpf_cubature | nkm | - | order=2, filter_algorithm=cpf, proposal_approximation=cubature, number_of_particles=100
+cpf_montecarlo | nkm | - | order=2, filter_algorithm=cpf, proposal_approximation=montecarlo, number_of_particles=80
+cpf_mjp | nkm | - | order=2, filter_algorithm=cpf, cpf_weights=murrayjonesparslow, number_of_particles=100
+cpf_mjp_cubature | nkm | - | order=2, filter_algorithm=cpf, cpf_weights=murrayjonesparslow, proposal_approximation=cubature, number_of_particles=100
+cpf_none | nkm | - | order=2, filter_algorithm=cpf, resampling=none, number_of_particles=100
+nlkf_order3 | nkm | - | order=3, filter_algorithm=nlkf, number_of_particles=100
+gf_order3 | nkm | - | order=3, filter_algorithm=gf, number_of_particles=100
+sis_order3 | nkm | - | order=3, filter_algorithm=sis, number_of_particles=100
+apf_order3 | nkm | - | order=3, filter_algorithm=apf, number_of_particles=100
+gmf_order3 | nkm | - | order=3, filter_algorithm=gmf, number_of_particles=100
+cpf_order3 | nkm | - | order=3, filter_algorithm=cpf, number_of_particles=100
+nlkf_cubature_order3 | nkm | - | order=3, filter_algorithm=nlkf, proposal_approximation=cubature
+sis_pruning_order3 | nkm | - | order=3, filter_algorithm=sis, pruning, particle_filter_options=('pruning',true), number_of_particles=100
+nlkf_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=nlkf, number_of_particles=100
+gf_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=gf, number_of_particles=100
+sis_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=sis, number_of_particles=100
+apf_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=apf, number_of_particles=100
+gmf_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=gmf, number_of_particles=100
+cpf_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=cpf, number_of_particles=100
+nlkf_cubature_corr | nkm | CORR = 0.3 | order=2, filter_algorithm=nlkf, proposal_approximation=cubature
+sw_sis | sw | - | order=2, filter_algorithm=sis, nonlinear_filter_initialization=3, number_of_particles=100
+sw_sis_pruning | sw | - | order=2, filter_algorithm=sis, particle_filter_options=('pruning',true), nonlinear_filter_initialization=3, number_of_particles=100
+sw_apf | sw | - | order=2, filter_algorithm=apf, nonlinear_filter_initialization=3, number_of_particles=100
+sw_cpf_cubature | sw | - | order=2, filter_algorithm=cpf, proposal_approximation=cubature, nonlinear_filter_initialization=3, number_of_particles=100
+dsge_nlkf | dsge | - | order=2, filter_algorithm=nlkf, number_of_particles=100
+dsge_gf | dsge | - | order=2, filter_algorithm=gf, number_of_particles=100
+dsge_gf_unscented_montecarlo | dsge | - | order=2, filter_algorithm=gf, distribution_approximation=montecarlo, number_of_particles=200
+dsge_gf_montecarlo | dsge | - | order=2, filter_algorithm=gf, proposal_approximation=montecarlo, distribution_approximation=montecarlo, number_of_particles=200
+dsge_gf_generic | dsge | - | order=2, filter_algorithm=gf, distribution_approximation=montecarlo, resampling=generic, number_of_particles=200
+dsge_sis | dsge | - | order=2, filter_algorithm=sis, number_of_particles=100
+dsge_apf | dsge | - | order=2, filter_algorithm=apf, number_of_particles=100
+dsge_gmf | dsge | - | order=2, filter_algorithm=gmf, number_of_particles=100
+dsge_cpf | dsge | - | order=2, filter_algorithm=cpf, number_of_particles=100
+dsge_cpf_mjp | dsge | - | order=2, filter_algorithm=cpf, cpf_weights=murrayjonesparslow, number_of_particles=100
+dsge_one_nlkf | dsge | ONE = 1 | order=2, filter_algorithm=nlkf, number_of_particles=100
+dsge_one_gf | dsge | ONE = 1 | order=2, filter_algorithm=gf, number_of_particles=100
+dsge_one_sis | dsge | ONE = 1 | order=2, filter_algorithm=sis, number_of_particles=100
+dsge_one_apf | dsge | ONE = 1 | order=2, filter_algorithm=apf, number_of_particles=100
+dsge_one_gmf | dsge | ONE = 1 | order=2, filter_algorithm=gmf, number_of_particles=100
+dsge_one_cpf | dsge | ONE = 1 | order=2, filter_algorithm=cpf, number_of_particles=100

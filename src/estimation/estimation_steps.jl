@@ -62,7 +62,7 @@ after the mode search). `prior_start`: the MCMC starts from the prior, without a
 """
 function check_estimation_steps(context::Context, options::EstimationOptions, sampler; prior_start::Bool = false)
     mcmc = (options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover) &&
-           (prior_start || options.mode_compute != 0 || !isempty(options.mode_file))
+           (prior_start || options.mode_compute != 0 || !isempty(options.mode_file) || options.order > 1)
     if mcmc && !options.cova_compute
         previous = options.load_mh_file && sampler.use_mh_covariance_matrix
         if sampler isa SliceOptions
@@ -263,12 +263,14 @@ function with_results_folder(f, context::Context, dname::AbstractString)
     context.modfileinfo.modfilepath = normpath(joinpath(Base.dirname(path), dname))
     context.workspaces[:results_fname] = basename(path)
     context.workspaces[:model_folder] = Base.dirname(path)
+    context.workspaces[:model_path] = path
     try
         return f()
     finally
         context.modfileinfo.modfilepath = path
         delete!(context.workspaces, :results_fname)
         delete!(context.workspaces, :model_folder)
+        delete!(context.workspaces, :model_path)
     end
 end
 
@@ -276,3 +278,14 @@ end
 results_fname(context::Context) = get(context.workspaces, :results_fname, basename(context.modfileinfo.modfilepath))::String
 # the folder of the .mod file, for the files that the options name
 model_folder(context::Context) = get(context.workspaces, :model_folder, Base.dirname(context.modfileinfo.modfilepath))::String
+
+# `f()` with the model's own folder, whatever `dirname`: the solution at order 2 and 3 reads the preprocessor's files there
+function with_model_path(f, context::Context)
+    path = context.modfileinfo.modfilepath
+    context.modfileinfo.modfilepath = get(context.workspaces, :model_path, path)
+    try
+        return f()
+    finally
+        context.modfileinfo.modfilepath = path
+    end
+end

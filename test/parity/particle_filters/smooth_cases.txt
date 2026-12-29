@@ -1,0 +1,5 @@
+# The likelihoods of the statistical comparison of resampling_method = smooth (make_fixtures.m): name | model | macro variable | options of estimation
+smooth_sis | dsge | - | order=2, filter_algorithm=sis, resampling_method=smooth, number_of_particles=1000
+smooth_gf | dsge | - | order=2, filter_algorithm=gf, distribution_approximation=montecarlo, resampling_method=smooth, number_of_particles=1000
+smooth_cpf | dsge | - | order=2, filter_algorithm=cpf, resampling_method=smooth, number_of_particles=200
+smooth_sis_pruning | dsge | - | order=2, filter_algorithm=sis, resampling_method=smooth, particle_filter_options=('pruning',true), number_of_particles=1000

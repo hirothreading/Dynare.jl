@@ -1,0 +1,5 @@
+# MATLAB's errors in the filters: case,point,message.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+sw_cpf_cubature,1,Index in position 2 exceeds array bounds. Index must not exceed 21. (conditional_filter_proposal, line 174)
+sw_cpf_cubature,2,Index in position 2 exceeds array bounds. Index must not exceed 21. (conditional_filter_proposal, line 174)

@@ -1,0 +1,9 @@
+# The estimation commands of make_commands.m: name | model | macro variable | what is recorded (s: mode search, m: MCMC, h: Hessian) | options of estimation (the data are added)
+search_simplex | nkm | - | sh | order=2, filter_algorithm=nlkf, mode_compute=8, optim=('MaxIter',12), mh_replic=0
+search_csminwel | nkm | - | s | order=2, filter_algorithm=nlkf, mode_compute=4, optim=('MaxIter',2), mh_replic=0, cova_compute=0
+search_newrat | nkm | - | s | order=2, filter_algorithm=nlkf, mode_compute=5, optim=('MaxIter',1), mh_replic=0, cova_compute=0
+search_sis | nkm | - | s | order=2, number_of_particles=60, mode_compute=8, optim=('MaxIter',12), mh_replic=0, cova_compute=0
+search_order3 | nkm | - | s | order=3, filter_algorithm=nlkf, mode_compute=8, optim=('MaxIter',6), mh_replic=0, cova_compute=0
+mcmc_sis | nkm | - | m | order=2, number_of_particles=60, mode_compute=0, cova_compute=0, mcmc_jumping_covariance=prior_variance, mh_replic=25, mh_nblocks=2, mh_jscale=0.1
+mcmc_nlkf | nkm | - | m | order=2, filter_algorithm=nlkf, mode_compute=0, cova_compute=0, mcmc_jumping_covariance=prior_variance, mh_replic=25, mh_nblocks=1, mh_jscale=0.05
+mcmc_mode | nkm | - | m | order=2, filter_algorithm=apf, number_of_particles=60, mode_compute=8, mh_posterior_mode_estimation, mh_replic=25, mh_nblocks=2, mh_jscale=0.05
