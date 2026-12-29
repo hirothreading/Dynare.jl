@@ -404,13 +404,6 @@ function gmm_smm_options(options::AbstractDict, method::AbstractString)
         println("GMM at higher order only works with pruning, so we set pruning option to 1.")
         solution["pruning"] = true
     end
-    if order > 1
-        for name in (:analytic_standard_errors, :analytic_jacobian)
-            get(kw, name, false) &&
-                error("method_of_moments: the option $name is not supported by Dynare.jl at order $order yet (only at order 1: it needs the derivatives of the " *
-                      "pruned state space with respect to the parameters): without it the derivatives are finite differences")
-        end
-    end
     get(kw, :analytic_jacobian, false) && check_analytic_jacobian(kw[:optimizers])
     if method == "GMM" && order > 1
         # the solver of the pruned state space has MATLAB's default tolerances built in

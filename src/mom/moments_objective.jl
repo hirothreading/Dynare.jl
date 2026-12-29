@@ -104,6 +104,13 @@ function first_order_moments(dr::StochSimulDecisionRule, Σ::AbstractMatrix{Floa
     return Ey, Vy, Vyi
 end
 
+# the decision rule of the last solution of the model, of order `order`, or 1 if the model is linear
+function moments_decision_rule(context::Context, order::Int)
+    results = context.results.model_results[1]
+    G = order == 1 || length(results.solution_derivatives) < 2 ? [results.linearrationalexpectations.g1] : results.solution_derivatives
+    return StochSimulDecisionRule(context.models[1], G, length(G), copy(results.trends.endogenous_steady_state))
+end
+
 # the moments of GMM from the means and (auto)covariances of the observed variables
 function gmm_model_moments(data::MomentsData, Ey, Vy, Vyi, prefilter::Bool)
     return map(data.moments) do m
@@ -151,7 +158,6 @@ function moments_objective(context::Context, data::MomentsData, options, weighti
                            penalty::Union{Nothing, MomentsPenalty} = nothing, shocks::Union{Nothing, SMMShocks} = nothing)
     ensure_model_functions!(context)
     model = context.models[1]
-    results = context.results.model_results[1]
     params = context.work.params
     params0 = copy(params)
     start = mode_search_steady_state_start(context)
@@ -175,9 +181,7 @@ function moments_objective(context::Context, data::MomentsData, options, weighti
         code == 0 || return moments_failure(code, distance)
         dr = try
             compute_stoch_simul!(context, ws, css_ws, params, o; variance_decomposition = false)
-            G = o.order == 1 || length(results.solution_derivatives) < 2 ? [results.linearrationalexpectations.g1] :
-                results.solution_derivatives
-            StochSimulDecisionRule(model, G, length(G), copy(results.trends.endogenous_steady_state))
+            moments_decision_rule(context, o.order)
         catch e
             info = osr_failure(e, context, o)
             info === nothing && rethrow()

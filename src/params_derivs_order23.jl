@@ -295,11 +295,12 @@ const RULE_ORDER2 = (:ghxx, :ghxu, :ghuu, :ghs2)
 const RULE_ORDER3 = (:ghxxx, :ghxxu, :ghxuu, :ghuuu, :ghxss, :ghuss)
 
 """
-    higher_order_params_derivs(context, parameters, dr; stderr, corr, mode = 0, options, dynatol_x, steady_state_start) -> HigherOrderParamsDerivs
+    higher_order_params_derivs(context, parameters, dr; stderr, corr, mode = 0, options, dynatol_x, steady_state_start, dSigma_e = nothing) -> HigherOrderParamsDerivs
 
 The derivatives of the decision rule `dr` of order 2 or 3 (the solution at the current parameters of `context`) with respect to the standard errors `stderr`, the correlations
 `corr` and the parameters `parameters`. Ported from matlab/+identification/get_perturbation_params_derivs.m (Dynare 7.2). The arguments are those of
-[`params_derivs`](@ref), with the same `mode`s (`analytic_derivation_mode`):
+[`params_derivs`](@ref), with the same `mode`s (`analytic_derivation_mode`; and `dSigma_e`, not in mode -1: the derivatives of the covariance matrix of the shocks with respect to `stderr`, `corr`
+and `parameters`, the last dimension, in place of those at given correlations):
 
 - `0`: analytic: the equations of the decision rule, differentiated; those of `ghxx`, `ghxxx` and `ghxss` give generalized Sylvester equations;
 - `1`: as in MATLAB, mode 0, with its message (the Kronecker products of mode 1 exist at order 1 only);
@@ -321,7 +322,8 @@ function higher_order_params_derivs(context::Context, parameters::AbstractVector
                                     mode::Integer = 0,
                                     options::StochSimulOptions = StochSimulOptions(order = dr.order),
                                     dynatol_x::Float64 = 1e-5,
-                                    steady_state_start::AbstractVector{Float64} = mode_search_steady_state_start(context))
+                                    steady_state_start::AbstractVector{Float64} = mode_search_steady_state_start(context),
+                                    dSigma_e::Union{Nothing, Array{Float64, 3}} = nothing)
     order = dr.order
     order in (2, 3) || error("params_derivs: a decision rule of order $order: the orders are 2 and 3")
     options.order == order || error("params_derivs: a decision rule of order $order and options of order $(options.order)")
@@ -334,6 +336,10 @@ function higher_order_params_derivs(context::Context, parameters::AbstractVector
     corr = Tuple{Int, Int}[(i, j) for (i, j) in corr]
     start = Vector{Float64}(steady_state_start)
     D = params_derivs(context, parameters; stderr = stderr, corr = corr, mode = mode, dr = dr, options = first_order, dynatol_x = dynatol_x, steady_state_start = start)
+    if dSigma_e !== nothing
+        mode == -1 && error("params_derivs: dSigma_e is not compatible with analytic_derivation_mode = -1")
+        D = with_covariance_derivatives(D, dr, dSigma_e)
+    end
     shocks = length(stderr) + length(corr)
     rule = nothing
     if mode < 0
@@ -346,6 +352,16 @@ function higher_order_params_derivs(context::Context, parameters::AbstractVector
     mode == -1 || (rule = solution_higher_order_derivs(context, dr, D, g2, g3))
     get3(q) = haskey(rule, q) ? rule[q] : zeros(0, 0, 0)
     return HigherOrderParamsDerivs(order, D, g2, g3, rule[:ghxx], rule[:ghxu], rule[:ghuu], dropdims(rule[:ghs2]; dims = 2), map(get3, RULE_ORDER3)...)
+end
+
+# D with other derivatives of the covariance matrix of the shocks, those with respect to the parameters of the shocks
+function with_covariance_derivatives(D::ParamsDerivs, dr::StochSimulDecisionRule, dSigma_e::Array{Float64, 3})
+    size(dSigma_e) == size(D.dSigma_e) || error("params_derivs: dSigma_e is $(size(dSigma_e)), not $(size(D.dSigma_e))")
+    dOm = copy(D.dOm)
+    for k in 1:length(D.stderr)+length(D.corr)
+        dOm[:, :, k] = dr.ghu*dSigma_e[:, :, k]*dr.ghu'
+    end
+    return ParamsDerivs((q == :dSigma_e ? dSigma_e : q == :dOm ? dOm : getfield(D, q) for q in fieldnames(ParamsDerivs))...)
 end
 
 with_order(o::StochSimulOptions, order::Int) =

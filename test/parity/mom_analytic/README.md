@@ -4,7 +4,7 @@
 
 MATLAB Dynare 7.2 files ported (`<DYNARE_REF>/matlab/`): `+mom/objective_function.m` (the derivatives of the moments and of the objective), `+mom/standard_errors.m`,
 `+mom/run.m` (`analytic_derivation_mode`), `+mom/mode_compute_gmm_smm.m`, `+mom/default_option_mom_values.m`, and `+pruned_SS/pruned_state_space_system.m` with
-`compute_derivs` at order 1. In Dynare.jl: `src/mom/moments_derivatives.jl`, on the derivatives of the solution of `src/params_derivs.jl` (`../params_derivs`). Orders 2 and 3: an error.
+`compute_derivs` at order 1. In Dynare.jl: `src/mom/moments_derivatives.jl`, on the derivatives of the solution of `src/params_derivs.jl` (`../params_derivs`). Orders 2 and 3: `../mom_analytic23`.
 
 ## Models
 

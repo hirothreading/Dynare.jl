@@ -127,16 +127,7 @@ Differences from MATLAB, faults at order 3 (pydynare's DYNARE_BUGS.md, #879): th
 """
 function pruned_state_space_derivatives(dr::StochSimulDecisionRule, Sigma_e::AbstractMatrix{Float64}, D::HigherOrderParamsDerivs, indy::Vector{Int}, nlags::Int;
                                         qz_criterium::Float64 = 1 + 1e-6)
-    order = dr.order
-    order == D.order || error("pruned_state_space_derivatives: a decision rule of order $order and derivatives of order $(D.order)")
-    np = size(D.first.dghx, 3)
-    n = length(dr.ys)
-    fields = order == 2 ? RULE_ORDER2 : (RULE_ORDER2..., RULE_ORDER3...)
-    derived(q) = q == :ghs2 ? DerivedMatrix(reshape(dr.ghs2, :, 1), reshape(D.dghs2, n, 1, np)) :
-                 DerivedMatrix(getfield(dr, q), q in (:ghx, :ghu) ? getfield(D.first, Symbol(:d, q)) : getfield(D, Symbol(:d, q)))
-    rule = merge((order = order, nstatic = dr.nstatic, nspred = dr.nspred), NamedTuple(q => derived(q) for q in (:ghx, :ghu, fields...)))
-    dYss = cat(zeros(n, 1, np - size(D.first.dYss, 2)), reshape(D.first.dYss, n, 1, :); dims = 3)
-    s = pruned_state_space_equations(rule, DerivedMatrix(Matrix{Float64}(Sigma_e), D.first.dSigma_e), DerivedMatrix(reshape(dr.ys[dr.order_var], :, 1), dYss), indy, nlags, qz_criterium)
+    s = derived_pruned_state_space(dr, Sigma_e, D, indy, nlags, qz_criterium)
     A, C, Varinov = pruned_spectral_form(length(s.indx), s.A, s.B, s.C, s.D, s.Varinov, s.E_inovzlag1, DerivedMatrix(Matrix{Float64}(Sigma_e), D.first.dSigma_e))
     spectral = (A = A.v, C = C.v, Varinov = Varinov.v, dA = derivatives_array(A), dC = derivatives_array(C), dVarinov = derivatives_array(Varinov))
     matrices = (:A, :B, :C, :D, :Varinov, :Var_y, :Corr_y)
@@ -146,4 +137,30 @@ function pruned_state_space_derivatives(dr::StochSimulDecisionRule, Sigma_e::Abs
     value(q) = q in matrices ? s[q].v : q in vectors ? vec(s[q].v) : s[q].v
     all_fields = (matrices..., vectors..., stacks...)
     return merge((indx = s.indx, indy = s.indy, spectral = spectral), NamedTuple(q => value(q) for q in all_fields), NamedTuple(Symbol(:d, q) => derivative(q) for q in all_fields))
+end
+
+"""
+    pruned_moments_derivatives(dr, Sigma_e, D, indy, nlags; qz_criterium = 1 + 1e-6) -> (E_y, dE_y, dVar_y, dVar_yi)
+
+The means, and the derivatives of the means, the covariance matrix and the autocovariances alone, as in [`pruned_state_space_derivatives`](@ref) (`dVar_yi`: `y x y x lags x parameters`), without the arrays
+of the derivatives of the state space: for the moments of GMM.
+"""
+function pruned_moments_derivatives(dr::StochSimulDecisionRule, Sigma_e::AbstractMatrix{Float64}, D::HigherOrderParamsDerivs, indy::Vector{Int}, nlags::Int;
+                                    qz_criterium::Float64 = 1 + 1e-6)
+    s = derived_pruned_state_space(dr, Sigma_e, D, indy, nlags, qz_criterium)
+    return vec(s.E_y.v), dropdims(derivatives_array(s.E_y); dims = 2), derivatives_array(s.Var_y), s.Var_yi.d
+end
+
+# the pruned state space with matrices that carry their derivatives
+function derived_pruned_state_space(dr::StochSimulDecisionRule, Sigma_e::AbstractMatrix{Float64}, D::HigherOrderParamsDerivs, indy::Vector{Int}, nlags::Int, qz_criterium::Float64)
+    order = dr.order
+    order == D.order || error("pruned_state_space_derivatives: a decision rule of order $order and derivatives of order $(D.order)")
+    np = size(D.first.dghx, 3)
+    n = length(dr.ys)
+    fields = order == 2 ? RULE_ORDER2 : (RULE_ORDER2..., RULE_ORDER3...)
+    derived(q) = q == :ghs2 ? DerivedMatrix(reshape(dr.ghs2, :, 1), reshape(D.dghs2, n, 1, np)) :
+                 DerivedMatrix(getfield(dr, q), q in (:ghx, :ghu) ? getfield(D.first, Symbol(:d, q)) : getfield(D, Symbol(:d, q)))
+    rule = merge((order = order, nstatic = dr.nstatic, nspred = dr.nspred), NamedTuple(q => derived(q) for q in (:ghx, :ghu, fields...)))
+    dYss = cat(zeros(n, 1, np - size(D.first.dYss, 2)), reshape(D.first.dYss, n, 1, :); dims = 3)
+    return pruned_state_space_equations(rule, DerivedMatrix(Matrix{Float64}(Sigma_e), D.first.dSigma_e), DerivedMatrix(reshape(dr.ys[dr.order_var], :, 1), dYss), indy, nlags, qz_criterium)
 end

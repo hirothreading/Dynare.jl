@@ -1,0 +1,62 @@
+# the analytic derivatives against finite differences, and the stock files (_stock) against those of corrected_moments.m, case rbc_order2
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+quantity,index,name,value
+jacobian_finite_differences,1,stderr u_a,3.0741386299535825e-09
+jacobian_finite_differences,2,DELTA,1.5012884128767932e-07
+jacobian_finite_differences,3,BETTA,2.5985854530852821e-08
+jacobian_finite_differences,4,B,1.1173640179695445e-10
+jacobian_finite_differences,5,ETAc,7.8015884614148383e-11
+jacobian_finite_differences,6,ALFA,2.1462026752885507e-10
+jacobian_finite_differences,7,RHOA,1.7351911546345747e-07
+jacobian_finite_differences_stock,1,stderr u_a,3.0741386299535825e-09
+jacobian_finite_differences_stock,2,DELTA,1.5012884128767932e-07
+jacobian_finite_differences_stock,3,BETTA,2.5985854530852821e-08
+jacobian_finite_differences_stock,4,B,1.1173640179695445e-10
+jacobian_finite_differences_stock,5,ETAc,7.8015884614148383e-11
+jacobian_finite_differences_stock,6,ALFA,2.1462026752885507e-10
+jacobian_finite_differences_stock,7,RHOA,1.7351911546345747e-07
+jacobian_stock,1,stderr u_a,0
+jacobian_stock,2,DELTA,0
+jacobian_stock,3,BETTA,0
+jacobian_stock,4,B,0
+jacobian_stock,5,ETAc,0
+jacobian_stock,6,ALFA,0
+jacobian_stock,7,RHOA,0
+gradient_stock,1,stderr u_a,0
+gradient_stock,2,DELTA,0
+gradient_stock,3,BETTA,0
+gradient_stock,4,B,0
+gradient_stock,5,ETAc,0
+gradient_stock,6,ALFA,0
+gradient_stock,7,RHOA,0
+gradient_corrected,1,stderr u_a,419035666.27035373
+gradient_corrected,2,DELTA,-4349006.2091983361
+gradient_corrected,3,BETTA,-17418586.37456451
+gradient_corrected,4,B,-427511.60469350236
+gradient_corrected,5,ETAc,761902.01111614518
+gradient_corrected,6,ALFA,-5075467.3627724871
+gradient_corrected,7,RHOA,85252707.155077547
+std_stock_ratio,1,stderr u_a,0
+std_stock_ratio,2,DELTA,0
+std_stock_ratio,3,BETTA,0
+std_stock_ratio,4,B,0
+std_stock_ratio,5,ETAc,0
+std_stock_ratio,6,ALFA,0
+std_stock_ratio,7,RHOA,0
+end_stock,1,stderr u_a,0.0071999999999999998
+end_stock,2,DELTA,0.025000000000000001
+end_stock,3,BETTA,0.98399999999999999
+end_stock,4,B,0.5
+end_stock,5,ETAc,2
+end_stock,6,ALFA,0.66700000000000004
+end_stock,7,RHOA,0.97899999999999998
+end_corrected,1,stderr u_a,0.0071999999999999998
+end_corrected,2,DELTA,0.025000000000000001
+end_corrected,3,BETTA,0.98399999999999999
+end_corrected,4,B,0.5
+end_corrected,5,ETAc,2
+end_corrected,6,ALFA,0.66700000000000004
+end_corrected,7,RHOA,0.97899999999999998
+Q_stock,1,,543362.45022455009
+Q_corrected,1,,543362.45022455009

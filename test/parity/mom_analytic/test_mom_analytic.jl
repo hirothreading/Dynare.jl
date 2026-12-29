@@ -408,9 +408,8 @@ ma_number(outcome, what) = parse(Float64, match(Regex("\\b$what = ([^; ]*)"), ou
             end
             @testset "errors" begin
                 for name in ("analytic_standard_errors", "analytic_jacobian")
-                    for order in (2, 3)
-                        @test occursin("the option $name is not supported by Dynare.jl at order $order", message(plain, estimated, option("order = $order, pruning, $name")))
-                    end
+                    # orders 2 and 3: ../mom_analytic23
+                    @test occursin("Perturbation orders higher than 3 are not implemented for GMM estimation", message(plain, estimated, option("order = 4, pruning, $name")))
                     # the preprocessor's error, in MATLAB too
                     @test occursin("requires the GMM option", message(plain, estimated, replace(option(name), "GMM" => "SMM")))
                     @test startswith(matlab[name == "analytic_jacobian" ? "smm_jacobian" : "smm"], "error: Dynare: preprocessing failed")

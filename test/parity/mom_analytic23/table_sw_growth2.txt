@@ -1,0 +1,29 @@
+# the table of display_comparison_moments_irfs.m, case sw_growth2
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+
+
+Comparison of matched data moments and model moments (GMM)
+Moment                            Data         Model
+E[dy*dy]                    59.3529002    52.7446932
+E[dy*dy(-1)]                17.6999973    19.1195155
+E[dy*dy(-4)]                -8.6590763    -6.0217279
+E[pinfobs*pinfobs]           2.3993699     2.4095912
+E[pinfobs*pinfobs(-1)]       2.2236191     2.2784500
+E[pinfobs*pinfobs(-4)]       1.4587356     1.5757092
+E[robs*robs]                19.6128547    20.1762291
+E[robs*robs(-1)]            17.4446193    18.4651275
+E[robs*robs(-4)]             8.9966364    10.0889734
+E[labobs*labobs]           132.7989590   140.4027140
+E[labobs*labobs(-1)]       119.1843939   129.1417625
+E[labobs*labobs(-4)]        62.8267592    72.1922174
+E[dy*pinfobs]                0.7988462     0.5011794
+E[dy*robs]                   8.2677855     7.6944176
+E[dy*labobs]                20.5995317    20.4120483
+E[pinfobs*robs]              6.5895112     6.5872932
+E[pinfobs*labobs]           16.9677431    16.9841208
+E[robs*labobs]              50.2945840    51.6415968
+E[dy*robs(-1)]              -7.4913989    -5.4896330
+E[robs*dy(-1)]              12.2922394    12.0046376
+E[pinfobs*labobs(-2)]       14.7635907    15.7572029
+E[labobs*pinfobs(-2)]       11.8865426    12.4260749

@@ -1,0 +1,28 @@
+# Moves of MATLAB's results for variations of the small model, parameters and start times (1 + 1e-13 s), 4 runs, seed 20261222
+# Written by make_behaviour_noise.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+case,quantity,name,move
+csminwel,mode,shocks_std.e,5.279e-11
+csminwel,mode,parameters.rho,7.122e-11
+csminwel,std,shocks_std.e,1.734e-12
+csminwel,std,parameters.rho,1.688e-12
+csminwel,Q,,7.244e-15
+csminwel,J,,1.827e-11
+csminwel_analytic,mode,shocks_std.e,4.752e-14
+csminwel_analytic,mode,parameters.rho,7.094e-14
+csminwel_analytic,std,shocks_std.e,7.876e-16
+csminwel_analytic,std,parameters.rho,2.984e-16
+csminwel_analytic,Q,,6.856e-15
+csminwel_analytic,J,,2.665e-14
+csminwel_jacobian,mode,shocks_std.e,4.752e-14
+csminwel_jacobian,mode,parameters.rho,7.094e-14
+csminwel_jacobian,std,shocks_std.e,3.016e-13
+csminwel_jacobian,std,parameters.rho,1.97e-13
+csminwel_jacobian,Q,,6.856e-15
+csminwel_jacobian,J,,2.665e-14
+csminwel_standard_errors,mode,shocks_std.e,5.279e-11
+csminwel_standard_errors,mode,parameters.rho,7.122e-11
+csminwel_standard_errors,std,shocks_std.e,1.736e-12
+csminwel_standard_errors,std,parameters.rho,1.734e-12
+csminwel_standard_errors,Q,,7.244e-15
+csminwel_standard_errors,J,,1.827e-11

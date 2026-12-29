@@ -1,0 +1,78 @@
+# the analytic derivatives against finite differences, and the stock files (_stock) against those of corrected_moments.m, case sw_growth2
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+quantity,index,name,value
+jacobian_finite_differences,1,stderr ea,5.130696515635175e-09
+jacobian_finite_differences,2,stderr em,5.7312442933053106e-10
+jacobian_finite_differences,3,crhoa,1.5898822710818411e-08
+jacobian_finite_differences,4,csadjcost,2.7847418001277659e-08
+jacobian_finite_differences,5,chabb,9.7700428038702631e-10
+jacobian_finite_differences,6,cprobw,2.5175563260859925e-10
+jacobian_finite_differences,7,cprobp,1.4411958184469944e-10
+jacobian_finite_differences,8,crpi,1.1060116303260053e-09
+jacobian_finite_differences,9,crr,8.1470966452353883e-10
+jacobian_finite_differences_stock,1,stderr ea,5.130696515635175e-09
+jacobian_finite_differences_stock,2,stderr em,5.7312442933053106e-10
+jacobian_finite_differences_stock,3,crhoa,1.5898822710818411e-08
+jacobian_finite_differences_stock,4,csadjcost,2.7847418001277659e-08
+jacobian_finite_differences_stock,5,chabb,9.7700428038702631e-10
+jacobian_finite_differences_stock,6,cprobw,2.5175563260859925e-10
+jacobian_finite_differences_stock,7,cprobp,1.4411958184469944e-10
+jacobian_finite_differences_stock,8,crpi,1.1060116303260053e-09
+jacobian_finite_differences_stock,9,crr,8.1470966452353883e-10
+jacobian_stock,1,stderr ea,0
+jacobian_stock,2,stderr em,0
+jacobian_stock,3,crhoa,0
+jacobian_stock,4,csadjcost,0
+jacobian_stock,5,chabb,0
+jacobian_stock,6,cprobw,0
+jacobian_stock,7,cprobp,0
+jacobian_stock,8,crpi,0
+jacobian_stock,9,crr,0
+gradient_stock,1,stderr ea,0
+gradient_stock,2,stderr em,0
+gradient_stock,3,crhoa,0
+gradient_stock,4,csadjcost,0
+gradient_stock,5,chabb,0
+gradient_stock,6,cprobw,0
+gradient_stock,7,cprobp,0
+gradient_stock,8,crpi,0
+gradient_stock,9,crr,0
+gradient_corrected,1,stderr ea,3751.9113115079194
+gradient_corrected,2,stderr em,10187.947779051909
+gradient_corrected,3,crhoa,-28045.542015496463
+gradient_corrected,4,csadjcost,-17149.363481350141
+gradient_corrected,5,chabb,1863359.965450624
+gradient_corrected,6,cprobw,161905.257476325
+gradient_corrected,7,cprobp,-3966.374662127273
+gradient_corrected,8,crpi,-102016.39625180869
+gradient_corrected,9,crr,-106451.25390906104
+std_stock_ratio,1,stderr ea,0
+std_stock_ratio,2,stderr em,0
+std_stock_ratio,3,crhoa,0
+std_stock_ratio,4,csadjcost,0
+std_stock_ratio,5,chabb,0
+std_stock_ratio,6,cprobw,0
+std_stock_ratio,7,cprobp,0
+std_stock_ratio,8,crpi,0
+std_stock_ratio,9,crr,0
+end_stock,1,stderr ea,0.46010751017564011
+end_stock,2,stderr em,0.23116405946514973
+end_stock,3,crhoa,0.97840274499149993
+end_stock,4,csadjcost,6.3322471595026695
+end_stock,5,chabb,0.67379826446728164
+end_stock,6,cprobw,0.65812260746823881
+end_stock,7,cprobp,0.77815539264276712
+end_stock,8,crpi,1.8720639327566495
+end_stock,9,crr,0.86673961469829985
+end_corrected,1,stderr ea,0.46010751017564011
+end_corrected,2,stderr em,0.23116405946514973
+end_corrected,3,crhoa,0.97840274499149993
+end_corrected,4,csadjcost,6.3322471595026695
+end_corrected,5,chabb,0.67379826446728164
+end_corrected,6,cprobw,0.65812260746823881
+end_corrected,7,cprobp,0.77815539264276712
+end_corrected,8,crpi,1.8720639327566495
+end_corrected,9,crr,0.86673961469829985
+Q_stock,1,,10443.816365021876
+Q_corrected,1,,10443.816365021876

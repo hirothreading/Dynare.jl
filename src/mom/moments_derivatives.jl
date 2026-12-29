@@ -1,6 +1,6 @@
 # The derivatives of the model's moments of GMM with respect to the estimated parameters: the options analytic_standard_errors and analytic_jacobian of
-# method_of_moments, at order 1. Ported from the parts of matlab/+mom/objective_function.m that compute derivatives and matlab/+pruned_SS/pruned_state_space_system.m at order 1
-# (Dynare 7.2).
+# method_of_moments, at orders 1 to 3. Ported from the parts of matlab/+mom/objective_function.m that compute derivatives and matlab/+pruned_SS/pruned_state_space_system.m
+# (Dynare 7.2; at orders 2 and 3 in pruned_state_space_derivs.jl).
 
 """
     first_order_moments_derivatives(dr, Σ, dghx, dghu, dΣ, dYss, indy, nlags; qz_criterium, schur_vec_tol, complex_threshold) -> (dE_y, dVar_y, dVar_yi)
@@ -51,6 +51,31 @@ function first_order_moments_derivatives(dr::StochSimulDecisionRule, Σ::Abstrac
     return dEy, dVy, dVyi
 end
 
+"""
+    higher_order_moments_derivatives(context, dr, dΣ, indy, nlags; mode, options, steady_state_start) -> (E_y, dE_y, dVar_y, dVar_yi)
+
+As [`first_order_moments_derivatives`](@ref) for a decision rule `dr` of order 2 or 3, the solution of `context`: the means (not the steady state here) and the derivatives of the moments of the pruned state space
+([`pruned_moments_derivatives`](@ref)) with respect to the estimated parameters, given those of the decision rule ([`higher_order_params_derivs`](@ref)) and `dΣ`, those of the covariance matrix of
+the shocks, on which the second and third derivatives of the rule depend too (`ghs2`, `ghxss`, `ghuss`). `options`: the `StochSimulOptions`. The part of
+matlab/+mom/objective_function.m (Dynare 7.2) that calls get_perturbation_params_derivs.m and pruned_state_space_system.m.
+
+Difference from MATLAB: its faults at order 3 are not copied (docstrings of the two functions).
+"""
+function higher_order_moments_derivatives(context::Context, dr::StochSimulDecisionRule, dΣ::Array{Float64, 3}, indy::Vector{Int}, nlags::Int; mode::Integer,
+                                          options::StochSimulOptions, steady_state_start::AbstractVector{Float64})
+    ep = context.work.estimated_parameters
+    of_type(t...) = findall(in(t), ep.parametertype)
+    stderr, corr, chosen = of_type(EstSDShock, EstVarShock), of_type(EstCorrShock), of_type(EstParameter)
+    # the order of the derivatives of the decision rule
+    k = vcat(stderr, corr, chosen)
+    D = higher_order_params_derivs(context, [Int(ep.index[j]) for j in chosen], dr; stderr = [Int(ep.index[j][1]) for j in stderr],
+                                   corr = Tuple{Int, Int}[(ep.index[j][1], ep.index[j][2]) for j in corr], mode = mode, options = options,
+                                   steady_state_start = steady_state_start, dSigma_e = dΣ[:, :, k])
+    Ey, dEy, dVy, dVyi = pruned_moments_derivatives(dr, context.models[1].Sigma_e, D, indy, nlags; qz_criterium = options.LRE_options.generalized_schur.criterium)
+    back = invperm(k)
+    return Ey, dEy[:, back], dVy[:, :, back], dVyi[:, :, :, back]
+end
+
 # the derivatives of gmm_model_moments (moments × parameters)
 function gmm_model_moments_jacobian(data::MomentsData, Ey, dEy, dVy, dVyi, prefilter::Bool)
     J = zeros(length(data.moments), size(dEy, 2))
@@ -72,8 +97,8 @@ end
     moments_jacobian(f, context, data::MomentsData, options::MomOptions; mode = 0, steady_state_start) -> g
 
 `g(x) -> (value, D)`: the objective of GMM `f` ([`moments_objective`](@ref) on `context`) at `x`, a [`MomentsValue`](@ref), and the derivatives `D` of the model's moments with respect to
-the estimated parameters (moments × parameters, both in Dynare.jl's order), `NaN` where the objective can't be computed. At order 1. Ported from matlab/+mom/objective_function.m
-(Dynare 7.2, `compute_derivs`). `mode`: [`params_derivs`](@ref).
+the estimated parameters (moments × parameters, both in Dynare.jl's order), `NaN` where the objective can't be computed. Ported from matlab/+mom/objective_function.m
+(Dynare 7.2, `compute_derivs`). `mode`: [`params_derivs`](@ref). At orders 2 and 3: [`higher_order_moments_derivatives`](@ref); a linear model is at order 1 whatever the option, as in the objective.
 
 Difference from MATLAB: the derivatives with respect to the standard deviations are those of the covariance matrix that the objective uses, in which a calibrated covariance stays
 constant when a correlation is estimated ([`covariance_derivatives`](@ref)); get_perturbation_params_derivs.m holds its correlation constant instead.
@@ -90,18 +115,22 @@ function moments_jacobian(f, context::Context, data::MomentsData, options::MomOp
         value = f(x)
         np = length(x)
         value.info1 == 0 || return value, fill(NaN, length(data.moments), np)
-        dr = current_decision_rule(context)
-        n = size(dr.ghx, 1)
-        dghx, dghu, dYss = zeros(n, size(dr.ghx, 2), np), zeros(n, size(dr.ghu, 2), np), zeros(n, np)
-        if !isempty(chosen)
-            d = params_derivs(context, [Int(ep.index[k]) for k in chosen]; mode = mode, dr = dr, options = o, steady_state_start = steady_state_start)
-            dghx[:, :, chosen], dghu[:, :, chosen], dYss[:, chosen] = d.dghx, d.dghu, d.dYss
-        end
+        dr = moments_decision_rule(context, o.order)
         dΣ = first(first_covariance_derivatives(context, x))
         for (k, t) in enumerate(types)
             t == EstVarShock && (dΣ[:, :, k] ./= 2 * sqrt(x[k]))
         end
         indy = dr.inv_order_var[obs]
+        if dr.order > 1
+            Ey, dEy, dVy, dVyi = higher_order_moments_derivatives(context, dr, dΣ, indy, nlags; mode = mode, options = o, steady_state_start = steady_state_start)
+            return value, gmm_model_moments_jacobian(data, Ey, dEy, dVy, dVyi, options.prefilter)
+        end
+        n = size(dr.ghx, 1)
+        dghx, dghu, dYss = zeros(n, size(dr.ghx, 2), np), zeros(n, size(dr.ghu, 2), np), zeros(n, np)
+        if !isempty(chosen)
+            d = params_derivs(context, [Int(ep.index[k]) for k in chosen]; mode = mode, dr = dr, options = with_order(o, 1), steady_state_start = steady_state_start)
+            dghx[:, :, chosen], dghu[:, :, chosen], dYss[:, chosen] = d.dghx, d.dghu, d.dYss
+        end
         dEy, dVy, dVyi = first_order_moments_derivatives(dr, context.models[1].Sigma_e, dghx, dghu, dΣ, dYss, indy, nlags;
                                                          qz_criterium = o.LRE_options.generalized_schur.criterium, schur_vec_tol = options.schur_vec_tol,
                                                          complex_threshold = options.lyapunov_complex_threshold)
