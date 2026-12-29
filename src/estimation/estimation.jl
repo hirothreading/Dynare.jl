@@ -1382,6 +1382,7 @@ include("dsge_var.jl")
 include("endogenous_prior.jl")
 # estimation(order = 2) and estimation(order = 3)
 include("../nonlinear_filters/nonlinear_filters.jl")
+include("posterior_analysis_nonlinear.jl")
 include("m_datafile.jl")
 
 function get_symbol(symboltable, indx)

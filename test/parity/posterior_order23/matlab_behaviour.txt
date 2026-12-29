@@ -1,0 +1,72 @@
+# What MATLAB does with the commands of behaviour_cases.txt.
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+smoother
+  error: Estimation:: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 222
+filtered_vars
+  error: Estimation::mcmc: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 577
+filter_step_ahead
+  error: Estimation::mcmc: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 577
+forecast
+  error: Estimation::mcmc: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 577
+forecast_order3
+  error: Estimation::mcmc: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 577
+filtered_vars_sub_draws0
+  runs
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  message: Estimation::mcmc: sub_draws was set to 0. Skipping posterior computations.
+sub_draws_irf
+  error: Estimation::mcmc: I cannot compute the posterior IRFs!
+  in dynare_estimation_1, line 529
+  message: The value of option sub_draws (1000) is greater than the number of available draws in the MCMC (15)!
+sub_draws_moments
+  error: Estimation::mcmc: I cannot compute the posterior moments for the endogenous variables!
+  in dynare_estimation_1, line 539
+  message: The value of option sub_draws (1000) is greater than the number of available draws in the MCMC (15)!
+filter_covariance
+  runs
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+smoothed_state_uncertainty
+  runs
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+smoother_redux
+  runs
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+moments_no_pruning
+  runs
+  oo_: MarginalDensity, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  message: Estimation::compute_moments_varendo: theoretical moments at order>1 require pruning. Skipping computations.
+moments_unit_root_one_state
+  runs
+  oo_: MarginalDensity, PosteriorTheoreticalMoments, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  mean of var(a): NaN
+  mean of var(z): NaN
+  message: Estimation::compute_moments_varendo: (conditional) variance decomposition only available at order=1. Skipping computations
+moments_unit_root
+  error: pruned_state_space_system: the pruned state space currently does not support unit roots at higher order.
+  in pruned_state_space_system, line 374
+irf_unit_root
+  runs
+  oo_: MarginalDensity, PosteriorIRF, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  message: PosteriorIRF:: options_.mh_conf_sig times options_.sub_draws is too small to generate HPDIs. I am omitting them.
+  graphs: irf_unit_root_Bayesian_IRF_e_1.eps
+posterior_nograph
+  runs
+  oo_: MarginalDensity, PosteriorIRF, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  message: PosteriorIRF:: options_.mh_conf_sig times options_.sub_draws is too small to generate HPDIs. I am omitting them.
+posterior_graph
+  runs
+  oo_: MarginalDensity, PosteriorIRF, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_mode, posterior_std, posterior_std_at_mode, posterior_variance, prior, prior_density, steady_state, time
+  message: PosteriorIRF:: options_.mh_conf_sig times options_.sub_draws is too small to generate HPDIs. I am omitting them.
+  graphs: posterior_graph_Bayesian_IRF_epsg_1.pdf, posterior_graph_Bayesian_IRF_epsg_2.pdf, posterior_graph_Bayesian_IRF_epsg_3.pdf
+posterior_mode
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time
+no_mcmc
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_mode, posterior_std_at_mode, prior, steady_state, time

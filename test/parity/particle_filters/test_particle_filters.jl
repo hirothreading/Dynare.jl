@@ -454,9 +454,9 @@ end
     list(value) = Dict{String, Any}("particle.particle_filter_options" => "''liu_west_delta'',$value")
     @test_logs (:warn, r"liu_west_delta has no effect") D.nonlinear_filter_options(list(0.9), 2)
     @test_throws "the liu_west_delta option takes a positive argument" D.nonlinear_filter_options(list(-1), 2)
-    for (option, message) in (("bayesian_irf", "bayesian_irf with order > 1 is not supported yet"), ("moments_varendo", "moments_varendo with order > 1 is not supported yet"))
-        @test occursin(message, refused("order=2, mode_compute=0, mh_replic=10, cova_compute=0, mcmc_jumping_covariance=prior_variance, $option"))
-    end
+    # bayesian_irf and moments_varendo: ../posterior_order23
+    @test occursin("Particle Smoothers are not yet implemented.",
+                   refused("order=2, mode_compute=0, mh_replic=10, cova_compute=0, mcmc_jumping_covariance=prior_variance, bayesian_irf, moments_varendo, filtered_vars"))
     for (algorithm, w) in ((:sis, r"doesn't move the particles"), (:apf, r"times the number of observations"))
         @test_logs (:warn, w) D.check_nonlinear_filter_options(D.NonlinearFilterOptions(algorithm = algorithm, resampling = :generic))
     end

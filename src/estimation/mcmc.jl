@@ -413,6 +413,8 @@ function mh_posterior_moments(xx::AbstractVector, conf_sig)
             kk[ii] = xx[jj] - xx[ii]
             jj += 1
         end
+        # MATLAB's min leaves NaN out (posterior IRFs at order > 1 without pruning can have some)
+        all(isnan, kk) || replace!(kk, NaN => Inf)
         kmin, idx = findmin(kk)
         hpd_interval = [xx[idx], xx[idx] + kmin]
     else

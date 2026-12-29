@@ -107,6 +107,25 @@ function posterior_solve!(context::Context, θ, problem; variance::Bool = false)
     return true
 end
 
+"""
+    posterior_solver(context, observations, varobs; variance = false) -> solve
+
+`solve(θ)` gives the decision rule at the parameter draw `θ` (Dynare.jl's order), a [`StochSimulDecisionRule`](@ref), or `nothing` if the model can't be
+solved there; every solution starts from the same steady state, as MATLAB's. The rule is of order 1 ([`posterior_solve!`](@ref)); with a
+[`NonlinearSample`](@ref), of the order of the estimation (posterior_analysis_nonlinear.jl).
+"""
+function posterior_solver(context::Context, observations, varobs; variance::Bool = false)
+    problem = DSGELogPosteriorDensity(context, observations, varobs)
+    start = mode_search_steady_state_start(context)
+    results = context.results.model_results[1]
+    return function (θ)
+        reset_steady_state_start!(context, start)
+        posterior_solve!(context, θ, problem; variance = variance) || return nothing
+        return StochSimulDecisionRule(context.models[1], [Matrix{Float64}(results.linearrationalexpectations.g1)], 1,
+                                      copy(results.trends.endogenous_steady_state))
+    end
+end
+
 # MATLAB's error message of PosteriorIRF_core1.m for a draw where the model can't be solved
 posterior_unsolvable(what) = error("$what :: Dynare is unable to solve the model with sample posterior")
 
@@ -118,7 +137,8 @@ period, variable of `variables` and shock of `shocks` (MATLAB's `irf_shocks`, al
 default), the [`PosteriorMoments`](@ref) over the parameter draws `draws` (draws × estimated
 parameters, Dynare.jl's order) of the response to a one-standard-deviation shock (orthogonalised
 by the lower Cholesky factor of the shocks' covariance; with `relative_irf`, 100 times the response
-divided by the shock's standard deviation). Arrays periods × variables × shocks; `deciles`
+divided by the shock's standard deviation). With `order` 2 or 3: the generalised impulse
+responses, and with `relative_irf` those to a shock of 0.01 (not multiplied by 100). Arrays periods × variables × shocks; `deciles`
 9 × periods × variables × shocks. MATLAB's field `<variable>_<shock>` is
 `(variable index, shock index)` here.
 """
@@ -131,19 +151,26 @@ end
 
 """
     posterior_irf(context, draws, observations, varobs; variables, irf = 40, irf_shocks = String[],
-                  relative_irf = false, conf_sig = 0.9, display = true) -> PosteriorIRFResults
+                  relative_irf = false, conf_sig = 0.9, display = true,
+                  pruning = false, replic = 50, drop = 100, irf_draws = nothing) -> PosteriorIRFResults
 
-The posterior IRFs at order 1 (ported from matlab/estimation/PosteriorIRF.m and
+The posterior IRFs, at the order of the estimation (ported from matlab/estimation/PosteriorIRF.m and
 PosteriorIRF_core1.m, Dynare 7.2): at each parameter draw, the IRFs of `stoch_simul` (MATLAB's
 irf.m: the decision rule from the steady state, a shock in the first period) to each shock of
 `irf_shocks` whose standard deviation (diagonal of the lower Cholesky factor) exceeds 5e-7 (zero
 otherwise); a response whose range over the periods is at most 1e-12 is stored as zero. A draw
 where the model can't be solved stops with MATLAB's error. Then the posterior mean, median,
 variance, HPD interval (`conf_sig`, MATLAB's `mh_conf_sig`) and deciles of each response.
+
+At order 2 and 3 (`observations` a [`NonlinearSample`](@ref)) the responses are irf.m's generalised impulse responses, with or without `pruning`: the mean over
+`replic` pairs of simulations with random shocks, after `drop` periods (options_.replic and options_.drop, which the estimation command doesn't have: MATLAB's
+defaults here). `irf_draws(b, i, j)`: the shocks of the parameter draw `b`, shock `i` and replication `j`, for the parity tests. Simulations that explode
+(without pruning) leave a response of NaN, which MATLAB stores as zero; Dynare.jl does the same with a warning.
 """
 function posterior_irf(context::Context, draws::AbstractMatrix, observations, varobs; variables::Vector{String},
                        irf::Integer = 40, irf_shocks::Vector{String} = String[], relative_irf::Bool = false,
-                       conf_sig::Real = 0.9, display::Bool = true)
+                       conf_sig::Real = 0.9, display::Bool = true, pruning::Bool = false, replic::Integer = 50,
+                       drop::Integer = 100, irf_draws = nothing)
     model = context.models[1]
     endo = String.(get_endogenous(context.symboltable))
     exo = String.(get_exogenous(context.symboltable))
@@ -156,25 +183,35 @@ function posterior_irf(context::Context, draws::AbstractMatrix, observations, va
     B = size(draws, 1)
     nvar = length(ivar)
     stock = zeros(irf, nvar, length(ishocks), B)
-    problem = DSGELogPosteriorDensity(context, observations, varobs)
-    start = mode_search_steady_state_start(context)
-    results = context.results.model_results[1]
+    solve = posterior_solver(context, observations, varobs)
+    explosive = 0
     for b in 1:B
-        reset_steady_state_start!(context, start)
-        posterior_solve!(context, collect(Float64, draws[b, :]), problem) || posterior_unsolvable("PosteriorIRF")
-        dr = StochSimulDecisionRule(model, [Matrix{Float64}(results.linearrationalexpectations.g1)], 1,
-                                    copy(results.trends.endogenous_steady_state))
+        dr = solve(collect(Float64, draws[b, :]))
+        dr === nothing && posterior_unsolvable("PosteriorIRF")
+        order = dr.order
         SS = lower_cholesky_covariance(model.Sigma_e)
         for (k, i) in enumerate(ishocks)
             SS[i, i] > 5e-7 || continue
-            y = Dynare.irf(dr, SS[:, i], irf, 0, 1, 1, false)
-            relative_irf && (y .*= 100 / SS[i, i])
+            if order == 1
+                y = Dynare.irf(dr, SS[:, i], irf, 0, 1, 1, false)
+                relative_irf && (y .*= 100 / SS[i, i])
+            else
+                e1 = relative_irf ? SS[:, i] ./ SS[i, i] ./ 100 : SS[:, i]
+                y = Dynare.irf(dr, e1, irf, drop, replic, order, pruning; Σ = model.Sigma_e,
+                               draws = irf_draws === nothing ? nothing : j -> irf_draws(b, i, j))
+                explosive += any(isnan, y)
+            end
             for (j, iv) in enumerate(ivar)
                 r = view(y, iv, :)
-                maximum(r) - minimum(r) > 1e-12 && (stock[:, j, k, b] .= r)
+                # MATLAB's max and min leave NaN out (and give NaN when there is nothing else)
+                lowest, highest = minimum(x -> isnan(x) ? Inf : x, r), maximum(x -> isnan(x) ? -Inf : x, r)
+                highest - lowest > 1e-12 && (stock[:, j, k, b] .= r)
             end
         end
     end
+    explosive == 0 ||
+        @warn "PosteriorIRF: the simulations of $explosive responses (parameter draws times shocks) were explosive: as in MATLAB Dynare, a response without any finite value counts as zero in the " *
+              "posterior statistics. Use pruning"
     display && println("Posterior IRFs: $B parameter draws")
     return PosteriorIRFResults(copy(variables), exo[ishocks], posterior_moments_array(stock, conf_sig), Matrix{Float64}(draws))
 end
@@ -243,15 +280,10 @@ function posterior_theoretical_moments(context::Context, draws::AbstractMatrix, 
     vd = decomposition ? zeros(nvar, nx, B) : zeros(0, 0, 0)
     cvd = isempty(steps) ? zeros(0, 0, 0, 0) : zeros(nvar, length(steps), nx, B)
     options = StochSimulOptions(nar = ar, nodecomposition = !decomposition, display = false)
-    problem = DSGELogPosteriorDensity(context, observations, varobs)
-    start = mode_search_steady_state_start(context)
-    results = context.results.model_results[1]
+    solve = posterior_solver(context, observations, varobs; variance = true)
     for b in 1:B
-        reset_steady_state_start!(context, start)
-        posterior_solve!(context, collect(Float64, draws[b, :]), problem; variance = true) ||
-            posterior_unsolvable("compute_moments_varendo")
-        dr = StochSimulDecisionRule(model, [Matrix{Float64}(results.linearrationalexpectations.g1)], 1,
-                                    copy(results.trends.endogenous_steady_state))
+        dr = solve(collect(Float64, draws[b, :]))
+        dr === nothing && posterior_unsolvable("compute_moments_varendo")
         mom = theoretical_moments(context, dr, ivar, copy(variables), options)
         cov[:, :, b] = mom.var
         for k in 1:ar
@@ -260,14 +292,7 @@ function posterior_theoretical_moments(context::Context, draws::AbstractMatrix, 
         decomposition && (vd[:, :, b] = mom.variance_decomposition ./ 100)
         isempty(steps) || (cvd[:, :, :, b] = Dynare.conditional_variance_decomposition(dr, model.Sigma_e, steps, ivar))
     end
-    ccorr = nothing
-    if contemporaneous_correlation
-        c = similar(cov)
-        for b in 1:B, j in 1:nvar, i in 1:nvar
-            c[i, j, b] = cov[i, j, b] == 0 ? 0.0 : cov[i, j, b] / (sqrt(cov[i, i, b]) * sqrt(cov[j, j, b]))
-        end
-        ccorr = posterior_moments_array(c, conf_sig)
-    end
+    ccorr = contemporaneous_correlation ? posterior_moments_array(contemporaneous_correlations(cov), conf_sig) : nothing
     display && println("Posterior theoretical moments: $B parameter draws")
     return PosteriorTheoreticalMomentsResults(
         copy(variables), exo, posterior_moments_array(cov, conf_sig), ccorr,
@@ -275,6 +300,15 @@ function posterior_theoretical_moments(context::Context, draws::AbstractMatrix, 
         decomposition ? posterior_moments_array(vd, conf_sig) : nothing,
         isempty(steps) ? nothing : posterior_moments_array(cvd, conf_sig),
         copy(steps), Matrix{Float64}(draws))
+end
+
+# the correlation matrices of the covariance matrices cov[:, :, b] (covariance_mc_analysis.m): 0 where the covariance is 0
+function contemporaneous_correlations(cov::AbstractArray{Float64, 3})
+    c = similar(cov)
+    for b in axes(cov, 3), j in axes(cov, 2), i in axes(cov, 1)
+        c[i, j, b] = cov[i, j, b] == 0 ? 0.0 : cov[i, j, b] / (sqrt(cov[i, i, b]) * sqrt(cov[j, j, b]))
+    end
+    return c
 end
 
 """
@@ -289,7 +323,8 @@ posterior_irf_results(context::Context = context) = get(context.workspaces, :pos
     posterior_moments_results(context = context)
 
 The results of the last `estimation(moments_varendo)`
-([`PosteriorTheoreticalMomentsResults`](@ref)), `nothing` if there are none.
+([`PosteriorTheoreticalMomentsResults`](@ref)), `nothing` if there are none (at order 2 and 3 MATLAB and Dynare.jl compute them with
+`pruning` only).
 """
 posterior_moments_results(context::Context = context) = get(context.workspaces, :posterior_moments, nothing)
 
@@ -372,6 +407,7 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
     # check_list_of_variables.m (MATLAB without interaction): all the original endogenous variables
     variables = isempty(var_list) ? endo[1:context.models[1].original_endogenous_nbr] : var_list
     max_nruns = mh_max_nruns(npar, MHOptions(; mh_kw...))
+    nonlinear = options.order > 1 ? (pruning = options.pruning,) : NamedTuple()
     if options.bayesian_irf
         error_flag && error("Estimation::mcmc: I cannot compute the posterior IRFs!")
         if occbin
@@ -381,7 +417,7 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
             context.workspaces[:posterior_irf] =
                 posterior_irf(context, draws, observations, varobs; variables = variables, irf = options.irf,
                               irf_shocks = options.irf_shocks, relative_irf = options.relative_irf,
-                              conf_sig = options.mcmc_conf_sig, display = options.display)
+                              conf_sig = options.mcmc_conf_sig, display = options.display, nonlinear...)
             # PosteriorIRF.m's graphs (posterior_graphs2.jl)
             plot_posterior_irf!(context, context.workspaces[:posterior_irf], options)
         end
@@ -397,7 +433,7 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
                                               conditional_variance_decomposition = options.conditional_variance_decomposition,
                                               contemporaneous_correlation = options.contemporaneous_correlation,
                                               nodecomposition = options.nodecomposition, conf_sig = options.mcmc_conf_sig,
-                                              display = options.display)
+                                              display = options.display, nonlinear...)
         end
     end
     if pps

@@ -1,0 +1,24 @@
+// A model written for make_behaviour.m: two states, one with a unit root.
+var a b z;
+varexo e u;
+parameters rho;
+rho = 0.9;
+model;
+a = a(-1) + e;
+b = rho*b(-1) + u;
+z = 0.5*z(+1) + 0.1*a + 0.01*b^2;
+end;
+steady_state_model;
+a = 0;
+b = 0;
+z = 0;
+end;
+shocks;
+var e; stderr 1;
+var u; stderr 0.5;
+var z; stderr 0.1;
+end;
+varobs z;
+estimated_params;
+stderr e, 1, inv_gamma_pdf, 1, 1;
+end;

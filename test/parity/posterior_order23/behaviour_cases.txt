@@ -1,0 +1,20 @@
+# What MATLAB does with these commands (make_behaviour.m): name | model | macro variable | options of estimation (MCMC, the MCMC's options and the data are added)
+smoother | nkm | - | order=2, smoother
+filtered_vars | nkm | - | order=2, filtered_vars
+filter_step_ahead | nkm | - | order=2, filter_step_ahead=[1 2]
+forecast | nkm | - | order=2, forecast=3
+forecast_order3 | nkm | - | order=3, forecast=3
+filtered_vars_sub_draws0 | nkm | - | order=2, filtered_vars, forecast=2, bayesian_irf, moments_varendo, sub_draws=0
+sub_draws_irf | nkm | - | order=2, bayesian_irf, sub_draws=1000
+sub_draws_moments | nkm | - | order=2, moments_varendo, sub_draws=1000
+filter_covariance | nkm | - | order=2, filter_covariance
+smoothed_state_uncertainty | nkm | - | order=2, smoothed_state_uncertainty
+smoother_redux | nkm | - | order=2, smoother_redux
+moments_no_pruning | nkm | - | order=2, moments_varendo, sub_draws=5
+moments_unit_root_one_state | small | UNIT = 1 | order=2, moments_varendo, pruning, nonlinear_filter_initialization=3, sub_draws=5
+moments_unit_root | unit_root | - | order=2, moments_varendo, pruning, nonlinear_filter_initialization=3, sub_draws=5
+irf_unit_root | small | UNIT = 1 | order=2, bayesian_irf, irf=3, pruning, nonlinear_filter_initialization=3, sub_draws=5
+posterior_nograph | nkm | - | order=2, bayesian_irf, irf=3, sub_draws=5, posterior_nograph, graph_format=pdf
+posterior_graph | nkm | - | order=2, bayesian_irf, irf=3, sub_draws=5, graph_format=pdf, irf_shocks=(epsg)
+posterior_mode | nkm | - | order=2, bayesian_irf, moments_varendo, pruning, mh_posterior_mode_estimation
+no_mcmc | nkm | - | order=2, bayesian_irf, moments_varendo, pruning, mh_replic=0

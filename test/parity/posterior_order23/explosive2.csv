@@ -1,0 +1,49 @@
+# The posterior analyses of MATLAB Dynare at order > 1, case explosive2 of cases.txt. Arrays in explosive2.f64.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+names,stderr e
+varlist,a,z
+irf_shocks
+order,2
+pruning,0
+irf,5
+replic,2
+drop,100
+relative_irf,0
+ar,5
+contemporaneous_correlation,0
+nblck,1
+mhdraws,50
+mh_drop,0.5
+mh_conf_sig,0.90000000000000002
+MaxNumberOfBytes,100000000
+sub_draws,6
+acceptance_ratio,0.080000000000000002
+log_marginal_density_mhm,Inf
+has_PosteriorIRF,1
+has_PosteriorTheoreticalMoments,0
+message,PosteriorIRF:: options_.mh_conf_sig times options_.sub_draws is too small to generate HPDIs. I am omitting them.
+array,chain_1,0,50,2
+array,oo:posterior_mean.shocks_std.e,100,1,1
+array,oo:posterior_median.shocks_std.e,101,1,1
+array,oo:posterior_variance.shocks_std.e,102,1,1
+array,oo:posterior_hpdinf.shocks_std.e,103,1,1
+array,oo:posterior_hpdsup.shocks_std.e,104,1,1
+array,oo:posterior_deciles.shocks_std.e,105,9,1
+array,metropolis_mean,114,1,1
+array,metropolis_variance,115,1,1
+array,final_params,116,2,1
+array,subsample,118,6,4
+array,subdraws,142,6,2
+array,oo:PosteriorIRF.dsge.Mean.a_e,154,5,1
+array,oo:PosteriorIRF.dsge.Mean.z_e,159,5,1
+array,oo:PosteriorIRF.dsge.Median.a_e,164,5,1
+array,oo:PosteriorIRF.dsge.Median.z_e,169,5,1
+array,oo:PosteriorIRF.dsge.Var.a_e,174,5,1
+array,oo:PosteriorIRF.dsge.Var.z_e,179,5,1
+array,oo:PosteriorIRF.dsge.deciles.a_e,184,5,9
+array,oo:PosteriorIRF.dsge.deciles.z_e,229,5,9
+array,oo:PosteriorIRF.dsge.HPDinf.a_e,274,5,1
+array,oo:PosteriorIRF.dsge.HPDinf.z_e,279,5,1
+array,oo:PosteriorIRF.dsge.HPDsup.a_e,284,5,1
+array,oo:PosteriorIRF.dsge.HPDsup.z_e,289,5,1

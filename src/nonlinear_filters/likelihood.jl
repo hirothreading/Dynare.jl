@@ -188,7 +188,7 @@ particle_option_name(k::AbstractString) = get(PARTICLE_OPTION_NAMES, k, get(PART
 
 The options of an estimation at order 2 or 3 (`options` itself at order 1), after the checks that don't need the data. MATLAB's errors (dynare_estimation_1.m,
 non_linear_dsge_likelihood.m, initial_estimation_checks.m, Dynare 7.2): `loglinear`, `heteroskedastic_filter`, `smoother` with an MCMC or without a mode search,
-`filter_step_ahead` and `forecast` with an MCMC; and errors for what Dynare.jl doesn't support. The options of the Kalman filter have no
+`filter_step_ahead` and `forecast` with an MCMC (unless `sub_draws = 0`); and errors for what Dynare.jl doesn't support. The options of the Kalman filter have no
 effect, as in MATLAB: `lik_init` only gives the criterion for the unit roots, 1 + 1e-6 with `nonlinear_filter_initialization = 3` and 1 - 1e-6 otherwise
 (select_qz_criterium_value.m). `prior_start`: the MCMC starts without a mode search.
 """
@@ -217,11 +217,16 @@ function nonlinear_estimation_options(context::Context, options::EstimationOptio
               "(MATLAB Dynare stops with \"Arrays have incompatible sizes for this operation.\")")
     asked = options.smoother || !isempty(options.filter_step_ahead) || options.forecast > 0
     if mcmc && !options.mh_posterior_mode_estimation
-        asked && error("Estimation::mcmc: Particle Smoothers are not yet implemented.")
-        options.bayesian_irf && error("estimation: bayesian_irf with order > 1 is not supported yet")
-        options.moments_varendo && error("estimation: moments_varendo with order > 1 is not supported yet")
+        # with sub_draws = 0 MATLAB skips the posterior analyses, and doesn't stop
+        asked && options.sub_draws != 0 && error("Estimation::mcmc: Particle Smoothers are not yet implemented.")
     elseif asked
         @info "estimation: no smoother and no forecast with order > 1 (as in MATLAB Dynare)"
+    end
+    # options of the smoother alone
+    smoother = filter(f -> getfield(options, f), [:filter_covariance, :filter_decomposition, :smoothed_state_uncertainty, :smoother_redux])
+    if !isempty(smoother)
+        @info "estimation: $(join(smoother, ", ")): no effect with order > 1 (as in MATLAB Dynare)"
+        options = with_fields(options; (f => false for f in smoother)...)
     end
     options.mode_compute == 4 && !prior_start && o.algorithm != :gf &&
         @warn "You are using a gradient-based mode-finder. Particle filtering introduces discontinuities in the objective function w.r.t the parameters. " *
