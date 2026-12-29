@@ -173,7 +173,7 @@ end
     gmm_smm_mode!(results, context, problem, weighting, x0, options; optimize = irf_matching_optimize, cmaes_rng = Random.default_rng()) -> x
 
 The stages of the estimation, one per element of `weighting_matrix`, each with the mode searches of `mode_compute` and `additional_optimizer_steps`, each from the
-end of the one before. Ported from matlab/+mom/mode_compute_gmm_smm.m (Dynare 7.2), which gives the optimizers the scalar objective (with `analytic_jacobian` and its gradient to csminwel), except
+end of the one before. Ported from matlab/+mom/mode_compute_gmm_smm.m (Dynare 7.2), which gives the optimizers the scalar objective (with `analytic_jacobian` and its gradient to csminwel and SolvOpt), except
 `lsqnonlin` (13, not ported) the vector of weighted differences. `x0` and `x`: in MATLAB's order.
 """
 function gmm_smm_mode!(results::MomentsResults, context::Context, problem::IRFMatchingProblem, weighting::MomentWeighting, x0::Vector{Float64},

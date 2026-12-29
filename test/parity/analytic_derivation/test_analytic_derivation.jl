@@ -335,7 +335,6 @@ const AD_OSR_FX = Dict(Tuple(String.(f[1:n])) => parse.(Float64, f[n+1:end])
         stopped("The analytic_derivation and loglinear options are not compatible", "mode_compute=4, loglinear")
         stopped("analytic_derivation with lik_init = 5 is not supported", "mode_compute=4, lik_init=5")
         stopped("analytic_derivation with lik_init = 4 is not supported", "mode_compute=4, lik_init=4")
-        stopped("analytic_derivation with mode_compute = 101 (SolvOpt) is not supported", "mode_compute=101")
         stopped("needs the univariate filter (kalman_algo = 2)", "mode_compute=4"; data = "fs2000_missing_data.csv")
         stopped("newrat: analytic_derivation is incompatible with numerical Hessian", "mode_compute=5, optim=('Hessian', 1)")
         stopped("isn't available for heteroskedastic_filter", "mode_compute=4, heteroskedastic_filter"; before = "heteroskedastic_shocks; var e_a; periods 5; scales 2; end;\n")
@@ -358,10 +357,18 @@ const AD_OSR_FX = Dict(Tuple(String.(f[1:n])) => parse.(Float64, f[n+1:end])
         observations = AD.get_transposed_data!(context, joinpath(AD_DIR, "fs2000_data.csv"), AD.EstimationOptions().data, varobs, undated, undated, 60)
         H = AD.analytic_objective(context, observations, varobs)(Float64.(results.posterior_mode); hessian = :full)[5]
         @test ad_hessian_gap(inv(results.posterior_mode_covariance), H) <= 1e-6
+        # SolvOpt takes the gradient, as in MATLAB (parity: ../solvopt_gradient)
+        context = estimation("mode_compute=101, optim=('MaxIter', 3)")
+        search = only(AD.estimation_optimization_info(context))
+        @test (search.algorithm, search.iterations, search.exitflag) == (101, 3, -9)
         # osr
         osr(options) = ad_run(identity, read(joinpath(AD_PARITY, "osr", "osr_example.mod"), String)*
                                         "\noptim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1, irf=0, analytic_derivation, $options);\n")
-        @test_throws "osr: analytic_derivation with opt_algo = 101 (SolvOpt) is not supported" osr("opt_algo=101")
+        # SolvOpt with the gradient: the optimum of the case osr_kronecker, the same problem
+        context = osr("opt_algo=101, silent_optimizer")
+        result = context.results.model_results[1].osr
+        @test result.optimization_info.exitflag == 1
+        @test ad_gap(result.objective_function, AD_OSR_FX[("osr_kronecker", "loss", "3")][1]) <= 1e-7
         @test_throws "osr: analytic_derivation_mode = 3" osr("analytic_derivation_mode=3")
         # (the preprocessor doesn't accept loglinear in osr)
         context = osr("silent_optimizer")

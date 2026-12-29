@@ -6,7 +6,8 @@
 # options_.solveopt of matlab/default_option_values.m (Dynare Team).
 #
 # Only what a call by Dynare can reach is here. Left out: the constraints (`func`, `gradc`), the maximization and the step size given by the
-# user (`minimizer_indicator`, -1 in Dynare), and the exact gradient, which Dynare gives only with analytic_derivation.
+# user (`minimizer_indicator`, -1 in Dynare). With `analytic_derivation` (estimation, osr) and `analytic_jacobian` (GMM) Dynare gives it the
+# exact gradient, through matlab/optimization/analytic_gradient_wrapper.m.
 
 """
 Options of SolvOpt, with the defaults of `options_.solveopt` (matlab/default_option_values.m, Dynare 7.2): `tolx` and `tolfun`
@@ -48,7 +49,7 @@ end
 
 """
 Result of SolvOpt: the last point `x` and its value `fval`, the number of iterations, the number of evaluations `fcount`, the exit flag
-`retcode` (1: normal termination; -4: no gradient, or a zero one, at the start; -8: zero gradient; -9: `maxiter`; -11, -12, -14: the
+`retcode` (1: normal termination; -4: no gradient, or a zero one, at the start; -8: zero gradient; -9: `maxiter`; -11 to -14: the
 search ended with a warning on its precision; -3: no value; -7: unbounded) and MATLAB's `message`.
 """
 struct SolvoptResult
@@ -117,13 +118,19 @@ function apprgrdn(f, x::Vector{Float64}, fx::Float64, deltax::Vector{Float64})
 end
 
 """
-    solvopt(f, x0, options = SolvoptOptions()) -> SolvoptResult
+    solvopt(f, x0, options = SolvoptOptions(); gradient = nothing) -> SolvoptResult
 
 Minimizes `f` from `x0` with SolvOpt. `f(x)` returns the value, or a tuple whose first element is the value (Dynare gives this optimizer the
 objective without the penalty that csminwel gets). Ported from matlab/optimization/solvopt.m as called by the case 101 of
 matlab/optimization/dynare_minimize_objective.m (Dynare 7.2); see the top of this file for what is left out.
 
-The search is deterministic, but its gradients are differences over steps of 2e-10: the rounding errors of the value, divided by that step, decide where it goes.
+`gradient`: `x -> (g, bad)`, the exact gradient of the options `analytic_derivation` and `analytic_jacobian` (`bad` is not used: `g` alone counts, as in
+MATLAB), or `nothing` for numerical gradients ([`apprgrdn`](@ref)). With it, as in MATLAB: the search along a line aims at 3.3 steps instead of 6.3; where it
+would end normally, an element of the gradient of 1e-30 or less gives the exit flag -13 ("The function is flat at the optimum."); each gradient but
+the first, which comes with the first value, is an evaluation in `fcount`; `lb_gradient_step` only bounds `tolx` from below.
+
+The search is deterministic, but its numerical gradients are differences over steps of 2e-10: the rounding errors of the value, divided by that step, decide
+where it goes.
 
 As in MATLAB:
 - one parameter is an error (MATLAB: SolvOpt's message, then the error of its caller, which misses the results);
@@ -131,13 +138,16 @@ As in MATLAB:
 - `f` may return `Inf` or NaN where the line search goes (the step is then divided by 5.1), but not where a gradient is computed next to the last point: the
   search then stops with the exit flag -4.
 """
-function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = SolvoptOptions())
+function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = SolvoptOptions(); gradient = nothing)
     n = length(x0)
     n > 1 || error("SolvOpt error: Argument X has to be a row or column vector of dimension > 1.")
     x = Vector{Float64}(x0)
     n_f_evals = 0
     evaluate(y) = (n_f_evals += 1; Float64(first(f(copy(y)))))
-    gradient(y, fy, deltax) = first(apprgrdn(evaluate, y, fy, deltax))
+    exact = gradient !== nothing
+    n_grad_evals = 0
+    differentiate(y, fy, deltax) = exact ? (n_grad_evals += 1; Vector{Float64}(first(gradient(copy(y))))) :
+                                   first(apprgrdn(evaluate, y, fy, deltax))
     # options
     tolx = min(max(options.lb_gradient_step*1e2, max(options.tolx, 1e-12)), 1.0)
     tolfun = min(max(options.tolfun, 1e-12), 1.0)
@@ -148,6 +158,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
     dispdata = options.verbosity <= 0 ? 0.0 : round(options.verbosity, RoundNearestTiesAway)
     ld = dispdata
     say(lines...) = warns && foreach(println, lines)
+    gradient_warning = exact ? () : (SOLVOPT_GRADIENT_WARNING,)
     # constants and counters
     epsnorm, epsnorm2 = 1e-15, 1e-30
     k = 0
@@ -160,7 +171,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
     dq, du20, du10, du03 = 5.1, 2.0, 1.5, 1.05
     kstore = 3
     nsteps = Float64[]
-    des = 6.3
+    des = exact ? 3.3 : 6.3        # the steps of a line search
     mxtc = 3
     termx, limxterm = 0, 50
     low_bound = -1 + 1e-4
@@ -177,7 +188,8 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
     stopf = false
     kd = 4
     xx = copy(x)
-    result(flag, message) = SolvoptResult(fx, x, k, n_f_evals, flag, message)
+    # (dynare_minimize_objective.m: the first gradient isn't an evaluation of its own)
+    result(flag, message) = SolvoptResult(fx, x, k, n_f_evals + max(n_grad_evals - 1, 0), flag, message)
     failure(flag, texts...) = (say(SOLVOPT_ERROR, texts...); result(flag, join((SOLVOPT_ERROR, texts...), " ")))
 
     # the value and the gradient at the start
@@ -185,7 +197,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
     isnan(fx) && return failure(-3, SOLVOPT_NAN, SOLVOPT_OTHER_START)
     isinf(fx) && return failure(-3, SOLVOPT_INF, SOLVOPT_OTHER_START)
     xrec, frec = x, fx
-    g = gradient(x, fx, fill(-ddx, n))
+    g = differentiate(x, fx, fill(-ddx, n))
     ng = solvopt_norm(g)
     isnan(ng) && return failure(-4, SOLVOPT_GRADIENT_NAN, SOLVOPT_OTHER_START)
     ng == Inf && return failure(-4, SOLVOPT_GRADIENT_INF, SOLVOPT_OTHER_START)
@@ -322,7 +334,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
             stepvanish += ksm
 
             # gradient
-            g = gradient(x, fx, solvopt_gradient_steps(g0, ddx))
+            g = differentiate(x, fx, solvopt_gradient_steps(g0, ddx))
             ng = solvopt_norm(g)
             isnan(ng) && return failure(-4, SOLVOPT_GRADIENT_NAN)
             ng == Inf && return failure(-4, SOLVOPT_GRADIENT_INF)
@@ -366,8 +378,9 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
                         if stopf
                             if dx <= laststep
                                 warnno == 1 && ng < sqrt(tolfun) && (warnno = 0)
+                                exact && any(z -> abs(z) <= epsnorm2, g) && (warnno = 3)
                                 if warnno != 0
-                                    texts = (SOLVOPT_TERMINATION, SOLVOPT_END_WARNINGS[warnno], SOLVOPT_GRADIENT_WARNING)
+                                    texts = (SOLVOPT_TERMINATION, SOLVOPT_END_WARNINGS[warnno], gradient_warning...)
                                     say(texts...)
                                     return result(-warnno - 10, join(texts, " "))
                                 end
@@ -378,7 +391,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
                             stopf = true
                         end
                     elseif dx < 1e-12*max(solvopt_norm(x), 1.0) && termx >= limxterm
-                        texts = (SOLVOPT_TERMINATION, SOLVOPT_END_WARNINGS[4], SOLVOPT_GRADIENT_WARNING)
+                        texts = (SOLVOPT_TERMINATION, SOLVOPT_END_WARNINGS[4], gradient_warning...)
                         say(texts...)
                         x, fx = xrec, frec
                         return result(-14, join(texts, " "))
@@ -403,7 +416,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
                     fx = evaluate(x)
                     isinf(fx) && return failure(-3, SOLVOPT_INF)
                     isnan(fx) && return failure(-3, SOLVOPT_NAN)
-                    g = gradient(x, fx, solvopt_gradient_steps(g0, ddx))
+                    g = differentiate(x, fx, solvopt_gradient_steps(g0, ddx))
                     ng = solvopt_norm(g)
                     ng == Inf && return failure(-4, SOLVOPT_GRADIENT_INF)
                     isnan(ng) && return failure(-4, SOLVOPT_GRADIENT_NAN)
@@ -446,7 +459,7 @@ function solvopt(f, x0::AbstractVector{<:Real}, options::SolvoptOptions = Solvop
                         x1[j] = y
                     end
                     if -fm > -fx
-                        gt = gradient(x1, fm, fill(-ddx, n))
+                        gt = differentiate(x1, fm, fill(-ddx, n))
                         ngt = solvopt_norm(gt)
                         if !isnan(ngt) && ngt > epsnorm2
                             say("Trying to recover by shifting insensitive variables.")
@@ -491,7 +504,7 @@ end
 
 The posterior mode search of `estimation` with `mode_compute = 101`: SolvOpt ([`solvopt`](@ref)) from `initialvalue`, on the parameters in
 MATLAB's order (as newrat). The value is `Inf` where there is no solution or outside the bounds (dsge_likelihood.m), without a penalty. The
-search is serial. The mode, its standard deviations and covariance (the inverse of MATLAB's hessian.m Hessian, which
+search is serial. With the option `analytic_derivation` ([`set_analytic_derivation!`](@ref)) the gradient and the Hessian are analytic. The mode, its standard deviations and covariance (the inverse of MATLAB's hessian.m Hessian, which
 matlab/estimation/dynare_estimation_1.m computes after it as after csminwel, Dynare 7.2) and the Laplace approximation are stored as
 for newrat, the Hessian evaluated by `ntasks` parallel tasks.
 """
@@ -504,7 +517,9 @@ function posterior_mode_solvopt!(context, initialvalue, observations, varobs; op
     f_matlab_order = x -> f(x[iperm])
     _, hessian = mode_search_workers(context, observations, varobs, f_matlab_order, iperm, ntasks; start = start)
     return with_one_blas_thread(ntasks > 1) do
-        res = solvopt(f_matlab_order, Float64.(collect(initialvalue))[perm], options)
+        derivatives = mode_search_derivatives(context, observations, varobs, start, perm)
+        gradient = derivatives === nothing ? nothing : x -> ((g, _, ok) = derivatives(x); (g, !ok))
+        res = solvopt(f_matlab_order, Float64.(collect(initialvalue))[perm], options; gradient = gradient)
         mode = res.x[iperm]
         (res, posterior_mode_after_search!(context, mode, observations, varobs; workers = hessian,
                                            steady_state_start = start)...)

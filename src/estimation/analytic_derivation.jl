@@ -10,7 +10,7 @@
     AnalyticDerivation(mode)
 
 The option `analytic_derivation` of the last `estimation` command (`context.workspaces[:analytic_derivation]`, absent without it): the mode
-searches ([`posterior_mode_csminwel!`](@ref), [`posterior_mode_newrat!`](@ref)) and the Hessian after any of them then use analytic derivatives.
+searches ([`posterior_mode_csminwel!`](@ref), [`posterior_mode_newrat!`](@ref), [`posterior_mode_solvopt!`](@ref)) and the Hessian after any of them then use analytic derivatives.
 `mode` is `analytic_derivation_mode`, see [`params_derivs`](@ref).
 """
 struct AnalyticDerivation
@@ -45,8 +45,6 @@ function set_analytic_derivation!(context::Context, options::EstimationOptions, 
     if options.mode_compute != 0
         likelihood.loglinear && error("The analytic_derivation and loglinear options are not compatible")
         isempty(context.work.occbin.constraints) || conflict("models with OccBin constraints")
-        options.mode_compute == 101 &&
-            error("estimation: analytic_derivation with mode_compute = 101 (SolvOpt) is not supported by Dynare.jl yet")
         mode == -1 &&
             error("estimation: analytic_derivation_mode = -1 is not supported with a mode search (the Hessian after it needs second derivatives): use 0, 1 or -2")
         check_analytic_derivation(context, observations)

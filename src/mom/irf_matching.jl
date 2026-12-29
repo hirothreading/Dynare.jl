@@ -199,7 +199,7 @@ irf_matching_optimizer_objective(f) = x -> (v = f(x); (v.fval, v.info1, v.info4,
 
 One mode search (matlab/optimization/dynare_minimize_objective.m, Dynare 7.2) from `x0` (MATLAB's order), by the routines of the
 `estimation` command: newrat (5), csminwel (4), simulated annealing (2), the simplex (8), CMA-ES (9), SolvOpt (101). The finite differences of
-newrat and csminwel run in parallel on the objectives of `problem`; csminwel takes `problem.gradient` instead if there is one. The iterations are printed only with `'verbosity'` in `optim`, as in
+newrat and csminwel run in parallel on the objectives of `problem`; csminwel and SolvOpt take `problem.gradient` instead if there is one. The iterations are printed only with `'verbosity'` in `optim`, as in
 the `estimation` command.
 """
 function irf_matching_optimize(context::Context, problem::IRFMatchingProblem, optimizer::Int, x0::Vector{Float64}, options::MomOptions,
@@ -234,7 +234,7 @@ function irf_matching_optimize(context::Context, problem::IRFMatchingProblem, op
         return simulated_annealing(f, x0, lb, ub, annealing_options_from_optim(optim; silent_optimizer = silent, command = "method_of_moments");
                                    rng = stream, names = names)
     else
-        return solvopt(f, x0, solvopt_options_from_optim(optim; silent_optimizer = silent, command = "method_of_moments"))
+        return solvopt(f, x0, solvopt_options_from_optim(optim; silent_optimizer = silent, command = "method_of_moments"); gradient = problem.gradient)
     end
 end
 

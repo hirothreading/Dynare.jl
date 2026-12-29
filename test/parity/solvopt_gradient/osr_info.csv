@@ -1,0 +1,62 @@
+# osr with opt_algo = 101 and analytic_derivation. Messages: section,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+osr,basic,failed,0
+osr,basic,lastwarn,
+osr,basic,run1_message,SolvOpt: Normal termination.
+osr,basic,optim_message,SolvOpt: Normal termination.
+osr,two_params,failed,0
+osr,two_params,lastwarn,
+osr,two_params,run1_message,SolvOpt: Normal termination.
+osr,two_params,optim_message,SolvOpt: Normal termination.
+osr,covariance,failed,0
+osr,covariance,lastwarn,
+osr,covariance,run1_message,SolvOpt: Normal termination.
+osr,covariance,optim_message,SolvOpt: Normal termination.
+osr,two_commands,failed,0
+osr,two_commands,lastwarn,
+osr,two_commands,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,two_commands,run2_message,SolvOpt warning: Iterations limit exceeded.
+osr,two_commands,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_maxiter,failed,0
+osr,optim_maxiter,lastwarn,
+osr,optim_maxiter,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_maxiter,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,optim_all,failed,0
+osr,optim_all,lastwarn,
+osr,optim_all,run1_message,SolvOpt: Normal termination.
+osr,optim_all,optim_message,SolvOpt: Normal termination.
+osr,kronecker,failed,0
+osr,kronecker,lastwarn,
+osr,kronecker,run1_message,SolvOpt: Normal termination.
+osr,kronecker,optim_message,SolvOpt: Normal termination.
+osr,numerical,message,Unrecognized field name "param_vals".
+osr,numerical,failed,1
+osr,numerical,lastwarn,
+osr,unit_root_free,failed,0
+osr,unit_root_free,lastwarn,Matrix is singular to working precision.
+osr,unit_root_free,run1_message,SolvOpt: Normal termination.
+osr,unit_root_free,optim_message,SolvOpt: Normal termination.
+osr,not_linear,failed,0
+osr,not_linear,lastwarn,stoch_simul: using order = 1 because Hessian is equal to zero
+osr,not_linear,run1_message,SolvOpt: Normal termination.
+osr,not_linear,optim_message,SolvOpt: Normal termination.
+osr,level,failed,0
+osr,level,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,level,run1_message,SolvOpt: Normal termination.
+osr,level,optim_message,SolvOpt: Normal termination.
+osr,taylor_iter,failed,0
+osr,taylor_iter,lastwarn,Either you have not correctly initialized planner_discount or you are calling a command like steady or stoch_simul that is not allowed in the context of ramsey_policy
+osr,taylor_iter,run1_message,SolvOpt warning: Iterations limit exceeded.
+osr,taylor_iter,optim_message,SolvOpt warning: Iterations limit exceeded.
+osr,unit_root_weighted,failed,0
+osr,unit_root_weighted,lastwarn,Matrix is singular to working precision.
+osr,unit_root_weighted,run1_message,SolvOpt error: Gradient does not exist (NaN is returned by <grad>). Choose another starting point.
+osr,unit_root_weighted,optim_message,SolvOpt error: Gradient does not exist (NaN is returned by <grad>). Choose another starting point.
+osr,start_no_solution,message,Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+osr,start_no_solution,failed,1
+osr,start_no_solution,lastwarn,
+osr,start_no_solution,run1_message,SolvOpt error: Gradient does not exist (NaN is returned by <grad>). Choose another starting point.
+osr,one_param,message,Output argument "f" (and possibly others) not assigned a value in the execution with "solvopt" function.
+osr,one_param,failed,1
+osr,one_param,lastwarn,

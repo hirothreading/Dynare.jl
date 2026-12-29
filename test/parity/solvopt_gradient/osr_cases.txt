@@ -1,0 +1,18 @@
+# The osr cases (opt_algo = 101 with analytic_derivation): name|model file of ../osr or ../analytic_derivation|macro definitions|flags|commands added at the end of the model file.
+# Flags: 7: needs the preprocessor of Dynare 7.2 (analytic_derivation_mode in osr); l: a target variable has a steady state other than zero, so that MATLAB minimizes
+# another objective (README.md); n: the search stops before its first step; m: it is stopped by MaxIter in its first iterations.
+basic|osr_example|||optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr(order=1,irf=0,opt_algo=101,analytic_derivation);
+two_params|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gamma_inf_ gammax0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation) y inflation;
+covariance|osr_example|||optim_weights; inflation 1; y 1; y,inflation 0.5; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+two_commands|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation,optim=('MaxIter',4)); osr_params gammac0 gamma_y_; osr(irf=0);
+optim_maxiter|osr_example||m|optim_weights; inflation 1; y 1; dummy_var 1; end; osr_params gammax0 gammac0 gamma_y_ gamma_inf_; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation,optim=('MaxIter',6));
+optim_all|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,analytic_derivation,optim=('MaxIter',40,'TolFun',1e-4,'TolX',1e-3,'SpaceDilation',3,'LBGradientStep',1e-6,'verbosity',0));
+kronecker|osr_example||7|optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation,analytic_derivation_mode=1);
+numerical|osr_example||7|optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation,analytic_derivation_mode=-2);
+unit_root_free|osr_example|-DROOT=1||optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+not_linear|osr_example|-DNL=1||stoch_simul(order=2,irf=0,noprint); optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+level|osr_level||l|optim_weights; inflation 1; y 1; r 0.1; inflation,r 0.2; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+taylor_iter|taylor_rule|-DCOSTPUSH=1|lm|stoch_simul(order=2,irf=0,noprint); optim_weights; pi 1; y_gap 0.05; end; osr_params alpha phi_y; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation,optim=('MaxIter',5));
+unit_root_weighted|osr_example|-DROOT=1||optim_weights; inflation 1; dummy_var 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+start_no_solution|osr_example||n|gammac0=-40; optim_weights; inflation 1; y 1; end; osr_params gammax0 gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);
+one_param|osr_example|||optim_weights; inflation 1; y 1; end; osr_params gammac0; osr(order=1,irf=0,opt_algo=101,silent_optimizer,analytic_derivation);

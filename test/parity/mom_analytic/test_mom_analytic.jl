@@ -388,6 +388,10 @@ ma_number(outcome, what) = parse(Float64, match(Regex("\\b$what = ([^; ]*)"), ou
                 @test split(matlab["newrat"], ';')[1:4] == split(matlab["newrat_analytic"], ';')[1:4]
                 a, b = results(small, interior, searching("mode_compute = 5")), results(small, interior, searching("mode_compute = 5, analytic_jacobian"))
                 @test a.mode == b.mode && a.fval == b.fval
+                # SolvOpt uses it: MATLAB's minimum (the parity of the search: ../solvopt_gradient)
+                r = results(small, interior, searching("mode_compute = 101, analytic_jacobian"))
+                @test ma_close([r.Q], [ma_number(matlab["solvopt_analytic"], "Q")])
+                @test only(only(r.stages).steps).exitflag == 1 && occursin("using analytical Jacobian", matlab["solvopt_analytic"])
                 # one of two optimizers uses it
                 r = results(small, interior, searching("mode_compute = 5, additional_optimizer_steps = [4], analytic_jacobian"))
                 @test [s.optimizer for s in only(r.stages).steps] == [5, 4]
@@ -414,7 +418,6 @@ ma_number(outcome, what) = parse(Float64, match(Regex("\\b$what = ([^; ]*)"), ou
                     @test occursin("requires the GMM option", message(plain, estimated, replace(option(name), "GMM" => "SMM")))
                     @test startswith(matlab[name == "analytic_jacobian" ? "smm_jacobian" : "smm"], "error: Dynare: preprocessing failed")
                 end
-                @test occursin("analytic_jacobian with the optimizer 101", message(small, interior, searching("mode_compute = 101, analytic_jacobian")))
                 @test occursin("13 (lsqnonlin", message(small, interior, searching("mode_compute = 13, analytic_jacobian")))
                 @test occursin("mode_compute = 1 (fmincon", message(small, interior, searching("mode_compute = 1, analytic_jacobian")))
                 @test occursin("mode_compute = 3 (fminunc", message(small, interior, searching("mode_compute = 3, analytic_jacobian")))

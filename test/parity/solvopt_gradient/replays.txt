@@ -1,0 +1,59 @@
+# The replays of solvopt.m with an exact gradient on analytic objectives: name|objective|gradient|start|flags|options
+# Objectives: ../solvopt/solvopt_objective.m; gradients: objective_gradient.m (SG_GRADIENTS in test_solvopt_gradient.jl), changed as the third field says.
+# Flags: o: what the routine prints is kept (replay_output.txt); n: the search stops before its first step; m: it is stopped by MaxIter in its first
+# iterations. The options are fields of MATLAB's options_.solveopt, on top of its defaults.
+rosenbrock|rosenbrock||-1.2 1|o|
+rosenbrock_tight|rosenbrock||-1.2 1||TolX=1e-9;TolFun=1e-12
+rosenbrock_5|rosenbrock||0.3 -0.4 0.5 0.6 -0.7||
+quadratic_2|quadratic||7 3|o|
+quadratic_10|quadratic||1 -2 3 -4 5 -6 7 -8 9 -10||
+zeros|quadratic||0 1 0||
+scales|scales||0.3 4 5||
+kink|kink||3 -2|o|
+kink_4|kink||3 -2 7 1||
+ravine|ravine||-1 2||MaxIter=60
+ravine_steep|ravine||1.02 1||TolX=1e-3;TolFun=1e-9
+corner|corner||4 -3 2||
+wall_inf|wall_inf||0.99 2|o|
+wall_big|wall_big||0.99 2|o|
+start_big|wall_big||1.05 2|on|
+wall_nan|wall_nan||0.5 2||
+start_inf|wall_inf||1.05 2|on|
+start_nan|wall_nan||1.05 2|n|
+cliff|cliff||0.9 3|o|
+cliff_far|cliff_far||2 3|o|
+waves|waves||9.3 -4.4|o|
+waves_3|waves||3.3 7.9 -5.2||
+unused|unused||2 -1 1.5|o|
+unused_4|unused||2 -1 30 7||
+plateau|plateau||2 -1 1.5|o|
+plateau_shift|plateau||0.41 1.6|o|TolX=0.01;TolFun=0.1
+flat|flat||0.7 -0.4||
+flat_far|flat||30 -20 4||
+tub|tub||4 -3|o|
+tub_3|tub||14 -3 0.7||
+constant|constant||4 -3|on|
+descent|descent||4 -3|o|
+steps|steps||-1.2 1|n|
+gradient_nan|quadratic|nan|2 -1 3|on|
+gradient_nan_one|quadratic|nan_one|2 -1 3|n|
+gradient_inf|quadratic|inf_one|2 -1 3|on|
+gradient_zero|quadratic|zero|2 -1 3|on|
+gradient_small|quadratic|small|2 -1 3|n|
+gradient_nan_later|quadratic|nan_below|2 -1 3|o|
+gradient_inf_later|quadratic|inf_below|2 -1 3|o|
+gradient_zero_later|quadratic|zero_below|2 -1 3|o|
+gradient_zero_beyond|quadratic|zero_between|2 -1 3|o|
+gradient_zero_one|quadratic|zero_one|2 -1 3|o|
+gradient_reversed|quadratic|reversed|2 -1 3|o|
+maxiter_1|rosenbrock||-1.2 1|om|MaxIter=1
+maxiter_7|rosenbrock||-1.2 1|m|MaxIter=7
+maxiter_half|quadratic||2 -1 30||MaxIter=7.5
+dilation_4|rosenbrock||-1.2 1||SpaceDilation=4
+dilation_1|rosenbrock||-1.2 1||SpaceDilation=1
+gradient_step|rosenbrock||-1.2 1||LBGradientStep=1e-7
+gradient_step_big|quadratic||2 -1 30||LBGradientStep=0.0005
+tolerances_loose|rosenbrock||0.3 -0.4 0.5 0.6 -0.7||TolX=0.5;TolFun=2
+display_5|quadratic||2 -1 30|o|verbosity=5
+display_0|kink||3 -2|o|verbosity=0
+silent|unused||2 -1 1.5|o|verbosity=-1

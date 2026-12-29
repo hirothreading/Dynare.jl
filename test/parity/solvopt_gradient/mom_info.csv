@@ -1,0 +1,35 @@
+# method_of_moments (GMM) with mode_compute = 101 and analytic_jacobian. Messages: section,case,kind,value.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+mom,small,failed,0
+mom,small,lastwarn,
+mom,small,run1_message,SolvOpt: Normal termination.
+mom,small,analytical_jacobian,1
+mom,small,parameters,stderr e;rho
+mom,ansch_prior,failed,0
+mom,ansch_prior,lastwarn,Your prior allows for correlations between structural shocks larger than +-1 and will not integrate to 1 due to truncation. Please change your prior!
+mom,ansch_prior,run1_message,SolvOpt: Normal termination.
+mom,ansch_prior,analytical_jacobian,1
+mom,ansch_prior,parameters,stderr e_r;stderr e_g;stderr e_z;corr e_r e_g;psi1;psi2;rhor;gamst
+mom,ansch_stages,failed,0
+mom,ansch_stages,lastwarn,
+mom,ansch_stages,run1_message,SolvOpt: Normal termination.
+mom,ansch_stages,run2_message,SolvOpt: Normal termination.
+mom,ansch_stages,run3_message,SolvOpt: Normal termination.
+mom,ansch_stages,analytical_jacobian,1
+mom,ansch_stages,parameters,stderr e_r;stderr e_g;stderr e_z;corr e_r e_g;psi1;psi2;rhor;gamst
+mom,sw_gmm,failed,0
+mom,sw_gmm,lastwarn,Some of the parameters have no value (ccs cinvs crdpi) when using run. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.
+mom,sw_gmm,run1_message,SolvOpt warning: Iterations limit exceeded.
+mom,sw_gmm,run2_message,SolvOpt warning: Iterations limit exceeded.
+mom,sw_gmm,analytical_jacobian,1
+mom,sw_gmm,parameters,stderr ea;stderr em;crhoa;csadjcost;chabb;cprobw;cprobp;crpi;crr
+mom,nkm_moments,failed,0
+mom,nkm_moments,lastwarn,Some of the parameters have no value (chi inombar) when using steady. If these parameters are not initialized in a steadystate file or a steady_state_model-block Dynare may not be able to solve the model. Note that simul perfect_foresight_setup and perfect_foresight_solver do not automatically call the steady state file.
+mom,nkm_moments,run1_message,SolvOpt warning: Iterations limit exceeded.
+mom,nkm_moments,analytical_jacobian,1
+mom,nkm_moments,parameters,varphip;phipi;phiy;h;rhos;rhoi;sigs;sigi
+mom,one_param,message,Output argument "f" (and possibly others) not assigned a value in the execution with "solvopt" function.
+mom,one_param,failed,1
+mom,one_param,lastwarn,
+mom,one_param,analytical_jacobian,0

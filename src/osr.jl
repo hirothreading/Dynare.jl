@@ -343,7 +343,7 @@ osr_annealing(bounds, names, huge_number) = (f, x0, options; rng) ->
 
 # SolvOpt: the options of the branch 101; it draws no random number
 osr_solvopt_options(state::OsrState) = solvopt_options_from_optim(state.optim; silent_optimizer = state.silent_optimizer, command = "osr")
-osr_solvopt(f, x0, options; rng) = solvopt(f, x0, options)
+osr_solvopt(f, x0, options; rng, gradient = nothing) = solvopt(f, x0, options; gradient = gradient)
 
 # the objective as each optimizer sees osr.objective, which always returns the exit flag 1. MATLAB's csminwel never stops with "Bad
 # initial parameter": the penalty of the first evaluation is given as a value
@@ -373,8 +373,8 @@ with the same options and variables. Ported from matlab/+osr/run.m (Dynare 7.2).
 Options: those of `stoch_simul`, and `opt_algo` (4, csminwel, the default; 2, simulated annealing; 8, Dynare's simplex; 9, CMA-ES; 101,
 SolvOpt, for two parameters or more; only 2 and 9 accept an `osr_params_bounds` block, the others raise an error), `optim`, `maxit` and `tolf` (deprecated; with csminwel only), `silent_optimizer`, `huge_number`. Once given they hold for the next `osr` commands, as in MATLAB, and so does `order`:
 without it, the order is that of the last `osr` or `stoch_simul`, or 2, which `optim_weights` doesn't accept.
-With `analytic_derivation` (`optim_weights` only) csminwel gets the analytic gradient ([`osr_gradient`](@ref)), from the derivatives of the solution of
-the mode `analytic_derivation_mode` ([`params_derivs`](@ref)); 2, 8 and 9 don't use a gradient, 101 with it raises an error. The option changes the gradient
+With `analytic_derivation` (`optim_weights` only) csminwel and SolvOpt get the analytic gradient ([`osr_gradient`](@ref)), from the derivatives of the solution of
+the mode `analytic_derivation_mode` ([`params_derivs`](@ref)); 2, 8 and 9 don't use a gradient. The option changes the gradient
 only: in MATLAB it also adds the products of the steady states to the variances in the objective. The preprocessor turns `planner_discount` into
 the value of the parameter `optimal_policy_discount_factor`.
 
@@ -430,7 +430,6 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_r
         state.analytic_derivation_mode in (0, 1, -1, -2) ||
             error("osr: analytic_derivation_mode = $(state.analytic_derivation_mode): the modes are 0, 1, -1 and -2")
         ss_options.loglinear && error("osr: the option loglinear is not supported by Dynare.jl with analytic_derivation")
-        state.opt_algo == 101 && error("osr: analytic_derivation with opt_algo = 101 (SolvOpt) is not supported by Dynare.jl yet")
     end
     planner && ss_options.loglinear && error("osr: the option loglinear is not supported by Dynare.jl with a planner_objective")
     isempty(state.parameters) && error("osr: there is no osr_params")
@@ -479,8 +478,9 @@ function osr!(context::Context, field::AbstractDict; minimize = nothing, cmaes_r
             (csminwel1, osr_csminwel_objective(f), osr_csminwel_options(state, length(x0)), stream)
         minimize === nothing && (minimize = optimizer)
         keywords = (rng = rng,)
-        if analytic && state.opt_algo == 4
-            info1 == 0 || error("osr: analytic_derivation: the objective has no gradient at the initial values of the parameters (error code $info1)")
+        if analytic && state.opt_algo in (4, 101)
+            # (SolvOpt stops there itself, with the exit flag -4, as in MATLAB)
+            info1 == 0 || state.opt_algo == 101 || error("osr: analytic_derivation: the objective has no gradient at the initial values of the parameters (error code $info1)")
             keywords = (rng = rng, gradient = osr_gradient(context, ss_options, state.analytic_derivation_mode))
         end
         runtime = @elapsed (result = minimize(objective, x0, optimizer_options; keywords...))

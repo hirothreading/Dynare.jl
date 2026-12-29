@@ -1,0 +1,8 @@
+# The method_of_moments cases (GMM at order 1, mode_compute = 101 with analytic_jacobian): name|model file of ../mom_analytic or of this folder|flags|options that
+# replace 'mode_compute = <number>' in its command. Flags: m: the searches are stopped by MaxIter in their first iterations.
+small|small||mode_compute = 101
+ansch_prior|ansch_prior||mode_compute = 101
+ansch_stages|ansch_stages||mode_compute = 101
+sw_gmm|sw_gmm|m|mode_compute = 101
+nkm_moments|nkm_gmm|m|mode_compute = 101, analytic_jacobian, optim = ('MaxIter', 5)
+one_param|small_one||mode_compute = 101

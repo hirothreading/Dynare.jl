@@ -333,12 +333,10 @@ function check_mom_options(o::MomOptions)
 end
 
 # The optimizers that use analytic_jacobian: 1, 3, 4, 13 and 101 in MATLAB (options_mom_.mom.analytic_jacobian_optimizers), of which Dynare.jl gives the
-# gradient to csminwel (4). The others don't use it in MATLAB either.
-const MOM_ANALYTIC_JACOBIAN_OPTIMIZERS = (4,)
+# gradient to csminwel (4) and SolvOpt (101). The others don't use it in MATLAB either.
+const MOM_ANALYTIC_JACOBIAN_OPTIMIZERS = (4, 101)
 uses_analytic_jacobian(options::MomOptions, optimizer::Int) = options.analytic_jacobian && optimizer in MOM_ANALYTIC_JACOBIAN_OPTIMIZERS
 function check_analytic_jacobian(optimizers::Vector{Int})
-    101 in optimizers &&
-        error("method_of_moments: analytic_jacobian with the optimizer 101 (SolvOpt) is not supported by Dynare.jl yet (only with 4, csminwel)")
     others = unique(filter(!in(MOM_ANALYTIC_JACOBIAN_OPTIMIZERS), optimizers))
     isempty(others) ||
         @info "method_of_moments: the option analytic_jacobian has no effect with the optimizer(s) $(join(others, ", ")) (as in MATLAB Dynare)"

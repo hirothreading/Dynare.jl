@@ -1,0 +1,11 @@
+# The estimation cases (mode_compute = 101 with analytic_derivation): name|model file of ../analytic_derivation, ../simplex or ../solvopt|flags|options of the estimation command.
+# Flags: z: the three parameters of Smets and Wouters (2007) without a value (ccs, cinvs, crdpi, which the model doesn't use) are set to 0, so that MATLAB keeps
+# analytic_derivation_mode = 0 (README.md); m: the search is stopped by MaxIter in its first iterations; d: the derivatives are finite differences in MATLAB (mode -2).
+sw_four_iter|sw_four|zm|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101, optim=('MaxIter',4)
+sw_four_all|sw_four|z|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101
+sw_four_options|sw_four|z|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101, kalman_algo=2, optim=('TolX',1e-4,'TolFun',1e-5,'SpaceDilation',2)
+sw_four_unset|sw_four|d|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101
+sw_all_iter|sw2007|zm|datafile='usmodel_data.csv', first_obs=1, mode_compute=101, optim=('MaxIter',5)
+nkm_iter|nkm|md|datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=101, optim=('MaxIter',5)
+nkm_all|nkm|d|datafile='nkm_data.csv', first_obs=1, nobs=120, mode_compute=101
+sw_one|sw_one|z|datafile='usmodel_data.csv', first_obs=1, nobs=80, mode_compute=101
