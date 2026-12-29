@@ -158,6 +158,11 @@ end
 # bayesian_irf, moments_varendo, sub_draws and the MCMC part of the estimation command (after
 # EstimationOptions, which it uses)
 include("posterior_analysis.jl")
+# the samplers hssmc, dsmh and dime_mcmc
+include("smc_samplers.jl")
+include("hssmc.jl")
+include("dsmh.jl")
+include("dime.jl")
 include("estimation_steps.jl")
 include("mcmc_restart.jl")
 include("recursive_estimation.jl")
@@ -461,7 +466,10 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # the posterior sampler (slice_sampler.jl)
     sampler = posterior_sampler_options(get(opt, "posterior_sampling_method", "random_walk_metropolis_hastings"),
                                         get(opt, "posterior_sampler_options", ""))
-    if sampler isa SliceOptions
+    smc = sampler isa SMCSamplerOptions      # smc_samplers.jl
+    if smc
+        smc_estimation_options!(context, opt, sampler)
+    elseif sampler isa SliceOptions
         # dynare_estimation_init.m
         if opt["prior_trunc"] == 0
             println("\ndynare_estimation_init: slice requires bounded support. Setting options_.prior_trunc=1e-10.")
@@ -666,7 +674,10 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # analyses (dynare_estimation_1.m)
     mcmc = options.mcmc_replic > 0 || options.load_mh_file || options.mh_recover
     results.estimation.convergence = nothing
-    if mcmc
+    delete!(context.workspaces, :smc_sampler)
+    if smc
+        estimation_smc!(context, observations, varobs, sampler, options, forecast_var_list)
+    elseif mcmc
         context.workspaces[:posterior_sampler] = sampler
         try
             loaded = estimation_mcmc!(context, observations, varobs, mode, mode_covariance, options, forecast_var_list; mcmc_mode = mcmc_mode)
@@ -700,25 +711,26 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
         results.estimation.posterior_smoother = nothing
         return nothing
     end
-    if mcmc && options.smoother
+    # with a sampler that starts from the prior (smc) MATLAB runs the classical smoother and forecast too, at the posterior mean (mh_replic is 0)
+    if mcmc && options.smoother && !smc
         set_estimated_parameters!(context, θ)
     elseif !options.frequentist_smoother
-        options.forecast > 0 && !mcmc &&
+        options.forecast > 0 && (!mcmc || smc) &&
             error("estimation: the forecast option needs the smoother, which frequentist_smoother = false turns off")
         set_estimated_parameters!(context, θ)
-        mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
+        smc || mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
     else
         s0 = results.estimation.smoother
         estimation_smoother!(context, θ, observations, varobs, options; observed_constant = data_mean)
-        mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
+        smc || mcmc && (!isempty(options.filter_step_ahead) || options.forecast > 0) || (results.estimation.posterior_smoother = nothing)
         # save_display_classical_smoother_results.m: the smoother's graphs (if it ran)
         results.estimation.smoother !== s0 &&
             plot_classical_smoother_results!(context, observations, data_mean, options)
     end
     # dynare_estimation_1.m: the classical forecast after the smoother, without MCMC
-    options.forecast > 0 && !mcmc &&
+    options.forecast > 0 && (!mcmc || smc) &&
         estimation_forecast!(context, options.forecast, options.conf_sig, forecast_var_list)
-    options.frequentist_smoother && !(mcmc && options.smoother) && select_smoother_variables!(context, options, forecast_var_list, previous_smoother)
+    options.frequentist_smoother && !(mcmc && options.smoother && !smc) && select_smoother_variables!(context, options, forecast_var_list, previous_smoother)
     return nothing
 end
 

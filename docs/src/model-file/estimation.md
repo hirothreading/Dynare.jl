@@ -337,11 +337,43 @@ ended ("mh_recover option not required!").
 - `posterior_sampling_method = NAME`
 
 The sampler of the posterior distribution:
-`'random_walk_metropolis_hastings'` (the default) or `'slice'`, the
-slice sampler (Neal, 2003; Planas and Rossi, 2014). Dynare's other
+`'random_walk_metropolis_hastings'` (the default), `'slice'`, the
+slice sampler (Neal, 2003; Planas and Rossi, 2014), or one of three
+samplers that start from draws of the prior: `'hssmc'` (the sequential
+Monte Carlo of Herbst and Schorfheide, 2014), `'dsmh'` (the dynamic
+striated Metropolis-Hastings of Waggoner, Wu and Zha, 2016) and
+`'dime_mcmc'` (the ensemble sampler of Boehl, 2022). Dynare's other
 samplers (`'tailored_random_block_metropolis_hastings'`,
-`'independent_metropolis_hastings'`, `'dime_mcmc'`, `'hssmc'`,
-`'dsmh'`, `'online'`) raise an error.
+`'independent_metropolis_hastings'`, `'online'`) raise an error.
+
+The samplers that start from the prior need no posterior mode:
+`mode_compute`, `mh_replic`, `mh_nblocks`, `mh_drop` and `load_mh_file`
+have no effect, and there are no convergence diagnostics. They evaluate
+the posterior of their particles in parallel when Julia runs with
+several threads (`julia --threads=auto`); the draws don't depend on the
+number of threads. `'hssmc'` and `'dsmh'` estimate the log marginal
+data density. The posterior statistics, `bayesian_irf`,
+`moments_varendo`, `smoother` and `forecast` use their draws as those
+of an MCMC. Details are in `Dynare.smc_sampler_results()`. Their options
+in `posterior_sampler_options`, with the default values:
+
+    - `'hssmc'`: `'particles'` (20000), `'steps'` (25), the number of
+      tempering stages, `'lambda'` (2), the curvature of their schedule,
+      `'scale'` (0.5) and `'target'` (0.25), the first scale of the
+      proposal and the acceptance rate it is tuned to;
+    - `'dsmh'`: `'H'` (25), the number of stages, `'N'` (200) draws kept
+      in each of `'G'` (10) groups, one out of `'tau'` (10), `'M'` (20)
+      striations, `'K'` (10) iterations of each group to tune the scale to
+      an acceptance rate between `'alpha0'` (0.2) and `'alpha1'` (0.3);
+    - `'dime_mcmc'`: `'niter'` (1500) iterations of `'nchain'` (five times
+      the number of parameters) chains, of which the last `'tune'`
+      (`50000/nchain`) and one more are kept, `'aimh_prob'` (0.1),
+      `'df_proposal_dist'` (10) and `'rho'` (0.999) for the global
+      proposal, `'gamma'` (`2.38/sqrt(2n)`) and `'sigma'` (1e-5) for the
+      local one. It sets `prior_trunc` to 0. As in MATLAB Dynare 7.2 its
+      acceptance ratio leaves out the Jacobian of the transformation of
+      the bounded parameters, so that its draws are not exactly from the
+      posterior: prefer another sampler until this is settled.
 
 The slice sampler draws the parameters one after the other, each from
 its conditional distribution, and has no scale to tune: every draw is

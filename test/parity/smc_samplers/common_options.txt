@@ -1,0 +1,3 @@
+# The options <o> of cases.txt for the models whose name starts with the first word.
+sw|datafile='usmodel_data.csv', first_obs=1, nobs=80, plot_priors=0, nograph
+nkm|datafile='nkm_data.csv', first_obs=1, nobs=60, plot_priors=0, nograph

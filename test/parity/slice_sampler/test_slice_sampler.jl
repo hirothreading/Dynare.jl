@@ -504,7 +504,7 @@ end
         @test_throws "Rotated slice cannot start" run(with("'rotated',1"))
         @test_throws "is inconsistent with mode_compute=0 or empty mode_file" run(x -> with("'slice_initialize_with_mode',1")(replace(x, "mode_compute=5" => "mode_compute=0")))
         @test_throws "of the option mode_files does not exist" run(with("'mode_files','nothing'"))
-        @test_throws "posterior_sampling_method = 'dsmh' is not supported yet" run(x -> replace(x, "'slice'" => "'dsmh'"))
+        @test_throws "posterior_sampling_method = 'independent_metropolis_hastings' is not supported yet" run(x -> replace(x, "'slice'" => "'independent_metropolis_hastings'"))
         @test_throws "of the option scale_file does not exist" run(x -> replace(x, "'slice'" => "'random_walk_metropolis_hastings', posterior_sampler_options=('scale_file','nothing')"))
         # without an MCMC the sampler plays no part: the smoother or the mode search as usual (here nothing: mode_compute = 0)
         context = run(x -> replace(x, "mode_compute=5" => "mode_compute=0", "mh_replic=50" => "mh_replic=0"))

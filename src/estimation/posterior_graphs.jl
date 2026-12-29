@@ -787,6 +787,8 @@ end
 function trace_plot_chains(context::Context, blck, what::AbstractString)
     chains = context.results.model_results[1].estimation.mh_chains
     chains === nothing && error("$what: there are no MCMC draws (run an estimation with mh_replic > 0 or load_mh_file first)")
+    smc = smc_sampler_results(context)
+    smc !== nothing && smc.method == "dime_mcmc" && error("$what:: DIME does not support the $what command")
     b = collect(Int, vec([blck;]))
     nblck = size(chains.draws, 3)
     (isempty(b) || any(x -> x < 1 || x > nblck, b)) &&

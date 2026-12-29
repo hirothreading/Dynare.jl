@@ -387,7 +387,18 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
     # oo_.posterior_density and, unless nograph, PlotPosteriorDistributions (posterior_graphs.jl)
     loaded === nothing && posterior_distributions!(context, options)
 
-    # the posterior analyses, at sub_draws draws (set_number_of_subdraws.m)
+    posterior_analyses!(context, observations, varobs, options, var_list)
+    return loaded
+end
+
+"""
+    posterior_analyses!(context, observations, varobs, options, var_list)
+
+The posterior analyses of the `estimation` command at `sub_draws` of the draws in `results.estimation.mh_chains` (set_number_of_subdraws.m,
+dynare_estimation_1.m, Dynare 7.2): see [`estimation_mcmc!`](@ref).
+"""
+function posterior_analyses!(context::Context, observations, varobs, options::EstimationOptions, var_list::Vector{String})
+    results = context.results.model_results[1]
     chains = results.estimation.mh_chains
     replic, npar, nblck = size(chains.draws)
     B, error_flag, _ = posterior_number_of_subdraws(replic, nblck, options.mcmc_drop, options.sub_draws,
@@ -400,13 +411,13 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
     if B == 0
         options.display && (options.bayesian_irf || options.moments_varendo || pps) &&
             println("Estimation::mcmc: sub_draws was set to 0. Skipping posterior computations.")
-        return loaded
+        return nothing
     end
     occbin = !isempty(context.work.occbin.constraints)
     endo = String.(get_endogenous(context.symboltable))
     # check_list_of_variables.m (MATLAB without interaction): all the original endogenous variables
     variables = isempty(var_list) ? endo[1:context.models[1].original_endogenous_nbr] : var_list
-    max_nruns = mh_max_nruns(npar, MHOptions(; mh_kw...))
+    max_nruns = mh_max_nruns(npar, MHOptions())
     nonlinear = options.order > 1 ? (pruning = options.pruning,) : NamedTuple()
     if options.bayesian_irf
         error_flag && error("Estimation::mcmc: I cannot compute the posterior IRFs!")
@@ -452,5 +463,5 @@ function estimation_mcmc!(context::Context, observations, varobs, mode, mode_cov
         plot_posterior_smoother!(context, results.estimation.posterior_smoother, variables, options)
         results.estimation.smoother = nothing
     end
-    return loaded
+    return nothing
 end

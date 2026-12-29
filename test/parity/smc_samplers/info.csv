@@ -1,0 +1,66 @@
+# Texts of the cases of cases.txt and behaviour.txt: case,kind,text.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+hs_four,failed,
+hs_four,parameters,stderr ea stderr em cprobp crpi
+hs_four,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_options,failed,
+hs_options,parameters,stderr ea stderr em cprobp crpi
+hs_options,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_trunc,failed,
+hs_trunc,parameters,stderr ea stderr em cprobp crpi
+hs_trunc,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_full,failed,
+hs_full,parameters,stderr ea stderr eb stderr eg stderr eqs stderr em stderr epinf stderr ew crhoa crhob crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa
+hs_full,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_nkm,failed,
+hs_nkm,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+hs_nkm,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_post,failed,
+hs_post,parameters,stderr ea stderr em cprobp crpi
+hs_post,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density PosteriorIRF PosteriorTheoreticalMoments Constant MeanForecast PointForecast Smoother SmoothedVariables UpdatedVariables SmoothedShocks forecast time
+ds_four,failed,
+ds_four,parameters,stderr ea stderr em cprobp crpi
+ds_four,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+ds_options,failed,
+ds_options,parameters,stderr ea stderr em cprobp crpi
+ds_options,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+ds_nkm,failed,
+ds_nkm,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+ds_nkm,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+dm_four,failed,
+dm_four,parameters,stderr ea stderr em cprobp crpi
+dm_four,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior lprob posterior_mode posterior_std_at_mode posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+dm_options,failed,
+dm_options,parameters,stderr ea stderr em cprobp crpi
+dm_options,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior lprob posterior_mode posterior_std_at_mode posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+dm_full,failed,
+dm_full,parameters,stderr ea stderr eb stderr eg stderr eqs stderr em stderr epinf stderr ew crhoa crhob crhog crhoqs crhoms crhopinf crhow cmap cmaw csadjcost csigma chabb cprobw csigl cprobp cindw cindp czcap cfc crpi crr cry crdy constepinf constebeta constelab ctrend cgy calfa
+dm_full,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior lprob posterior_mode posterior_std_at_mode posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+dm_nkm,failed,
+dm_nkm,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+dm_nkm,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior posterior_mode posterior_std_at_mode posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+hs_pkf,failed,
+hs_pkf,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+hs_pkf,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density occbin Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+ds_ivf,failed,
+ds_ivf,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+ds_ivf,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density occbin Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+dm_pkf,failed,
+dm_pkf,parameters,varphip phipi phiy h rhos rhoi sigz sigs sigi
+dm_pkf,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior lprob posterior_mode posterior_std_at_mode posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density occbin Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+few,failed,Matrix must be positive definite.
+one_step,failed,
+one_step,parameters,stderr ea stderr em cprobp crpi
+one_step,fields,dynare_version exo_simul endo_simul dr exo_steady_state exo_det_steady_state exo_det_simul initval_series initial_steady_state initial_exo_steady_state gui steady_state prior posterior MarginalDensity posterior_mean posterior_hpdinf posterior_hpdsup posterior_median posterior_variance posterior_std posterior_deciles posterior_density Smoother SmoothedVariables UpdatedVariables SmoothedShocks time
+overflow,failed,Matrix must be positive definite.
+indivisible,failed,check_posterior_sampler_options:: DSMH requires M to divide N*G = 25 evenly.
+dsmh_irf,failed,Output argument "pdraws" (and possibly others) not assigned a value in the execution with "get_posterior_subsample" function.
+dsmh_smoother,failed,Operands to the logical AND (&&) and OR (||) operators must be convertible to logical scalar values. Use the ANY or ALL functions to reduce operands to logical scalar values.
+nchain5,failed,check_posterior_sampler_options:: DIME requires nchain to be at least 6 (got 5). The algorithm needs at least 2 chains per half-ensemble for differential evolution proposals.
+nchain6,failed,First input must be a positive scalar integer value IMAX, or two integer values [IMIN IMAX] with IMIN less than or equal to IMAX.
+tune_large,failed,dime: number of ensemble iterations to keep (tune=5) exceeds number of iterations (niter=4)!
+tune_niter,failed,Index in position 1 is invalid. Array indices must be positive integers or logical values.
+default_tune,failed,dime: number of ensemble iterations to keep (tune=2500) exceeds number of iterations (niter=4)!
+all_particles,failed,Operands to the logical AND (&&) and OR (||) operators must be convertible to logical scalar values. Use the ANY or ALL functions to reduce operands to logical scalar values.
+dime_ivf,failed,Too many input arguments.

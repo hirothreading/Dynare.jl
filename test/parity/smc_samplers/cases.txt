@@ -1,0 +1,21 @@
+# The estimation cases of the test: name|model|options of the estimation command (<o>: the common options of the model, common_options.txt).
+# hssmc
+hs_four|sw_four|<o>, kalman_algo=2, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',12,'lambda',5,'particles',100)
+hs_options|sw_uniform|<o>, kalman_algo=2, mode_compute=5, mh_replic=300, mh_drop=0.7, mh_conf_sig=0.8, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',4,'lambda',1.5,'particles',50,'scale',0.8,'target',0.4,'foo',1)
+hs_trunc|sw_four|<o>, kalman_algo=2, prior_trunc=0.001, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',12,'particles',80,'lambda',5)
+hs_full|sw_full|datafile='usmodel_data.csv', first_obs=71, nobs=30, plot_priors=0, nograph, kalman_algo=2, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',22,'particles',220,'lambda',6,'scale',0.12)
+hs_nkm|nkm_linear|<o>, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',8,'lambda',4,'particles',80)
+hs_post|sw_four|<o>, kalman_algo=2, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',12,'lambda',5,'particles',70), sub_draws=40, smoother, forecast=4, bayesian_irf, irf=5, moments_varendo, ar=1
+# dsmh
+ds_four|sw_four|<o>, kalman_algo=2, posterior_sampling_method='dsmh', posterior_sampler_options=('H',12,'N',10,'G',8,'M',4,'K',8,'tau',3)
+ds_options|sw_uniform|<o>, kalman_algo=2, mode_compute=5, mh_replic=300, mh_drop=0.7, mh_conf_sig=0.8, posterior_sampling_method='dsmh', posterior_sampler_options=('H',10,'N',12,'G',6,'M',3,'K',5,'tau',2,'alpha0',0.25,'alpha1',0.45,'foo',1)
+ds_nkm|nkm_linear|<o>, posterior_sampling_method='dsmh', posterior_sampler_options=('H',10,'N',8,'G',8,'M',4,'K',5,'tau',2)
+# dime_mcmc
+dm_four|sw_four|<o>, kalman_algo=2, prior_trunc=0.001, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('niter',30,'tune',12)
+dm_options|sw_uniform|<o>, kalman_algo=2, mode_compute=5, mh_replic=300, mh_drop=0.7, mh_conf_sig=0.8, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',13,'niter',25,'tune',9,'gamma',0.5,'sigma',1e-4,'aimh_prob',0.5,'df_proposal_dist',5,'rho',0.9,'foo',1)
+dm_full|sw_full|<o>, kalman_algo=2, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',80,'niter',12,'tune',3,'aimh_prob',0.2)
+dm_nkm|nkm_linear|<o>, nodiagnostic, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',30,'niter',20,'tune',5,'aimh_prob',0.3)
+# OccBin: the piecewise Kalman filter and the inversion filter
+hs_pkf|nkm_pkf|datafile='nkm_data.csv', first_obs=36, nobs=16, plot_priors=0, nograph, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',5,'lambda',4,'particles',40)
+ds_ivf|nkm_ivf|datafile='nkm_data.csv', first_obs=36, nobs=16, plot_priors=0, nograph, posterior_sampling_method='dsmh', posterior_sampler_options=('H',7,'N',8,'G',6,'M',4,'K',4,'tau',1)
+dm_pkf|nkm_pkf|datafile='nkm_data.csv', first_obs=36, nobs=16, plot_priors=0, nograph, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',22,'niter',4,'tune',2,'aimh_prob',0.4)

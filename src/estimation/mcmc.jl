@@ -1011,7 +1011,6 @@ function store_mh_parameter_statistics!(ep::EstimatedParameters, stats::MHPoster
 end
 
 function display_mh_results(context::Context, options::MHOptions)
-    ep = context.work.estimated_parameters
     stats = context.results.model_results[1].estimation.mh_statistics
     for (b, a) in enumerate(stats.acceptance_ratio)
         println("Acceptance ratio chain $b: $(round(a, digits = 4))")
@@ -1025,10 +1024,16 @@ function display_mh_results(context::Context, options::MHOptions)
     println("ESTIMATION RESULTS")
     println()
     @printf("Log data density (Modified Harmonic Mean) is %f.\n", stats.log_marginal_density_mhm)
+    display_posterior_statistics(context, stats, options.conf_sig)
+end
+
+# the table of the posterior statistics of the parameters
+function display_posterior_statistics(context::Context, stats::MHPosteriorStatistics, conf_sig::Real)
+    ep = context.work.estimated_parameters
     names = get_parameter_names(ep)
     table = Matrix{Any}(undef, length(names) + 1, 5)
     table[1, :] .= ["Parameter", "Prior mean", "Post. mean",
-                    "$(round(Int, 100 * options.conf_sig))% HPD interval", "Prior stdev"]
+                    "$(round(Int, 100 * conf_sig))% HPD interval", "Prior stdev"]
     for (i, n) in enumerate(names)
         p1, p2 = declared_prior_moments(ep, i)
         table[i+1, :] .= [n, p1, stats.mean[i], ClosedInterval(stats.hpd_lb[i], stats.hpd_ub[i]), p2]
