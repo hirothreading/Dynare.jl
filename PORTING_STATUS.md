@@ -561,6 +561,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     of the rounds (PKF 1.10 ms under each, inversion filter 0.59 ms; MATLAB 64.6 and 99.1 ms), with values that differ by 1e-12
     to 3e-12 between the versions. The MCMC, the mode search and Smets and Wouters were not timed under 1.13.6. Estimation at
     orders 2 and 3 is new and has no timing against MATLAB yet.
+  - **Merged into `main` on 2026-12-29** (the user's yes): the second to fifth batches of phase 6 (`followups-2027-01-06` to `-09`,
+    one line of history, a fast-forward to `5b67ffd`); `main` pushed to the fork and the four branches deleted on the Mac mini,
+    the Mac Pro and the fork.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
