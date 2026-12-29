@@ -1,0 +1,34 @@
+# name | model | macro variable | posterior_sampler_options | the other options of estimation (the data are added): what MATLAB does with these commands (make_behaviour.m)
+missing_errors | nkm | ERRORS = 0 | 'particles',20 | order=1
+two_errors | nkm | ERRORS = 2 | 'particles',20 | order=1
+missing_errors_order2 | nkm | ERRORS = 0 | 'particles',20 | order=2
+missing_data | nkm_missing | - | 'particles',20 | order=1
+no_shock | nkm | NO_SHOCK = 1 | 'particles',20 | order=1
+order4 | nkm_online | - | 'particles',20 | order=4
+loglinear | nkm_online | - | 'particles',20 | order=1, loglinear
+initialization4 | nkm_online | - | 'particles',20 | order=1, nonlinear_filter_initialization=4
+unit_root | small | UNIT = 1 | 'particles',40 | order=1
+unit_root_init3 | small | UNIT = 1 | 'particles',40 | order=1, nonlinear_filter_initialization=3
+delta_one | nkm_online | - | 'particles',20,'liu_west_delta',1 | order=1
+delta_small | nkm_online | - | 'particles',20,'liu_west_delta',0.15 | order=1
+delta_quarter | nkm_online | - | 'particles',60,'liu_west_delta',0.25 | order=1
+one_try | nkm_online | - | 'particles',20,'liu_west_max_resampling_tries',1 | order=1
+second_fifty | nkm_online | - | 'particles',50,'second_resampling',1 | order=1
+four_particles | nkm_online | - | 'particles',4 | order=1
+unknown_option | nkm_online | - | 'particles',40,'no_such_option',1 | order=1
+filter_delta_negative | nkm_online | - | 'particles',20 | order=2, number_of_particles=50, particle_filter_options=('liu_west_delta',-1)
+filter_sampler | nkm_online | - | 'particles',40 | order=2, number_of_particles=50, particle_filter_options=('posterior_sampler','DSMH')
+filter_sampler_unknown | nkm_online | - | 'particles',20 | order=2, number_of_particles=50, particle_filter_options=('posterior_sampler','online')
+order1_filter_options | nkm_online | - | 'particles',40 | order=1, number_of_particles=50, particle_filter_options=('pruning',true)
+smoother_order2 | nkm_online | - | 'particles',40 | order=2, number_of_particles=50, smoother
+smoother_all | nkm_online | - | 'particles',40 | order=1, smoother
+forecast_all | nkm_online | - | 'particles',40 | order=1, forecast=2
+smoother_subdraws | nkm_online | - | 'particles',40 | order=1, smoother, sub_draws=10
+smoother_many_subdraws | nkm_online | - | 'particles',40 | order=1, smoother, sub_draws=41
+no_subdraws | nkm_online | - | 'particles',40 | order=1, smoother, sub_draws=0, bayesian_irf
+bayesian_irf | nkm_online | - | 'particles',40 | order=1, bayesian_irf
+moments | nkm_online | - | 'particles',40 | order=1, moments_varendo
+load | nkm_online | - | 'particles',40 | order=1, load_mh_file, moments_varendo
+search_and_mcmc | nkm_online | - | 'particles',40 | order=1, mode_compute=4, mh_replic=100, mh_nblocks=1, mode_check
+liu_west_original | liu_west | - | 'particles',100 | order=3, filter_algorithm=nlkf, proposal_approximation=montecarlo
+posterior_mode | nkm_online | - | 'particles',40 | order=1, mh_posterior_mode_estimation

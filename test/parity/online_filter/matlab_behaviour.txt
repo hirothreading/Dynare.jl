@@ -1,0 +1,111 @@
+# What MATLAB does with the commands of behaviour_cases.txt.
+# Written by make_behaviour.m; do not edit. Dynare 7.2, MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+missing_errors
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 119
+two_errors
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 119
+  last warning: Matrix is singular to working precision.
+missing_errors_order2
+  error: initial_estimation_checks:: particle filtering requires measurement error on the observables
+  in initial_estimation_checks, line 117
+missing_data
+  error: Liu & West online filter: unable to solve the model.
+  in online_auxiliary_filter, line 255
+no_shock
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 217
+order4
+  error: Unrecognized function or variable 'pruning'.
+  in non_linear_dsge_likelihood, line 137
+loglinear
+  error: The loglinearization of the model cannot be performed, because the steady state is not strictly positive.
+  in print_info, line 33
+initialization4
+  error: Unknown initialization option!
+  in solve_model_for_online_filter, line 144
+unit_root
+  error: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+  in print_info, line 33
+unit_root_init3
+  error: Blanchard & Kahn conditions are not satisfied: no stable equilibrium.
+  in print_info, line 33
+delta_one
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 119
+delta_small
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 119
+delta_quarter
+  error: Output argument "ReducedForm" (and possibly others) not assigned a value in the execution with "solve_model_for_online_filter" function.
+  in online_auxiliary_filter, line 127
+one_try
+  error: Liu & West online filter: unable to solve the model.
+  in online_auxiliary_filter, line 255
+second_fifty
+  error: Array indices must be positive integers or logical values.
+  in online_auxiliary_filter, line 279
+four_particles
+  error: Matrix must be positive definite.
+  in online_auxiliary_filter, line 119
+unknown_option
+  runs
+  oo_: SmoothedMeasurementErrors, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+  last warning: online: Unknown option (no_such_option)!
+filter_delta_negative
+  error: check_particle_filter_options:: the liu_west_delta option takes a positive argument
+  in check_particle_filter_options, line 110
+filter_sampler
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+filter_sampler_unknown
+  error: check_particle_filter_options:: the proposal_distribution option to estimation takes either Herbst_Schorfheide or Herbst_Schorfheide as options
+  in check_particle_filter_options, line 55
+order1_filter_options
+  runs
+  oo_: SmoothedMeasurementErrors, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+smoother_order2
+  error: Estimation::mcmc: Particle Smoothers are not yet implemented.
+  in dynare_estimation_1, line 577
+smoother_all
+  error: Operands to the logical AND (&&) and OR (||) operators must be convertible to logical scalar values. Use the ANY or ALL functions to reduce operands to logical scalar values.
+  in GetAllPosteriorDraws, line 69
+forecast_all
+  error: Operands to the logical AND (&&) and OR (||) operators must be convertible to logical scalar values. Use the ANY or ALL functions to reduce operands to logical scalar values.
+  in GetAllPosteriorDraws, line 69
+smoother_subdraws
+  error: Output argument "pdraws" (and possibly others) not assigned a value in the execution with "get_posterior_subsample" function.
+  in prior_posterior_statistics, line 212
+smoother_many_subdraws
+  error: Estimation::mcmc: I cannot compute the posterior statistics!
+  in dynare_estimation_1, line 572
+no_subdraws
+  runs
+  oo_: SmoothedMeasurementErrors, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+bayesian_irf
+  error: Output argument "pdraws" (and possibly others) not assigned a value in the execution with "get_posterior_subsample" function.
+  in PosteriorIRF, line 160
+moments
+  error: check_posterior_analysis_data:: case should not happen. Please contact the developers
+  in posterior_analysis/select_posterior_draws, line 166
+load
+  error: check_posterior_analysis_data:: case should not happen. Please contact the developers
+  in posterior_analysis/select_posterior_draws, line 166
+search_and_mcmc
+  runs
+  oo_: SmoothedMeasurementErrors, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+liu_west_original
+  runs
+  oo_: dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0
+posterior_mode
+  runs
+  oo_: SmoothedMeasurementErrors, SmoothedShocks, SmoothedVariables, Smoother, UpdatedVariables, dr, dynare_version, endo_simul, exo_det_simul, exo_det_steady_state, exo_simul, exo_steady_state, gui, initial_exo_steady_state, initial_steady_state, initval_series, posterior, posterior_deciles, posterior_density, posterior_hpdinf, posterior_hpdsup, posterior_mean, posterior_median, posterior_std, posterior_variance, prior, steady_state, time
+  options_: mode_compute 0, mh_replic 0, cova_compute 0

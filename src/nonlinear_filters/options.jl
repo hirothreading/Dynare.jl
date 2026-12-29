@@ -87,8 +87,14 @@ function nonlinear_filter_options(particle::AbstractDict, order::Integer; prunin
         elseif key in ("mixture_state_variables", "mixture_structural_shocks", "mixture_measurement_shocks")
             check(number() > 0 && isinteger(number()), "$key option takes a positive integer")
             kw[Symbol(key)] = Int(number())
-        elseif key in ("liu_west_delta", "posterior_sampler")
-            error("estimation: particle_filter_options: '$key' belongs to the online filter (posterior_sampling_method = 'online'), which is not supported yet")
+        elseif key == "liu_west_delta"
+            check(number() > 0, "liu_west_delta option takes a positive argument")
+            @warn "estimation: particle_filter_options: liu_west_delta has no effect (as in MATLAB Dynare 7.2): the online filter (posterior_sampling_method = 'online') reads " *
+                  "that of posterior_sampler_options"
+        elseif key == "posterior_sampler"
+            v isa AbstractString && lowercase(v) in ("herbst_schorfheide", "dsmh") ||
+                error("check_particle_filter_options:: the posterior_sampler option takes either Herbst_Schorfheide or DSMH")
+            @warn "estimation: particle_filter_options: posterior_sampler has no effect (as in MATLAB Dynare 7.2): the sampler is that of posterior_sampling_method"
         else
             @warn "check_particle_filter_options: Unknown option ($key)!"
         end

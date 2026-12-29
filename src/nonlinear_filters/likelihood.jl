@@ -195,6 +195,8 @@ effect, as in MATLAB: `lik_init` only gives the criterion for the unit roots, 1 
 function nonlinear_estimation_options(context::Context, options::EstimationOptions; prior_start::Bool = false)
     if options.order == 1
         ignored = unique(particle_option_name.(sort(collect(keys(options.particle)))))
+        # (the online filter reads these two at order 1 too: online_filter_settings)
+        options.posterior_sampling_method == "online" && setdiff!(ignored, ["nonlinear_filter_initialization", "resampling_threshold"])
         isempty(ignored) || @info "estimation: $(join(ignored, ", ")): no effect with order = 1 (as in MATLAB Dynare)"
         return options
     end

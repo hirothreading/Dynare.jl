@@ -450,7 +450,10 @@ end
     end
     # options that Dynare.jl refuses
     refused(options) = pf_error(() -> pf_run("b_refused", "nkm", "-", "estimation($options, $(PF_DATA["nkm"]), plot_priors=0, nograph);"))
-    @test occursin("'liu_west_delta' belongs to the online filter", refused("order=2, mode_compute=0, mh_replic=0, cova_compute=0, particle_filter_options=('liu_west_delta',0.9)"))
+    # an option that MATLAB checks and never reads (../online_filter)
+    list(value) = Dict{String, Any}("particle.particle_filter_options" => "''liu_west_delta'',$value")
+    @test_logs (:warn, r"liu_west_delta has no effect") D.nonlinear_filter_options(list(0.9), 2)
+    @test_throws "the liu_west_delta option takes a positive argument" D.nonlinear_filter_options(list(-1), 2)
     for (option, message) in (("bayesian_irf", "bayesian_irf with order > 1 is not supported yet"), ("moments_varendo", "moments_varendo with order > 1 is not supported yet"))
         @test occursin(message, refused("order=2, mode_compute=0, mh_replic=10, cova_compute=0, mcmc_jumping_covariance=prior_variance, $option"))
     end

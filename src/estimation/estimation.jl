@@ -472,7 +472,7 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
             @warn "mh_tune_jscale is only available with Random Walk Metropolis Hastings!"
             opt["mh_tune_jscale"] = false
         end
-    elseif !isempty(sampler.scale_file)
+    elseif sampler isa RWMHOptions && !isempty(sampler.scale_file)
         opt["mcmc_jscale"] = read_scale_file(sampler.scale_file, model_folder(context))
     end
     # the sample of the data command in the place of datafile, first_obs and nobs (data.jl); the initial observations of
@@ -481,6 +481,7 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     estimation_m_datafile!(context, opt)
     ff = NamedTuple{Tuple(Symbol.(keys(opt)))}(values(opt))
     options = EstimationOptions(; ff...)
+    options = online_estimation_options(context, options, sampler)
     check_posterior_sampler(sampler, options)
     # the slice sampler starts from the prior: no mode search, whatever mode_compute is
     slice_alone = slice_runs_alone(sampler, options)
@@ -598,6 +599,9 @@ function estimation_run!(context, field::Dict{String, Any}, opt::Dict{String, An
     # afterwards, the prior densities (MATLAB: dynare_estimation_init.m)
     estimation_graph_setup!(context, options)
     options.plot_priors && !options.nograph && plot_priors(context = context, formats = options.graph_format)
+    # the online filter in the place of the mode search and the MCMC (nonlinear_filters/online.jl)
+    sampler isa OnlineOptions &&
+        return online_estimation!(context, initial_parameter_values, observations, varobs, sampler, options, forecast_var_list; observed_constant = data_mean)
     if options.mode_compute == 0 && isempty(options.mode_file) && !prior_start && options.order == 1
         # as MATLAB Dynare 7.2 (matlab/estimation/dynare_estimation_1.m): without a mode search or a
         # mode file, the estimation command runs the smoother at the initial values if asked, and

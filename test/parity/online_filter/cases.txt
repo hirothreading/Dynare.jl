@@ -1,0 +1,23 @@
+# The runs of the online filter of make_fixtures.m: name | model | macro variable | posterior_sampler_options | the other options of estimation (the data are added by the scripts)
+nkm_order1 | nkm_online | - | 'particles',60 | order=1
+nkm_order1_second | nkm_online | - | 'particles',80,'second_resampling',1,'liu_west_delta',0.95 | order=1
+nkm_order1_threshold | nkm_online | - | 'particles',60,'liu_west_delta',0.9 | order=1, resampling_threshold=5
+nkm_order1_init2 | nkm_online | - | 'particles',40 | order=1, nonlinear_filter_initialization=2
+nkm_order1_errors | nkm_online | ME = 1 | 'particles',60 | order=1
+nkm_order1_corr | nkm_online | CORR = 0.3 | 'particles',40 | order=1
+nkm_order1_trunc | nkm_online | - | 'particles',60,'liu_west_delta',0.7 | order=1, prior_trunc=0.05
+nkm_order1_smoother | nkm_online | - | 'particles',40 | order=1, smoother, filter_step_ahead=[1,2], forecast=3, sub_draws=0
+nkm_order2 | nkm_online | - | 'particles',60 | order=2, number_of_particles=100
+nkm_order2_stratified | nkm_online | - | 'particles',60 | order=2, number_of_particles=100, resampling_method=stratified, resampling=generic, filter_algorithm=apf
+nkm_order2_smooth | nkm_online | - | 'particles',60 | order=2, number_of_particles=100, resampling_method=smooth, resampling=none
+nkm_order2_pruning | nkm_online | - | 'particles',60 | order=2, number_of_particles=100, particle_filter_options=('pruning',true,'liu_west_delta',0.5)
+nkm_order2_init2 | nkm_online | - | 'particles',40 | order=2, number_of_particles=100, nonlinear_filter_initialization=2
+nkm_order2_init2_pruning | nkm_online | - | 'particles',40 | order=2, number_of_particles=100, nonlinear_filter_initialization=2, particle_filter_options=('pruning',true)
+nkm_order2_init3 | nkm_online | - | 'particles',40,'second_resampling',1 | order=2, number_of_particles=100, nonlinear_filter_initialization=3, particle_filter_options=('initial_state_prior_std',0.0001)
+nkm_order3 | nkm_online | - | 'particles',40 | order=3, number_of_particles=100
+nkm_order3_pruning | nkm_online | - | 'particles',40 | order=3, number_of_particles=100, particle_filter_options=('pruning',true)
+sw_order1 | sw_online | - | 'particles',60 | order=1, nonlinear_filter_initialization=3
+sw_linear | sw_online | LINEAR = 1 | 'particles',60 | order=1, nonlinear_filter_initialization=3
+sw_order2 | sw_online | - | 'particles',40 | order=2, number_of_particles=100, nonlinear_filter_initialization=3
+dsge_one | dsge_online | ONE = 1 | 'particles',60 | order=2, number_of_particles=100
+liu_west | dsge_online | - | 'particles',100 | order=3, filter_algorithm=nlkf, proposal_approximation=montecarlo

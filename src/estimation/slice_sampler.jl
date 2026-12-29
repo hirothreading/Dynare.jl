@@ -59,10 +59,10 @@ end
 
 # the samplers of check_posterior_sampler_options.m that Dynare.jl doesn't have
 const UNSUPPORTED_POSTERIOR_SAMPLERS = ("tailored_random_block_metropolis_hastings", "independent_metropolis_hastings",
-                                        "hssmc", "dime_mcmc", "online", "dsmh")
+                                        "hssmc", "dime_mcmc", "dsmh")
 
 """
-    posterior_sampler_options(method, sampling_opt) -> SliceOptions or RWMHOptions
+    posterior_sampler_options(method, sampling_opt) -> SliceOptions, RWMHOptions or OnlineOptions
 
 The options `posterior_sampling_method` and `posterior_sampler_options` (as the preprocessor writes them in the JSON) of the
 `estimation` command. A sampler or an option of MATLAB's that Dynare.jl doesn't have raises an error that names it; an option MATLAB doesn't
@@ -70,10 +70,11 @@ know gives its warning ("Unknown option").
 """
 function posterior_sampler_options(method::AbstractString, sampling_opt::AbstractString = "")
     method in UNSUPPORTED_POSTERIOR_SAMPLERS &&
-        error("estimation: posterior_sampling_method = '$method' is not supported yet (only 'random_walk_metropolis_hastings' and 'slice')")
-    method in ("slice", "random_walk_metropolis_hastings") ||
+        error("estimation: posterior_sampling_method = '$method' is not supported yet (only 'random_walk_metropolis_hastings', 'slice' and 'online')")
+    method in ("slice", "random_walk_metropolis_hastings", "online") ||
         error("estimation: Unknown posterior_sampling_method option $method")
     list = isempty(sampling_opt) ? Pair{String, Any}[] : read_key_value_string(sampling_opt)
+    method == "online" && return online_options(list)      # nonlinear_filters/online.jl
     return method == "slice" ? slice_options(list) : rwmh_options(list)
 end
 

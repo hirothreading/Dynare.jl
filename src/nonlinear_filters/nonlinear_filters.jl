@@ -12,6 +12,7 @@
 #   filters.jl       nonlinear_kalman_filter.m, gaussian_filter.m, sequential_importance_particle_filter.m, auxiliary_particle_filter.m,
 #                    gaussian_mixture_filter.m, conditional_particle_filter.m
 #   likelihood.jl    non_linear_dsge_likelihood.m and how it enters the estimation
+#   online.jl        the online filter (posterior_sampling_method = 'online'): online_auxiliary_filter.m, solve_model_for_online_filter.m
 #
 # How it enters the estimation: the observations are wrapped in a `NonlinearSample`, as those of a DSGE-VAR in a `DsgeVarSample`. The mode
 # searches, the Hessian, mode_check and the MCMC take their objective from `newrat_objective` and `DSGELogPosteriorDensity`, whose methods for a
@@ -25,3 +26,4 @@ include("resampling.jl")
 include("kalman_step.jl")
 include("filters.jl")
 include("likelihood.jl")
+include("online.jl")

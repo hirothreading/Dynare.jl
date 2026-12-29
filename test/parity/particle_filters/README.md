@@ -18,7 +18,7 @@ MATLAB files ported (Dynare 7.2, `matlab/`), in `src/nonlinear_filters/`:
 - Not ported because MATLAB never runs them: `residual_resampling.m` (`resample.m` has a constant that excludes it), `importance_sampling.m`, `probability3.m` and
   `fit_gaussian_mixture` (the branch of `gaussian_mixture_filter.m` for `distribution_approximation = montecarlo`, which the filter refuses at its start), the k-order branch
   (`order > 3` stops at an undefined variable).
-- Not ported: the online filter (`estimation/online/`, `solve_model_for_online_filter.m`).
+- The online filter (`estimation/online/`, `solve_model_for_online_filter.m`) has its own test, `../online_filter`.
 
 Models: the NKM of `../occbin_nkm` without its constraint, with a measurement error on each observed variable, at order 2 and 3 (`nkm.inc`); Smets and Wouters (2007) with growth rates that
 are not linear, at order 2 (`sw.inc`); `dsge_base2.mod` of Dynare's test suite (`dsge.inc`).
