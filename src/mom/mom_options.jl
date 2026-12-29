@@ -65,6 +65,11 @@ Base.@kwdef struct MomOptions
     bartlett_kernel_lag::Int = 20
     penalized_estimator::Bool = false
     se_tolx::Float64 = 1e-5
+    # the derivatives of the moments of GMM at order 1: for the standard errors, for the optimizers that take a gradient
+    analytic_standard_errors::Bool = false
+    analytic_jacobian::Bool = false
+    # the folder of the results in the place of the model's name
+    dirname::String = ""
     # the unconditional moments of GMM at order 1
     schur_vec_tol::Float64 = 1e-11
     lyapunov_complex_threshold::Float64 = 1e-15
@@ -83,6 +88,7 @@ const MOM_OPTIONS = Dict{String, Tuple{Symbol, Any}}(
     "silent_optimizer" => (:silent_optimizer, v -> v in (true, 1)),
     "huge_number" => (:huge_number, Float64),
     "mode_file" => (:mode_file, String),
+    "dirname" => (:dirname, String),
     "cova_compute" => (:cova_compute, v -> !(v in (false, 0))),
     "mode_check.status" => (:mode_check, v -> v in (true, 1)),
     "mode_check.neighbourhood_size" => (:mode_check_neighbourhood_size, Float64),
@@ -198,7 +204,7 @@ const MOM_UNUSED_OPTIONS = Dict(
     "estimation.moments_posterior_density.indicator" => "no_posterior_kernel_density")
 
 const MOM_UNSUPPORTED_OPTIONS = Dict(
-    "TeX" => "tex", "dirname" => "dirname", "load_mh_file" => "load_mh_file", "mh_recover" => "mh_recover",
+    "TeX" => "tex", "load_mh_file" => "load_mh_file", "mh_recover" => "mh_recover",
     "load_results_after_load_mh" => "load_results_after_load_mh",
     "mh_posterior_mode_estimation" => "mh_posterior_mode_estimation",
     "mh_initialize_from_previous_mcmc.status" => "mh_initialize_from_previous_mcmc",
@@ -326,6 +332,19 @@ function check_mom_options(o::MomOptions)
     return o
 end
 
+# The optimizers that use analytic_jacobian: 1, 3, 4, 13 and 101 in MATLAB (options_mom_.mom.analytic_jacobian_optimizers), of which Dynare.jl gives the
+# gradient to csminwel (4). The others don't use it in MATLAB either.
+const MOM_ANALYTIC_JACOBIAN_OPTIMIZERS = (4,)
+uses_analytic_jacobian(options::MomOptions, optimizer::Int) = options.analytic_jacobian && optimizer in MOM_ANALYTIC_JACOBIAN_OPTIMIZERS
+function check_analytic_jacobian(optimizers::Vector{Int})
+    101 in optimizers &&
+        error("method_of_moments: analytic_jacobian with the optimizer 101 (SolvOpt) is not supported by Dynare.jl yet (only with 4, csminwel)")
+    others = unique(filter(!in(MOM_ANALYTIC_JACOBIAN_OPTIMIZERS), optimizers))
+    isempty(others) ||
+        @info "method_of_moments: the option analytic_jacobian has no effect with the optimizer(s) $(join(others, ", ")) (as in MATLAB Dynare)"
+    return nothing
+end
+
 # the options of GMM and SMM (default_option_mom_values.m)
 function gmm_smm_options(options::AbstractDict, method::AbstractString)
     kw = Dict{Symbol, Any}(:method => String(method))
@@ -358,11 +377,10 @@ function gmm_smm_options(options::AbstractDict, method::AbstractString)
             if !mom_flag(v)
                 continue
             elseif method == "SMM"
-                # MATLAB says so for analytic_jacobian and ignores the other
+                # (in a .mod file the preprocessor rejects both with SMM; MATLAB's code dismisses analytic_jacobian and ignores the other)
                 @info "method_of_moments: the option $name has no effect with mom_method = SMM (as in MATLAB Dynare)"
             else
-                error("method_of_moments: the option $name is not supported by Dynare.jl yet (it needs the derivatives of the pruned state space with " *
-                      "respect to the parameters): without it the standard errors come from finite differences (se_tolx)")
+                kw[k == "mom.analytic_jacobian" ? :analytic_jacobian : :analytic_standard_errors] = true
             end
         elseif k in ("xls_sheet", "xls_range")
             error("method_of_moments: the option $k is not supported by Dynare.jl (it reads .csv and .mat data files)")
@@ -386,6 +404,14 @@ function gmm_smm_options(options::AbstractDict, method::AbstractString)
         println("GMM at higher order only works with pruning, so we set pruning option to 1.")
         solution["pruning"] = true
     end
+    if order > 1
+        for name in (:analytic_standard_errors, :analytic_jacobian)
+            get(kw, name, false) &&
+                error("method_of_moments: the option $name is not supported by Dynare.jl at order $order yet (only at order 1: it needs the derivatives of the " *
+                      "pruned state space with respect to the parameters): without it the derivatives are finite differences")
+        end
+    end
+    get(kw, :analytic_jacobian, false) && check_analytic_jacobian(kw[:optimizers])
     if method == "GMM" && order > 1
         # the solver of the pruned state space has MATLAB's default tolerances built in
         doubling_tol == 1e-16 || error("method_of_moments: lyapunov_doubling_tol = $doubling_tol is not supported by Dynare.jl at order $order (only 1e-16)")

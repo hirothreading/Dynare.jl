@@ -14,7 +14,7 @@ end
 function print_mom_optimizers(options::MomOptions)
     for (k, a) in enumerate(options.optimizers)
         println("  $(k == 1 ? "- optimizer (mode_compute" : "            (additional_optimizer_steps")=$a): $(MOM_OPTIMIZER_NAMES[a])" *
-                (options.silent_optimizer ? " (silent)" : ""))
+                (options.silent_optimizer ? " (silent)" : "") * (uses_analytic_jacobian(options, a) ? " (using analytical Jacobian)" : ""))
     end
     o = options.solution
     println("  - stochastic simulations with perturbation order: $(o.order)" * (o.order > 1 && o.pruning ? " (with pruning)" : ""))
@@ -53,7 +53,7 @@ function graph_comparison_irfs(context::Context, results::IRFMatchingResults, op
     varobs = context.work.observed_variables
     shocks = String.(get_exogenous(context.symboltable))
     path = estimation_graph_path(context)
-    fname = basename(context.modfileinfo.modfilepath)
+    fname = results_fname(context)
     files = String[]
     for shock in sort(unique(l[2] for l in d.labels))
         variables = sort(unique(l[1] for l in d.labels if l[2] == shock))

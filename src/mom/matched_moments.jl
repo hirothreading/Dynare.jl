@@ -174,7 +174,7 @@ function moments_sample(context::Context, options)
         return Matrix{Float64}(coalesce.(Matrix(sample), NaN))
     end
     isempty(options.datafile) && error("method_of_moments: datafile option is missing!")
-    splitext(basename(options.datafile))[1] == basename(context.modfileinfo.modfilepath) &&
+    splitext(basename(options.datafile))[1] == results_fname(context) &&
         error("method_of_moments: 'datafile' and mod file are not allowed to have the same name; change the name of the 'datafile'!")
     table = read_datafile(options.datafile, varobs)
     names = String.(column_labels(table))

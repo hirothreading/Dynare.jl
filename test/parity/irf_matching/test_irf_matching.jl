@@ -458,7 +458,8 @@ im_behaviour() = Dict(split(l, " | "; limit = 2)[1] => String(split(l, " | "; li
             @test startswith(matlab["order2_k_order_solver"], "error: ")
             @test occursin("k_order_solver", message(estimated, irfs, option("order = 2, k_order_solver")))
             # what Dynare.jl doesn't support, or what is for GMM and SMM only: an error with the option's name
-            for o in ("burnin = 10", "penalized_estimator", "tex", "dirname = foo", "mh_recover", "load_mh_file", "mh_posterior_mode_estimation",
+            # (dirname is supported since the port of ../mom_analytic, which tests it with IRF matching)
+            for o in ("burnin = 10", "penalized_estimator", "tex", "mh_recover", "load_mh_file", "mh_posterior_mode_estimation",
                       "posterior_sampling_method = 'slice'", "irf_matching_file = my_transformations", "qz_zero_threshold = 1e-7")
                 @test occursin(first(split(o, r"\W")), message(estimated, irfs, option(o)))
             end

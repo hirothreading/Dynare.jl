@@ -1,0 +1,28 @@
+# Moves of MATLAB's results for variations of the small model, parameters and start times (1 + 1e-13 s), 4 runs, seed 20261222
+# Written by make_behaviour_noise.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+case,quantity,name,move
+csminwel,mode,shocks_std.e,1.718e-11
+csminwel,mode,parameters.rho,3.339e-11
+csminwel,std,shocks_std.e,1.215e-12
+csminwel,std,parameters.rho,5e-13
+csminwel,Q,,4.052e-15
+csminwel,J,,3.327e-11
+csminwel_analytic,mode,shocks_std.e,2.709e-14
+csminwel_analytic,mode,parameters.rho,6.789e-14
+csminwel_analytic,std,shocks_std.e,6.765e-16
+csminwel_analytic,std,parameters.rho,3.886e-16
+csminwel_analytic,Q,,3.941e-15
+csminwel_analytic,J,,4.752e-14
+numerical,mode,shocks_std.u,1.501e-13
+numerical,mode,parameters.rho,8.005e-14
+numerical,std,shocks_std.u,3.909e-13
+numerical,std,parameters.rho,2.073e-14
+numerical,Q,,8.046e-14
+numerical,J,,4.827e-12
+analytic_jacobian_no_search,mode,shocks_std.u,1.501e-13
+analytic_jacobian_no_search,mode,parameters.rho,8.005e-14
+analytic_jacobian_no_search,std,shocks_std.u,3.909e-13
+analytic_jacobian_no_search,std,parameters.rho,2.073e-14
+analytic_jacobian_no_search,Q,,8.046e-14
+analytic_jacobian_no_search,J,,4.827e-12

@@ -1,4 +1,4 @@
-# The objective of GMM and SMM: matlab/+mom/objective_function.m (Dynare 7.2), the parts of GMM and SMM without the analytic derivatives.
+# The objective of GMM and SMM: matlab/+mom/objective_function.m (Dynare 7.2), the parts of GMM and SMM (the analytic derivatives: moments_derivatives.jl).
 
 """
     MomentWeighting

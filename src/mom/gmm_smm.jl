@@ -36,8 +36,8 @@ The results of `method_of_moments` with `mom_method = GMM` or `SMM` (MATLAB's `o
 - `mode`, `std_at_mode`, `covariance`: the estimates (`gmm_mode` or `smm_mode`), their standard errors (`gmm_std_at_mode`, `smm_std_at_mode`) and their asymptotic
   covariance matrix, `NaN` if a finite difference can't be computed; `fval`: the objective there;
 - `stages`: one [`MomentsStage`](@ref) per element of `weighting_matrix` (`verbose`); the last one's `Sw` and `optimal` are `weighting_info`;
-- `Q`, `model_moments`: the distance and the model's moments at the estimates; `jacobian`: the derivatives of the model's moments (finite differences;
-  moments × parameters);
+- `Q`, `model_moments`: the distance and the model's moments at the estimates; `jacobian`: the derivatives of the model's moments (moments × parameters),
+  by finite differences or, with `analytic_standard_errors`, analytic (`model_moments_params_derivs`);
 - `J_test::MomentsJTest`, or `nothing` with as many moments as parameters;
 - `penalty`: the prior means and standard deviations of the penalized estimator (`prior.mean`, `prior.variance`), or `nothing`;
 - `bounds`: the lower and the upper bound of each parameter in the searches;
@@ -173,7 +173,7 @@ end
     gmm_smm_mode!(results, context, problem, weighting, x0, options; optimize = irf_matching_optimize, cmaes_rng = Random.default_rng()) -> x
 
 The stages of the estimation, one per element of `weighting_matrix`, each with the mode searches of `mode_compute` and `additional_optimizer_steps`, each from the
-end of the one before. Ported from matlab/+mom/mode_compute_gmm_smm.m (Dynare 7.2), which gives the optimizers the scalar objective, except
+end of the one before. Ported from matlab/+mom/mode_compute_gmm_smm.m (Dynare 7.2), which gives the optimizers the scalar objective (with `analytic_jacobian` and its gradient to csminwel), except
 `lsqnonlin` (13, not ported) the vector of weighted differences. `x0` and `x`: in MATLAB's order.
 """
 function gmm_smm_mode!(results::MomentsResults, context::Context, problem::IRFMatchingProblem, weighting::MomentWeighting, x0::Vector{Float64},
@@ -191,7 +191,7 @@ function gmm_smm_mode!(results::MomentsResults, context::Context, problem::IRFMa
     for (stage, name) in enumerate(options.weighting_matrix)
         print_stage_weighting_matrix(name, stage, options.bartlett_kernel_lag)
         W, optimal = stage_weighting_matrix(name, stage, results.data, model_moments, options.bartlett_kernel_lag,
-                                            dirname(context.modfileinfo.modfilepath))
+                                            model_folder(context))
         weighting.Sw, weighting.optimal = weighting_cholesky(W, "Specified 'weighting_matrix'"), optimal
         steps = MomModeStep[]
         for (k, optimizer) in enumerate(options.optimizers)
@@ -220,22 +220,10 @@ function gmm_smm_mode!(results::MomentsResults, context::Context, problem::IRFMa
     return x
 end
 
-"""
-    moments_standard_errors(f, x, model_moments, data, weighting, options, names) -> (std, covariance, D)
-
-The standard errors of the estimates `x` (MATLAB's order), their asymptotic covariance matrix and the derivatives `D` of the model's moments by two-sided
-finite differences of step `se_tolx`; all `NaN` where a point of the differences has no solution or is outside the bounds. With an optimal weighting matrix
-`inv(D'*W*D)/T`, otherwise `inv(D'*W*D)*D'*W*S*W*D*inv(D'*W*D)/T`, `S` the inverse of the optimal matrix at the model's moments.
-Ported from matlab/+mom/standard_errors.m (Dynare 7.2).
-
-As in MATLAB, those of SMM aren't corrected for the randomness of the simulation: the asymptotic covariance has the factor
-`1 + 1/simulation_multiple`, which standard_errors.m looks for in a field that doesn't exist.
-"""
-function moments_standard_errors(f, x::Vector{Float64}, model_moments::Vector{Float64}, data::MomentsData, weighting::MomentWeighting,
-                                 options::MomOptions, names::Vector{String})
+# the derivatives of the model's moments by two-sided finite differences (standard_errors.m); nothing, with a warning, if one can't be computed
+function numerical_moments_jacobian(f, x::Vector{Float64}, nmoments::Int, options::MomOptions, names::Vector{String})
     n = length(x)
-    println("\nComputing standard errors using numerical derivatives of moments")
-    D = fill(NaN, length(model_moments), n)
+    D = fill(NaN, nmoments, n)
     h = options.se_tolx
     for k in 1:n
         xp, xm = copy(x), copy(x)
@@ -246,9 +234,40 @@ function moments_standard_errors(f, x::Vector{Float64}, model_moments::Vector{Fl
             why = p.info1 == 42 ? "due to hitting the upper bound" : m.info1 == 41 ? "due to hitting the lower bound" :
                   "(" * join(irf_matching_error_message.(filter(!=(0), unique([p.info1, m.info1]))), "; ") * ")"
             @warn "method_of_moments: Cannot compute the Jacobian using finite differences for parameter $(names[k]) $why - no standard errors available."
-            return fill(NaN, n), fill(NaN, n, n), fill(NaN, length(model_moments), n)
+            return nothing
         end
         D[:, k] = (p.model_moments - m.model_moments) ./ (2 * h)
+    end
+    return D
+end
+
+"""
+    moments_standard_errors(f, x, model_moments, data, weighting, options, names; jacobian = nothing) -> (std, covariance, D)
+
+The standard errors of the estimates `x` (MATLAB's order), their asymptotic covariance matrix and the derivatives `D` of the model's moments by two-sided
+finite differences of step `se_tolx`, or `jacobian`, the analytic ones (`analytic_standard_errors`); all `NaN` where a point of the differences has no solution or is outside the bounds. With an optimal weighting matrix
+`inv(D'*W*D)/T`, otherwise `inv(D'*W*D)*D'*W*S*W*D*inv(D'*W*D)/T`, `S` the inverse of the optimal matrix at the model's moments.
+Ported from matlab/+mom/standard_errors.m (Dynare 7.2).
+
+As in MATLAB, those of SMM aren't corrected for the randomness of the simulation: the asymptotic covariance has the factor
+`1 + 1/simulation_multiple`, which standard_errors.m looks for in a field that doesn't exist.
+"""
+function moments_standard_errors(f, x::Vector{Float64}, model_moments::Vector{Float64}, data::MomentsData, weighting::MomentWeighting,
+                                 options::MomOptions, names::Vector{String}; jacobian::Union{Nothing, Matrix{Float64}} = nothing)
+    n = length(x)
+    if jacobian === nothing
+        println("\nComputing standard errors using numerical derivatives of moments")
+        D = numerical_moments_jacobian(f, x, length(model_moments), options, names)
+        D === nothing && return fill(NaN, n), fill(NaN, n, n), fill(NaN, length(model_moments), n)
+    else
+        println("\nComputing standard errors using analytical derivatives of moments")
+        D = jacobian
+        missing_derivatives = findall(c -> any(isnan, c), eachcol(D))
+        if !isempty(missing_derivatives)
+            foreach(k -> println("No standard errors available for parameter $(names[k])"), missing_derivatives)
+            @warn "There are NaN in the analytical Jacobian of Moments. Check your bounds and/or priors, or use a different optimizer."
+            return fill(NaN, n), fill(NaN, n, n), D
+        end
     end
     W = weighting.Sw' * weighting.Sw
     A = moments_inverse(D' * W * D)
@@ -362,8 +381,9 @@ function gmm_smm_estimation!(context::Context, options::MomOptions, statements, 
     end
 
     start = mode_search_steady_state_start(context)
+    derivation_mode = moments_derivation_mode(context, options, x0)
     weighting = MomentWeighting(Matrix{Float64}(I, length(data.data), length(data.data)), false)
-    problem = moments_problem(context, results, options, weighting, lb, ub; ntasks = ntasks)
+    problem = moments_problem(context, results, options, weighting, lb, ub; ntasks = ntasks, derivation_mode = derivation_mode)
     f = problem.values[1]
     first_value = f(x0[perm])
     if first_value.info1 != 0
@@ -378,7 +398,12 @@ function gmm_smm_estimation!(context::Context, options::MomOptions, statements, 
         gmm_smm_mode!(results, context, problem, weighting, x0[perm], options; optimize = optimize, cmaes_rng = cmaes_rng)
     end
     value = f(x)
-    std, covariance, D = moments_standard_errors(f, x, value.model_moments, data, weighting, options, matlab_parameter_name.(names)[perm])
+    jacobian = nothing
+    if options.analytic_standard_errors
+        g = moments_jacobian(y -> f(y[perm]), context, data, options; mode = derivation_mode, steady_state_start = start)
+        jacobian = last(g(x[iperm]))[:, perm]
+    end
+    std, covariance, D = moments_standard_errors(f, x, value.model_moments, data, weighting, options, matlab_parameter_name.(names)[perm]; jacobian = jacobian)
     results.mode, results.std_at_mode = x[iperm], std[iperm]
     results.covariance, results.jacobian = covariance[iperm, iperm], D[:, iperm]
     results.Q, results.model_moments = value.Q, value.model_moments
@@ -399,15 +424,26 @@ function gmm_smm_estimation!(context::Context, options::MomOptions, statements, 
     return results
 end
 
-# one objective per parallel task, each on its own copy of the context, the first on the context itself
-function moments_problem(context::Context, results::MomentsResults, options::MomOptions, weighting::MomentWeighting, lb, ub; ntasks::Integer = 1)
+# one objective per parallel task, each on its own copy of the context, the first on the context itself; with analytic_jacobian its gradient, on the context itself
+function moments_problem(context::Context, results::MomentsResults, options::MomOptions, weighting::MomentWeighting, lb, ub; ntasks::Integer = 1,
+                         derivation_mode::Integer = 0)
     perm = matlab_parameter_order(context.work.estimated_parameters)
     iperm = invperm(perm)
     ensure_model_functions!(context)
     contexts = vcat([context], [deepcopy(context) for _ in 2:ntasks])
     values = Function[(f = moments_objective(c, results.data, options, weighting, lb, ub; penalty = results.penalty, shocks = results.shocks);
                        x -> f(x[iperm])) for c in contexts]
-    return IRFMatchingProblem(perm, iperm, lb[perm], ub[perm], values)
+    gradient = nothing
+    if options.analytic_jacobian
+        start = mode_search_steady_state_start(context)
+        g = moments_jacobian(y -> values[1](y[perm]), context, results.data, options; mode = derivation_mode, steady_state_start = start)
+        gradient = function (x)
+            y = x[iperm]
+            value, D = g(y)
+            return moments_gradient(value, D, y, results.data, weighting, options, results.penalty)[perm], value.info1 != 0
+        end
+    end
+    return IRFMatchingProblem(perm, iperm, lb[perm], ub[perm], values, gradient)
 end
 
 function check_smm_shocks(context::Context, shocks::SMMShocks, options::MomOptions, nobs::Int)

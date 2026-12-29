@@ -414,8 +414,9 @@ gs_vector(s) = parse.(Float64, split(strip(s, ['[', ']']), r"[ ;]+"))
                     (estimated, moments, replace(gmm, "mode_compute = 0" => "mode_compute = 13"), "13 (lsqnonlin"),
                     (estimated, moments, option(gmm, "additional_optimizer_steps = [13]"), "additional_optimizer_steps = 13 (lsqnonlin"),
                     (estimated, moments, replace(smm, "mode_compute = 0" => "mode_compute = 1"), "mode_compute = 1 (fmincon"),
-                    (estimated, moments, option(gmm, "analytic_standard_errors"), "analytic_standard_errors is not supported"),
-                    (estimated, moments, option(gmm, "analytic_jacobian"), "analytic_jacobian is not supported"),
+                    # (at order 1 both are ported: ../mom_analytic)
+                    (estimated, moments, option(gmm, "order = 2, analytic_standard_errors"), "analytic_standard_errors is not supported by Dynare.jl at order 2"),
+                    (estimated, moments, option(gmm, "order = 2, analytic_jacobian"), "analytic_jacobian is not supported by Dynare.jl at order 2"),
                     (prior, moments, option(gmm, "mh_replic = 100"), "mh_replic > 0 is not supported"),
                     (estimated, moments, option(gmm, "tex"), "the option tex is not supported"),
                     (estimated, moments, option(gmm, "xls_sheet = 'a'"), "xls_sheet is not supported"),

@@ -117,7 +117,7 @@ end
 
 # the starting values with those of the option mode_file (Dynare.jl's order)
 function mom_mode_file(context::Context, options, names::Vector{String}, perm::Vector{Int}, x0::Vector{Float64})
-    path = mom_messages(() -> resolve_mode_file(options.mode_file, dirname(context.modfileinfo.modfilepath)))
+    path = mom_messages(() -> resolve_mode_file(options.mode_file, model_folder(context)))
     x, _ = mom_messages(() -> check_mode_file(x0[perm], matlab_parameter_name.(names)[perm], read_mode_file(path), options.optimizers[1]))
     return x[invperm(perm)]
 end
@@ -168,7 +168,7 @@ end
 
 What the mode search and the MCMC evaluate, with the parameters in MATLAB's order: `perm` and `iperm` (`x_matlab = x[perm]`), the bounds `lb`,
 `ub`, and one objective per parallel task (each on its own copy of the context, the first on the context itself):
-`values[k](x)` is an [`IRFMatchingValue`](@ref).
+`values[k](x)` is an [`IRFMatchingValue`](@ref). `gradient`: `x -> (gradient, bad)`, for the optimizers that take one (GMM with `analytic_jacobian`), or `nothing`.
 """
 struct IRFMatchingProblem
     perm::Vector{Int}
@@ -176,7 +176,9 @@ struct IRFMatchingProblem
     lb::Vector{Float64}
     ub::Vector{Float64}
     values::Vector{Function}
+    gradient::Union{Nothing, Function}
 end
+IRFMatchingProblem(perm, iperm, lb, ub, values) = IRFMatchingProblem(perm, iperm, lb, ub, values, nothing)
 
 function IRFMatchingProblem(context::Context, data::IRFMatchingData, options::MomOptions, lb, ub; ntasks::Integer = 1, irf_draws = nothing)
     perm = matlab_parameter_order(context.work.estimated_parameters)
@@ -197,7 +199,7 @@ irf_matching_optimizer_objective(f) = x -> (v = f(x); (v.fval, v.info1, v.info4,
 
 One mode search (matlab/optimization/dynare_minimize_objective.m, Dynare 7.2) from `x0` (MATLAB's order), by the routines of the
 `estimation` command: newrat (5), csminwel (4), simulated annealing (2), the simplex (8), CMA-ES (9), SolvOpt (101). The finite differences of
-newrat and csminwel run in parallel on the objectives of `problem`. The iterations are printed only with `'verbosity'` in `optim`, as in
+newrat and csminwel run in parallel on the objectives of `problem`; csminwel takes `problem.gradient` instead if there is one. The iterations are printed only with `'verbosity'` in `optim`, as in
 the `estimation` command.
 """
 function irf_matching_optimize(context::Context, problem::IRFMatchingProblem, optimizer::Int, x0::Vector{Float64}, options::MomOptions,
@@ -219,7 +221,7 @@ function irf_matching_optimize(context::Context, problem::IRFMatchingProblem, op
         o = mom_messages(() -> csminwel_options_from_optim(optim, length(x0)))
         fields = fieldnames(CsminwelOptions)
         o = CsminwelOptions(; NamedTuple{fields}(Tuple(k == :verbose ? !silent : getfield(o, k) for k in fields))...)
-        return csminwel1(f, x0, o; rng = stream, workers = workers)
+        return csminwel1(f, x0, o; rng = stream, workers = workers, gradient = problem.gradient)
     elseif optimizer == 8
         o = mom_messages(() -> simplex_options_from_optim(optim))
         fields = fieldnames(SimplexOptions)
@@ -360,7 +362,7 @@ function irf_matching_mcmc!(results::IRFMatchingResults, context::Context, data:
                                          raftery_lewis_qrs = options.raftery_lewis_qrs, max_nruns = mh_max_nruns(npar, MHOptions()), order = perm,
                                          display = true, tables = !options.noprint)
         results.convergence = d
-        append!(results.files, plot_mcmc_diagnostics(d, estimation_graph_path(context), basename(context.modfileinfo.modfilepath);
+        append!(results.files, plot_mcmc_diagnostics(d, estimation_graph_path(context), results_fname(context);
                                                      plotrows = options.brooks_gelman_plotrows, formats = options.graph_format,
                                                      display = GRAPH_DISPLAY[] && !options.nodisplay))
     end
@@ -401,6 +403,13 @@ function method_of_moments!(context::Context, field::AbstractDict, statements::A
                             smm_shocks = nothing, ntasks::Integer = mode_search_default_ntasks())
     is_discretionary_policy(context) && error_with_discretionary_policy("method_of_moments")
     options = mom_options(field["options"])
+    isempty(options.dirname) ||
+        return with_results_folder(context, options.dirname) do
+            command = merge(field, Dict{String, Any}("options" => filter(p -> p.first != "dirname", field["options"])))
+            before = collect(Iterators.takewhile(s -> s !== field, statements))
+            method_of_moments!(context, command, before; irf_draws = irf_draws, optimize = optimize, cmaes_rng = cmaes_rng, mh_rng = mh_rng,
+                               smm_shocks = smm_shocks, ntasks = ntasks)
+        end
     # estimated_params_init(use_calibration), which MATLAB keeps in options_
     before = collect(Iterators.takewhile(s -> s !== field, statements))
     use_calibration = any(s -> s["statementName"] == "estimated_params_init" && get(s, "use_calibration_initialization", false) in (true, 1), before)

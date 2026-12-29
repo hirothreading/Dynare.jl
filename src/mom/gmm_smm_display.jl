@@ -10,7 +10,7 @@ function print_moments_settings(options::MomOptions, npar::Int, nmoments::Int, p
     options.bandpass_filter && @printf("  - Bandpass filter with passband [%4.1f,%4.1f]\n", options.bandpass_passband...)
     penalized && println("  - penalized estimation using deviation from prior mean and weighted with prior precision")
     print_mom_optimizers(options)
-    println("  - standard errors: numerical derivatives")
+    println("  - standard errors: $(options.analytic_standard_errors ? "analytic" : "numerical") derivatives")
     println("  - number of matched moments: $nmoments")
     println("  - number of parameters: $npar\n")
     return nothing
