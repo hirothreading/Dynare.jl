@@ -1,0 +1,11 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== osr_level
+CHECK ANALYTIC=0: gammax0 = 9.3101, gammac0 = 10.1556; objective reported 0.580652; variance of inflation + variance of y 0.580652
+== osr_level -DANALYTIC=1
+CHECK ANALYTIC=1: gammax0 = 3.0585, gammac0 = 8.1169; objective reported 0.930855; variance of inflation + variance of y 0.634684
+== osr_level -DANALYTIC=1 -DNONLINEAR=1
+CHECK ERROR: Undefined function 'osr_level.dynamic_g2' for input arguments of type 'double'.
+CHECK   in get_perturbation_params_derivs line 547
+CHECK   in objective line 71
+CHECK   in run line 134

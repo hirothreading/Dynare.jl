@@ -1,0 +1,5 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== singular
+CHECK status = 0, largest residual reported = 0.00109
+CHECK a in periods 1 to 5: 0.0000 0.0000 0.0000 0.0000 0.0000; e is zero in all periods: 1

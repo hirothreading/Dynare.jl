@@ -1,0 +1,6 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== slice_loop
+CHECK no solution near the bounds: 0. One draw: -0.9998, after 63 evaluations
+CHECK no solution near the bounds: 1. One draw: -0.9998, after 63 evaluations
+CHECK use_prior_draws from an infeasible start: draw -0.3089

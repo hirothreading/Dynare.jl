@@ -1,0 +1,6 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== slice_loop
+CHECK no solution near the bounds: 0. One draw: -0.9998, after 63 evaluations
+CHECK no solution near the bounds: 1. Stopped: more than 5000 evaluations
+CHECK use_prior_draws from an infeasible start: Unrecognized function or variable 'best_candidate'.

@@ -1,0 +1,48 @@
+--- a/matlab/+pruned_SS/pruned_state_space_system.m
++++ b/matlab/+pruned_SS/pruned_state_space_system.m
+@@ -1196,6 +1196,25 @@
+     dE_y(non_stationary_vars,:) = NaN;
+ end
+ 
++if order == 3
++    % kron(xf(-1),kron(u,u)) has the mean kron(xf(-1),E_uu(:)) given the past: with this mean in the transition the innovations are white noise
++    M = kron(eye(x_nbr), E_uu(:));
++    W = struct('A', A, 'C', C, 'Varinov', Varinov);
++    W.A(:, id_z1_xf) = A(:, id_z1_xf) + B(:, id_inov6_xf_u_u)*M;
++    W.C(:, id_z1_xf) = C(:, id_z1_xf) + D(:, id_inov6_xf_u_u)*M;
++    W.Varinov(id_inov6_xf_u_u, id_inov6_xf_u_u) = Varinov(id_inov6_xf_u_u, id_inov6_xf_u_u) - kron(E_xfxf, E_uu(:)*E_uu(:)');
++    if compute_derivs
++        W.dA = dA; W.dC = dC; W.dVarinov = dVarinov;
++        for j = 1:totparam_nbr
++            dE = dE_uu(:, :, j);
++            dM = kron(eye(x_nbr), dE(:));
++            W.dA(:, id_z1_xf, j) = dA(:, id_z1_xf, j) + dB(:, id_inov6_xf_u_u, j)*M + B(:, id_inov6_xf_u_u)*dM;
++            W.dC(:, id_z1_xf, j) = dC(:, id_z1_xf, j) + dD(:, id_inov6_xf_u_u, j)*M + D(:, id_inov6_xf_u_u)*dM;
++            W.dVarinov(id_inov6_xf_u_u, id_inov6_xf_u_u, j) = dVarinov(id_inov6_xf_u_u, id_inov6_xf_u_u, j) - kron(dE_xfxf(:, :, j), E_uu(:)*E_uu(:)') - kron(E_xfxf, dE(:)*E_uu(:)' + E_uu(:)*dE(:)');
++        end
++    end
++    pruned_state_space.white = W;
++end
+ %% Store into output structure
+ pruned_state_space.indx = indx;
+ pruned_state_space.indy = indy;
+--- a/matlab/+identification/numerical_objective.m
++++ b/matlab/+identification/numerical_objective.m
+@@ -99,6 +99,7 @@
+     % This computes the spectral density g_omega where the interval [-pi;\pi] is discretized by grid_nbr points
+     freqs = (0 : pi/(grid_nbr/2):pi);% we focus only on positive values including the 0 frequency
+     tpos  = exp( sqrt(-1)*freqs); %Fourier frequencies
++    if isfield(pruned, 'white'), for q = fieldnames(pruned.white)', pruned.(q{1}) = pruned.white.(q{1}); end, end
+     IA = eye(size(pruned.A,1));
+     var_nbr = size(pruned.C,1);
+     out = zeros(var_nbr^2*length(freqs),1);
+--- a/matlab/+identification/get_jacobians.m
++++ b/matlab/+identification/get_jacobians.m
+@@ -320,6 +320,7 @@
+     freqs = (0 : pi/(grid_nbr/2):pi); % we focus only on positive frequencies
+     tpos  = exp( sqrt(-1)*freqs); %positive Fourier frequencies
+     tneg  = exp(-sqrt(-1)*freqs); %negative Fourier frequencies
++    if isfield(pruned, 'white'), for q = fieldnames(pruned.white)', pruned.(q{1}) = pruned.white.(q{1}); end, end
+     IA = eye(size(pruned.A,1));
+     if kronflag == -1
+         %numerical derivative of spectral density

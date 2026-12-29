@@ -1,0 +1,6 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== prior_range
+CHECK CASE 1: the command ended
+== prior_range -DCASE=2
+CHECK CASE 2: the command ended

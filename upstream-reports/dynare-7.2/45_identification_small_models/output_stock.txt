@@ -1,0 +1,35 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== small_models -DCASE=0
+CHECK CASE 0: the command ended
+== small_models -DCASE=1
+CHECK ERROR: Dimensions of arrays being concatenated are not consistent.
+CHECK   in legacy_dynamic_g1 line 29
+CHECK   in get_perturbation_params_derivs line 546
+CHECK   in get_jacobians line 155
+== small_models -DCASE=2
+CHECK ERROR: Index in position 1 exceeds array bounds. Index must not exceed 1.
+CHECK   in get_perturbation_params_derivs line 216
+CHECK   in get_jacobians line 155
+CHECK   in analysis line 144
+== small_models -DCASE=3
+CHECK ERROR: Index exceeds array bounds.
+CHECK   in checks_via_subsets line 483
+CHECK   in analysis line 538
+CHECK   in run line 489
+== small_models -DCASE=4
+CHECK CASE 4: the command ended
+CHECK   single parameters not identified, by the moments: b; by the spectrum: rho a b
+== small_models -DCASE=5
+CHECK CASE 5: the command ended
+CHECK   single parameters not identified, by the moments: b; by the spectrum: b
+== small_models -DCASE=6
+CHECK ERROR: Unrecognized function or variable 'pdraws'.
+CHECK   in run line 865
+CHECK   in driver line 227
+CHECK   in dynare line 300
+== small_models -DCASE=7
+CHECK ERROR: Unrecognized field name "ghxx".
+CHECK   in get_perturbation_params_derivs line 168
+CHECK   in get_jacobians line 155
+CHECK   in analysis line 144

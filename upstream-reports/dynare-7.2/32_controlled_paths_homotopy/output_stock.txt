@@ -1,0 +1,8 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== homotopy
+CHECK CASE 1: status 1; e_y in period 2: 0.000000; y in period 2: 1.276355; c in period 2: 1.600000
+== homotopy -DCASE=2
+CHECK CASE 2: status 1; e_y in period 2: 0.300000; y in period 2: 1.576355; c in period 2: 1.600000
+== homotopy -DCASE=3
+CHECK CASE 3: status 1; e_y in period 2: 0.300000; y in period 2: 1.576368; c in period 2: 1.600000

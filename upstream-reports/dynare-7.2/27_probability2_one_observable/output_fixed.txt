@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== one_observable
+CHECK Kalman filter (order = 1)                                        -163.660
+CHECK filter_algorithm=nlkf                                            -164.807
+CHECK filter_algorithm=gf                                              -161.017
+CHECK filter_algorithm=gmf                                             -164.538
+CHECK filter_algorithm=sis, 20000 particles                            -163.660

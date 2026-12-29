@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== mode_check_penalized
+CHECK rho = 0.2500: objective   14.0987, second curve    2.8487, objective without the penalty of rho    2.8487
+CHECK rho = 0.3750: objective    6.3840, second curve    2.3215, objective without the penalty of rho    2.3215
+CHECK rho = 0.5000: objective    2.0560, second curve    2.0560, objective without the penalty of rho    2.0560
+CHECK rho = 0.6250: objective    2.0428, second curve    2.9803, objective without the penalty of rho    2.9803
+CHECK rho = 0.7500: objective   11.3073, second curve   10.0573, objective without the penalty of rho   10.0573

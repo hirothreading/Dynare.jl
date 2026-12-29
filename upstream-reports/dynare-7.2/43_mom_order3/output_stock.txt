@@ -1,0 +1,29 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== mom_errors -DCASE=0
+CHECK CASE 0: runs, objective 0.053704
+== mom_errors -DCASE=1
+CHECK ERROR: Unrecognized field name "verbosity".
+CHECK   in k_order_pert line 46
+CHECK   in stochastic_solvers line 94
+CHECK   in resol line 112
+== mom_errors -DCASE=2
+CHECK ERROR: Unrecognized field name "verbosity".
+CHECK   in k_order_pert line 46
+CHECK   in stochastic_solvers line 94
+CHECK   in resol line 112
+== mom_errors -DCASE=3
+CHECK ERROR: Unrecognized field name "ghxx".
+CHECK   in pruned_state_space_system line 292
+CHECK   in objective_function line 169
+CHECK   in run line 519
+== mom_errors -DCASE=4
+CHECK ERROR: Unrecognized field name "passband".
+CHECK   in get_filtered_time_series line 36
+CHECK   in run line 442
+CHECK   in driver line 247
+== mom_errors -DCASE=5
+CHECK ERROR: Unrecognized function or variable 'weighting_matrix'.
+CHECK   in mode_compute_gmm_smm line 96
+CHECK   in run line 568
+CHECK   in driver line 247

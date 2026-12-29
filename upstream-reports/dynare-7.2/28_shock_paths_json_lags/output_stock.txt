@@ -1,0 +1,13 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== the function for MATLAB, +json_lags/shock_paths_2.m
+exo_paths(1,p,info_period) = exo_paths(1,p+-1,info_period-1)+0.01;
+exo_paths(1,p,info_period) = 2*exo_paths(1,p+2,1);
+exo_paths(1,p,info_period) = exo_paths(1,p+-1,info_period);
+== the values in the JSON, json_lags/model/json/modfile.json
+"value": "0"
+"value": "0"
+"value": "0.1"
+"value": "prev.x+0.01"
+"value": "2*learnt_in(1).x"
+"value": "self.x(-1)"

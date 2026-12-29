@@ -1,0 +1,15 @@
+--- a/matlab/estimation/posterior_sampler_initialization.m
++++ b/matlab/estimation/posterior_sampler_initialization.m
+@@ -313,10 +313,10 @@
+     if options_.mh_initialize_from_previous_mcmc.status
+         record.InitialSeeds = record0.LastSeeds;
+         if isfield(record0.InitialSeeds,'algo')
+-            record.InitialSeeds.algo = record0.InitialSeeds.algo;
++            [record.InitialSeeds.algo] = record0.InitialSeeds.algo;
+         end
+         if isfield(record0.InitialSeeds,'global_stream')
+-            record.InitialSeeds.global_stream = record0.InitialSeeds.global_stream;
++            [record.InitialSeeds.global_stream] = record0.InitialSeeds.global_stream;
+         end
+     else
+         for j=1:NumberOfBlocks

@@ -1,0 +1,11 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== manual_identification -DCASE=1
+    Tolerance level for rank computations:                 robust
+CHECK CASE 1: the check by the moments was computed: 1
+CHECK   from the analytic Hessian: 1; information on rho 823.58, on a 309.59
+== manual_identification -DCASE=2 (no_identification_moments)
+CHECK CASE 2: the check by the moments was computed: 1
+CHECK   from the analytic Hessian: 1; information on rho 823.58, on a 309.59
+== manual_identification -DCASE=3 (with no_identification_strength)
+CHECK CASE 3: the check by the moments was computed: 0

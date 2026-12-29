@@ -1,0 +1,22 @@
+--- a/matlab/+identification/legacy_dynamic_g1.m
++++ b/matlab/+identification/legacy_dynamic_g1.m
+@@ -21,7 +21,7 @@
+ % You should have received a copy of the GNU General Public License
+ % along with Dynare.  If not, see <https://www.gnu.org/licenses/>.
+ 
+-idx = find(M_.lead_lag_incidence')';
++idx = reshape(find(M_.lead_lag_incidence'), 1, []); % a row, also with one endogenous variable
+ if M_.maximum_lag == 0
+     idx = M_.endo_nbr + idx;
+ end
+--- a/matlab/+identification/checks_via_subsets.m
++++ b/matlab/+identification/checks_via_subsets.m
+@@ -251,7 +251,7 @@
+     end
+     if ~no_identification_spectrum && ~error_indicator.identification_spectrum
+         % Diagonal values correspond to single parameters, absolute value needs to be greater than tolerance level
+-        if abs(dSPECTRUM(j,j)) < tol_rank
++        if (strcmp(tol_rank,'robust') && dSPECTRUM(j,j) == 0) || (~strcmp(tol_rank,'robust') && abs(dSPECTRUM(j,j)) < tol_rank)
+             spectrum_problpars{1} = [spectrum_problpars{1};j];
+         end
+     end

@@ -1,0 +1,34 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== monte_carlo -DCASE=0
+CHECK CASE 0: the command ended
+== monte_carlo -DCASE=1
+CHECK ERROR: Unrecognized field name "si_dREDUCEDFORM".
+CHECK   in run line 570
+CHECK   in driver line 245
+CHECK   in dynare line 300
+== monte_carlo -DCASE=2
+CHECK ERROR: Unrecognized field name "cond".
+CHECK   in run line 660
+CHECK   in driver line 244
+CHECK   in dynare line 300
+== monte_carlo -DCASE=3
+CHECK ERROR: Unrecognized function or variable 'ind_dMINIMAL'.
+CHECK   in analysis line 509
+CHECK   in run line 566
+CHECK   in driver line 244
+== monte_carlo -DCASE=4
+CHECK ERROR: Index exceeds the number of array elements. Index must not exceed 3.
+CHECK   in analysis line 256
+CHECK   in run line 566
+CHECK   in driver line 242
+== monte_carlo -DCASE=5
+CHECK ERROR: Input matrix must not contain NaN or Inf values.
+CHECK   in rank line 17
+CHECK   in checks line 91
+CHECK   in analysis line 546
+== monte_carlo -DCASE=6
+CHECK ERROR: Unable to perform assignment because the size of the left side is 14-by-9 and the size of the right side is 9-by-8.
+CHECK   in run line 707
+CHECK   in driver line 243
+CHECK   in dynare line 300

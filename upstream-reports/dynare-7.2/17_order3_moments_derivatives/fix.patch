@@ -1,0 +1,21 @@
+--- a/matlab/+pruned_SS/pruned_state_space_system.m
++++ b/matlab/+pruned_SS/pruned_state_space_system.m
+@@ -644,7 +644,7 @@
+             dE_xf_xfxf_xf = zeros(x_nbr^2,x_nbr^2,totparam_nbr);
+             dE_xrdxf      = zeros(x_nbr,x_nbr,totparam_nbr);
+             for jp2 = 1:totparam_nbr
+-                if jp2 < (stderrparam_nbr+corrparam_nbr)
++                if jp2 <= (stderrparam_nbr+corrparam_nbr)
+                     dE_u_u_u_u_jp2 = QPu*dE_u_u_u_u(:,jp2);
+                 else
+                     dE_u_u_u_u_jp2 = zeros(u_nbr^4,1);
+@@ -1129,8 +1129,8 @@
+             if order <= 2
+                 dVar_yi(stationary_vars,stationary_vars,i,jpVi) = dC(stationary_vars,:,jpVi)*Ai*tmp + C(stationary_vars,:)*dAi_jpVi*tmp + C(stationary_vars,:)*Ai*dtmp_jpVi;
+             else
+-                Var_zi       = A*Var_zi + B*E_inovzlagi;
+                 dVar_zi_jpVi = dA(:,:,jpVi)*Var_zi + A*dVar_zi_jpVi + dB(:,:,jpVi)*E_inovzlagi + + B*dE_inovzlagi_jpVi;
++                Var_zi       = A*Var_zi + B*E_inovzlagi;
+                 dhxi_jpVi = dhx(:,:,jpVi)*hxi + hx*dhxi_jpVi;
+                 hxi = hx*hxi;
+                 E_inovzlagi = zeros(inov_nbr,z_nbr);

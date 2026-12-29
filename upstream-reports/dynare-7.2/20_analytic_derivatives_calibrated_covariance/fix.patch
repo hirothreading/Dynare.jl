@@ -1,0 +1,24 @@
+--- a/matlab/+identification/get_perturbation_params_derivs.m
++++ b/matlab/+identification/get_perturbation_params_derivs.m
+@@ -734,6 +734,9 @@
+                 dSigma_e(kk, indpstderr(jp), jp) = dSigma_e(indpstderr(jp), kk, jp); %symmetry
+             end
+         end
++        if isfield(estim_params_,'calibrated_covariances') % set_all_parameters.m keeps these covariances constant
++            tmp = dSigma_e(:,:,jp); tmp(estim_params_.calibrated_covariances.position) = 0; dSigma_e(:,:,jp) = tmp;
++        end
+     end
+ end
+ % Compute Jacobians wrt corr parameters (these come second)
+--- a/matlab/estimation/dsge_likelihood.m
++++ b/matlab/estimation/dsge_likelihood.m
+@@ -1021,6 +1021,9 @@
+     DH(k,:,i+offset) = H(k,:) / sigma_k;
+     DH(:,k,i+offset) = H(:,k) / sigma_k;
+     DH(k,k,i+offset) = 2 * sigma_k;
++    if isfield(estim_params_,'calibrated_covariances_ME') % set_all_parameters.m keeps these covariances constant
++        tmp = DH(:,:,i+offset); tmp(estim_params_.calibrated_covariances_ME.position) = 0; DH(:,:,i+offset) = tmp;
++    end
+     if full_Hess
+         D2H(k,k,i+offset,i+offset) = 2;
+         % Advance jcount for nvn vs earlier params: D2P is zero since

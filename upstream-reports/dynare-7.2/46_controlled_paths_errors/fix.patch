@@ -1,0 +1,60 @@
+--- a/matlab/perfect-foresight-models/lin_solve.m
++++ b/matlab/perfect-foresight-models/lin_solve.m
+@@ -38,7 +38,7 @@
+ end
+ 
+ if norm(b) < sqrt(eps) % then x = 0 is a solution
+-    x = 0;
++    x = zeros(size(b));
+     return
+ end
+ 
+--- a/matlab/perfect-foresight-models/sim1_linear.m
++++ b/matlab/perfect-foresight-models/sim1_linear.m
+@@ -142,7 +142,7 @@
+ [res, A] = linear_perfect_foresight_problem(Y, jacobian, y0, yT, exogenousvariables, params, steadystate_y, maximum_lag, periods, ny);
+ 
+ if ~isempty(controlled_paths_by_period)
+-    A = controlled_paths_substitute_stacked_jacobian(A, repmat(steadystate_y, periods, 1), steadystate_y, steadystate_y, repmat(steadystate_x', periods, 1), steadystate_y, controlled_paths_by_period, M_);
++    A = controlled_paths_substitute_stacked_jacobian(A, repmat(steadystate_y, periods, 1), steadystate_y, steadystate_y, repmat(steadystate_x', maximum_lag+periods+M_.maximum_lead, 1), steadystate_y, controlled_paths_by_period, M_);
+ end
+ 
+ % Evaluation of the maximum residual at the initial guess (steady state for the endogenous variables).
+--- a/matlab/perfect-foresight-models/controlled_paths_substitute_stacked_jacobian.m
++++ b/matlab/perfect-foresight-models/controlled_paths_substitute_stacked_jacobian.m
+@@ -26,7 +26,9 @@
+ for p = 1:periods
+     nsubst = length(controlled_paths_by_period(p).exogenize_id);
+     if nsubst > 0
+-        if p == 1
++        if p == 1 && periods == 1
++            y3n = [ y0; y; yT ];
++        elseif p == 1
+             y3n = [ y0; y(1:2*M_.endo_nbr) ];
+         elseif p == periods
+             y3n = [ y(end-2*M_.endo_nbr+1:end); yT ];
+--- a/matlab/perfect-foresight-models/controlled_paths_by_period.m
++++ b/matlab/perfect-foresight-models/controlled_paths_by_period.m
+@@ -84,7 +84,7 @@
+         if isa(prange, 'dates')
+             prange = transpose(prange - first_simulation_period + 1);
+         end
+-        for p = prange
++        for p = prange(prange >= 1) % period 0 and before: the initial condition
+             exo_id = M_.det_shocks(i).exo_id;
+             if ismember(exo_id, controlled_paths_by_period(p).endogenize_id)
+                 error('Exogenous variable %s is present in both the shocks and the perfect_foresight_controlled_paths in period %d', M_.exo_names{exo_id}, p);
+--- a/matlab/perfect-foresight-models/perfect_foresight_solver.m
++++ b/matlab/perfect-foresight-models/perfect_foresight_solver.m
+@@ -106,9 +106,9 @@
+         end
+         exo_ids = oo_.deterministic_simulation.controlled_paths_by_period(p).endogenize_id;
+         if ~isempty(options_.simul.homotopy_exclude_varexo)
+-            [is_excluded, excluded_exo_ids] = ismember(options_.simul.homotopy_exclude_varexo, M_.exo_names(exo_ids));
++            is_excluded = ismember(M_.exo_names(exo_ids), options_.simul.homotopy_exclude_varexo);
+             if any(is_excluded)
+-                error('Exogenous %s cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time', M_.exo_names{excluded_exo_ids(1)})
++                error('Exogenous %s cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time', M_.exo_names{exo_ids(find(is_excluded, 1))})
+             end
+         end
+     end

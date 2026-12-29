@@ -1,0 +1,7 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== spectrum3
+CHECK order 1: variance of C 0.14133963, integral of its spectral density 0.14133963, ratio 1.000000
+CHECK order 2: variance of C 0.21457332, integral of its spectral density 0.21457332, ratio 1.000000
+CHECK order 3: variance of C 0.42428285, integral of its spectral density 0.42428285, ratio 1.000000
+CHECK order 3: variance of C in a simulation of 2000000 periods 0.42737188

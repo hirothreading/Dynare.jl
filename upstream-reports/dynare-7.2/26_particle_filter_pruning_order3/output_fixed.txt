@@ -1,0 +1,9 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== pruning3
+CHECK Kalman filter (order = 1)                                        -218.108
+CHECK order=2, without pruning                                         -218.303
+CHECK order=2, with pruning                                            -218.303
+CHECK order=3, without pruning                                         -218.303
+CHECK order=3, with pruning                                            -218.303
+CHECK   the same with 80000 particles                                  -218.024

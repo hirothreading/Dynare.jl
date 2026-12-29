@@ -1,0 +1,18 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== presample
+CHECK no presample: value 546.63005217 with the option, 546.63005217 without
+CHECK   derivative with respect to stderr e    : analytic    42.376240, finite differences    42.376240
+CHECK   derivative with respect to rho         : analytic     0.869465, finite differences     0.869465
+CHECK presample = 50: value 399.01250597 with the option, 399.01250597 without
+CHECK   derivative with respect to stderr e    : analytic    48.155565, finite differences    34.084573
+CHECK   derivative with respect to rho         : analytic    -3.297384, finite differences    -4.938281
+CHECK presample = 50, univariate filter: value 399.01250587 with the option, 399.01250587 without
+CHECK   derivative with respect to stderr e    : analytic    48.155565, finite differences    34.084574
+CHECK   derivative with respect to rho         : analytic    -3.297384, finite differences    -4.938282
+CHECK presample = 50, without the steady-state filter: value 399.01250587 with the option, 399.01250587 without
+CHECK   derivative with respect to stderr e    : analytic    34.084574, finite differences    34.084574
+CHECK   derivative with respect to rho         : analytic    -4.938282, finite differences    -4.938282
+CHECK lik_init = 5: value 546.63005217 with the option, 546.63005217 without
+CHECK   derivative with respect to stderr e    : analytic    41.674275, finite differences    42.376240
+CHECK   derivative with respect to rho         : analytic    -0.401733, finite differences     0.869465

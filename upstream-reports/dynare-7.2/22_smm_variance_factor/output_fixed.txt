@@ -1,0 +1,12 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== smm_factor
+CHECK SMM, simulation_multiple = 1, sqrt(1 + 1/simulation_multiple) = 1.414, 300 samples of 1000 periods
+CHECK   rho:      standard deviation of the estimates 0.0390, mean of the standard errors reported 0.0380, ratio 1.028
+CHECK   stderr e: standard deviation of the estimates 0.0324, mean of the standard errors reported 0.0337, ratio 0.960
+CHECK   J statistic: mean 0.771 (degrees of freedom: 1), above the 5% critical value in 2.0% of the samples
+== smm_factor -DMULTIPLE=5
+CHECK SMM, simulation_multiple = 5, sqrt(1 + 1/simulation_multiple) = 1.095, 300 samples of 1000 periods
+CHECK   rho:      standard deviation of the estimates 0.0301, mean of the standard errors reported 0.0294, ratio 1.023
+CHECK   stderr e: standard deviation of the estimates 0.0240, mean of the standard errors reported 0.0261, ratio 0.920
+CHECK   J statistic: mean 0.759 (degrees of freedom: 1), above the 5% critical value in 2.0% of the samples

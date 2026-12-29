@@ -1,0 +1,16 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== likelihood
+CHECK CASE 1: value 554.74218792 with the option, 554.74218792 without
+CHECK   derivative with respect to stderr e    : analytic    41.944858, finite differences    41.944858
+CHECK   derivative with respect to corr e, u   : analytic   -10.078342, finite differences   -10.078342
+CHECK   derivative with respect to rho         : analytic   -11.984041, finite differences   -11.984041
+== likelihood -DCASE=2
+CHECK CASE 2: value 590.67119060 with the option, 590.67119060 without
+CHECK   derivative with respect to stderr e    : analytic    58.789498, finite differences    58.789498
+CHECK   derivative with respect to stderr y    : analytic    45.295397, finite differences    45.295397
+CHECK   derivative with respect to rho         : analytic   -11.337763, finite differences   -11.337763
+== gmm
+CHECK standard error of rho:       analytic 0.016077, finite differences 0.016077
+CHECK standard error of stderr u:  analytic 0.070272, finite differences 0.070272
+CHECK standard error of corr e, v: analytic 0.066047, finite differences 0.066047

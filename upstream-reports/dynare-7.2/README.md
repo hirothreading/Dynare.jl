@@ -1,4 +1,4 @@
-# Fourteen draft bug reports about Dynare 7.2
+# Fifty-four draft bug reports about Dynare 7.2
 
 Reports 1 to 4: faults found while porting estimation and the Kalman filters. Suggested order of posting:
 
@@ -28,4 +28,40 @@ Could be posted together: 6 and 8 (`evaluate_planner_objective.m`), 7 and 9 (`di
 
 Each folder has `REPORT.md`, `output_stock.txt` and `NOTES_FOR_THE_USER.md`. The reproducers are `.mod` files or MATLAB scripts. Reports 5 to 10, 12 and 14 have `fix.patch`, `output_fixed.txt` and `run_fixed.sh`; report 10 also has `fix_initial_check.patch`. Reports 11 and 13 have no patch. The fixes were tested on the reproducers only, not on Dynare's test suite. `master` was not read for these ten.
 
-None of the fourteen has been posted.
+Reports 15 to 54: faults found while porting the rest of the manual (identification, the method of moments, the nonlinear filters, `analytic_derivation`, DSGE-VAR, the samplers, perfect foresight). In each folder: `REPORT.md`, `output_stock.txt` and `NOTES_FOR_THE_USER.md` (read it first: what is not sure, and whether pydynare's `DYNARE_BUGS.md` has the fault). Where the fix is short there are `fix.patch`, `output_fixed.txt` and `run_fixed.sh`; reports 28, 37, 40, 44, 50 and 51 to 54 have none. "pyd" below: listed by pydynare with these numbers, so agree with its author who posts.
+
+Suggested order of posting. First the wrong numbers without a message, in ordinary uses first:
+
+1. `24_particle_filter_resampling` (pyd #377, #382, #386): likelihoods wrong by 15 to 90 log points with two documented options.
+2. `27_probability2_one_observable` (pyd #385): the same with one observed variable, in three filters.
+3. `22_smm_variance_factor` (pyd #454): standard errors and J test of SMM.
+4. `30_osr_analytic_derivation`: another optimum with the option.
+5. `20_analytic_derivatives_calibrated_covariance`: gradient of the likelihood and standard errors of GMM.
+6. `21_mom_steady_state_parameter`: standard errors of GMM.
+7. `36_dsge_var_sample_size`: the likelihood of every DSGE-VAR.
+8. `19_identification_minimal_system` (pyd #729): the wrong verdict on identification, at order 1.
+9. `17_order3_moments_derivatives` (pyd #879), `18_identification_order3_jacobians` (pyd #880, in part), `15_identification_order3_spectrum`, `16_dghuss_permutation`: identification and derivatives at order 3.
+10. `32_controlled_paths_homotopy`: shocks that disappear.
+11. `33_linear_singular_system`: a failure reported as a success.
+12. `29_analytic_gradient_presample`, `31_identification_strength`.
+13. `34_irf_matching_names`: a table with the wrong names.
+14. `38_posterior_variance_chains`, `35_smm_bounded_measurement_errors` (pyd #452), `25_nonlinear_filters_correlated_errors`, `26_particle_filter_pruning_order3`.
+15. `37_derivatives_numerical_steady_state`, `23_numgrad5`, `39_mode_check_penalized`, `49_sylvester3` (pyd #101): small, or in rare uses.
+16. `28_shock_paths_json_lags`: the preprocessor's JSON, for programs that read it.
+
+Then the stops and the endless loops:
+
+17. `43_mom_order3` (pyd #884, in part): order 3 can't be used at all in the method of moments.
+18. `42_slice_sampler`, `41_identification_prior_range_loop`: endless loops.
+19. `45_identification_small_models` (pyd #111, #112, #410, #868, #979; its case 4 gives a wrong answer), `40_identification_monte_carlo` (pyd #106, #826, #978, #981).
+20. `46_controlled_paths_errors` (pyd #160, #161, #967), `47_shock_paths_two_blocks`.
+21. `48_estimation_restart` (pyd #363, #472), `44_analytic_derivation_stops`.
+22. `50_preprocessor_julia_params_derivs`.
+
+Last the manual, one report per area: `51_manual_identification`, `52_manual_method_of_moments`, `53_manual_estimation`, `54_manual_perfect_foresight`.
+
+Could be posted together: 15 to 18 (order 3); 24 to 27 (nonlinear filters); 20, 29 and 44 (`analytic_derivation`); 21, 22, 35, 39 and 43 (`+mom`); 19, 31, 40, 41 and 45 (`+identification`); 32, 33, 46 and 47 (perfect foresight); 28 and 50 (preprocessor).
+
+The runs of reports 15 to 54 used the files of the 7.2 release (the install has local patches in three files; the original ones ran). The fixes were tested on the reproducers only, not on Dynare's test suite. `master` and the issue tracker were not read. The text about pydynare comes from commit `98b1b3b`.
+
+None of the fifty-four has been posted.

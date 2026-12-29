@@ -1,0 +1,15 @@
+--- a/matlab/+identification/simulated_moment_uncertainty.m
++++ b/matlab/+identification/simulated_moment_uncertainty.m
+@@ -94,7 +94,11 @@
+     dum=[oo_.mean; dyn_vech(oo_.var)];
+     sd = sqrt(diag(oo_.var));
+     for i=1:options_.ar
+-        dum=[dum; vec(oo_.autocorr{i}.*(sd*sd'))];
++        if options_.options_ident.useautocorr % the moments are autocorrelations
++            dum=[dum; vec(oo_.autocorr{i})];
++        else
++            dum=[dum; vec(oo_.autocorr{i}.*(sd*sd'))];
++        end
+     end
+     mm(:,j)=dum(indx);
+     [~, length_of_old_string] = wait_bar.run(j/replic,h,['Simulated moment uncertainty. Replic  ',int2str(j),'/',int2str(replic)], options_.console_mode, length_of_old_string);

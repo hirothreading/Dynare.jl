@@ -1,0 +1,24 @@
+--- a/matlab/+mom/standard_errors.m
++++ b/matlab/+mom/standard_errors.m
+@@ -110,8 +110,8 @@
+     end
+ end
+ T = options_mom_.nobs;
+-if isfield(options_mom_,'variance_correction_factor')
+-    T = T*options_mom_.variance_correction_factor;
++if strcmp(options_mom_.mom.mom_method,'SMM')
++    T = T/options_mom_.mom.variance_correction_factor; % the simulated moments add 1/simulation_multiple to the variance
+ end
+ WW = weighting_info.Sw'*weighting_info.Sw;
+ if weighting_info.Woptflag
+--- a/matlab/+mom/Jtest.m
++++ b/matlab/+mom/Jtest.m
+@@ -65,7 +65,7 @@
+     elseif strcmp(options_mom_.mom.mom_method,'GMM')
+         variance_correction_factor = 1;
+     end
+-    J_test.j_stat          = options_mom_.nobs*variance_correction_factor*fval/options_mom_.mom.weighting_matrix_scaling_factor;
++    J_test.j_stat          = options_mom_.nobs/variance_correction_factor*fval/options_mom_.mom.weighting_matrix_scaling_factor;
+     J_test.degrees_freedom = length(model_moments)-length(xparam);
+     J_test.p_val           = 1-chi2cdf(J_test.j_stat, J_test.degrees_freedom);
+     fprintf('\nValue of J-test statistic: %f\n',J_test.j_stat);

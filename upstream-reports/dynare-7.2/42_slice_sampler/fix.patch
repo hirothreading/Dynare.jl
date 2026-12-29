@@ -1,0 +1,27 @@
+--- a/matlab/estimation/slice_sampler.m
++++ b/matlab/estimation/slice_sampler.m
+@@ -136,7 +136,7 @@
+     Z1 = fxsim + log(rand(1,1));
+     ilogpo2=-inf;
+     nattempts=0;
+-    while ilogpo2<Z1 && nattempts<10
++    while (ilogpo2<Z1 || isinf(ilogpo2)) && nattempts<10
+         nattempts=nattempts+1;
+         validate=false;
+         while not(validate)
+@@ -261,6 +261,7 @@
+             if sampler_options.save_iter_info_file
+                 save([varargin{4}.dname filesep 'metropolis/slice_iter_info_' fname],'mytxt','neval','it','theta','fxl')
+             end
++            break % the end of the interval is final
+         end
+     end
+     neval1 = neval(it);
+@@ -307,6 +308,7 @@
+             if sampler_options.save_iter_info_file
+                 save([varargin{4}.dname filesep 'metropolis/slice_iter_info_' fname],'mytxt','neval','it','theta','fxr')
+             end
++            break % the end of the interval is final
+         end
+     end
+     % ------------------------------------------------------

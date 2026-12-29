@@ -1,0 +1,11 @@
+--- a/matlab/nonlinear-filters/probability2.m
++++ b/matlab/nonlinear-filters/probability2.m
+@@ -30,7 +30,7 @@
+ dim = size(X,1) ;
+ normfact = bsxfun(@power,(2*pi),(dim/2)) ;
+ foo = S\(bsxfun(@minus,X,mu)) ;
+-density = exp(-0.5*sum(foo.*foo)')./abs((normfact*prod(diag(S)))) + 1e-99 ;
++density = exp(-0.5*sum(foo.*foo,1)')./abs((normfact*prod(diag(S)))) + 1e-99 ;
+ 
+ %@test:1
+ %$ x=[2.3;0.34;0.87];

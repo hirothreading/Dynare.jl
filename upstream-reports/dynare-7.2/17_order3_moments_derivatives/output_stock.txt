@@ -1,0 +1,9 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== moments3
+CHECK stderr e: largest difference of the column of dMOMENTS 7.7e-01, largest element 3.9e+01
+CHECK alph    : largest difference of the column of dMOMENTS 1.1e+00, largest element 1.5e+01
+CHECK betta   : largest difference of the column of dMOMENTS 3.0e-01, largest element 1.4e-01
+CHECK rhoA    : largest difference of the column of dMOMENTS 3.7e+00, largest element 2.0e+02
+CHECK sigA    : largest difference of the column of dMOMENTS 4.4e-08, largest element 6.6e+01
+CHECK rank of the Jacobian of the moments: analytic 5, finite differences 4 (of 5 parameters)

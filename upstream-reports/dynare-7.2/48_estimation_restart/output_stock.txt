@@ -1,0 +1,19 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== restart -DCASE=1
+CHECK ERROR: Scalar structure required for this assignment.
+CHECK   in posterior_sampler_initialization line 316
+CHECK   in posterior_sampler line 60
+CHECK   in dynare_estimation_1 line 457
+== restart -DCASE=2
+CHECK CASE 2: the estimation ended
+== restart -DCASE=3
+CHECK ERROR: Arrays have incompatible sizes for this operation.
+CHECK   in display_estimation_results_table line 43
+CHECK   in dynare_estimation_1 line 383
+CHECK   in dynare_estimation line 105
+== restart -DCASE=4
+CHECK ERROR: Unrecognized field name "parameter_names".
+CHECK   in check_mode_file line 46
+CHECK   in dynare_estimation_init line 243
+CHECK   in dynare_estimation_1 line 124

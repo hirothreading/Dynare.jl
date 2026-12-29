@@ -1,0 +1,6 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== minimal
+CHECK rank by the moments 3, by the spectrum 3, of 3 parameters
+CHECK minimal system: rank 5 of 5 columns
+CHECK minimal system with 1 state: A = 0.8, dA/drho = 1 (A = rho)

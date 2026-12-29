@@ -1,0 +1,17 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== smm_factor
+CHECK SMM, simulation_multiple = 1, sqrt(1 + 1/simulation_multiple) = 1.414, 300 samples of 1000 periods
+CHECK   rho:      standard deviation of the estimates 0.0390, mean of the standard errors reported 0.0268, ratio 1.454
+CHECK   stderr e: standard deviation of the estimates 0.0324, mean of the standard errors reported 0.0239, ratio 1.357
+CHECK   J statistic: mean 3.084 (degrees of freedom: 1), above the 5% critical value in 27.7% of the samples
+== smm_factor -DMULTIPLE=5
+CHECK SMM, simulation_multiple = 5, sqrt(1 + 1/simulation_multiple) = 1.095, 300 samples of 1000 periods
+CHECK   rho:      standard deviation of the estimates 0.0301, mean of the standard errors reported 0.0269, ratio 1.121
+CHECK   stderr e: standard deviation of the estimates 0.0240, mean of the standard errors reported 0.0238, ratio 1.008
+CHECK   J statistic: mean 1.093 (degrees of freedom: 1), above the 5% critical value in 5.0% of the samples
+== smm_factor -DGMM
+CHECK GMM, 300 samples of 1000 periods
+CHECK   rho:      standard deviation of the estimates 0.0276, mean of the standard errors reported 0.0269, ratio 1.027
+CHECK   stderr e: standard deviation of the estimates 0.0214, mean of the standard errors reported 0.0238, ratio 0.899
+CHECK   J statistic: mean 0.813 (degrees of freedom: 1), above the 5% critical value in 3.0% of the samples

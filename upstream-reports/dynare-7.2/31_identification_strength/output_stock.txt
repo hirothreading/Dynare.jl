@@ -1,0 +1,10 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== strength_units
+CHECK SCALE=1: strength of stderr e 4.0444, stderr u 25.6804, rho 6.7340, a 3.2896
+== strength_units -DSCALE=10
+CHECK SCALE=10: strength of stderr e 0.0379, stderr u 0.3369, rho 0.0673, a 0.0329
+== strength_diffuse
+CHECK DIFFUSE=0: diagonal of the information matrix: stderr e 200.0000, rho 610.2161, a 109.2259
+== strength_diffuse -DDIFFUSE=1
+CHECK DIFFUSE=1: diagonal of the information matrix: stderr e 198.0000, rho 420.3411, a 109.0085

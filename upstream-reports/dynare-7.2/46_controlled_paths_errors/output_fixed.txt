@@ -1,0 +1,20 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== controlled_paths -DCASE=1
+CHECK CASE 1, stack_solve_algo=0: status 1, largest residual 6.9e-17
+== controlled_paths -DCASE=2
+CHECK CASE 2, stack_solve_algo=0: status 1, largest residual 2.8e-17
+== controlled_paths -DCASE=3
+CHECK CASE 3, stack_solve_algo=0: status 1, largest residual 4.4e-16
+== controlled_paths -DCASE=4
+CHECK CASE 4, stack_solve_algo=0: status 1, largest residual 1.9e-12
+== controlled_paths -DCASE=5
+CHECK ERROR: Exogenous e_r cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time
+CHECK   in perfect_foresight_solver line 111
+CHECK   in driver line 281
+CHECK   in dynare line 300
+== controlled_paths -DCASE=6
+CHECK ERROR: Exogenous e_r cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time
+CHECK   in perfect_foresight_solver line 111
+CHECK   in driver line 281
+CHECK   in dynare line 300

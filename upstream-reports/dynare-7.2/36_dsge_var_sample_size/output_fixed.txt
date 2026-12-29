@@ -1,0 +1,5 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== dsge_var_t
+CHECK LAGS=4: observations in the sums 100, NumberOfObservations in dsge_var_likelihood 104
+CHECK   log likelihood by dsge_var_likelihood -257.470582, sum of the normal log densities -257.470582

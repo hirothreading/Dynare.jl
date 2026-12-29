@@ -1,0 +1,18 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== dghuss
+CHECK dghx  : largest difference 0.0e+00, largest element 1.0e+00
+CHECK dghu  : largest difference 0.0e+00, largest element 0.0e+00
+CHECK dghxx : largest difference 6.7e-11, largest element 6.4e-01
+CHECK dghxu : largest difference 2.4e-11, largest element 1.3e+00
+CHECK dghuu : largest difference 6.9e-12, largest element 3.9e-01
+CHECK dghs2 : largest difference 1.2e-13, largest element 6.0e-02
+CHECK dghxxx: largest difference 1.6e-11, largest element 8.5e-02
+CHECK dghxxu: largest difference 3.3e-11, largest element 1.7e-01
+CHECK dghxuu: largest difference 2.3e-11, largest element 3.4e-01
+CHECK dghuuu: largest difference 1.3e-11, largest element 4.5e-01
+CHECK dghxss: largest difference 2.6e-12, largest element 1.3e-01
+CHECK dghuss: largest difference 2.2e-13, largest element 1.7e-01
+CHECK derivative of ghuss of y with respect to rho: analytic [0.0972403 0.005568], finite differences [0.0972403 0.005568]
+CHECK derivative of ghuss of y with respect to a  : analytic [0.167207 0.074784], finite differences [0.167207 0.074784]
+CHECK derivative of ghuss of y with respect to b  : analytic [0.00395136 0.009536], finite differences [0.00395136 0.009536]

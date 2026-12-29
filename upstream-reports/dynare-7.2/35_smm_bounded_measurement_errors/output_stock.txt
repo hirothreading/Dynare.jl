@@ -1,0 +1,5 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== bounded
+CHECK standardized structural shocks: smallest -2.0000, largest 2.0000
+CHECK standardized measurement errors: smallest -2.0000, largest 3.4734; mean 0.0062

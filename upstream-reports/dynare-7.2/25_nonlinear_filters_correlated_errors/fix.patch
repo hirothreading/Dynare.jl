@@ -1,0 +1,63 @@
+--- a/matlab/nonlinear-filters/nonlinear_kalman_filter.m
++++ b/matlab/nonlinear-filters/nonlinear_kalman_filter.m
+@@ -111,7 +111,7 @@
+         PredictedObservedMean = sum(PredictedObservedMean,2);
+         dState = bsxfun(@minus,tmp(mf0,:),PredictedStateMean)'.*sqrt(weights);
+         dObserved = bsxfun(@minus,tmp(mf1,:),PredictedObservedMean)'.*sqrt(weights);
+-        big_mat = [dObserved  dState ; [H_lower_triangular_cholesky zeros(number_of_observed_variables,number_of_state_variables)] ];
++        big_mat = [dObserved  dState ; [H_lower_triangular_cholesky' zeros(number_of_observed_variables,number_of_state_variables)] ];
+         [~, mat] = qr2(big_mat,0);
+         mat = mat';
+         PredictedObservedVarianceSquareRoot = mat(1:number_of_observed_variables,1:number_of_observed_variables);
+--- a/matlab/nonlinear-filters/gaussian_filter_bank.m
++++ b/matlab/nonlinear-filters/gaussian_filter_bank.m
+@@ -76,7 +76,7 @@
+     dState = bsxfun(@minus,tmp(mf0,:), PredictedStateMean)'.*sqrt(weights);
+     dObserved = bsxfun(@minus, tmp(mf1,:), PredictedObservedMean)'.*sqrt(weights);
+     PredictedStateVarianceSquareRoot = chol(dState'*dState)';
+-    big_mat = [dObserved, dState ; H_lower_triangular_cholesky, zeros(number_of_observed_variables,number_of_state_variables)];
++    big_mat = [dObserved, dState ; H_lower_triangular_cholesky', zeros(number_of_observed_variables,number_of_state_variables)];
+     [~, mat] = qr2(big_mat, 0);
+     mat = mat';
+     PredictedObservedVarianceSquareRoot = mat(1:number_of_observed_variables,1:number_of_observed_variables);
+--- a/matlab/nonlinear-filters/gaussian_mixture_filter_bank.m
++++ b/matlab/nonlinear-filters/gaussian_mixture_filter_bank.m
+@@ -83,7 +83,7 @@
+     dState = (bsxfun(@minus, tmp(mf0,:), PredictedStateMean)').*sqrt(weights3);
+     dObserved = (bsxfun(@minus, tmp(mf1,:), PredictedObservedMean)').*sqrt(weights3);
+     PredictedStateVariance = dState'*dState;
+-    big_mat = [dObserved,  dState ; H_lower_triangular_cholesky, zeros(number_of_observed_variables, number_of_state_variables)];
++    big_mat = [dObserved,  dState ; H_lower_triangular_cholesky', zeros(number_of_observed_variables, number_of_state_variables)];
+     [~, mat] = qr2(big_mat, 0);
+     mat = mat';
+     PredictedObservedVarianceSquareRoot = mat(1:number_of_observed_variables, 1:number_of_observed_variables);
+--- a/matlab/nonlinear-filters/conditional_particle_filter.m
++++ b/matlab/nonlinear-filters/conditional_particle_filter.m
+@@ -166,7 +166,7 @@
+     dState = bsxfun(@minus, tmp(mf0,:), PredictedStateMean)'.*sqrt(weights);
+     dObserved = bsxfun(@minus, tmp(mf1,:), PredictedObservedMean)'.*sqrt(weights);
+     PredictedStateVariance = dState*dState';
+-    big_mat = [dObserved dState; H_lower_triangular_cholesky zeros(number_of_observed_variables,number_of_state_variables)];
++    big_mat = [dObserved dState; H_lower_triangular_cholesky' zeros(number_of_observed_variables,number_of_state_variables)];
+     [~, mat] = qr2(big_mat,0);
+     mat = mat';
+     PredictedObservedVarianceSquareRoot = mat(1:number_of_observed_variables, 1:number_of_observed_variables);
+--- a/matlab/nonlinear-filters/gaussian_filter.m
++++ b/matlab/nonlinear-filters/gaussian_filter.m
+@@ -144,6 +144,6 @@
+ 
+ % likelihood
+ yt_t_1_i = measurement_equations(particles, ReducedForm, options_, M_);
+-likelihood = probability2(obs, sqrt(H), yt_t_1_i);
++likelihood = probability2(obs, reduced_rank_cholesky(H)', yt_t_1_i);
+ 
+ IncrementalWeights = likelihood.*prior./proposal;
+--- a/matlab/nonlinear-filters/gaussian_mixture_densities.m
++++ b/matlab/nonlinear-filters/gaussian_mixture_densities.m
+@@ -51,5 +51,5 @@
+ yt_t_1_i = measurement_equations(StateParticles, ReducedForm, options_, M_);
+ 
+ % likelihood
+-likelihood = probability2(obs, sqrt(H), yt_t_1_i);
++likelihood = probability2(obs, reduced_rank_cholesky(H)', yt_t_1_i);
+ IncrementalWeights = likelihood.*prior./proposal;

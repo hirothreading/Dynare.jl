@@ -1,0 +1,32 @@
+--- a/matlab/+mom/run.m
++++ b/matlab/+mom/run.m
+@@ -497,9 +497,17 @@
+     fprintf('\nThe steady state at the initial parameters cannot be computed.\n');
+     print_info(info, 0, options_mom_);
+ end
+-if steady_state_changes_parameters && strcmp(options_mom_.mom.mom_method,'GMM') && options_mom_.mom.analytic_standard_errors
++analytic_derivatives = strcmp(options_mom_.mom.mom_method,'GMM') && (options_mom_.mom.analytic_standard_errors || options_mom_.mom.analytic_jacobian);
++if analytic_derivatives && ~steady_state_changes_parameters && estim_params_.np
++    % the steady state can also set parameters that are not estimated from estimated ones (the test of dynare_estimation_init.m)
++    M_local = M_;
++    M_local.params(estim_params_.param_vals(:,1)) = M_local.params(estim_params_.param_vals(:,1))*1.01;
++    [~, params_local] = evaluate_steady_state(oo_.steady_state,[oo_.exo_steady_state; oo_.exo_det_steady_state],M_local,options_mom_,steadystate_check_flag_vec(2));
++    steady_state_changes_parameters = any(params_local-M_local.params);
++end
++if steady_state_changes_parameters && analytic_derivatives
+     fprintf('For analytical standard errors, the parameter-Jacobians of the dynamic model and of the steady-state will be computed numerically,\n');
+-    fprintf('because the steady-state changes estimated parameters. Option ''analytic_derivation_mode'' reset to -2.');
++    fprintf('because the steady-state changes parameters. Option ''analytic_derivation_mode'' reset to -2.');
+     options_mom_.analytic_derivation_mode = -2;
+ end
+ % display warning if some parameters are still NaN
+--- a/matlab/+mom/default_option_mom_values.m
++++ b/matlab/+mom/default_option_mom_values.m
+@@ -445,6 +445,7 @@
+ % -------------------------------------------------------------------------
+ options_mom_.mom.compute_derivs = false;   % flag to compute derivs in objective function (might change for GMM with either analytic_standard_errors or analytic_jacobian (dependent on optimizer))
+ options_mom_.mom.vector_output = false;    % specifies whether the objective function returns a vector
++options_mom_.dynatol = options_.dynatol; % needed by get_perturbation_params_derivs.m with analytic_derivation_mode = -2
+ options_mom_.analytic_derivation_mode = 0; % needed by get_perturbation_params_derivs.m, ie use efficient sylvester equation method to compute analytical derivatives as in Ratto & Iskrev (2012)
+ options_mom_.initialize_estimated_parameters_with_the_prior_mode = 0; % needed by set_prior.m
+ options_mom_.figures = options_.figures;   % needed by plot_priors.m

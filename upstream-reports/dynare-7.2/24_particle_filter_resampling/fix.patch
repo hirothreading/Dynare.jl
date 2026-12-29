@@ -1,0 +1,42 @@
+--- a/matlab/nonlinear-filters/traditional_resampling.m
++++ b/matlab/nonlinear-filters/traditional_resampling.m
+@@ -57,7 +57,7 @@
+ if kitagawa_resampling
+     randvec = (transpose(1:number_of_particles)-1+noise(:))/number_of_particles ;
+ else
+-    randvec = fliplr(cumprod(noise.^(1./(number_of_particles:-1:1))));
++    randvec = (transpose(1:number_of_particles)-1+noise(:))/number_of_particles ; % one uniform draw in each of the strata
+ end
+ 
+ % Start at the bottom of the CDF
+--- a/matlab/nonlinear-filters/sequential_importance_particle_filter.m
++++ b/matlab/nonlinear-filters/sequential_importance_particle_filter.m
+@@ -110,7 +110,7 @@
+     wtilde = weights.*exp(lnw-dfac);
+     lik(t) = log(sum(wtilde))+dfac;
+     weights = wtilde/sum(wtilde);
+-    if (ParticleOptions.resampling.status.generic && neff(weights)<ParticleOptions.resampling.threshold*sample_size) || ParticleOptions.resampling.status.systematic
++    if (ParticleOptions.resampling.status.generic && neff(weights)<ParticleOptions.resampling.threshold*number_of_particles) || ParticleOptions.resampling.status.systematic
+         if ParticleOptions.pruning
+             temp = resample([tmp(ReducedForm.mf0,:)' tmp_(mf0_,:)'],weights',ParticleOptions);
+             StateVectors = temp(:,1:number_of_state_variables)';
+@@ -119,7 +119,7 @@
+             StateVectors = resample(tmp(ReducedForm.mf0,:)',weights',ParticleOptions)';
+         end
+         weights = ones(1,number_of_particles)/number_of_particles;
+-    elseif ParticleOptions.resampling.status.none
++    else
+         StateVectors = tmp(ReducedForm.mf0,:);
+         if ParticleOptions.pruning
+             StateVectors_ = tmp_(mf0_,:);
+--- a/matlab/nonlinear-filters/gaussian_filter.m
++++ b/matlab/nonlinear-filters/gaussian_filter.m
+@@ -120,7 +120,7 @@
+     lik(t) = log(SumSampleWeights);
+     SampleWeights = SampleWeights./SumSampleWeights;
+     if not(ParticleOptions.distribution_approximation.cubature || ParticleOptions.distribution_approximation.unscented)
+-        if (ParticleOptions.resampling.status.generic && neff(SampleWeights)<ParticleOptions.resampling.threshold*sample_size) || ParticleOptions.resampling.status.systematic
++        if (ParticleOptions.resampling.status.generic && neff(SampleWeights)<ParticleOptions.resampling.threshold*number_of_particles) || ParticleOptions.resampling.status.systematic
+             StateParticles = resample(StateParticles', SampleWeights, ParticleOptions)';
+             SampleWeights = ones(number_of_particles, 1)/number_of_particles;
+         end

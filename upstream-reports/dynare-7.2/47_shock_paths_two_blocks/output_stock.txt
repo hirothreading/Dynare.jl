@@ -1,0 +1,9 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== two_blocks
+CHECK ERROR: Too many input arguments.
+CHECK   in perfect_foresight_with_expectation_errors_setup line 192
+CHECK   in driver line 181
+CHECK   in dynare line 300
+== two_blocks -DCASE=2
+CHECK CASE 2: status 1; x in period 4: 0.1; g in period 5: 0.2

@@ -1,0 +1,15 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== manual_defaults
+CHECK dsmh: N = 200 (manual: 20), K = 10 (manual: 50)
+CHECK initial_state_prior_std = 0.1 (manual: 1)
+CHECK initial_step_size = 0: check_posterior_sampler_options:: slice initial_step_size must be between 0 and 1
+CHECK initial_step_size = 1: check_posterior_sampler_options:: slice initial_step_size must be between 0 and 1
+== dsge_var_bound (weight 0.05)
+Error in computing likelihood for initial parameter values
+Initial value of the log posterior (or likelihood): -Inf
+CHECK dsge_var = 0.05, mode_compute = 0: the estimation ended
+== dsge_var_bound (weight 0.12)
+CHECK dsge_var = 0.12, mode_compute = 0: the estimation ended
+== dsge_var_bound (weight 0.12, mode_compute=5)
+CHECK dsge_var = 0.12, mode_compute = 5: the estimation ended

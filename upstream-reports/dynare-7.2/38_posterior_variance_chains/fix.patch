@@ -1,0 +1,15 @@
+--- a/matlab/estimation/GetPosteriorMeanVariance.m
++++ b/matlab/estimation/GetPosteriorMeanVariance.m
+@@ -86,9 +86,10 @@
+             end
+             NbrKeptDrawsCurrentFile = size(x2,1);
+             %recursively compute mean and variance
+-            mean = (NbrKeptDraws*mean + sum(x2)')/(NbrKeptDraws+NbrKeptDrawsCurrentFile);
++            previous_mean = mean;
++            mean = (NbrKeptDraws*mean + sum(x2,1)')/(NbrKeptDraws+NbrKeptDrawsCurrentFile);
+             x2Demeaned = bsxfun(@minus,x2,mean');
+-            variance = (NbrKeptDraws*variance + x2Demeaned'*x2Demeaned)/(NbrKeptDraws+NbrKeptDrawsCurrentFile);
++            variance = (NbrKeptDraws*(variance + (previous_mean-mean)*(previous_mean-mean)') + x2Demeaned'*x2Demeaned)/(NbrKeptDraws+NbrKeptDrawsCurrentFile);
+             NbrDrawsCurrentBlock = NbrDrawsCurrentBlock + NbrDrawsCurrentFile;
+             NbrKeptDraws = NbrKeptDraws + NbrKeptDrawsCurrentFile;
+         end

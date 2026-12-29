@@ -1,0 +1,19 @@
+--- a/matlab/perfect-foresight-models/sim1_linear.m
++++ b/matlab/perfect-foresight-models/sim1_linear.m
+@@ -203,12 +203,14 @@
+     printline(80);
+ end
+ 
+-if any(isnan(res)) || any(isinf(res)) || any(isnan(Y)) || any(isinf(Y)) || ~isreal(res) || ~isreal(Y)
+-    success = false; % NaN or Inf occurred
++if any(isnan(res)) || any(isinf(res)) || any(isnan(Y)) || any(isinf(Y)) || ~isreal(res) || ~isreal(Y) || ERR > options_.dynatol.f
++    success = false; % NaN or Inf occurred, or the system has no solution
+     if verbose
+         skipline()
+         if ~isreal(res) || ~isreal(Y)
+             disp('Simulation terminated with imaginary parts in the residuals or endogenous variables.')
++        elseif isfinite(ERR)
++            disp('The solution of the linear system does not satisfy the model: the system is singular.')
+         else
+             disp('Simulation terminated with NaN or Inf in the residuals or endogenous variables.')
+         end

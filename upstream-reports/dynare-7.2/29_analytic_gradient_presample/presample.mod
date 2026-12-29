@@ -1,0 +1,36 @@
+// The analytic gradient of the likelihood, with a presample longer than the convergence of the Kalman filter, and with lik_init = 5.
+var y c;
+varobs y c;
+varexo e u;
+parameters rho a;
+rho = 0.7; a = 0.5;
+model(linear);
+y = rho*y(-1) + e;
+c = a*y + 0.3*c(-1) + u;
+end;
+shocks;
+var e; stderr 1;
+var u; stderr 0.8;
+var y; stderr 0.5;
+var c; stderr 0.4;
+end;
+stoch_simul(order=1, periods=200, irf=0, nomoments, noprint);
+verbatim;
+writetable(array2table(oo_.endo_simul', 'VariableNames', {'y', 'c'}), 'data1.csv');
+end;
+estimated_params;
+rho, 0.75, beta_pdf, 0.7, 0.1;
+stderr e, 1.1, inv_gamma_pdf, 1, 2;
+end;
+estimation(datafile='data1.csv', order=1, mode_compute=0, mh_replic=0, cova_compute=0, plot_priors=0, nograph, analytic_derivation);
+verbatim;
+gradient_check('no presample', M_, options_, estim_params_, bayestopt_, oo_);
+o = options_; o.presample = 50;
+gradient_check('presample = 50', M_, o, estim_params_, bayestopt_, oo_);
+o.kalman_algo = 2;
+gradient_check('presample = 50, univariate filter', M_, o, estim_params_, bayestopt_, oo_);
+o = options_; o.presample = 50; o.riccati_tol = -1;    % the filter never switches to its steady state
+gradient_check('presample = 50, without the steady-state filter', M_, o, estim_params_, bayestopt_, oo_);
+o = options_; o.lik_init = 5;
+gradient_check('lik_init = 5', M_, o, estim_params_, bayestopt_, oo_);
+end;

@@ -1,0 +1,10 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== gmm_steady
+CHECK standard error of rho:      analytic 0.020354, finite differences 0.007693
+CHECK standard error of stderr u: analytic 0.068899, finite differences 0.025364
+== gmm_steady -DCASE=2
+CHECK ERROR: Unrecognized field name "dynatol".
+CHECK   in fjaco line 34
+CHECK   in get_perturbation_params_derivs line 438
+CHECK   in objective_function line 165

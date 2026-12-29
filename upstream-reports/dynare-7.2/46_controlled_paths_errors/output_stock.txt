@@ -1,0 +1,40 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== controlled_paths -DCASE=0
+CHECK CASE 0, stack_solve_algo=0: status 1, largest residual 4.4e-16
+== controlled_paths -DCASE=1
+CHECK ERROR: Index in position 1 exceeds array bounds. Index must not exceed 20.
+CHECK   in controlled_paths_substitute_stacked_jacobian line 36
+CHECK   in sim1_linear line 145
+CHECK   in perfect_foresight_solver_core line 177
+== controlled_paths -DCASE=2
+CHECK ERROR: Index exceeds the number of array elements. Index must not exceed 4.
+CHECK   in controlled_paths_substitute_stacked_jacobian line 30
+CHECK   in sim1 line 105
+CHECK   in perfect_foresight_solver_core line 179
+== controlled_paths -DCASE=3
+CHECK ERROR: Array indices must be positive integers or logical values.
+CHECK   in controlled_paths_by_period line 89
+CHECK   in perfect_foresight_setup line 82
+CHECK   in driver line 279
+== controlled_paths -DCASE=4
+CHECK ERROR: Index exceeds the number of array elements. Index must not exceed 1.
+CHECK   in sim1 line 182
+CHECK   in perfect_foresight_solver_core line 179
+CHECK   in homotopy_loop line 405
+== controlled_paths -DCASE=5
+CHECK ERROR: Array indices must be positive integers or logical values.
+CHECK   in perfect_foresight_solver line 111
+CHECK   in driver line 281
+CHECK   in dynare line 300
+== controlled_paths -DCASE=6
+CHECK ERROR: Exogenous e_a cannot be in the homotopy_exclude_varexo option and a perfect_foresight_controlled_paths or shock_paths+exogenize block at the same time
+CHECK   in perfect_foresight_solver line 111
+CHECK   in driver line 281
+CHECK   in dynare line 300
+== controlled_paths -DCASE=1 -DALGO=1
+CHECK CASE 1, stack_solve_algo=1: status 1, largest residual 2.2e-16
+== controlled_paths -DCASE=2 -DALGO=1
+CHECK CASE 2, stack_solve_algo=1: status 1, largest residual 2.2e-16
+== controlled_paths -DCASE=4 -DALGO=1
+CHECK CASE 4, stack_solve_algo=1: status 1, largest residual 6.7e-16

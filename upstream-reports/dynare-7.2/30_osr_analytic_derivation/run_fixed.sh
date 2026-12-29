@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs the reproducer in new temporary folders: with Dynare as installed, and with the patch applied to copies of
+# the files that precede Dynare's own on the MATLAB path. Nothing is written into the installation.
+# Usage: run_fixed.sh <Dynare folder> <matlab executable>
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+dynare_dir=$1; matlab=$2
+for command in 'dynare osr_level noclearall' 'dynare osr_level noclearall -DANALYTIC=1'; do
+    for variant in stock fixed; do
+        dir=$(mktemp -d); cd "$dir"
+        cp "$here"/*.mod "$here"/*.m . 2>/dev/null || true
+        if [ $variant = fixed ]; then
+            mkdir patched
+            mkdir -p "patched/matlab/+osr"; cp "$dynare_dir/matlab/+osr/objective.m" "patched/matlab/+osr/objective.m"
+            (cd patched && patch -s -p1 < "$here/fix.patch")
+            mkdir -p "+osr"; cp "patched/matlab/+osr/objective.m" "+osr/objective.m"
+        fi
+        "$matlab" -batch "addpath('$dynare_dir/matlab'); $command" > run.log 2>&1 < /dev/null || true
+        echo "== $variant: $command"
+        grep -a -E "CHECK|^Error|Error using|Unrecognized|Index exceeds" run.log | sed -e "s|$dynare_dir|<dynare>|g" || true
+    done
+done

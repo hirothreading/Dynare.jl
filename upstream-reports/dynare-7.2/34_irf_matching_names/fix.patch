@@ -1,0 +1,40 @@
+--- a/matlab/+mom/matched_irfs_blocks.m
++++ b/matlab/+mom/matched_irfs_blocks.m
+@@ -94,7 +94,7 @@
+         IRF_VALUES = [IRF_VALUES; irf_values(:)];
+         IRF_WEIGHTS = [IRF_WEIGHTS; irf_weights(:)];
+     end
+-    if length(unique(irf_periods)) < length(irf_periods) % overall check for unique periods
++    if length(unique(IRF_PERIODS)) < length(IRF_PERIODS) % overall check for unique periods
+         error('method_of_moments: You specified an IRF matching involving variable %s and shock %s, but there were duplicate ''periods'' in the specification!',endo_names{id_var},exo_names{id_shock});
+     end
+     for hh = 1:length(IRF_PERIODS)
+--- a/matlab/+mom/display_comparison_moments_irfs.m
++++ b/matlab/+mom/display_comparison_moments_irfs.m
+@@ -42,21 +42,11 @@
+ if strcmp(options_mom_.mom.mom_method,'IRF_MATCHING')
+     titl = upper('Comparison of matched data IRFs and model IRFs');
+     headers = {'IRF','Data','Model'};
+-    idx = 1;
+-    for jj = 1:size(M_.matched_irfs,1)
+-        irf_varname = M_.matched_irfs{jj,1};
+-        irf_shockname = M_.matched_irfs{jj,2};
+-        % note that periods can span over multiple rows
+-        IRF_PERIODS = [];
+-        for kk = 1:size(M_.matched_irfs{jj,3},1)
+-            irf_periods = M_.matched_irfs{jj,3}{kk,1};
+-            IRF_PERIODS = [IRF_PERIODS; irf_periods(:)];
+-        end
+-        for hh = 1:length(IRF_PERIODS)
+-            labels{idx,1} = sprintf('%s %s (%u)',irf_varname,irf_shockname,IRF_PERIODS(hh));
+-            labels_TeX{idx,1} = sprintf('%s %s (%u)',M_.endo_names_tex{ismember(M_.endo_names,irf_varname)},M_.exo_names_tex{ismember(M_.exo_names,irf_shockname)},IRF_PERIODS(hh));
+-            idx = idx+1;
+-        end
++    % the moments are in the order of irfIndex: periods, then observed variables, then shocks
++    [irf_period,id_varobs,id_shock] = ind2sub([options_mom_.irf,length(options_mom_.varobs_id),M_.exo_nbr],options_mom_.mom.irfIndex);
++    for idx = 1:length(irf_period)
++        labels{idx,1} = sprintf('%s %s (%u)',M_.endo_names{options_mom_.varobs_id(id_varobs(idx))},M_.exo_names{id_shock(idx)},irf_period(idx));
++        labels_TeX{idx,1} = sprintf('%s %s (%u)',M_.endo_names_tex{options_mom_.varobs_id(id_varobs(idx))},M_.exo_names_tex{id_shock(idx)},irf_period(idx));
+     end
+ else
+     titl = ['Comparison of matched data moments and model moments (',options_mom_.mom.mom_method,')'];

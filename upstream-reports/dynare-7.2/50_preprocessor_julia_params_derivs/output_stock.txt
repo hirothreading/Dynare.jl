@@ -1,0 +1,10 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== -DSTEADY=1: exit status 0
+== -DSTEADY=1 language=julia: exit status 134
+== -DSTEADY=1 language=julia params_derivs_order=0: exit status 0
+== language=julia: exit status 0
+== the lines that mention T first in DynamicParamsDerivs.jl (language=julia)
+4:function dynamic_params_derivs(y, x, params, steady_state, ss_param_deriv, ss_param_2nd_deriv)
+6:T[1] = exp(y[3]*params[1])+params[1]*y[3]*exp(y[3]*params[1])
+7:T[2] = y[3]*exp(y[3]*params[1])+y[3]*exp(y[3]*params[1])+params[1]*y[3]*y[3]*exp(y[3]*params[1])

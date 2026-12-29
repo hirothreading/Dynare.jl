@@ -1,0 +1,7 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== two_chains
+CHECK draws kept: 150 of each of 2 chains; means of rho in the chains: 0.801798 0.793608
+CHECK mean:     metropolis.mean     0.797703 0.454152, of the draws 0.797703 0.454152
+CHECK variance: metropolis.Variance 1.7634e-05 1.5369e-05, of the draws 2.6020e-05 1.6148e-05
+CHECK the variance of rho in oo_.posterior_variance: 2.6107e-05

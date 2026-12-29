@@ -1,0 +1,10 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== correlated_errors
+CHECK Kalman filter (order = 1)                                        -275.279
+CHECK nlkf, proposal_approximation=unscented (default)                 -276.358
+CHECK nlkf, proposal_approximation=cubature                            -277.529
+CHECK gf, proposal_approximation=unscented                             -273.210
+CHECK gf, proposal_approximation=cubature                              -273.210
+CHECK cpf, proposal_approximation=unscented, 5000 particles            -275.200
+CHECK cpf, proposal_approximation=cubature, 5000 particles             -275.200

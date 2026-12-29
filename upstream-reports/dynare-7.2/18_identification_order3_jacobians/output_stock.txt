@@ -1,0 +1,12 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== jacobians3
+CHECK spectrum, G(j,j) for stderr e: analytic 292.891040, finite differences 434.417195
+CHECK spectrum, G(j,j) for stderr u: analytic 8.416485, finite differences 8.416485
+CHECK spectrum, G(j,j) for rho     : analytic 1535.731029, finite differences 1535.731039
+CHECK spectrum, G(j,j) for a       : analytic 86.207014, finite differences 86.207014
+CHECK spectrum, G(j,j) for b       : analytic 108.710101, finite differences 108.710101
+CHECK spectrum, G(j,j) for c       : analytic 1.830178, finite differences 1.830178
+CHECK dynamic model: rank of the Jacobian 2 of 4 parameters
+CHECK dynamic model: largest derivative with respect to c 0
+CHECK dynamic model: nonzero elements of DYNAMIC 2, rows of dDYNAMIC with a derivative 2

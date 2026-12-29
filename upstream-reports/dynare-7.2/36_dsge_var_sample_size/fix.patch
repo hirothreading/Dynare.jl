@@ -1,0 +1,20 @@
+--- a/matlab/estimation/dsge_var_likelihood.m
++++ b/matlab/estimation/dsge_var_likelihood.m
+@@ -92,7 +92,7 @@
+ NumberOfObservedVariables = dataset_.vobs;
+ 
+ % Get the number of observations.
+-NumberOfObservations = dataset_.nobs;
++NumberOfObservations = dataset_.nobs - options_.dsge_varlag; % dataset_ also has the initial observations of the VAR, which are not in mYY, mYX and mXX
+ 
+ 
+ % Get the number of lags in the VAR model.
+@@ -125,7 +125,7 @@
+     exit_flag = 0;
+     info(1) = 51;
+     info(2)=dsge_prior_weight;
+-    info(3)=(NumberOfParameters+NumberOfObservedVariables)/dataset_.nobs;
++    info(3)=(NumberOfParameters+NumberOfObservedVariables)/NumberOfObservations;
+     info(4)=abs(NumberOfObservations*dsge_prior_weight-(NumberOfParameters+NumberOfObservedVariables));
+     return
+ end

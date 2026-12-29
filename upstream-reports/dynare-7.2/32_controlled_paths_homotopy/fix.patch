@@ -1,0 +1,14 @@
+--- a/matlab/perfect-foresight-models/perfect_foresight_solver.m
++++ b/matlab/perfect-foresight-models/perfect_foresight_solver.m
+@@ -395,7 +395,10 @@
+                 if iteration == 1 && new_share == shareorig
+                     % Nothing to do, at this point exo_simul(:, simperiods) == exoorig(:, simperiods)
+                 else
+-                    exo_simul(simperiods,:) = exobase(simperiods,:);
++                    for p = 1:periods % only the exogenous variables that the controlled paths leave free: the others keep their shocks
++                        ids = controlled_paths_by_period(p).endogenize_id;
++                        exo_simul(simperiods(p),ids) = exobase(simperiods(p),ids);
++                    end
+                 end
+             end
+         end

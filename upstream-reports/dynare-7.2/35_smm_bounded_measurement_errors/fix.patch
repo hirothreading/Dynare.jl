@@ -1,0 +1,11 @@
+--- a/matlab/+mom/run.m
++++ b/matlab/+mom/run.m
+@@ -472,7 +472,7 @@
+     if options_mom_.mom.bounded_shock_support == 1
+         temp_shocks(temp_shocks>2) = 2;
+         temp_shocks(temp_shocks<-2) = -2;
+-        temp_shocks_ME(temp_shocks_ME<-2) = -2;
++        temp_shocks_ME(temp_shocks_ME>2) = 2;
+         temp_shocks_ME(temp_shocks_ME<-2) = -2;
+     end
+     options_mom_.mom.shock_series = temp_shocks;

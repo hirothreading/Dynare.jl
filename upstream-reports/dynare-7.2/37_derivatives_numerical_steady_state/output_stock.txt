@@ -1,0 +1,11 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== numerical_steady
+CHECK exact derivative of the steady state of y with respect to a: 0.209987
+CHECK analytic_derivation_mode =  0, solve_tolf = 6.1e-06: derivative 0.209984, derivative of ghx of y with respect to a 0.055998
+CHECK analytic_derivation_mode =  0, solve_tolf = 1.0e-13: derivative 0.209984, derivative of ghx of y with respect to a 0.055998
+CHECK analytic_derivation_mode = -1, solve_tolf = 6.1e-06: derivative 0.000000, derivative of ghx of y with respect to a 0.167988
+CHECK analytic_derivation_mode = -1, solve_tolf = 1.0e-13: derivative 0.209987, derivative of ghx of y with respect to a 0.055996
+CHECK analytic_derivation_mode = -2, solve_tolf = 6.1e-06: derivative 0.000000, derivative of ghx of y with respect to a 0.167988
+CHECK analytic_derivation_mode = -2, solve_tolf = 1.0e-13: derivative 0.209987, derivative of ghx of y with respect to a 0.055997
+CHECK exact derivative of ghx of y with respect to a: 0.055996

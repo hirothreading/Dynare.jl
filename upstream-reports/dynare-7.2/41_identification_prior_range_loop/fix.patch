@@ -1,0 +1,15 @@
+--- a/matlab/@dprior/draw.m
++++ b/matlab/@dprior/draw.m
+@@ -35,10 +35,10 @@
+ 
+ p = NaN(rows(o.lb), 1);
+ if o.isuniform
+-    p(o.iduniform) = rand(length(o.iduniform),1).*(o.p4(o.iduniform)-o.p3(o.iduniform)) + o.p3(o.iduniform);
++    p(o.iduniform) = rand(length(o.iduniform),1).*(o.ub(o.iduniform)-o.lb(o.iduniform)) + o.lb(o.iduniform);
+     oob = find( (p(o.iduniform)>o.ub(o.iduniform)) | (p(o.iduniform)<o.lb(o.iduniform)));
+     while ~isempty(oob)
+-        p(o.iduniform) = rand(length(o.iduniform), 1).*(o.p4(o.iduniform)-o.p3(o.iduniform)) + o.p3(o.iduniform);
++        p(o.iduniform) = rand(length(o.iduniform), 1).*(o.ub(o.iduniform)-o.lb(o.iduniform)) + o.lb(o.iduniform);
+         oob = find( (p(o.iduniform)>o.ub(o.iduniform)) | (p(o.iduniform)<o.lb(o.iduniform)));
+     end
+ end

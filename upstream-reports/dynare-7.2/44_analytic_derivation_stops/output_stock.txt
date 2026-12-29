@@ -1,0 +1,14 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== missing -DCASE=1
+CHECK ERROR: Brace indexing is not supported for variables of type double.
+CHECK   in dsge_likelihood line 560
+CHECK   in penalty_objective_function line 33
+CHECK   in csminwel1 line 100
+== missing -DCASE=2
+CHECK CASE 2: the estimation ended, rho = 0.8339
+== missing -DCASE=3
+CHECK ERROR: Number of elements must not change. Use [] as one of the size inputs to automatically calculate the appropriate size for that dimension.
+CHECK   in get_perturbation_params_derivs line 302
+CHECK   in compute_analytic_derivation_info line 894
+CHECK   in dsge_likelihood line 471

@@ -1,0 +1,8 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== manual_shock_paths -DCASE=1
+CHECK CASE 1: x in period 2, set to self.g, where a later stanza sets g to 0.7: 0.2000
+== manual_shock_paths -DCASE=2
+CHECK CASE 2: x in period 6, set to learnt_in(3).x(-1), where no block has learnt_in=3: 0.5000 (the block with learnt_in=2 sets x to 0.5 in period 5)
+== manual_shock_paths -DCASE=3
+CHECK CASE 3: controlled path with stack_solve_algo = 8: status 1, y in period 2: 1.5000

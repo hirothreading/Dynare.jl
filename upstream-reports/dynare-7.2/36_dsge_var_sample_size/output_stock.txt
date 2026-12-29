@@ -1,0 +1,8 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== dsge_var_t
+CHECK LAGS=4: observations in the sums 100, NumberOfObservations in dsge_var_likelihood 104
+CHECK   log likelihood by dsge_var_likelihood -263.929516, sum of the normal log densities -257.470582
+== dsge_var_t -DLAGS=1
+CHECK LAGS=1: observations in the sums 100, NumberOfObservations in dsge_var_likelihood 101
+CHECK   log likelihood by dsge_var_likelihood -259.085315, sum of the normal log densities -257.470582

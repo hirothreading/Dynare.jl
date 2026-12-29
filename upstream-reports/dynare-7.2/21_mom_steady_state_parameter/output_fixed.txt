@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== gmm_steady
+CHECK standard error of rho:      analytic 0.007693, finite differences 0.007693
+CHECK standard error of stderr u: analytic 0.025364, finite differences 0.025364
+== gmm_steady -DCASE=2
+CHECK standard error of rho:      analytic NaN, finite differences NaN
+CHECK standard error of stderr u: analytic NaN, finite differences NaN

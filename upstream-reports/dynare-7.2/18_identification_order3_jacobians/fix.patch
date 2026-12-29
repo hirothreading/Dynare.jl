@@ -1,0 +1,29 @@
+--- a/matlab/+identification/get_jacobians.m
++++ b/matlab/+identification/get_jacobians.m
+@@ -211,7 +211,7 @@
+     g3_v = feval([fname,'.dynamic_g3'], yy0, exo_steady_state', params, dr.ys, T, T_order);
+     g1 = identification.legacy_dynamic_g1(g1, M_);
+     g2 = identification.legacy_dynamic_g2(g2_v, M_);
+-    g3 = identification.legacy_dynamic_g3(g3_v, M_);
++    g3 = identification.unfold_g3(identification.legacy_dynamic_g3(g3_v, M_), size(g1, 2)); % with the symmetric elements, as dg3
+     %g1 is [endo_nbr by yy0ex0_nbr first derivative (wrt all dynamic variables) of dynamic model equations, i.e. df/dyy0ex0, rows are in declaration order, columns in lead_lag_incidence order
+     %g2 is [endo_nbr by yy0ex0_nbr^2] second derivative (wrt all dynamic variables) of dynamic model equations, i.e. d(df/dyy0ex0)/dyy0ex0, rows are in declaration order, columns in lead_lag_incidence order
+     DYNAMIC = [Yss;
+@@ -221,7 +221,7 @@
+     dDYNAMIC = [dr.derivs.dYss;
+                 reshape(dr.derivs.dg1,size(dr.derivs.dg1,1)*size(dr.derivs.dg1,2),size(dr.derivs.dg1,3));  %reshape dg1 in DR order
+                 reshape(dr.derivs.dg2,size(dr.derivs.dg1,1)*size(dr.derivs.dg1,2)^2,size(dr.derivs.dg1,3));
+-                reshape(dr.derivs.dg2,size(dr.derivs.dg1,1)*size(dr.derivs.dg1,2)^2,size(dr.derivs.dg1,3))]; %reshape dg3 in DR order
++                reshape(dr.derivs.dg3,size(dr.derivs.dg1,1)*size(dr.derivs.dg1,2)^3,size(dr.derivs.dg1,3))]; %reshape dg3 in DR order
+     REDUCEDFORM = [Yss;
+                    vec(dr.ghx);
+                    dyn_vech(dr.ghu*Sigma_e*transpose(dr.ghu));
+@@ -365,7 +365,7 @@
+             Transferfct = pruned.D + pruned.C*invIzminusA*pruned.B;
+             dOmega = zeros(obs_nbr^2,totparam_nbr);
+             for j = 1:totparam_nbr
+-                if j <= stderrparam_nbr+corrparam_nbr %stderr and corr parameters: only dSig is nonzero
++                if order < 3 && j <= stderrparam_nbr+corrparam_nbr %stderr and corr parameters: only dSig is nonzero (at order 3 A, B, C and D depend on them too)
+                     dOmega_tmp = Transferfct*pruned.dVarinov(:,:,j)*Transferfct';
+                 else %model parameters
+                     dinvIzminusA = -invIzminusA*(-pruned.dA(:,:,j))*invIzminusA;

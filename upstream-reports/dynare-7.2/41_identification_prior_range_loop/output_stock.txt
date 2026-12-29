@@ -1,0 +1,6 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== prior_range
+STOPPED after 61 s by the script that ran it, without further output
+== prior_range -DCASE=2
+STOPPED after 61 s by the script that ran it, without further output

@@ -1,0 +1,8 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== manual_moments
+CHECK size of oo_.mom.model_moments_params_derivs with analytic_standard_errors: [0 0]
+CHECK fields of oo_.mom.verbose: gmm_stage_1_iter_1, gmm_stage_2_iter_1
+== manual_moments -DIRF=1
+CHECK irf_model_varobs: [5 3 2], with 3 observed variables, 2 shocks and a largest horizon of 5
+CHECK M_.matched_irfs_weights for "c(1), e, y(2), e, 0.1": {c} {1} {e} {y} {2} {e} {0.1}

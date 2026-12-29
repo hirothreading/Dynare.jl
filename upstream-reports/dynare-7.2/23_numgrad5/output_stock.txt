@@ -1,0 +1,9 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== gradient_quadratic
+CHECK exact gradient                    : 5.000000 4.000000 3.000000
+CHECK NumgradAlgorithm  2 (numgrad2.m)  : 5.000000 4.000000 3.000000
+CHECK NumgradAlgorithm  3 (numgrad3.m)  : 5.000000 4.000000 3.000000
+CHECK NumgradAlgorithm  5 (numgrad5.m)  : 5.000000 4.000000 3.000000
+CHECK NumgradAlgorithm 13 (numgrad3_.m) : 5.000000 4.000000 3.000000
+CHECK NumgradAlgorithm 15 (numgrad5_.m) : 5.000000 3.980000 2.960000

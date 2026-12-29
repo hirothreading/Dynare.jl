@@ -1,0 +1,15 @@
+--- a/matlab/+osr/objective.m
++++ b/matlab/+osr/objective.m
+@@ -71,11 +71,8 @@
+         oo_.dr.derivs = identification.get_perturbation_params_derivs(M_, options_, [], oo_.dr, oo_.steady_state, oo_.exo_steady_state, oo_.exo_det_steady_state, i_params, [], [], 0); %analytic derivatives of perturbation matrices
+ 
+         pruned_state_space = pruned_SS.pruned_state_space_system(M_, options_, oo_.dr, i_var, 0, 0, 1);
+-        vx = pruned_state_space.Var_y + pruned_state_space.E_y*pruned_state_space.E_y';
++        vx = pruned_state_space.Var_y; % the variances, as without analytic_derivation
+         dE_yy = pruned_state_space.dVar_y;
+-        for jp=1:length(i_params)
+-            dE_yy(:,:,jp) = dE_yy(:,:,jp) + pruned_state_space.dE_y(:,jp)*pruned_state_space.E_y' + pruned_state_space.E_y*pruned_state_space.dE_y(:,jp)';
+-        end
+ 
+         model_moments_params_derivs = reshape(dE_yy,length(i_var)^2,totparam_nbr);
+ 

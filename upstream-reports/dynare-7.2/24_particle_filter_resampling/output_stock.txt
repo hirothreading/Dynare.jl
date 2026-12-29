@@ -1,0 +1,10 @@
+# Stock Dynare 7.2.
+# Lines printed by the reproducer (the rest of the log left out).
+== resampling
+CHECK Kalman filter (order = 1)                                        -218.108
+CHECK resampling=systematic, resampling_method=kitagawa (default)      -218.791
+CHECK resampling=systematic, resampling_method=stratified              -306.322
+CHECK   the same with 10000 particles                                  -285.678
+CHECK resampling=generic, resampling_method=kitagawa                   -238.552
+CHECK   the same with 10000 particles                                  -240.605
+CHECK resampling=generic, resampling_threshold=1                       -233.163

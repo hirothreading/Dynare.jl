@@ -1,0 +1,8 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== mom_errors -DCASE=1
+CHECK CASE 1: runs, objective 0.053706
+== mom_errors -DCASE=2
+CHECK CASE 2: runs, objective 0.053704
+== mom_errors -DCASE=4
+CHECK CASE 4: runs, objective 0.054493

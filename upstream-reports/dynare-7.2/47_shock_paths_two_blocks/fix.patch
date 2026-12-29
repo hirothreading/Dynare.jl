@@ -1,0 +1,11 @@
+--- a/matlab/perfect-foresight-models/perfect_foresight_with_expectation_errors_setup.m
++++ b/matlab/perfect-foresight-models/perfect_foresight_with_expectation_errors_setup.m
+@@ -186,7 +186,7 @@
+ 
+             block_idx = find(cellfun(@(x) (isa(x, 'numeric') && x == info_period), {M_.shock_paths.learnt_in}));
+             if ~isempty(first_simulation_period)
+-                block_idx = [block_idx; find(cellfun(@(x) (isa(x, 'dates') && x == first_simulation_period + info_period - 1), {M_.shock_paths.learnt_in}))];
++                block_idx = [block_idx, find(cellfun(@(x) (isa(x, 'dates') && x == first_simulation_period + info_period - 1), {M_.shock_paths.learnt_in}))];
+             end
+             for i = block_idx
+                 for p = info_period:(periods + M_.shock_paths(i).contains_endval)

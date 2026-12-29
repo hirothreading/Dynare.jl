@@ -1,0 +1,7 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== sylvester_blocks
+CHECK 2 x 2 block at column 1, n = 3: largest residual 2.22e-15
+CHECK 2 x 2 block at column 2, n = 3: largest residual 2.22e-15
+CHECK 2 x 2 block at column 3, n = 3: largest residual 2.44e-15
+CHECK 2 x 2 block at column 4, n = 3: largest residual 2.44e-15

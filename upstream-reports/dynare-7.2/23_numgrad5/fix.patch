@@ -1,0 +1,8 @@
+--- a/matlab/optimization/numgrad5_.m
++++ b/matlab/optimization/numgrad5_.m
+@@ -68,4 +68,5 @@
+         g(i) = 0;
+         badg = 1;
+     end
++    x(i) = xiold;
+ end

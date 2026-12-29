@@ -1,0 +1,18 @@
+--- a/matlab/+mom/default_option_mom_values.m
++++ b/matlab/+mom/default_option_mom_values.m
+@@ -104,6 +104,7 @@
+     options_mom_.hp_filter=0;
+     options_mom_.one_sided_hp_filter=0;
+     options_mom_.bandpass.K=12;
++    options_mom_.bandpass.passband=options_.bandpass.passband;
+ elseif ~(isfield(options_mom_,'hp_filter') && options_mom_.hp_filter) && ~(isfield(options_mom_,'one_sided_hp_filter') && options_mom_.one_sided_hp_filter)  && ~(isfield(options_mom_,'bandpass') && options_mom_.bandpass.indicator)
+     %default case, nothing to do
+     options_mom_.hp_filter=0;
+@@ -445,6 +446,7 @@
+ % -------------------------------------------------------------------------
+ options_mom_.mom.compute_derivs = false;   % flag to compute derivs in objective function (might change for GMM with either analytic_standard_errors or analytic_jacobian (dependent on optimizer))
+ options_mom_.mom.vector_output = false;    % specifies whether the objective function returns a vector
++options_mom_.verbosity = options_.verbosity; % needed by k_order_perturbation and k_order_pert.m
+ options_mom_.analytic_derivation_mode = 0; % needed by get_perturbation_params_derivs.m, ie use efficient sylvester equation method to compute analytical derivatives as in Ratto & Iskrev (2012)
+ options_mom_.initialize_estimated_parameters_with_the_prior_mode = 0; % needed by set_prior.m
+ options_mom_.figures = options_.figures;   % needed by plot_priors.m

@@ -1,0 +1,21 @@
+--- a/matlab/+identification/get_minimal_state_representation.m
++++ b/matlab/+identification/get_minimal_state_representation.m
+@@ -217,15 +217,17 @@
+     am = am(nu+1:ns,nu+1:ns);
+     bm = bm(nu+1:ns,:);
+     cm = cm(:,nu+1:ns);
++    U = U(nu+1:ns,:); % the rows of the controllable states
+     ns = ns - nu;
+     if ns
+-        [am,bm,cm,~,k] = ObservabilityStaircaseRosenbrock(am,bm,cm,tol);
++        [am,bm,cm,U2,k] = ObservabilityStaircaseRosenbrock(am,bm,cm,tol);
+         kk = sum(k);
+         nu = ns - kk;
+         nn = nn + nu;
+         am = am(nu+1:ns,nu+1:ns);
+         bm = bm(nu+1:ns,:);
+         cm = cm(:,nu+1:ns);
++        U = U2(nu+1:ns,:)*U; % the rows of the controllable and observable states
+     end
+     mSYS.A = am;
+     mSYS.B = bm;

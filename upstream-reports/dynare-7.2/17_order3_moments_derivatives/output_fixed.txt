@@ -1,0 +1,9 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== moments3
+CHECK stderr e: largest difference of the column of dMOMENTS 9.3e-09, largest element 3.9e+01
+CHECK alph    : largest difference of the column of dMOMENTS 6.8e-09, largest element 1.5e+01
+CHECK betta   : largest difference of the column of dMOMENTS 1.4e-09, largest element 1.4e-01
+CHECK rhoA    : largest difference of the column of dMOMENTS 5.8e-06, largest element 2.0e+02
+CHECK sigA    : largest difference of the column of dMOMENTS 4.4e-08, largest element 6.6e+01
+CHECK rank of the Jacobian of the moments: analytic 4, finite differences 4 (of 5 parameters)

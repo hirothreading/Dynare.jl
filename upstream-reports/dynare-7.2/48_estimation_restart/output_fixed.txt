@@ -1,0 +1,4 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== restart -DCASE=1
+CHECK CASE 1: the estimation ended

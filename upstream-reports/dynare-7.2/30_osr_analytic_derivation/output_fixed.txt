@@ -1,0 +1,4 @@
+# Dynare 7.2 with the patch.
+# Lines printed by the reproducer (the rest of the log left out).
+== osr_level -DANALYTIC=1
+CHECK ANALYTIC=1: gammax0 = 9.3102, gammac0 = 10.1558; objective reported 0.580652; variance of inflation + variance of y 0.580652
