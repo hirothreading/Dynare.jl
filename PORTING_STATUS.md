@@ -645,6 +645,16 @@ with MATLAB Dynare 7.2 (fixtures from the Mac Pro, x86_64, MATLAB R2025b; tolera
   default for now (`usetmpterms` is there for large models), and bring the guard of (a) into
   the main branch on its own. Andreasen at orders 2 and 3 is skipped by the sweep test because
   of the compile time (it runs on the branch: order 2 within 1.7e-10).
+- **Garcia-Cicco et al. (2010) at order 3 under Julia 1.13 on arm64 (2026-12-29): `@test_broken` on that set-up.** 1.6e-8 from the
+  fixture (`ghx` 1.4e-9), where Julia 1.12.5 on the same machine gives 1.3e-10; outside MATLAB's measured noise, and the case may not
+  be listed as ill conditioned. Localised (`test/parity/dsge_mod_sweep/README.md`): Julia 1.13.6 rounds `x^(-3)` 0.7 ulp off on arm64
+  (checked by the lead: 4569.4272042679149 against the correctly rounded 4569.4272042679158 of Julia 1.12.5 and libm), two entries
+  of the Jacobian move by 1 and 2 ulp, and the QZ iteration of the order-3 first order then gives the other of its two outcomes. That
+  outcome is the accurate one (an agent's measurement: `ghx` 7.5e-12 from the exact solution, Julia 1.12.5's and MATLAB's fixture
+  both 1.4e-9): the case passed by sharing MATLAB's rounding error. Open: scaling the pencil in `korder_first_order` (accurate on
+  every set-up, 1.4e-9 from MATLAB everywhere) or a correctly rounded power in `get_power_deriv` (MATLAB's outcome again); the
+  user's choice between nearer to MATLAB and nearer to the exact solution (Decisions pending). The rounding of `^` on arm64 under
+  Julia 1.13 can move the last bit of any model derivative with an integer power.
 - Four models are ill conditioned and can't meet 1e-9: Caldara et al. (2012), Garcia-Cicco et
   al. (2010), Andreasen at order 3 and Kiyotaki-Moore (1997) differ from MATLAB by about as much
   as MATLAB on arm64 differs from MATLAB on x86_64 (measured: 1e-8 for the first three; Kiyotaki
@@ -2599,6 +2609,12 @@ with unobserved unit roots).
 
 ## Decisions pending (for the user)
 
+- **Nearer to MATLAB or nearer to the exact solution, where the two part** (2026-12-29; Garcia-Cicco et al. (2010) at order 3 under
+  Julia 1.13 on arm64, "Decision-rule sweep" above): scale the QZ pencil of `korder_first_order` (the exact rule to 1e-11 on every
+  set-up, 1.4e-9 from MATLAB's), or a correctly rounded power in `get_power_deriv` (MATLAB's outcome while the last bits fall on its
+  side), or leave both and keep the mark. The lead's recommendation: leave the solver as it is (the port's target is MATLAB's result),
+  try the correctly rounded power on the whole suite with its speed measured, and decide on that evidence. Julia's change of rounding
+  of `^` with integer exponents on arm64 (1.13) could be reported to the Julia project: the user's call.
 - **Draft bug reports for the Dynare Team** (2026-12-25, the user's request; `upstream-reports/dynare-7.2/`, the user posts
   them, nothing was sent): (1) `missing_DiffuseKalmanSmootherH3_Z.m`, `N_1` not updated where `Finf = 0`; (2)
   `missing_DiffuseKalmanSmootherH1_Z.m`, four errors in the diffuse periods with `Finf = 0` or without observations; (3)

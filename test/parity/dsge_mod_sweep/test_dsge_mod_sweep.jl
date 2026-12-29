@@ -52,7 +52,9 @@ let tol = "ill-conditioned: MATLAB 7.2 on arm64 and on x86_64 differ by as much 
     # smallest margin of the cases that pass since then. On arm64 under Julia 1.13 (1.13.6, with or without bounds checking; measured 2026-12-29) order 3
     # is 1.6e-8 from the fixture (ghuuu; ghx 1.4e-9), where Julia 1.12.5 on the same machine gives 1.3e-10 and x86_64 under Julia 1.13.2 and 1.10
     # 5.1e-11; orders 1 and 2 pass there (1.3e-11, 2.0e-10). Outside MATLAB's measured noise too (fixtures/noise: ghx moves by 1.3e-11), so not listed
-    # as ill conditioned: a genuine open item of that set-up, not localised yet
+    # as ill conditioned. Localised (README.md): Julia 1.13 rounds x^(-3) differently on arm64, two entries of the Jacobian move by 1 and 2 ulp, and
+    # the QZ iteration (dhgeqz) then gives the other of its two outcomes: a ghx 7.5e-12 from the exact solution, where Julia 1.12.5's and the
+    # fixture's are both 1.4e-9 from it. The case passed by sharing MATLAB's rounding error, and misses by not having it
     if Sys.ARCH == :aarch64 && VERSION >= v"1.13"
         SW_KNOWN[("GarciaCicco_et_al_2010__GarciaCicco_et_al_2010", 3)] =
             "gap 1.6e-8 (ghuuu; ghx 1.4e-9) on arm64 under Julia 1.13; $tol: 9.9e-9 in ghx"

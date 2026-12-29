@@ -138,6 +138,32 @@ listed (10 times MATLAB's move is below the plain bound for every field: `ghx` m
 `ghx`, `ghxx`, `ghxu`, `ghuu`, `ghxxx`, `ghxxu`, `ghxuu`, `ghuuu` and `ghxss`. So it is `@test_broken` on that set-up only
 (`SW_KNOWN`, arm64 and Julia 1.13 or later): a genuine open item.
 
+Where it is born (an agent's diagnosis of 2026-12-29 on the M4, stage by stage, each version fed the other's intermediate objects; the
+lead checked the power, the rest is the agent's):
+
+- *The trigger is Julia's `^` with an integer exponent, not OpenBLAS.* For `x = 0.060262352155237717`, `x^(-3)` is
+  4569.4272042679158 under Julia 1.12.5 (correctly rounded, equal to libm's `pow`) and 4569.4272042679149 under 1.13.6 on arm64 (0.7 ulp
+  off; Base's `pow_body` compiles to a multiplication and an addition there instead of one fused operation). It enters
+  `get_power_deriv` in the second equation. Parameters and steady state are equal bit for bit; 2 of the 1062 entries of the Jacobian
+  differ, by 1 and 2 ulp; 4 of 157 second derivatives by 2.5e-16 relative; the third derivatives are equal. Of 2000 points tried per
+  integer exponent (-3, -5, -6, -7, 5, 6, 7), none is misrounded under 1.12.5 and about a quarter are under 1.13.6; non-integer exponents are equal.
+- *The QZ iteration amplifies it.* Fed the same Jacobian, LAPACK (`dgges` of OpenBLAS 0.3.29 and 0.3.30) gives the same bits under the
+  two versions, and each version fed the other's Jacobian gives the other's `ghx` to 1.6e-15. Replayed call by call, the error
+  against the exact rule (256 bits) is 8.2e-13 after `dggbal`, the QR and `dgghrd` for both Jacobians, and after `dhgeqz` 1.4e-9 for
+  1.12.5's Jacobian and 7.5e-12 for 1.13.6's; the reordering (`dtgsen`) changes nothing. The pencil has entries up to 9.1e3 beside
+  rows of size 1. Of 1000 random changes of ±1 ulp of each pencil, about 900 end at 1.4e-9 and the rest below 1e-10, nothing between:
+  two outcomes, both with residuals of 1e-15 of the pencil.
+- *Julia 1.13.6's result is the accurate one.* Its `ghx` is 7.5e-12 from the exact solution; Julia 1.12.5's and the MATLAB fixture's
+  are 1.4e-9 from it and 4.7e-13 from each other, so they share the same outcome of the QZ. The exact first order fails the test with
+  nearly the same gaps as 1.13.6 (`ghx` 1.4e-9, `ghxx` 4.8e-9, `ghxxu` 1.2e-8, `ghuuu` 1.6e-8). The higher orders inherit it: 1.13.6 fed
+  1.12.5's first order is within 1.3e-10 of the fixture in every field.
+- *What could be done, none done:* (1) scale the rows of the pencil by powers of two before the QZ in
+  `KOrderPerturbations.korder_first_order` (prototype: at most 8.9e-12 from the exact rule over 400 perturbations, one outcome): more
+  accurate and independent of the Julia version, but 1.4e-9 from MATLAB on every set-up, and not the MEX's algorithm; (2) a correctly
+  rounded power in `get_power_deriv` (libm's `pow`): MATLAB's outcome again under 1.13.6, as long as the last bits fall on MATLAB's side
+  (about 1 perturbation in 10 doesn't), not tried on other models or timed. Not checked: MATLAB's own Jacobian and QZ (that the fixture
+  has the same outcome is inferred from its `ghx`), x86_64.
+
 ## Where the gaps of Caldara, Garcia-Cicco and Kiyotaki-Moore are born (2026-12-23)
 
 Measured on the Apple M4 (MATLAB R2026a, Dynare 7.2-arm64, Julia 1.12) with the scripts of `diagnose/`
