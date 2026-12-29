@@ -141,8 +141,11 @@ published, and this fork is public.
   - `<DYNARE_REF>` = `/Applications/Dynare/7.2-arm64`
   - MATLAB: `/Applications/MATLAB_R2026a.app/bin/matlab`. Example:
     `/Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('/Applications/Dynare/7.2-arm64/matlab'); dynare model noclearall nograph" > run.log 2>&1 < /dev/null`
-  - Julia 1.12 through juliaup (Homebrew's `juliaup`; `/opt/homebrew/bin/julia`). No working
-    Julia 1.10.
+  - Julia through juliaup (Homebrew's `juliaup`; `/opt/homebrew/bin/julia`): release **1.13**
+    since 2026-12-29 (1.13.6). Julia 1.12.5, under which the Mac mini's tests ran until then, is
+    kept as `julia +1.12.5`. `Pkg.test` turns bounds checking on under 1.12 and not under 1.13,
+    and that changes the rounding (`PORTING_STATUS.md`): a test record says which one ran. No
+    working Julia 1.10.
   - GPU: the M4's, usable through Metal.jl (see section 7).
 - **2013 Mac Pro (`macpro`):** the main development and compute machine for long runs.
   Checkout `~/projects/Dynare.jl`. Intel Xeon E5-2697 v2, 12 cores (24 threads), 64 GB RAM
