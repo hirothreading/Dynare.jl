@@ -1,6 +1,6 @@
-# The Jacobians of identification at order 1, with respect to the studied parameters: the dynamic model, the reduced form, the moments and the
+# The Jacobians of identification, with respect to the studied parameters: the dynamic model, the reduced form, the moments and the
 # spectrum of the observed variables, the minimal system. Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+identification/get_jacobians.m,
-# get_minimal_state_representation.m and numerical_objective.m, and matlab/+pruned_SS/pruned_state_space_system.m at order 1.
+# get_minimal_state_representation.m and numerical_objective.m, and matlab/+pruned_SS/pruned_state_space_system.m at order 1 (orders 2 and 3: pruned_state_space_derivs.jl).
 
 # matlab/dyn_vech.m: the upper triangle, column by column
 identification_vech(X::AbstractMatrix) = [X[i, j] for j in axes(X, 2) for i in 1:j]
@@ -133,6 +133,21 @@ function second_moments_jacobian(s::ObservedSystem, d::SystemDerivatives, nlags:
     return J
 end
 
+# at orders 2 and 3: those of the pruned state space (pruned_state_space_system, with at least nlags lags)
+pruned_moments(P::NamedTuple, nlags::Int, useautocorr::Bool) = [identification_vech(P.Var_y); vec((useautocorr ? P.Corr_yi : P.Var_yi)[:, :, 1:nlags])]
+function pruned_moments_jacobian(P::NamedTuple, nlags::Int, useautocorr::Bool)
+    d = useautocorr ? P.dCorr_yi : P.dVar_yi
+    return reduce(hcat, [[identification_vech(view(P.dVar_y, :, :, k)); vec(d[:, :, 1:nlags, k])] for k in axes(P.dVar_y, 3)])
+end
+
+# the pruned state space as a system of the observed variables, for the spectrum, and its derivatives
+pruned_observed_system(P::NamedTuple, s::NamedTuple = P.spectral) = ObservedSystem(s.A, P.B, s.C, P.D, s.Varinov, P.E_y, zeros(0, 0), collect(eachindex(P.E_y)))
+pruned_system_derivatives(P::NamedTuple, s::NamedTuple = P.spectral) = SystemDerivatives(s.dA, P.dB, s.dC, P.dD, s.dVarinov, P.dE_y, zeros(0, 0, 0))
+function pruned_observed_system(P::NamedTuple, Σ::Matrix{Float64})
+    A, C, Varinov = pruned_spectral_form(length(P.indx), P.A, P.B, P.C, P.D, P.Varinov, P.E_inovzlag1, Σ)
+    return pruned_observed_system(P, (A = A, C = C, Varinov = Varinov))
+end
+
 spectrum_frequencies(grid_nbr::Int) = [π*k/(grid_nbr ÷ 2) for k in 0:grid_nbr÷2]
 
 # the Gram matrix over the frequencies from -π to π: those above 0 count twice (symmetry); add!(M, k) fills M, the derivatives of the vectorized
@@ -180,7 +195,7 @@ function spectrum_jacobian(s::ObservedSystem, d::SystemDerivatives, grid_nbr::In
             dA, dB, dC, dD, dΣ = slices[k]
             dΩ = zeros(ComplexF64, n, n)
             if any(view(system, k, 1:4))
-                dT = dD + dC*Y + X*(dA*Y + dB)
+                dT = dD + dC*Y + (X*dA)*Y + X*dB
                 a = dT*ΣT
                 dΩ .+= a .+ a'
             end
@@ -327,13 +342,12 @@ end
 # All of them
 #############################################################################################
 
-# two-sided finite differences of f(system of the observed variables at the parameters x) (fjaco.m, numerical_objective.m)
-function system_differences(f, context::Context, p::IdentificationParameters, params::Vector{Float64}, obs::Vector{Int}, o::IdentificationOptions,
+# two-sided finite differences of f(decision rule, covariance of the shocks) at the parameters x (fjaco.m, numerical_objective.m)
+function system_differences(f, context::Context, p::IdentificationParameters, params::Vector{Float64}, o::IdentificationOptions,
                             options::StochSimulOptions, start::Vector{Float64}; dynatol_x::Float64 = 1e-5)
     context = deepcopy(context)
     model_params = copy(context.work.params)
     ws, css_ws = StochSimulWs(context, 1).dynamicws, ComputeStochSimulWs(context)
-    qz_criterium = options.LRE_options.generalized_schur.criterium
     function value(k, x)
         y = copy(params)
         y[k] = x
@@ -347,7 +361,7 @@ function system_differences(f, context::Context, p::IdentificationParameters, pa
             error("identification: the model can't be solved with $(p.names[k]) = $x, a point of the two-sided finite differences (info = $(info[1])). Use " *
                   "analytic derivatives (analytic_derivation_mode = 0) or change its value.")
         end
-        return f(ObservedSystem(dr, context.models[1].Sigma_e, obs, qz_criterium, o.schur_vec_tol))
+        return f(dr, context.models[1].Sigma_e)
     end
     return reduce(hcat, map(eachindex(params)) do k
         x1, x0, h = difference_points(params[k], dynatol_x)
@@ -355,32 +369,69 @@ function system_differences(f, context::Context, p::IdentificationParameters, pa
     end)
 end
 
+# the values that mode -1 differentiates: the second moments, and the spectral density
+function second_moments_function(J, nlags::Int, o::IdentificationOptions, qz_criterium::Float64)
+    return function (dr, Σ)
+        o.order == 1 && return second_moments(ObservedSystem(dr, Σ, J.obs, qz_criterium, o.schur_vec_tol), nlags, o.useautocorr)
+        return pruned_moments(pruned_state_space_system(dr, Σ, J.obs, nlags; qz_criterium = qz_criterium), nlags, o.useautocorr)
+    end
+end
+function spectral_density_function(J, o::IdentificationOptions, qz_criterium::Float64)
+    return (dr, Σ) -> spectral_density(o.order == 1 ? ObservedSystem(dr, Σ, J.obs, qz_criterium, o.schur_vec_tol) :
+                                       pruned_observed_system(pruned_state_space_system(dr, Σ, J.obs, 0; qz_criterium = qz_criterium), Σ), o.grid_nbr)
+end
+
 # the moments and their Jacobian with nlags lags; J: the system and its derivatives
 function identification_moments(context::Context, p::IdentificationParameters, params::Vector{Float64}, J, nlags::Int, o::IdentificationOptions,
                                 options::StochSimulOptions, start::Vector{Float64})
     s, d = J.system, J.derivatives
-    second = o.analytic_derivation_mode == -1 ?
-        system_differences(x -> second_moments(x, nlags, o.useautocorr), context, p, params, J.obs, o, options, start) :
-        second_moments_jacobian(s, d, nlags, o.useautocorr)
+    numerical() = system_differences(second_moments_function(J, nlags, o, options.LRE_options.generalized_schur.criterium), context, p, params, o, options, start)
+    if o.order > 1
+        P = size(J.pruned.Var_yi, 3) >= nlags ? J.pruned : J.pruned_with_lags(nlags)
+        return [P.E_y; pruned_moments(P, nlags, o.useautocorr)],
+               [P.dE_y; o.analytic_derivation_mode == -1 ? numerical() : pruned_moments_jacobian(P, nlags, o.useautocorr)]
+    end
+    second = o.analytic_derivation_mode == -1 ? numerical() : second_moments_jacobian(s, d, nlags, o.useautocorr)
     return [s.mean; second_moments(s, nlags, o.useautocorr)], [d.dmean; second]
+end
+
+# the rows that orders 2 and 3 add to the dynamic model and to the reduced form
+function higher_order_rows(J, H::HigherOrderParamsDerivs, dr::StochSimulDecisionRule, shocks::Int)
+    fields = H.order == 2 ? RULE_ORDER2 : (RULE_ORDER2..., RULE_ORDER3...)
+    np = size(J.dREDUCEDFORM, 2)
+    rows(q) = (d = getfield(H, Symbol(:d, q)); q == :ghs2 ? d : reshape(d, size(d, 1)*size(d, 2), np))
+    tensors = H.order == 2 ? (H.g2,) : (H.g2, H.g3)
+    column(x) = ((i, j, v) = findnz(x); sparsevec(i .+ (j .- 1).*size(x, 1), v, length(x)))
+    derivatives(t) = reduce(hcat, [column(unfolded(t, view(t.d, :, k))) for k in shocks+1:size(t.d, 2)]; init = spzeros(t.n*t.nc^tensor_order(t), 0))
+    return (DYNAMIC = reduce(vcat, [column(unfolded(t, t.v)) for t in tensors]; init = sparsevec(J.DYNAMIC)),
+            dDYNAMIC = reduce(vcat, [derivatives(t) for t in tensors]; init = sparse(J.dDYNAMIC)),
+            REDUCEDFORM = reduce(vcat, [vec(getfield(dr, q)) for q in fields]; init = J.REDUCEDFORM),
+            dREDUCEDFORM = reduce(vcat, [rows(q) for q in fields]; init = J.dREDUCEDFORM))
 end
 
 """
     identification_jacobians(context, p, params, dr, o, options, start; nlags = o.ar) -> named tuple
 
 The five Jacobians at the parameters and solution `dr` of `context` (the matrices that the options leave out are empty, `dMINIMAL` is `nothing` when it can't be
-computed). Ported from matlab/+identification/get_jacobians.m at order 1. Rows: `dDYNAMIC`: the steady state (order of the decision rule), then the Jacobian of the
+computed). Ported from matlab/+identification/get_jacobians.m. Rows: `dDYNAMIC`: the steady state (order of the decision rule), then the Jacobian of the
 model, column by column (equations x variables in the order of `lead_lag_incidence`); `dREDUCEDFORM`: the steady state, `ghx`, the upper triangle of
 `ghu*Sigma_e*ghu'`; `dMOMENTS`: the mean, the upper triangle of the covariance matrix, the autocovariances at lags 1 to `nlags` (observed variables in the order
 of `varobs`).
+
+At orders 2 and 3 `dDYNAMIC` (a sparse matrix) goes on with the second and third derivatives of the model (`n x nc^2`, `n x nc^3`, the symmetric elements too), `dREDUCEDFORM` with
+`ghxx`, `ghxu`, `ghuu`, `ghs2`, `ghxxx`, `ghxxu`, `ghxuu`, `ghuuu`, `ghxss`, `ghuss`; the moments, the spectrum and the mean are those of the pruned state space
+([`pruned_state_space_derivatives`](@ref)), and the minimal system is that of order 1 with this mean. Differences from MATLAB, faults at order 3: its `dDYNAMIC` has the derivatives of the
+second derivatives twice in place of those of the third ones (pydynare's DYNARE_BUGS.md, #880); its spectrum, in modes 0 and -2, leaves out that `A`, `B`, `C` and `D` depend on the variances
+of the shocks, and in all modes takes the innovations of the pruned state space as white noise, which `kron(xf(-1), kron(u, u))` isn't ([`pruned_spectral_form`](@ref)).
 """
 function identification_jacobians(context::Context, p::IdentificationParameters, params::Vector{Float64}, dr::StochSimulDecisionRule, o::IdentificationOptions,
                                   options::StochSimulOptions, start::Vector{Float64}; nlags::Int = o.ar)
     m = context.models[1]
     qz_criterium = options.LRE_options.generalized_schur.criterium
     obs = dr.inv_order_var[[context.symboltable[v].orderintype for v in context.work.observed_variables]]
-    D = params_derivs(context, p.parameters; stderr = p.stderr, corr = p.corr, mode = o.analytic_derivation_mode, dr = dr, options = options,
-                      steady_state_start = start)
+    keywords = (stderr = p.stderr, corr = p.corr, mode = o.analytic_derivation_mode, options = options, steady_state_start = start)
+    H = o.order == 1 ? nothing : higher_order_params_derivs(context, p.parameters, dr; keywords...)
+    D = H === nothing ? params_derivs(context, p.parameters; dr = dr, keywords...) : H.first
     np = length(params)
     Yss = dr.ys[dr.order_var]
     dDYNAMIC = [D.dYss; reshape(D.dg1, size(D.dg1, 1)*size(D.dg1, 2), length(p.parameters))]
@@ -390,15 +441,24 @@ function identification_jacobians(context::Context, p::IdentificationParameters,
     d = SystemDerivatives(s, D, dr, obs, qz_criterium)
     J = (system = s, derivatives = d, obs = obs, DYNAMIC = [Yss; vec(compact_jacobian(context, dr.ys))], dDYNAMIC = dDYNAMIC,
          REDUCEDFORM = [Yss; vec(dr.ghx); identification_vech(dr.ghu*m.Sigma_e*dr.ghu')], dREDUCEDFORM = dREDUCEDFORM)
+    if H !== nothing
+        with_lags(n) = pruned_state_space_derivatives(dr, m.Sigma_e, H, obs, n; qz_criterium = qz_criterium)
+        P = with_lags(nlags)
+        # the minimal system: that of order 1 with the mean of the order
+        s = ObservedSystem(s.A, s.B, s.C, s.D, s.Σ, P.E_y, s.V, s.stationary)
+        d = SystemDerivatives(d.dA, d.dB, d.dC, d.dD, d.dΣ, P.dE_y, d.dV)
+        J = merge(J, higher_order_rows(J, H, dr, shocks_nbr(p)), (system = s, derivatives = d, pruned = P, pruned_with_lags = with_lags))
+    end
     MOMENTS, dMOMENTS = o.no_identification_moments ? (Float64[], zeros(0, np)) : identification_moments(context, p, params, J, nlags, o, options, start)
     dSPECTRUM = dSPECTRUM_NO_MEAN = zeros(0, 0)
     if !o.no_identification_spectrum
         n2 = length(obs)^2
         if o.analytic_derivation_mode == -1
-            dΩ = system_differences(x -> spectral_density(x, o.grid_nbr), context, p, params, obs, o, options, start)
+            dΩ = system_differences(spectral_density_function(J, o, qz_criterium), context, p, params, o, options, start)
             dSPECTRUM_NO_MEAN = spectrum_gram((M, k) -> M .= view(dΩ, (k-1)*n2+1:k*n2, :), n2, np, o.grid_nbr ÷ 2 + 1)
         else
-            dSPECTRUM_NO_MEAN = spectrum_jacobian(s, d, o.grid_nbr)
+            dSPECTRUM_NO_MEAN = H === nothing ? spectrum_jacobian(s, d, o.grid_nbr) :
+                                                spectrum_jacobian(pruned_observed_system(J.pruned), pruned_system_derivatives(J.pruned), o.grid_nbr)
         end
         dSPECTRUM = dSPECTRUM_NO_MEAN + d.dmean'*d.dmean
     end

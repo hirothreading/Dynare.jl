@@ -1,12 +1,13 @@
 # The command identification: which parameters the observed variables can identify, at one point of the parameter space, for the model
-# solved at order 1.
+# solved at order 1, 2 or 3.
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+identification/run.m, analysis.m, get_jacobians.m,
 # get_minimal_state_representation.m, numerical_objective.m (jacobians.jl), checks.m, checks_via_subsets.m, bruteforce.m, cosn.m, vnorm.m
 # (checks.jl) and display.m (display.jl), and the part of matlab/+pruned_SS/pruned_state_space_system.m for order 1. The derivatives of the
-# solution are those of params_derivs (src/params_derivs.jl).
+# solution are those of params_derivs (src/params_derivs.jl), at orders 2 and 3 of higher_order_params_derivs (src/params_derivs_order23.jl), and those of the
+# pruned state space of pruned_state_space_derivatives (src/pruned_state_space_derivs.jl).
 #
-# The identification strength: strength.jl; the Monte Carlo sample of parameters: sample.jl; the figures: graphs.jl. Not ported: orders 2 and 3.
+# The identification strength: strength.jl; the Monte Carlo sample of parameters: sample.jl; the figures: graphs.jl.
 
 include("graphs.jl")
 include("options.jl")
@@ -69,12 +70,16 @@ end
 """
     identification!(context, field; draws = IdentificationDraws()) -> IdentificationResults
 
-The command `identification` at order 1: at one point of the parameter space (`parameter_set`; the starting values when `estimated_params` has no priors; the current values of
+The command `identification` at order 1, 2 or 3 (`order`): at one point of the parameter space (`parameter_set`; the starting values when `estimated_params` has no priors; the current values of
 all the standard errors and parameters without `estimated_params`), then with `prior_mc > 1` for a sample of parameters from the priors (or with `prior_range` uniform
 between their bounds). It prints MATLAB's report, draws the figures and stores the results ([`identification_results`](@ref)); the model, its parameters and its
 solution are not changed. `draws`: the random numbers ([`IdentificationDraws`](@ref)). Ported from matlab/+identification/run.m and analysis.m (Dynare 7.2).
 
-Not available, with an error: `order = 2` and `3`, `gsa_sample_file`, `load_ident_files`, `ramsey_policy` and `discretionary_policy`.
+At orders 2 and 3 the moments and the spectrum are those of the pruned state space (Mutschler, 2015), the reduced form and the dynamic model have the terms of the higher orders, the minimal
+system is that of order 1 with the mean of the order, and the strength comes from simulated moments. A model whose second derivatives are zero is analysed at order 1, with a message
+(MATLAB stops there: pydynare's DYNARE_BUGS.md, #979).
+
+Not available, with an error: `gsa_sample_file`, `load_ident_files`, `ramsey_policy` and `discretionary_policy`.
 
 Where the model has no solution at the point, up to 50 points are drawn from the priors, as in MATLAB. Differences from MATLAB:
 - the derivatives of a minimal system smaller than the solution: [`minimal_state_space`](@ref); `checks_via_subsets` with the default `tol_rank`:
@@ -98,12 +103,25 @@ function identification!(context0::Context, field::AbstractDict; draws::Identifi
     end
     # identification strength and advanced need both the reduced form and the moments (MATLAB: computed whatever the options say)
     (!o.no_identification_strength || o.advanced) && (o.no_identification_reducedform = o.no_identification_moments = false)
+    ensure_model_functions!(context0)
+    if o.order > 1
+        for k in 2:o.order
+            isfile(joinpath(context0.modfileinfo.modfilepath, "model", "julia", "SparseDynamicG$(k)!.jl")) ||
+                error("identification: order = $(o.order) needs the derivatives of order $k of the model, which the preprocessor didn't write (it writes them up to the largest " *
+                      "order of the .mod file's commands)")
+        end
+        if hessian_eq_zero(context0.models[1])
+            @warn "identification: using order = 1 because Hessian is equal to zero"
+            o.order = 1
+        else
+            o.analytic_derivation = false
+        end
+    end
     if o.diffuse_filter || o.lik_init == 3
         o.lik_init = 3
         o.analytic_derivation = false
     end
 
-    ensure_model_functions!(context0)
     context = deepcopy(context0)
     p = identification_parameters(context, o.TeX)
     n = length(p)
@@ -116,7 +134,7 @@ function identification!(context0::Context, field::AbstractDict; draws::Identifi
         @warn "identification: prior_mc needs priors in an estimated_params block: only the point is analysed, as in MATLAB Dynare."
         o.prior_mc = 1
     end
-    options = StochSimulOptions(Dict{String, Any}("order" => 1, "qz_criterium" => o.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6))
+    options = StochSimulOptions(Dict{String, Any}("order" => o.order, "qz_criterium" => o.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6))
 
     # dynare_estimation_init.m: the starting values, the derivation mode and the steady state there
     x0 = Float64[]
@@ -156,7 +174,9 @@ function identification!(context0::Context, field::AbstractDict; draws::Identifi
     identification_start_steady_state!(context, start_params, start)
     start = mode_search_steady_state_start(context)
 
-    println("\n======== Identification Analysis ========\n")
+    println("\n======== Identification Analysis ========")
+    o.order > 1 && println("Based on Pruned State Space System (order=$(o.order))")
+    println()
     if n < 2
         o.advanced = false
         println("There is only one parameter to study for identitification. The advanced option is re-set to 0.")
@@ -238,10 +258,13 @@ function identification_solution!(context::Context, ws, css_ws, options::StochSi
     reset_steady_state_start!(context, start)
     context.modfileinfo.has_endval && (results.trends.endogenous_terminal_steady_state = copy(start))
     compute_stoch_simul!(context, ws, css_ws, context.work.params, options; variance_decomposition = false)
-    return StochSimulDecisionRule(context.models[1], [results.linearrationalexpectations.g1], 1, copy(results.trends.endogenous_steady_state))
+    G = options.order == 1 ? [results.linearrationalexpectations.g1] : results.solution_derivatives
+    return StochSimulDecisionRule(context.models[1], G, options.order, copy(results.trends.endogenous_steady_state))
 end
 
 nonzero_rows(X::AbstractMatrix{Float64}, tol::Float64) = findall(r -> maximum(abs, r; init = 0.0) > tol, eachrow(X))
+# (a NaN counts as above for a dense matrix; the derivatives in a sparse one are finite)
+nonzero_rows(X::SparseMatrixCSC{Float64, Int}, tol::Float64) = sort!(unique(i for (i, v) in zip(rowvals(X), nonzeros(X)) if abs(v) > tol))
 row_norms(X::AbstractMatrix{Float64}) = Float64[maximum(abs, r; init = 0.0) for r in eachrow(X)]
 
 """
@@ -356,7 +379,7 @@ function identification_analysis(setup::IdentificationSetup, params::Vector{Floa
     ide_hess, si_norms = (;), Dict{Symbol, NamedTuple}(:moments => (;), :reducedform => (;), :dynamic => (;))
     if init && !o.no_identification_strength && !failed[:strength]
         strength = identification_strength(context, p, params, dr, J.obs, dmoments[ind_dMOMENTS, :], ind_dMOMENTS, nlags, J.dREDUCEDFORM[rows.reducedform, :],
-                                           J.dDYNAMIC[rows.dynamic, :], o, setup.bayesian, start, setup.draws)
+                                           Matrix(J.dDYNAMIC[rows.dynamic, :]), o, setup.bayesian, start, setup.draws)
         ide_hess = strength.ide_hess
         rows.reducedform, rows.dynamic = rows.reducedform[strength.reducedform_rows], rows.dynamic[strength.dynamic_rows]
         si_norms[:moments] = (si_dMOMENTSnorm = strength.si_dMOMENTSnorm,)
@@ -371,9 +394,9 @@ function identification_analysis(setup::IdentificationSetup, params::Vector{Floa
 
     np = length(p.parameters)
     ind = rows.dynamic
-    si = J.dDYNAMIC[ind, :]
+    si = Matrix(J.dDYNAMIC[ind, :])
     s, X = normalized(si)
-    ide_dynamic = (ind_dDYNAMIC = ind, norm_dDYNAMIC = s, si_dDYNAMIC = si, dDYNAMIC = J.dDYNAMIC, DYNAMIC = J.DYNAMIC[ind])
+    ide_dynamic = (ind_dDYNAMIC = ind, norm_dDYNAMIC = s, si_dDYNAMIC = si, dDYNAMIC = J.dDYNAMIC, DYNAMIC = Vector(J.DYNAMIC[ind]))
     ide_dynamic = merge(ide_dynamic, subsets ? subsets_dynamic(X, J.dDYNAMIC, n, o) : checks(X, 1, np), si_norms[:dynamic])
 
     ide_reducedform = (;)
@@ -438,7 +461,7 @@ end
 
 # the subset checks of the dynamic model: zero columns stand for the standard errors and the correlations, which are taken out of the sets of
 # one parameter at the end (checks_via_subsets.m)
-function subsets_dynamic(X::Matrix{Float64}, dDYNAMIC::Matrix{Float64}, n::Int, o::IdentificationOptions)
+function subsets_dynamic(X::Matrix{Float64}, dDYNAMIC::AbstractMatrix{Float64}, n::Int, o::IdentificationOptions)
     shocks = n - size(X, 2)
     r = identification_checks_via_subsets([zeros(size(X, 1), shocks) X], zeros(size(X, 1), 0), size(dDYNAMIC, 1), false, o)
     r.problpars[1] = r.problpars[1][vec(r.problpars[1]) .> shocks, :]

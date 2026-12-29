@@ -47,11 +47,11 @@ of `periods` observations, simulated at the point ([`likelihood_derivatives`](@r
 `nothing` where MATLAB has none, so that the moments are simulated instead ([`simulated_information`](@ref)): no `estimated_params` block or no priors (`dsge_likelihood.m`
 and `prior_bounds.m` stop there), a likelihood that can't be evaluated, or a singular variance of the forecast errors (fewer shocks than observed variables): the univariate filter
 that takes over there ends in MATLAB with an error or with a matrix, by the sign of a rounding error; the information is infinite. Also with `lik_init` 3 (the diffuse filter), 4 and 5, where MATLAB takes the
-derivatives of the initial variance of the filter as zero: a wrong matrix.
+derivatives of the initial variance of the filter as zero: a wrong matrix. At orders 2 and 3 there is no such matrix.
 """
 function asymptotic_information(context::Context, p::IdentificationParameters, params::Vector{Float64}, dr::StochSimulDecisionRule, obs::Vector{Int},
                                 o::IdentificationOptions, bayesian::Bool, start::Vector{Float64}, draws::IdentificationDraws)
-    bayesian && o.lik_init <= 2 || return nothing
+    bayesian && o.lik_init <= 2 && o.order == 1 || return nothing
     data = next_data(draws, dr, context.models[1].Sigma_e, obs, o.periods)
     observations = Matrix{Union{Float64, Missing}}(permutedims(data))
     before = context.work.likelihood
@@ -88,7 +88,8 @@ end
 
 The covariance matrix of the moments `rows` over `replic` simulations of `periods` periods, the first 100 left out: the mean, the upper triangle of the covariance matrix
 and the autocovariances at lags 1 to `nlags`. Ported from matlab/+identification/simulated_moment_uncertainty.m (Dynare 7.2). Difference, a fault: with
-`useautocorr` MATLAB simulates the autocovariances also then, although the Jacobian is that of the autocorrelations; here the autocorrelations.
+`useautocorr` MATLAB simulates the autocovariances also then, although the Jacobian is that of the autocorrelations; here the autocorrelations. At orders 2 and 3 the simulated model is, as in
+MATLAB, the one of order 1.
 """
 function simulated_moment_uncertainty(dr::StochSimulDecisionRule, Σ::Matrix{Float64}, obs::Vector{Int}, rows::Vector{Int}, nlags::Int, useautocorr::Bool, periods::Int,
                                       replic::Int, draws::IdentificationDraws)

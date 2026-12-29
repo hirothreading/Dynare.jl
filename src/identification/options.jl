@@ -6,10 +6,11 @@
 The options of `identification` that Dynare.jl supports, with the defaults of MATLAB Dynare 7.2 (+identification/run.m). `tol_rank = nothing`
 is MATLAB's `'robust'`: the largest dimension of the matrix times `eps` of its norm. `analytic_derivation_mode = nothing`: 0, or -2 when the
 `steady_state_model` block changes parameters. `prior_trunc`, `kalman_algo`, `kalman_tol`, `graph_format`: `nothing`, those of
-the commands before. `max_dim_cova_group = nothing`: 2 at most, `max_dim_subsets_groups = nothing`: 4 at most (less with
+the commands before. `order`: 1, 2 or 3. `max_dim_cova_group = nothing`: 2 at most, `max_dim_subsets_groups = nothing`: 4 at most (less with
 fewer parameters).
 """
 Base.@kwdef mutable struct IdentificationOptions
+    order::Int = 1
     parameter_set::String = "prior_mean"
     ar::Int = 1
     useautocorr::Bool = false
@@ -55,7 +56,8 @@ function identification_options(options::AbstractDict)
     flag(v) = v in (true, 1)
     for (k, v) in options
         if k == "order"
-            Int(v) == 1 || error("identification: order = $v is not supported by Dynare.jl yet: only the analysis at order 1 is")
+            Int(v) in 1:3 || error("identification: order = $v is not supported: the orders are 1, 2 and 3")
+            o.order = Int(v)
         elseif k == "gsa_sample_file"
             v in (0, false) || error("identification: gsa_sample_file is not supported by Dynare.jl yet (a sample of parameters of the command sensitivity)")
         elseif k == "load_ident_files"
@@ -183,8 +185,8 @@ The results of an `identification` command at one point, what MATLAB Dynare 7.2 
 names. The columns of the Jacobians are the parameters `names` (`SE_x`: a standard error, `CC_x_y`: a correlation), in MATLAB's order: standard
 errors, correlations, parameters of the model. `parameters` says which point `params` is (`prior_mean`, `Current_params`...).
 
-- `ide_moments`: the first two moments (Iskrev, 2010); `ide_spectrum`: the spectrum (Qu and Tkachenko, 2012); `ide_minimal`: the minimal system
-  (Komunjer and Ng, 2011); `ide_reducedform`: steady state and decision rule; `ide_dynamic`: steady state and Jacobian of the model (parameters of
+- `ide_moments`: the first two moments (Iskrev, 2010); `ide_spectrum`: the spectrum (Qu and Tkachenko, 2012), with `order` 2 or 3 those of the pruned state space (Mutschler,
+  2015); `ide_minimal`: the minimal system (Komunjer and Ng, 2011), at any order the one of order 1 with the mean of the order; `ide_reducedform`: steady state and decision rule; `ide_dynamic`: steady state and Jacobian of the model (parameters of
   the model only). Each is a named tuple, empty when the criterion was not computed (an option, or a condition that fails: see `error_indicator`).
 - The Jacobian `dMOMENTS`, `dSPECTRUM` (a Gram matrix; `dSPECTRUM_NO_MEAN` without the mean, `tilda_dSPECTRUM` normalized), `dMINIMAL`, `dREDUCEDFORM`,
   `dDYNAMIC`; the rows that are not zero `ind_dMOMENTS`...; the elements `MOMENTS`, `REDUCEDFORM`, `DYNAMIC` of these rows, the rows of the Jacobian

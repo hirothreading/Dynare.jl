@@ -1,0 +1,24 @@
+# Seconds: case,stock,corrected
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder), with the changes of corrected_order23.m and recorded_identification.m
+nkm_2,1.97,1.61
+nkm_2_mode_0,0.54,0.47
+nkm_3,3.35,2.79
+nkm_2_strength,4.32,1.51
+nkm_2_mc,2.73,1.99
+as2007_2,0.23,0.23
+as2007_2_mode_m2,0.36,0.34
+as2007_2_mode_m1,2.52,2.99
+as2007_3,0.35,0.33
+as2007_3_mode_1,0.27,0.27
+as2007_3_spectrum_1,2.58,2.69
+as2007_3_mode_m1,2.25,2.33
+as2007_3_spectrum_m1,2.54,2.65
+kim2_2,0.16,0.14
+kim2_3,0.13,0.12
+brock_2,0.10,0.09
+brock_3,0.13,0.13
+brock_3_mode_m1,0.41,0.40
+fs2000_2_advanced,1.73,1.57
+fs2000_2_subsets,1.11,1.00
+fs2000_3,0.99,1.00

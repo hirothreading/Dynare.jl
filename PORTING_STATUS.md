@@ -122,7 +122,7 @@ file).
 | `sensitivity` | command | missing |  | |  |
 | `irf_calibration` | block | missing |  | |  |
 | `moment_calibration` | block | missing |  | |  |
-| `identification` | command | partial |  | `test/parity/identification`, `test/parity/identification_strength` | **Order 1 is complete since 2026-12-28 (I3): the identification strength, the Monte Carlo sample (`prior_mc`, `prior_range`) with its analysis, and the figures (`test/parity/identification_strength`, 26 cases); left: orders 2 and 3, `gsa_sample_file`, `load_ident_files` (fails in MATLAB), `ramsey_policy` and `discretionary_policy`.** The text that follows is that of the first step. Order 1, at one point (2026-12-28): the five Jacobians (moments, spectrum, minimal system, reduced form, dynamic model), ranks, unidentified and collinear parameters, `checks_via_subsets`, `advanced` (brute force), MATLAB's report, `tex`. Results: `Dynare.identification_results(context)`. Errors: `order` 2 and 3, `prior_mc > 1`, `prior_range`, `gsa_sample_file`, `load_ident_files`, the options of the identification strength, `ramsey_policy` and `discretionary_policy`. Left out with a warning: the identification strength and the graphs. |
+| `identification` | command | partial |  | `test/parity/identification`, `test/parity/identification_strength`, `test/parity/params_derivs_order23`, `test/parity/identification_order23` | **Orders 2 and 3 since 2026-12-29 (I4): the derivatives of the decision rules and of the pruned state space, the Jacobians, checks, strength, sample and report; the reference at order 3 is MATLAB 7.2 with named corrections (a decision for the user). Not supported (errors): `gsa_sample_file`, `load_ident_files`, `ramsey_policy`, `discretionary_policy`, order 4.** **Order 1 is complete since 2026-12-28 (I3): the identification strength, the Monte Carlo sample (`prior_mc`, `prior_range`) with its analysis, and the figures (`test/parity/identification_strength`, 26 cases); left: orders 2 and 3, `gsa_sample_file`, `load_ident_files` (fails in MATLAB), `ramsey_policy` and `discretionary_policy`.** The text that follows is that of the first step. Order 1, at one point (2026-12-28): the five Jacobians (moments, spectrum, minimal system, reduced form, dynamic model), ranks, unidentified and collinear parameters, `checks_via_subsets`, `advanced` (brute force), MATLAB's report, `tex`. Results: `Dynare.identification_results(context)`. Errors: `order` 2 and 3, `prior_mc > 1`, `prior_range`, `gsa_sample_file`, `load_ident_files`, the options of the identification strength, `ramsey_policy` and `discretionary_policy`. Left out with a warning: the identification strength and the graphs. |
 | `markov_switching` | command | missing |  | |  |
 | `svar` | command | missing |  | |  |
 | `sbvar` | command | missing |  | |  |
@@ -563,7 +563,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
      `perfect_foresight_controlled_paths` (P1), IRF matching (E6, E7).
      Done 2026-12-28, third batch: `analytic_derivation` in `estimation` and `osr` (E8); GMM and SMM (E9, E10); DSGE-VAR (E5b); identification at order 1, at one point (I1, I2).
      Done 2026-12-28, fourth batch: the `shock_paths` block (P2); more options of `estimation`, with recursive estimation (E12); the identification strength, the Monte Carlo sample and the figures at order 1 (I3).
-  3. Next: identification at orders 2 and 3; GSA (G1 to G3); particle filters.
+  3. Done 2026-12-29, fifth batch: identification at orders 2 and 3 (I4); the nonlinear filters, `estimation` at orders 2 and 3 (E13); the analytic derivatives of the moments of GMM at order 1 (E11).
+     Next: GSA (G1 to G3; the default sample is a Sobol sequence: the user's decision of step 4); the analytic derivatives of the moments at orders 2 and 3 (the pieces exist since I4 and E11); SolvOpt with a
+     gradient (`analytic_jacobian`, `analytic_derivation`); the online filter and the `hssmc` and `dsmh` samplers; `bayesian_irf` and `moments_varendo` at order > 1.
   4. Need the user's decision: the Julia form of MATLAB user functions and objects (`posterior_function(function=)`, IRF
      transformation files, `data(series=)`, `database`); a Sobol sequence and a least-squares optimizer (new dependencies or
      ports); whether heterogeneity, MS-SBVAR and VAR/PAC are wanted (the first and perhaps the last need a preprocessor patch,
@@ -3988,6 +3990,46 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
   - *Not done*: `bayesian_irf` and `moments_varendo` after an MCMC at order > 1 (errors; MATLAB runs both); the online filter, `hssmc`, `dsmh`; `mode_compute` 2, 9 and 101 at order > 1 not run;
     no benchmark (for a later speed step: the indices of the third derivatives are read again from `modfile.json` at every evaluation at order 3; the draws are the same at every evaluation and
     can be kept; the filters are serial).
+- **I4, `identification` at orders 2 and 3** (2026-12-29; agent's port). Ported from matlab/+identification/get_perturbation_params_derivs.m (the parts for order > 1), get_perturbation_params_derivs_numerical_objective.m,
+  unfold_g3.m, get_jacobians.m, numerical_objective.m, analysis.m, run.m, display.m and matlab/+pruned_SS/pruned_state_space_system.m with `compute_derivs = 1` (with prodmom_deriv.m, by Isserlis' theorem) (Dynare 7.2), in
+  `src/params_derivs_order23.jl`, `src/pruned_state_space_derivs.jl` and `src/identification/`.
+  - *How*: a matrix type that carries its derivatives with respect to all the parameters (`DerivedMatrix`: products, Kronecker products, block matrices, linear solves, Lyapunov equations). The equations of the decision rule and those of the pruned state space are
+    written once; the pruned state space is the function that GMM and `stoch_simul` use, made generic, not a second one (`test/parity/gmm_smm` unchanged). The derivatives of the model come from forward differentiation of `SparseDynamicG2!`
+    and `SparseDynamicG3!`: the fourth derivatives that MATLAB needs (`dynamic_g4`), and the preprocessor's parameter derivatives, are not used.
+  - *Modes* (`analytic_derivation_mode`) 0, -1, -2 as MATLAB; 1 goes back to 0 with MATLAB's message.
+  - *What the orders change*: moments and spectrum of the pruned state space (Mutschler, 2015), more rows in the reduced form and the dynamic model (a sparse matrix here), the minimal system of order 1 with the mean of the order (it **is** computed: the
+    manual and the code agree), the strength always from simulated moments. The sample (`prior_mc`), `advanced`, `checks_via_subsets`, `useautocorr` work as at order 1.
+  - *Tests*: the NKM without its constraint, An and Schorfheide (2007) not linearized with three correlated shocks, Brock and Mirman, Kim, fs2000 with correlated shocks. Decision-rule derivatives 1e-9 of the scale of each array; pruned state space and its
+    derivatives 1e-9; Jacobians 1e-8 per column; ranks, sets and reports exactly. Smets and Wouters is linear: no order 2 (below).
+  - ***The reference is MATLAB 7.2 with named corrections*** (`corrected_derivs.m`, `corrected_order23.m`), as for I1 and I3; every case also runs with the stock files (`stock.csv`, `pruned_stock.csv`). **A decision for the user**, with those of I1 and I3. The faults change answers: at order 3 stock MATLAB
+    says that all parameters of Brock and Mirman are identified by the moments (rank 5; right: 4, the standard error and `sigA` enter as a product), and gives `as2007` 19 for 18. MATLAB's own finite differences (mode -1) agree with the corrected files: gap of the Jacobian of the moments 54 % and
+    160 % of a column with the stock files, below 1e-5 and 1e-7 with the corrected ones (`gaps.csv`).
+  - *Known discrepancies (faults of Dynare 7.2; candidates for reports)*:
+    - **New: `dghuss`** (get_perturbation_params_derivs.m, order 3, modes 0 and -2, two or more shocks): `P_uu_u` has the permutation `[1,3,4,2]` for `[1,3,2,4]`. Error 0.3 % to 5 % of the largest element. Corrected here.
+    - **New: the spectrum at order 3** (get_jacobians.m, modes 0 and -2) takes only the covariance of the innovations as dependent on the standard errors and correlations; `A`, `B`, `C`, `D` depend on them by `ghs2`, `ghxss`, `ghuss`. Corrected.
+    - **New: `DYNAMIC` at order 3** has the third derivatives without their symmetric elements, `dDYNAMIC` with them. Corrected.
+    - **New: the spectral density at order 3** (get_jacobians.m and numerical_objective.m, all modes) takes the innovations of the pruned state space as white noise, but `kron(xf(-1), kron(u, u))` has the mean `kron(xf(-1), vec(Sigma_e))` given the past (the moments take it into
+      account, `E_inovzlag1`). Its integral is 1.13 to 1.57 times the variance of `y`, `p`, `R` in An and Schorfheide's model and 0.70 times in Brock and Mirman's (1 at order 2). Corrected: the mean goes into `A` and `C` (`pruned_spectral_form`). It changes the Gram matrix by about 70 % in these two, by 6e-5 in the NKM; no rank changes in the cases tested.
+    - #879 confirmed in MATLAB, both parts (the last standard error or correlation in `dE_xrdxf`; the variance of the next lag in `dVar_yi`). Corrected. Its "dVar_zi uses Var_zi after its update" matters for every parameter, not only for the shocks'.
+    - #880 confirmed (`dg2` twice in `dDYNAMIC`). Corrected.
+    - #979 confirmed (Smets and Wouters at order 2: "Unrecognized field name ghxx"). Dynare.jl analyses the model at order 1 with a warning, as `stoch_simul` does.
+    - #101 (`sylvester3`, a 2 x 2 block at column `n`): reachable at orders 2 and 3, where `c` has more columns than `a` has rows; no effect seen in these models (the refinement of `sylvester3a` follows). Not copied since I0.
+    - #883 confirmed: two order-3 solutions in a row differ by up to 3.5e-15 of the scale (3.7e-13 for `kim2`). The order-3 fixtures are not reproducible to the last bit.
+    - #882 (matrices kept between calls by size only): by reading; nothing is kept here. #108 is 6.5 only. #109: order 1 only (a unit root is an error at order 2). #881: order 4, refused. #729: in the minimal system at every order, corrected as in I1. The other entries of "Perturbation at order 3 and above"
+      (872 to 878, 959 to 969) are about other commands.
+    - The strength at orders 2 and 3 simulates the moments with the model of **order 1** (simulated_moment_uncertainty.m sets `options_.order = 1`), beside the Jacobian of the moments of order 2 or 3. Reproduced.
+    - MATLAB's `dCorr_y` has the derivatives of the variances on its diagonal (a value that identification doesn't use); zeros here.
+    - With `order > 1` MATLAB sets `analytic_derivation = 0` before its check of the `steady_state_model` block, so that it stays in mode 0 where the block sets parameters (the NKM): wrong derivatives without a word. Reproduced, with a warning (as for `diffuse_filter` at order 1).
+  - *Manual against code*: the manual says "It is only supported for the linear-quadratic approach at order=1" of `analytic_derivation_mode` (for `osr`); identification has modes 0, -1 and -2 at orders 2 and 3.
+  - *Kernels to move*: `DerivedMatrix` and the equations of the derivatives of the decision rule (KOrderPerturbations), `DoublingPowers` (the doubling algorithm with one set of powers for many right-hand sides) and `derived_lyapunov` (LinearRationalExpectations).
+  - *Lead's inspection (2026-12-29)*: the corrections read line by line (`corrected_derivs.m`, `corrected_order23.m`: exact text replacements of MATLAB's files); the three MATLAB scripts rerun into an
+    empty folder: the 19 `.mat` files of order 2 equal in content; those of order 3 differ in the last digits (1e-13 and below for the compared quantities), in the measured movements, and in the
+    quantities that rounding decides and the tests don't compare (`cond` of singular matrices, the sets of three mode -1 cases). **The two tests also pass on the regenerated fixtures** (441 + 41 and
+    1058 + 448 + 12). With the delivered ones: the same counts with and without `--check-bounds=yes`, with each preprocessor; `params_derivs` 739 + 87 + 16, identification at order 1 2353 (one
+    refusal check fewer: `order = 2` and `3` replaced by `order = 4`), the strength 3054 + 26, GMM and SMM, `mom_analytic`, `stoch_simul`, the unit-root moments, `varexo_det` at order 2 and IRF
+    matching unchanged (the pruned state space they share was made generic). The fixtures of the two folders take 12.8 MB.
+  - *Not done*: the figures at orders 2 and 3 are not compared (their code is that of order 1); the sample only at order 2 (4 draws); no medium-scale nonlinear model (the NKM is the largest:
+    462 pruned states at order 3); `diffuse_filter` with `order > 1` not tested.
 - **IRF matching (`matched_irfs`, `matched_irfs_weights`, `method_of_moments(mom_method = irf_matching)`)** (2026-12-28; agent's port,
   inspected by the lead: the four MATLAB scripts rerun by the lead give the committed inputs, fixtures, noise measurements and
   behaviour record; `test/parity/irf_matching`, 581 checks pass with both preprocessors, M4). Ported from matlab/+mom/run.m (the

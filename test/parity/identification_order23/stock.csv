@@ -1,0 +1,267 @@
+# Where the stock files give another result
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder), with the changes of corrected_order23.m and recorded_identification.m
+nkm_2,minimal,singular_values,0.37
+nkm_2_mode_0,minimal,singular_values,0.27
+nkm_3,moments,MOMENTS,2.7e-20
+nkm_3,moments,Mco,0.035
+nkm_3,moments,Pco,0.036
+nkm_3,moments,cond,0.074
+nkm_3,moments,dMOMENTS,7.5e-05
+nkm_3,spectrum,Mco,8.4e-05
+nkm_3,spectrum,Pco,1.1e-05
+nkm_3,spectrum,cond,0.00097
+nkm_3,spectrum,dSPECTRUM,1.5e-06
+nkm_3,spectrum,dSPECTRUM_NO_MEAN,6.3e-05
+nkm_3,minimal,singular_values,0.27
+nkm_3,reducedform,Mco,0.0006
+nkm_3,reducedform,Pco,0.001
+nkm_3,reducedform,REDUCEDFORM,1e-15
+nkm_3,reducedform,cond,6.3e-07
+nkm_3,reducedform,dREDUCEDFORM,5.8e-08
+nkm_3,dynamic,DYNAMIC,other size
+nkm_3,dynamic,Mco,0.17
+nkm_3,dynamic,Pco,0.13
+nkm_3,dynamic,cond,0.84
+nkm_3,dynamic,dDYNAMIC,other size
+nkm_3,dynamic,ind_dDYNAMIC,other size
+nkm_2_strength,minimal,singular_values,0.27
+nkm_2_mc,report
+nkm_2_mc,minimal,singular_values,0.27
+as2007_2,report
+as2007_2,minimal,indno,other size
+as2007_2,minimal,ino,2,3
+as2007_2,minimal,jweak,1
+as2007_2,minimal,jweak_pair,1
+as2007_2,minimal,rank,37,36
+as2007_2,minimal,singular_values,0.11
+as2007_2_mode_m2,report
+as2007_2_mode_m2,minimal,indno,other size
+as2007_2_mode_m2,minimal,ino,2,3
+as2007_2_mode_m2,minimal,jweak,1
+as2007_2_mode_m2,minimal,jweak_pair,1
+as2007_2_mode_m2,minimal,rank,37,36
+as2007_2_mode_m2,minimal,singular_values,0.11
+as2007_2_mode_m1,report
+as2007_2_mode_m1,minimal,indno,other size
+as2007_2_mode_m1,minimal,ino,2,3
+as2007_2_mode_m1,minimal,jweak,1
+as2007_2_mode_m1,minimal,jweak_pair,1
+as2007_2_mode_m1,minimal,rank,37,36
+as2007_2_mode_m1,minimal,singular_values,0.11
+as2007_3,report
+as2007_3,moments,MOMENTS,7.7e-15
+as2007_3,moments,Mco,0.07
+as2007_3,moments,Pco,0.4
+as2007_3,moments,cond,0.018
+as2007_3,moments,dMOMENTS,0.069
+as2007_3,moments,indno,other size
+as2007_3,moments,ino,2,3
+as2007_3,moments,jweak,1
+as2007_3,moments,jweak_pair,1
+as2007_3,moments,rank,19,18
+as2007_3,spectrum,Mco,0.0011
+as2007_3,spectrum,Pco,0.43
+as2007_3,spectrum,cond,0.32
+as2007_3,spectrum,dSPECTRUM,0.69
+as2007_3,spectrum,dSPECTRUM_NO_MEAN,0.69
+as2007_3,spectrum,indno,other size
+as2007_3,spectrum,ino,2,3
+as2007_3,spectrum,jweak,1
+as2007_3,spectrum,jweak_pair,1
+as2007_3,spectrum,rank,19,18
+as2007_3,minimal,indno,other size
+as2007_3,minimal,ino,2,3
+as2007_3,minimal,jweak,1
+as2007_3,minimal,jweak_pair,1
+as2007_3,minimal,rank,37,36
+as2007_3,minimal,singular_values,0.11
+as2007_3,reducedform,Mco,0.00017
+as2007_3,reducedform,Pco,0.0003
+as2007_3,reducedform,REDUCEDFORM,2.1e-17
+as2007_3,reducedform,cond,0.0013
+as2007_3,reducedform,dREDUCEDFORM,4.9e-05
+as2007_3,dynamic,DYNAMIC,other size
+as2007_3,dynamic,Mco,0.014
+as2007_3,dynamic,Pco,0.013
+as2007_3,dynamic,cond,0.23
+as2007_3,dynamic,dDYNAMIC,other size
+as2007_3,dynamic,ind_dDYNAMIC,other size
+as2007_3_mode_1,report
+as2007_3_mode_1,moments,MOMENTS,4.8e-15
+as2007_3_mode_1,moments,Mco,0.07
+as2007_3_mode_1,moments,Pco,0.4
+as2007_3_mode_1,moments,cond,0.17
+as2007_3_mode_1,moments,dMOMENTS,0.069
+as2007_3_mode_1,moments,indno,other size
+as2007_3_mode_1,moments,ino,2,3
+as2007_3_mode_1,moments,jweak,1
+as2007_3_mode_1,moments,jweak_pair,1
+as2007_3_mode_1,moments,rank,19,18
+as2007_3_mode_1,minimal,indno,other size
+as2007_3_mode_1,minimal,ino,2,3
+as2007_3_mode_1,minimal,jweak,1
+as2007_3_mode_1,minimal,jweak_pair,1
+as2007_3_mode_1,minimal,rank,37,36
+as2007_3_mode_1,minimal,singular_values,0.11
+as2007_3_mode_1,reducedform,Mco,0.00017
+as2007_3_mode_1,reducedform,Pco,0.0003
+as2007_3_mode_1,reducedform,REDUCEDFORM,3e-16
+as2007_3_mode_1,reducedform,cond,0.0016
+as2007_3_mode_1,reducedform,dREDUCEDFORM,4.9e-05
+as2007_3_mode_1,dynamic,DYNAMIC,other size
+as2007_3_mode_1,dynamic,Mco,0.014
+as2007_3_mode_1,dynamic,Pco,0.013
+as2007_3_mode_1,dynamic,cond,0.23
+as2007_3_mode_1,dynamic,dDYNAMIC,other size
+as2007_3_mode_1,dynamic,ind_dDYNAMIC,other size
+as2007_3_spectrum_1,spectrum,Mco,0.0015
+as2007_3_spectrum_1,spectrum,Pco,0.43
+as2007_3_spectrum_1,spectrum,cond,1.5
+as2007_3_spectrum_1,spectrum,dSPECTRUM,0.69
+as2007_3_spectrum_1,spectrum,dSPECTRUM_NO_MEAN,0.69
+as2007_3_spectrum_1,spectrum,indno,1
+as2007_3_spectrum_1,dynamic,DYNAMIC,other size
+as2007_3_spectrum_1,dynamic,Mco,0.014
+as2007_3_spectrum_1,dynamic,Pco,0.013
+as2007_3_spectrum_1,dynamic,cond,0.23
+as2007_3_spectrum_1,dynamic,dDYNAMIC,other size
+as2007_3_spectrum_1,dynamic,ind_dDYNAMIC,other size
+as2007_3_mode_m1,report
+as2007_3_mode_m1,moments,MOMENTS,2.4e-15
+as2007_3_mode_m1,moments,Mco,0.1
+as2007_3_mode_m1,moments,Pco,0.22
+as2007_3_mode_m1,moments,cond,0.14
+as2007_3_mode_m1,moments,dMOMENTS,1e-11
+as2007_3_mode_m1,minimal,ind0,1
+as2007_3_mode_m1,minimal,indno,other size
+as2007_3_mode_m1,minimal,ino,2,3
+as2007_3_mode_m1,minimal,jweak,1
+as2007_3_mode_m1,minimal,jweak_pair,1
+as2007_3_mode_m1,minimal,rank,37,36
+as2007_3_mode_m1,minimal,singular_values,0.11
+as2007_3_mode_m1,reducedform,Mco,7.9e-07
+as2007_3_mode_m1,reducedform,Pco,5.5e-11
+as2007_3_mode_m1,reducedform,REDUCEDFORM,4.5e-16
+as2007_3_mode_m1,reducedform,cond,4.3e-06
+as2007_3_mode_m1,reducedform,dREDUCEDFORM,5.9e-12
+as2007_3_mode_m1,dynamic,DYNAMIC,other size
+as2007_3_mode_m1,dynamic,Mco,0.014
+as2007_3_mode_m1,dynamic,Pco,0.013
+as2007_3_mode_m1,dynamic,cond,0.79
+as2007_3_mode_m1,dynamic,dDYNAMIC,other size
+as2007_3_mode_m1,dynamic,ind_dDYNAMIC,other size
+as2007_3_spectrum_m1,spectrum,Mco,0.029
+as2007_3_spectrum_m1,spectrum,Pco,0.58
+as2007_3_spectrum_m1,spectrum,cond,0.63
+as2007_3_spectrum_m1,spectrum,dSPECTRUM,0.69
+as2007_3_spectrum_m1,spectrum,dSPECTRUM_NO_MEAN,0.69
+as2007_3_spectrum_m1,spectrum,indno,1
+as2007_3_spectrum_m1,dynamic,DYNAMIC,other size
+as2007_3_spectrum_m1,dynamic,Mco,0.014
+as2007_3_spectrum_m1,dynamic,Pco,0.013
+as2007_3_spectrum_m1,dynamic,cond,0.79
+as2007_3_spectrum_m1,dynamic,dDYNAMIC,other size
+as2007_3_spectrum_m1,dynamic,ind_dDYNAMIC,other size
+kim2_3,moments,MOMENTS,2.5e-15
+kim2_3,moments,Mco,2.7e-07
+kim2_3,moments,Pco,2.6e-07
+kim2_3,moments,cond,1.9e-06
+kim2_3,moments,dMOMENTS,1.6e-08
+kim2_3,spectrum,Mco,0.019
+kim2_3,spectrum,Pco,0.00044
+kim2_3,spectrum,cond,0.052
+kim2_3,spectrum,dSPECTRUM,0.15
+kim2_3,spectrum,dSPECTRUM_NO_MEAN,0.15
+kim2_3,reducedform,Mco,2.5e-12
+kim2_3,reducedform,Pco,9.5e-13
+kim2_3,reducedform,REDUCEDFORM,1.8e-16
+kim2_3,reducedform,cond,3.8e-13
+kim2_3,reducedform,dREDUCEDFORM,1.2e-16
+kim2_3,dynamic,DYNAMIC,other size
+kim2_3,dynamic,Mco,0.086
+kim2_3,dynamic,Pco,0.28
+kim2_3,dynamic,cond,0.31
+kim2_3,dynamic,dDYNAMIC,other size
+kim2_3,dynamic,ind_dDYNAMIC,other size
+brock_3,report
+brock_3,moments,MOMENTS,2.2e-16
+brock_3,moments,Mco,0.04
+brock_3,moments,Pco,0.78
+brock_3,moments,cond,1
+brock_3,moments,dMOMENTS,0.018
+brock_3,moments,indno,1
+brock_3,moments,ino,0,1
+brock_3,moments,jweak_pair,1
+brock_3,moments,rank,5,4
+brock_3,spectrum,Mco,0.01
+brock_3,spectrum,Pco,0.00022
+brock_3,spectrum,cond,2.3
+brock_3,spectrum,dSPECTRUM,0.71
+brock_3,spectrum,dSPECTRUM_NO_MEAN,0.71
+brock_3,minimal,Pco,1.1e-16
+brock_3,minimal,cond,0.12
+brock_3,minimal,dMINIMAL,5.7e-18
+brock_3,reducedform,Pco,1.4e-16
+brock_3,reducedform,REDUCEDFORM,6e-18
+brock_3,reducedform,cond,1.5e-16
+brock_3,reducedform,dREDUCEDFORM,4.9e-18
+brock_3,dynamic,DYNAMIC,other size
+brock_3,dynamic,Mco,0.91
+brock_3,dynamic,Pco,0.061
+brock_3,dynamic,cond,0.19
+brock_3,dynamic,dDYNAMIC,other size
+brock_3,dynamic,ind_dDYNAMIC,other size
+brock_3_mode_m1,report
+brock_3_mode_m1,moments,MOMENTS,3.3e-16
+brock_3_mode_m1,moments,Mco,0.00015
+brock_3_mode_m1,moments,Pco,4e-10
+brock_3_mode_m1,moments,cond,0.91
+brock_3_mode_m1,moments,dMOMENTS,1.1e-12
+brock_3_mode_m1,moments,jweak,1
+brock_3_mode_m1,spectrum,Mco,0.01
+brock_3_mode_m1,spectrum,Pco,0.00022
+brock_3_mode_m1,spectrum,cond,0.31
+brock_3_mode_m1,spectrum,dSPECTRUM,0.71
+brock_3_mode_m1,spectrum,dSPECTRUM_NO_MEAN,0.71
+brock_3_mode_m1,spectrum,jweak_pair,1
+brock_3_mode_m1,minimal,Mco,6.4e-07
+brock_3_mode_m1,minimal,Pco,5.1e-12
+brock_3_mode_m1,minimal,cond,0.00016
+brock_3_mode_m1,minimal,dMINIMAL,4.7e-13
+brock_3_mode_m1,reducedform,Mco,1.2e-11
+brock_3_mode_m1,reducedform,Pco,1.2e-11
+brock_3_mode_m1,reducedform,REDUCEDFORM,1.2e-17
+brock_3_mode_m1,reducedform,cond,3.5e-12
+brock_3_mode_m1,reducedform,dREDUCEDFORM,1.3e-12
+brock_3_mode_m1,dynamic,DYNAMIC,other size
+brock_3_mode_m1,dynamic,Mco,0.91
+brock_3_mode_m1,dynamic,Pco,0.061
+brock_3_mode_m1,dynamic,cond,0.19
+brock_3_mode_m1,dynamic,dDYNAMIC,other size
+brock_3_mode_m1,dynamic,ind_dDYNAMIC,other size
+fs2000_2_advanced,minimal,singular_values,0.82
+fs2000_2_subsets,minimal,singular_values,0.82
+fs2000_3,moments,MOMENTS,1.7e-16
+fs2000_3,moments,Mco,0.071
+fs2000_3,moments,Pco,0.076
+fs2000_3,moments,cond,0.0034
+fs2000_3,moments,dMOMENTS,0.016
+fs2000_3,moments,si_dMOMENTSnorm,0
+fs2000_3,spectrum,Mco,0.00036
+fs2000_3,spectrum,Pco,3.7e-05
+fs2000_3,spectrum,cond,0.0018
+fs2000_3,spectrum,dSPECTRUM,1.8e-06
+fs2000_3,spectrum,dSPECTRUM_NO_MEAN,0.0038
+fs2000_3,minimal,singular_values,0.82
+fs2000_3,reducedform,Mco,0.027
+fs2000_3,reducedform,Pco,0.013
+fs2000_3,reducedform,REDUCEDFORM,other size
+fs2000_3,reducedform,cond,0.001
+fs2000_3,reducedform,dREDUCEDFORM,1.9e-05
+fs2000_3,reducedform,ind_dREDUCEDFORM,other size
+fs2000_3,dynamic,DYNAMIC,other size
+fs2000_3,dynamic,dDYNAMIC,other size
+fs2000_3,dynamic,ind_dDYNAMIC,other size
+sw_2,ERROR,[get_perturbation_params_derivs:168] Unrecognized field name "ghxx".
+sw_2,ERROR with the corrections,[get_perturbation_params_derivs:168] Unrecognized field name "ghxx".

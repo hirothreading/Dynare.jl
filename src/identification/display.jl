@@ -48,10 +48,12 @@ end
 
 function display_criteria(io::IO, r, o::IdentificationOptions, names::Vector{String})
     tol = o.tol_rank === nothing ? "robust" : matlab_num2str(o.tol_rank)
+    pruned = o.order > 1
+    minimal = pruned ? "Jacobian of first-order minimal system and $(o.order == 2 ? "second" : "third")-order accurate mean" : "Jacobian of steady state and minimal system"
     criteria = (("REDUCED-FORM", "Tau", "Jacobian of steady state and reduced-form solution matrices", r.ide_reducedform, :dREDUCEDFORM),
-                ("MINIMAL SYSTEM (KOMUNJER AND NG, 2011)", "Deltabar", "Jacobian of steady state and minimal system", r.ide_minimal, :dMINIMAL),
-                ("SPECTRUM (QU AND TKACHENKO, 2012)", "Gbar", "Jacobian of mean and spectrum", r.ide_spectrum, :dSPECTRUM),
-                ("MOMENTS (ISKREV, 2010)", "J", "Jacobian of first two moments", r.ide_moments, :dMOMENTS))
+                ("MINIMAL SYSTEM (KOMUNJER AND NG, 2011)", "Deltabar", minimal, r.ide_minimal, :dMINIMAL),
+                (pruned ? "SPECTRUM (MUTSCHLER, 2015)" : "SPECTRUM (QU AND TKACHENKO, 2012)", "Gbar", "Jacobian of mean and spectrum", r.ide_spectrum, :dSPECTRUM),
+                (pruned ? "MOMENTS (MUTSCHLER, 2015)" : "MOMENTS (ISKREV, 2010)", pruned ? "Mbar" : "J", "Jacobian of first two moments", r.ide_moments, :dMOMENTS))
     for (title, symbol, meaning, ide, jacobian) in criteria
         haskey(ide, :rank) || continue
         if ide.rank isa Vector

@@ -1,0 +1,23 @@
+# case | model | macro variables | options of the identification command. The cases of a model with the same macro variables run in one .mod file, one command after the other
+nkm_2 | nkm | | order=2, analytic_derivation_mode=-2, no_identification_strength, tol_rank=1e-9, grid_nbr=100
+nkm_2_mode_0 | nkm | | order=2, no_identification_strength, tol_rank=1e-9, grid_nbr=20
+nkm_3 | nkm | | order=3, analytic_derivation_mode=0, no_identification_strength, tol_rank=1e-9, grid_nbr=10
+nkm_2_strength | nkm | | order=2, analytic_derivation_mode=0, tol_rank=1e-9, grid_nbr=20, periods=125, replic=10
+nkm_2_mc | nkm | | order=2, analytic_derivation_mode=0, prior_mc=4, tol_rank=1e-9, grid_nbr=20, no_identification_strength
+as2007_2 | as2007 | | order=2, parameter_set=calibration, no_identification_strength, tol_rank=1e-9, tol_deriv=1e-5, grid_nbr=10
+as2007_2_mode_m2 | as2007 | | order=2, parameter_set=calibration, no_identification_strength, analytic_derivation_mode=-2, tol_rank=1e-7, tol_deriv=1e-5, grid_nbr=10
+as2007_2_mode_m1 | as2007 | | order=2, parameter_set=calibration, no_identification_strength, analytic_derivation_mode=-1, tol_rank=1e-7, tol_deriv=1e-5, grid_nbr=10
+as2007_3 | as2007 | | order=3, parameter_set=calibration, no_identification_strength, tol_rank=1e-9, grid_nbr=10
+as2007_3_mode_1 | as2007 | | order=3, parameter_set=calibration, no_identification_strength, no_identification_spectrum, analytic_derivation_mode=1, tol_rank=1e-9
+as2007_3_spectrum_1 | as2007 | | order=3, parameter_set=calibration, no_identification_strength, no_identification_moments, no_identification_reducedform, no_identification_minimal, analytic_derivation_mode=1, tol_rank=1e-9, grid_nbr=10
+as2007_3_mode_m1 | as2007 | | order=3, parameter_set=calibration, no_identification_strength, no_identification_spectrum, analytic_derivation_mode=-1, tol_rank=1e-5, tol_deriv=1e-5
+as2007_3_spectrum_m1 | as2007 | | order=3, parameter_set=calibration, no_identification_strength, no_identification_moments, no_identification_reducedform, no_identification_minimal, analytic_derivation_mode=-1, tol_rank=1e-7, tol_deriv=1e-5, grid_nbr=10
+kim2_2 | kim2 | | order=2, no_identification_strength, tol_rank=1e-8, analytic_derivation_mode=0, grid_nbr=100
+kim2_3 | kim2 | | order=3, no_identification_strength, tol_rank=1e-8, analytic_derivation_mode=0, grid_nbr=100
+brock_2 | BrockMirman | | order=2, no_identification_strength, ar=3, useautocorr=1, tol_rank=1e-8, grid_nbr=100
+brock_3 | BrockMirman | | order=3, no_identification_strength, ar=3, tol_rank=1e-8, grid_nbr=100
+brock_3_mode_m1 | BrockMirman | | order=3, no_identification_strength, ar=3, analytic_derivation_mode=-1, tol_rank=1e-6, tol_deriv=1e-5, grid_nbr=100
+fs2000_2_advanced | fs2000_corr | | order=2, no_identification_strength, advanced=1, max_dim_cova_group=2, tol_rank=1e-9, grid_nbr=100
+fs2000_2_subsets | fs2000_corr | | order=2, no_identification_strength, checks_via_subsets=1, max_dim_subsets_groups=2, tol_rank=1e-9, grid_nbr=100
+fs2000_3 | fs2000_corr | | order=3, normalize_jacobians=0, useautocorr=1, tol_rank=1e-9, grid_nbr=20, periods=125, replic=10
+sw_2 | sw2007 | | order=2, no_identification_strength, analytic_derivation_mode=0

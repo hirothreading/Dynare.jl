@@ -28,15 +28,16 @@ function pruned_commutation(n::Int, m::Int)
 end
 
 # E[u_{i1} u_{i2} ... u_{ik}] for u ~ N(0, S) (Isserlis' theorem: sum over the pairings)
-function gaussian_product_moment(S::AbstractMatrix{Float64}, idx::Vector{Int})
+no_moment(s::Float64) = s == 0
+function gaussian_product_moment(S::AbstractMatrix{T}, idx::Vector{Int}) where {T <: Real}
     k = length(idx)
-    k == 0 && return 1.0
-    isodd(k) && return 0.0
+    k == 0 && return one(T)
+    isodd(k) && return zero(T)
     i1 = idx[1]
-    y = 0.0
+    y = zero(eltype(S))
     for j in 2:k
         s = S[i1, idx[j]]
-        s == 0 && continue
+        no_moment(s) && continue
         rest = [idx[l] for l in 2:k if l != j]
         y += s*gaussian_product_moment(S, rest)
     end
@@ -51,10 +52,10 @@ end
 from the unique product moments (prodmom.m); here from Isserlis' theorem. The tensor is symmetric,
 so the order of the Kronecker factors does not matter.
 """
-function gaussian_moments_kron(S::AbstractMatrix{Float64}, k::Int)
+function gaussian_moments_kron(S::AbstractMatrix{T}, k::Int) where {T <: Real}
     nu = size(S, 1)
-    M = zeros(ntuple(_ -> nu, k)...)
-    cache = Dict{Vector{Int}, Float64}()
+    M = zeros(T, ntuple(_ -> nu, k)...)
+    cache = Dict{Vector{Int}, T}()
     for c in CartesianIndices(M)
         key = sort!(collect(Tuple(c)))
         M[c] = get!(() -> gaussian_product_moment(S, key), cache, key)
@@ -119,8 +120,8 @@ The pruned state space `z = c + A*z(-1) + B*inov`, `y = ys + d + C*z(-1) + D*ino
 rule of order 2 or 3 (Andreasen, Fernández-Villaverde and Rubio-Ramírez, 2018) and the first and
 second moments of `y` (rows `indy` of the decision rule, in decision-rule order): `E_y`, `Var_y`,
 `Var_yi` (`y x y x nlags`), `Corr_y`, `Corr_yi`. Gaussian shocks with covariance `Sigma_e`.
-Ported from matlab/+pruned_SS/pruned_state_space_system.m (Dynare 7.2), without the parameter
-derivatives (`compute_derivs = 0`), with `useautocorr = 1`.
+Ported from matlab/+pruned_SS/pruned_state_space_system.m (Dynare 7.2) with `useautocorr = 1`; its derivatives with respect to the
+parameters (`compute_derivs = 1`): [`pruned_state_space_derivatives`](@ref), with the same equations.
 """
 function pruned_state_space_system(dr::StochSimulDecisionRule, Sigma_e::AbstractMatrix{Float64},
                                    indy::Vector{Int}, nlags::Int; qz_criterium::Float64 = 1 + 1e-6)
@@ -129,16 +130,21 @@ function pruned_state_space_system(dr::StochSimulDecisionRule, Sigma_e::Abstract
     # MATLAB: indx = [M_.nstatic+(1:M_.nspred) M_.endo_nbr+(1:size(dr.ghx,2)-M_.nspred)]
     size(dr.ghx, 2) == dr.nspred ||
         error("pruned_state_space_system: exogenous state variables are not supported")
+    return pruned_state_space_equations(dr, Matrix{Float64}(Sigma_e), dr.ys[dr.order_var], indy, nlags, qz_criterium)
+end
+
+# The equations of the system for the decision rule `dr`, the covariance `E_uu` of the shocks and the steady state `Yss` (order of the decision rule): numbers, or matrices
+# and vectors with their derivatives (DerivedMatrix; the methods for them: pruned_state_space_derivs.jl)
+function pruned_state_space_equations(dr, E_uu, Yss, indy::Vector{Int}, nlags::Int, qz_criterium::Float64)
+    order = dr.order
     indx = collect(dr.nstatic .+ (1:dr.nspred))
-    u_nbr = size(Sigma_e, 1)
+    u_nbr = size(E_uu, 1)
     x_nbr = length(indx)
     y_nbr = length(indy)
-    Yss = dr.ys[dr.order_var]
     hx = dr.ghx[indx, :]
     gx = dr.ghx[indy, :]
     hu = dr.ghu[indx, :]
     gu = dr.ghu[indy, :]
-    E_uu = Matrix{Float64}(Sigma_e)
 
     # first-order approximation indices for z and inov
     id_z1_xf = 1:x_nbr
@@ -159,11 +165,11 @@ function pruned_state_space_system(dr::StochSimulDecisionRule, Sigma_e::Abstract
 
     # first-order state space system (only E_xfxf = Var_z is used at higher orders)
     # MATLAB: lyapunov_symm; a unit root (Schur_u non-empty) raises an error at order > 1
-    if x_nbr > 0 && any(abs.(eigvals(hx)) .> 2 - qz_criterium)
+    if x_nbr > 0 && any(abs.(eigvals(pruned_value(hx))) .> 2 - qz_criterium)
         error("pruned_state_space_system: the pruned state space currently does not support unit roots at higher order.")
     end
-    E_xfxf = lyapunov_symmetric(hx, hu*E_uu*hu')
-    stationary_vars = collect(1:y_nbr)
+    # all the variables are stationary
+    E_xfxf = pruned_first_order_variance(hx, hu*E_uu*hu')
 
     # common objects for order > 1
     hx_hx = kron(hx, hx)
@@ -178,42 +184,40 @@ function pruned_state_space_system(dr::StochSimulDecisionRule, Sigma_e::Abstract
     # z = [xf; xs; kron(xf,xf)], inov = [u; kron(u,u)-E_uu(:); kron(xf,u)]
     z_nbr = 2*x_nbr + x_nbr^2
     inov_nbr = u_nbr + u_nbr^2 + x_nbr*u_nbr
-    A = zeros(z_nbr, z_nbr)
-    A[id_z1_xf, id_z1_xf] .= hx
-    A[id_z2_xs, id_z2_xs] .= hx
-    A[id_z2_xs, id_z3_xf_xf] .= hxx/2
-    A[id_z3_xf_xf, id_z3_xf_xf] .= hx_hx
-    B = zeros(z_nbr, inov_nbr)
-    B[id_z1_xf, id_inov1_u] .= hu
-    B[id_z2_xs, id_inov2_u_u] .= huu/2
-    B[id_z2_xs, id_inov3_xf_u] .= hxu
-    B[id_z3_xf_xf, id_inov2_u_u] .= hu_hu
-    B[id_z3_xf_xf, id_inov3_xf_u] .= hx_hu + K_x_x*hx_hu
-    c = zeros(z_nbr)
-    c[id_z2_xs] .= hss/2 + huu*vE_uu/2
-    c[id_z3_xf_xf] .= hu_hu*vE_uu
-    C = zeros(y_nbr, z_nbr)
-    C[:, id_z1_xf] .= gx
-    C[:, id_z2_xs] .= gx
-    C[:, id_z3_xf_xf] .= gxx/2
-    D = zeros(y_nbr, inov_nbr)
-    D[:, id_inov1_u] .= gu
-    D[:, id_inov2_u_u] .= guu/2
-    D[:, id_inov3_xf_u] .= gxu
+    A = pruned_blocks(z_nbr, z_nbr,
+        (id_z1_xf, id_z1_xf) => hx,
+        (id_z2_xs, id_z2_xs) => hx,
+        (id_z2_xs, id_z3_xf_xf) => hxx/2,
+        (id_z3_xf_xf, id_z3_xf_xf) => hx_hx)
+    B = pruned_blocks(z_nbr, inov_nbr,
+        (id_z1_xf, id_inov1_u) => hu,
+        (id_z2_xs, id_inov2_u_u) => huu/2,
+        (id_z2_xs, id_inov3_xf_u) => hxu,
+        (id_z3_xf_xf, id_inov2_u_u) => hu_hu,
+        (id_z3_xf_xf, id_inov3_xf_u) => hx_hu + K_x_x*hx_hu)
+    c = pruned_column(z_nbr, id_z2_xs => hss/2 + huu*vE_uu/2, id_z3_xf_xf => hu_hu*vE_uu)
+    C = pruned_blocks(y_nbr, z_nbr,
+        (:, id_z1_xf) => gx,
+        (:, id_z2_xs) => gx,
+        (:, id_z3_xf_xf) => gxx/2)
+    D = pruned_blocks(y_nbr, inov_nbr,
+        (:, id_inov1_u) => gu,
+        (:, id_inov2_u_u) => guu/2,
+        (:, id_inov3_xf_u) => gxu)
     d = gss/2 + guu*vE_uu/2
-    Varinov = zeros(inov_nbr, inov_nbr)
-    Varinov[id_inov1_u, id_inov1_u] .= E_uu
-    Varinov[id_inov2_u_u, id_inov2_u_u] .= reshape(E_u4, u_nbr^2, u_nbr^2) - vE_uu*vE_uu'
-    Varinov[id_inov3_xf_u, id_inov3_xf_u] .= E_xfxf_uu
+    Varinov = pruned_blocks(inov_nbr, inov_nbr,
+        (id_inov1_u, id_inov1_u) => E_uu,
+        (id_inov2_u_u, id_inov2_u_u) => reshape(E_u4, u_nbr^2, u_nbr^2) - vE_uu*vE_uu',
+        (id_inov3_xf_u, id_inov3_xf_u) => E_xfxf_uu)
     E_xs = (I - hx) \ (hxx*vec(E_xfxf)/2 + c[id_z2_xs])
     E_inovzlag1 = zeros(inov_nbr, z_nbr)   # zero at second order
     Om_z = B*Varinov*B'
     Var_z = pruned_lyapunov(A, Om_z, 2)
     # zero due to Gaussianity
-    Var_z[id_z1_xf, id_z2_xs] .= 0
-    Var_z[id_z1_xf, id_z3_xf_xf] .= 0
-    Var_z[id_z2_xs, id_z1_xf] .= 0
-    Var_z[id_z3_xf_xf, id_z1_xf] .= 0
+    pruned_zero!(Var_z, id_z1_xf, id_z2_xs)
+    pruned_zero!(Var_z, id_z1_xf, id_z3_xf_xf)
+    pruned_zero!(Var_z, id_z2_xs, id_z1_xf)
+    pruned_zero!(Var_z, id_z3_xf_xf, id_z1_xf)
 
     if order > 2
         id_z4_xrd = last(id_z3_xf_xf) .+ (1:x_nbr)
@@ -281,166 +285,185 @@ function pruned_state_space_system(dr::StochSimulDecisionRule, Sigma_e::Abstract
         z_nbr = 3*x_nbr + 2*x_nbr^2 + x_nbr^3
         inov_nbr = u_nbr + u_nbr^2 + 2*x_nbr*u_nbr + x_nbr^2*u_nbr + x_nbr*u_nbr^2 + u_nbr^3
 
-        A = zeros(z_nbr, z_nbr)
-        A[id_z1_xf, id_z1_xf] .= hx
-        A[id_z2_xs, id_z2_xs] .= hx
-        A[id_z2_xs, id_z3_xf_xf] .= hxx/2
-        A[id_z3_xf_xf, id_z3_xf_xf] .= hx_hx
-        A[id_z4_xrd, id_z1_xf] .= hxss/2
-        A[id_z4_xrd, id_z4_xrd] .= hx
-        A[id_z4_xrd, id_z5_xf_xs] .= hxx
-        A[id_z4_xrd, id_z6_xf_xf_xf] .= hxxx/6
-        A[id_z5_xf_xs, id_z1_xf] .= hx_hss2
-        A[id_z5_xf_xs, id_z5_xf_xs] .= hx_hx
-        A[id_z5_xf_xs, id_z6_xf_xf_xf] .= hx_hxx2
-        A[id_z6_xf_xf_xf, id_z6_xf_xf_xf] .= hx_hx_hx
+        A = pruned_blocks(z_nbr, z_nbr,
+            (id_z1_xf, id_z1_xf) => hx,
+            (id_z2_xs, id_z2_xs) => hx,
+            (id_z2_xs, id_z3_xf_xf) => hxx/2,
+            (id_z3_xf_xf, id_z3_xf_xf) => hx_hx,
+            (id_z4_xrd, id_z1_xf) => hxss/2,
+            (id_z4_xrd, id_z4_xrd) => hx,
+            (id_z4_xrd, id_z5_xf_xs) => hxx,
+            (id_z4_xrd, id_z6_xf_xf_xf) => hxxx/6,
+            (id_z5_xf_xs, id_z1_xf) => hx_hss2,
+            (id_z5_xf_xs, id_z5_xf_xs) => hx_hx,
+            (id_z5_xf_xs, id_z6_xf_xf_xf) => hx_hxx2,
+            (id_z6_xf_xf_xf, id_z6_xf_xf_xf) => hx_hx_hx)
 
-        B = zeros(z_nbr, inov_nbr)
-        B[id_z1_xf, id_inov1_u] .= hu
-        B[id_z2_xs, id_inov2_u_u] .= huu/2
-        B[id_z2_xs, id_inov3_xf_u] .= hxu
-        B[id_z3_xf_xf, id_inov2_u_u] .= hu_hu
-        B[id_z3_xf_xf, id_inov3_xf_u] .= hx_hu + K_x_x*hx_hu
-        B[id_z4_xrd, id_inov1_u] .= huss/2
-        B[id_z4_xrd, id_inov4_xs_u] .= hxu
-        B[id_z4_xrd, id_inov5_xf_xf_u] .= hxxu/2
-        B[id_z4_xrd, id_inov6_xf_u_u] .= hxuu/2
-        B[id_z4_xrd, id_inov7_u_u_u] .= huuu/6
-        B[id_z5_xf_xs, id_inov1_u] .= hu_hss2
-        B[id_z5_xf_xs, id_inov4_xs_u] .= K_x_x*hx_hu
-        B[id_z5_xf_xs, id_inov5_xf_xf_u] .= hx_hxu + K_x_x*hxx2_hu
-        B[id_z5_xf_xs, id_inov6_xf_u_u] .= hx_huu2 + K_x_x*hxu_hu
-        B[id_z5_xf_xs, id_inov7_u_u_u] .= hu_huu2
-        B[id_z6_xf_xf_xf, id_inov5_xf_xf_u] .= hx_hx_hu + kron(hx, K_x_x*hx_hu) + hu_hx_hx*K_u_xx
-        B[id_z6_xf_xf_xf, id_inov6_xf_u_u] .= hx_hu_hu + hu_hx_hu*K_u_ux + kron(hu, K_x_x*hx_hu)*K_u_ux
-        B[id_z6_xf_xf_xf, id_inov7_u_u_u] .= hu_hu_hu
+        B = pruned_blocks(z_nbr, inov_nbr,
+            (id_z1_xf, id_inov1_u) => hu,
+            (id_z2_xs, id_inov2_u_u) => huu/2,
+            (id_z2_xs, id_inov3_xf_u) => hxu,
+            (id_z3_xf_xf, id_inov2_u_u) => hu_hu,
+            (id_z3_xf_xf, id_inov3_xf_u) => hx_hu + K_x_x*hx_hu,
+            (id_z4_xrd, id_inov1_u) => huss/2,
+            (id_z4_xrd, id_inov4_xs_u) => hxu,
+            (id_z4_xrd, id_inov5_xf_xf_u) => hxxu/2,
+            (id_z4_xrd, id_inov6_xf_u_u) => hxuu/2,
+            (id_z4_xrd, id_inov7_u_u_u) => huuu/6,
+            (id_z5_xf_xs, id_inov1_u) => hu_hss2,
+            (id_z5_xf_xs, id_inov4_xs_u) => K_x_x*hx_hu,
+            (id_z5_xf_xs, id_inov5_xf_xf_u) => hx_hxu + K_x_x*hxx2_hu,
+            (id_z5_xf_xs, id_inov6_xf_u_u) => hx_huu2 + K_x_x*hxu_hu,
+            (id_z5_xf_xs, id_inov7_u_u_u) => hu_huu2,
+            (id_z6_xf_xf_xf, id_inov5_xf_xf_u) => hx_hx_hu + kron(hx, K_x_x*hx_hu) + hu_hx_hx*K_u_xx,
+            (id_z6_xf_xf_xf, id_inov6_xf_u_u) => hx_hu_hu + hu_hx_hu*K_u_ux + kron(hu, K_x_x*hx_hu)*K_u_ux,
+            (id_z6_xf_xf_xf, id_inov7_u_u_u) => hu_hu_hu)
 
-        c = zeros(z_nbr)
-        c[id_z2_xs] .= hss/2 + huu*vE_uu/2
-        c[id_z3_xf_xf] .= hu_hu*vE_uu
+        c = pruned_column(z_nbr, id_z2_xs => hss/2 + huu*vE_uu/2, id_z3_xf_xf => hu_hu*vE_uu)
 
-        C = zeros(y_nbr, z_nbr)
-        C[:, id_z1_xf] .= gx + gxss/2
-        C[:, id_z2_xs] .= gx
-        C[:, id_z3_xf_xf] .= gxx/2
-        C[:, id_z4_xrd] .= gx
-        C[:, id_z5_xf_xs] .= gxx
-        C[:, id_z6_xf_xf_xf] .= gxxx/6
+        C = pruned_blocks(y_nbr, z_nbr,
+            (:, id_z1_xf) => gx + gxss/2,
+            (:, id_z2_xs) => gx,
+            (:, id_z3_xf_xf) => gxx/2,
+            (:, id_z4_xrd) => gx,
+            (:, id_z5_xf_xs) => gxx,
+            (:, id_z6_xf_xf_xf) => gxxx/6)
 
-        D = zeros(y_nbr, inov_nbr)
-        D[:, id_inov1_u] .= gu + guss/2
-        D[:, id_inov2_u_u] .= guu/2
-        D[:, id_inov3_xf_u] .= gxu
-        D[:, id_inov4_xs_u] .= gxu
-        D[:, id_inov5_xf_xf_u] .= gxxu/2
-        D[:, id_inov6_xf_u_u] .= gxuu/2
-        D[:, id_inov7_u_u_u] .= guuu/6
+        D = pruned_blocks(y_nbr, inov_nbr,
+            (:, id_inov1_u) => gu + guss/2,
+            (:, id_inov2_u_u) => guu/2,
+            (:, id_inov3_xf_u) => gxu,
+            (:, id_inov4_xs_u) => gxu,
+            (:, id_inov5_xf_xf_u) => gxxu/2,
+            (:, id_inov6_xf_u_u) => gxuu/2,
+            (:, id_inov7_u_u_u) => guuu/6)
 
         d = gss/2 + guu*vE_uu/2
 
-        Varinov = zeros(inov_nbr, inov_nbr)
-        Varinov[id_inov1_u, id_inov1_u] .= E_uu
-        Varinov[id_inov1_u, id_inov4_xs_u] .= kron(pruned_col(E_xs)', E_uu)
-        Varinov[id_inov1_u, id_inov5_xf_xf_u] .= kron(pruned_col(vE_xfxf)', E_uu)
-        Varinov[id_inov1_u, id_inov7_u_u_u] .= E_u4_u_u3
-        Varinov[id_inov2_u_u, id_inov2_u_u] .= E_u4_u2_u2 - vE_uu*vE_uu'
-        Varinov[id_inov3_xf_u, id_inov3_xf_u] .= E_xfxf_uu
-        Varinov[id_inov4_xs_u, id_inov1_u] .= kron(pruned_col(E_xs), E_uu)
-        Varinov[id_inov4_xs_u, id_inov4_xs_u] .= kron(E_xsxs, E_uu)
-        Varinov[id_inov4_xs_u, id_inov5_xf_xf_u] .= kron(E_xsxf_xf, E_uu)
-        Varinov[id_inov4_xs_u, id_inov7_u_u_u] .= kron(pruned_col(E_xs), E_u4_u_u3)
-        Varinov[id_inov5_xf_xf_u, id_inov1_u] .= kron(pruned_col(vE_xfxf), E_uu)
-        Varinov[id_inov5_xf_xf_u, id_inov4_xs_u] .= kron(E_xf_xfxs, E_uu)
-        Varinov[id_inov5_xf_xf_u, id_inov5_xf_xf_u] .= kron(E_xf_xfxf_xf, E_uu)
-        Varinov[id_inov5_xf_xf_u, id_inov7_u_u_u] .= kron(pruned_col(vE_xfxf), E_u4_u_u3)
-        Varinov[id_inov6_xf_u_u, id_inov6_xf_u_u] .= kron(E_xfxf, E_u4_u2_u2)
-        Varinov[id_inov7_u_u_u, id_inov1_u] .= E_u4_u3_u
-        Varinov[id_inov7_u_u_u, id_inov4_xs_u] .= kron(pruned_col(E_xs)', E_u4_u3_u)
-        Varinov[id_inov7_u_u_u, id_inov5_xf_xf_u] .= kron(pruned_col(vE_xfxf)', E_u4_u3_u)
-        Varinov[id_inov7_u_u_u, id_inov7_u_u_u] .= reshape(E_u6, u_nbr^3, u_nbr^3)
+        Varinov = pruned_blocks(inov_nbr, inov_nbr,
+            (id_inov1_u, id_inov1_u) => E_uu,
+            (id_inov1_u, id_inov4_xs_u) => kron(pruned_col(E_xs)', E_uu),
+            (id_inov1_u, id_inov5_xf_xf_u) => kron(pruned_col(vE_xfxf)', E_uu),
+            (id_inov1_u, id_inov7_u_u_u) => E_u4_u_u3,
+            (id_inov2_u_u, id_inov2_u_u) => E_u4_u2_u2 - vE_uu*vE_uu',
+            (id_inov3_xf_u, id_inov3_xf_u) => E_xfxf_uu,
+            (id_inov4_xs_u, id_inov1_u) => kron(pruned_col(E_xs), E_uu),
+            (id_inov4_xs_u, id_inov4_xs_u) => kron(E_xsxs, E_uu),
+            (id_inov4_xs_u, id_inov5_xf_xf_u) => kron(E_xsxf_xf, E_uu),
+            (id_inov4_xs_u, id_inov7_u_u_u) => kron(pruned_col(E_xs), E_u4_u_u3),
+            (id_inov5_xf_xf_u, id_inov1_u) => kron(pruned_col(vE_xfxf), E_uu),
+            (id_inov5_xf_xf_u, id_inov4_xs_u) => kron(E_xf_xfxs, E_uu),
+            (id_inov5_xf_xf_u, id_inov5_xf_xf_u) => kron(E_xf_xfxf_xf, E_uu),
+            (id_inov5_xf_xf_u, id_inov7_u_u_u) => kron(pruned_col(vE_xfxf), E_u4_u_u3),
+            (id_inov6_xf_u_u, id_inov6_xf_u_u) => kron(E_xfxf, E_u4_u2_u2),
+            (id_inov7_u_u_u, id_inov1_u) => E_u4_u3_u,
+            (id_inov7_u_u_u, id_inov4_xs_u) => kron(pruned_col(E_xs)', E_u4_u3_u),
+            (id_inov7_u_u_u, id_inov5_xf_xf_u) => kron(pruned_col(vE_xfxf)', E_u4_u3_u),
+            (id_inov7_u_u_u, id_inov7_u_u_u) => reshape(E_u6, u_nbr^3, u_nbr^3))
 
         E_xrd = zeros(x_nbr)   # due to Gaussianity
 
         # E[inov*z(-1)'] is not zero at third order, because of kron(kron(xf(-1),u),u)
         E_xsxf_xf_K = reshape(K_xx_x*vec(E_xsxf_xf), x_nbr, x_nbr^2)
         E_xf_xfxf_xf_r = reshape(E_xf_xfxf_xf, x_nbr, x_nbr^3)
-        E_inovzlag1 = zeros(inov_nbr, z_nbr)
-        E_inovzlag1[id_inov6_xf_u_u, id_z1_xf] .= kron(E_xfxf, pruned_col(vE_uu))
-        E_inovzlag1[id_inov6_xf_u_u, id_z4_xrd] .= kron(E_xrdxf', pruned_col(vE_uu))
-        E_inovzlag1[id_inov6_xf_u_u, id_z5_xf_xs] .= kron(E_xsxf_xf_K, pruned_col(vE_uu))
-        E_inovzlag1[id_inov6_xf_u_u, id_z6_xf_xf_xf] .= kron(E_xf_xfxf_xf_r, pruned_col(vE_uu))
+        E_inovzlag1 = pruned_blocks(inov_nbr, z_nbr,
+            (id_inov6_xf_u_u, id_z1_xf) => kron(E_xfxf, pruned_col(vE_uu)),
+            (id_inov6_xf_u_u, id_z4_xrd) => kron(E_xrdxf', pruned_col(vE_uu)),
+            (id_inov6_xf_u_u, id_z5_xf_xs) => kron(E_xsxf_xf_K, pruned_col(vE_uu)),
+            (id_inov6_xf_u_u, id_z6_xf_xf_xf) => kron(E_xf_xfxf_xf_r, pruned_col(vE_uu)))
 
         Binovzlag1A = B*E_inovzlag1*A'
         Om_z = B*Varinov*B' + Binovzlag1A + Binovzlag1A'
         Var_z = pruned_lyapunov(A, Om_z, 3)
         # zero due to Gaussianity
-        Var_z[id_z1_xf, id_z2_xs] .= 0
-        Var_z[id_z1_xf, id_z3_xf_xf] .= 0
-        Var_z[id_z2_xs, id_z1_xf] .= 0
-        Var_z[id_z2_xs, id_z4_xrd] .= 0
-        Var_z[id_z2_xs, id_z5_xf_xs] .= 0
-        Var_z[id_z2_xs, id_z6_xf_xf_xf] .= 0
-        Var_z[id_z3_xf_xf, id_z1_xf] .= 0
-        Var_z[id_z3_xf_xf, id_z4_xrd] .= 0
-        Var_z[id_z3_xf_xf, id_z5_xf_xs] .= 0
-        Var_z[id_z3_xf_xf, id_z6_xf_xf_xf] .= 0
-        Var_z[id_z4_xrd, id_z2_xs] .= 0
-        Var_z[id_z4_xrd, id_z3_xf_xf] .= 0
-        Var_z[id_z5_xf_xs, id_z2_xs] .= 0
-        Var_z[id_z5_xf_xs, id_z3_xf_xf] .= 0
-        Var_z[id_z6_xf_xf_xf, id_z2_xs] .= 0
-        Var_z[id_z6_xf_xf_xf, id_z3_xf_xf] .= 0
+        pruned_zero!(Var_z, id_z1_xf, id_z2_xs)
+        pruned_zero!(Var_z, id_z1_xf, id_z3_xf_xf)
+        pruned_zero!(Var_z, id_z2_xs, id_z1_xf)
+        pruned_zero!(Var_z, id_z2_xs, id_z4_xrd)
+        pruned_zero!(Var_z, id_z2_xs, id_z5_xf_xs)
+        pruned_zero!(Var_z, id_z2_xs, id_z6_xf_xf_xf)
+        pruned_zero!(Var_z, id_z3_xf_xf, id_z1_xf)
+        pruned_zero!(Var_z, id_z3_xf_xf, id_z4_xrd)
+        pruned_zero!(Var_z, id_z3_xf_xf, id_z5_xf_xs)
+        pruned_zero!(Var_z, id_z3_xf_xf, id_z6_xf_xf_xf)
+        pruned_zero!(Var_z, id_z4_xrd, id_z2_xs)
+        pruned_zero!(Var_z, id_z4_xrd, id_z3_xf_xf)
+        pruned_zero!(Var_z, id_z5_xf_xs, id_z2_xs)
+        pruned_zero!(Var_z, id_z5_xf_xs, id_z3_xf_xf)
+        pruned_zero!(Var_z, id_z6_xf_xf_xf, id_z2_xs)
+        pruned_zero!(Var_z, id_z6_xf_xf_xf, id_z3_xf_xf)
     end
 
     # moments of y
-    sv = stationary_vars
-    Cs = C[sv, :]
-    Ds = D[sv, :]
-    Var_y = fill(NaN, y_nbr, y_nbr)
-    if order < 3
-        Var_y[sv, sv] .= Cs*Var_z*Cs' + Ds*Varinov*Ds'
-    else
-        DEC = Ds*E_inovzlag1*Cs'
-        Var_y[sv, sv] .= Cs*Var_z*Cs' + DEC + DEC' + Ds*Varinov*Ds'
-    end
-    Var_y[abs.(Var_y) .< 1e-12] .= 0   # numerical zeros
-    sdy = sqrt.(diag(Var_y))[sv]
+    Var_y = order < 3 ? C*Var_z*C' + D*Varinov*D' : (DEC = D*E_inovzlag1*C'; C*Var_z*C' + DEC + DEC' + D*Varinov*D')
+    pruned_numerical_zeros!(Var_y)
+    sdy = pruned_standard_deviations(Var_y)
     sy = sdy*sdy'
-    Corr_y = fill(NaN, y_nbr, y_nbr)
-    Corr_y[sv, sv] .= Var_y[sv, sv] ./ sy
-    Corr_yi = fill(NaN, y_nbr, y_nbr, nlags)
-    Var_yi = fill(NaN, y_nbr, y_nbr, nlags)
-
+    Var_yi, Corr_yi = typeof(Var_y)[], typeof(Var_y)[]
     Ai = Matrix{Float64}(I, z_nbr, z_nbr)   # A^(i-1)
     hxi = Matrix{Float64}(I, x_nbr, x_nbr)
     E_inovzlagi = E_inovzlag1
     Var_zi = Var_z
-    tmp = order <= 2 ? A*Var_z*Cs' + B*Varinov*Ds' : A*E_inovzlag1'*Ds' + B*Varinov*Ds'
+    tmp = order <= 2 ? A*Var_z*C' + B*Varinov*D' : A*E_inovzlag1'*D' + B*Varinov*D'
     for i in 1:nlags
         if order <= 2
-            Var_yi[sv, sv, i] .= Cs*Ai*tmp
+            push!(Var_yi, C*Ai*tmp)
         else
             Var_zi = A*Var_zi + B*E_inovzlagi
             hxi = hx*hxi
-            E_inovzlagi = zeros(inov_nbr, z_nbr)
-            E_inovzlagi[id_inov6_xf_u_u, id_z1_xf] .= kron(hxi*E_xfxf, pruned_col(vE_uu))
-            E_inovzlagi[id_inov6_xf_u_u, id_z4_xrd] .= kron(hxi*E_xrdxf', pruned_col(vE_uu))
-            E_inovzlagi[id_inov6_xf_u_u, id_z5_xf_xs] .= kron(hxi*E_xsxf_xf_K, pruned_col(vE_uu))
-            E_inovzlagi[id_inov6_xf_u_u, id_z6_xf_xf_xf] .= kron(hxi*E_xf_xfxf_xf_r, pruned_col(vE_uu))
-            Var_yi[sv, sv, i] .= Cs*Var_zi*Cs' + Cs*Ai*tmp + Ds*E_inovzlagi*Cs'
+            E_inovzlagi = pruned_blocks(inov_nbr, z_nbr,
+                (id_inov6_xf_u_u, id_z1_xf) => kron(hxi*E_xfxf, pruned_col(vE_uu)),
+                (id_inov6_xf_u_u, id_z4_xrd) => kron(hxi*E_xrdxf', pruned_col(vE_uu)),
+                (id_inov6_xf_u_u, id_z5_xf_xs) => kron(hxi*E_xsxf_xf_K, pruned_col(vE_uu)),
+                (id_inov6_xf_u_u, id_z6_xf_xf_xf) => kron(hxi*E_xf_xfxf_xf_r, pruned_col(vE_uu)))
+            push!(Var_yi, C*Var_zi*C' + C*Ai*tmp + D*E_inovzlagi*C')
         end
-        Corr_yi[sv, sv, i] .= Var_yi[sv, sv, i] ./ sy
+        push!(Corr_yi, pruned_quotient(Var_yi[i], sy))
         Ai = Ai*A
     end
-
-    E_z = order == 2 ? vcat(zeros(x_nbr), E_xs, vec(E_xfxf)) :
-          vcat(zeros(x_nbr), E_xs, vec(E_xfxf), zeros(x_nbr), zeros(x_nbr^2), zeros(x_nbr^3))
+    # the mean of z: zero for xf, xrd, kron(xf, xs) and kron(xf, xf, xf)
+    E_z = pruned_column(z_nbr, id_z2_xs => E_xs, id_z3_xf_xf => vec(E_xfxf))
     E_y = Yss[indy] + C*E_z + d
-    E_y[setdiff(1:y_nbr, sv)] .= NaN
-
+    lags(x) = pruned_stack(x, y_nbr)
     return (indx = indx, indy = indy, A = A, B = B, c = c, C = C, D = D, d = d, Varinov = Varinov,
-            Var_y = Var_y, Var_yi = Var_yi, Corr_y = Corr_y, Corr_yi = Corr_yi, E_y = E_y)
+            Var_y = Var_y, Var_yi = lags(Var_yi), Corr_y = pruned_quotient(Var_y, sy), Corr_yi = lags(Corr_yi), E_y = E_y, E_inovzlag1 = E_inovzlag1)
 end
+
+"""
+    pruned_spectral_form(nx, A, B, C, D, Varinov, E_inovzlag1, E_uu) -> A, C, Varinov
+
+The pruned state space with innovations that are white noise, for its spectral density (`nx`: the number of states of the model). At order 3 the innovation `kron(xf(-1), kron(u, u))` of [`pruned_state_space_system`](@ref) has the mean
+`kron(xf(-1), vec(E_uu))` given the past, so that it is correlated with `z(-1)` (`E_inovzlag1`) and over time. Here this mean is part of the transition: `A` and `C` change in the columns of `xf`, and the
+innovation is `kron(xf(-1), kron(u, u) - vec(E_uu))`. `B` and `D` stay. At order 2 nothing changes. (Not in MATLAB, which takes the innovations as white noise as they are: a fault.)
+"""
+function pruned_spectral_form(nx::Int, A, B, C, D, Varinov, E_inovzlag1, E_uu)
+    nu, nz, ninov = size(E_uu, 1), size(A, 1), size(B, 2)
+    nz == 2*nx + nx^2 && return A, C, Varinov     # order 2
+    xf = 1:nx
+    k = nu + nu^2 + 2*nx*nu + nx^2*nu .+ (1:nx*nu^2)
+    M = kron(Matrix{Float64}(I, nx, nx), pruned_col(vec(E_uu)))
+    return A + pruned_blocks(nz, nz, (:, xf) => B[:, k]*M), C + pruned_blocks(size(C, 1), nz, (:, xf) => D[:, k]*M),
+           Varinov - pruned_blocks(ninov, ninov, (k, k) => E_inovzlag1[k, xf]*M')
+end
+
+# the matrix m x n with the blocks (rows, columns) => X and zeros elsewhere, the vector with the blocks rows => x (in pruned_state_space_derivs.jl for blocks with derivatives)
+function pruned_blocks(m::Int, n::Int, blocks::Pair{<:Tuple, <:AbstractMatrix{Float64}}...)
+    X = zeros(m, n)
+    foreach(((k, x),) -> X[k...] .= x, blocks)
+    return X
+end
+function pruned_column(n::Int, blocks::Pair{<:AbstractVector, <:AbstractVector{Float64}}...)
+    x = zeros(n)
+    foreach(((k, b),) -> x[k] .= b, blocks)
+    return x
+end
+pruned_value(x::Matrix{Float64}) = x
+pruned_first_order_variance(A::Matrix{Float64}, Q::Matrix{Float64}) = lyapunov_symmetric(A, Q)
+pruned_zero!(X::Matrix{Float64}, i, j) = (X[i, j] .= 0; X)
+pruned_numerical_zeros!(X::Matrix{Float64}) = (X[abs.(X) .< 1e-12] .= 0; X)
+pruned_standard_deviations(V::Matrix{Float64}) = sqrt.(diag(V))
+pruned_quotient(a::Matrix{Float64}, b::Matrix{Float64}) = a ./ b
+pruned_stack(x::Vector{Matrix{Float64}}, n::Int) = isempty(x) ? zeros(n, n, 0) : cat(x...; dims = 3)
 
 """
     pruned_theoretical_moments(context, dr, ivar, var_names, options) -> StochSimulMoments

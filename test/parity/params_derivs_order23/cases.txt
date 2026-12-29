@@ -1,0 +1,7 @@
+# case | model | macro variables | orders | standard errors | correlations (a:b) | parameters | modes | commands: the .mod file of a case is the @#define lines, the model file and the commands
+nkm | ../params_derivs/nkm | | 2 3 | epsg epsi epss | | varphip phipi phiy h rhos rhoi sigz sigs sigi nu | 0 -2 -1 |
+as2007 | as2007_nonlinear | | 2 3 | e_r e_g e_z | e_r:e_g e_z:e_g e_z:e_r | sigr sigg sigz tau phi psi1 psi2 rhor rhog rhoz rrst pist gamst nu cyst dumpy dumpyrhog | 0 -2 -1 |
+as2007_kept | as2007_nonlinear | | 3 | e_g | e_z:e_g | tau rhoz | 0 -1 |
+kim2 | ../identification/kim2 | NO_ESTIMATED_PARAMS=1 | 2 3 | ea | | alph phi theta dumpy | 0 |
+brock_mirman | ../identification/BrockMirman | | 2 3 | eps_A | | alph betta rhoA sigA | 0 -2 -1 |
+fs2000_corr | ../identification/fs2000_corr | | 2 3 | e_a e_m | e_m:e_a | alp bet gam mst rho psi del | 0 -2 |

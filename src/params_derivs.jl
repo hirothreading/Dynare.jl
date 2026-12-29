@@ -3,7 +3,7 @@
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3): matlab/+identification/get_perturbation_params_derivs.m at order 1, its second derivatives
 # (d2flag) for the parameters of the model, get_perturbation_params_derivs_numerical_objective.m, fjaco.m and hessian_sparse.m of the same folder,
-# sylvester3.m and sylvester3a.m.
+# sylvester3.m and sylvester3a.m. Orders 2 and 3: params_derivs_order23.jl.
 
 #############################################################################################
 # Numbers that carry a derivative
@@ -497,7 +497,7 @@ function check_params_derivs_arguments(context::Context, parameters, stderr, cor
     source in (:forward, :preprocessor) || error("params_derivs: source = :$source: it is :forward or :preprocessor")
     m.exogenous_deterministic_nbr > 0 &&
         error("params_derivs: not compatible with deterministic exogenous variables, please declare as endogenous.")
-    options.order == 1 || error("params_derivs: order = $(options.order): only the derivatives of the first-order solution are supported")
+    options.order == 1 || error("params_derivs: order = $(options.order): the derivatives of the first-order solution (those of orders 2 and 3: higher_order_params_derivs)")
     options.loglinear && error("params_derivs: the derivatives are not compatible with the option loglinear")
     (is_discretionary_policy(context) || context.modfileinfo.has_ramsey_model) &&
         error("params_derivs: discretionary_policy and ramsey_policy are not supported yet")
@@ -543,10 +543,24 @@ function numerical_dSigma_e(context::Context, stderr, corr, np::Int, dynatol_x::
     work = context.work
     Σ0 = context.models[1].Sigma_e
     nx = size(Σ0, 1)
+    covariance = shock_covariances(context, stderr, corr)
+    dΣ = zeros(nx, nx, np)
+    values = vcat([sqrt(Σ0[i, i]) for i in stderr], [work.Correlation_matrix[i, j] for (i, j) in corr])
+    for (k, x) in enumerate(values)
+        x1, x0, h = difference_points(x, dynatol_x)
+        dΣ[:, :, k] = (covariance(k, x1) - covariance(k, x0))/h
+    end
+    return dΣ
+end
+
+# covariance(k, x): Sigma_e with the value x of the k-th of the standard errors and correlations
+function shock_covariances(context::Context, stderr, corr)
+    work = context.work
+    Σ0 = context.models[1].Sigma_e
     pairs = Set(minmax(i, j) for (i, j) in corr)
     kept = isempty(corr) ? CartesianIndex{2}[] :
         [I for I in CartesianIndices(Σ0) if I[1] != I[2] && work.calibrated_Sigma_e[I] != 0 && !(minmax(I[1], I[2]) in pairs)]
-    function covariance(k, x)
+    return function (k, x)
         Σ, C = copy(Σ0), copy(work.Correlation_matrix)
         if k <= length(stderr)
             Σ[stderr[k], stderr[k]] = x^2
@@ -559,13 +573,6 @@ function numerical_dSigma_e(context::Context, stderr, corr, np::Int, dynatol_x::
         Σ[kept] = work.calibrated_Sigma_e[kept]
         return Σ
     end
-    dΣ = zeros(nx, nx, np)
-    values = vcat([sqrt(Σ0[i, i]) for i in stderr], [work.Correlation_matrix[i, j] for (i, j) in corr])
-    for (k, x) in enumerate(values)
-        x1, x0, h = difference_points(x, dynatol_x)
-        dΣ[:, :, k] = (covariance(k, x1) - covariance(k, x0))/h
-    end
-    return dΣ
 end
 
 # the Jacobian of the dynamic model at the steady state ys, with the columns of compact_columns
@@ -870,3 +877,6 @@ function kronecker_params_derivs(m::Model, dr::StochSimulDecisionRule, g1::Matri
     dghu = -kron((invM*GAM3)', invM)*(dGAM0 - kron(K', In)*dGAM1 - kron(In, GAM1)*dK) + kron(Matrix{Float64}(I, nx, nx), invM)*dGAM3
     return reshape(dK, n, n, np)[:, states, :], reshape(dghu, n, nx, np)
 end
+
+include("params_derivs_order23.jl")
+include("pruned_state_space_derivs.jl")

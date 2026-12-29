@@ -314,7 +314,7 @@ is_own(f, options; defines = "") = is_run(f, "switch", defines, "identification(
                 Dynare.identification!(context, Dict{String, Any}("options" => Dict{String, Any}("nograph" => true, "grid_nbr" => 100, options...)))
             end
             @testset "not supported: $(first(option))" for (option, message) in (
-                    ("order" => 2) => "order = 2 is not supported", ("gsa_sample_file" => 1) => "gsa_sample_file is not supported",
+                    ("order" => 4) => "order = 4 is not supported", ("gsa_sample_file" => 1) => "gsa_sample_file is not supported",
                     ("load_ident_files" => 1) => "load_ident_files is not supported", ("heteroskedastic_filter" => true) => "option heteroskedastic_filter is not supported",
                     ("fast_kalman_filter" => true) => "option fast_kalman_filter is not supported", ("kalman_algo" => 5) => "kalman_algo = 5 is not supported",
                     ("periods" => 0) => "a positive number is needed", ("replic" => 0) => "a positive number is needed")

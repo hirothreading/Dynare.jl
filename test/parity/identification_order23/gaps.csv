@@ -1,0 +1,9 @@
+# Mode -1 against the analytic mode: model,order,criterion,gap with the stock files,gap with the corrected files
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-29
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder), with the changes of corrected_order23.m and recorded_identification.m
+as2007,2,dMOMENTS,8.5e-08,8.5e-08
+as2007,2,dSPECTRUM_NO_MEAN,9.5e-07,9.5e-07
+as2007,3,dMOMENTS,0.54,5.8e-06
+as2007,3,dSPECTRUM_NO_MEAN,0.094,3.6e-06
+BrockMirman,3,dMOMENTS,1.6,2.9e-08
+BrockMirman,3,dSPECTRUM_NO_MEAN,6.4e-08,6.9e-08

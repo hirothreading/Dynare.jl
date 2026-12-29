@@ -1,0 +1,6 @@
+# case | model | macro variables | orders | observed variables | standard errors | correlations (a:b) | parameters | lags | parameters whose matrices are kept (their numbers)
+nkm | nkm | | 2 3 | yg inom pi | epsi epss | | varphip phiy h rhos sigs | 2 | 2 5
+as2007 | as2007 | | 2 3 | y p R | e_r e_z | e_z:e_g | tau nu rhog rhoz cyst | 2 | 1 3 4 7
+as2007_corr | as2007 | | 3 | YGR INT | | e_r:e_g e_z:e_r | psi1 | 1 | 1 2 3
+brock_mirman | BrockMirman | | 2 3 | C K | eps_A | | alph betta rhoA sigA | 3 | 1 2 3 4 5
+fs2000 | fs2000_corr | | 3 | gp_obs gy_obs | e_a e_m | e_m:e_a | alp rho | 1 | 2 3 4

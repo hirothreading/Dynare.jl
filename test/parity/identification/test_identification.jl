@@ -236,7 +236,7 @@ end
             Dynare.identification!(context, Dict{String, Any}("options" => Dict{String, Any}("no_identification_strength" => true, options...)))
         end
         @testset "not supported: $(first(option))" for (option, message) in (
-                ("order" => 2) => "order = 2 is not supported", ("order" => 3) => "order = 3 is not supported",
+                ("order" => 4) => "order = 4 is not supported",   # (orders 2 and 3: ../identification_order23)
                 ("gsa_sample_file" => 1) => "gsa_sample_file is not supported",
                 ("load_ident_files" => 1) => "load_ident_files is not supported",
                 ("unknown" => 1) => "option unknown is not supported", ("analytic_derivation_mode" => 2) => "the modes are 0, 1, -1 and -2",
