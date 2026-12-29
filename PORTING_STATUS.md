@@ -3915,6 +3915,11 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     information matrix is divided by (the norms of rows that depend on unidentified combinations are rounding errors); moments ruled
     out at the point are used for the draws. By reading only: a sample saved in several files loses the norms of the first ones
     (run.m:809). Report candidates.
+  - *A variance that rounding made negative* (2026-12-29): where the information matrix of the identified parameters is singular to
+    rounding, a diagonal element of its inverse can be negative (`kron_strength` of `test/parity/identification`, `tol_rank = 1e-12`:
+    -1.1e15 on arm64 under Julia 1.13.6, positive on the other set-ups). MATLAB's `sqrt` then gives that parameter a complex standard
+    error and a complex strength (analysis.m:332 and 375, by reading: not run to that point); Dynare.jl gives NaN (`sqrt_or_nan`). Until
+    this fix it stopped with a `DomainError`.
   - *Other entries*: #102 (with the default `tol_rank` the test of the smallest eigenvalue compares with the characters of `'robust'`;
     with a number it is absolute: here relative to the matrix) and #982 by reading, no case. #103 (without priors MATLAB always
     simulates the moments): reproduced. #114: not reachable.

@@ -308,6 +308,10 @@ is_own(f, options; defines = "") = is_run(f, "switch", defines, "identification(
         end
         @test_throws "prior_range needs priors with finite bounds" is_own((c, t) -> nothing, "prior_mc=20, prior_range=1, no_identification_strength")
     end
+    @testset "a variance that rounding made negative" begin
+        # the inverse of a matrix that is singular to rounding (kron_strength of ../identification on arm64 under Julia 1.13): NaN, MATLAB a complex number
+        @test isnan(Dynare.sqrt_or_nan(-1.135607434932581e15)) && Dynare.sqrt_or_nan(4.0) == 2.0 && Dynare.sqrt_or_nan(0.0) == 0.0
+    end
     @testset "options" begin
         is_own("no_identification_strength, nograph") do context, _
             run(options...) = redirect_stdout(devnull) do

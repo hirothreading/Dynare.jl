@@ -169,6 +169,13 @@ end
 column_norms(X::AbstractMatrix{Float64}) = Float64[norm(c) for c in eachcol(X)]
 
 """
+    sqrt_or_nan(x)
+
+The square root of a variance, NaN if rounding made it negative (MATLAB: a complex number).
+"""
+sqrt_or_nan(x::Float64) = x < 0 ? NaN : sqrt(x)
+
+"""
     information_checks(H, o) -> named tuple
 
 The checks of the information matrix, or of the normalized one unless normalizing loses rank or a parameter has a zero (analysis.m).
@@ -201,7 +208,8 @@ The identification strength at the point `params` (`obs`: the observed variables
 
 Ported from matlab/+identification/analysis.m, lines 258 to 430 (Dynare 7.2). Differences, faults of MATLAB: with one identified parameter the reduced form keeps
 all its rows (pydynare's DYNARE_BUGS.md #107); a parameter that the likelihood of the simulated sample can't handle doesn't stop the command (#982); a singular
-matrix: [`InformationInverse`](@ref).
+matrix: [`InformationInverse`](@ref). Where the inverse of a matrix that is singular to rounding has a negative diagonal element, MATLAB's `sqrt` gives the
+parameter a complex standard error and a complex strength; here both are NaN ([`sqrt_or_nan`](@ref)).
 """
 function identification_strength(context::Context, p::IdentificationParameters, params::Vector{Float64}, dr::StochSimulDecisionRule, obs::Vector{Int},
                                  si_dMOMENTS::Matrix{Float64}, ind_dMOMENTS::Vector{Int}, nlags::Int, si_dREDUCEDFORM::Matrix{Float64}, si_dDYNAMIC::Matrix{Float64},
@@ -222,7 +230,7 @@ function identification_strength(context::Context, p::IdentificationParameters, 
     uncertainty = fill(NaN, n)
     if !isempty(indok)
         N = H[indok, indok] ./ (δ[indok]*δ[indok]')
-        uncertainty[indok] = sqrt.(diag(inv(N))) ./ δ[indok]
+        uncertainty[indok] = sqrt_or_nan.(diag(inv(N))) ./ δ[indok]
     end
     ind1 = findall(c.ind0)
     inverse = InformationInverse(H[ind1, ind1], o.tol_rank)
