@@ -177,8 +177,9 @@ im_noise(case, quantity) = [t.move for t in im_csv("noise.csv") if t.case == cas
 # finite differences of the objective, and stop when the improvement is small, so that rounding differences move the end by far more than 1e-9.
 # Compared entry by entry with the measured-noise criterion (../measured_noise.jl); an entry that may not be listed keeps the plain rule.
 # Listed quantities that fail the criterion: on x86_64 under Julia 1.13, a standard deviation at the end of the search of rbc_bayes is 4.5e-6 from MATLAB's,
-# where MATLAB's own end moves by 2.0e-7 (bound 2.0e-6); 6.7e-7 under Julia 1.10 there and 9.3e-7 on arm64, within the bound.
-const IM_END_BROKEN = Sys.ARCH == :x86_64 && VERSION >= v"1.11" ? (("rbc_bayes", "std"),) : ()
+# where MATLAB's own end moves by 2.0e-7 (bound 2.0e-6), and 2.8e-6 on arm64 under Julia 1.13 (1.13.6, with or without bounds checking); 6.7e-7 under
+# Julia 1.10 on x86_64 and 9.3e-7 on arm64 under Julia 1.12 (with or without bounds checking), within the bound.
+const IM_END_BROKEN = (Sys.ARCH == :x86_64 && VERSION >= v"1.11") || (Sys.ARCH == :aarch64 && VERSION >= v"1.13") ? (("rbc_bayes", "std"),) : ()
 function im_check_end(context, case, fx)
     r, _, _, perm, _ = im_setup(context)
     z = maximum(abs.(r.mode[perm] .- fx["mode"]) ./ fx["std"])

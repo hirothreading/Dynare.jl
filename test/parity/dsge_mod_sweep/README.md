@@ -130,6 +130,14 @@ A dry run on the M4 (`DRYRUN=1`, moves measured against arm64 MATLAB, not fixtur
 Kiyotaki-Moore up to 1e10 at order 2 and 1e16 at order 3; GarciaCicco order 3 120, Andreasen order 3 210,
 Guerrieri-Iacoviello order 3 240 (in ghxxx, the field of its Julia 1.10 gap).
 
+**Julia 1.13 on the Apple M4 (2026-12-29).** Under Julia 1.13.6 on the M4 (with or without bounds checking), Garcia-Cicco at order 3
+is 1.6e-8 from the fixture (ghx 1.4e-9; ghxx 4.8e-9; ghxu 3.3e-9; ghuu 2.3e-9; ghxxx 4.6e-9; ghxxu 1.2e-8; ghxuu 1.0e-8; ghuuu 1.6e-8;
+ghxss 1.4e-9), where Julia 1.12.5 on the same machine gives 1.3e-10 (with or without bounds checking) and the Mac Pro under Julia 1.13.2
+and 1.10 5.1e-11; orders 1 and 2 pass there (1.3e-11, 2.0e-10). Against the measured noise of `fixtures/noise/` the case may not be
+listed (10 times MATLAB's move is below the plain bound for every field: `ghx` moves by 1.3e-11) and it would fail the criterion in
+`ghx`, `ghxx`, `ghxu`, `ghuu`, `ghxxx`, `ghxxu`, `ghxuu`, `ghuuu` and `ghxss`. So it is `@test_broken` on that set-up only
+(`SW_KNOWN`, arm64 and Julia 1.13 or later): a genuine open item.
+
 ## Where the gaps of Caldara, Garcia-Cicco and Kiyotaki-Moore are born (2026-12-23)
 
 Measured on the Apple M4 (MATLAB R2026a, Dynare 7.2-arm64, Julia 1.12) with the scripts of `diagnose/`

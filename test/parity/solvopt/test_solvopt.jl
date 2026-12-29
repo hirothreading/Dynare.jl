@@ -244,8 +244,10 @@ const SV_NO_STEP = ("start_big", "start_inf", "start_nan", "gradient_inf", "grad
 const SV_BROKEN = ("planner_costpush",)
 
 # The Hessian after 10 iterations on the 36 parameters, far from the mode, @test_broken: the search ends at another point than MATLAB's (parameters
-# 2.5e-5 apart, within the criterion), where a few of the 1296 entries differ by more than 10 times what MATLAB's 4 perturbed runs move them.
-const SV_HESSIAN_BROKEN = ("sw_all_iter",)
+# 2.5e-5 apart, within the criterion), where a few of the 1296 entries differ by more than 10 times what MATLAB's 4 perturbed runs move them (2 entries on
+# x86_64 under Julia 1.13 and on arm64 under Julia 1.12, with or without bounds checking, 3 on x86_64 under Julia 1.10). On arm64 under Julia 1.13 (1.13.6,
+# with or without bounds checking) the search ends where all 1296 meet the criterion: no mark there.
+const SV_HESSIAN_BROKEN = Sys.ARCH == :aarch64 && VERSION >= v"1.13" ? () : ("sw_all_iter",)
 
 # the results of a search against MATLAB's: `groups[object] = (julia, matlab, move)`. An entry that MATLAB's own runs don't move keeps the
 # plain rule. Prints the lines of the objects `show`, and of those that fail
