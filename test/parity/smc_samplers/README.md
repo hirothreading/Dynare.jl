@@ -42,5 +42,5 @@ conditioned there (`../slice_sampler/README.md`).
 (with 7 stages the particles agreed to 1e-8 only), and below -745 zeros: `hssmc.m` then stops in `chol` (`overflow`) and `dsmh.m` never ends. Dynare.jl takes the largest increment out first.
 An acceptance or a resampling that rounding could decide is improbable: the values that decide them agree to 1e-9 or better, and there are fewer than 20000 of them.
 
-With the wide priors of `NKM_common.inc` the log likelihoods of the piecewise Kalman filter of MATLAB and Dynare.jl differ by up to 4e-8 (relative) at a few draws in the tails of the prior: `nkm_pkf.mod` has narrower ones. This gap of the filter was not looked into.
+With the wide priors of `NKM_common.inc` the log likelihoods of the piecewise Kalman filter of MATLAB and Dynare.jl differ by up to 4e-8 (relative) at a few draws in the tails of the prior: `nkm_pkf.mod` has narrower ones. The cause is rounding in both programs (`../occbin_pkf_tails/README.md`).
 With `dime_mcmc` MATLAB can't run the inversion filter (`dime_ivf`: `dime.m` gives the objective an argument that `IVF_posterior.m` doesn't have).
