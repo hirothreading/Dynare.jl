@@ -756,3 +756,28 @@ Unchanged within the spread of the rounds. MATLAB Dynare 7.2 on the same machine
 61.7 ms for the PKF, 99.1 and 99.6 ms for the inversion filter, so the ratios stay at about 52 to 59 and 160 to 170. The
 agent's own measure of allocations on Smets and Wouters: 976 bytes per filter call and 85,952 per likelihood evaluation, before
 and after. The heteroskedastic path itself is not timed against MATLAB yet.
+
+## The Mac mini under Julia 1.13.6 against Julia 1.12.5 (2026-12-29)
+
+The Mac mini moved from Julia 1.12.5 (OpenBLAS 0.3.29) to Julia 1.13.6 (OpenBLAS 0.3.30) on 2026-12-29; the figures of the
+sections above for that machine are from 1.12.5. One evaluation of the NKM objective under each
+(`benchmark/occbin_nkm/time_julia.jl`: 5 warm-up calls, 50 timed calls; the same clean copy of `afca4a6`, each version with its
+own resolved Manifest; one Julia thread, one BLAS thread; three interleaved rounds by the lead, no other Julia job, 1-minute
+load 3.1 to 4.0), medians of the three rounds:
+
+| Filter, point | Julia 1.12.5 | Julia 1.13.6 |
+|---|---|---|
+| PKF, prior mean | 1.116, 1.084, 1.102 ms | 1.098, 1.118, 1.095 ms |
+| PKF, mode-file point | 1.187, 1.183, 1.185 ms | 1.176, 1.194, 1.174 ms |
+| Inversion filter, prior mean | 0.592, 0.586, 0.584 ms | 0.584, 0.587, 0.594 ms |
+| Inversion filter, mode-file point | 0.616, 0.615, 0.619 ms | 0.608, 0.603, 0.609 ms |
+
+Unchanged within the spread of the rounds (the inversion filter at the mode-file point 1 to 2 % faster in each round). Against
+MATLAB Dynare 7.2 on the same machine (figures of 2026-12-25 above: 64.6 and 61.7 ms for the PKF, 99.1 and 99.6 ms for the
+inversion filter) the ratios stay at about 52 to 59 and 160 to 170. Time to the first objective value, with compilation and with
+the packages precompiled: 9.7 s in each of two runs under 1.12.5 and 9.7 to 11.1 s in three under 1.13.6.
+
+The values of the objective are not the same bits under the two versions: they differ by 1.1e-12 to 3.0e-12 (for example
+-1615.0006469000966 under 1.12.5 and -1615.0006469000978 under 1.13.6, PKF at the prior mean). Julia 1.13 rounds powers with an
+integer exponent differently on arm64 (`test/parity/dsge_mod_sweep/README.md`); whether that is the whole cause here was not
+traced. Not timed under 1.13.6: the MCMC, the mode search, Smets and Wouters.

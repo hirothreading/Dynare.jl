@@ -521,6 +521,46 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     Julia 1.10, the `ramsey_constraints` check where PATHSolver loads) and the GMM and SMM test as recorded for the third batch.
   - Speed: not measured again; the batch adds commands and options and doesn't change the likelihood code that `benchmark/RESULTS.md`
     times.
+  **Fifth batch of phase 6** (2026-12-29, branch `followups-2027-01-09`, on top of the fourth: the analytic derivatives of the moments
+  of `method_of_moments` at order 1 (E11), `estimation` at orders 2 and 3 with the nonlinear filters (E13), identification at orders 2
+  and 3 (I4); then the draft reports 15 to 54 of faults of Dynare 7.2, `f0b592f`), **tested on the three set-ups, and on a fourth: the
+  Mac mini under Julia 1.13** (the lead's runs):
+  - Mac mini, Julia 1.12.5 (`Pkg.test`, with bounds checking), full suite in a clean copy of the tree of `8374cb8`: "Testing Dynare
+    tests passed" with the pinned preprocessor and with the 7.2 build, 139 test sets each.
+  - Mac Pro, Julia 1.13.2 (`Pkg.test`, without bounds checking), full suite at `8374cb8`: passed with each preprocessor, 139 test sets.
+  - Mac Pro, Julia 1.10.12, every file of the suite run separately with bounds checking at `8374cb8`: no file fails, 139 test sets,
+    with each preprocessor.
+  - Against the fourth batch, on each set-up: seven new test sets (the derivatives of the decision rule of orders 2 and 3: 441;
+    identification at orders 2 and 3: 1058, and its limits and messages: 12; the analytic derivatives of the moments: 635; the nonlinear
+    filters: 1979; the matrices with derivatives: 41; the pruned state space and its derivatives: 448) and two counts changed by the
+    batch (IRF matching one check fewer, identification at order 1 2354 to 2353). The differences between set-ups are the known ones.
+  - **The Mac mini moved to Julia 1.13.6 on 2026-12-29** (the user's request; 1.12.5 stays as `julia +1.12.5`; OpenBLAS 0.3.30 instead of
+    0.3.29, and `Pkg.test` without bounds checking). The first full suite there stopped at an unexpected pass, so every file was run on
+    its own with each preprocessor: 139 test sets, four files differ from the 1.12.5 record, the same four with each preprocessor. The
+    four were rerun under 1.12.5 without bounds checking (as the 1.12.5 record) and under 1.13.6 with it (as 1.13.6 without): the cause
+    is the Julia version, not the option.
+    - *SolvOpt:* the Hessian after the 10 iterations of `sw_all_iter`, marked broken, meets the criterion in all 1296 entries there (2
+      miss on the Mac mini under 1.12.5 and on the Mac Pro under 1.13.2, 3 under 1.10). The mark now leaves that set-up out.
+    - *IRF matching:* a standard deviation at the end of the search of `rbc_bayes` is 2.8e-6 from MATLAB's, bound 2.0e-6 (9.3e-7 under
+      1.12.5): broken there as it already is on x86_64 under Julia 1.13.
+    - *Identification:* `kron_strength` stopped with a `DomainError`, a negative diagonal element of the inverse of a singular matrix.
+      A fault of the port, fixed (`fdaf583`: NaN; Known discrepancies, identification strength).
+    - *DSGE_mod sweep:* Garcia-Cicco et al. (2010) at order 3 is 1.6e-8 from the fixture (1.3e-10 under 1.12.5), outside MATLAB's
+      measured noise too: broken on that set-up, with the cause found ("Decision-rule sweep" below; Decisions pending).
+    No tolerance was changed and no point was listed as ill conditioned (`17b3c31`). After these changes: the five test files concerned
+    pass on the Mac mini under 1.13.6 and under 1.12.5 with bounds checking, and on the Mac Pro under 1.13.2 and 1.10.12 with each
+    preprocessor (SolvOpt 8066 + 1 broken there, IRF matching 576 + 2 and 577 + 1 of 578, the sweep 119 + 5 broken); and the full suite
+    passes on the Mac mini under 1.13.6 in a clean copy of `afca4a6`, "Testing Dynare tests passed" with each preprocessor, 139 test
+    sets. Against the 1.12.5 record there: the sweep 118 + 6 broken (119 + 5), GMM and SMM all pass (1 broken with bounds checking),
+    IRF matching 579 + 1 broken (580), newrat 61 + 7 broken (60 + 8 with bounds checking), SolvOpt without its broken Hessian check,
+    and the new check of the strength (27 for 26). The full suites of the other three set-ups were not run again after `8374cb8`:
+    the later commits change one line of the identification strength, three marks that only an arm64 machine under Julia 1.13 sees,
+    notes and draft reports.
+  - Speed: the batch doesn't change the linear or OccBin likelihood code that `benchmark/RESULTS.md` times. One evaluation of the NKM
+    objective was timed on the Mac mini under both Julia versions (`benchmark/RESULTS.md`, last section): unchanged within the spread
+    of the rounds (PKF 1.10 ms under each, inversion filter 0.59 ms; MATLAB 64.6 and 99.1 ms), with values that differ by 1e-12
+    to 3e-12 between the versions. The MCMC, the mode search and Smets and Wouters were not timed under 1.13.6. Estimation at
+    orders 2 and 3 is new and has no timing against MATLAB yet.
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
