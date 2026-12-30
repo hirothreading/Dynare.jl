@@ -564,6 +564,40 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   - **Merged into `main` on 2026-12-29** (the user's yes): the second to fifth batches of phase 6 (`followups-2027-01-06` to `-09`,
     one line of history, a fast-forward to `5b67ffd`); `main` pushed to the fork and the four branches deleted on the Mac mini,
     the Mac Pro and the fork.
+  **Sixth batch of phase 6** (2026-12-29/30, branch `followups-2027-01-10`: the online filter (E13b), the posterior analyses at orders 2
+  and 3, the analytic derivatives of the moments of GMM at orders 2 and 3 (E11b), SolvOpt with an analytic gradient, the samplers
+  `hssmc`, `dsmh` and `dime_mcmc`, the OccBin likelihoods in the tails of the priors, the simulation at order 3 in deviations),
+  **tested on the Mac Pro only so far**: at the user's request all the computing of this batch, the agents' and the lead's, ran on the
+  Mac Pro, and the fixtures of the six new parity folders are from its MATLAB (R2025b, x86_64). **Not run yet: anything on arm64** (the
+  Mac mini, Julia 1.13.6 and 1.12.5).
+  - Inspection (the lead's runs): the five patches stacked in one copy (conflicts where two agents edited the sampler dispatch and the
+    same checks of `particle_filters`, resolved by hand); each new test file and every existing one a patch touches run on the Mac Pro
+    under Julia 1.13.2 with each preprocessor, the new ones with `--check-bounds=yes` too: all pass. The MATLAB fixture scripts
+    (`make_fixtures.m`, and `make_behaviour.m` where there is one) of the five new folders with fixtures of their own rerun into empty
+    folders: the text fixtures of `solvopt_gradient` and the order-1 and order-2 ones of the others are reproduced exactly;
+    the order-3 ones move in the last digits in `online_filter` (the agent: 1.5e-14) and `posterior_order23` (1e-14), and by up to 4.4e-8 in the
+    fixtures and 1.8e-7 in a search trace of `mom_analytic23` (MATLAB's order 3 does not repeat itself, and the script evaluates at
+    points that move with it); the `.mat` fixtures differ in their bytes. So `posterior_order23`, `mom_analytic23`, `solvopt_gradient`
+    and `smc_samplers` were also run against the rerun fixtures: the same counts, all pass. Not rerun by the lead: the noise scripts
+    (`make_noise.m` and the like), the fixtures of `occbin_pkf_tails`, the comparison of `clouds.mat` by content.
+  - Mac Pro, Julia 1.13.2 (`Pkg.test`, without bounds checking), full suite at `c26746c`: "Testing Dynare tests passed" with the pinned
+    preprocessor and with the 7.2 build, 145 test sets each.
+  - Mac Pro, Julia 1.10.12, every file of the suite run separately with bounds checking at `c26746c`: no file fails, 145 test sets,
+    with each preprocessor.
+  - Against the fifth batch: six new test sets (the online filter 628; the posterior analyses at orders 2 and 3 328 + 1 broken, 338 + 1
+    with the 7.2 build; the derivatives of the moments at orders 2 and 3 1024; SolvOpt with a gradient 4005, 4162 with the 7.2 build;
+    the SMC samplers 583; the tails of the priors 10) and counts changed by the batch: the slice sampler 594 to 590 (four refusals of
+    samplers that now exist), `analytic_derivation` 488 to 489, `mom_analytic` 635 to 634 (refusals replaced by what MATLAB does).
+  - The simulation at order 3 in deviations (`664127f`, after that full suite): the thirteen test files that simulate (`posterior_order23`,
+    `stoch_simul`, `gmm_smm`, `irf_matching`, `particle_filters`, `planner_objective`, `no_lags`, `online_filter`, `varexo_det_order2`,
+    `mom_analytic23`, `small_commands`, `forecast`, `small_commands2`) at `ef84e13` on the Mac Pro under Julia 1.13.2 and 1.10.12 with
+    each preprocessor: all pass, `posterior_order23` 333 (343 with the 7.2 build) with no broken check, the other counts as in the
+    full suite. The full suite was not run again at that commit.
+  - Speed: nothing timed; the batch doesn't change the linear or OccBin likelihood code that `benchmark/RESULTS.md` times. The new
+    samplers evaluate their particles in parallel and have no timing against MATLAB yet.
+  - Waiting for the Mac mini: the six new test files and the whole suite on arm64 under Julia 1.13.6 (and 1.12.5); the trial of the
+    power of the model's functions (`model_power`, an agent's prototype, not applied: on the Mac Pro no test count changes and the
+    integer powers no longer depend on a fused multiply-add; Decisions pending).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
