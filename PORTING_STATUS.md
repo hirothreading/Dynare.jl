@@ -567,9 +567,9 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
   **Sixth batch of phase 6** (2026-12-29/30, branch `followups-2027-01-10`: the online filter (E13b), the posterior analyses at orders 2
   and 3, the analytic derivatives of the moments of GMM at orders 2 and 3 (E11b), SolvOpt with an analytic gradient, the samplers
   `hssmc`, `dsmh` and `dime_mcmc`, the OccBin likelihoods in the tails of the priors, the simulation at order 3 in deviations),
-  **tested on the Mac Pro only so far**: at the user's request all the computing of this batch, the agents' and the lead's, ran on the
-  Mac Pro, and the fixtures of the six new parity folders are from its MATLAB (R2025b, x86_64). **Not run yet: anything on arm64** (the
-  Mac mini, Julia 1.13.6 and 1.12.5).
+  **tested on the Mac Pro and on the Mac mini under Julia 1.13.6**: at the user's request all the computing of this batch, the agents'
+  and the lead's, ran first on the Mac Pro, and the fixtures of the six new parity folders are from its MATLAB (R2025b, x86_64). Not run:
+  the Mac mini under Julia 1.12.5 (the user's choice of 2026-12-30: the 1.13.6 suite only).
   - Inspection (the lead's runs): the five patches stacked in one copy (conflicts where two agents edited the sampler dispatch and the
     same checks of `particle_filters`, resolved by hand); each new test file and every existing one a patch touches run on the Mac Pro
     under Julia 1.13.2 with each preprocessor, the new ones with `--check-bounds=yes` too: all pass. The MATLAB fixture scripts
@@ -595,9 +595,20 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     full suite. The full suite was not run again at that commit.
   - Speed: nothing timed; the batch doesn't change the linear or OccBin likelihood code that `benchmark/RESULTS.md` times. The new
     samplers evaluate their particles in parallel and have no timing against MATLAB yet.
-  - Waiting for the Mac mini: the six new test files and the whole suite on arm64 under Julia 1.13.6 (and 1.12.5); the trial of the
-    power of the model's functions (`model_power`, an agent's prototype, not applied: on the Mac Pro no test count changes and the
-    integer powers no longer depend on a fused multiply-add; Decisions pending).
+  - After that: upstream's SMC experiment removed (`da0693d`, with `prior_draw!` put back in `143ca95`: `test/parity/prior_bounds` uses
+    it, and the Mac mini's first full suite stopped there; the lead's check after the removal had run four estimation files only), and
+    `dime_mcmc` with its Jacobian (`3cbe317`; Decisions pending for both).
+  - **Mac mini, Julia 1.13.6** (`Pkg.test`, without bounds checking), full suite in a clean copy of `143ca95`: "Testing Dynare tests
+    passed" with the pinned preprocessor and with the 7.2 build, 145 test sets each. The six new test files pass on arm64 against the
+    fixtures of x86_64 MATLAB. Against the Mac Pro under Julia 1.13.2: the known differences between the set-ups (the sweep 118 + 6
+    broken, GMM and SMM, IRF matching, cmaes, csminwel, the parameter derivatives, the planner objective, `model_info`, perfect
+    foresight, SolvOpt, `stoch_simul`), and `posterior_order23` 333 (343) with no broken check, as on the Mac Pro since `664127f`.
+  - `dime_mcmc` with its Jacobian, `test/parity/smc_samplers` at `3cbe317`: 601 checks on the Mac Pro under Julia 1.13.2 (without and
+    with bounds checking, and with the 7.2 build; before the commit, in the lead's copy) and under Julia 1.10.12, and on the Mac mini
+    under Julia 1.13.6. `make_fixtures.m` rerun by the lead into an empty folder: every text fixture reproduced exactly. The full
+    suites were not run again at that commit: the change is in `dime.jl`, which only this test file reaches.
+  - Not applied, waiting for the user: the power of the model's functions (`model_power`, an agent's prototype: on the Mac Pro no test
+    count changes and the integer powers no longer depend on a fused multiply-add; not run on arm64; Decisions pending).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
   Markov switching, heterogeneity, VAR/PAC models, LaTeX output.
   **Survey of 2026-12-28** (agent's survey, read by the lead; MATLAB runs on the stock files, Mac mini; no fixture and no
