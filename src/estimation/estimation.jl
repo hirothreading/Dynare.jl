@@ -1320,6 +1320,12 @@ function plot_MCMCChains(chain, n, path, display)
     savefig(filename)
 end 
 
+function prior_draw!(pdraw, ep)
+    for i in eachindex(ep.prior)
+        pdraw[i] = prior_draw(ep, i)
+    end
+end
+
 prior_mean(ep::EstimatedParameters) = declared_prior_means(ep)
 
 function prior_variance(ep::EstimatedParameters)

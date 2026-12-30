@@ -2737,7 +2737,7 @@ with unobserved unit roots).
   does not sample the posterior. Keep MATLAB's behaviour (what Dynare.jl does now, with a warning in the documentation) or add the
   term.
 - **Upstream's SMC experiment: removed** (the user's decision of 2026-12-30). `src/estimation/smc.jl`, `src/estimation/smc.m`,
-  `test/test_smc.jl` and the function `smc_compute!` of `estimation.jl` (with its helper `prior_draw!`) are gone: not Dynare's
+  `test/test_smc.jl` and the function `smc_compute!` of `estimation.jl` are gone (its helper `prior_draw!` stays: `test/parity/prior_bounds` draws with it): not Dynare's
   algorithm, not reachable from a `.mod` file, and the test was not in `runtests.jl`. Dynare's own SMC samplers are `hssmc` and
   `dsmh` (E4). `ProximalOperators` was used by that file only and is now an unused dependency of `Project.toml`: taking it out
   changes the dependencies and the Manifests, so it waits for the user's yes.
