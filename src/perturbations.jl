@@ -713,6 +713,58 @@ function backward_first_order!(results::LRE.LinearRationalExpectationsResults, j
     return results
 end
 
+"""
+    RankConditionException(rcond)
+
+MATLAB's error 5 (matlab/stochastic_solver/dyn_first_order_solver.m, Dynare 7.2): the number of explosive eigenvalues is that of the
+forward-looking variables, but the rank condition fails (`rcond`, the reciprocal condition number of `Z22`, is below 1e-9): the
+model has no stable solution, or several. See [`check_rank_condition`](@ref).
+"""
+struct RankConditionException <: Exception
+    rcond::Float64
+end
+Base.showerror(io::IO, ::RankConditionException) = print(io, estimation_error_message(5))
+
+"""
+    schur_rcond(ws::LRE.LinearRationalExpectationsWs) -> rc
+
+The reciprocal condition number, in the 1-norm, of MATLAB's `Z22` (matlab/stochastic_solver/dyn_first_order_solver.m, Dynare 7.2: the
+`rc` of `linsolve(Z22, Z21)`), the block of the Schur vectors for the explosive eigenvalues and the forward-looking variables, after
+`LRE.first_order_solver!` has solved the whole pencil in `ws` with the right number of explosive eigenvalues. The solver
+(PolynomialMatrixEquations' `gs_solver!`) factorizes that block in place: `schurws.vsr` holds there the LU factors of `Z22'`, not
+the Schur vectors.
+"""
+function schur_rcond(ws::LRE.LinearRationalExpectationsWs)
+    gs = ws.solver_ws.solver_ws
+    k = LRE.n_backward(ws.ids)+1:size(gs.schurws.vsr, 1)
+    factors = gs.schurws.vsr[k, k]
+    all(isfinite, factors) || return NaN
+    any(iszero, view(factors, diagind(factors))) && return 0.0
+    # norm(Z22, 1) = norm(Z22', Inf) = norm(L*U, Inf): the row exchanges don't change it
+    Z22_norm = opnorm(UnitLowerTriangular(factors)*UpperTriangular(factors), Inf)
+    return LinearAlgebra.LAPACK.gecon!('I', factors, Z22_norm)
+end
+
+"""
+    check_rank_condition(ws::LRE.LinearRationalExpectationsWs)
+
+Throws a [`RankConditionException`](@ref) if the solution that `LRE.first_order_solver!` has left in `ws` fails MATLAB's rank condition
+(matlab/stochastic_solver/dyn_first_order_solver.m, Dynare 7.2: `rcond(Z22) < 1e-9`), which the solver doesn't test: it returns NaN, or a huge
+solution. The solver's `g2 = -Z22 \\ Z21` bounds the condition number: the inverse of the block `Z22` of an orthogonal matrix has the norm
+`sqrt(1 + opnorm(g2)^2)`, so `rcond(Z22) >= 1/(n sqrt(1 + norm(g2)^2))` with `n` forward-looking variables, and the exact test
+([`schur_rcond`](@ref)) is only needed where that bound is below 1e-8. A solution from the deflated pencil has `norm(g2) <= 200`
+(LinearRationalExpectations, deflation.jl): the condition holds.
+"""
+function check_rank_condition(ws::LRE.LinearRationalExpectationsWs)
+    gs = ws.solver_ws
+    (LRE.n_forward(ws.ids) == 0 || gs.deflated.active) && return nothing
+    g2 = gs.solver_ws.g2
+    size(g2, 1)*sqrt(1 + sum(abs2, g2)) < 1e8 && return nothing
+    rc = schur_rcond(ws)
+    rc < 1e-9 && throw(RankConditionException(rc))
+    return nothing
+end
+
 function compute_first_order_solution!(
     context::Context,
     endogenous::AbstractVector{Float64},
@@ -751,7 +803,14 @@ function compute_first_order_solution!(
         cycle_reduction_first_order!(LRE_results, css_ws.compressed_jacobian, options.LRE_options,
                                      lre_ws, model)
     else
-        LRE.first_order_solver!(LRE_results, css_ws.compressed_jacobian, options.LRE_options, lre_ws)
+        try
+            LRE.first_order_solver!(LRE_results, css_ws.compressed_jacobian, options.LRE_options, lre_ws)
+        catch e
+            # a solution with infinite or NaN elements can stop the solver after the decomposition
+            e isa LinearAlgebra.SingularException && check_rank_condition(lre_ws)
+            rethrow()
+        end
+        check_rank_condition(lre_ws)
         # MATLAB's k-order solver (order >= 3, or the k_order_solver option) solves the first order
         # with its own algorithm (k_order_pert.m, the k_order_perturbation MEX): korder_first_order.jl
         if options.k_order_solver || options.order >= 3

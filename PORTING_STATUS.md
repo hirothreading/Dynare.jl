@@ -2625,6 +2625,26 @@ pm3_core.m, +forecasts/graph.m or plot_classical_smoother_results.m. Other entri
 smoother's undefined output when the model doesn't solve: not a graph), #1020 (get_smooth/get_update after a posterior
 run: accessors), #368 and #960 (forecast numbers). None applies to the ported graphs, so none was checked in MATLAB for
 this work.
+- **Rank condition (MATLAB's error 5)**, fixed 2026-12-30 (`test/parity/rank_condition`; found by the session that ported
+  `sensitivity`, diagnosed and fixed by an agent, inspected by the lead): the solver tested the number of explosive roots only.
+  `compute_first_order_solution!` now tests `rcond(Z22) < 1e-9` (`check_rank_condition`, `src/perturbations.jl`;
+  `RankConditionException` with MATLAB's message; matlab/stochastic_solver/dyn_first_order_solver.m), so `stoch_simul`, the
+  objectives, `osr` and the moments give code 5. **Behaviour that changed:** at such points the solution was NaN or huge, the
+  objectives gave 50, 304, 320 or 45, and where `Z22` is nearly but not exactly singular the inversion filter and the linear filter
+  could return a finite likelihood (the agent's runs: 16 of 23 points on an NKM changed to have such points, where MATLAB gives code 5
+  and `Inf`; none of 5000 prior draws of the NKM or of Smets and Wouters with their own priors fails the condition).
+  `blanchard_kahn_rcond` and `check` read LU factors as Schur vectors (`gs_solver!` factorizes `Z22'` in place) and could pass a
+  failing point (1.3e-3 where MATLAB has 2.3e-14): fixed (`schur_rcond`). The lead's runs on the Mac mini (Julia 1.13.6): the new
+  test 1357 checks, without and with bounds checking and with the 7.2 build; `benchmark/occbin_nkm/check_bits.jl` (7929 lines) and
+  `benchmark/estimation_speed/check_bits_search.jl` (11498 lines) identical to `main`; `stoch_simul`, the OccBin likelihoods and
+  solver, Smets and Wouters, `qz_criterium`, `initial_estimation_checks`, `osr`, newrat, identification, the DSGE_mod sweep, the MCMC
+  and the sensitivity tests unchanged. One evaluation of the NKM objective, the agent's three interleaved rounds before and after:
+  no difference beyond the spread (PKF 1.085 to 1.098 and 1.081 to 1.116 ms, inversion filter 0.584 to 0.594 and 0.582 to 0.594 ms).
+  Remaining differences: with `order >= 3` or `k_order_solver` MATLAB's message is "k_order_pert was unable to compute the
+  solution"; the penalty of code 5 agrees to about 0.4 of 31 (the 1-norm depends on the basis of the decomposition) and is not
+  compared. **Open:** `src/global/block_firstorder.jl` and `src/perfectforesight/gmres_solver.jl` call the solver directly and don't
+  test the rank; `rank_condition_fails` of `src/gsa/stability.jl` is now redundant. Not run at such points: an MCMC, `dsge_var`,
+  the nonlinear filters, `calib_smoother`.
 
 ## Options: pinned build, 7.2 binary, Dynare.jl (2026-12-22)
 

@@ -1,0 +1,22 @@
+# Error messages: model,point,command,message.
+# Written by make_fixtures.m; do not edit. Dynare 7.2, MATLAB 26.1.0.3276743 (R2026a) Update 3, MACA64, 2026-12-30
+# Dynare files: stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+model,point,command,message
+rc_toy,holds,stoch_simul,""
+rc_toy,no_rank,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
+rc_toy,no_rank_negative,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
+rc_toy,explosive,stoch_simul,"Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
+rc_toy,indeterminate,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy."
+rc_toy,coupled,stoch_simul,""
+rc_scalar,holds,stoch_simul,""
+rc_scalar,coupled,stoch_simul,""
+rc_scalar,tiny_z22,stoch_simul,""
+rc_nk,holds,stoch_simul,""
+rc_nk,no_rank,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
+rc_nk,rcond_large,stoch_simul,""
+rc_nk,rcond_above,stoch_simul,""
+rc_nk,rcond_below,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
+rc_nk,no_rank_cost_push,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."
+rc_nk,explosive,stoch_simul,"Blanchard & Kahn conditions are not satisfied: no stable equilibrium."
+rc_nk,indeterminate,stoch_simul,"Blanchard & Kahn conditions are not satisfied: indeterminacy."
+rc_toy,initial_values,estimation,"Blanchard & Kahn conditions are not satisfied: indeterminacy due to rank failure."

@@ -153,6 +153,8 @@ function osr_failure(e, context::Context, options::StochSimulOptions)
         code != 0 && return code, finite(p)
         rc = blanchard_kahn_rcond(context; qz_criterium = qz_criterium)
         return 5, rc > 0 ? finite(-log(rc)) : 0.1
+    elseif e isa RankConditionException
+        return 5, e.rcond > 0 ? finite(-log(e.rcond)) : 0.1
     elseif e isa LRE.QZZeroEigenvalueException
         return 7, 0.1
     elseif e isa ComplexJacobianError

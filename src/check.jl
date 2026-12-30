@@ -138,6 +138,8 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
     qz_criterium = options.generalized_schur.criterium
     lre_ws = workspace(LRE.LinearRationalExpectationsWs, context, algo = "GS")
     lre_results = LRE.LinearRationalExpectationsResults(n, nx, m.n_states)
+    # whether the solver went past the decomposition and the count of the eigenvalues: it has then factorized Z22 in place
+    factorized = true
     try
         LRE.first_order_solver!(lre_results, compressed, options, lre_ws)
     catch e
@@ -146,6 +148,7 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
         e isa InterruptException && rethrow()
         e isa LRE.QZZeroEigenvalueException && rethrow()
         isempty(lre_results.eigenvalues) && rethrow()
+        factorized = !(e isa Union{UnstableSystemException, UndeterminateSystemException, LinearAlgebra.LAPACKException})
     end
     eigenvalues = ComplexF64.(lre_results.eigenvalues)
     n_explosive = count(λ -> !(abs(λ) < qz_criterium), eigenvalues)
@@ -155,8 +158,8 @@ function check_eigenvalues(context::Context, ys::Vector{Float64}, xs::Vector{Flo
         vsr = solver_ws.solver_ws.schurws.vsr
         n1 = LRE.n_backward(lre_ws.ids)
         if size(vsr, 1) > n1
-            Z22 = vsr[n1+1:end, n1+1:end]
-            full_rank = !(1 / cond(Z22, 1) < 1e-9)
+            rc = factorized ? schur_rcond(lre_ws) : 1 / cond(vsr[n1+1:end, n1+1:end], 1)
+            full_rank = !(rc < 1e-9)
         end
     end
     result = (n_explosive == n_forward) && full_rank

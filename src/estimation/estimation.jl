@@ -940,13 +940,13 @@ function initial_estimation_checks(context::Context, θ, observations, varobs;
                     code = 7
                 elseif e isa ComplexJacobianError
                     code = 6
-                elseif e isa UnstableSystemException || e isa UndeterminateSystemException
+                elseif e isa Union{UnstableSystemException, UndeterminateSystemException, RankConditionException}
                     code, _ = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
                                                      context.models[1].n_fwrd + context.models[1].n_both;
                                                      qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                     if code == 0
                         # the count holds at MATLAB's criterion: its rank condition (error 5), as newrat_objective
-                        if blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6) < 1e-9
+                        if e isa RankConditionException || blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6) < 1e-9
                             code = 5
                         else
                             code = 50

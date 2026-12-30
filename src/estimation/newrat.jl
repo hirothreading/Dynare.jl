@@ -850,16 +850,16 @@ function newrat_objective(context::Context, observations, varobs;
             # a complex Jacobian (the model evaluated in MATLAB's complex arithmetic):
             # stochastic_solvers.m's info 6, penalty info(2) (dsge_likelihood.m)
             e isa ComplexJacobianError && return Inf, 6, isfinite(e.info2) ? e.info2 : 0.1, Float64[]
-            if e isa UnstableSystemException || e isa UndeterminateSystemException
+            if e isa Union{UnstableSystemException, UndeterminateSystemException, RankConditionException}
                 # Blanchard-Kahn failure: MATLAB's code (3 or 4) and penalty info(2)
                 # qz_criterium: 1 - 1e-6 with lik_init = 1, 1 + 1e-6 otherwise (select_qz_criterium_value.m)
                 code, p = blanchard_kahn_penalty(context.results.model_results[1].linearrationalexpectations.eigenvalues,
                                                  context.models[1].n_fwrd + context.models[1].n_both;
                                                  qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                 code != 0 && return Inf, code, isfinite(p) ? p : 0.1, Float64[]
-                # an eigenvalue of modulus 1 makes up the count at MATLAB's criterion: MATLAB goes on to the rank
-                # condition, error 5 with the penalty -log(rcond)
-                rc = blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
+                # the count holds at MATLAB's criterion (for the first two exceptions, because of an eigenvalue of modulus 1):
+                # MATLAB goes on to the rank condition, error 5 with the penalty -log(rcond)
+                rc = e isa RankConditionException ? e.rcond : blanchard_kahn_rcond(context; qz_criterium = context.work.likelihood.lik_init == 1 ? 1 - 1e-6 : 1 + 1e-6)
                 rc < 1e-9 && return Inf, 5, rc > 0 ? -log(rc) : 0.1, Float64[]
             end
             # (`last_error`: the exception behind this code, for initial_estimation_checks)
@@ -935,12 +935,7 @@ function blanchard_kahn_rcond(context::Context; qz_criterium::Float64)
         e isa Union{UnstableSystemException, UndeterminateSystemException, LRE.QZZeroEigenvalueException,
                     LinearAlgebra.LAPACKException} && return NaN
     end
-    vsr = ws.solver_ws.solver_ws.schurws.vsr
-    n1 = LRE.n_backward(ws.ids)
-    # MATLAB: Z = w', Z22 = Z(indx_explosive_root, indx_explosive_root)
-    Z22 = permutedims(vsr[n1+1:end, n1+1:end])
-    F = lu(Z22; check = false)
-    return LinearAlgebra.issuccess(F) ? LinearAlgebra.LAPACK.gecon!('1', F.factors, opnorm(Z22, 1)) : 0.0
+    return schur_rcond(ws)
 end
 
 # whether, with lik_init = 1, the eigenvalues of the last solution in `context` have MATLAB's right number of explosive ones

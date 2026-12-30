@@ -86,7 +86,7 @@ function run_simulations(context, draws)
             if isa(e, DomainError)
                 failure[i] = 1
                 results.domain += 1
-            elseif isa(e, LinearRationalExpectations.UndeterminateSystemException)
+            elseif isa(e, LinearRationalExpectations.UndeterminateSystemException) || isa(e, RankConditionException)
                 failure[i] = 1
                 results.undetermined += 1
             elseif isa(e, LinearRationalExpectations.UnstableSystemException)
