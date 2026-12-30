@@ -568,7 +568,9 @@ function simult_!(Y::AbstractMatrix{Float64}, y0::AbstractVector{Float64},
             ghx = dr.ghx
             ghu = dr.ghu
         end
-        constant = ysv .+ dr.ghs2 ./ 2
+        # order 3: in deviations from the steady state, so that the rounding of the levels doesn't enter the states (the results of MATLAB's MEX file k_order_simul are met to 1e-16 in this way);
+        # order 2: in levels, as simult_.m
+        constant = order == 3 ? dr.ghs2 ./ 2 : ysv .+ dr.ghs2 ./ 2
         yhat1 = zeros(ns)   # first-order part of the states (pruning)
         y1 = zeros(n)
         @inbounds for i in 1:ns
@@ -576,7 +578,7 @@ function simult_!(Y::AbstractMatrix{Float64}, y0::AbstractVector{Float64},
         end
         for t in 1:T
             @inbounds for i in 1:ns
-                yhat[i] = Y[sv[i], t] - yss[i]
+                yhat[i] = order == 3 && t > 1 ? out[srows[i]] : Y[sv[i], t] - yss[i]
             end
             @inbounds for j in 1:nx
                 u[j] = ex[t, j]
@@ -602,7 +604,7 @@ function simult_!(Y::AbstractMatrix{Float64}, y0::AbstractVector{Float64},
                 mul!(out, dr.ghuuu, uuu, 1/6, 1.0)
             end
             @inbounds for i in 1:n
-                Y[ov[i], t + 1] = out[i]
+                Y[ov[i], t + 1] = order == 3 ? ysv[i] + out[i] : out[i]
             end
             if pruning && order == 2
                 mul!(y1, dr.ghx, yhat1)

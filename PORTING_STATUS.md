@@ -4246,8 +4246,13 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     here, as MATLAB's own with more states. The errors of the smoother options come before the MCMC, not after.
   - *Read in the code, not run*: with an `hp_filter` left by an earlier `stoch_simul`, `compute_moments_varendo.m` says "Skipping computations" at order > 1 and goes on (no `return`).
   - *Ill conditioned, by cause*: every response with `relative_irf` at order > 1 (shocks of 0.01; differences of levels near 1).
-  - *Broken check*: one, `nkm3`: mean, median and deciles of the responses at order 3 without pruning. The cause is in `simult_!` (`src/stoch_simul.jl`): at order 3 without pruning it keeps
-    the levels and subtracts the steady state in every period, and the rounding of the levels enters the states.
+  - *Order 3 without pruning: the simulation in deviations* (2026-12-29/30). One check, `nkm3` (mean, median and deciles of the responses with `relative_irf`), failed the measured-noise
+    criterion: gaps of 3e-15 where MATLAB's results move by less than 2.2e-16. Cause: `simult_!` (`src/stoch_simul.jl`) kept the levels at order 3 without pruning and subtracted the steady
+    state in every period, so that the rounding of the levels entered the states. It now carries the deviations from one period to the next at order 3 (order 2 stays in levels, as
+    `simult_.m`): the gaps are at most 7.4e-17 (the agent's measurement) and the check passes. That MATLAB's MEX file `k_order_simul` works in deviations is inferred from this agreement:
+    its source is not in the install. The change moves the last bits of every simulation at order 3 without pruning. With it, by the lead's runs on the Mac Pro (Julia 1.13.2):
+    `posterior_order23` 333, and unchanged counts in `stoch_simul` (1179 + 1 broken), `gmm_smm` (1543 + 6 broken; 1549 with bounds checking), `irf_matching`, `particle_filters`,
+    `planner_objective`, `no_lags`, `online_filter`, `varexo_det_order2`, `mom_analytic23`, `small_commands`, `small_commands2` and `forecast`. Not run with it yet: arm64, Julia 1.10.
   - *Tests*: by the agent's runs on the Mac Pro (Julia 1.13.2), `posterior_order23` 328 passed and 1 broken with the pinned preprocessor, 338 and 1 with the 7.2 build, the same with and
     without `--check-bounds=yes`.
   - *Not done, not checked*: Julia 1.10 and arm64 not run; no timing against MATLAB (the generalised responses simulate 2 x 50 x (irf + 100) periods for each draw and shock, in one thread);

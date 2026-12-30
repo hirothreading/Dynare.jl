@@ -172,13 +172,7 @@ moves = Dict((String(r[1]), String(r[2]), String(r[3])) => po_num.(r[4:end]) for
     end
     ok = Dict(f => measured_noise_check("$name, PosteriorIRF.$f", julia, matlab, move; plain = plain).ok
               for (f, (julia, matlab, move, plain)) in sort(collect(listed); by = first))
-    if name == "nkm3"
-        # simult_! (src/stoch_simul.jl) at order 3 without pruning goes on in levels: its gaps to k_order_simul (MATLAB) are 20 to 40 times those of a recursion in deviations from the steady state (README.md)
-        @test_broken ok["Mean"] && ok["Median"] && ok["deciles"]
-        @test all(ok[f] for f in ("Var", "HPDinf", "HPDsup"))
-    else
-        foreach(f -> (@test ok[f]), sort(collect(keys(ok))))
-    end
+    foreach(f -> (@test ok[f]), sort(collect(keys(ok))))
     # the explosive responses are zero in MATLAB, and nothing else is
     @test all(iszero, irf.irf.mean) == explosive
     # moments_varendo

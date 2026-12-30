@@ -64,11 +64,6 @@ The responses of every case with `relative_irf`. Cause: at order > 1 the shock i
 simulations of the levels: responses of 1e-7 to 1e-5 from levels near 1, of which rounding leaves 9 digits or fewer. The second term of the criterion is the plain tolerance above. The moments
 of these cases keep the plain tolerance.
 
-**`nkm3`** (order 3, no pruning, `relative_irf`) fails the criterion for the mean, the median and the deciles, and is marked broken: gaps of 3e-15 where MATLAB's results move by less than 2.2e-16. Cause:
-`simult_!` (`src/stoch_simul.jl`) keeps the simulated variables in levels and subtracts the steady state in every period, so that the rounding of the levels enters the states. With the recursion
-in deviations from the steady state the gaps are at most 7.4e-17 and the criterion holds (tried, 2026-12-29): so, it seems, does the MEX file `k_order_simul` (its source is not in the install). At
-order 2 `simult_.m` itself works in levels.
-
 ## Faults of Dynare met here
 
 - Without pruning, the simulations of an explosive approximation give `NaN` responses, whose range is not above 1e-12: `PosteriorIRF_core1.m` leaves zeros in their place, without a message,
