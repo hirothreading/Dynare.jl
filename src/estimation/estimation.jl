@@ -1,4 +1,3 @@
-include("smc.jl")
 
 using AdvancedMH
 using AbstractMCMC
@@ -1320,44 +1319,6 @@ function plot_MCMCChains(chain, n, path, display)
     display && graph_display(pl)
     savefig(filename)
 end 
-
-function smc_compute!(;context=context,
-                      datafile = "",
-                      first_obs = 1,
-                      last_obs = 0,
-                      nobs = 0
-                      )
-    symboltable = context.symboltable
-    results = context.results.model_results[1]
-    lre_results = results.linearrationalexpectations
-    estimation_results = results.estimation
-    trends = results.trends
-    has_trends = context.modfileinfo.has_trends
-
-    ep = context.work.estimated_parameters
-    np = length(ep.prior)
-    observations = get_observations(context, datafile, data, first_obs, last_obs, nobs)
-    ssws = SSWs(context, size(observations, 1), context.work.observed_variables)    
-    
-    pdraw!(θ) = prior_draw!(θ, ep)
-    logprior(θ) = logpriordensity(θ, ep)
-    function llikelihood(θ)
-        try 
-            return loglikelihood(θ, context, observations, ssws)
-        catch e
-            e isa ModelFunctionsError && rethrow()
-            return -Inf
-        end 
-    end 
-
-    smc(pdraw!, logprior, llikelihood, ep.name, length(ep.prior))
-end 
-
-function prior_draw!(pdraw, ep)
-    for i in eachindex(ep.prior)
-        pdraw[i] = prior_draw(ep, i)
-    end
-end
 
 prior_mean(ep::EstimatedParameters) = declared_prior_means(ep)
 

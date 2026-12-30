@@ -2736,10 +2736,11 @@ with unobserved unit roots).
 - **DIME lacks the Jacobian of its transformation** (2026-12-29; E4, `hssmc`, `dsmh` and `dime_mcmc`): Dynare 7.2's `dime_mcmc`
   does not sample the posterior. Keep MATLAB's behaviour (what Dynare.jl does now, with a warning in the documentation) or add the
   term.
-- **Upstream's SMC experiment** (2026-12-29): the proposal is to remove `src/estimation/smc.jl` (with `smc_compute!`),
-  `src/estimation/smc.m` and `test/test_smc.jl`. It is not Dynare's algorithm, not reachable from a `.mod` file, `smc_compute!`
-  calls `get_observations` with a `data` that is neither an argument nor defined in `src/`, and the test is not in `runtests.jl`.
-  It needs the user's yes (a public name, a test file).
+- **Upstream's SMC experiment: removed** (the user's decision of 2026-12-30). `src/estimation/smc.jl`, `src/estimation/smc.m`,
+  `test/test_smc.jl` and the function `smc_compute!` of `estimation.jl` (with its helper `prior_draw!`) are gone: not Dynare's
+  algorithm, not reachable from a `.mod` file, and the test was not in `runtests.jl`. Dynare's own SMC samplers are `hssmc` and
+  `dsmh` (E4). `ProximalOperators` was used by that file only and is now an unused dependency of `Project.toml`: taking it out
+  changes the dependencies and the Manifests, so it waits for the user's yes.
 - **More accurate than MATLAB in the piecewise Kalman filter, or its bits** (2026-12-29; "The OccBin PKF likelihood loses digits
   in the tails of wide priors"): replacing the two update formulas (Joseph's form and the filter's own state) would bring
   Dynare.jl within about 1.4e-8 of the exact value at the five draws of the diagnosis. It would change the bits of every PKF value
