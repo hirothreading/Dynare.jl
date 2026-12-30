@@ -1,0 +1,5 @@
+# MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, Dynare 7.2; qmc_sequence of mex/matlab/maci64-9.8-25.2/qmc_sequence.mexmaci64
+d = 5, n = 2048: 0.1054 ms
+d = 36, n = 2048: 0.2189 ms
+d = 100, n = 20000: 7.0136 ms
+d = 1111, n = 2048: 9.1296 ms

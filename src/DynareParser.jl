@@ -258,7 +258,7 @@ function parse_statements!(context::Context, statements::Vector{Any})
     # factor only at the statement): a steady command before ramsey_policy is about the planner's problem
     any(s -> s["statementName"] in ("ramsey_model", "ramsey_policy"), statements) && (modfileinfo.has_ramsey_model = true)
     # estimated_params without priors is accepted only with these commands (src/mom/irf_objective.jl)
-    context.workspaces[:has_method_of_moments] = any(s -> s["statementName"] in ("method_of_moments", "identification"), statements)
+    context.workspaces[:has_method_of_moments] = any(s -> s["statementName"] in ("method_of_moments", "identification", "sensitivity"), statements)
     for field in statements
         statementname = field["statementName"]
         is_discretionary_policy(context) && statementname in NOT_WITH_DISCRETIONARY_POLICY &&
@@ -312,6 +312,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
         elseif statementname == "estimation"
             check_estimation_priors(context)
             estimation!(context, field)
+            # sensitivity depends on it (src/gsa/sensitivity.jl)
+            context.workspaces[:estimation_command] = true
         elseif statementname == "evaluate_planner_objective"
             evaluate_planner_objective!(context, field)
         elseif statementname == "extended_path"
@@ -474,6 +476,8 @@ function parse_statements!(context::Context, statements::Vector{Any})
             occbin_setup!(context, field)
         elseif statementname == "occbin_graph"
             occbin_graph!(context, field)
+        elseif statementname == "sensitivity"
+            sensitivity!(context, field)
         elseif statementname == "smoother_2_histval"
             smoother2histval!(context, field)
         elseif statementname == "occbin_write_regimes_xls"

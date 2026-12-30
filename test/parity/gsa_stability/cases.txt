@@ -1,0 +1,22 @@
+# case | model | macro variables | options of the sensitivity command. The cases of a model with the same macro variables run in one .mod file, one command after the other
+sw_default | sw2007 | |
+sw_prior | sw2007 | | prior_range=0, Nsam=256
+sw_shuffled | sw2007 | | ilptau=2, Nsam=256
+nkm_default | nkm | |
+nkm_prior | nkm | | prior_range=0, Nsam=512
+nkm_neighborhood | nkm | | neighborhood_width=0.6, Nsam=256
+nkm_mode | nkm | | pprior=0, mode_file=nkm_point, Nsam=200
+nkm_mode_neighborhood | nkm | | pprior=0, neighborhood_width=0.5, mode_file=nkm_point, Nsam=256, pvalue_ks=0.05
+ls_default | ls2003 | | Nsam=512
+ls_hypercube | ls2003 | | ilptau=0, prior_range=0, Nsam=256
+ls_shapes | ls2003 | SHAPES=1 | prior_range=0, Nsam=256
+ls_shapes_range | ls2003 | SHAPES=1 | Nsam=256
+toy_default | toy | | Nsam=512
+toy_thresholds | toy | | Nsam=300, pvalue_ks=0.3, pvalue_corr=0.2, alpha2_stab=0.05
+toy_neighborhood | toy | | neighborhood_width=0.9, Nsam=128
+toy_small | toy | | Nsam=20
+toy_stable | toy | NARROW=1 | Nsam=64
+toy_likelihood | toy | PRIORS=0 | Nsam=256
+toy_after_estimation | toy | ESTIMATION=1 | Nsam=128
+toy_unit_root | toy | UNIT=1 | Nsam=64
+toy_unit_root_after_estimation | toy | UNIT=1 ESTIMATION=1 | Nsam=128

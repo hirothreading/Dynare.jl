@@ -1,0 +1,22 @@
+# MATLAB 25.2.0.3360999 (R2025b) Update 7, MACI64, Dynare 7.2, stock files (the .orig-72 copies of +occbin/solver.m, estimation/dsge_likelihood.m, estimation/posterior_sampler_core.m run from the current folder)
+sw_default: 2048 draws, 16.5760 s
+sw_prior: 256 draws, 3.4023 s
+sw_shuffled: 256 draws, 3.3235 s
+nkm_default: 2048 draws, 6.2740 s
+nkm_prior: 512 draws, 3.6863 s
+nkm_neighborhood: 256 draws, 2.6711 s
+nkm_mode: 200 draws, 2.6162 s
+nkm_mode_neighborhood: 256 draws, 2.6390 s
+ls_default: 512 draws, 3.0265 s
+ls_hypercube: 256 draws, 2.5794 s
+ls_shapes: 256 draws, 2.8364 s
+ls_shapes_range: 256 draws, 2.6246 s
+toy_default: 512 draws, 3.0560 s
+toy_thresholds: 300 draws, 2.5786 s
+toy_neighborhood: 128 draws, 2.3525 s
+toy_small: 20 draws, 2.2272 s
+toy_stable: 64 draws, 2.3335 s
+toy_likelihood: 256 draws, 2.5862 s
+toy_after_estimation: 128 draws, 2.5973 s
+toy_unit_root: 64 draws, 2.3629 s
+toy_unit_root_after_estimation: 128 draws, 2.3565 s

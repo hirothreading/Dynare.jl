@@ -1,0 +1,581 @@
+##### sw_default
+Sensitivity Analysis: Stability mapping:
+99.4% of the prior support gives unique saddle-path solution.
+ 0.1% of the prior support gives explosive dynamics.
+ 0.5% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+csigma                0.824           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+csigma                0.823           0.000
+##### sw_prior
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+##### sw_shuffled
+Sensitivity Analysis: Stability mapping:
+98.4% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 1.6% of the prior support gives indeterminacy.
+##### nkm_default
+Sensitivity Analysis: Stability mapping:
+81.1% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+18.9% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+phipi                 0.982           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+phipi                 0.982           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### nkm_prior
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+##### nkm_neighborhood
+Sensitivity Analysis: Stability mapping:
+91.8% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 8.2% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### nkm_mode
+Sensitivity Analysis: Stability mapping:
+88.5% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+11.5% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### nkm_mode_neighborhood
+Sensitivity Analysis: Stability mapping:
+73.4% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+26.6% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+phipi                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### ls_default
+Sensitivity Analysis: Stability mapping:
+96.9% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 3.1% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.921           0.000
+psi3                  0.593           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.921           0.000
+psi3                  0.593           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### ls_hypercube
+Sensitivity Analysis: Stability mapping:
+95.3% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 4.7% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.971           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.971           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### ls_shapes
+Sensitivity Analysis: Stability mapping:
+63.3% of the prior support gives unique saddle-path solution.
+28.1% of the prior support gives explosive dynamics.
+ 8.6% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho_A                 0.766           0.000
+psi1                  0.317           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.903           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho_A                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+##### ls_shapes_range
+Sensitivity Analysis: Stability mapping:
+71.9% of the prior support gives unique saddle-path solution.
+28.1% of the prior support gives explosive dynamics.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho_A                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho_A                 1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+##### toy_default
+Sensitivity Analysis: Stability mapping:
+31.4% of the prior support gives unique saddle-path solution.
+20.7% of the prior support gives explosive dynamics.
+31.1% of the prior support gives indeterminacy.
+
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.369           0.000
+rho                   0.368           0.000
+a                     0.248           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.404           0.000
+rho                   0.399           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+##### toy_thresholds
+Sensitivity Analysis: Stability mapping:
+31.3% of the prior support gives unique saddle-path solution.
+21.3% of the prior support gives explosive dynamics.
+31.0% of the prior support gives indeterminacy.
+
+
+For 16.3% of the prior support Dynare could not find a solution.
+
+    For 16.3% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho                   0.377           0.000
+b                     0.364           0.000
+a                     0.255           0.000
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+rho                   0.405           0.000
+b                     0.405           0.000
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for NO indeterminacy
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for NO explosive solution
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for NO inability to find a solution
+
+No correlation term with pvalue <0.2 and |corr. coef.| >0.05 found for inability to find a solution
+##### toy_neighborhood
+Sensitivity Analysis: Stability mapping:
+43.0% of the prior support gives unique saddle-path solution.
+18.8% of the prior support gives explosive dynamics.
+38.3% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.836           0.000
+rho                   0.352           0.001
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.873           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+##### toy_small
+Sensitivity Analysis: Stability mapping:
+35.0% of the prior support gives unique saddle-path solution.
+15.0% of the prior support gives explosive dynamics.
+35.0% of the prior support gives indeterminacy.
+
+
+For 15.0% of the prior support Dynare could not find a solution.
+
+    For 15.0% The steady state is complex.
+##### toy_stable
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+##### toy_likelihood
+Sensitivity Analysis: Stability mapping:
+31.2% of the prior support gives unique saddle-path solution.
+20.7% of the prior support gives explosive dynamics.
+31.2% of the prior support gives indeterminacy.
+
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.369           0.000
+rho                   0.364           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+##### toy_after_estimation
+Sensitivity Analysis: Stability mapping:
+29.7% of the prior support gives unique saddle-path solution.
+20.3% of the prior support gives explosive dynamics.
+33.6% of the prior support gives indeterminacy.
+
+
+For 16.4% of the prior support Dynare could not find a solution.
+
+    For 16.4% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho                   0.411           0.000
+b                     0.389           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+##### toy_unit_root
+Sensitivity Analysis: Stability mapping:
+ 0.0% of the prior support gives unique saddle-path solution.
+82.8% of the prior support gives explosive dynamics.
+
+
+For 17.2% of the prior support Dynare could not find a solution.
+
+    For 17.2% The steady state is complex.
+
+All parameter values in the specified ranges are not acceptable!
+
+
+Sensitivity computations stopped: no parameter set provided a unique solution
+##### toy_unit_root_after_estimation
+Sensitivity Analysis: Stability mapping:
+29.7% of the prior support gives unique saddle-path solution.
+20.3% of the prior support gives explosive dynamics.
+32.8% of the prior support gives indeterminacy.
+
+
+For 17.2% of the prior support Dynare could not find a solution.
+
+    For 17.2% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho                   0.411           0.000
+b                     0.389           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
