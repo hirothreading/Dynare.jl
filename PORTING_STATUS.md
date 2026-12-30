@@ -607,6 +607,8 @@ were out of scope then; the user put them in scope on 2026-12-25 (below). Sizes 
     with bounds checking, and with the 7.2 build; before the commit, in the lead's copy) and under Julia 1.10.12, and on the Mac mini
     under Julia 1.13.6. `make_fixtures.m` rerun by the lead into an empty folder: every text fixture reproduced exactly. The full
     suites were not run again at that commit: the change is in `dime.jl`, which only this test file reaches.
+  - **Merged into `main` on 2026-12-30** (the user's yes): a fast-forward to `332bc17`; `main` pushed to the fork and the branch deleted
+    on the Mac mini, the Mac Pro and the fork.
   - Not applied, waiting for the user: the power of the model's functions (`model_power`, an agent's prototype: on the Mac Pro no test
     count changes and the integer powers no longer depend on a fused multiply-add; not run on arm64; Decisions pending).
 - Phase 6, the rest: identification, sensitivity, method of moments, model comparison, BVAR,
