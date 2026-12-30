@@ -311,9 +311,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             estimated_params_remove!(context, field)
         elseif statementname == "estimation"
             check_estimation_priors(context)
+            no_endogenous_prior_restrictions(context, "estimation")
             estimation!(context, field)
             # sensitivity depends on it (src/gsa/sensitivity.jl)
-            context.workspaces[:estimation_command] = true
+            context.workspaces[:estimation_command] = Dict{String, Any}(get(field, "options", Dict{String, Any}()))
         elseif statementname == "evaluate_planner_objective"
             evaluate_planner_objective!(context, field)
         elseif statementname == "extended_path"
@@ -349,6 +350,10 @@ function parse_statements!(context::Context, statements::Vector{Any})
             initval_file!(context, field)
             modfileinfo.has_initval_file = true
             @debug "$(now()): end initval"
+        elseif statementname == "irf_calibration"
+            irf_calibration!(context, field)
+        elseif statementname == "moment_calibration"
+            moment_calibration!(context, field)
         elseif statementname == "matched_irfs"
             matched_irfs!(context, field)
         elseif statementname == "matched_irfs_weights"

@@ -1,0 +1,2827 @@
+##### sw_calib
+Sensitivity Analysis: Stability mapping:
+99.2% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 0.8% of the prior support gives indeterminacy.
+
+99.2% of the prior support violates prior restrictions.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+csigma                0.902           0.001
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+csigma                0.902           0.001
+
+
+
+Sensitivity analysis for calibration criteria
+
+
+Deleting old IRF calibration plots ...
+done !
+
+81.7% of the prior support matches IRF robs vs em(1:4) inside [ 0.0,  Inf]
+
+
+
+Smirnov statistics in driving robs vs em(1:4)
+Parameter            d-stat         p-value
+crhoms                0.658           0.000
+crr                   0.251           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters        corrcoef
+[csigma,chabb]      -0.460
+[cfc,cry]           -0.536
+
+25.4% of the prior support matches IRF dy vs ea(1) inside [ 0.0,  0.6]
+
+
+
+Smirnov statistics in driving dy vs ea(1)
+Parameter            d-stat         p-value
+cgy                   0.322           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+27.6% of the prior support matches IRF dy vs ea(2) inside [-0.1,  0.4]
+
+
+
+Smirnov statistics in driving dy vs ea(2)
+Parameter            d-stat         p-value
+cgy                   0.420           0.000
+crhog                 0.299           0.000
+
+
+
+Correlation analysis for IRF restriction
+Parameters     corrcoef
+[crhog,cgy]       0.400
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+100.0% of the prior support matches IRF dinve vs em(1:3) inside [-Inf,  0.0]
+70.9% of the prior support matches IRF labobs vs ea(1) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving labobs vs ea(1)
+Parameter            d-stat         p-value
+cgy                   0.663           0.000
+cfc                   0.314           0.000
+crhoa                 0.210           0.000
+
+
+
+Correlation analysis for IRF restriction
+Parameters    corrcoef
+[cfc,cgy]        0.288
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[crhoqs,cry]      -0.416
+[crpi,crr]        -0.363
+
+15.6% of the prior support matches IRF restrictions dy vs ea(1...2)
+
+
+
+Smirnov statistics in driving dy vs ea(1...2)
+Parameter            d-stat         p-value
+cgy                   0.315           0.000
+crhog                 0.270           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+ 0.0% of the prior support matches MOMENT dy vs dy(0) inside [ 0.3,  1.5]
+92.7% of the prior support matches MOMENT dy vs dc(0) inside [ 0.4,  1.0]
+
+
+
+Smirnov statistics in driving dy vs dc(0)
+Parameter            d-stat         p-value
+csigma                0.608           0.000
+stderr eb             0.426           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+88.2% of the prior support matches MOMENT pinfobs vs pinfobs(-4:-1) inside [ 0.5,  1.0]
+
+
+
+Smirnov statistics in driving pinfobs vs pinfobs(-4:-1)
+Parameter            d-stat         p-value
+crhopinf              0.348           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+85.8% of the prior support matches MOMENT dy vs robs(-1) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving dy vs robs(-1)
+Parameter            d-stat         p-value
+chabb                 0.342           0.000
+csigma                0.281           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+52.4% of the prior support matches MOMENT dy vs robs(1) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving dy vs robs(1)
+Parameter            d-stat         p-value
+crdy                  0.293           0.000
+stderr eb             0.222           0.000
+stderr em             0.193           0.000
+crhopinf              0.191           0.000
+csigma                0.172           0.001
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+43.5% of the prior support matches MOMENT restrictions dy vs robs(-1...1)
+
+
+
+Smirnov statistics in driving dy vs robs(-1...1)
+Parameter            d-stat         p-value
+crdy                  0.230           0.000
+crhopinf              0.206           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+##### sw_redform
+Sensitivity Analysis: Stability mapping:
+99.2% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 0.8% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+csigma                0.902           0.001
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+csigma                0.902           0.001
+
+
+
+[dy vs ea]
+11.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for dy vs ea
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for dy vs ea
+Parameter            d-stat         p-value
+cgy                   0.759           0.000
+crhoa                 0.383           0.000
+csigma                0.303           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters      corrcoef
+[crhoqs,cfc]       0.618
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[dy vs em]
+12.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for dy vs em
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for dy vs em
+Parameter            d-stat         p-value
+chabb                 0.646           0.000
+crhoms                0.413           0.000
+crr                   0.360           0.000
+csigma                0.359           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[dy vs lagged robs]
+
+[dy vs lagged c]
+26.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for dy vs c
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for dy vs c
+Parameter            d-stat         p-value
+chabb                 0.704           0.000
+csigma                0.296           0.000
+crdy                  0.204           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters        corrcoef
+[cmap,cindp]         0.424
+[csigma,chabb]      -0.495
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[dy vs lagged dy]
+
+[robs vs ea]
+90.4% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for robs vs ea
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for robs vs ea
+Parameter            d-stat         p-value
+crdy                  0.408           0.000
+cgy                   0.388           0.000
+csigma                0.303           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[robs vs em]
+17.3% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for robs vs em
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for robs vs em
+Parameter            d-stat         p-value
+crhoms                0.452           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters      corrcoef
+[crhoms,crr]      -0.509
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[robs vs lagged robs]
+
+[robs vs lagged c]
+88.4% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for robs vs c
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for robs vs c
+Parameter            d-stat         p-value
+chabb                 0.629           0.000
+crdy                  0.610           0.000
+csigma                0.299           0.000
+cfc                   0.279           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[robs vs lagged dy]
+##### sw_fit
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+dy                0.93233       14.55008
+dc                0.70182       10.56634
+dinve             2.09012       11.50373
+labobs            0.67705        7.54410
+pinfobs           0.37504        5.84034
+dw                0.52856       29.70780
+robs              0.36085        3.84257
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+dy                 0.93233         1.18373         1.20513        14.55008         0.87055
+dc                 0.70182         0.88632         0.88919        10.56634         0.66129
+dinve              2.09012         2.24907         2.25240        11.50373         2.13574
+labobs             0.67705         0.86546         0.88246         7.54410         0.62040
+pinfobs            0.37504         0.41171         0.41360         5.84034         0.34843
+dw                 0.52856         0.68653         0.71100        29.70780         0.50532
+robs               0.36085         0.39431         0.39561         3.84257         0.33141
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+dy             -171.76630        0.32272
+dc             -160.00655        0.26161
+dinve           -17.13137        0.40297
+labobs           -4.74835        0.99232
+pinfobs         -68.60369        0.90746
+dw            -2998.41492       -0.07004
+robs            -17.92041        0.97588
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+dy                -0.18646         0.32272      -171.76630        -0.21923         0.36364
+dc                -0.16594         0.26161      -160.00655        -0.11204         0.34637
+dinve              0.31392         0.40297       -17.13137         0.31002         0.37511
+labobs             0.93740         0.99232        -4.74835         0.98867         0.97124
+pinfobs            0.51582         0.90746       -68.60369         0.89723         0.83276
+dw                -0.78382        -0.07004     -2998.41492        -0.24520         0.01467
+robs               0.80903         0.93242       -17.92041         0.97588         0.88896
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_ea     
+SE_eb     
+SE_eg     
+SE_em     
+SE_epinf  
+SE_ew     
+crhob     
+crhoqs    
+crhoms    
+cmap      
+cmaw      
+csigma    
+cindp     
+czcap     
+cfc       
+crpi      
+cry       
+crdy      
+constebeta
+constelab 
+cgy       
+
+These parameters affect ONE single observed series:
+SE_eqs    
+crhoa     
+crhog     
+crhopinf  
+crhow     
+csadjcost 
+chabb     
+cprobw    
+cprobp    
+constepinf
+ctrend    
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+csigl
+cindw
+crr  
+calfa
+
+
+
+Smirnov statistics in driving the fit of dy
+Parameter            d-stat         p-value
+crhog                 0.578           0.003
+crhopinf              0.522           0.009
+ctrend                0.489           0.017
+crhoa                 0.467           0.026
+calfa                 0.456           0.032
+SE_eqs                0.444           0.039
+crr                   0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of dc
+Parameter            d-stat         p-value
+chabb                 0.522           0.009
+crr                   0.500           0.014
+calfa                 0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of dinve
+Parameter            d-stat         p-value
+csigl                 0.444           0.039
+cindw                 0.444           0.039
+
+
+
+
+Smirnov statistics in driving the fit of labobs
+Parameter            d-stat         p-value
+calfa                 0.589           0.002
+
+
+
+
+Smirnov statistics in driving the fit of pinfobs
+Parameter             d-stat         p-value
+constepinf             0.544           0.005
+cprobp                 0.456           0.032
+csigl                  0.456           0.032
+
+
+
+
+Smirnov statistics in driving the fit of dw
+Parameter            d-stat         p-value
+crhow                 0.567           0.003
+cprobw                0.567           0.003
+cindw                 0.444           0.039
+
+
+
+
+Smirnov statistics in driving the fit of robs
+Parameter            d-stat         p-value
+csadjcost             0.489           0.017
+##### sw_fit_near_mode
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+dy                0.86040        2.25152
+dc                0.63156        2.98959
+dinve             2.09354        3.91463
+labobs            0.61473        1.14004
+pinfobs           0.33600        2.50951
+dw                0.47657        2.10309
+robs              0.32281        0.60942
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                            best  filtered                       remaining
+Variable               min             max             min             max  posterior mean
+dy                 0.86040         0.88648         0.88689         2.25152         0.87055
+dc                 0.63156         0.67499         0.67880         2.98959         0.66129
+dinve              2.09354         2.14089         2.14114         3.91463         2.13574
+labobs             0.61473         0.63047         0.63110         1.14004         0.62040
+pinfobs            0.33600         0.35596         0.35601         2.50951         0.34843
+dw                 0.47657         0.50767         0.50879         2.10309         0.50532
+robs               0.32281         0.33099         0.33140         0.60942         0.33141
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+dy               -3.26034        0.38632
+dc              -12.27715        0.41259
+dinve            -1.09435        0.39926
+labobs            0.90281        0.97187
+pinfobs         -10.04161        0.86452
+dw              -16.08161        0.15861
+robs              0.57637        0.91326
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                            best  filtered                       remaining
+Variable               min             max             min             max  posterior mean
+dy                 0.33499         0.38632        -3.26034         0.33515         0.36364
+dc                 0.31863         0.41259       -12.27715         0.31815         0.34637
+dinve              0.37204         0.39926        -1.09435         0.37169         0.37511
+labobs             0.97029         0.97187         0.90281         0.97025         0.97124
+pinfobs            0.78630         0.86452       -10.04161         0.85879         0.83276
+dw                 0.00255         0.15861       -16.08161         0.03460         0.01467
+robs               0.87380         0.90611         0.57637         0.91326         0.88896
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_eb     
+SE_eg     
+SE_em     
+SE_epinf  
+crhob     
+crhog     
+crhoms    
+csadjcost 
+cprobw    
+cprobp    
+cindw     
+cindp     
+crpi      
+cry       
+crdy      
+constepinf
+constebeta
+cgy       
+calfa     
+
+These parameters affect ONE single observed series:
+SE_ea    
+SE_eqs   
+SE_ew    
+crhoqs   
+crhopinf 
+crhow    
+cmap     
+cmaw     
+chabb    
+csigl    
+cfc      
+constelab
+ctrend   
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+crhoa 
+csigma
+czcap 
+crr   
+
+
+
+Smirnov statistics in driving the fit of dy
+Parameter            d-stat         p-value
+crr                   0.633           0.001
+csigma                0.500           0.014
+crhow                 0.478           0.021
+cmap                  0.444           0.039
+
+
+
+
+Smirnov statistics in driving the fit of dc
+Parameter            d-stat         p-value
+crhoa                 0.456           0.032
+chabb                 0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of dinve
+Parameter            d-stat         p-value
+SE_eqs                0.444           0.039
+SE_ea                 0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of labobs
+Parameter            d-stat         p-value
+crhoqs                0.556           0.004
+cmaw                  0.556           0.004
+cfc                   0.544           0.005
+crhoa                 0.500           0.014
+ctrend                0.444           0.039
+czcap                 0.433           0.047
+crr                   0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of pinfobs
+Parameter            d-stat         p-value
+SE_ew                 0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of dw
+Parameter            d-stat         p-value
+czcap                 0.600           0.002
+crhopinf              0.589           0.002
+csigl                 0.467           0.026
+crhoa                 0.433           0.047
+
+
+
+
+Smirnov statistics in driving the fit of robs
+Parameter            d-stat         p-value
+csigma                0.478           0.021
+czcap                 0.467           0.026
+constelab             0.444           0.039
+##### nkm_calib
+Sensitivity Analysis: Stability mapping:
+100.0% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+
+100.0% of the prior support violates prior restrictions.
+
+
+
+Sensitivity analysis for calibration criteria
+
+
+Deleting old IRF calibration plots ...
+done !
+
+100.0% of the prior support matches IRF pi vs epsi(1:3) inside [-Inf,  0.0]
+ 0.0% of the prior support matches IRF yg vs epsi(1) inside [-60.0, -20.0]
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+96.7% of the prior support matches MOMENT pi vs inom(-2:2) inside [ 0.2,  1.0]
+
+
+
+Smirnov statistics in driving pi vs inom(-2:2)
+Parameter            d-stat         p-value
+sigi                  0.654           0.000
+rhos                  0.638           0.000
+rhoi                  0.557           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+ 0.0% of the prior support matches MOMENT yg vs yg(1) inside [-0.2,  0.1]
+ 0.0% of the prior support matches MOMENT yg vs yg(2) inside [-Inf,  0.0]
+ 0.0% of the prior support matches MOMENT restrictions yg vs yg(1...2)
+##### nkm_sample
+Sensitivity Analysis: Stability mapping:
+81.2% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+18.8% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+phipi                 0.990           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+phipi                 0.990           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+##### nkm_redform
+[c vs epsi]
+32.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for c vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for c vs epsi
+Parameter            d-stat         p-value
+h                     0.415           0.000
+sigi                  0.309           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.745
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[n vs epsi]
+46.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for n vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for n vs epsi
+Parameter            d-stat         p-value
+h                     0.311           0.000
+sigi                  0.229           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.707
+
+
+
+Correlation analysis for outside threshold
+Parameters    corrcoef
+[h,sigi]        -0.375
+
+
+[y vs epsi]
+30.3% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for y vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for y vs epsi
+Parameter            d-stat         p-value
+h                     0.435           0.000
+sigi                  0.432           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.692
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[yf vs epsi]
+28.1% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for yf vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for yf vs epsi
+Parameter            d-stat         p-value
+sigi                  0.452           0.000
+h                     0.418           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.697
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[yg vs epsi]
+32.5% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for yg vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for yg vs epsi
+Parameter            d-stat         p-value
+h                     0.434           0.000
+sigi                  0.399           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.710
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[w vs epsi]
+28.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for w vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for w vs epsi
+Parameter            d-stat         p-value
+sigi                  0.712           0.000
+varphip               0.492           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+
+
+Correlation analysis for outside threshold
+Parameters        corrcoef
+[varphip,sigi]      -0.396
+
+
+[wf vs epsi]
+ 5.5% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for wf vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for wf vs epsi
+Parameter            d-stat         p-value
+sigi                  0.982           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[pigap vs epsi]
+23.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for pigap vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for pigap vs epsi
+Parameter            d-stat         p-value
+sigi                  0.489           0.000
+varphip               0.432           0.000
+h                     0.264           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[inom vs epsi]
+There are NO MC samples in the desired range [-1        -0.2]!
+
+[inomnot vs epsi]
+38.2% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for inomnot vs epsi
+
+
+
+Correlation analysis for inside threshold
+Parameters     corrcoef
+[rhoi,sigi]       0.349
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[mc vs epsi]
+54.6% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for mc vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for mc vs epsi
+Parameter            d-stat         p-value
+sigi                  0.255           0.000
+h                     0.194           0.001
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.589
+
+
+
+Correlation analysis for outside threshold
+Parameters    corrcoef
+[h,sigi]        -0.448
+
+
+[lam vs epsi]
+32.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for lam vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for lam vs epsi
+Parameter            d-stat         p-value
+h                     0.415           0.000
+sigi                  0.309           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.745
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[g vs epsi]
+This entry in the shock matrix is CONSTANT = -3.94e-17
+
+[s vs epsi]
+This entry in the shock matrix is CONSTANT = -1.12e-17
+
+[mp vs epsi]
+There are NO MC samples in the desired range [-1        -0.2]!
+
+[pi vs epsi]
+23.8% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for pi vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for pi vs epsi
+Parameter            d-stat         p-value
+sigi                  0.493           0.000
+varphip               0.424           0.000
+h                     0.267           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[x vs epsi]
+63.2% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for x vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for x vs epsi
+Parameter            d-stat         p-value
+sigi                  0.938           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[k vs epsi]
+63.2% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for k vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for k vs epsi
+Parameter            d-stat         p-value
+sigi                  0.938           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[u vs epsi]
+There are NO MC samples in the desired range [-1        -0.2]!
+
+[ups vs epsi]
+59.1% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for ups vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for ups vs epsi
+Parameter            d-stat         p-value
+sigi                  0.450           0.000
+h                     0.276           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters    corrcoef
+[h,sigi]         0.499
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[wg vs epsi]
+49.3% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for wg vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for wg vs epsi
+Parameter            d-stat         p-value
+sigi                  0.799           0.000
+h                     0.206           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[xg vs epsi]
+37.5% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for xg vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for xg vs epsi
+Parameter            d-stat         p-value
+sigi                  0.771           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[rk vs epsi]
+ 5.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for rk vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for rk vs epsi
+Parameter            d-stat         p-value
+h                     0.765           0.000
+sigi                  0.691           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[q vs epsi]
+ 9.1% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for q vs epsi
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for q vs epsi
+Parameter            d-stat         p-value
+sigi                  0.939           0.000
+
+
+
+Correlation analysis for inside threshold
+Parameters      corrcoef
+[phipi,sigz]       0.656
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+##### nkm_fit
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+pi                0.00206        0.00381
+yg                0.00728        0.02295
+
+Sample filtered the 20% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 20% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+pi                 0.00206         0.00212         0.00212         0.00381             NaN
+yg                 0.00728         0.00749         0.00749         0.02295             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+pi                0.61835        0.88868
+yg               -5.44349        0.35190
+
+Sample filtered the 20% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 20% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+pi                 0.88206         0.88868         0.61835         0.88199             NaN
+yg                 0.31298         0.35190        -5.44349         0.31286             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+varphip
+phipi  
+phiy   
+sigz   
+sigs   
+sigi   
+
+These parameters affect ONE single observed series:
+h
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+rhos
+rhoi
+
+
+
+Smirnov statistics in driving the fit of pi
+Parameter            d-stat         p-value
+rhos                  0.550           0.000
+rhoi                  0.394           0.000
+
+
+
+Correlation analysis for better fit of pi
+Parameters     corrcoef
+[rhos,rhoi]       0.594
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of pi
+
+
+
+
+Smirnov statistics in driving the fit of yg
+Parameter            d-stat         p-value
+rhos                  0.580           0.000
+rhoi                  0.468           0.000
+h                     0.307           0.001
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of yg
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of yg
+##### ls_calib
+Sensitivity Analysis: Stability mapping:
+97.3% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 2.7% of the prior support gives indeterminacy.
+
+89.5% of the prior support violates prior restrictions.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+
+
+
+
+Smirnov statistics in driving prior restrictions
+Parameter            d-stat         p-value
+tau                   0.716           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for prior IRF/moment calibration
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO prior IRF/moment calibration
+
+
+
+Sensitivity analysis for calibration criteria
+
+
+Deleting old IRF calibration plots ...
+done !
+
+92.0% of the prior support matches IRF y vs e_ys(1:4) inside [-50.0, 50.0]
+
+
+
+Smirnov statistics in driving y vs e_ys(1:4)
+Parameter            d-stat         p-value
+tau                   0.804           0.000
+rho_ys                0.448           0.001
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+16.9% of the prior support matches IRF R_obs vs e_ys(6) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(6)
+Parameter            d-stat         p-value
+tau                   0.792           0.000
+rho_ys                0.392           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+18.5% of the prior support matches IRF R_obs vs e_ys(7) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(7)
+Parameter            d-stat         p-value
+tau                   0.808           0.000
+rho_ys                0.360           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+21.7% of the prior support matches IRF R_obs vs e_ys(8) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(8)
+Parameter            d-stat         p-value
+tau                   0.841           0.000
+rho_ys                0.323           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+16.9% of the prior support matches IRF restrictions R_obs vs e_ys(6...8)
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(6...8)
+Parameter            d-stat         p-value
+tau                   0.792           0.000
+rho_ys                0.392           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for IRF restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO IRF restriction
+
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+69.5% of the prior support matches MOMENT y_obs vs y_obs(1:4) inside [ 0.0,  Inf]
+
+
+
+Smirnov statistics in driving y_obs vs y_obs(1:4)
+Parameter             d-stat         p-value
+stderr e_A             0.392           0.000
+rho_A                  0.389           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+53.8% of the prior support matches MOMENT y_obs vs R_obs(-2) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(-2)
+Parameter             d-stat         p-value
+rho_A                  0.454           0.000
+stderr e_A             0.293           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+
+
+Correlation analysis for NO moment restriction
+Parameters        corrcoef
+[SE_e_A,rho_A]      -0.401
+
+98.8% of the prior support matches MOMENT y_obs vs R_obs(0) inside [-Inf,  0.0]
+93.6% of the prior support matches MOMENT y_obs vs R_obs(2) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(2)
+Parameter            d-stat         p-value
+rho_A                 0.523           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+87.6% of the prior support matches MOMENT y_obs vs pie_obs(-2:-1) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs pie_obs(-2:-1)
+Parameter            d-stat         p-value
+tau                   0.429           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO moment restriction
+
+47.8% of the prior support matches MOMENT restrictions y_obs vs R_obs(-2...2)
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(-2...2)
+Parameter             d-stat         p-value
+rho_A                  0.538           0.000
+stderr e_A             0.300           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for moment restriction
+
+
+
+Correlation analysis for NO moment restriction
+Parameters        corrcoef
+[SE_e_A,rho_A]      -0.378
+##### ls_calib_again
+Sensitivity Analysis: Stability mapping:
+97.3% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 2.7% of the prior support gives indeterminacy.
+
+89.5% of the prior support violates prior restrictions.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+rho_q                 0.566           0.015
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+rho_q                 0.566           0.015
+
+
+
+
+Smirnov statistics in driving prior restrictions
+Parameter            d-stat         p-value
+tau                   0.716           0.000
+rho_ys                0.342           0.020
+alpha                 0.300           0.058
+rho_A                 0.297           0.063
+SE_e_pies             0.282           0.087
+
+
+
+Sensitivity analysis for calibration criteria
+
+Deleting old IRF calibration plots ...
+done !
+
+92.0% of the prior support matches IRF y vs e_ys(1:4) inside [-50.0, 50.0]
+
+
+
+Smirnov statistics in driving y vs e_ys(1:4)
+Parameter            d-stat         p-value
+tau                   0.804           0.000
+rho_ys                0.448           0.001
+alpha                 0.365           0.011
+
+No correlation term with pvalue <0.01 and |corr. coef.| >0.1 found for IRF restriction
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[psi2,alpha]      -0.562
+[rr,k]             0.683
+
+16.9% of the prior support matches IRF R_obs vs e_ys(6) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(6)
+Parameter            d-stat         p-value
+tau                   0.792           0.000
+rho_ys                0.392           0.000
+
+
+
+Correlation analysis for IRF restriction
+Parameters      corrcoef
+[rr,k]            -0.459
+[tau,rho_ys]       0.418
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[tau,rho_ys]      -0.198
+
+18.5% of the prior support matches IRF R_obs vs e_ys(7) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(7)
+Parameter            d-stat         p-value
+tau                   0.808           0.000
+rho_ys                0.360           0.000
+
+
+
+Correlation analysis for IRF restriction
+Parameters      corrcoef
+[tau,rho_ys]       0.411
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[tau,rho_ys]      -0.221
+
+21.7% of the prior support matches IRF R_obs vs e_ys(8) inside [ 0.0,  6.0]
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(8)
+Parameter            d-stat         p-value
+tau                   0.841           0.000
+rho_ys                0.323           0.000
+rho_q                 0.199           0.062
+
+
+
+Correlation analysis for IRF restriction
+Parameters    corrcoef
+[rr,k]          -0.363
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[tau,rho_ys]      -0.235
+
+16.9% of the prior support matches IRF restrictions R_obs vs e_ys(6...8)
+
+
+
+Smirnov statistics in driving R_obs vs e_ys(6...8)
+Parameter            d-stat         p-value
+tau                   0.792           0.000
+rho_ys                0.392           0.000
+
+
+
+Correlation analysis for IRF restriction
+Parameters      corrcoef
+[rr,k]            -0.459
+[tau,rho_ys]       0.418
+
+
+
+Correlation analysis for NO IRF restriction
+Parameters      corrcoef
+[tau,rho_ys]      -0.198
+
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+69.5% of the prior support matches MOMENT y_obs vs y_obs(1:4) inside [ 0.0,  Inf]
+
+
+
+Smirnov statistics in driving y_obs vs y_obs(1:4)
+Parameter             d-stat         p-value
+stderr e_A             0.392           0.000
+rho_A                  0.389           0.000
+k                      0.244           0.003
+rho_R                  0.223           0.008
+
+
+
+Correlation analysis for moment restriction
+Parameters          corrcoef
+[SE_e_q,SE_e_A]       -0.223
+[SE_e_pies,psi2]       0.250
+
+
+
+Correlation analysis for NO moment restriction
+Parameters        corrcoef
+[SE_e_A,rho_A]      -0.314
+[rr,k]               0.417
+
+53.8% of the prior support matches MOMENT y_obs vs R_obs(-2) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(-2)
+Parameter             d-stat         p-value
+rho_A                  0.454           0.000
+stderr e_A             0.293           0.000
+k                      0.211           0.007
+psi1                   0.178           0.034
+
+
+
+Correlation analysis for moment restriction
+Parameters          corrcoef
+[SE_e_R,SE_e_A]        0.230
+[SE_e_q,rho_ys]       -0.241
+[SE_e_pies,psi2]       0.236
+
+
+
+Correlation analysis for NO moment restriction
+Parameters        corrcoef
+[SE_e_A,rho_A]      -0.401
+
+98.8% of the prior support matches MOMENT y_obs vs R_obs(0) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(0)
+Parameter            d-stat         p-value
+rr                    0.801           0.019
+
+93.6% of the prior support matches MOMENT y_obs vs R_obs(2) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(2)
+Parameter             d-stat         p-value
+rho_A                  0.523           0.000
+psi1                   0.439           0.004
+rho_q                  0.364           0.028
+alpha                  0.357           0.033
+stderr e_R             0.356           0.034
+rho_pies               0.351           0.038
+stderr e_q             0.321           0.072
+psi3                   0.318           0.077
+rho_ys                 0.305           0.099
+
+
+
+Correlation analysis for moment restriction
+Parameters          corrcoef
+[SE_e_q,SE_e_A]       -0.199
+[SE_e_pies,psi2]       0.249
+
+
+
+Correlation analysis for NO moment restriction
+Parameters           corrcoef
+[SE_e_q,rho_ys]        -0.713
+[SE_e_pies,alpha]       0.722
+
+87.6% of the prior support matches MOMENT y_obs vs pie_obs(-2:-1) inside [-Inf,  0.0]
+
+
+
+Smirnov statistics in driving y_obs vs pie_obs(-2:-1)
+Parameter            d-stat         p-value
+tau                   0.429           0.000
+alpha                 0.338           0.003
+psi1                  0.307           0.009
+rho_q                 0.306           0.010
+k                     0.301           0.011
+
+
+
+Correlation analysis for moment restriction
+Parameters          corrcoef
+[SE_e_q,SE_e_A]       -0.209
+[SE_e_pies,psi2]       0.242
+
+No correlation term with pvalue <0.01 and |corr. coef.| >0.1 found for NO moment restriction
+
+47.8% of the prior support matches MOMENT restrictions y_obs vs R_obs(-2...2)
+
+
+
+Smirnov statistics in driving y_obs vs R_obs(-2...2)
+Parameter             d-stat         p-value
+rho_A                  0.538           0.000
+stderr e_A             0.300           0.000
+k                      0.174           0.041
+rho_pies               0.162           0.067
+
+
+
+Correlation analysis for moment restriction
+Parameters          corrcoef
+[SE_e_pies,psi2]       0.261
+
+
+
+Correlation analysis for NO moment restriction
+Parameters        corrcoef
+[SE_e_A,rho_A]      -0.378
+##### ls_fit
+Sensitivity Analysis: Stability mapping:
+97.3% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 2.7% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.916           0.000
+psi3                  0.711           0.001
+
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+y_obs             0.66934       28.47353
+R_obs             0.82668       11.52255
+pie_obs           1.62539       83.39312
+dq                0.93555        1.17343
+de                1.51411       19.69393
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y_obs              0.66934         0.77680         0.77894        28.47353             NaN
+R_obs              0.82668         1.07432         1.08048        11.52255             NaN
+pie_obs            1.62539         1.84765         1.84828        83.39312             NaN
+dq                 0.93555         0.93657         0.93675         1.17343             NaN
+de                 1.51411         1.57032         1.57156        19.69393             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+y_obs          -746.09916        0.58715
+R_obs            -0.37998        0.99290
+pie_obs        -472.58439        0.82009
+dq               -0.46480        0.06891
+de             -139.43366        0.16992
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y_obs              0.44395         0.58715      -746.09916         0.44088             NaN
+R_obs              0.98800         0.99290        -0.37998         0.98787             NaN
+pie_obs            0.76752         0.82009      -472.58439         0.76737             NaN
+dq                 0.06687         0.06891        -0.46480         0.06650             NaN
+de                 0.10714         0.16992      -139.43366         0.10573             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_e_R   
+SE_e_q   
+SE_e_A   
+SE_e_ys  
+SE_e_pies
+psi2     
+psi3     
+alpha    
+rr       
+tau      
+rho_A    
+rho_pies 
+
+These parameters affect ONE single observed series:
+psi1 
+rho_R
+k    
+rho_q
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+rho_ys
+
+
+
+Smirnov statistics in driving the fit of y_obs
+Parameter            d-stat         p-value
+k                     0.427           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of y_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of y_obs
+
+
+
+
+Smirnov statistics in driving the fit of R_obs
+Parameter            d-stat         p-value
+rho_ys                0.592           0.000
+rho_R                 0.523           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of R_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of R_obs
+
+
+
+
+Smirnov statistics in driving the fit of pie_obs
+Parameter            d-stat         p-value
+rho_ys                0.491           0.000
+psi1                  0.454           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of pie_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of pie_obs
+
+
+
+
+Smirnov statistics in driving the fit of dq
+Parameter            d-stat         p-value
+rho_q                 0.773           0.000
+
+
+
+Correlation analysis for better fit of dq
+Parameters     corrcoef
+[tau,rho_q]      -0.826
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of dq
+
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of de
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of de
+##### ls_neighborhood
+Sensitivity Analysis: Stability mapping:
+All parameter values in the specified ranges give unique saddle-path solution,
+and match prior IRF/moment restriction(s) if any!
+
+
+[pie vs e_R]
+96.9% of the mc support matches Reduced Form Mapping (Monte Carlo Filtering) for pie vs e_R
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for pie vs e_R
+Parameter            d-stat         p-value
+rho_R                 0.968           0.000
+
+Almost ALL MC samples are in the desired range [-1  0]!
+There are TOO FEW (<=10) MC samples OUTSIDE the desired range!
+
+[pie vs lagged R]
+ALL MC samples are in the desired range [-1  0]!
+
+[R vs e_R]
+There are NO MC samples in the desired range [-1  0]!
+
+[R vs lagged R]
+There are NO MC samples in the desired range [-1  0]!
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+y_obs             0.71939        3.78630
+R_obs             0.96973        4.35581
+pie_obs           1.66982        3.39931
+dq                0.93554        0.97786
+de                1.59054        1.85500
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                            best  filtered                       remaining
+Variable               min             max             min             max  posterior mean
+y_obs              0.71939         0.75972         0.76051         3.78630             NaN
+R_obs              0.96973         1.12036         1.12054         4.35581             NaN
+pie_obs            1.66982         1.70426         1.70901         3.39931             NaN
+dq                 0.93554         0.93565         0.93567         0.97786             NaN
+de                 1.59054         1.62362         1.62530         1.85500             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+y_obs           -12.21071        0.52310
+R_obs             0.80280        0.99023
+pie_obs           0.21310        0.81012
+dq               -0.01722        0.06891
+de               -0.24593        0.08400
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                            best  filtered                       remaining
+Variable               min             max             min             max  posterior mean
+y_obs              0.46814         0.52310       -12.21071         0.46702             NaN
+R_obs              0.98695         0.99023         0.80280         0.98695             NaN
+pie_obs            0.80221         0.81012         0.21310         0.80110             NaN
+dq                 0.06871         0.06891        -0.01722         0.06867             NaN
+de                 0.04550         0.08400        -0.24593         0.04353             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_e_R   
+SE_e_q   
+SE_e_A   
+SE_e_ys  
+SE_e_pies
+psi1     
+psi2     
+psi3     
+alpha    
+rr       
+k        
+rho_A    
+
+These parameters affect ONE single observed series:
+rho_R   
+tau     
+rho_q   
+rho_pies
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+rho_ys
+
+
+
+Smirnov statistics in driving the fit of y_obs
+Parameter            d-stat         p-value
+rho_ys                0.704           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of y_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of y_obs
+
+
+
+
+Smirnov statistics in driving the fit of R_obs
+Parameter            d-stat         p-value
+rho_R                 0.796           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of R_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of R_obs
+
+
+
+
+Smirnov statistics in driving the fit of pie_obs
+Parameter            d-stat         p-value
+rho_ys                0.595           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of pie_obs
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of pie_obs
+
+
+
+
+Smirnov statistics in driving the fit of dq
+Parameter            d-stat         p-value
+rho_q                 0.974           0.000
+tau                   0.595           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of dq
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of dq
+
+
+
+
+Smirnov statistics in driving the fit of de
+Parameter            d-stat         p-value
+rho_ys                0.862           0.000
+rho_pies              0.802           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better fit of de
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse fit of de
+##### ls_lik_only
+Sensitivity Analysis: Stability mapping:
+94.9% of the prior support gives unique saddle-path solution.
+ 0.0% of the prior support gives explosive dynamics.
+ 5.1% of the prior support gives indeterminacy.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+psi1                  0.963           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+psi1                  0.963           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+... done!
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better posterior kernel
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse posterior kernel
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for better likelihood
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for worse likelihood
+##### toy_unit_calib
+Sensitivity Analysis: Stability mapping:
+30.9% of the prior support gives unique saddle-path solution.
+20.3% of the prior support gives explosive dynamics.
+32.0% of the prior support gives indeterminacy.
+
+30.9% of the prior support violates prior restrictions.
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.376           0.000
+rho                   0.362           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.405           0.000
+rho                   0.397           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+
+
+
+Sensitivity analysis for calibration criteria
+
+
+Deleting old IRF calibration plots ...
+done !
+
+ 3.8% of the prior support matches IRF w vs e(1) inside [-0.8, -0.1]
+ 1.3% of the prior support matches IRF y vs e(1:2) inside [ 0.0,  0.2]
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+ 0.0% of the prior support matches MOMENT x vs x(0) inside [ 0.0,  0.1]
+100.0% of the prior support matches MOMENT y vs x(0) inside [ 0.9,  1.1]
+ 0.0% of the prior support matches MOMENT z vs z(-1) inside [ 0.0,  1.0]
+
+
+[w vs e]
+There are NO MC samples in the desired range [-0.3        -0.1]!
+
+[w vs u]
+There are NO MC samples in the desired range [-0.3        -0.1]!
+
+[w vs lagged x]
+19.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for w vs x
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for w vs x
+Parameter            d-stat         p-value
+b                     0.715           0.000
+rho                   0.585           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+
+
+[w vs lagged z]
+There are NO MC samples in the desired range [-0.3        -0.1]!
+
+[w vs lagged w]
+
+[y vs e]
+There are NO MC samples in the desired range [-0.3        -0.1]!
+
+[y vs u]
+This entry in the shock matrix is CONSTANT = -8.29e-19
+
+[y vs lagged x]
+There are NO MC samples in the desired range [-0.3        -0.1]!
+
+[y vs lagged z]
+This entry in the transition matrix is CONSTANT = 3.09e-18
+
+[y vs lagged w]
+##### toy_unit_fit
+Sensitivity Analysis: Stability mapping:
+30.9% of the prior support gives unique saddle-path solution.
+20.3% of the prior support gives explosive dynamics.
+32.0% of the prior support gives indeterminacy.
+
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.376           0.000
+rho                   0.362           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.405           0.000
+rho                   0.397           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+
+
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+DsgeSmoother: Switching to univariate filter. This is usually due to co-integration and/or having
+DsgeSmoother: fewer stochastic trends than observables. This is unproblematic.
+DsgeSmoother: However, occasionally, there is a problem of stochastic singularity.
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+y                 0.06477        0.35729
+z                 0.06800        0.06800
+
+RMSE is not varying significantly over the MC sample for the following variables:
+z
+These variables are excluded from SA
+[Unless you treat these series as exogenous, there is something wrong in your estimation !]
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                  0.06477         0.07060         0.07134         0.35729             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+y                -0.38697        0.97879
+z                -0.53117       -0.53117
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                 -0.09687         0.14266        -0.38697         0.97879             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_e  
+CC_e_u
+b     
+sz    
+
+These parameters affect ONE single observed series:
+a  
+rho
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+
+
+
+Smirnov statistics in driving the fit of y
+Parameter            d-stat         p-value
+a                     0.819           0.000
+rho                   0.569           0.018
+##### toy_restricted_fit
+Sensitivity Analysis: Stability mapping:
+31.2% of the prior support gives unique saddle-path solution.
+20.7% of the prior support gives explosive dynamics.
+31.2% of the prior support gives indeterminacy.
+
+ 1.6% of the prior support violates prior restrictions.
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.369           0.000
+rho                   0.364           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+
+
+
+
+Smirnov statistics in driving prior restrictions
+Parameter            d-stat         p-value
+rho                   0.934           0.001
+
+
+
+Sensitivity analysis for calibration criteria
+
+
+Deleting old MOMENT calibration plots ...
+done !
+
+95.0% of the prior support matches MOMENT x vs x(0) inside [ 0.0,  0.2]
+
+
+
+Smirnov statistics in driving x vs x(0)
+Parameter            d-stat         p-value
+rho                   0.934           0.001
+
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+Deleting old SA figures...
+done !
+
+Computing RMSE's...
+... done!
+
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+y                 0.06477        0.35729
+z                 0.05392        0.05392
+
+RMSE is not varying significantly over the MC sample for the following variables:
+z
+These variables are excluded from SA
+[Unless you treat these series as exogenous, there is something wrong in your estimation !]
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                  0.06477         0.07134         0.07180         0.35729             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+y                -0.38697        0.97879
+z                 0.03738        0.03738
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                 -0.09687         0.31724        -0.38697         0.97879             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+CC_e_u
+b     
+sz    
+
+These parameters affect ONE single observed series:
+SE_e
+a   
+rho 
+
+These parameters affect MORE THAN ONE observed series: trade off exists!
+
+
+
+Smirnov statistics in driving the fit of y
+Parameter            d-stat         p-value
+a                     0.833           0.000
+rho                   0.569           0.011
+SE_e                  0.500           0.035
+##### toy_few
+Sensitivity Analysis: Stability mapping:
+31.2% of the prior support gives unique saddle-path solution.
+20.7% of the prior support gives explosive dynamics.
+31.2% of the prior support gives indeterminacy.
+
+
+For 16.8% of the prior support Dynare could not find a solution.
+
+    For 16.8% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+b                     0.369           0.000
+rho                   0.364           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+
+
+
+[w vs e]
+There are NO MC samples in the desired range [-0.2       -0.19]!
+##### toy_none
+[w vs e]
+ 2.5% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for w vs e
+There are TOO FEW (<=10) MC samples  in the desired range [5         6.5]!
+##### toy_almost_all
+[w vs e]
+50.0% of the prior support matches Reduced Form Mapping (Monte Carlo Filtering) for w vs e
+
+
+
+Smirnov statistics in driving Reduced Form Mapping (Monte Carlo Filtering) for w vs e
+Parameter            d-stat         p-value
+b                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for inside threshold
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >1e-05 found for outside threshold
+##### toy_every
+[w vs e]
+ALL MC samples are in the desired range [-1000  1000]!
+##### toy_after_estimation
+Sensitivity Analysis: Stability mapping:
+29.7% of the prior support gives unique saddle-path solution.
+20.3% of the prior support gives explosive dynamics.
+33.6% of the prior support gives indeterminacy.
+
+
+For 16.4% of the prior support Dynare could not find a solution.
+
+    For 16.4% The steady state is complex.
+
+
+
+
+Smirnov statistics in driving unique solution
+Parameter            d-stat         p-value
+rho                   0.411           0.000
+b                     0.389           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for unique Stable Saddle-Path
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO unique Stable Saddle-Path
+
+
+
+Smirnov statistics in driving indeterminacy
+Parameter            d-stat         p-value
+b                     0.406           0.000
+rho                   0.406           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO indeterminacy
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for indeterminacy
+
+
+
+Smirnov statistics in driving instability
+Parameter            d-stat         p-value
+rho                   1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO explosive solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for explosive solution
+
+
+
+Smirnov statistics in driving inability to find a solution
+Parameter            d-stat         p-value
+a                     1.000           0.000
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for NO inability to find a solution
+
+No correlation term with pvalue <1e-05 and |corr. coef.| >0 found for inability to find a solution
+
+
+Starting sensitivity analysis
+for the fit of EACH observed series ...
+
+
+Computing RMSE's...
+... done!
+
+
+
+RMSE over the MC sample:
+Variable      min yr RMSE    max yr RMSE
+y                 0.06532        0.33673
+z                 0.05392        0.05392
+
+RMSE is not varying significantly over the MC sample for the following variables:
+z
+These variables are excluded from SA
+[Unless you treat these series as exogenous, there is something wrong in your estimation !]
+
+Sample filtered the 10% best RMSE's for each observed series ...
+
+
+
+RMSE ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                  0.06532         0.06655         0.07057         0.33673             NaN
+
+
+
+R2 over the MC sample:
+Variable        min yr R2      max yr R2
+y                 0.01756        0.95700
+z                 0.03738        0.03738
+
+Sample filtered the 10% best R2's for each observed series ...
+
+R2 ranges after filtering:
+
+
+R2 ranges after filtering:
+                          best 10% filtered                   remaining 90%
+Variable               min             max             min             max  posterior mode
+y                  0.01756         0.05203         0.05659         0.95700             NaN
+
+These parameters do not affect significantly the fit of ANY observed series:
+SE_e  
+CC_e_u
+b     
+sz    
+
+These parameters affect ONE single observed series:
+a  
+rho
+
+These parameters affect MORE THAN ONE observed series: trade off exists!

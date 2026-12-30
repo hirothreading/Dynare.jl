@@ -1,0 +1,13 @@
+irf_calibration(relative_irf);
+y(1:4), e_ys, [ -50, 50];
+R_obs(6), e_ys, [0, 6];
+R_obs(7), e_ys, [0, 6];
+R_obs(8), e_ys, [0, 6];
+end;
+moment_calibration;
+y_obs, y_obs(1:4), +;
+y_obs, R_obs(-2), -;
+y_obs, R_obs(0), -;
+y_obs, R_obs(2), -;
+y_obs, pie_obs(-(1:2)), -;
+end;

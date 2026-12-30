@@ -142,9 +142,9 @@ end
         b, _ = gs_sensitivity(context, Dict{String, Any}("Nsam" => 200); ntasks = 3)
         @test all(isequal(getfield(a, k), getfield(b, k)) for k in (:lpmat0, :lpmat, :infox, :egg, :yys, :istable, :x0))
         @test gs_sensitivity(context, Dict{String, Any}("stab" => 0))[1] === nothing
-        for (options, message) in (("redform" => 1) => "not supported", ("morris" => 1) => "not supported", ("rmse" => 1) => "not supported", ("ppost" => 1) => "not supported",
-                                   ("identification" => 1) => "not supported", ("load_stab" => 1) => "not supported", ("datafile" => "d.csv") => "not supported",
-                                   ("namendo" => "y") => "not supported", ("Nsam" => 0) => "positive integer", ("ilptau" => 3) => "ilptau", ("pprior" => 0) => "mode_file",
+        for (options, message) in (("load_redform" => 1) => "not supported", ("morris" => 1) => "not supported", ("rmse" => 1) => "needs the option datafile", ("ppost" => 1) => "not supported",
+                                   ("identification" => 1) => "not supported", ("load_rmse" => 1) => "not supported", ("loglinear" => 1) => "not supported",
+                                   ("namendo" => "nobody") => "no such endogenous variable", ("Nsam" => 0) => "positive integer", ("ilptau" => 3) => "ilptau", ("pprior" => 0) => "mode_file",
                                    ("neighborhood_width" => -0.1) => "positive number", ("prior_range" => 2) => "0 and 1")
             @test_throws message gs_sensitivity(context, Dict{String, Any}(options))
         end

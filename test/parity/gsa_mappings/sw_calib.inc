@@ -1,0 +1,14 @@
+irf_calibration;
+robs(1:4), em, +;
+dy(1), ea, [0, 0.6];
+dy(2), ea, [-0.1, 0.4];
+dinve(1:3), em, -;
+labobs(1), ea, -;
+end;
+moment_calibration;
+dy, dy, [0.3, 1.5];
+dy, dc, [0.4, 1];
+pinfobs, pinfobs(-(1:4)), [0.5, 1];
+dy, robs(-1), -;
+dy, robs(1), -;
+end;

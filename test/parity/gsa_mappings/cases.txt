@@ -1,0 +1,23 @@
+# case | model of ../gsa_stability | macro variables | blocks before the command | options of the sensitivity command. The cases of a model with the same macro variables and blocks run in one .mod file,
+# one command after the other: a case with load_stab = 1 or stab = 0 takes the sample of the one before
+sw_calib | sw2007 | | sw_calib.inc | Nsam=512
+sw_redform | sw2007 | | | redform=1, Nsam=512, threshold_redform=[-0.5 0.2], namendo=(dy,robs), namexo=(ea,em), namlagendo=(robs,c,dy)
+sw_fit | sw2007 | | | rmse=1, datafile='usmodel_data.csv', first_obs=71, nobs=80, presample=4, mode_file=usmodel_mode, Nsam=100, alpha_rmse=0.05, alpha2_rmse=0.001
+sw_fit_near_mode | sw2007 | | | rmse=1, datafile='usmodel_data.csv', first_obs=71, nobs=80, presample=4, mode_file=usmodel_mode, neighborhood_width=0.2, Nsam=100, alpha_rmse=0.05, alpha2_rmse=0.001
+nkm_calib | nkm | | nkm_calib.inc | prior_range=0, Nsam=512
+nkm_sample | nkm | | | redform=1, Nsam=512
+nkm_redform | nkm | | | load_stab=1, stab=0, redform=1, threshold_redform=[-1 -0.2], namendo=(:), namexo=(epsi)
+nkm_fit | nkm | | | rmse=1, datafile='nkm_data.csv', nobs=60, prior_range=0, Nsam=256, var_rmse=(pi,yg), pfilt_rmse=0.2, istart_rmse=5
+ls_calib | ls2003 | | ls_calib.inc | Nsam=256
+ls_calib_again | ls2003 | | ls_calib.inc | load_stab=1, pvalue_ks=0.1, pvalue_corr=0.01, alpha2_stab=0.1
+ls_fit | ls2003 | | | rmse=1, datafile='data_ca1.csv', first_obs=8, nobs=60, prefilter=1, Nsam=256
+ls_neighborhood | ls2003 | | | rmse=1, datafile='data_ca1.csv', first_obs=8, nobs=60, prefilter=1, Nsam=128, neighborhood_width=0.4, redform=1, threshold_redform=[-1 0], namendo=(pie,R), namexo=(e_R), namlagendo=(R)
+ls_lik_only | ls2003 | | | rmse=1, lik_only=1, datafile='data_ca1.csv', first_obs=8, nobs=60, prefilter=1, Nsam=256, prior_range=0
+toy_unit_calib | toy | UNIT=1 | toy_calib.inc | datafile='toy_data.csv', diffuse_filter, Nsam=256, redform=1, threshold_redform=[-0.3 -0.1], namendo=(w,y), namexo=(e,u), namlagendo=(x,z,w)
+toy_unit_fit | toy | UNIT=1 | | rmse=1, datafile='toy_data.csv', diffuse_filter, Nsam=256, alpha_rmse=0.05
+toy_restricted_fit | toy | | toy_fit.inc | rmse=1, datafile='toy_data.csv', Nsam=256, prior_range=0, alpha_rmse=0.05
+toy_few | toy | | | redform=1, threshold_redform=[-0.2 -0.19], namendo=(w), namexo=(e), Nsam=256
+toy_none | toy | | | load_stab=1, stab=0, redform=1, threshold_redform=[5 6.5], namendo=(w), namexo=(e)
+toy_almost_all | toy | | | load_stab=1, stab=0, redform=1, threshold_redform=[-3 -0.04], namendo=(w), namexo=(e)
+toy_every | toy | | | load_stab=1, stab=0, redform=1, threshold_redform=[-1000 1000], namendo=(w), namexo=(e)
+toy_after_estimation | toy | ESTIMATION=1 | | rmse=1, datafile='toy_data.csv', Nsam=128, lik_init=2, alpha_rmse=0.05
