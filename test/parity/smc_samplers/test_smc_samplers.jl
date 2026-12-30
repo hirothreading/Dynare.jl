@@ -11,7 +11,7 @@ const SMC_TOL = 1e-9            # |Julia - MATLAB| <= SMC_TOL * max(1, |MATLAB|)
 smc_lines(file) = [l for l in eachline(joinpath(SMC_DIR, file)) if !isempty(l) && !startswith(l, "#")]
 smc_cases(file) = Dict(first(c) => c for c in (String.(split(l, '|')) for l in smc_lines(file)))
 const SMC_COMMON = Dict(k => c[2] for (k, c) in smc_cases("common_options.txt"))
-const SMC_CASES = merge(smc_cases("cases.txt"), smc_cases("behaviour.txt"), smc_cases("statistics.txt"))
+const SMC_CASES = merge(smc_cases("cases.txt"), smc_cases("behaviour.txt"), smc_cases("statistics.txt"), smc_cases("statistics_dime.txt"))
 const SMC_INFO = Dict((String(f[1]), String(f[2])) => String(f[3]) for f in (split(l, ','; limit = 3) for l in smc_lines("info.csv")))
 smc_fixture(name) = Dynare.MAT.matread(joinpath(SMC_DIR, "$name.mat"))
 smc_gap(j, m) = length(j) == length(m) ? maximum((a == b || isequal(a, b) ? 0.0 : isfinite(a) && isfinite(b) ? abs(a - b) / max(1.0, abs(b)) : Inf for (a, b) in zip(j, m)); init = 0.0) : Inf
@@ -224,7 +224,8 @@ end
     end
 end
 
-@testset "dime_mcmc with MATLAB's random numbers: $name" for name in ("dm_four", "dm_options", "dm_full", "dm_nkm", "dm_pkf")
+stock = Dict(Tuple(String.(f[1:3])) => parse.(Float64, f[4:end]) for f in (split(l, ',') for l in smc_lines("stock_dime.csv")))
+@testset "dime_mcmc with MATLAB's random numbers and the corrected dime.m: $name" for name in ("dm_four", "dm_options", "dm_full", "dm_nkm", "dm_pkf")
     m = smc_fixture(name)
     @test isempty(SMC_INFO[(name, "failed")])
     mktempdir() do tmp
@@ -244,8 +245,8 @@ end
         gap0 = max(smc_gap(first.(start), m["initial_logprior"]), smc_gap(last.(start), m["initial_loglik"]))
         @test gap0 <= SMC_TOL
         replay = SMCQueue(vec(m["log"]["values"]), 1)
-        # MATLAB starts from the log likelihoods
-        out = D.dime_sampler(target, o, x0, last.(start), replay)
+        # the start from the log posterior kernel, as the corrected dime.m
+        out = D.dime_sampler(target, o, x0, first.(start) .+ last.(start), replay)
         @test replay.next == length(replay.values) + 1
         @test out.acceptance .+ (eachindex(out.acceptance) .== 1) ./ n ≈ m["log"]["stats"][:, 2] ./ n
         rows(c) = Matrix(transpose(reshape(c, :, npar)))
@@ -262,6 +263,9 @@ end
         est = context.results.model_results[1].estimation
         @test smc_gap(est.posterior_mode[perm], m["posterior_mode"]) <= SMC_TOL
         @test all(isnan, est.posterior_mode_std) && all(isnan, m["posterior_std_at_mode"])
+        # the stock dime.m gives other draws (stock_dime.csv)
+        @test stock[(name, "posterior_mean", "corrected")] == vec(m["posterior_mean"])
+        @test smc_gap(stock[(name, "posterior_mean", "stock")], m["posterior_mean"]) > 1e-4
         # nodiagnostic: no trace plot
         @test haskey(m, "lprob") == (name != "dm_nkm")
         if haskey(m, "lprob")
@@ -364,10 +368,46 @@ end
     end
 end
 
+# the runs of a sampler in rows
+smc_mean(x) = sum(x; dims = 1) ./ size(x, 1)
+smc_variance(x) = sum(abs2, x .- smc_mean(x); dims = 1) ./ (size(x, 1) - 1)
+smc_welch(a, b) = (smc_mean(a) .- smc_mean(b)) ./ sqrt.(smc_variance(a) ./ size(a, 1) .+ smc_variance(b) ./ size(b, 1))
+smc_t(a, truth) = (smc_mean(a) .- transpose(truth)) ./ sqrt.(smc_variance(a) ./ size(a, 1))
+smc_show(t) = join([@sprintf("%.2f", v) for v in t], " ")
+smc_runs(file, key) = reduce(vcat, [transpose(parse.(Float64, split(l, ',')[(count(==(','), key)+2):end])) for l in smc_lines(file) if startswith(l, key)])
+
+@testset "dime_mcmc on a posterior known exactly" begin
+    # A Gamma distribution of shape 3 (mean 3, variance 3), a Beta(2,4) (1/3, 8/252) and a standard normal (dime_prior_run.m): the means and variances of the draws of 10 independent
+    # runs (30 chains, the last 400 of 600 iterations) against the exact ones, a t test with 9 degrees of freedom, |t| <= 5. Without the Jacobian the densities are those of a Gamma of
+    # shape 2 (mean 2) and about a Beta(1,3) (mean 0.27 and not 1/4: dime.m moves the bounds out by 0.01).
+    truth = [3, 1/3, 0, 3, 8/252, 1]
+    logp(x) = 2 * log(x[1]) - x[1] + log(x[2]) + 3 * log1p(-x[2]) - x[3]^2 / 2
+    target = D.SMCTarget([logp], logp, [0.0, 0.0, -Inf], [Inf, 1.0, Inf]; prior_mean = truth[1:3])
+    o = D.dime_options(D.DIMEOptions(nchain = 30, niter = 600, tune = 399), 3)
+    j = zeros(10, 6)
+    for k in 1:10
+        rng = Xoshiro(k)
+        x0 = [i == 1 ? -sum(log, rand(rng, 3)) : i == 2 ? sort(rand(rng, 5))[2] : randn(rng) for i in 1:3, _ in 1:30]
+        out = D.dime_sampler(target, o, x0, [logp(x0[:, c]) for c in 1:30], D.SMCDefaultRandom(rng))
+        kept = reshape(out.chains[201:end, :, :], :, 3)
+        j[k, :] = hcat(smc_mean(kept), smc_variance(kept))
+    end
+    t = Dict("Dynare.jl" => smc_t(j, truth), (kind => smc_t(smc_runs("dime_prior.csv", kind * ","), truth) for kind in ("corrected", "start", "stock"))...)
+    for (kind, v) in t
+        println("  exact posterior, $kind: t = ", smc_show(v))
+    end
+    @test maximum(abs, t["Dynare.jl"]) <= 5
+    @test maximum(abs, t["corrected"]) <= 5
+    # the stock dime.m, and with the correction of its start only
+    for kind in ("stock", "start")
+        @test t[kind][1] < -5 && t[kind][2] < -5
+        @test abs(smc_mean(smc_runs("dime_prior.csv", kind * ","))[1] - 2) < 0.1
+    end
+end
+
 @testset "statistics of independent runs: $name" for name in ("st_hssmc", "st_dsmh", "st_dime")
     # Welch's test of equal means, for each parameter and the log marginal density, of 10 runs of MATLAB and 5 of Dynare.jl with their own random numbers: |t| <= 5
-    rows = [split(l, ',') for l in smc_lines("statistics.csv") if startswith(l, name * ",")]
-    m = reduce(vcat, [transpose(parse.(Float64, r[3:end])) for r in rows])
+    m = name == "st_dime" ? smc_runs("dime_statistics.csv", "st_dime,corrected,") : smc_runs("statistics.csv", name * ",")
     mktempdir() do tmp
         context = smc_run(name, tmp; edit = smc_model_only)
         observations, varobs = smc_observations(context, name, tmp)
@@ -380,12 +420,21 @@ end
             j[k, :] = isnan(r.log_marginal_density) ? r.mean[perm] : vcat(r.mean[perm], r.log_marginal_density)
         end
         # GetPosteriorMeanVariance.m divides DIME's sums by the number of parameters
-        name == "st_dime" && (m = m .* length(perm) ./ size(D.smc_sampler_results(context).particles, 1))
-        mean(x) = sum(x; dims = 1) ./ size(x, 1)
-        variance(x) = sum(abs2, x .- mean(x); dims = 1) ./ (size(x, 1) - 1)
-        t = (mean(j) .- mean(m)) ./ sqrt.(variance(j) ./ size(j, 1) .+ variance(m) ./ size(m, 1))
-        println("  $name: t = ", join([@sprintf("%.2f", v) for v in t], " "))
+        scale = name == "st_dime" ? length(perm) / size(D.smc_sampler_results(context).particles, 1) : 1.0
+        m = m .* scale
+        t = smc_welch(j, m)
+        println("  $name: t = ", smc_show(t))
         @test size(m, 1) == 10 && maximum(abs, t) <= 5
+        if name == "st_dime"
+            # dsmh samples the same posterior: DIME agrees with 10 runs of it in MATLAB (200 particles), the stock dime.m doesn't
+            d = smc_runs("dime_statistics.csv", "large_dsmh,corrected,")[:, 1:4]
+            s0 = smc_runs("dime_statistics.csv", "st_dime,stock,") .* scale
+            println("  against dsmh: Dynare.jl t = ", smc_show(smc_welch(j, d)), "; corrected dime.m t = ", smc_show(smc_welch(m, d)), "; stock dime.m t = ", smc_show(smc_welch(s0, d)))
+            println("  means: dsmh ", smc_show(smc_mean(d)), "; Dynare.jl ", smc_show(smc_mean(j)), "; corrected ", smc_show(smc_mean(m)), "; stock ", smc_show(smc_mean(s0)))
+            @test size(d, 1) == size(s0, 1) == 10
+            @test maximum(abs, smc_welch(j, d)) <= 5 && maximum(abs, smc_welch(m, d)) <= 5
+            @test maximum(abs, smc_welch(s0, d)) > 5
+        end
         # the threads don't change the draws
         a = D.smc_sampler_results(context).particles
         smc_quiet(() -> D.estimation_smc!(context, observations, varobs, smc_sampler(name), o, String[]; rng = Xoshiro(size(j, 1)), threaded = false))
@@ -444,14 +493,6 @@ end
     @test D.kitagawa([0.1, 0.2, 0.3, 0.4], 0.5) == [2, 3, 4, 4]
     @test D.kitagawa([0.1, 0.2, 0.3, 0.4], 0.5, 2) == [2, 4]
     @test D.logsumexp([1000.0, 1000.0]) ≈ 1000 + log(2) && D.logsumexp([-Inf, 3.0]) == 3
-    # DIME: without the Jacobian of the transformation in its acceptance ratio (as dime.m) the draws of a parameter with a lower bound of 0 have the density p(x)/x: for a Gamma
-    # distribution with shape 3 that of shape 2. 40 chains, 1500 iterations kept: the mean is 2 to within 0.1, far from 3
-    logp(x) = 2 * log(x[1]) - x[1]
-    target = D.SMCTarget([logp], x -> 0.0, [0.0], [Inf]; prior_mean = [3.0])
-    o = D.dime_options(D.DIMEOptions(nchain = 40, niter = 2000, tune = 1499), 1)
-    x0 = 0.5 .+ 5 .* rand(Xoshiro(1), 1, 40)
-    out = D.dime_sampler(target, o, x0, [logp(x0[:, j]) for j in 1:40], D.SMCDefaultRandom(Xoshiro(2)))
-    @test abs(sum(out.chains[501:end, :, 1]) / 60000 - 2) < 0.1
     # chol_SE.m's own unit tests
     A = [4.0 2 1; 2 5 3; 1 3 6]
     @test D.chol_SE(A) ≈ cholesky(A).U

@@ -2,4 +2,3 @@
 # nearly all their initial particles.
 st_hssmc|sw_four|<o>, kalman_algo=2, posterior_sampling_method='hssmc', posterior_sampler_options=('steps',25,'lambda',4,'particles',150)|1000:1000:10000
 st_dsmh|sw_four|<o>, kalman_algo=2, posterior_sampling_method='dsmh', posterior_sampler_options=('H',10,'N',12,'G',8,'M',8,'K',6,'tau',1)|1000:1000:10000
-st_dime|sw_four|<o>, kalman_algo=2, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',20,'niter',100,'tune',49)|1000:1000:10000

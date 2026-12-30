@@ -370,10 +370,10 @@ in `posterior_sampler_options`, with the default values:
       (`50000/nchain`) and one more are kept, `'aimh_prob'` (0.1),
       `'df_proposal_dist'` (10) and `'rho'` (0.999) for the global
       proposal, `'gamma'` (`2.38/sqrt(2n)`) and `'sigma'` (1e-5) for the
-      local one. It sets `prior_trunc` to 0. As in MATLAB Dynare 7.2 its
-      acceptance ratio leaves out the Jacobian of the transformation of
-      the bounded parameters, so that its draws are not exactly from the
-      posterior: prefer another sampler until this is settled.
+      local one. It sets `prior_trunc` to 0. Its acceptance ratio includes
+      the Jacobian of the transformation of the bounded parameters, so
+      its draws differ from those of MATLAB Dynare 7.2, which leaves it
+      out and does not sample the posterior.
 
 The slice sampler draws the parameters one after the other, each from
 its conditional distribution, and has no scale to tune: every draw is

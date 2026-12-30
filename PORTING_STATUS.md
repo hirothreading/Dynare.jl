@@ -2733,9 +2733,11 @@ with unobserved unit roots).
   `nkm_order2`, and at order 3 (with the corrections of I4), come from MATLAB with named corrections; `i == n` for `i == 1` in
   `sylvester3.m` changes a derivative of the NKM's moments of order 2 by 3.5e-7 of its scale on the Mac Pro. To be decided with
   the corrections of I1, I3 and I4.
-- **DIME lacks the Jacobian of its transformation** (2026-12-29; E4, `hssmc`, `dsmh` and `dime_mcmc`): Dynare 7.2's `dime_mcmc`
-  does not sample the posterior. Keep MATLAB's behaviour (what Dynare.jl does now, with a warning in the documentation) or add the
-  term.
+- **DIME's Jacobian: decided** (the user's decision of 2026-12-30, "We should add the term"). Dynare.jl's `dime_mcmc` includes the
+  Jacobian of its transformation and so differs from Dynare 7.2's, which doesn't sample the posterior (E4, the samplers). The lead
+  checked the derivation, reran the test on the Mac Pro (601 checks without and with bounds checking and with the 7.2 build) and
+  the MATLAB script into an empty folder (every text fixture reproduced exactly). A reproducer and a patch of `dime.m` for an
+  upstream report exist (the agent's; not yet in `upstream-reports/`).
 - **Upstream's SMC experiment: removed** (the user's decision of 2026-12-30). `src/estimation/smc.jl`, `src/estimation/smc.m`,
   `test/test_smc.jl` and the function `smc_compute!` of `estimation.jl` are gone (its helper `prior_draw!` stays: `test/parity/prior_bounds` draws with it): not Dynare's
   algorithm, not reachable from a `.mod` file, and the test was not in `runtests.jl`. Dynare's own SMC samplers are `hssmc` and
@@ -3671,7 +3673,7 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     with the Metropolis-Hastings; none was run in MATLAB.
 
 - **E4, the samplers `hssmc`, `dsmh` and `dime_mcmc`** (2026-12-29; agent's port; `test/parity/smc_samplers`, fixtures: MATLAB R2025b, Mac Pro, stock Dynare
-  7.2), in `src/estimation/smc_samplers.jl`, `hssmc.jl`, `dsmh.jl`, `dime.jl`.
+  7.2, for `dime_mcmc` with the correction `corrected_dime.m`), in `src/estimation/smc_samplers.jl`, `hssmc.jl`, `dsmh.jl`, `dime.jl`.
   - *How*: the samplers' random numbers are drawn before each loop over the particles; the loop runs on as many tasks as Julia has threads, each with its own
     copy of the context, BLAS on one thread; the draws are identical with and without threads (tested). The command's own run uses a `Xoshiro` seeded from the
     default generator, as the other samplers; the draws of the prior of particle `j` use MATLAB's stream `seed + j` for the uniform priors, so with uniform
@@ -3679,14 +3681,12 @@ models at 1e-9; `dghx` and `dghu` of the finite differences (mode -1) with the m
     `mh_tune_jscale`, `cova_compute` have no effect, as in MATLAB. No particle files are written (MATLAB: `<model>/hssmc/particles-i-n.mat`, ...): the results
     are in `Dynare.smc_sampler_results()`.
   - *Faults of Dynare 7.2* (checked in its code; "run": also seen in a MATLAB run of the folder; candidates for reports):
-    - **DIME does not sample the posterior** (not in pydynare's list). `dime.m` moves the chains in transformed coordinates (log, logit) and accepts with the
-      posterior density of the original parameters, without the Jacobian of the transformation. Its draws of a bounded parameter follow the posterior times the
-      derivative of the transformation: a Gamma density of shape 3 is sampled as one of shape 2 (test "the samplers' parts": mean 2 in place of 3). In MATLAB
-      itself, ten runs of each sampler on the four-parameter Smets and Wouters (an earlier, larger setting, seeds 1 to 10): `cprobp` 0.9073 (standard error
-      0.0005) with DIME and 0.9010 (0.0009) with `dsmh`, `crpi` 1.274 (0.003) and 1.314 (0.005). Dynare.jl does as MATLAB (its draws agree draw for draw) and
-      the documentation warns (Decisions pending).
-    - DIME starts the chains with the log likelihoods of the prior draws in the place of the posterior kernel (#370; run). Dynare.jl's command starts with the
-      kernel; the test replays MATLAB with its values.
+    - **DIME does not sample the posterior** (not in pydynare's list; decided on 2026-12-30: Dynare.jl includes the missing term). `dime.m` moves the chains in transformed coordinates (log, logit) but accepts with the posterior
+      density of the original parameters, without the Jacobian of the transformation: its draws of a bounded parameter have the posterior density divided by the derivative of the parameter with respect to the transformed one.
+      Dynare.jl has the Jacobian in the acceptance ratio and in the weights of the global proposal, and stores the posterior kernel of the parameters. The reference is `dime.m` with `corrected_dime.m`; Dynare.jl agrees with it
+      draw for draw, and `stock_dime.csv` says what the stock file gives. On a posterior known exactly (10 runs, t tests with 9 degrees of freedom): the stock `dime.m` gives the Gamma the mean 2.0 (exact: 3; t = -74) and the Beta 0.27 (exact: 1/3; t = -44); the corrected one |t| <= 1.5 for the six moments, Dynare.jl |t| <= 3.2 (over 400 further runs of Dynare.jl |t| <= 2.1, mean of the Gamma 3.0016 with a standard error of 0.002). On the four-parameter Smets and Wouters against
+      `dsmh`: `cprobp` 0.8991 (standard error 0.0010) with `dsmh`, 0.9066 (0.0003) with the stock `dime.m`, 0.9008 (0.0002) with the corrected one; `crpi` 1.318 (0.006), 1.273 (0.001) and 1.311 (0.001). Against `dsmh` the t statistics of the four parameters are -1.4, -4.6, 7.0 and -6.9 with the stock file, -0.6, -1.3, 1.6 and -1.0 with the correction, and 0.1, -1.5, 1.3 and -0.6 for five runs of Dynare.jl.
+    - DIME starts the chains with the log likelihoods of the prior draws in the place of the posterior kernel (#370; run). `corrected_dime.m` corrects it too; it is not what biases the draws. Dynare.jl's command starts with the kernel.
     - `GetPosteriorMeanVariance.m` divides DIME's sums by the number of parameters (#371; run). Dynare.jl divides by the number of draws.
     - DIME: `nchain = 6` passes the check and stops in `randi` (run); `tune = niter` passes and stops with an index 0 (#371; run). Errors before the sampler in
       Dynare.jl. `tune` keeps `tune + 1` iterations (manual: `tune`); Dynare.jl too.

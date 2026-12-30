@@ -1,0 +1,3 @@
+# Independent runs with the corrected and the stock dime.m, and of dsmh with a larger setting than in statistics.txt, which has the same posterior: name|model|options|seeds (statistics.txt)|files
+st_dime|sw_four|<o>, kalman_algo=2, posterior_sampling_method='dime_mcmc', posterior_sampler_options=('nchain',30,'niter',300,'tune',199)|1000:1000:10000|corrected,stock
+large_dsmh|sw_four|<o>, kalman_algo=2, posterior_sampling_method='dsmh', posterior_sampler_options=('H',15,'N',20,'G',10,'M',10,'K',10,'tau',3)|1000:1000:10000|corrected

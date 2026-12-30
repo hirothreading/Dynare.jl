@@ -1,7 +1,8 @@
 # The differential-independence mixture ensemble sampler of Boehl (2022): posterior_sampling_method = 'dime_mcmc'.
 #
 # Ported from MATLAB Dynare 7.2 (Dynare Team, GPL-3+): matlab/estimation/smc/dime.m, logsumexp.m, trace_plot_dime.m, matlab/estimation/chol_SE.m (without
-# pivoting), matlab/distributions/rand_multivariate_student.m and multivariate_student_pdf.m.
+# pivoting), matlab/distributions/rand_multivariate_student.m and multivariate_student_pdf.m. With a correction: dime.m leaves out the Jacobian of its
+# transformation of the parameters and so doesn't sample the posterior (dime_log_jacobian; test/parity/smc_samplers/corrected_dime.m).
 
 """
     DIMEOptions
@@ -109,6 +110,24 @@ function dime_bounded(y::AbstractMatrix, lb, ub)
     return x
 end
 
+"""
+    dime_log_jacobian(y, lb, ub) -> Vector
+
+The log of the Jacobian of the parameters with respect to the transformed ones, for each chain (rows of `y`, as in [`dime_bounded`](@ref)): the sum over the
+parameters of `log(dx/dy)`, which is `y` for `x = lb + exp(y)`, `log(ub - lb) - y - 2 log(1 + exp(-y))` for `x = lb + (ub - lb)/(1 + exp(-y))` (even in `y`), and 0 for a parameter that isn't transformed.
+"""
+function dime_log_jacobian(y::AbstractMatrix, lb, ub)
+    J = zeros(size(y, 1))
+    for j in axes(y, 2)
+        isinf(lb[j]) && continue
+        for i in axes(y, 1)
+            a = abs(y[i, j])
+            J[i] += isinf(ub[j]) ? y[i, j] : log(ub[j] - lb[j]) - a - 2 * log1p(exp(-a))
+        end
+    end
+    return J
+end
+
 # the kernel of the log density of the multivariate Student distribution at the rows of x; its constant cancels in the acceptance ratio.
 # R: upper Cholesky factor of the scale matrix (multivariate_student_pdf.m, whose gamma function overflows above 300 parameters or so)
 function dime_student_logkernel(x::AbstractMatrix, mean::AbstractVector, R, df::Integer)
@@ -184,11 +203,13 @@ Boehl's ensemble sampler from the initial `particles` (parameters × chains, dra
 probability `aimh_prob`, draws from a multivariate Student distribution whose mean and covariance follow those of the ensemble. The sampler works on
 transformed parameters without bounds ([`dime_bounds`](@ref)). Ported from matlab/estimation/smc/dime.m (Dynare 7.2).
 
-dime.m starts from the log *likelihood* of the draws of the prior in the place of the log posterior kernel (it takes the third output of
-smc_samplers_initialization.m): a chain keeps this value until it moves. The `estimation` command gives the kernel; the parity test gives MATLAB's values.
+The density of the transformed parameters `y` is the posterior density at `x(y)` times the Jacobian `|dx/dy|` ([`dime_log_jacobian`](@ref)). It is what the sampler needs wherever it uses a density: in the
+acceptance ratio, whose proposals (a symmetric step, a Student distribution) have their densities in `y`, and in the weight that each ensemble has in the mean and
+covariance of the global proposal, which are moments of `y`. The log posterior kernel that is returned is that of the parameters themselves, without the Jacobian.
 
-As in MATLAB the acceptance ratio leaves out the Jacobian of the transformation, so that the draws follow the posterior density times the derivative of the
-transformation, not the posterior (PORTING_STATUS.md, Known discrepancies).
+dime.m (Dynare 7.2) leaves the Jacobian out everywhere: its draws of a bounded parameter follow the posterior density divided by `dx/dy`, not the posterior (a Gamma distribution of shape 3 comes out
+with the shape 2). Dynare.jl's sampler is therefore not MATLAB's; the parity test compares it with dime.m corrected in this point. The correction also starts the chains from the log posterior kernel, as
+here: dime.m takes the third output of smc_samplers_initialization.m, the log likelihood.
 
 Returns `chains` (iterations × chains × parameters), their log posterior kernel `lprobs` (iterations × chains) and the `acceptance` rate of each iteration (MATLAB
 counts one move too many at the first).
@@ -199,7 +220,8 @@ function dime_sampler(t::SMCTarget, o::DIMEOptions, particles::AbstractMatrix, l
     nchain == o.nchain || error("dime_sampler: $(o.nchain) chains expected, not $nchain")
     lb, ub = dime_bounds(t, prior_mean)
     x = dime_unbounded(transpose(particles), lb, ub)
-    lprob = Vector{Float64}(logpost)
+    # the log density of the transformed parameters
+    lprob = logpost .+ dime_log_jacobian(x, lb, ub)
     df = o.df_proposal_dist
     prop_cov, prop_mean, cumlweight = Matrix{Float64}(I, ndim, ndim), zeros(ndim), -Inf
     chains, lprobs, rates = zeros(o.niter, nchain, ndim), zeros(o.niter, nchain), zeros(o.niter)
@@ -234,6 +256,7 @@ function dime_sampler(t::SMCTarget, o::DIMEOptions, particles::AbstractMatrix, l
             proposals = Matrix(transpose(dime_bounded(q, lb, ub)))
             new = zeros(n)
             smc_foreach((j, kernel) -> (new[j] = smc_kernel(t, kernel, proposals[:, j]); nothing), t, n)
+            new .+= dime_log_jacobian(q, lb, ub)
             u = smc_uniforms!(source, zeros(n))
             for j in 1:n
                 if factors[j] + new[j] - lprob[cur[j]] > log(u[j])
@@ -244,7 +267,7 @@ function dime_sampler(t::SMCTarget, o::DIMEOptions, particles::AbstractMatrix, l
             end
         end
         chains[iter, :, :] = dime_bounded(x, lb, ub)
-        lprobs[iter, :] = lprob
+        lprobs[iter, :] = lprob .- dime_log_jacobian(x, lb, ub)
         rates[iter] = naccepted / nchain
         # the proposal follows the ensemble; dime.m starts the count of the moves at 1, so that the first weight is never 0
         lweight = logsumexp(lprob) + log(naccepted + (iter == 1)) - log(nchain)
@@ -255,7 +278,7 @@ function dime_sampler(t::SMCTarget, o::DIMEOptions, particles::AbstractMatrix, l
         cumlweight = newcumlweight + log(o.rho)
         if display
             (mod(iter, 15) == 0 || iter == 1) && println("     #iter.      post.mode     post.std    %accept     lapsed\n     ------      ---------     --------    -------     ------")
-            @printf("%11s     %10.3f     %1.2e     %5.2f%%     %5.2fs\n", "$iter/$(o.niter)", maximum(lprob), std(lprob), 100 * rates[iter], time() - t0)
+            @printf("%11s     %10.3f     %1.2e     %5.2f%%     %5.2fs\n", "$iter/$(o.niter)", maximum(view(lprobs, iter, :)), std(lprob), 100 * rates[iter], time() - t0)
         end
     end
     return (chains = chains, lprobs = lprobs, acceptance = rates)
